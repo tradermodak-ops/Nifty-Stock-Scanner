@@ -1,0 +1,22 @@
+name: Nifty 200 V14 1H Auto Scanner
+
+on:
+  schedule:
+    # Runs automatically Mon-Fri at 10:16, 11:16, 12:16, 13:16, 14:16, 15:16 IST (04:46 to 09:46 UTC)
+    - cron: '46 4,5,6,7,8,9 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install yfinance pandas numpy requests
+      - env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python nifty200_v14_auto_scanner.py
+        
