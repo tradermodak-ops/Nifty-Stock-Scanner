@@ -1,6 +1,6 @@
 # ==============================================================================
 # Live Market Scanner Web Portal (5 Minute Live Alert & 1 Hour Scan)
-# Powered by Nifty-Stock-Scanner Engine
+# Public Signal View + Admin PIN Lock for Telegram Dispatch
 # Created by R.Modak, Chandrakona Town
 # ==============================================================================
 
@@ -52,15 +52,17 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Load Telegram credentials from Streamlit Secrets or Environment Variables
-TG_TOKEN = st.secrets.get("TELEGRAM_BOT_TOKEN", os.getenv("TELEGRAM_BOT_TOKEN", scanner.TELEGRAM_BOT_TOKEN))
-TG_CHAT  = st.secrets.get("TELEGRAM_CHAT_ID", os.getenv("TELEGRAM_CHAT_ID", scanner.TELEGRAM_CHAT_ID))
+# Load Telegram credentials & Admin PIN from Streamlit Secrets
+TG_TOKEN  = st.secrets.get("TELEGRAM_BOT_TOKEN", os.getenv("TELEGRAM_BOT_TOKEN", scanner.TELEGRAM_BOT_TOKEN))
+TG_CHAT   = st.secrets.get("TELEGRAM_CHAT_ID", os.getenv("TELEGRAM_CHAT_ID", scanner.TELEGRAM_CHAT_ID))
+ADMIN_PIN = str(st.secrets.get("ADMIN_PIN", os.getenv("ADMIN_PIN", "9990"))).strip()
+
 scanner.TELEGRAM_BOT_TOKEN = TG_TOKEN
 scanner.TELEGRAM_CHAT_ID   = TG_CHAT
 
 
 # ==============================================================================
-# 2. SIDEBAR CONTROLS & LIVE PARAMETERS
+# 2. SIDEBAR CONTROLS, ADMIN PIN UNLOCK & LIVE PARAMETERS
 # ==============================================================================
 with st.sidebar:
     st.header("⚙️ Scanner Controls")
@@ -93,9 +95,24 @@ with st.sidebar:
     st.divider()
     st.subheader("3. Auto-Refresh")
     auto_refresh = st.checkbox("Auto-Refresh Every 5 Minutes", value=False)
-    if st.button("🔄 Force Refresh Data Now", use_container_width=True):
+    if st.button("🔄 Force Refresh Data Now", use_container_width=True, key="btn_force_refresh"):
         st.cache_data.clear()
         st.rerun()
+
+    st.divider()
+    st.subheader("🔐 Admin Access (Telegram)")
+    entered_pin = st.text_input(
+        "Enter Admin PIN to unlock Telegram",
+        type="password",
+        placeholder="Enter PIN",
+        key="admin_pin_input"
+    )
+    is_admin = bool(ADMIN_PIN) and (entered_pin.strip() == ADMIN_PIN)
+    if entered_pin:
+        if is_admin:
+            st.success("🔓 Telegram Buttons Unlocked")
+        else:
+            st.error("❌ Incorrect Admin PIN")
 
 # Apply user-selected thresholds to scanner module
 scanner.MIN_RFACTOR_THRESHOLD = float(min_rfactor)
@@ -447,13 +464,22 @@ with tab_5m:
     with col_f1:
         side_filter_5m = st.radio("Filter 5M Direction:", ["All", "BUY Only", "SELL Only"], horizontal=True, key="f5m")
     with col_b1:
-        if st.button("📤 Send 5M Alert to Telegram", use_container_width=True, disabled=(len(signals_5m) == 0)):
-            dispatch_5m_telegram(signals_5m, now_str)
-            st.success("5 Minute Live Alert sent to Telegram!")
+        if is_admin:
+            if st.button("📤 Send 5M Alert to Telegram", use_container_width=True, disabled=(len(signals_5m) == 0), key="tg_5m_send"):
+                dispatch_5m_telegram(signals_5m, now_str)
+                st.success("5 Minute Live Alert sent to Telegram!")
+        else:
+            st.button(
+                "🔒 Telegram Locked (Admin Only)",
+                use_container_width=True,
+                disabled=True,
+                key="tg_5m_locked",
+                help="Enter Admin PIN in the sidebar to unlock Telegram dispatch"
+            )
     with col_b2:
         if signals_5m:
             csv_5m = pd.DataFrame(signals_5m).to_csv(index=False).encode("utf-8")
-            st.download_button("📥 Download 5M CSV", csv_5m, "5m_live_alert.csv", "text/csv", use_container_width=True)
+            st.download_button("📥 Download 5M CSV", csv_5m, "5m_live_alert.csv", "text/csv", use_container_width=True, key="csv_5m_dl")
 
     filtered_5m = signals_5m
     if side_filter_5m == "BUY Only":
@@ -489,13 +515,22 @@ with tab_1h:
     with col_f2:
         side_filter_1h = st.radio("Filter 1H Crossover:", ["All", "BUY Only", "SELL Only"], horizontal=True, key="f1h")
     with col_b3:
-        if st.button("📤 Send 1H Scan to Telegram", use_container_width=True, disabled=(len(signals_1h) == 0)):
-            dispatch_1h_telegram(signals_1h, now_str)
-            st.success("1 Hour Scan sent to Telegram!")
+        if is_admin:
+            if st.button("📤 Send 1H Scan to Telegram", use_container_width=True, disabled=(len(signals_1h) == 0), key="tg_1h_send"):
+                dispatch_1h_telegram(signals_1h, now_str)
+                st.success("1 Hour Scan sent to Telegram!")
+        else:
+            st.button(
+                "🔒 Telegram Locked (Admin Only)",
+                use_container_width=True,
+                disabled=True,
+                key="tg_1h_locked",
+                help="Enter Admin PIN in the sidebar to unlock Telegram dispatch"
+            )
     with col_b4:
         if signals_1h:
             csv_1h = pd.DataFrame(signals_1h).to_csv(index=False).encode("utf-8")
-            st.download_button("📥 Download 1H CSV", csv_1h, "1h_scan_signals.csv", "text/csv", use_container_width=True)
+            st.download_button("📥 Download 1H CSV", csv_1h, "1h_scan_signals.csv", "text/csv", use_container_width=True, key="csv_1h_dl")
 
     filtered_1h = signals_1h
     if side_filter_1h == "BUY Only":
