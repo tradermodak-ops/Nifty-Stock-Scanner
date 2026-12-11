@@ -1,22 +1,65 @@
-name: Nifty 200 V14 1H Auto Scanner
+name: Real-Time Auto Scanner (cron-job.org Triggered)
 
 on:
-  schedule:
-    # Runs automatically Mon-Fri at 10:16, 11:16, 12:16, 13:16, 14:16, 15:16 IST (04:46 to 09:46 UTC)
-    - cron: '46 4,5,6,7,8,9 * * 1-5'
+  repository_dispatch:
+    types:
+      - scan_5m
+      - scan_1h_nse
+      - scan_1h_comm
   workflow_dispatch:
+    inputs:
+      scan_mode:
+        description: 'Manual Test Mode (5m / 1h / both)'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - 5m
+          - 1h
 
 jobs:
-  scan:
+  run_scanner:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install yfinance pandas numpy requests
-      - env:
+      - name: Install Dependencies
+        run: pip install --quiet yfinance pandas numpy requests
+
+      - name: Run 5 Minute Live Alert (Real-Time)
+        if: >
+          (github.event_name == 'repository_dispatch' && github.event.action == 'scan_5m') ||
+          (github.event_name == 'workflow_dispatch' && (github.event.inputs.scan_mode == '5m' || github.event.inputs.scan_mode == 'both'))
+        env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python nifty200_v14_auto_scanner.py
-        
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python nifty200_v14_auto_scanner.py --mode 5m --market all --force
+          else
+            python nifty200_v14_auto_scanner.py --mode 5m --market all
+          fi
+
+      - name: Run 1 Hour Scan - NSE (4 Indices + F&O)
+        if: >
+          (github.event_name == 'repository_dispatch' && github.event.action == 'scan_1h_nse') ||
+          (github.event_name == 'workflow_dispatch' && (github.event.inputs.scan_mode == '1h' || github.event.inputs.scan_mode == 'both'))
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python nifty200_v14_auto_scanner.py --mode 1h --market all --force
+          else
+            python nifty200_v14_auto_scanner.py --mode 1h --market nse
+          fi
+
+      - name: Run 1 Hour Scan - Commodities (Gold, Silver, Crude, NatGas)
+        if: github.event_name == 'repository_dispatch' && github.event.action == 'scan_1h_comm'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python nifty200_v14_auto_scanner.py --mode 1h --market comm
