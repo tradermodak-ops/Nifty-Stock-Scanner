@@ -1,17 +1,18 @@
 # ==============================================================================
-# MoneyFlow Portal — Sector Money Flow, 5M Top-Sector Alerts, 1H Scan & Journal
+# MoneyFlow Portal — 5-Sec Live Price + Clickable TradingView Links + Trading Hours
 # Features:
-#   - Dedicated Sector Money Flow Tab (Bar Chart, Turnover, Adv/Dec & Drill-Down)
-#   - Sentiment Selector: Bullish / Bearish / All (auto-initialized from Live NIFTY)
-#   - Top 2-3 Money-Flow Sector Filter linked directly to 5M Alerts & Telegram
-#   - Complete Admin-Only Journal (Logs BOTH Bullish & Bearish + Telegram Sent Status)
-#   - Auto-Scans every 5 minutes + Admin-Only Upstox 30-Day Token Manager
+#   - 5-Second Auto-Updating Live Ticker Bar & Live LTP inside all Signal/Journal Tables
+#   - One-Click TradingView Chart Links (Auto 5m / 1H interval + Optional Custom Layout ID)
+#   - Configurable NSE & MCX Trading Hours (Default MCX Winter Close 23:55 IST)
+#   - Sector Money Flow Tab + Top 2-3 Sector Linked 5M Alerts + Strict RVOL > 3.0
+#   - Admin-Only Complete Trade Journal (Telegram Sent Status) & Upstox 30-Day Manager
 # Created by R.Modak, Chandrakona Town
 # ==============================================================================
 
 import os
 import io
 import base64
+from urllib.parse import quote
 from datetime import datetime, timedelta
 
 import requests
@@ -41,40 +42,83 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    .block-container { padding-top: 1.1rem; padding-bottom: 2rem; }
+    .block-container { padding-top: 1.0rem; padding-bottom: 2rem; }
     .portal-header {
         background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
-        padding: 16px 22px;
+        padding: 15px 22px;
         border-radius: 10px;
         border-left: 5px solid #22c55e;
-        margin-bottom: 14px;
+        margin-bottom: 12px;
         color: #f8fafc;
     }
-    .portal-header h2 { margin: 0; font-size: 1.48rem; font-weight: 700; }
-    .portal-header p { margin: 6px 0 0 0; font-size: 0.88rem; color: #cbd5e1; line-height: 1.6; }
+    .portal-header h2 { margin: 0; font-size: 1.45rem; font-weight: 700; }
+    .portal-header p { margin: 6px 0 0 0; font-size: 0.87rem; color: #cbd5e1; line-height: 1.6; }
     .badge-open {
         background-color: #166534; color: #dcfce7;
-        padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600;
+        padding: 3px 10px; border-radius: 12px; font-size: 0.77rem; font-weight: 600;
     }
     .badge-closed {
         background-color: #7f1d1d; color: #fee2e2;
-        padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600;
+        padding: 3px 10px; border-radius: 12px; font-size: 0.77rem; font-weight: 600;
     }
     .badge-bull {
         background-color: #15803d; color: #ffffff;
-        padding: 4px 12px; border-radius: 12px; font-size: 0.82rem; font-weight: 700;
+        padding: 4px 12px; border-radius: 12px; font-size: 0.81rem; font-weight: 700;
     }
     .badge-bear {
         background-color: #b91c1c; color: #ffffff;
-        padding: 4px 12px; border-radius: 12px; font-size: 0.82rem; font-weight: 700;
+        padding: 4px 12px; border-radius: 12px; font-size: 0.81rem; font-weight: 700;
     }
     .badge-all {
         background-color: #0369a1; color: #ffffff;
-        padding: 4px 12px; border-radius: 12px; font-size: 0.82rem; font-weight: 700;
+        padding: 4px 12px; border-radius: 12px; font-size: 0.81rem; font-weight: 700;
     }
     .badge-api {
         background-color: #3730a3; color: #e0e7ff;
-        padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600;
+        padding: 3px 10px; border-radius: 12px; font-size: 0.77rem; font-weight: 600;
+    }
+    .ticker-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+    .ticker-card {
+        display: block;
+        text-decoration: none !important;
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 9px 12px;
+        color: #f8fafc !important;
+        transition: border-color 0.2s, transform 0.15s;
+    }
+    .ticker-card:hover {
+        border-color: #38bdf8;
+        transform: translateY(-1px);
+    }
+    .ticker-name {
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: #94a3b8;
+        display: flex;
+        justify-content: space-between;
+    }
+    .ticker-price {
+        font-size: 1.06rem;
+        font-weight: 700;
+        margin-top: 3px;
+        color: #f8fafc;
+    }
+    .chg-up { color: #4ade80; font-size: 0.78rem; font-weight: 600; }
+    .chg-dn { color: #f87171; font-size: 0.78rem; font-weight: 600; }
+    .chg-fl { color: #cbd5e1; font-size: 0.78rem; font-weight: 600; }
+    .live-dot {
+        display: inline-block;
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+        margin-right: 5px;
     }
     .footer-box {
         text-align: center; color: #64748b; font-size: 0.85rem;
@@ -98,7 +142,53 @@ if "is_admin_auth" not in st.session_state:
 
 
 # ==============================================================================
-# 2. GITHUB PERSISTENCE (ENCRYPTED UPSTOX VAULT & COMPLETE TRADE JOURNAL)
+# 2. TRADINGVIEW CHART LINK BUILDER & SESSION HELPERS
+# ==============================================================================
+TV_SPECIAL_MAP = {
+    "NIFTY 50":                   "NSE:NIFTY",
+    "BANK NIFTY":                 "NSE:BANKNIFTY",
+    "FIN NIFTY":                  "NSE:CNXFINANCE",
+    "MIDCAP NIFTY":               "NSE:NIFTY_MID_SELECT",
+    "GOLD FUTURE (MCX)":          "MCX:GOLD1!",
+    "SILVER FUTURE (MCX)":        "MCX:SILVER1!",
+    "CRUDE OIL FUTURE (MCX)":     "MCX:CRUDEOIL1!",
+    "NATURAL GAS FUTURE (MCX)":   "MCX:NATURALGAS1!",
+    "GOLD FUTURE (COMEX)":        "COMEX:GC1!",
+    "SILVER FUTURE (COMEX)":      "COMEX:SI1!",
+    "CRUDE OIL FUTURE (NYMEX)":   "NYMEX:CL1!",
+    "NATURAL GAS FUTURE (NYMEX)": "NYMEX:NG1!",
+}
+
+
+def build_tradingview_url(symbol: str, asset_type: str = "STOCK", interval: str = "5", layout_id: str = "") -> str:
+    """Builds a clickable TradingView chart URL whose #fragment renders the clean symbol name."""
+    raw_sym = str(symbol).strip()
+    sym_u = raw_sym.upper()
+
+    if sym_u in TV_SPECIAL_MAP:
+        tv_sym = TV_SPECIAL_MAP[sym_u]
+    elif asset_type == "COMMODITY":
+        root = sym_u.split()[0]
+        tv_sym = f"MCX:{root}1!"
+    else:
+        tv_sym = "NSE:" + sym_u.replace("&", "_").replace("-", "_")
+
+    clean_layout = str(layout_id).strip().strip("/")
+    base_url = f"https://www.tradingview.com/chart/{clean_layout}/" if clean_layout else "https://www.tradingview.com/chart/"
+    # Fragment has no spaces so LinkColumn validates and displays cleanly
+    label_frag = raw_sym.replace(" (", "_").replace(")", "").replace(" ", "_")
+    return f"{base_url}?symbol={quote(tv_sym, safe='')}&interval={interval}#{label_frag}"
+
+
+def is_time_in_session(now_ist: datetime, start_hhmm: str, end_hhmm: str) -> bool:
+    if now_ist.weekday() >= 5:
+        return False
+    cur = now_ist.strftime("%H:%M")
+    return start_hhmm <= cur <= end_hhmm
+
+
+# ==============================================================================
+# 3. GITHUB PERSISTENCE (ENCRYPTED UPSTOX VAULT & COMPLETE TRADE JOURNAL)
 # ==============================================================================
 def _gh_headers() -> dict:
     h = {
@@ -272,103 +362,127 @@ def sync_all_signals_to_journal(
         push_journal_to_github(df_combined, sha, f"MoneyFlow Portal journal sync (+{len(new_rows)} new, {updated_count} updated) [skip ci]")
 
 
+# ==============================================================================
+# 4. FAST 5-SECOND LIVE QUOTE ENGINE (UPSTOX BATCH API + YAHOO FALLBACK)
+# ==============================================================================
 def resolve_yf_ticker(symbol: str, asset_type: str) -> str:
     if asset_type == "INDEX":
         return scanner.MAJOR_INDICES.get(symbol, symbol)
     if asset_type == "COMMODITY":
-        return scanner.COMMODITY_FUTURES.get(symbol, symbol)
+        if symbol in scanner.COMMODITY_FUTURES:
+            return scanner.COMMODITY_FUTURES[symbol]
+        u = symbol.upper()
+        if "GOLD" in u:
+            return "GC=F"
+        if "SILVER" in u:
+            return "SI=F"
+        if "CRUDE" in u:
+            return "CL=F"
+        if "NATURAL" in u:
+            return "NG=F"
+        return symbol
     return f"{symbol}.NS"
 
 
-@st.cache_data(ttl=60, show_spinner=False)
-def fetch_live_prices_map(items_tuple: tuple[tuple[str, str], ...], upstox_token: str | None) -> dict[str, float]:
-    prices = {}
-    items = sorted(set(items_tuple))
-    if not items:
-        return prices
+@st.cache_data(ttl=4, show_spinner=False)
+def _fetch_upstox_live_quotes_fast(items_tuple: tuple[tuple[str, str], ...], upstox_token: str) -> dict[str, dict]:
+    """Single Upstox Batch Quote call (4-sec cache) returning {'ltp': float, 'chg_pct': float}."""
+    out = {}
+    if not items_tuple or not upstox_token:
+        return out
+    nse_eq_map, mcx_fut_map, _ = scanner.load_upstox_instrument_maps()
+    key_to_sym = {}
+    for sym, atype in set(items_tuple):
+        if atype == "INDEX":
+            ikey = scanner.UPSTOX_INDEX_KEYS.get(sym)
+        elif atype == "COMMODITY":
+            ikey = mcx_fut_map.get(sym)
+            if not ikey:
+                # Match COMEX/NYMEX label to active MCX future if token is Upstox
+                u = sym.upper()
+                for m_lbl, m_key in mcx_fut_map.items():
+                    if u.split()[0] in m_lbl.upper():
+                        ikey = m_key
+                        break
+        else:
+            ikey = nse_eq_map.get(sym)
+        if ikey:
+            key_to_sym[ikey] = sym
 
-    missing = []
-    if upstox_token:
-        nse_eq_map, mcx_fut_map, _ = scanner.load_upstox_instrument_maps()
-        key_to_sym = {}
-        for sym, atype in items:
-            ikey = scanner.UPSTOX_INDEX_KEYS.get(sym) if atype == "INDEX" else (mcx_fut_map.get(sym) if atype == "COMMODITY" else nse_eq_map.get(sym))
-            if ikey:
-                key_to_sym[ikey] = sym
-            else:
-                missing.append((sym, atype))
+    if not key_to_sym:
+        return out
 
-        if key_to_sym:
-            quotes = scanner.upstox_batch_quotes(list(key_to_sym.keys()), upstox_token)
-            for ikey, sym in key_to_sym.items():
-                q = quotes.get(ikey)
-                if q and q.get("last_price"):
-                    prices[sym] = float(q["last_price"])
-                else:
-                    missing.append((sym, "STOCK"))
-    else:
-        missing = items
+    quotes = scanner.upstox_batch_quotes(list(key_to_sym.keys()), upstox_token)
+    for ikey, sym in key_to_sym.items():
+        q = quotes.get(ikey)
+        if not q or not q.get("last_price"):
+            continue
+        ltp = float(q["last_price"])
+        net_chg = q.get("net_change")
+        ohlc = q.get("ohlc") or {}
+        if net_chg is not None and ltp > 0:
+            prev_close = ltp - float(net_chg)
+        else:
+            prev_close = float(ohlc.get("close") or ohlc.get("open") or ltp)
+        chg_pct = ((ltp - prev_close) / prev_close * 100.0) if prev_close > 0 else 0.0
+        out[sym] = {"ltp": ltp, "chg_pct": round(chg_pct, 2)}
+    return out
 
-    yf_map = {resolve_yf_ticker(sym, atype): sym for sym, atype in missing if sym not in prices}
-    yf_tickers = list(yf_map.keys())
-    for start in range(0, len(yf_tickers), 40):
-        batch = yf_tickers[start : start + 40]
+
+@st.cache_data(ttl=25, show_spinner=False)
+def _fetch_yf_live_quotes_fallback(items_tuple: tuple[tuple[str, str], ...]) -> dict[str, dict]:
+    """Yahoo Finance fallback (25-sec cache to avoid rate limits)."""
+    out = {}
+    yf_map = {resolve_yf_ticker(sym, atype): sym for sym, atype in set(items_tuple)}
+    tickers = list(yf_map.keys())
+    for start in range(0, len(tickers), 40):
+        batch = tickers[start : start + 40]
         try:
             df_b = yf.download(tickers=batch, period="5d", interval="5m", group_by="ticker", auto_adjust=False, threads=True, progress=False)
             for tk in batch:
                 sub = scanner.extract_ticker_df(df_b, tk)
-                if not sub.empty:
-                    prices[yf_map[tk]] = float(sub["Close"].iloc[-1])
+                if sub.empty:
+                    continue
+                ltp = float(sub["Close"].iloc[-1])
+                dates = sub.index.date
+                prev_bars = sub[dates < dates[-1]]
+                prev_c = float(prev_bars["Close"].iloc[-1]) if not prev_bars.empty else float(sub["Open"].iloc[0])
+                chg_pct = ((ltp - prev_c) / prev_c * 100.0) if prev_c > 0 else 0.0
+                out[yf_map[tk]] = {"ltp": ltp, "chg_pct": round(chg_pct, 2)}
         except Exception:
             pass
-    return prices
+    return out
 
 
-def enrich_journal_with_live_data(df_j: pd.DataFrame, upstox_token: str | None) -> pd.DataFrame:
-    if df_j.empty:
-        return df_j
-    df = df_j.copy()
-    pairs = tuple(zip(df["Symbol"].astype(str), df["Type"].astype(str)))
-    live_map = fetch_live_prices_map(pairs, upstox_token)
+def get_live_quotes_fast(items: list[tuple[str, str]], upstox_token: str | None) -> dict[str, dict]:
+    unique_items = tuple(sorted(set(items)))
+    if not unique_items:
+        return {}
+    res = {}
+    if upstox_token:
+        res = _fetch_upstox_live_quotes_fast(unique_items, upstox_token)
+    missing = tuple(it for it in unique_items if it[0] not in res)
+    if missing:
+        fb = _fetch_yf_live_quotes_fallback(missing)
+        res.update(fb)
+    return res
 
-    live_prices, pts_moves, statuses = [], [], []
-    for _, row in df.iterrows():
-        sym   = str(row["Symbol"])
-        sig_p = float(row["Signal_Price"])
-        sl_p  = float(row["SL"])
-        tp1_p = float(row["TP1"])
-        tp2_p = float(row["TP2"])
-        side  = str(row["Side"])
-        dec   = 3 if (str(row["Type"]) == "COMMODITY" and sig_p < 15) else 2
 
-        cur_p = live_map.get(sym, np.nan)
-        if np.isnan(cur_p):
-            live_prices.append(np.nan)
-            pts_moves.append("N/A")
-            statuses.append("⏳ WAITING")
-            continue
-
-        cur_p_r = round(cur_p, dec)
-        diff = (cur_p_r - sig_p) if side == "BUY" else (sig_p - cur_p_r)
-        pct  = (diff / sig_p) * 100.0 if sig_p != 0 else 0.0
-
-        if side == "BUY":
-            st_label = "🎯 TP 2 HIT" if cur_p_r >= tp2_p else ("✅ TP 1 HIT" if cur_p_r >= tp1_p else ("🛑 SL HIT" if cur_p_r <= sl_p else "⏳ RUNNING"))
-        else:
-            st_label = "🎯 TP 2 HIT" if cur_p_r <= tp2_p else ("✅ TP 1 HIT" if cur_p_r <= tp1_p else ("🛑 SL HIT" if cur_p_r >= sl_p else "⏳ RUNNING"))
-
-        live_prices.append(cur_p_r)
-        pts_moves.append(f"{diff:+.{dec}f} ({pct:+.2f}%)")
-        statuses.append(st_label)
-
-    df["Live_Price"] = live_prices
-    df["Move"]       = pts_moves
-    df["Status"]     = statuses
-    return df
+def compute_live_signal_status(sig_p: float, cur_p: float, sl_p: float, tp1_p: float, tp2_p: float, side: str, dec: int) -> tuple[float, str, str]:
+    if np.isnan(cur_p):
+        return np.nan, "N/A", "⏳ WAITING"
+    cur_r = round(cur_p, dec)
+    diff = (cur_r - sig_p) if side == "BUY" else (sig_p - cur_r)
+    pct  = (diff / sig_p) * 100.0 if sig_p != 0 else 0.0
+    if side == "BUY":
+        st_lbl = "🎯 TP 2 HIT" if cur_r >= tp2_p else ("✅ TP 1 HIT" if cur_r >= tp1_p else ("🛑 SL HIT" if cur_r <= sl_p else "⏳ RUNNING"))
+    else:
+        st_lbl = "🎯 TP 2 HIT" if cur_r <= tp2_p else ("✅ TP 1 HIT" if cur_r <= tp1_p else ("🛑 SL HIT" if cur_r >= sl_p else "⏳ RUNNING"))
+    return cur_r, f"{diff:+.{dec}f} ({pct:+.2f}%)", st_lbl
 
 
 # ==============================================================================
-# 3. CACHED DATA FETCHING FUNCTIONS
+# 5. CACHED HEAVY SCANNING FUNCTIONS (5-MIN CYCLE)
 # ==============================================================================
 @st.cache_data(ttl=240, show_spinner=False)
 def cached_fno_list() -> list[str]:
@@ -440,7 +554,7 @@ def cached_1h_scan_all(
 
 
 # ==============================================================================
-# 4. LOAD TOKEN, LIVE NIFTY SENTIMENT & SIDEBAR CONTROLS
+# 6. LOAD TOKEN, LIVE SENTIMENT & SIDEBAR CONTROLS
 # ==============================================================================
 active_upstox_token, token_meta = load_remote_upstox_token()
 days_used, days_left, next_refresh_date = get_token_days_status(token_meta)
@@ -453,9 +567,14 @@ if "sentiment_selector" not in st.session_state:
 with st.sidebar:
     st.header("💰 MoneyFlow Portal")
 
-    st.subheader("1. Auto-Scan (Every 5 Minutes)")
+    st.subheader("1. Live Feed & Auto-Scan")
+    live_5s_enabled = st.checkbox(
+        "⚡ 5-Second Live Price Feed",
+        value=True,
+        help="Updates Top Ticker Bar & table Live LTP every 5 seconds without reloading the full scanner."
+    )
     auto_refresh = st.checkbox("🔄 Auto-Scan Every 5 Minutes", value=True)
-    if st.button("⚡ Scan Now (Force Refresh)", use_container_width=True, key="btn_force_refresh"):
+    if st.button("⚡ Force Full Scan Now", use_container_width=True, key="btn_force_refresh"):
         st.cache_data.clear()
         st.rerun()
 
@@ -465,19 +584,14 @@ with st.sidebar:
         "Select Sentiment Mode:",
         options=["Bullish", "Bearish", "All"],
         key="sentiment_selector",
-        horizontal=True,
-        help="Bullish = Top Bullish Sector BUY stocks | Bearish = Top Bearish Sector SELL stocks | All = Both sides"
+        horizontal=True
     )
     top_n_sectors = st.select_slider(
         "Top Money-Flow Sectors (5M Alerts):",
         options=[2, 3],
-        value=3,
-        help="5M Alerts only include F&O stocks from the Top 2 or Top 3 Money-Flow sectors."
+        value=3
     )
-    apply_sector_filter = st.checkbox(
-        "Link Top Sector Money Flow to 5M Alerts",
-        value=True
-    )
+    apply_sector_filter = st.checkbox("Link Top Sector Money Flow to 5M Alerts", value=True)
 
     st.divider()
     st.subheader("3. Markets & Filter Thresholds")
@@ -488,11 +602,19 @@ with st.sidebar:
     min_rvol    = st.slider("Min RVOL (Strictly Greater Than)", 1.50, 6.00, 3.00, 0.25)
     min_adx     = st.slider("Min ADX Strength", 10.0, 40.0, 20.0, 1.0)
     min_1h_body = st.slider("1H Crossover Min Body (%)", 30, 80, 50, 5)
-    strict_age  = st.checkbox(
-        "Strict 5m Candle Age Guard",
-        value=False,
-        help="Enable during live market hours to hide signals older than 5 minutes."
-    )
+    strict_age  = st.checkbox("Strict 5m Candle Age Guard", value=False)
+
+    with st.expander("🕒 Trading Hours & TradingView", expanded=False):
+        nse_start = st.text_input("NSE Open (HH:MM IST)", value="09:15", key="nse_open_t")
+        nse_end   = st.text_input("NSE Close (HH:MM IST)", value="15:30", key="nse_close_t")
+        mcx_start = st.text_input("MCX Open (HH:MM IST)", value="09:00", key="mcx_open_t")
+        mcx_end   = st.text_input("MCX Close (HH:MM IST)", value="23:55", key="mcx_close_t")
+        tv_layout_id = st.text_input(
+            "TradingView Layout ID (Optional)",
+            value="",
+            placeholder="e.g. XyZ12AbC (blank = default chart)",
+            key="tv_layout_id"
+        )
 
     st.divider()
     st.subheader("🔐 Admin Access")
@@ -562,7 +684,7 @@ if is_admin:
                     except Exception as exc:
                         st.error(f"Encryption error: {exc}")
 
-# Auto-Refresh every 5 minutes (300,000 ms)
+# Auto-Scan full refresh every 5 minutes (300,000 ms)
 if auto_refresh:
     if HAS_AUTOREFRESH:
         st_autorefresh(interval=300_000, key="moneyflow_auto_5m_tick")
@@ -573,17 +695,67 @@ if auto_refresh:
         )
 
 
+# Fragment helper for 5-second live price updates
+def _live_fragment_decorator(enabled: bool, seconds: int = 5):
+    if enabled and hasattr(st, "fragment"):
+        return st.fragment(run_every=seconds)
+    return lambda fn: fn
+
+
 # ==============================================================================
-# 5. TABLE FORMATTING HELPER
+# 7. TABLE STYLING WITH LIVE 5-SEC LTP & CLICKABLE TRADINGVIEW LINKS
 # ==============================================================================
-def style_signal_table(df: pd.DataFrame, is_1h: bool = False):
+TV_LINK_COL_CFG = {
+    "Symbol": st.column_config.LinkColumn(
+        "Symbol (Chart)",
+        help="Click to open live chart on TradingView",
+        display_text=r"#(.+)$"
+    )
+}
+
+
+def format_signal_table_live(df: pd.DataFrame, live_quotes: dict, is_1h: bool = False) -> pd.DataFrame:
     if df.empty:
         return df
     out = df.copy()
-    out["Side"] = out["Side"].map({"BUY": "🟢 BUY", "SELL": "🔴 SELL"})
+    tf_interval = "60" if is_1h else "5"
+
+    live_ltps, live_moves, live_statuses, tv_urls = [], [], [], []
+    for _, row in out.iterrows():
+        sym   = str(row["Symbol"])
+        atype = str(row["Type"])
+        side  = str(row["Side"])
+        sig_p = float(row["LTP"])
+        sl_p  = float(row["SL"])
+        tp1_p = float(row["TP1"])
+        tp2_p = float(row["TP2"])
+        dec   = 3 if (atype == "COMMODITY" and sig_p < 15) else 2
+
+        q = live_quotes.get(sym)
+        cur_p = float(q["ltp"]) if q else np.nan
+        cur_r, mv_txt, st_lbl = compute_live_signal_status(sig_p, cur_p, sl_p, tp1_p, tp2_p, side, dec)
+
+        live_ltps.append(cur_r)
+        live_moves.append(mv_txt)
+        live_statuses.append(st_lbl)
+        tv_urls.append(build_tradingview_url(sym, atype, interval=tf_interval, layout_id=tv_layout_id))
+
+    out["Symbol"]      = tv_urls
+    out["Live_LTP"]    = live_ltps
+    out["Live_Move"]   = live_moves
+    out["Live_Status"] = live_statuses
+    out["Side"]        = out["Side"].map({"BUY": "🟢 BUY", "SELL": "🔴 SELL"})
+
     if is_1h:
-        cols = ["Symbol", "Sector", "Side", "LTP", "EMA30_60m", "EMA200_30m", "ADX", "SL", "TP1", "TP2", "Candle_IST"]
+        cols = [
+            "Symbol", "Sector", "Side", "LTP", "Live_LTP", "Live_Move", "Live_Status",
+            "EMA30_60m", "EMA200_30m", "ADX", "SL", "TP1", "TP2", "Candle_IST"
+        ]
         rename_map = {
+            "LTP": "Signal Rate",
+            "Live_LTP": "Live LTP",
+            "Live_Move": "Move",
+            "Live_Status": "Status",
             "EMA30_60m": "60m 30 EMA",
             "EMA200_30m": "30m 200 EMA",
             "TP1": "TP 1",
@@ -591,13 +763,21 @@ def style_signal_table(df: pd.DataFrame, is_1h: bool = False):
             "Candle_IST": "Candle (IST)"
         }
     else:
-        cols = ["Symbol", "Sector", "Side", "LTP", "R_Factor", "ADX", "SL", "TP1", "TP2", "Candle_IST"]
+        cols = [
+            "Symbol", "Sector", "Side", "LTP", "Live_LTP", "Live_Move", "Live_Status",
+            "R_Factor", "ADX", "SL", "TP1", "TP2", "Candle_IST"
+        ]
         rename_map = {
+            "LTP": "Signal Rate",
+            "Live_LTP": "Live LTP",
+            "Live_Move": "Move",
+            "Live_Status": "Status",
             "R_Factor": "RVOL",
             "TP1": "TP 1",
             "TP2": "TP 2",
             "Candle_IST": "Candle (IST)"
         }
+
     avail = [c for c in cols if c in out.columns]
     out = out[avail].rename(columns=rename_map)
     if "RVOL" in out.columns:
@@ -606,12 +786,12 @@ def style_signal_table(df: pd.DataFrame, is_1h: bool = False):
 
 
 # ==============================================================================
-# 6. RUN ENGINE & CLASSIFY SIGNALS
+# 8. RUN ENGINE & CLASSIFY SIGNALS
 # ==============================================================================
 now_ist = datetime.now(scanner.IST)
 now_str = now_ist.strftime("%d-%b-%Y %I:%M %p IST")
-nse_open = scanner.is_nse_market_open(now_ist)
-mcx_open = scanner.is_mcx_market_open(now_ist)
+nse_open = is_time_in_session(now_ist, nse_start.strip(), nse_end.strip())
+mcx_open = is_time_in_session(now_ist, mcx_start.strip(), mcx_end.strip())
 
 with st.spinner("Scanning Sector Money Flow, Indices, NSE F&O Stocks & Commodities..."):
     fno_symbols = cached_fno_list()
@@ -648,14 +828,14 @@ tagged_1h_all, eligible_1h = scanner.classify_signals_for_telegram(
     apply_sector_filter=False
 )
 
-# Sync ALL Bullish & Bearish signals to Journal
 sync_all_signals_to_journal(tagged_5m_all, tagged_1h_all)
 
+
 # ==============================================================================
-# 7. HEADER & KPI SUMMARY
+# 9. HEADER + 5-SECOND LIVE TICKER BAR (CLICKABLE TRADINGVIEW CARDS)
 # ==============================================================================
-nse_badge = '<span class="badge-open">NSE OPEN</span>' if nse_open else '<span class="badge-closed">NSE CLOSED</span>'
-mcx_badge = '<span class="badge-open">MCX OPEN</span>' if mcx_open else '<span class="badge-closed">MCX CLOSED</span>'
+nse_badge = f'<span class="badge-open">NSE OPEN ({nse_start}–{nse_end})</span>' if nse_open else f'<span class="badge-closed">NSE CLOSED ({nse_start}–{nse_end})</span>'
+mcx_badge = f'<span class="badge-open">MCX OPEN ({mcx_start}–{mcx_end})</span>' if mcx_open else f'<span class="badge-closed">MCX CLOSED ({mcx_start}–{mcx_end})</span>'
 api_badge = f'<span class="badge-api">DATA: {src_5m}</span>'
 
 if sent_key == "BULLISH":
@@ -669,18 +849,68 @@ else:
     sent_badge = '<span class="badge-all">🌐 MODE: ALL — Bullish & Bearish</span>'
 
 live_s_txt = live_sent_info.get("sentiment", "ALL")
-auto_txt = "🔄 Auto-Scan: ON (5m)" if auto_refresh else "⏸️ Auto-Scan: OFF"
+feed_txt = "⚡ Live LTP: 5s ON" if live_5s_enabled else "⏸️ Live LTP: OFF"
 
 st.markdown(f"""
 <div class="portal-header">
-    <h2>💰 MoneyFlow Portal — Sector Money Flow & Live Signals</h2>
-    <p>🕒 {now_str} &nbsp;|&nbsp; {auto_txt} &nbsp;|&nbsp; {nse_badge} &nbsp; {mcx_badge} &nbsp; {api_badge}</p>
+    <h2>💰 MoneyFlow Portal — Live Prices & Sector Money Flow</h2>
+    <p>🕒 {now_str} &nbsp;|&nbsp; {feed_txt} &nbsp;|&nbsp; {nse_badge} &nbsp; {mcx_badge} &nbsp; {api_badge}</p>
     <p style="margin-top:8px;">
         {sent_badge} &nbsp;
-        <small style="color:#cbd5e1;">Live NIFTY 50: <b>{live_sent_info['ltp']}</b> ({live_sent_info['chg_pct']:+.2f}%) • Auto-Sentiment: <b>{live_s_txt}</b></small>
+        <small style="color:#cbd5e1;">Auto-Sentiment: <b>{live_s_txt}</b> &nbsp;•&nbsp; Click any Index / Stock / Commodity to open TradingView Chart</small>
     </p>
 </div>
 """, unsafe_allow_html=True)
+
+TICKER_WATCHLIST = [
+    ("NIFTY 50",                 "INDEX",     "NIFTY 50",     ""),
+    ("BANK NIFTY",               "INDEX",     "BANK NIFTY",   ""),
+    ("FIN NIFTY",                "INDEX",     "FIN NIFTY",    ""),
+    ("MIDCAP NIFTY",             "INDEX",     "MIDCAP NIFTY", ""),
+    ("GOLD FUTURE (MCX)" if active_upstox_token else "GOLD FUTURE (COMEX)",       "COMMODITY", "GOLD",      "₹" if active_upstox_token else "$"),
+    ("CRUDE OIL FUTURE (MCX)" if active_upstox_token else "CRUDE OIL FUTURE (NYMEX)", "COMMODITY", "CRUDE OIL", "₹" if active_upstox_token else "$"),
+]
+
+
+@_live_fragment_decorator(live_5s_enabled, seconds=5)
+def render_live_ticker_bar():
+    pairs = [(sym, atype) for sym, atype, _, _ in TICKER_WATCHLIST]
+    quotes = get_live_quotes_fast(pairs, active_upstox_token)
+    tick_time = datetime.now(scanner.IST).strftime("%I:%M:%S %p IST")
+
+    cards_html = []
+    for sym, atype, short_lbl, cur_sym in TICKER_WATCHLIST:
+        q = quotes.get(sym)
+        tv_url = build_tradingview_url(sym, atype, interval="5", layout_id=tv_layout_id)
+        if q:
+            ltp_val = q["ltp"]
+            chg = q["chg_pct"]
+            chg_cls = "chg-up" if chg > 0 else ("chg-dn" if chg < 0 else "chg-fl")
+            arrow = "▲" if chg > 0 else ("▼" if chg < 0 else "•")
+            price_str = f"{cur_sym}{ltp_val:,.2f}"
+            chg_str = f'<span class="{chg_cls}">{arrow} {chg:+.2f}%</span>'
+        else:
+            price_str = "—"
+            chg_str = '<span class="chg-fl">Loading...</span>'
+
+        cards_html.append(
+            f'<a class="ticker-card" href="{tv_url}" target="_blank" rel="noopener noreferrer">'
+            f'<div class="ticker-name"><span>{short_lbl}</span><span>↗ TV</span></div>'
+            f'<div class="ticker-price">{price_str}</div>'
+            f'<div>{chg_str}</div>'
+            f'</a>'
+        )
+
+    st.markdown(
+        f'<div style="font-size:0.78rem;color:#64748b;margin-bottom:5px;">'
+        f'<span class="live-dot"></span><b>Live Market Ticker</b> — Last updated: <b>{tick_time}</b> (Click card to open TradingView)'
+        f'</div>'
+        f'<div class="ticker-strip">{"".join(cards_html)}</div>',
+        unsafe_allow_html=True
+    )
+
+
+render_live_ticker_bar()
 
 if is_admin:
     df_journal_raw, journal_sha = load_persistent_journal()
@@ -700,15 +930,16 @@ tab_sector, tab_5m, tab_1h, tab_journal = st.tabs([
     "💰 Sector Money Flow",
     "⚡ 5 Minute Live Alert",
     "🚀 1 Hour Scan",
-    "📒 Trade Journal (Admin Only)" if not is_admin else "📒 Trade Journal (Live Price)"
+    "📒 Trade Journal (Admin Only)" if not is_admin else "📒 Trade Journal (Live 5s)"
 ])
 
-# ------------------------------------------------------------------------------
-# TAB 1: SECTOR MONEY FLOW
-# ------------------------------------------------------------------------------
+
+# ==============================================================================
+# TAB 1: SECTOR MONEY FLOW (WITH 5s LIVE DRILL-DOWN + TRADINGVIEW LINKS)
+# ==============================================================================
 with tab_sector:
     if sector_df.empty:
-        st.info("Sector Money Flow data is currently unavailable. Click Force Refresh to retry.")
+        st.info("Sector Money Flow data is currently unavailable. Click Force Full Scan to retry.")
     else:
         sc1, sc2 = st.columns(2)
         with sc1:
@@ -750,27 +981,52 @@ with tab_sector:
         )
 
         st.divider()
-        st.subheader("🔍 Sector Stock Drill-Down")
+        st.subheader("🔍 Sector Stock Drill-Down (Live 5s LTP + Clickable TradingView)")
         sec_choices = sector_df["Sector"].tolist()
         picked_sec = st.selectbox("Select a Sector to inspect constituent F&O stocks:", sec_choices, key="drill_sector")
-        if picked_sec and not stock_flow_df.empty:
+
+        @_live_fragment_decorator(live_5s_enabled, seconds=5)
+        def render_sector_drill_live():
+            if not picked_sec or stock_flow_df.empty:
+                return
             sub_s = stock_flow_df[stock_flow_df["Sector"] == picked_sec].sort_values(by="Net_Flow_Cr", ascending=False).copy()
-            sub_s["Chg_Pct"] = sub_s["Chg_Pct"].apply(lambda x: f"{x:+.2f}%")
+            pairs = [(sym, "STOCK") for sym in sub_s["Symbol"].tolist()]
+            lquotes = get_live_quotes_fast(pairs, active_upstox_token)
+
+            live_ltps, live_chgs, tv_links = [], [], []
+            for _, r in sub_s.iterrows():
+                sym = str(r["Symbol"])
+                q = lquotes.get(sym)
+                live_ltps.append(round(q["ltp"], 2) if q else r["LTP"])
+                c_val = q["chg_pct"] if q else r["Chg_Pct"]
+                live_chgs.append(f"{c_val:+.2f}%")
+                tv_links.append(build_tradingview_url(sym, "STOCK", interval="5", layout_id=tv_layout_id))
+
+            sub_s["Symbol"]      = tv_links
+            sub_s["LTP"]         = live_ltps
+            sub_s["Chg_Pct"]     = live_chgs
             sub_s["Turnover_Cr"] = sub_s["Turnover_Cr"].apply(lambda x: f"₹{x:,.2f} Cr")
             sub_s["Net_Flow_Cr"] = sub_s["Net_Flow_Cr"].apply(lambda x: f"₹{x:+,.2f} Cr")
+
+            st.caption(f"⚡ Live LTP synced at {datetime.now(scanner.IST).strftime('%I:%M:%S %p IST')} — Click any stock name to open 5m TradingView chart.")
             st.dataframe(
                 sub_s[["Symbol", "LTP", "Chg_Pct", "Turnover_Cr", "Net_Flow_Cr", "Volume"]].rename(columns={
+                    "LTP": "Live LTP",
                     "Chg_Pct": "% Chg",
                     "Turnover_Cr": "Turnover",
                     "Net_Flow_Cr": "Net Flow"
                 }),
                 use_container_width=True,
-                hide_index=True
+                hide_index=True,
+                column_config=TV_LINK_COL_CFG
             )
 
-# ------------------------------------------------------------------------------
-# TAB 2: 5 MINUTE LIVE ALERT
-# ------------------------------------------------------------------------------
+        render_sector_drill_live()
+
+
+# ==============================================================================
+# TAB 2: 5 MINUTE LIVE ALERT (LIVE 5s LTP + CLICKABLE 5M TRADINGVIEW CHARTS)
+# ==============================================================================
 with tab_5m:
     if apply_sector_filter:
         st.info(f"💰 **Active Sector Filter ({sentiment_mode} Mode):** Showing F&O stocks with `RVOL > {min_rvol}x` from Top {top_n_sectors} Sectors: **{', '.join(active_top_display) or 'All'}**")
@@ -806,29 +1062,39 @@ with tab_5m:
 
     display_5m = eligible_5m if view_scope_5m.startswith("Alert") else tagged_5m_all
 
-    if not display_5m:
-        st.info(f"No 5-minute signals matched (Mode: {sentiment_mode}, Top {top_n_sectors} Sectors, RVOL > {min_rvol}x).")
-    else:
+    @_live_fragment_decorator(live_5s_enabled, seconds=5)
+    def render_5m_tables_live():
+        if not display_5m:
+            st.info(f"No 5-minute signals matched (Mode: {sentiment_mode}, Top {top_n_sectors} Sectors, RVOL > {min_rvol}x).")
+            return
+
+        pairs = [(s["Symbol"], s["Type"]) for s in display_5m]
+        lquotes = get_live_quotes_fast(pairs, active_upstox_token)
+        st.caption(f"⚡ 5-Sec Live LTP updated: {datetime.now(scanner.IST).strftime('%I:%M:%S %p IST')} — Click any Symbol to open 5m TradingView chart.")
+
         df_5m_all = pd.DataFrame(display_5m)
 
         df_5m_comm = df_5m_all[df_5m_all["Type"] == "COMMODITY"]
         if not df_5m_comm.empty:
             st.subheader(f"🛢️ Commodity Futures ({len(df_5m_comm)})")
-            st.dataframe(style_signal_table(df_5m_comm, is_1h=False), use_container_width=True, hide_index=True)
+            st.dataframe(format_signal_table_live(df_5m_comm, lquotes, is_1h=False), use_container_width=True, hide_index=True, column_config=TV_LINK_COL_CFG)
 
         df_5m_idx = df_5m_all[df_5m_all["Type"] == "INDEX"]
         if not df_5m_idx.empty:
             st.subheader(f"🏛️ Major Indices ({len(df_5m_idx)})")
-            st.dataframe(style_signal_table(df_5m_idx, is_1h=False), use_container_width=True, hide_index=True)
+            st.dataframe(format_signal_table_live(df_5m_idx, lquotes, is_1h=False), use_container_width=True, hide_index=True, column_config=TV_LINK_COL_CFG)
 
         df_5m_stk = df_5m_all[df_5m_all["Type"] == "STOCK"].sort_values(by="R_Factor", ascending=False)
         if not df_5m_stk.empty:
             st.subheader(f"📈 NSE F&O Stocks — RVOL > {min_rvol}x ({len(df_5m_stk)})")
-            st.dataframe(style_signal_table(df_5m_stk, is_1h=False), use_container_width=True, hide_index=True)
+            st.dataframe(format_signal_table_live(df_5m_stk, lquotes, is_1h=False), use_container_width=True, hide_index=True, column_config=TV_LINK_COL_CFG)
 
-# ------------------------------------------------------------------------------
-# TAB 3: 1 HOUR SCAN
-# ------------------------------------------------------------------------------
+    render_5m_tables_live()
+
+
+# ==============================================================================
+# TAB 3: 1 HOUR SCAN (LIVE 5s LTP + CLICKABLE 1H TRADINGVIEW CHARTS)
+# ==============================================================================
 with tab_1h:
     col_f2, col_b3, col_b4 = st.columns([2, 1, 1])
     with col_f2:
@@ -858,29 +1124,39 @@ with tab_1h:
 
     display_1h = eligible_1h if view_scope_1h.startswith("Sentiment") else tagged_1h_all
 
-    if not display_1h:
-        st.info(f"No 1-hour EMA crossover signals matched (Mode: {sentiment_mode}).")
-    else:
+    @_live_fragment_decorator(live_5s_enabled, seconds=5)
+    def render_1h_tables_live():
+        if not display_1h:
+            st.info(f"No 1-hour EMA crossover signals matched (Mode: {sentiment_mode}).")
+            return
+
+        pairs = [(s["Symbol"], s["Type"]) for s in display_1h]
+        lquotes = get_live_quotes_fast(pairs, active_upstox_token)
+        st.caption(f"⚡ 5-Sec Live LTP updated: {datetime.now(scanner.IST).strftime('%I:%M:%S %p IST')} — Click any Symbol to open 1H TradingView chart.")
+
         df_1h_all = pd.DataFrame(display_1h)
 
         df_1h_comm = df_1h_all[df_1h_all["Type"] == "COMMODITY"]
         if not df_1h_comm.empty:
             st.subheader(f"🛢️ Commodity Futures ({len(df_1h_comm)})")
-            st.dataframe(style_signal_table(df_1h_comm, is_1h=True), use_container_width=True, hide_index=True)
+            st.dataframe(format_signal_table_live(df_1h_comm, lquotes, is_1h=True), use_container_width=True, hide_index=True, column_config=TV_LINK_COL_CFG)
 
         df_1h_idx = df_1h_all[df_1h_all["Type"] == "INDEX"]
         if not df_1h_idx.empty:
             st.subheader(f"🏛️ Major Indices ({len(df_1h_idx)})")
-            st.dataframe(style_signal_table(df_1h_idx, is_1h=True), use_container_width=True, hide_index=True)
+            st.dataframe(format_signal_table_live(df_1h_idx, lquotes, is_1h=True), use_container_width=True, hide_index=True, column_config=TV_LINK_COL_CFG)
 
         df_1h_stk = df_1h_all[df_1h_all["Type"] == "STOCK"].sort_values(by=["Side", "Symbol"])
         if not df_1h_stk.empty:
             st.subheader(f"📈 NSE F&O Stocks — 1H EMA Crossover ({len(df_1h_stk)})")
-            st.dataframe(style_signal_table(df_1h_stk, is_1h=True), use_container_width=True, hide_index=True)
+            st.dataframe(format_signal_table_live(df_1h_stk, lquotes, is_1h=True), use_container_width=True, hide_index=True, column_config=TV_LINK_COL_CFG)
 
-# ------------------------------------------------------------------------------
-# TAB 4: TRADE JOURNAL (STRICTLY ADMIN-ONLY — ALL SIGNALS + TELEGRAM STATUS)
-# ------------------------------------------------------------------------------
+    render_1h_tables_live()
+
+
+# ==============================================================================
+# TAB 4: TRADE JOURNAL (ADMIN-ONLY — 5s LIVE LTP + CLICKABLE TRADINGVIEW)
+# ==============================================================================
 with tab_journal:
     if not is_admin:
         st.warning("🔒 **Restricted Area (Admin Only):** ট্রেড জার্নাল, লাইভ প্রাইস ট্র্যাকার এবং Upstox API টোকেন ম্যানেজার শুধুমাত্র অ্যাডমিনের জন্য সংরক্ষিত।")
@@ -897,97 +1173,131 @@ with tab_journal:
         if df_journal_raw.empty:
             st.info("Journal is currently empty. Both Bullish and Bearish signals will automatically be logged here with Telegram status.")
         else:
-            with st.spinner("Fetching Current Live Prices (LTP) for Journal..."):
-                df_j_live = enrich_journal_with_live_data(df_journal_raw, active_upstox_token)
-
             jf1, jf2, jf3, jf4, jf5 = st.columns([1.1, 0.8, 1.0, 0.9, 1.1])
             with jf1:
-                dates_avail = ["All Dates"] + sorted(df_j_live["Date_IST"].dropna().unique().tolist(), reverse=True)
+                dates_avail = ["All Dates"] + sorted(df_journal_raw["Date_IST"].dropna().unique().tolist(), reverse=True)
                 sel_date = st.selectbox("Date:", dates_avail, key="j_date")
             with jf2:
                 sel_tf = st.selectbox("TF:", ["All", "5M", "1H"], key="j_tf")
             with jf3:
-                secs_avail = ["All Sectors"] + sorted(df_j_live["Sector"].dropna().astype(str).unique().tolist())
+                secs_avail = ["All Sectors"] + sorted(df_journal_raw["Sector"].dropna().astype(str).unique().tolist())
                 sel_sec = st.selectbox("Sector:", secs_avail, key="j_sec")
             with jf4:
                 sel_side = st.selectbox("Signal:", ["All", "BUY", "SELL"], key="j_side")
             with jf5:
                 sel_tg = st.selectbox("Telegram:", ["All", "✅ Sent", "⏭️ Not Sent"], key="j_tg")
 
-            df_view = df_j_live.copy()
-            if sel_date != "All Dates":
-                df_view = df_view[df_view["Date_IST"] == sel_date]
-            if sel_tf != "All":
-                df_view = df_view[df_view["Timeframe"] == sel_tf]
-            if sel_sec != "All Sectors":
-                df_view = df_view[df_view["Sector"].astype(str) == sel_sec]
-            if sel_side != "All":
-                df_view = df_view[df_view["Side"] == sel_side]
-            if sel_tg == "✅ Sent":
-                df_view = df_view[df_view["Telegram_Sent"].astype(str).str.upper() == "YES"]
-            elif sel_tg == "⏭️ Not Sent":
-                df_view = df_view[df_view["Telegram_Sent"].astype(str).str.upper() != "YES"]
+            @_live_fragment_decorator(live_5s_enabled, seconds=5)
+            def render_live_journal_table():
+                df_view = df_journal_raw.copy()
+                if sel_date != "All Dates":
+                    df_view = df_view[df_view["Date_IST"] == sel_date]
+                if sel_tf != "All":
+                    df_view = df_view[df_view["Timeframe"] == sel_tf]
+                if sel_sec != "All Sectors":
+                    df_view = df_view[df_view["Sector"].astype(str) == sel_sec]
+                if sel_side != "All":
+                    df_view = df_view[df_view["Side"] == sel_side]
+                if sel_tg == "✅ Sent":
+                    df_view = df_view[df_view["Telegram_Sent"].astype(str).str.upper() == "YES"]
+                elif sel_tg == "⏭️ Not Sent":
+                    df_view = df_view[df_view["Telegram_Sent"].astype(str).str.upper() != "YES"]
 
-            jm1, jm2, jm3, jm4, jm5 = st.columns(5)
-            sent_cnt    = int((df_view["Telegram_Sent"].astype(str).str.upper() == "YES").sum())
-            not_sent_c  = len(df_view) - sent_cnt
-            tp_hits     = int(df_view["Status"].str.contains("TP 1|TP 2", na=False).sum())
-            sl_hits     = int(df_view["Status"].str.contains("SL HIT", na=False).sum())
-            jm1.metric("📋 Total Logged", len(df_view))
-            jm2.metric("✅ Sent to Telegram", sent_cnt)
-            jm3.metric("⏭️ Not Sent", not_sent_c)
-            jm4.metric("🎯 Target Hit", tp_hits)
-            jm5.metric("🛑 SL Hit", sl_hits)
+                pairs = list(zip(df_view["Symbol"].astype(str), df_view["Type"].astype(str)))
+                lquotes = get_live_quotes_fast(pairs, active_upstox_token)
 
-            jb1, jb2, jb3 = st.columns([1, 1, 1])
-            with jb1:
-                if st.button("⚡ Refresh Live LTP Now", use_container_width=True, key="btn_refresh_ltp"):
-                    fetch_live_prices_map.clear()
-                    st.rerun()
-            with jb2:
-                export_cols = [
+                live_prices, pts_moves, statuses, tv_urls = [], [], [], []
+                for _, row in df_view.iterrows():
+                    sym   = str(row["Symbol"])
+                    atype = str(row["Type"])
+                    sig_p = float(row["Signal_Price"])
+                    sl_p  = float(row["SL"])
+                    tp1_p = float(row["TP1"])
+                    tp2_p = float(row["TP2"])
+                    side  = str(row["Side"])
+                    tf_iv = "60" if str(row["Timeframe"]).upper() == "1H" else "5"
+                    dec   = 3 if (atype == "COMMODITY" and sig_p < 15) else 2
+
+                    q = lquotes.get(sym)
+                    cur_p = float(q["ltp"]) if q else np.nan
+                    cur_r, mv_txt, st_lbl = compute_live_signal_status(sig_p, cur_p, sl_p, tp1_p, tp2_p, side, dec)
+
+                    live_prices.append(cur_r)
+                    pts_moves.append(mv_txt)
+                    statuses.append(st_lbl)
+                    tv_urls.append(build_tradingview_url(sym, atype, interval=tf_iv, layout_id=tv_layout_id))
+
+                df_view["Live_Price"] = live_prices
+                df_view["Move"]       = pts_moves
+                df_view["Status"]     = statuses
+
+                jm1, jm2, jm3, jm4, jm5 = st.columns(5)
+                sent_cnt   = int((df_view["Telegram_Sent"].astype(str).str.upper() == "YES").sum())
+                not_sent_c = len(df_view) - sent_cnt
+                tp_hits    = int(df_view["Status"].str.contains("TP 1|TP 2", na=False).sum())
+                sl_hits    = int(df_view["Status"].str.contains("SL HIT", na=False).sum())
+                jm1.metric("📋 Total Logged", len(df_view))
+                jm2.metric("✅ Sent to Telegram", sent_cnt)
+                jm3.metric("⏭️ Not Sent", not_sent_c)
+                jm4.metric("🎯 Target Hit", tp_hits)
+                jm5.metric("🛑 SL Hit", sl_hits)
+
+                jb1, jb2, jb3 = st.columns([1, 1, 1])
+                with jb1:
+                    if st.button("⚡ Refresh Live LTP Now", use_container_width=True, key="btn_refresh_ltp"):
+                        _fetch_upstox_live_quotes_fast.clear()
+                        _fetch_yf_live_quotes_fallback.clear()
+                        st.rerun()
+                with jb2:
+                    export_cols = [
+                        "Date_IST", "Candle_Time_IST", "Timeframe", "Sector", "Symbol", "Side",
+                        "Telegram_Sent", "Alert_Note", "Signal_Price", "Live_Price", "Move",
+                        "SL", "TP1", "TP2", "Status", "R_Factor", "ADX"
+                    ]
+                    csv_j = df_view[export_cols].to_csv(index=False).encode("utf-8")
+                    st.download_button("📥 Download Journal CSV", csv_j, "moneyflow_journal_live.csv", "text/csv", use_container_width=True, key="btn_dl_journal")
+                with jb3:
+                    if st.button("🗑️ Clear Journal (Admin)", use_container_width=True, key="btn_clear_journal"):
+                        empty_df = pd.DataFrame(columns=scanner.JOURNAL_COLUMNS)
+                        push_journal_to_github(empty_df, journal_sha, "Clear MoneyFlow trade journal [skip ci]")
+                        st.success("Trade Journal cleared!")
+                        st.rerun()
+
+                st.caption(f"⚡ Journal Live LTP synced: {datetime.now(scanner.IST).strftime('%I:%M:%S %p IST')} — Click any Symbol to open TradingView chart.")
+
+                display_df = df_view.copy()
+                display_df["Symbol"] = tv_urls
+                display_df["Side"] = display_df["Side"].map({"BUY": "🟢 BUY", "SELL": "🔴 SELL"})
+                display_df["Telegram_Sent"] = display_df["Telegram_Sent"].apply(
+                    lambda x: "✅ Sent" if str(x).strip().upper() == "YES" else "⏭️ Not Sent"
+                )
+                display_df["R_Factor"] = display_df["R_Factor"].apply(lambda x: f"{float(x):.2f}x 🔥" if pd.notna(x) else "-")
+
+                show_cols = [
                     "Date_IST", "Candle_Time_IST", "Timeframe", "Sector", "Symbol", "Side",
-                    "Telegram_Sent", "Alert_Note", "Signal_Price", "Live_Price", "Move",
-                    "SL", "TP1", "TP2", "Status", "R_Factor", "ADX"
+                    "Telegram_Sent", "Signal_Price", "Live_Price", "Move", "SL", "TP1", "TP2",
+                    "Status", "R_Factor", "Alert_Note"
                 ]
-                csv_j = df_view[export_cols].to_csv(index=False).encode("utf-8")
-                st.download_button("📥 Download Journal CSV", csv_j, "moneyflow_journal_live.csv", "text/csv", use_container_width=True, key="btn_dl_journal")
-            with jb3:
-                if st.button("🗑️ Clear Journal (Admin)", use_container_width=True, key="btn_clear_journal"):
-                    empty_df = pd.DataFrame(columns=scanner.JOURNAL_COLUMNS)
-                    push_journal_to_github(empty_df, journal_sha, "Clear MoneyFlow trade journal [skip ci]")
-                    st.success("Trade Journal cleared!")
-                    st.rerun()
+                rename_j = {
+                    "Date_IST": "Date",
+                    "Candle_Time_IST": "Time (IST)",
+                    "Timeframe": "TF",
+                    "Telegram_Sent": "Telegram",
+                    "Signal_Price": "Signal Rate",
+                    "Live_Price": "Live Price",
+                    "Move": "Points / %",
+                    "TP1": "TP 1",
+                    "TP2": "TP 2",
+                    "R_Factor": "RVOL",
+                    "Alert_Note": "Filter Reason"
+                }
+                st.dataframe(
+                    display_df[show_cols].rename(columns=rename_j),
+                    use_container_width=True,
+                    hide_index=True,
+                    column_config=TV_LINK_COL_CFG
+                )
 
-            display_df = df_view.copy()
-            display_df["Side"] = display_df["Side"].map({"BUY": "🟢 BUY", "SELL": "🔴 SELL"})
-            display_df["Telegram_Sent"] = display_df["Telegram_Sent"].apply(
-                lambda x: "✅ Sent" if str(x).strip().upper() == "YES" else "⏭️ Not Sent"
-            )
-            display_df["R_Factor"] = display_df["R_Factor"].apply(lambda x: f"{float(x):.2f}x 🔥" if pd.notna(x) else "-")
-
-            show_cols = [
-                "Date_IST", "Candle_Time_IST", "Timeframe", "Sector", "Symbol", "Side",
-                "Telegram_Sent", "Signal_Price", "Live_Price", "Move", "SL", "TP1", "TP2",
-                "Status", "R_Factor", "Alert_Note"
-            ]
-            rename_j = {
-                "Date_IST": "Date",
-                "Candle_Time_IST": "Time (IST)",
-                "Timeframe": "TF",
-                "Telegram_Sent": "Telegram",
-                "Signal_Price": "Signal Rate",
-                "Live_Price": "Live Price",
-                "Move": "Points / %",
-                "TP1": "TP 1",
-                "TP2": "TP 2",
-                "R_Factor": "RVOL",
-                "Alert_Note": "Filter Reason"
-            }
-            st.dataframe(
-                display_df[show_cols].rename(columns=rename_j),
-                use_container_width=True,
-                hide_index=True
-            )
+            render_live_journal_table()
 
 st.markdown('<div class="footer-box">MoneyFlow Portal — Created by R.Modak, Chandrakona Town</div>', unsafe_allow_html=True)
