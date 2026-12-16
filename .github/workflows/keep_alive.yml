@@ -1,0 +1,54 @@
+name: Keep MoneyFlow Portal Awake
+
+on:
+  schedule:
+    # Runs automatically every 6 hours (00:15, 06:15, 12:15, 18:15 UTC)
+    - cron: '15 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  keep_awake:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright Chromium
+        run: |
+          pip install --quiet playwright
+          playwright install chromium
+
+      - name: Visit MoneyFlow Portal (Prevent Sleep)
+        env:
+          STREAMLIT_APP_URL: ${{ secrets.STREAMLIT_APP_URL }}
+        run: |
+          python - << 'EOF'
+          import os
+          from playwright.sync_api import sync_playwright
+
+          url = os.environ.get("STREAMLIT_APP_URL", "").strip()
+          if not url:
+              raise ValueError("STREAMLIT_APP_URL secret is not set in GitHub Repository Secrets!")
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page()
+              print(f"Opening {url} ...")
+              page.goto(url, wait_until="domcontentloaded", timeout=60000)
+              page.wait_for_timeout(8000)
+
+              # If Streamlit ever fell asleep, automatically click the Wake-Up button
+              wake_btn = page.locator("button:has-text('Yes, get this app back up')")
+              if wake_btn.count() > 0:
+                  print("App was sleeping! Clicking wake-up button...")
+                  wake_btn.first.click()
+                  page.wait_for_timeout(25000)
+              else:
+                  print("App is active and WebSocket hydrated!")
+                  page.wait_for_timeout(12000)
+
+              print("Page title:", page.title())
+              browser.close()
+          EOF
