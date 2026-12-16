@@ -1,7 +1,12 @@
-name: Real-Time Auto Scanner (cron-job.org Triggered)
+name: MoneyFlow Portal - Real-Time Auto Scanner
 
 permissions:
   contents: write
+
+# Ensures 5m and 1h runs at :16 queue cleanly instead of colliding on trade_journal.csv
+concurrency:
+  group: moneyflow-auto-scanner
+  cancel-in-progress: false
 
 on:
   repository_dispatch:
@@ -25,14 +30,18 @@ jobs:
   run_scanner:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout Latest Repo (Code, Upstox Vault & Journal)
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install Dependencies
-        run: pip install --quiet yfinance pandas numpy requests
 
-      - name: Run 5 Minute Live Alert (Real-Time)
+      - name: Install Dependencies
+        run: pip install --quiet yfinance pandas numpy requests cryptography
+
+      - name: Run 5 Minute Live Alert (Top Sectors + RVOL > 3.0)
         if: >
           (github.event_name == 'repository_dispatch' && github.event.action == 'scan_5m') ||
           (github.event_name == 'workflow_dispatch' && (github.event.inputs.scan_mode == '5m' || github.event.inputs.scan_mode == 'both'))
@@ -60,22 +69,24 @@ jobs:
             python nifty200_v14_auto_scanner.py --mode 1h --market nse
           fi
 
-      - name: Run 1 Hour Scan - Commodities (Gold, Silver, Crude, NatGas)
+      - name: Run 1 Hour Scan - Commodities (MCX / Global)
         if: github.event_name == 'repository_dispatch' && github.event.action == 'scan_1h_comm'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python nifty200_v14_auto_scanner.py --mode 1h --market comm
 
-      - name: Save Trade Journal to GitHub Repository
+      - name: Save Complete Trade Journal to GitHub Repository
         run: |
           if [ -f "trade_journal.csv" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git pull --rebase origin main || true
             git add trade_journal.csv
             if ! git diff --staged --quiet; then
-              git commit -m "Auto-save trade journal signals [skip ci]"
-              git push
+              git commit -m "Auto-save MoneyFlow trade journal signals [skip ci]"
+              for attempt in 1 2 3; do
+                git pull --rebase origin main && git push && break
+                sleep 3
+              done
             fi
           fi
