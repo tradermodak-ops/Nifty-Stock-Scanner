@@ -3,8 +3,9 @@
 #   1) Sector Money Flow   : Live Turnover (Cr), Net Flow & Top 2-3 Bullish/Bearish Sectors
 #   2) 5 Minute Live Alert : Sentiment + Top N Money-Flow Sectors + Strict RVOL > 3.0
 #   3) 1 Hour Scan         : 60m 30 EMA / 30m 200 EMA Crossover (Body >= 50%)
-#   4) Complete Journal    : Logs ALL Bullish & Bearish signals with Telegram_Sent (Yes/No)
-#   5) Data Engine         : Upstox API V3 (Encrypted Vault) + yfinance Fallback
+#   4) Clean Telegram UI   : No brackets, no NIFTY line, no empty alerts, blank-line spacing
+#   5) Complete Journal    : Logs ALL Bullish & Bearish signals with Telegram_Sent (Yes/No)
+#   6) Data Engine         : Upstox API V3 (Encrypted Vault) + yfinance Fallback
 # Created by R.Modak, Chandrakona Town
 # ==============================================================================
 
@@ -47,8 +48,8 @@ JOURNAL_COLUMNS    = [
 
 BATCH_SIZE          = 40
 TOP_SECTORS_COUNT   = 3      # Top 2-3 Money-Flow Sectors allowed for 5m Telegram Alerts
-SEND_EMPTY_5M_ALERT = False
-SEND_EMPTY_1H_ALERT = True
+SEND_EMPTY_5M_ALERT = False  # No Telegram alert when 0 signals
+SEND_EMPTY_1H_ALERT = False  # No Telegram alert when 0 1H crossover signals
 
 # Candle Age Guard (Stale Signal Blocker)
 MAX_SIGNAL_AGE_MINUTES = 5.0
@@ -447,13 +448,6 @@ def compute_sector_money_flow(
     upstox_token: str | None = None,
     top_n: int = TOP_SECTORS_COUNT
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
-    """
-    Computes live Sector Money Flow across all NSE F&O stocks.
-    Returns:
-      - sector_df: Aggregated sector money flow table
-      - stock_flow_df: Per-stock turnover, % change & signed flow table
-      - top_info: dict with 'top_bullish_sectors', 'top_bearish_sectors', 'source'
-    """
     stock_rows = []
     source = "Upstox API V3" if upstox_token else "Yahoo Finance"
 
@@ -476,7 +470,7 @@ def compute_sector_money_flow(
             if ltp <= 0 or prev_close <= 0:
                 continue
             chg_pct = ((ltp - prev_close) / prev_close) * 100.0
-            turnover_cr = (ltp * vol) / 1e7  # INR Crore
+            turnover_cr = (ltp * vol) / 1e7
             signed_flow_cr = turnover_cr if chg_pct > 0 else (-turnover_cr if chg_pct < 0 else 0.0)
             stock_rows.append({
                 "Symbol": sym,
@@ -574,7 +568,6 @@ def compute_sector_money_flow(
 
     sector_df = pd.DataFrame(sec_records).sort_values(by="Net_Money_Flow_Cr", ascending=False).reset_index(drop=True)
 
-    # Top N Bullish Money-Flow Sectors (exclude generic 'Others' unless needed)
     named_sec = sector_df[sector_df["Sector"] != "Others"]
     bull_pool = named_sec[named_sec["Net_Money_Flow_Cr"] > 0].sort_values(
         by=["Net_Money_Flow_Cr", "Avg_Chg_Pct"], ascending=False
@@ -583,7 +576,6 @@ def compute_sector_money_flow(
         bull_pool = named_sec.sort_values(by=["Net_Money_Flow_Cr", "Avg_Chg_Pct"], ascending=False)
     top_bullish = bull_pool["Sector"].head(top_n).tolist()
 
-    # Top N Bearish Money-Flow Sectors (most negative Net Money Flow first)
     bear_pool = named_sec[named_sec["Net_Money_Flow_Cr"] < 0].sort_values(
         by=["Net_Money_Flow_Cr", "Avg_Chg_Pct"], ascending=True
     )
@@ -610,12 +602,6 @@ def classify_signals_for_telegram(
     top_n: int = TOP_SECTORS_COUNT,
     apply_sector_filter: bool = True
 ) -> tuple[list[dict], list[dict]]:
-    """
-    Evaluates every BUY & SELL signal and tags:
-      - Telegram_Sent: 'Yes' if eligible for Telegram alert, else 'No'
-      - Alert_Note: Exact reason why it was sent or filtered out
-    Returns: (all_tagged_signals, eligible_for_telegram_signals)
-    """
     mode = str(sentiment_mode).strip().upper()
     top_bull = set(top_bullish_sectors[:top_n])
     top_bear = set(top_bearish_sectors[:top_n])
@@ -679,7 +665,6 @@ def classify_signals_for_telegram(
                 eligible = True
                 note = "Sent: All Mode"
         else:
-            # NEUTRAL / Sideways market
             eligible = False
             note = "Not Sent: Market Neutral / Sideways"
 
@@ -717,10 +702,6 @@ def load_local_journal() -> pd.DataFrame:
 
 
 def append_signals_to_local_journal(signals: list[dict], timeframe_label: str) -> int:
-    """
-    Logs ALL signals (both BUY & SELL) into trade_journal.csv.
-    Preserves Telegram_Sent='Yes' if already sent; upgrades 'No' -> 'Yes' when dispatched.
-    """
     if not signals:
         return 0
     df_existing = load_local_journal()
@@ -1555,7 +1536,6 @@ def scan_5m_signals_engine(
     enforce_age_guard: bool,
     upstox_token: str | None = None
 ) -> tuple[list[dict], str]:
-    """Scans and returns ALL valid 5m BUY & SELL signals (RVOL > threshold) across all sectors."""
     use_upstox = bool(upstox_token)
     data_source = "Upstox API V3" if use_upstox else "Yahoo Finance"
     results = []
@@ -1659,7 +1639,6 @@ def scan_1h_signals_engine(
     enforce_age_guard: bool,
     upstox_token: str | None = None
 ) -> tuple[list[dict], str]:
-    """Scans and returns ALL valid 1H BUY & SELL crossover signals."""
     use_upstox = bool(upstox_token)
     data_source = "Upstox API V3" if use_upstox else "Yahoo Finance"
     results = []
@@ -1736,7 +1715,7 @@ def scan_1h_signals_engine(
 
 
 # ==============================================================================
-# 14. TELEGRAM DISPATCHER & CLI RUNNERS
+# 14. TELEGRAM DISPATCHER & CLI RUNNERS (CLEAN FORMAT + SPACING BETWEEN SIGNALS)
 # ==============================================================================
 def send_telegram_text(full_message: str):
     print(full_message)
@@ -1754,17 +1733,174 @@ def send_telegram_text(full_message: str):
         time.sleep(0.3)
 
 
+def clean_tg_symbol(name: str) -> str:
+    """Removes any parentheses from display symbol names in Telegram alerts."""
+    return str(name).replace(" (", " ").replace(")", "").strip()
+
+
 def format_sentiment_line(sent_info: dict, top_sectors: list[str] | None = None) -> str:
     s = sent_info.get("sentiment", "ALL")
     icon = "🟢" if s == "BULLISH" else ("🔴" if s == "BEARISH" else "🌐")
-    mode = "Top Bullish Sectors BUY Only" if s == "BULLISH" else ("Top Bearish Sectors SELL Only" if s == "BEARISH" else "All Signals")
-    txt = (
-        f"{icon} *Market Sentiment:* `{s}` ({mode})\n"
-        f"📈 *NIFTY 50:* `{sent_info.get('ltp', 0)}` ({sent_info.get('chg_pct', 0):+.2f}%) | `5m 20 EMA: {sent_info.get('ema20', 0)}`"
-    )
+    txt = f"{icon} *Market Sentiment:* `{s}`"
     if top_sectors:
         txt += f"\n💰 *Top Money-Flow Sectors:* `{', '.join(top_sectors)}`"
     return txt
+
+
+def build_5m_telegram_message(
+    tg_matched: list[dict],
+    now_str: str,
+    sent_info: dict,
+    active_top_sec: list[str],
+    rvol_thresh: float = MIN_RFACTOR_THRESHOLD,
+    top_n: int = TOP_SECTORS_COUNT
+) -> str:
+    comm_matched  = [m for m in tg_matched if m["Type"] == "COMMODITY"]
+    idx_matched   = [m for m in tg_matched if m["Type"] == "INDEX"]
+    stock_matched = [m for m in tg_matched if m["Type"] == "STOCK"]
+
+    lines = [
+        "⚡ *MoneyFlow Portal — 5M Live Alert*",
+        f"🕒 {now_str}",
+        format_sentiment_line(sent_info, active_top_sec),
+        f"🔥 *Filter:* Strict RVOL > `{rvol_thresh}x` | Top `{top_n}` Sectors",
+        "━━━━━━━━━━━━━━━━━━━━"
+    ]
+
+    if comm_matched:
+        lines.append(f"🛢️ *COMMODITY FUTURES — {len(comm_matched)}*\n")
+        comm_blocks = []
+        for s in comm_matched:
+            icon = "🟢" if s["Side"] == "BUY" else "🔴"
+            cur_sym = "₹" if "MCX" in s["Symbol"] else "$"
+            rf_txt = f" | RVOL: `{s['R_Factor']}x`" if s.get("R_Factor") is not None else ""
+            comm_blocks.append(
+                f"{icon} *{clean_tg_symbol(s['Symbol'])}* — *{s['Side']}* @ `{cur_sym}{s['LTP']}`{rf_txt}\n"
+                f"  SL: `{cur_sym}{s['SL']}` | TP 1: `{cur_sym}{s['TP1']}` | TP 2: `{cur_sym}{s['TP2']}` | ADX: `{s['ADX']}`"
+            )
+        lines.append("\n\n".join(comm_blocks))
+        if idx_matched or stock_matched:
+            lines.append("━━━━━━━━━━━━━━━━━━━━")
+
+    if idx_matched:
+        lines.append(f"🏛️ *MAJOR INDICES — {len(idx_matched)}*\n")
+        idx_blocks = []
+        for s in idx_matched:
+            icon = "🟢" if s["Side"] == "BUY" else "🔴"
+            idx_blocks.append(
+                f"{icon} *{clean_tg_symbol(s['Symbol'])}* — *{s['Side']}* @ `{s['LTP']}`\n"
+                f"  SL: `{s['SL']}` | TP 1: `{s['TP1']}` | TP 2: `{s['TP2']}` | ADX: `{s['ADX']}`"
+            )
+        lines.append("\n\n".join(idx_blocks))
+        if stock_matched:
+            lines.append("━━━━━━━━━━━━━━━━━━━━")
+
+    buys  = sorted([m for m in stock_matched if m["Side"] == "BUY"],  key=lambda x: x["R_Factor"] or 0, reverse=True)
+    sells = sorted([m for m in stock_matched if m["Side"] == "SELL"], key=lambda x: x["R_Factor"] or 0, reverse=True)
+
+    if buys:
+        lines.append(f"🟢 *TOP SECTOR BULLISH F&O STOCKS — {len(buys)}*\n")
+        buy_blocks = []
+        for s in buys:
+            buy_blocks.append(
+                f"• *{s['Symbol']}* | `{s['Sector']}` @ ₹{s['LTP']} | RVOL: `{s['R_Factor']}x`\n"
+                f"  SL: `₹{s['SL']}` | TP 1: `₹{s['TP1']}` | TP 2: `₹{s['TP2']}` | ADX: `{s['ADX']}`"
+            )
+        lines.append("\n\n".join(buy_blocks))
+
+    if sells:
+        if buys:
+            lines.append("────────────────────")
+        lines.append(f"🔴 *TOP SECTOR BEARISH F&O STOCKS — {len(sells)}*\n")
+        sell_blocks = []
+        for s in sells:
+            sell_blocks.append(
+                f"• *{s['Symbol']}* | `{s['Sector']}` @ ₹{s['LTP']} | RVOL: `{s['R_Factor']}x`\n"
+                f"  SL: `₹{s['SL']}` | TP 1: `₹{s['TP1']}` | TP 2: `₹{s['TP2']}` | ADX: `{s['ADX']}`"
+            )
+        lines.append("\n\n".join(sell_blocks))
+
+    lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow Portal — Created by R.Modak, Chandrakona Town_")
+    return "\n".join(lines)
+
+
+def build_1h_telegram_message(
+    tg_matched: list[dict],
+    now_str: str,
+    sent_info: dict
+) -> str:
+    comm_matched  = [m for m in tg_matched if m["Type"] == "COMMODITY"]
+    idx_matched   = [m for m in tg_matched if m["Type"] == "INDEX"]
+    stock_matched = [m for m in tg_matched if m["Type"] == "STOCK"]
+
+    lines = [
+        "🚀 *MoneyFlow Portal — 1 Hour Scan*",
+        f"🕒 {now_str}",
+        format_sentiment_line(sent_info),
+        "📌 Rule: 60m 30 EMA × 30m 200 EMA Crossover",
+        "━━━━━━━━━━━━━━━━━━━━"
+    ]
+
+    if comm_matched:
+        lines.append(f"🛢️ *COMMODITY FUTURES — {len(comm_matched)}*\n")
+        comm_blocks = []
+        for s in comm_matched:
+            icon = "🟢" if s["Side"] == "BUY" else "🔴"
+            arrow = "↑" if s["Side"] == "BUY" else "↓"
+            cur_sym = "₹" if "MCX" in s["Symbol"] else "$"
+            comm_blocks.append(
+                f"{icon} *{clean_tg_symbol(s['Symbol'])}* — *{s['Side']} CROSS {arrow}* @ `{cur_sym}{s['LTP']}`\n"
+                f"  • 60m 30 EMA: `{s['EMA30_60m']}` | 30m 200 EMA: `{s['EMA200_30m']}` | ADX: `{s['ADX']}`\n"
+                f"  • SL: `{cur_sym}{s['SL']}` | TP 1: `{cur_sym}{s['TP1']}` | TP 2: `{cur_sym}{s['TP2']}`"
+            )
+        lines.append("\n\n".join(comm_blocks))
+        if idx_matched or stock_matched:
+            lines.append("━━━━━━━━━━━━━━━━━━━━")
+
+    if idx_matched:
+        lines.append(f"🏛️ *MAJOR INDICES — {len(idx_matched)}*\n")
+        idx_blocks = []
+        for s in idx_matched:
+            icon = "🟢" if s["Side"] == "BUY" else "🔴"
+            arrow = "↑" if s["Side"] == "BUY" else "↓"
+            idx_blocks.append(
+                f"{icon} *{clean_tg_symbol(s['Symbol'])}* — *{s['Side']} CROSS {arrow}* @ `{s['LTP']}`\n"
+                f"  • 60m 30 EMA: `{s['EMA30_60m']}` | 30m 200 EMA: `{s['EMA200_30m']}` | ADX: `{s['ADX']}`\n"
+                f"  • SL: `{s['SL']}` | TP 1: `{s['TP1']}` | TP 2: `{s['TP2']}`"
+            )
+        lines.append("\n\n".join(idx_blocks))
+        if stock_matched:
+            lines.append("━━━━━━━━━━━━━━━━━━━━")
+
+    buys_1h  = sorted([m for m in stock_matched if m["Side"] == "BUY"],  key=lambda x: x["Symbol"])
+    sells_1h = sorted([m for m in stock_matched if m["Side"] == "SELL"], key=lambda x: x["Symbol"])
+
+    if buys_1h:
+        lines.append(f"🟢 *F&O STOCKS 1H BUY CROSSOVER — {len(buys_1h)}*\n")
+        buy_blocks = []
+        for s in buys_1h:
+            buy_blocks.append(
+                f"• *{s['Symbol']}* | `{s['Sector']}` @ ₹{s['LTP']}\n"
+                f"  60m 30 EMA: `{s['EMA30_60m']}` | 30m 200 EMA: `{s['EMA200_30m']}` | ADX: `{s['ADX']}`\n"
+                f"  SL: `₹{s['SL']}` | TP 1: `₹{s['TP1']}` | TP 2: `₹{s['TP2']}`"
+            )
+        lines.append("\n\n".join(buy_blocks))
+
+    if sells_1h:
+        if buys_1h:
+            lines.append("────────────────────")
+        lines.append(f"🔴 *F&O STOCKS 1H SELL CROSSOVER — {len(sells_1h)}*\n")
+        sell_blocks = []
+        for s in sells_1h:
+            sell_blocks.append(
+                f"• *{s['Symbol']}* | `{s['Sector']}` @ ₹{s['LTP']}\n"
+                f"  60m 30 EMA: `{s['EMA30_60m']}` | 30m 200 EMA: `{s['EMA200_30m']}` | ADX: `{s['ADX']}`\n"
+                f"  SL: `₹{s['SL']}` | TP 1: `₹{s['TP1']}` | TP 2: `₹{s['TP2']}`"
+            )
+        lines.append("\n\n".join(sell_blocks))
+
+    lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow Portal — Created by R.Modak, Chandrakona Town_")
+    return "\n".join(lines)
 
 
 def run_5m_scan(fno_symbols: list[str], run_nse: bool, run_comm: bool, enforce_age_guard: bool, upstox_token: str | None):
@@ -1778,10 +1914,9 @@ def run_5m_scan(fno_symbols: list[str], run_nse: bool, run_comm: bool, enforce_a
     )
 
     if not all_raw:
-        print(f"[{now_str}] Sentiment={sent_info['sentiment']} | Source={source} | No 5m signals with RVOL > {MIN_RFACTOR_THRESHOLD}x.")
+        print(f"[{now_str}] Sentiment={sent_info['sentiment']} | Source={source} | No 5m signals with RVOL > {MIN_RFACTOR_THRESHOLD}x. Skipping Telegram.")
         return
 
-    # Classify ALL signals: Tag Telegram_Sent ('Yes'/'No') based on Sentiment + Top 3 Money-Flow Sectors
     all_tagged, tg_matched = classify_signals_for_telegram(
         all_raw,
         sentiment_mode=sent_info["sentiment"],
@@ -1791,74 +1926,17 @@ def run_5m_scan(fno_symbols: list[str], run_nse: bool, run_comm: bool, enforce_a
         apply_sector_filter=True
     )
 
-    # ALWAYS save BOTH Bullish & Bearish signals to Journal (with Telegram_Sent='Yes'/'No')
+    # Save BOTH Bullish & Bearish signals to Journal with Telegram_Sent='Yes'/'No'
     append_signals_to_local_journal(all_tagged, "5M")
     pd.DataFrame(all_tagged).to_csv("5m_fno_indices_comm_signals.csv", index=False)
 
     if not tg_matched:
-        print(f"[{now_str}] Logged {len(all_tagged)} signal(s) to journal, 0 qualified for Telegram alert.")
+        print(f"[{now_str}] Logged {len(all_tagged)} 5m signal(s) to journal, 0 qualified for Telegram alert.")
         return
 
     active_top_sec = top_info["top_bullish_sectors"] if sent_info["sentiment"] == "BULLISH" else top_info["top_bearish_sectors"]
-
-    comm_matched  = [m for m in tg_matched if m["Type"] == "COMMODITY"]
-    idx_matched   = [m for m in tg_matched if m["Type"] == "INDEX"]
-    stock_matched = [m for m in tg_matched if m["Type"] == "STOCK"]
-
-    lines = [
-        f"⚡ *MoneyFlow Portal — 5M Live Alert* (`{source}`)",
-        f"🕒 {now_str}",
-        format_sentiment_line(sent_info, active_top_sec),
-        f"🔥 *Filter:* Strict RVOL > `{MIN_RFACTOR_THRESHOLD}x` | Top `{TOP_SECTORS_COUNT}` Sectors",
-        "━━━━━━━━━━━━━━━━━━━━"
-    ]
-
-    if comm_matched:
-        lines.append(f"🛢️ *COMMODITY FUTURES ({len(comm_matched)})*")
-        for s in comm_matched:
-            icon = "🟢" if s["Side"] == "BUY" else "🔴"
-            cur_sym = "₹" if "MCX" in s["Symbol"] else "$"
-            rf_txt = f" | RVOL: `{s['R_Factor']}x`" if s["R_Factor"] is not None else ""
-            lines.append(
-                f"{icon} *{s['Symbol']}* — *{s['Side']}* @ `{cur_sym}{s['LTP']}`{rf_txt}\n"
-                f"  SL: `{cur_sym}{s['SL']}` | TP 1: `{cur_sym}{s['TP1']}` | TP 2: `{cur_sym}{s['TP2']}` | ADX: `{s['ADX']}`"
-            )
-        if idx_matched or stock_matched:
-            lines.append("━━━━━━━━━━━━━━━━━━━━")
-
-    if idx_matched:
-        lines.append(f"🏛️ *MAJOR INDICES ({len(idx_matched)})*")
-        for s in idx_matched:
-            icon = "🟢" if s["Side"] == "BUY" else "🔴"
-            lines.append(
-                f"{icon} *{s['Symbol']}* — *{s['Side']}* @ `{s['LTP']}`\n"
-                f"  SL: `{s['SL']}` | TP 1: `{s['TP1']}` | TP 2: `{s['TP2']}` | ADX: `{s['ADX']}`"
-            )
-        if stock_matched:
-            lines.append("━━━━━━━━━━━━━━━━━━━━")
-
-    buys  = sorted([m for m in stock_matched if m["Side"] == "BUY"],  key=lambda x: x["R_Factor"] or 0, reverse=True)
-    sells = sorted([m for m in stock_matched if m["Side"] == "SELL"], key=lambda x: x["R_Factor"] or 0, reverse=True)
-
-    if buys:
-        lines.append(f"🟢 *TOP SECTOR BULLISH F&O STOCKS ({len(buys)})*")
-        for s in buys:
-            lines.append(
-                f"• *{s['Symbol']}* `[{s['Sector']}]` @ ₹{s['LTP']} | RVOL: `{s['R_Factor']}x`\n"
-                f"  SL: `₹{s['SL']}` | TP 1: `₹{s['TP1']}` | TP 2: `₹{s['TP2']}` | ADX: `{s['ADX']}`"
-            )
-    if sells:
-        if buys:
-            lines.append("────────────────────")
-        lines.append(f"🔴 *TOP SECTOR BEARISH F&O STOCKS ({len(sells)})*")
-        for s in sells:
-            lines.append(
-                f"• *{s['Symbol']}* `[{s['Sector']}]` @ ₹{s['LTP']} | RVOL: `{s['R_Factor']}x`\n"
-                f"  SL: `₹{s['SL']}` | TP 1: `₹{s['TP1']}` | TP 2: `₹{s['TP2']}` | ADX: `{s['ADX']}`"
-            )
-
-    lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow Portal — Created by R.Modak, Chandrakona Town_")
-    send_telegram_text("\n".join(lines))
+    msg = build_5m_telegram_message(tg_matched, now_str, sent_info, active_top_sec, MIN_RFACTOR_THRESHOLD, TOP_SECTORS_COUNT)
+    send_telegram_text(msg)
 
 
 def run_1h_crossover_scan(fno_symbols: list[str], run_nse: bool, run_comm: bool, enforce_age_guard: bool, upstox_token: str | None):
@@ -1870,12 +1948,7 @@ def run_1h_crossover_scan(fno_symbols: list[str], run_nse: bool, run_comm: bool,
     )
 
     if not all_raw:
-        if SEND_EMPTY_1H_ALERT:
-            send_telegram_text(
-                f"📊 *MoneyFlow Portal — 1 Hour Scan* (`{source}`)\n"
-                f"🕒 {now_str}\n{format_sentiment_line(sent_info)}\n"
-                f"ℹ️ No 1H EMA crossover signals on this candle."
-            )
+        print(f"[{now_str}] Sentiment={sent_info['sentiment']} | Source={source} | No 1H EMA crossover signals. Skipping Telegram.")
         return
 
     all_tagged, tg_matched = classify_signals_for_telegram(
@@ -1887,82 +1960,16 @@ def run_1h_crossover_scan(fno_symbols: list[str], run_nse: bool, run_comm: bool,
         apply_sector_filter=False
     )
 
-    # ALWAYS log BOTH BUY & SELL 1H signals to journal
+    # Save BOTH BUY & SELL 1H signals to Journal
     append_signals_to_local_journal(all_tagged, "1H")
     pd.DataFrame(all_tagged).to_csv("1h_fno_indices_comm_signals.csv", index=False)
 
     if not tg_matched:
-        if SEND_EMPTY_1H_ALERT:
-            send_telegram_text(
-                f"📊 *MoneyFlow Portal — 1 Hour Scan* (`{source}`)\n"
-                f"🕒 {now_str}\n{format_sentiment_line(sent_info)}\n"
-                f"ℹ️ {len(all_tagged)} signal(s) saved to journal, 0 aligned with current market sentiment."
-            )
+        print(f"[{now_str}] Logged {len(all_tagged)} 1H signal(s) to journal, 0 aligned with sentiment. Skipping Telegram.")
         return
 
-    comm_matched  = [m for m in tg_matched if m["Type"] == "COMMODITY"]
-    idx_matched   = [m for m in tg_matched if m["Type"] == "INDEX"]
-    stock_matched = [m for m in tg_matched if m["Type"] == "STOCK"]
-
-    lines = [
-        f"🚀 *MoneyFlow Portal — 1 Hour Scan* (`{source}`)",
-        f"🕒 {now_str}",
-        format_sentiment_line(sent_info),
-        f"📌 Rule: 60m 30 EMA × 30m 200 EMA Crossover (Body ≥ 50%)",
-        "━━━━━━━━━━━━━━━━━━━━"
-    ]
-
-    if comm_matched:
-        lines.append(f"🛢️ *COMMODITY FUTURES ({len(comm_matched)})*")
-        for s in comm_matched:
-            icon = "🟢" if s["Side"] == "BUY" else "🔴"
-            arrow = "↑" if s["Side"] == "BUY" else "↓"
-            cur_sym = "₹" if "MCX" in s["Symbol"] else "$"
-            lines.append(
-                f"{icon} *{s['Symbol']}* — *{s['Side']} CROSS {arrow}* @ `{cur_sym}{s['LTP']}`\n"
-                f"  • 60m 30 EMA: `{s['EMA30_60m']}` | 30m 200 EMA: `{s['EMA200_30m']}` | ADX: `{s['ADX']}`\n"
-                f"  • SL: `{cur_sym}{s['SL']}` | TP 1: `{cur_sym}{s['TP1']}` | TP 2: `{cur_sym}{s['TP2']}`"
-            )
-        if idx_matched or stock_matched:
-            lines.append("━━━━━━━━━━━━━━━━━━━━")
-
-    if idx_matched:
-        lines.append(f"🏛️ *MAJOR INDICES ({len(idx_matched)})*")
-        for s in idx_matched:
-            icon = "🟢" if s["Side"] == "BUY" else "🔴"
-            arrow = "↑" if s["Side"] == "BUY" else "↓"
-            lines.append(
-                f"{icon} *{s['Symbol']}* — *{s['Side']} CROSS {arrow}* @ `{s['LTP']}`\n"
-                f"  • 60m 30 EMA: `{s['EMA30_60m']}` | 30m 200 EMA: `{s['EMA200_30m']}` | ADX: `{s['ADX']}`\n"
-                f"  • SL: `{s['SL']}` | TP 1: `{s['TP1']}` | TP 2: `{s['TP2']}`"
-            )
-        if stock_matched:
-            lines.append("━━━━━━━━━━━━━━━━━━━━")
-
-    buys_1h  = sorted([m for m in stock_matched if m["Side"] == "BUY"],  key=lambda x: x["Symbol"])
-    sells_1h = sorted([m for m in stock_matched if m["Side"] == "SELL"], key=lambda x: x["Symbol"])
-
-    if buys_1h:
-        lines.append(f"🟢 *F&O STOCKS 1H BUY CROSSOVER ({len(buys_1h)})*")
-        for s in buys_1h:
-            lines.append(
-                f"• *{s['Symbol']}* `[{s['Sector']}]` @ ₹{s['LTP']}\n"
-                f"  60m 30 EMA: `{s['EMA30_60m']}` | 30m 200 EMA: `{s['EMA200_30m']}` | ADX: `{s['ADX']}`\n"
-                f"  SL: `₹{s['SL']}` | TP 1: `₹{s['TP1']}` | TP 2: `₹{s['TP2']}`"
-            )
-    if sells_1h:
-        if buys_1h:
-            lines.append("────────────────────")
-        lines.append(f"🔴 *F&O STOCKS 1H SELL CROSSOVER ({len(sells_1h)})*")
-        for s in sells_1h:
-            lines.append(
-                f"• *{s['Symbol']}* `[{s['Sector']}]` @ ₹{s['LTP']}\n"
-                f"  60m 30 EMA: `{s['EMA30_60m']}` | 30m 200 EMA: `{s['EMA200_30m']}` | ADX: `{s['ADX']}`\n"
-                f"  SL: `₹{s['SL']}` | TP 1: `₹{s['TP1']}` | TP 2: `₹{s['TP2']}`"
-            )
-
-    lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow Portal — Created by R.Modak, Chandrakona Town_")
-    send_telegram_text("\n".join(lines))
+    msg = build_1h_telegram_message(tg_matched, now_str, sent_info)
+    send_telegram_text(msg)
 
 
 # ==============================================================================
