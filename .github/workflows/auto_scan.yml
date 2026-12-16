@@ -1,5 +1,8 @@
 name: Real-Time Auto Scanner (cron-job.org Triggered)
 
+permissions:
+  contents: write
+
 on:
   repository_dispatch:
     types:
@@ -63,3 +66,16 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python nifty200_v14_auto_scanner.py --mode 1h --market comm
+
+      - name: Save Trade Journal to GitHub Repository
+        run: |
+          if [ -f "trade_journal.csv" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase origin main || true
+            git add trade_journal.csv
+            if ! git diff --staged --quiet; then
+              git commit -m "Auto-save trade journal signals [skip ci]"
+              git push
+            fi
+          fi
