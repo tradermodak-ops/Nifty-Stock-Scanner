@@ -812,7 +812,7 @@ def is_mcx_market_open(now_ist: datetime) -> bool:
     if now_ist.weekday() >= 5:
         return False
     hhmm = now_ist.strftime("%H:%M")
-    return "09:00" <= hhmm <= "23:35"
+    return "09:00" <= hhmm <= "23:58"
 
 
 def extract_ticker_df(batch_df: pd.DataFrame, ticker: str) -> pd.DataFrame:
