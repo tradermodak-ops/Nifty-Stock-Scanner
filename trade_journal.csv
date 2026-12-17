@@ -1,4 +1,5 @@
 Signal_ID,Date_IST,Candle_Time_IST,Logged_At_IST,Timeframe,Type,Sector,Symbol,Side,Signal_Price,SL,TP1,TP2,R_Factor,ADX,Telegram_Sent,Alert_Note
+5M|COLPAL|SELL|17-Dec 14:45,17-Dec-2026,17-Dec 14:45,17-Dec-2026 02:51 PM,5M,STOCK,FMCG,COLPAL,SELL,1702.6,1706.87,1694.06,1685.52,3.6,23.1,No,Not Sent: Market Bullish (SELL)
 5M|NAVINFLUOR|BUY|17-Dec 14:40,17-Dec-2026,17-Dec 14:40,17-Dec-2026 02:47 PM,5M,STOCK,Chemicals,NAVINFLUOR,BUY,11925.0,11875.7,12023.6,12122.2,3.69,28.5,No,Not Sent: Chemicals not in Top 3 Bullish Sectors
 5M|ANGELONE|BUY|17-Dec 14:25,17-Dec-2026,17-Dec 14:25,17-Dec-2026 02:34 PM,5M,STOCK,Financial Services,ANGELONE,BUY,399.55,397.72,403.22,406.88,3.23,24.9,No,Not Sent: Financial Services not in Top 3 Bullish Sectors
 5M|IDEA|SELL|17-Dec 14:15,17-Dec-2026,17-Dec 14:15,17-Dec-2026 02:21 PM,5M,STOCK,Consumer & Telecom,IDEA,SELL,11.15,11.19,11.08,11.0,4.07,21.3,No,Not Sent: Market Bullish (SELL)
