@@ -14,30 +14,22 @@
   <style>
     :root {
       --bg:#030712; --card:rgba(10,18,36,0.82); --border:rgba(56,189,248,0.26);
-      --cyan:#00f0ff; --green:#00ff9d; --red:#ff3864; --purple:#a855f7;
+      --cyan:#00f0ff; --green:#00ff9d; --red:#ff3864; --gold:#f59e0b;
       --text:#f8fafc; --muted:#94a3b8;
     }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body {
-      font-family:'Inter',system-ui,sans-serif; color:var(--text); min-height:100vh; padding-bottom:44px;
-      background:#030712; overflow-x:hidden; position:relative;
-    }
-    /* Animated Futuristic 3D Cyber Perspective Grid */
+    body { font-family:'Inter',system-ui,sans-serif; color:var(--text); min-height:100vh; padding-bottom:44px; background:#030712; overflow-x:hidden; position:relative; }
     body::before {
       content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
       background:
         radial-gradient(circle at 15% 10%, rgba(0,240,255,0.14), transparent 36%),
         radial-gradient(circle at 85% 15%, rgba(168,85,247,0.15), transparent 38%),
-        radial-gradient(circle at 50% 95%, rgba(0,255,157,0.11), transparent 40%),
-        #030712;
+        radial-gradient(circle at 50% 95%, rgba(0,255,157,0.11), transparent 40%), #030712;
     }
     body::after {
       content:""; position:fixed; left:-50%; right:-50%; bottom:-25%; height:72vh; z-index:-1; pointer-events:none;
-      background-image:
-        linear-gradient(rgba(0,240,255,0.11) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,240,255,0.11) 1px, transparent 1px);
-      background-size:48px 48px;
-      transform:perspective(520px) rotateX(64deg);
+      background-image: linear-gradient(rgba(0,240,255,0.11) 1px, transparent 1px), linear-gradient(90deg, rgba(0,240,255,0.11) 1px, transparent 1px);
+      background-size:48px 48px; transform:perspective(520px) rotateX(64deg);
       mask-image:linear-gradient(to top, rgba(0,0,0,0.85), transparent 85%);
       -webkit-mask-image:linear-gradient(to top, rgba(0,0,0,0.85), transparent 85%);
       animation:gridMove 14s linear infinite;
@@ -45,49 +37,31 @@
     @keyframes gridMove { from{background-position:0 0;} to{background-position:0 48px;} }
 
     .container { max-width:1440px; margin:0 auto; padding:14px 16px; }
-
-    /* 3D Cyber Glass Topbar */
     .topbar {
       display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
       background:linear-gradient(145deg, rgba(15,23,42,0.9), rgba(6,11,25,0.86));
-      backdrop-filter:blur(18px); border:1px solid rgba(0,240,255,0.32);
-      border-radius:18px; padding:14px 18px; margin-bottom:14px;
+      backdrop-filter:blur(18px); border:1px solid rgba(0,240,255,0.32); border-radius:18px; padding:14px 18px; margin-bottom:14px;
       box-shadow:0 12px 30px rgba(0,0,0,0.65), 0 0 24px rgba(0,240,255,0.12), inset 0 1px 0 rgba(255,255,255,0.12);
     }
     .brand { display:flex; align-items:center; gap:12px; }
-    .brand-logo {
-      width:46px; height:46px; border-radius:13px;
-      box-shadow:0 0 22px rgba(0,240,255,0.45), 0 6px 14px rgba(0,0,0,0.6);
-      transform:perspective(400px) rotateY(-8deg); transition:transform 0.3s;
-    }
+    .brand-logo { width:46px; height:46px; border-radius:13px; box-shadow:0 0 22px rgba(0,240,255,0.45), 0 6px 14px rgba(0,0,0,0.6); transform:perspective(400px) rotateY(-8deg); transition:transform 0.3s; }
     .brand-logo:hover { transform:perspective(400px) rotateY(8deg) scale(1.06); }
-    .brand h1 {
-      font-family:'Orbitron',sans-serif; font-size:1.2rem; font-weight:800; letter-spacing:0.04em;
-      background:linear-gradient(90deg,#fff,#00f0ff,#00ff9d); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-      text-shadow:0 0 20px rgba(0,240,255,0.25);
-    }
+    .brand h1 { font-family:'Orbitron',sans-serif; font-size:1.2rem; font-weight:800; letter-spacing:0.04em; background:linear-gradient(90deg,#fff,#00f0ff,#00ff9d); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
     .brand-sub { font-size:0.74rem; color:var(--muted); margin-top:3px; display:flex; align-items:center; gap:7px; }
     .pulse-dot { width:8px; height:8px; border-radius:50%; background:var(--green); display:inline-block; box-shadow:0 0 10px var(--green); animation:pulse 1.6s infinite; }
     @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(0,255,157,0.8);} 70%{box-shadow:0 0 0 9px rgba(0,255,157,0);} 100%{box-shadow:0 0 0 0 rgba(0,255,157,0);} }
 
     .badge-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-    .pill {
-      padding:5px 11px; border-radius:999px; font-size:0.72rem; font-weight:700;
-      border:1px solid rgba(0,240,255,0.28); background:rgba(15,23,42,0.9); color:#e2e8f0;
-      box-shadow:inset 0 1px 0 rgba(255,255,255,0.1);
-    }
+    .pill { padding:5px 11px; border-radius:999px; font-size:0.72rem; font-weight:700; border:1px solid rgba(0,240,255,0.28); background:rgba(15,23,42,0.9); color:#e2e8f0; }
     .pill.open { background:rgba(0,255,157,0.14); color:#6ee7b7; border-color:rgba(0,255,157,0.45); box-shadow:0 0 12px rgba(0,255,157,0.18); }
     .pill.closed { background:rgba(255,56,100,0.14); color:#fda4af; border-color:rgba(255,56,100,0.45); }
     .pill.api { background:rgba(168,85,247,0.2); color:#e9d5ff; border-color:rgba(168,85,247,0.5); }
 
-    /* Pushable 3D Cyber Buttons */
     .icon-btn, .btn {
-      border:1px solid rgba(0,240,255,0.32); border-radius:11px; padding:8px 13px;
-      font-weight:700; font-size:0.77rem; cursor:pointer; color:var(--text);
+      border:1px solid rgba(0,240,255,0.32); border-radius:11px; padding:7px 12px; font-weight:700; font-size:0.76rem; cursor:pointer; color:var(--text);
       background:linear-gradient(180deg, rgba(30,41,59,0.95), rgba(15,23,42,0.98));
       box-shadow:0 4px 0 #020617, 0 8px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.14);
-      transition:transform 0.12s, box-shadow 0.12s, border-color 0.2s;
-      display:inline-flex; align-items:center; gap:6px;
+      transition:transform 0.12s, box-shadow 0.12s, border-color 0.2s; display:inline-flex; align-items:center; gap:6px;
     }
     .icon-btn:hover, .btn:hover { border-color:var(--cyan); box-shadow:0 4px 0 #020617, 0 0 16px rgba(0,240,255,0.28); }
     .icon-btn:active, .btn:active { transform:translateY(3px); box-shadow:0 1px 0 #020617; }
@@ -97,39 +71,34 @@
     .btn-danger { background:linear-gradient(180deg,#f43f5e,#be123c); border-color:#fb7185; box-shadow:0 4px 0 #881337; }
     .btn:disabled { opacity:0.4; cursor:not-allowed; }
 
-    /* All Indices 3D Live Ticker Grid */
-    .ticker-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:0.74rem; color:var(--muted); margin:0 4px 8px; }
-    .ticker-grid {
-      display:grid; grid-template-columns:repeat(auto-fill, minmax(152px, 1fr)); gap:10px; margin-bottom:16px;
-      perspective:1000px;
-    }
+    .ticker-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.74rem; color:var(--muted); margin:0 4px 9px; }
+    .tk-filter-bar { display:inline-flex; gap:6px; flex-wrap:wrap; }
+    .tk-fbtn { padding:4px 10px; border-radius:8px; border:1px solid rgba(0,240,255,0.25); background:rgba(15,23,42,0.85); color:var(--muted); font-size:0.72rem; font-weight:700; cursor:pointer; }
+    .tk-fbtn.active { background:rgba(0,240,255,0.2); color:var(--cyan); border-color:var(--cyan); }
+    .tk-fbtn.active-mcx { background:rgba(245,158,11,0.22); color:#fcd34d; border-color:#f59e0b; }
+
+    .ticker-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(146px, 1fr)); gap:9px; margin-bottom:16px; perspective:1000px; }
     .ticker-card {
       background:linear-gradient(145deg, rgba(15,23,42,0.92), rgba(7,13,28,0.88));
-      border:1px solid rgba(0,240,255,0.24); border-radius:14px; padding:10px 12px; cursor:pointer;
-      box-shadow:0 6px 0 #020617, 0 12px 22px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.12);
-      transition:transform 0.18s ease, border-color 0.2s, box-shadow 0.2s;
-      transform-style:preserve-3d; position:relative; overflow:hidden;
+      border:1px solid rgba(0,240,255,0.24); border-radius:13px; padding:9px 11px; cursor:pointer;
+      box-shadow:0 6px 0 #020617, 0 10px 20px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.12);
+      transition:transform 0.16s ease, border-color 0.2s, box-shadow 0.2s; transform-style:preserve-3d;
     }
-    .ticker-card:hover {
-      border-color:var(--cyan);
-      box-shadow:0 8px 0 #020617, 0 0 22px rgba(0,240,255,0.28), inset 0 1px 0 rgba(255,255,255,0.22);
-    }
+    .ticker-card.mcx-card { border-color:rgba(245,158,11,0.34); }
+    .ticker-card.mcx-card .tk-top { color:#fcd34d; }
+    .ticker-card:hover { border-color:var(--cyan); box-shadow:0 8px 0 #020617, 0 0 20px rgba(0,240,255,0.28); }
+    .ticker-card.mcx-card:hover { border-color:#f59e0b; box-shadow:0 8px 0 #020617, 0 0 20px rgba(245,158,11,0.32); }
     .flash-up { animation:fg 0.7s ease; } .flash-dn { animation:fr 0.7s ease; }
     @keyframes fg { 0%{background:rgba(0,255,157,0.32);} 100%{background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,13,28,0.88));} }
     @keyframes fr { 0%{background:rgba(255,56,100,0.32);} 100%{background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,13,28,0.88));} }
-    .tk-top { display:flex; justify-content:space-between; font-size:0.69rem; font-weight:800; color:#7dd3fc; letter-spacing:0.03em; }
-    .tk-price { font-size:1.06rem; font-weight:800; margin-top:4px; letter-spacing:-0.02em; }
-    .tk-chg { font-size:0.74rem; font-weight:700; margin-top:2px; }
+    .tk-top { display:flex; justify-content:space-between; font-size:0.68rem; font-weight:800; color:#7dd3fc; letter-spacing:0.02em; }
+    .tk-price { font-size:1.02rem; font-weight:800; margin-top:4px; letter-spacing:-0.02em; }
+    .tk-chg { font-size:0.73rem; font-weight:700; margin-top:2px; }
     .up { color:#00ff9d; } .dn { color:#ff4d79; } .fl { color:#cbd5e1; }
 
-    /* Control Ribbon & 3D Tabs */
-    .controls-bar {
-      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
-      background:var(--card); border:1px solid var(--border); border-radius:15px; padding:10px 14px; margin-bottom:14px;
-      box-shadow:0 8px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
-    }
+    .controls-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:15px; padding:10px 14px; margin-bottom:14px; box-shadow:0 8px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1); }
     .seg-group { display:inline-flex; background:#020617; border-radius:11px; padding:4px; border:1px solid rgba(0,240,255,0.25); }
-    .seg-btn { border:none; background:transparent; color:var(--muted); font-weight:700; font-size:0.77rem; padding:6px 13px; border-radius:8px; cursor:pointer; transition:all 0.16s; }
+    .seg-btn { border:none; background:transparent; color:var(--muted); font-weight:700; font-size:0.77rem; padding:6px 13px; border-radius:8px; cursor:pointer; }
     .seg-btn.active-bull { background:linear-gradient(180deg,#10b981,#059669); color:#fff; box-shadow:0 0 14px rgba(16,185,129,0.5); }
     .seg-btn.active-bear { background:linear-gradient(180deg,#f43f5e,#e11d48); color:#fff; box-shadow:0 0 14px rgba(244,63,94,0.5); }
     .seg-btn.active-all  { background:linear-gradient(180deg,#0ea5e9,#0284c7); color:#fff; box-shadow:0 0 14px rgba(14,165,233,0.5); }
@@ -137,66 +106,33 @@
     .ctrl-inline select, .ctrl-inline input[type="number"] { background:#020617; color:var(--cyan); border:1px solid rgba(0,240,255,0.35); border-radius:8px; padding:5px 8px; font-size:0.78rem; font-weight:700; }
 
     .tabs { display:flex; gap:10px; overflow-x:auto; padding:2px 2px 8px; margin-bottom:12px; }
-    .tab-btn {
-      flex:1 0 auto; border:1px solid rgba(0,240,255,0.24); background:linear-gradient(180deg, rgba(15,23,42,0.92), rgba(7,12,26,0.95));
-      color:var(--muted); padding:11px 16px; border-radius:13px; font-weight:700; font-size:0.83rem; cursor:pointer; white-space:nowrap;
-      box-shadow:0 5px 0 #020617, 0 10px 18px rgba(0,0,0,0.45); transition:all 0.15s;
-    }
+    .tab-btn { flex:1 0 auto; border:1px solid rgba(0,240,255,0.24); background:linear-gradient(180deg, rgba(15,23,42,0.92), rgba(7,12,26,0.95)); color:var(--muted); padding:11px 16px; border-radius:13px; font-weight:700; font-size:0.83rem; cursor:pointer; white-space:nowrap; box-shadow:0 5px 0 #020617, 0 10px 18px rgba(0,0,0,0.45); transition:all 0.15s; }
     .tab-btn:hover { color:#fff; border-color:var(--cyan); }
     .tab-btn:active { transform:translateY(3px); box-shadow:0 2px 0 #020617; }
-    .tab-btn.active {
-      background:linear-gradient(180deg, rgba(0,240,255,0.22), rgba(14,116,144,0.28));
-      border-color:var(--cyan); color:#fff;
-      box-shadow:0 5px 0 #083344, 0 0 22px rgba(0,240,255,0.32), inset 0 1px 0 rgba(255,255,255,0.25);
-    }
+    .tab-btn.active { background:linear-gradient(180deg, rgba(0,240,255,0.22), rgba(14,116,144,0.28)); border-color:var(--cyan); color:#fff; box-shadow:0 5px 0 #083344, 0 0 22px rgba(0,240,255,0.32), inset 0 1px 0 rgba(255,255,255,0.25); }
     .tab-panel { display:none; } .tab-panel.active { display:block; }
 
-    /* 3D Depth Glass Cards & KPIs */
     .grid-2 { display:grid; grid-template-columns:1.1fr 1.9fr; gap:14px; margin-bottom:14px; }
     .grid-4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:14px; perspective:900px; }
-    .card {
-      background:linear-gradient(160deg, rgba(13,22,42,0.88), rgba(5,10,22,0.92));
-      backdrop-filter:blur(16px); border:1px solid rgba(0,240,255,0.24); border-radius:18px;
-      padding:16px; margin-bottom:14px;
-      box-shadow:0 10px 0 #020617, 0 18px 36px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.12);
-      transition:border-color 0.3s, box-shadow 0.3s;
-    }
-    .card.cyber-focus {
-      border-color:var(--cyan) !important;
-      box-shadow:0 10px 0 #020617, 0 0 34px rgba(0,240,255,0.45), inset 0 1px 0 rgba(255,255,255,0.22) !important;
-    }
+    .card { background:linear-gradient(160deg, rgba(13,22,42,0.88), rgba(5,10,22,0.92)); backdrop-filter:blur(16px); border:1px solid rgba(0,240,255,0.24); border-radius:18px; padding:16px; margin-bottom:14px; box-shadow:0 10px 0 #020617, 0 18px 36px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.12); transition:border-color 0.3s, box-shadow 0.3s; }
+    .card.cyber-focus { border-color:var(--cyan) !important; box-shadow:0 10px 0 #020617, 0 0 34px rgba(0,240,255,0.45), inset 0 1px 0 rgba(255,255,255,0.22) !important; }
     .card-title { font-size:0.93rem; font-weight:800; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; color:#e0f2fe; }
-    .kpi {
-      background:linear-gradient(145deg, rgba(15,23,42,0.94), rgba(6,11,24,0.92));
-      border:1px solid rgba(0,240,255,0.25); border-radius:15px; padding:13px 15px;
-      box-shadow:0 6px 0 #020617, 0 12px 22px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12);
-      transition:transform 0.18s;
-    }
+    .kpi { background:linear-gradient(145deg, rgba(15,23,42,0.94), rgba(6,11,24,0.92)); border:1px solid rgba(0,240,255,0.25); border-radius:15px; padding:13px 15px; box-shadow:0 6px 0 #020617, 0 12px 22px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12); transition:transform 0.18s; }
     .kpi-lbl { font-size:0.72rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.04em; }
     .kpi-val { font-size:1.3rem; font-weight:800; margin-top:4px; }
 
-    /* 3D Bezel Gauge */
     .gauge-wrap { display:flex; flex-direction:column; align-items:center; padding:8px 0; }
-    .gauge-ring {
-      padding:10px 18px; border-radius:20px; background:radial-gradient(circle, rgba(0,240,255,0.08), rgba(2,6,23,0.85));
-      border:1px solid rgba(0,240,255,0.28); box-shadow:inset 0 6px 18px rgba(0,0,0,0.7), 0 0 20px rgba(0,240,255,0.14);
-    }
+    .gauge-ring { padding:10px 18px; border-radius:20px; background:radial-gradient(circle, rgba(0,240,255,0.08), rgba(2,6,23,0.85)); border:1px solid rgba(0,240,255,0.28); box-shadow:inset 0 6px 18px rgba(0,0,0,0.7), 0 0 20px rgba(0,240,255,0.14); }
     .gauge-svg { width:220px; height:128px; filter:drop-shadow(0 4px 10px rgba(0,240,255,0.25)); }
     .gauge-needle { transform-origin:110px 112px; transition:transform 0.65s cubic-bezier(.22,1,.36,1); }
     .gauge-label { font-family:'Orbitron',sans-serif; font-size:1rem; font-weight:800; margin-top:8px; letter-spacing:0.04em; }
 
-    /* Extruded 3D Heatmap Blocks */
     .top-sec-banners { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
     .sec-banner { padding:12px 15px; border-radius:13px; font-size:0.81rem; font-weight:700; box-shadow:0 5px 0 #020617, 0 10px 18px rgba(0,0,0,0.45); }
     .sec-banner.bull { background:linear-gradient(135deg,rgba(16,185,129,0.22),rgba(6,78,59,0.35)); border:1px solid rgba(0,255,157,0.45); color:#a7f3d0; }
     .sec-banner.bear { background:linear-gradient(135deg,rgba(244,63,94,0.22),rgba(136,19,55,0.35)); border:1px solid rgba(255,56,100,0.45); color:#fecdd3; }
     .heatmap-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(152px,1fr)); gap:11px; perspective:1000px; }
-    .hm-tile {
-      border-radius:14px; padding:12px 13px; cursor:pointer;
-      border:1px solid rgba(255,255,255,0.2);
-      box-shadow:0 7px 0 rgba(2,6,23,0.92), 0 12px 22px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.25);
-      transition:transform 0.16s ease, box-shadow 0.16s ease;
-    }
+    .hm-tile { border-radius:14px; padding:12px 13px; cursor:pointer; border:1px solid rgba(255,255,255,0.2); box-shadow:0 7px 0 rgba(2,6,23,0.92), 0 12px 22px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.25); transition:transform 0.16s ease, box-shadow 0.16s ease; }
     .hm-tile:hover { transform:translateY(-4px) scale(1.03); box-shadow:0 10px 0 rgba(2,6,23,0.95), 0 0 22px rgba(0,240,255,0.35); }
     .hm-tile:active { transform:translateY(3px); box-shadow:0 2px 0 rgba(2,6,23,0.95); }
     .hm-tile.selected { outline:2px solid var(--cyan); box-shadow:0 7px 0 #083344, 0 0 26px rgba(0,240,255,0.55); }
@@ -204,13 +140,13 @@
     .hm-flow { font-size:0.95rem; font-weight:800; margin-top:4px; }
     .hm-meta { font-size:0.7rem; opacity:0.94; margin-top:3px; }
 
-    /* Tables */
     .table-wrap { overflow-x:auto; border-radius:13px; border:1px solid rgba(0,240,255,0.22); background:rgba(3,7,18,0.65); }
     table { width:100%; border-collapse:collapse; font-size:0.81rem; }
     th { background:rgba(2,6,23,0.95); color:#7dd3fc; text-align:left; padding:10px; font-weight:700; font-size:0.71rem; text-transform:uppercase; white-space:nowrap; letter-spacing:0.04em; }
     td { padding:9px 10px; border-top:1px solid rgba(56,189,248,0.1); white-space:nowrap; }
     tr:hover td { background:rgba(0,240,255,0.08); }
-    .sym-link { color:var(--cyan); font-weight:800; cursor:pointer; } .sym-link:hover { text-decoration:underline; text-shadow:0 0 10px rgba(0,240,255,0.6); }
+    .sym-link { color:var(--cyan); font-weight:800; cursor:pointer; }
+    .sym-link:hover { text-decoration:underline; text-shadow:0 0 10px rgba(0,240,255,0.6); }
     .tag { display:inline-block; padding:3px 8px; border-radius:999px; font-size:0.71rem; font-weight:700; }
     .tag.buy { background:rgba(0,255,157,0.18); color:#00ff9d; border:1px solid rgba(0,255,157,0.35); }
     .tag.sell { background:rgba(255,56,100,0.18); color:#ff5c8a; border:1px solid rgba(255,56,100,0.35); }
@@ -232,7 +168,7 @@
     .modal-body { padding:14px 16px; }
     .toast { position:fixed; bottom:20px; right:20px; z-index:1200; background:#020617; border:1px solid var(--cyan); color:#fff; padding:11px 16px; border-radius:12px; font-size:0.82rem; font-weight:600; display:none; box-shadow:0 0 22px rgba(0,240,255,0.35); }
     .footer { text-align:center; color:var(--muted); font-size:0.8rem; margin-top:26px; }
-    @media (max-width:860px) { .grid-2, .top-sec-banners, .admin-grid { grid-template-columns:1fr; } .ticker-grid { grid-template-columns:repeat(auto-fill, minmax(136px, 1fr)); } }
+    @media (max-width:860px) { .grid-2, .top-sec-banners, .admin-grid { grid-template-columns:1fr; } .ticker-grid { grid-template-columns:repeat(auto-fill, minmax(134px, 1fr)); } }
   </style>
 </head>
 <body>
@@ -256,7 +192,14 @@
   </header>
 
   <div class="ticker-head">
-    <span>⚡ <b>All Indices &amp; Commodities Live Ticker</b> (5s Flash • Click any 3D card for TradingView)</span>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span>⚡ <b>Live Market Ticker</b> (Click any 3D card → TradingView)</span>
+      <div class="tk-filter-bar">
+        <button id="tkAllBtn" class="tk-fbtn active" onclick="setTickerFilter('ALL')">All</button>
+        <button id="tkIdxBtn" class="tk-fbtn" onclick="setTickerFilter('INDEX')">Indices (14)</button>
+        <button id="tkMcxBtn" class="tk-fbtn" onclick="setTickerFilter('MCX')">MCX Futures <span id="mcxCountTag"></span></button>
+      </div>
+    </div>
     <span id="tickTimeLabel">Syncing live prices...</span>
   </div>
   <div id="tickerGrid" class="ticker-grid"></div>
@@ -315,7 +258,7 @@
       <div class="card">
         <div class="card-title">
           <span>📊 Net Sector Money Flow (₹ Cr)</span>
-          <span style="font-size:0.72rem;color:var(--cyan);">👆 যেকোনো বারে ক্লিক করুন → স্টক লিস্টে অটো-স্ক্রল হবে</span>
+          <span style="font-size:0.72rem;color:var(--cyan);">👆 বারে ক্লিক করুন → স্টক লিস্টে অটো-স্ক্রল হবে</span>
         </div>
         <div style="height:225px;"><canvas id="sectorBarChart"></canvas></div>
       </div>
@@ -459,7 +402,7 @@
 
 <div id="toast" class="toast"></div>
 <script>
-let portalData=null, liveQuotes={}, prevPrices={}, selectedSentiment=null, selectedDrillSector=null, live5sEnabled=true;
+let portalData=null, liveQuotes={}, prevPrices={}, selectedSentiment=null, selectedDrillSector=null, live5sEnabled=true, tickerFilter="ALL";
 let adminPin=sessionStorage.getItem("mf_admin_pin")||"", journalRows=[], sectorChart=null, donutChart=null;
 let userCfg=Object.assign({nseOpen:"09:15",nseClose:"15:30",mcxOpen:"09:00",mcxClose:"23:55",tvLayout:""}, JSON.parse(localStorage.getItem("mf_portal_cfg")||"{}"));
 
@@ -468,18 +411,43 @@ const TV_MAP={
   "SENSEX":"BSE:SENSEX","INDIA VIX":"NSE:INDIAVIX","NIFTY IT":"NSE:CNXIT","NIFTY PHARMA":"NSE:CNXPHARMA",
   "NIFTY AUTO":"NSE:CNXAUTO","NIFTY METAL":"NSE:CNXMETAL","NIFTY FMCG":"NSE:CNXFMCG","NIFTY ENERGY":"NSE:CNXENERGY",
   "NIFTY PSU BANK":"NSE:CNXPSUBANK","NIFTY REALTY":"NSE:CNXREALTY",
-  "GOLD FUTURE (MCX)":"MCX:GOLD1!","SILVER FUTURE (MCX)":"MCX:SILVER1!","CRUDE OIL FUTURE (MCX)":"MCX:CRUDEOIL1!",
-  "NATURAL GAS FUTURE (MCX)":"MCX:NATURALGAS1!","GOLD FUTURE (COMEX)":"COMEX:GC1!","CRUDE OIL FUTURE (NYMEX)":"NYMEX:CL1!"
+  "GOLD (COMEX)":"COMEX:GC1!","SILVER (COMEX)":"COMEX:SI1!","CRUDEOIL (NYMEX)":"NYMEX:CL1!","NATURALGAS (NYMEX)":"NYMEX:NG1!","COPPER (COMEX)":"COMEX:HG1!"
 };
 
-function getTvSym(s,t){ const u=String(s||"").trim().toUpperCase(); if(TV_MAP[u]) return TV_MAP[u]; if(t==="COMMODITY") return `MCX:${u.split(" ")[0]}1!`; return "NSE:"+u.replace(/&/g,"_").replace(/-/g,"_"); }
+const INDEX_WATCHLIST = [
+  {sym:"NIFTY 50",lbl:"NIFTY 50",t:"INDEX",c:""},
+  {sym:"BANK NIFTY",lbl:"BANK NIFTY",t:"INDEX",c:""},
+  {sym:"FIN NIFTY",lbl:"FIN NIFTY",t:"INDEX",c:""},
+  {sym:"MIDCAP NIFTY",lbl:"MIDCAP NIFTY",t:"INDEX",c:""},
+  {sym:"SENSEX",lbl:"SENSEX",t:"INDEX",c:""},
+  {sym:"INDIA VIX",lbl:"INDIA VIX",t:"INDEX",c:""},
+  {sym:"NIFTY IT",lbl:"NIFTY IT",t:"INDEX",c:""},
+  {sym:"NIFTY PHARMA",lbl:"NIFTY PHARMA",t:"INDEX",c:""},
+  {sym:"NIFTY AUTO",lbl:"NIFTY AUTO",t:"INDEX",c:""},
+  {sym:"NIFTY METAL",lbl:"NIFTY METAL",t:"INDEX",c:""},
+  {sym:"NIFTY FMCG",lbl:"NIFTY FMCG",t:"INDEX",c:""},
+  {sym:"NIFTY ENERGY",lbl:"NIFTY ENERGY",t:"INDEX",c:""},
+  {sym:"NIFTY PSU BANK",lbl:"NIFTY PSU BANK",t:"INDEX",c:""},
+  {sym:"NIFTY REALTY",lbl:"NIFTY REALTY",t:"INDEX",c:""}
+];
+
+function getTvSym(s,t){
+  const u=String(s||"").trim().toUpperCase();
+  if(TV_MAP[u]) return TV_MAP[u];
+  if(u.includes("(MCX)") || t==="COMMODITY"){
+    const root=u.replace("(MCX)","").replace("FUTURE","").trim().split(/\s+/)[0];
+    return `MCX:${root}1!`;
+  }
+  return "NSE:"+u.replace(/&/g,"_").replace(/-/g,"_");
+}
+
 function openTvModal(sym,type,iv="5"){
   const tv=getTvSym(sym,type), lay=(userCfg.tvLayout||"").trim().replace(/^\/|\/$/g,"");
   window.open(`${lay?`https://www.tradingview.com/chart/${lay}/`:"https://www.tradingview.com/chart/"}?symbol=${encodeURIComponent(tv)}&interval=${iv}`, "_blank", "noopener,noreferrer");
 }
+
 function showToast(m,ms=3200){ toast.textContent=m; toast.style.display="block"; clearTimeout(window._tt); window._tt=setTimeout(()=>toast.style.display="none",ms); }
 
-// Interactive 3D Hover Tilt
 function bind3DTilt(selector){
   document.querySelectorAll(selector).forEach(el=>{
     el.onmousemove=e=>{
@@ -490,7 +458,6 @@ function bind3DTilt(selector){
   });
 }
 
-// Jump to Sector Constituents Table smoothly
 function jumpToSectorStocks(sectorName){
   if(!sectorName) return;
   selectedDrillSector=sectorName;
@@ -502,6 +469,14 @@ function jumpToSectorStocks(sectorName){
     card.classList.add("cyber-focus");
     setTimeout(()=>card.classList.remove("cyber-focus"), 1500);
   }
+}
+
+function setTickerFilter(f){
+  tickerFilter=f;
+  tkAllBtn.className="tk-fbtn"+(f==="ALL"?" active":"");
+  tkIdxBtn.className="tk-fbtn"+(f==="INDEX"?" active":"");
+  tkMcxBtn.className="tk-fbtn"+(f==="MCX"?" active-mcx":"");
+  renderTickerBar();
 }
 
 function updateSessionBadges(){
@@ -527,35 +502,37 @@ async function loadPortalData(manual=false){
   }catch(e){ if(manual) showToast("⚠️ Refresh failed."); }
 }
 
-// All Major + Sectoral Indices + Commodities in Live Ticker
-function getWatchlist(){
-  const k=portalData?.instrument_keys||{};
-  const g=k["GOLD FUTURE (MCX)"]?"GOLD FUTURE (MCX)":"GOLD FUTURE (COMEX)";
-  const c=k["CRUDE OIL FUTURE (MCX)"]?"CRUDE OIL FUTURE (MCX)":"CRUDE OIL FUTURE (NYMEX)";
+function getMcxWatchlist(){
+  const mcxSyms = portalData?.mcx_ticker_symbols;
+  if(Array.isArray(mcxSyms) && mcxSyms.length){
+    return mcxSyms.map(sym=>({ sym, lbl:sym.replace(" (MCX)",""), t:"COMMODITY", c:"₹", isMcx:true }));
+  }
+  const ik = portalData?.instrument_keys || {};
+  const fromKeys = Object.keys(ik).filter(k=>k.includes("(MCX)"));
+  if(fromKeys.length){
+    return fromKeys.map(sym=>({ sym, lbl:sym.replace(" (MCX)",""), t:"COMMODITY", c:"₹", isMcx:true }));
+  }
   return [
-    {sym:"NIFTY 50",lbl:"NIFTY 50",t:"INDEX",c:""},
-    {sym:"BANK NIFTY",lbl:"BANK NIFTY",t:"INDEX",c:""},
-    {sym:"FIN NIFTY",lbl:"FIN NIFTY",t:"INDEX",c:""},
-    {sym:"MIDCAP NIFTY",lbl:"MIDCAP NIFTY",t:"INDEX",c:""},
-    {sym:"SENSEX",lbl:"SENSEX",t:"INDEX",c:""},
-    {sym:"INDIA VIX",lbl:"INDIA VIX",t:"INDEX",c:""},
-    {sym:"NIFTY IT",lbl:"NIFTY IT",t:"INDEX",c:""},
-    {sym:"NIFTY PHARMA",lbl:"NIFTY PHARMA",t:"INDEX",c:""},
-    {sym:"NIFTY AUTO",lbl:"NIFTY AUTO",t:"INDEX",c:""},
-    {sym:"NIFTY METAL",lbl:"NIFTY METAL",t:"INDEX",c:""},
-    {sym:"NIFTY FMCG",lbl:"NIFTY FMCG",t:"INDEX",c:""},
-    {sym:"NIFTY ENERGY",lbl:"NIFTY ENERGY",t:"INDEX",c:""},
-    {sym:"NIFTY PSU BANK",lbl:"NIFTY PSU BANK",t:"INDEX",c:""},
-    {sym:"NIFTY REALTY",lbl:"NIFTY REALTY",t:"INDEX",c:""},
-    {sym:g,lbl:"GOLD",t:"COMMODITY",c:g.includes("MCX")?"₹":"$"},
-    {sym:c,lbl:"CRUDE OIL",t:"COMMODITY",c:c.includes("MCX")?"₹":"$"}
+    {sym:"GOLD (COMEX)",lbl:"GOLD",t:"COMMODITY",c:"$",isMcx:true},
+    {sym:"SILVER (COMEX)",lbl:"SILVER",t:"COMMODITY",c:"$",isMcx:true},
+    {sym:"CRUDEOIL (NYMEX)",lbl:"CRUDEOIL",t:"COMMODITY",c:"$",isMcx:true},
+    {sym:"NATURALGAS (NYMEX)",lbl:"NATURALGAS",t:"COMMODITY",c:"$",isMcx:true},
+    {sym:"COPPER (COMEX)",lbl:"COPPER",t:"COMMODITY",c:"$",isMcx:true}
   ];
+}
+
+function getWatchlist(){
+  const mcxList = getMcxWatchlist();
+  mcxCountTag.textContent = `(${mcxList.length})`;
+  if(tickerFilter==="INDEX") return INDEX_WATCHLIST;
+  if(tickerFilter==="MCX") return mcxList;
+  return [...INDEX_WATCHLIST, ...mcxList];
 }
 
 async function pollLiveQuotes(){
   if(!live5sEnabled && Object.keys(liveQuotes).length>0) return;
   if(document.hidden) return;
-  const syms=new Set(getWatchlist().map(w=>w.sym));
+  const syms=new Set([...INDEX_WATCHLIST, ...getMcxWatchlist()].map(w=>w.sym));
   if(portalData){
     (portalData.signals_5m||[]).forEach(s=>syms.add(s.Symbol));
     (portalData.signals_1h||[]).forEach(s=>syms.add(s.Symbol));
@@ -580,7 +557,7 @@ function renderTickerBar(){
   tickerGrid.innerHTML=getWatchlist().map(w=>{
     const q=liveQuotes[w.sym], p=prevPrices[w.sym], fl=(q&&p!=null&&q.ltp!==p)?(q.ltp>p?"flash-up":"flash-dn"):"";
     const ch=q?Number(q.chg_pct):0, cls=!q?"fl":(ch>0?"up":(ch<0?"dn":"fl"));
-    return `<div class="ticker-card ${fl}" onclick="openTvModal('${w.sym}','${w.t}','5')"><div class="tk-top"><span>${w.lbl}</span><span>↗</span></div><div class="tk-price">${q?w.c+Number(q.ltp).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}):"—"}</div><div class="tk-chg ${cls}">${q?(ch>0?"▲ +":(ch<0?"▼ ":"• "))+ch.toFixed(2)+"%":"..."}</div></div>`;
+    return `<div class="ticker-card ${w.isMcx?"mcx-card":""} ${fl}" onclick="openTvModal('${w.sym.replace(/'/g,"\\'")}','${w.t}','5')"><div class="tk-top"><span>${w.lbl}</span><span>${w.isMcx?"MCX":"IDX"} ↗</span></div><div class="tk-price">${q?w.c+Number(q.ltp).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}):"—"}</div><div class="tk-chg ${cls}">${q?(ch>0?"▲ +":(ch<0?"▼ ":"• "))+ch.toFixed(2)+"%":"..."}</div></div>`;
   }).join("");
   bind3DTilt(".ticker-card");
 }
@@ -643,7 +620,7 @@ function renderAllViews(){
   });
 
   bind3DTilt(".tilt-3d");
-  renderDrillDownTable(); render5mTable(); render1hTable();
+  renderTickerBar(); renderDrillDownTable(); render5mTable(); render1hTable();
 }
 
 function renderDrillDownTable(){
