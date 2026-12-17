@@ -123,11 +123,11 @@
     "Risk": 0.49,
     "Setup_Score": 82,
     "Setup_Grade": "A+",
-    "Entry_Status": "PENDING_5EMA",
+    "Entry_Status": "EXPIRED",
     "Entry_Price_5EMA": null,
     "Entry_Time_IST": "",
-    "Candles_Checked": 4,
-    "Last_Checked_Bar": "17-Dec 18:50",
+    "Candles_Checked": 5,
+    "Last_Checked_Bar": "17-Dec 18:55",
     "SL": 350.76,
     "TP1": 352.23,
     "TP2": 353.21,
@@ -139,6 +139,6 @@
     "R_Factor": 3.29,
     "ADX": 46.4,
     "Telegram_Sent": "No",
-    "Alert_Note": "MCX Commodity Alert"
+    "Alert_Note": "5 EMA not touched in 5 bars"
   }
 ]
