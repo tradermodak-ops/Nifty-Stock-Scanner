@@ -1,4 +1,4 @@
-// MoneyFlow Portal v15 — Vercel Serverless API (Created by R.Modak, Chandrakona Town)
+// MoneyFlow Portal v15.1 — Vercel Serverless API (Created by R.Modak, Chandrakona Town)
 const crypto = require("crypto");
 const TG_TOKEN     = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
 const TG_CHAT      = (process.env.TELEGRAM_CHAT_ID || "").trim();
@@ -56,6 +56,9 @@ async function ghPut(fn, str, msg, sha = null) {
     method: "PUT", headers: { ...ghHdr(), "Content-Type": "application/json" }, body: JSON.stringify(body)
   });
   return r.ok ? { ok: true } : { ok: false, error: `GitHub HTTP ${r.status}` };
+}
+function safeJsonParse(txt, fallback) {
+  try { return txt ? JSON.parse(txt) : fallback; } catch (e) { return fallback; }
 }
 function calcDaysLeft(meta) {
   if (!meta?.updated_iso) return null;
@@ -129,11 +132,30 @@ function parseCsvLine(ln) {
 }
 function parseCsv(txt) {
   const ls = (txt||"").split(/\r?\n/).filter(l => l.trim()); if (ls.length < 2) return [];
-  const hs = parseCsvLine(ls[0]).map(x => x.trim());
+  const hs = parseCsvLine(ls[0]).map(x => x.replace(/^\uFEFF/, "").trim());
   return ls.slice(1).map(l => { const v = parseCsvLine(l), o = {}; hs.forEach((h,i) => o[h] = (v[i]||"").trim()); if (!o.Trade_Tag) o.Trade_Tag = "Paper"; return o; });
 }
 const escCsv = v => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
 const toCsv = rows => [JOURNAL_COLUMNS.join(","), ...rows.map(r => JOURNAL_COLUMNS.map(c => escCsv(r[c]??"")).join(","))].join("\n") + "\n";
+
+async function sendTelegramChunks(text) {
+  if (!TG_TOKEN || !TG_CHAT) return { ok: false, error: "Telegram credentials missing" };
+  for (let i = 0; i < text.length; i += 3800) {
+    const chunk = text.slice(i, i + 3800);
+    let r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: TG_CHAT, text: chunk, parse_mode: "Markdown" })
+    });
+    if (r.status === 400) {
+      r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: TG_CHAT, text: chunk })
+      });
+    }
+    if (!r.ok) return { ok: false, error: `TG HTTP ${r.status}` };
+  }
+  return { ok: true };
+}
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
@@ -143,12 +165,13 @@ module.exports = async (req, res) => {
       if (act === "data") {
         const [{ text }, { text: cTxt }, tok] = await Promise.all([ghGet(PORTAL_DATA_FILE), ghGet(CONFIG_FILE), loadToken()]);
         if (!text) return res.status(200).json({ ready: false });
-        const data = JSON.parse(text);
+        const data = safeJsonParse(text, null);
+        if (!data) return res.status(200).json({ ready: false });
         const tMeta = tok.meta?.updated_at_ist ? tok.meta : (data.token_status || {});
         return res.status(200).json({
           ready: true, ...data,
           token_status: { active: Boolean(tok.token), updated_at_ist: tMeta.updated_at_ist || "", updated_iso: tMeta.updated_iso || "", validity_days: Number(tMeta.validity_days||30), days_left: calcDaysLeft(tMeta) },
-          config: cTxt ? JSON.parse(cTxt) : { send_headsup_alerts: false }
+          config: safeJsonParse(cTxt, { send_headsup_alerts: false })
         });
       }
       if (act === "quotes") {
@@ -166,11 +189,11 @@ module.exports = async (req, res) => {
       return res.status(400).json({ error: "Bad GET action" });
     }
     if (req.method === "POST") {
-      const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+      const b = typeof req.body === "string" ? safeJsonParse(req.body, {}) : (req.body || {});
       if (!b.pin || String(b.pin).trim() !== ADMIN_PIN) return res.status(401).json({ ok: false, error: "Invalid Admin PIN" });
       if (b.action === "auth_check") {
         const [{ token, meta }, { text: cTxt }] = await Promise.all([loadToken(true), ghGet(CONFIG_FILE)]);
-        return res.status(200).json({ ok: true, token_active: Boolean(token), token_meta: { ...meta, days_left: calcDaysLeft(meta) }, config: cTxt ? JSON.parse(cTxt) : { send_headsup_alerts: false } });
+        return res.status(200).json({ ok: true, token_active: Boolean(token), token_meta: { ...meta, days_left: calcDaysLeft(meta) }, config: safeJsonParse(cTxt, { send_headsup_alerts: false }) });
       }
       if (b.action === "save_config") {
         const cfg = { send_headsup_alerts: Boolean(b.send_headsup_alerts) };
@@ -203,14 +226,29 @@ module.exports = async (req, res) => {
         return res.status(500).json(pr);
       }
       if (b.action === "send_telegram") {
-        const sigs = Array.isArray(b.signals) ? b.signals : []; if (!sigs.length) return res.status(400).json({ ok: false, error: "No signals" });
-        const lines = [`📤 *MoneyFlow Manual ${b.timeframe||"5M"} Alert*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
+        const tf = b.timeframe || "5M";
+        const sigs = Array.isArray(b.signals) ? b.signals : [];
+        if (!sigs.length) return res.status(400).json({ ok: false, error: "No signals" });
+        const lines = [`📤 *MoneyFlow Manual ${tf} Alert*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
         for (const s of sigs) {
           const cur = s.Type==="INDEX"?"":(s.Type==="COMMODITY"&&!String(s.Symbol).includes("MCX")?"$":"₹");
-          lines.append ? null : lines.push(`${s.Side==="BUY"?"🟢":"🔴"} *${s.Symbol}* [${s.Setup_Grade||"-"} ${s.Setup_Score||""}] — *${s.Side}* @ \`${cur}${s.Entry_Price_5EMA||s.LTP}\`\n  SL: \`${cur}${s.SL}\` | TP1: \`${cur}${s.TP1}\` | TP2: \`${cur}${s.TP2}\``);
+          lines.push(`${s.Side==="BUY"?"🟢":"🔴"} *${s.Symbol}* [${s.Setup_Grade||"-"} ${s.Setup_Score||""}] — *${s.Side}* @ \`${cur}${s.Entry_Price_5EMA||s.LTP}\`\n  SL: \`${cur}${s.SL}\` | TP1: \`${cur}${s.TP1}\` | TP2: \`${cur}${s.TP2}\``);
         }
-        const tr = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: TG_CHAT, text: lines.join("\n").slice(0,3800), parse_mode: "Markdown" }) });
-        return tr.ok ? res.status(200).json({ ok: true, count: sigs.length }) : res.status(500).json({ ok: false, error: `TG HTTP ${tr.status}` });
+        const sent = await sendTelegramChunks(lines.join("\n"));
+        if (!sent.ok) return res.status(500).json(sent);
+        try {
+          const { text, sha } = await ghGet(JOURNAL_FILE);
+          const rows = text ? parseCsv(text) : [];
+          const sentIds = new Set(sigs.map(s => `${tf}|${s.Symbol}|${s.Side}|${s.Candle_IST}`));
+          let changed = false;
+          for (const r of rows) {
+            if (sentIds.has(r.Signal_ID) && String(r.Telegram_Sent).toUpperCase() !== "YES") {
+              r.Telegram_Sent = "Yes"; r.Alert_Note = "Sent Manually from Portal"; changed = true;
+            }
+          }
+          if (changed) await ghPut(JOURNAL_FILE, toCsv(rows), "Update Telegram sent status [skip ci]", sha);
+        } catch (e) {}
+        return res.status(200).json({ ok: true, count: sigs.length });
       }
       if (b.action === "trigger_scan") {
         const ev = b.event_type === "scan_1h_nse" ? "scan_1h_nse" : "scan_5m";
