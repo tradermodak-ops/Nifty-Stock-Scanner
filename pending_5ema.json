@@ -1,1 +1,28 @@
-[]
+[
+  {
+    "Signal_ID": "5M|ZINC (MCX)|BUY|17-Dec 17:05",
+    "Symbol": "ZINC (MCX)",
+    "Type": "COMMODITY",
+    "Sector": "MCX Commodity",
+    "Side": "BUY",
+    "Candle_IST": "17-Dec 17:05",
+    "LTP": 350.0,
+    "Signal_Price": 350.0,
+    "Risk": 0.35,
+    "Entry_Status": "PENDING_5EMA",
+    "Entry_Price_5EMA": null,
+    "Entry_Time_IST": "",
+    "Candles_Checked": 1,
+    "Last_Checked_Bar": "17-Dec 17:10",
+    "SL": 349.65,
+    "TP1": 350.69,
+    "TP2": 351.38,
+    "Peak_Fav_Price": null,
+    "Max_Move_Pts": 0.0,
+    "Dist_To_TP1_Before_SL": null,
+    "R_Factor": 2.93,
+    "ADX": 39.3,
+    "Telegram_Sent": "No",
+    "Alert_Note": "MCX Commodity Alert"
+  }
+]
