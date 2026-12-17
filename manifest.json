@@ -1,0 +1,18 @@
+{
+  "name": "MoneyFlow Portal",
+  "short_name": "MoneyFlow",
+  "description": "Live Sector Money Flow, 5M Alerts, 1H Scan & Trade Journal by R.Modak",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060b16",
+  "theme_color": "#060b16",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
