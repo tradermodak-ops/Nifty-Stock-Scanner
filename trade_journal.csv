@@ -1,4 +1,6 @@
 Signal_ID,Date_IST,Candle_Time_IST,Logged_At_IST,Timeframe,Type,Sector,Symbol,Side,Signal_Price,SL,TP1,TP2,R_Factor,ADX,Telegram_Sent,Alert_Note
+5M|NAM-INDIA|BUY|17-Dec 12:05,17-Dec-2026,17-Dec 12:05,17-Dec-2026 12:11 PM,5M,STOCK,Others,NAM-INDIA,BUY,1019.6,1013.61,1031.57,1043.55,7.6,21.7,No,Not Sent: Others not in Top 3 Bullish Sectors
+5M|UNOMINDA|SELL|17-Dec 12:05,17-Dec-2026,17-Dec 12:05,17-Dec-2026 12:11 PM,5M,STOCK,Auto,UNOMINDA,SELL,1404.9,1411.98,1390.75,1376.6,6.51,30.3,No,Not Sent: Market Bullish (SELL)
 5M|MIDCAP NIFTY|BUY|17-Dec 11:50,17-Dec-2026,17-Dec 11:50,17-Dec-2026 11:56 AM,5M,INDEX,Major Index,MIDCAP NIFTY,BUY,14454.75,14434.32,14495.61,14536.47,,22.5,Yes,Sent: Bullish Index
 5M|BIOCON|BUY|17-Dec 11:45,17-Dec-2026,17-Dec 11:45,17-Dec-2026 11:51 AM,5M,STOCK,Pharma & Health,BIOCON,BUY,426.6,424.42,430.96,435.32,5.66,25.9,Yes,Sent: Top 3 Bullish Sector (Pharma & Health)
 5M|SUPREMEIND|SELL|17-Dec 11:20,17-Dec-2026,17-Dec 11:20,17-Dec-2026 11:26 AM,5M,STOCK,Infra & Capital Goods,SUPREMEIND,SELL,2900.0,2920.52,2858.97,2817.94,4.69,34.8,No,Not Sent: Infra & Capital Goods not in Top 3 Bearish Sectors
