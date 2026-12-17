@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22c55e" />
+      <stop offset="55%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="18" y="18" width="476" height="476" rx="96" fill="none" stroke="url(#accent)" stroke-width="14" stroke-opacity="0.7" />
+  <path d="M96 346 L176 266 L236 306 L336 184 L416 142" fill="none" stroke="url(#accent)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" />
+  <polygon points="354,132 426,136 402,204" fill="#22c55e" />
+  <circle cx="176" cy="266" r="18" fill="#38bdf8" />
+  <circle cx="236" cy="306" r="18" fill="#f8fafc" />
+  <circle cx="336" cy="184" r="18" fill="#22c55e" />
+  <text x="256" y="438" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="62" fill="#f8fafc" letter-spacing="4">MONEYFLOW</text>
+</svg>
