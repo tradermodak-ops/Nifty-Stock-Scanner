@@ -20,12 +20,13 @@ const ADMIN_PIN    = (process.env.ADMIN_PIN || "9990").trim();
 const GITHUB_TOKEN = (process.env.GITHUB_TOKEN || "").trim();
 const GITHUB_REPO  = (process.env.GITHUB_REPO || "tradermodak-ops/Nifty-Stock-Scanner").trim();
 
-const JOURNAL_FILE     = "trade_journal.csv";
-const PORTAL_DATA_FILE = "portal_data.json";
-const TOKEN_VAULT_FILE = "upstox_token.enc";
-
 const JOURNAL_COLUMNS = [
   "Signal_ID", "Date_IST", "Candle_Time_IST", "Logged_At_IST",
+  "Timeframe", "Type", "Sector", "Symbol", "Side",
+  "Signal_Price", "Entry_Status", "Entry_Price_5EMA", "Entry_Time_IST",
+  "SL", "TP1", "TP2", "Max_Move_Pts", "Dist_To_TP1_Before_SL",
+  "R_Factor", "ADX", "Telegram_Sent", "Alert_Note"
+];
   "Timeframe", "Type", "Sector", "Symbol", "Side", "Signal_Price",
   "SL", "TP1", "TP2", "R_Factor", "ADX", "Telegram_Sent", "Alert_Note"
 ];
