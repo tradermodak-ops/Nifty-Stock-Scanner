@@ -7,12 +7,12 @@
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
-  <link href="[https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700;800&display=swap)" rel="stylesheet"/>
-  <script src="[https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js](https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js)"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root{--bg:#030712;--card:rgba(10,18,36,.85);--border:rgba(0,240,255,.25);--cyan:#00f0ff;--green:#00ff9d;--red:#ff3864;--text:#f8fafc;--muted:#94a3b8}
     *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:'Inter',system-ui,sans-serif;color:var(--text);min-height:100vh;padding-bottom:44px;background:#030712;overflow-x:hidden;position:relative}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:var(--text);min-height:100vh;padding-bottom:44px;background:#030712;overflow-x:hidden;position:relative}
     body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(circle at 15% 10%,rgba(0,240,255,.14),transparent 36%),radial-gradient(circle at 85% 15%,rgba(168,85,247,.15),transparent 38%),radial-gradient(circle at 50% 95%,rgba(0,255,157,.11),transparent 40%),#030712}
     body::after{content:"";position:fixed;left:-50%;right:-50%;bottom:-25%;height:72vh;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(0,240,255,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.11) 1px,transparent 1px);background-size:48px 48px;transform:perspective(520px) rotateX(64deg);mask-image:linear-gradient(to top,rgba(0,0,0,.85),transparent 85%);-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.85),transparent 85%);animation:gm 14s linear infinite}
     @keyframes gm{from{background-position:0 0}to{background-position:0 48px}}
@@ -390,7 +390,7 @@ const IDX = [{sym:"NIFTY 50",lbl:"NIFTY 50",t:"INDEX",c:""},{sym:"BANK NIFTY",lb
 
 const toastMsg = (m, ms = 3200) => { toast.textContent = m; toast.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => toast.style.display = "none", ms); };
 const tvSym = (s, t) => { const u = String(s || "").trim().toUpperCase(); if (TVM[u]) return TVM[u]; if (u.includes("(MCX)") || t === "COMMODITY") return `MCX:${u.replace("(MCX)", "").trim().split(/\s+/)[0]}1!`; return "NSE:" + u.replace(/[&-]/g, "_"); };
-const openTv = (s, t, iv = "5") => { const l = (C?.tv_layout || "").trim().replace(/^\/|\/$/g, ""); window.open(`${l ? `[https://www.tradingview.com/chart/$](https://www.tradingview.com/chart/$){l}/` : "[https://www.tradingview.com/chart/](https://www.tradingview.com/chart/)"}?symbol=${encodeURIComponent(tvSym(s, t))}&interval=${iv}`, "_blank", "noopener,noreferrer"); };
+const openTv = (s, t, iv = "5") => { const l = (C?.tv_layout || "").trim().replace(/^\/|\/$/g, ""); window.open(`${l ? `https://www.tradingview.com/chart/${l}/` : "https://www.tradingview.com/chart/"}?symbol=${encodeURIComponent(tvSym(s, t))}&interval=${iv}`, "_blank", "noopener,noreferrer"); };
 const calcQty = (ep, sl) => { const r = +(C?.risk_per_trade || 1000), d = Math.abs(+ep - +sl); return (r > 0 && d > 0) ? Math.floor(r / d) : "—"; };
 const gradeTag = (g, sc) => { const x = String(g || "").toUpperCase(); return x ? `<span class="tag ${x === "A+" ? "ga" : (x === "A" ? "gb" : "gc")}">${x} ${sc || ""}</span>` : "—"; };
 const stBadge = s => { const u = String(s || "PENDING_5EMA").toUpperCase(); if (u.includes("TP")) return `<span class="tag tp">${u}</span>`; if (u === "SL HIT") return `<span class="tag slx">🛑 SL</span>`; if (u === "BE EXIT") return `<span class="tag gb">⚖️ BE</span>`; if (u === "EOD CLOSED") return `<span class="tag exp">🔔 EOD</span>`; if (u === "ENTERED") return `<span class="tag buy">✅ ENTERED</span>`; if (u === "EXPIRED") return `<span class="tag exp">⌛ EXP</span>`; return `<span class="tag run">⏳ 5 EMA</span>`; };
