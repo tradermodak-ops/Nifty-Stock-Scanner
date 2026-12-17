@@ -1,4 +1,9 @@
 # MoneyFlow Portal Auto Scanner Engine (Vercel PWA + GitHub Actions Edition)
+# Includes:
+#   - Same-day signal persistence (never wipes morning 5M/1H signals)
+#   - Lowered RVOL threshold (1.50x) + Top 5 Money-Flow sectors + 12m age guard
+#   - 5 EMA Touch Entry Engine (pending_5ema.json, waits up to 5 five-minute candles)
+#   - Max Favorable Move (Max_Move_Pts) & Dist_To_TP1_Before_SL tracking
 # Created by R.Modak, Chandrakona Town
 
 import os, io, gzip, json, math, time, base64, hashlib, argparse
@@ -23,20 +28,24 @@ except ImportError:
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "YOUR_TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID   = os.getenv("TELEGRAM_CHAT_ID", "YOUR_TELEGRAM_CHAT_ID")
 
-TOKEN_VAULT_FILE = "upstox_token.enc"
-PORTAL_DATA_FILE = "portal_data.json"
-JOURNAL_FILE     = "trade_journal.csv"
-JOURNAL_COLUMNS  = [
+TOKEN_VAULT_FILE  = "upstox_token.enc"
+PORTAL_DATA_FILE  = "portal_data.json"
+PENDING_5EMA_FILE = "pending_5ema.json"
+JOURNAL_FILE      = "trade_journal.csv"
+
+JOURNAL_COLUMNS = [
     "Signal_ID", "Date_IST", "Candle_Time_IST", "Logged_At_IST",
-    "Timeframe", "Type", "Sector", "Symbol", "Side", "Signal_Price",
-    "SL", "TP1", "TP2", "R_Factor", "ADX", "Telegram_Sent", "Alert_Note"
+    "Timeframe", "Type", "Sector", "Symbol", "Side",
+    "Signal_Price", "Entry_Status", "Entry_Price_5EMA", "Entry_Time_IST",
+    "SL", "TP1", "TP2", "Max_Move_Pts", "Dist_To_TP1_Before_SL",
+    "R_Factor", "ADX", "Telegram_Sent", "Alert_Note"
 ]
 
 BATCH_SIZE             = 40
-TOP_SECTORS_COUNT      = 3
+TOP_SECTORS_COUNT      = 5      # Expanded from 3 to 5 so strong money-flow stocks (e.g., Pharma) aren't missed
 SEND_EMPTY_5M_ALERT    = False
 SEND_EMPTY_1H_ALERT    = False
-MAX_SIGNAL_AGE_MINUTES = 5.0
+MAX_SIGNAL_AGE_MINUTES = 12.0   # Expanded from 5.0 to handle GitHub Actions boot delays
 
 MAJOR_INDICES = {
     "NIFTY 50": "^NSEI", "BANK NIFTY": "^NSEBANK",
@@ -55,7 +64,7 @@ MCX_COMMODITY_ROOTS = {
     "CRUDE OIL FUTURE (MCX)": "CRUDEOIL", "NATURAL GAS FUTURE (MCX)": "NATURALGAS"
 }
 
-RFACTOR_MA_LEN, MIN_RFACTOR_THRESHOLD, REQUIRE_RFACTOR_RISING = 20, 3.00, False
+RFACTOR_MA_LEN, MIN_RFACTOR_THRESHOLD, REQUIRE_RFACTOR_RISING = 20, 1.50, False
 MIN_1H_BODY_RATIO, EMA_FAST_60M_LEN, EMA_SLOW_30M_LEN, CROSS_LOOKBACK_1H = 0.50, 30, 200, 1
 ATR_PERIOD, SUPERTREND_MULT, RENKO_ATR_MULT, RENKO_SENS = 5, 3.5, 10.0, 1.0
 EMA_SIG_PERIOD, ADX_THRESHOLD, PIVOT_BARS = 5, 20.0, 10
@@ -352,7 +361,7 @@ def classify_signals_for_telegram(signals: list[dict], sentiment_mode: str, top_
     return all_tagged, tg_eligible
 
 # ==============================================================================
-# 6. TRADE JOURNAL PERSISTENCE
+# 6. TRADE JOURNAL PERSISTENCE (WITH 5 EMA ENTRY, MAX MOVE & DIST TO TP1)
 # ==============================================================================
 def load_local_journal() -> pd.DataFrame:
     if os.path.exists(JOURNAL_FILE):
@@ -360,7 +369,12 @@ def load_local_journal() -> pd.DataFrame:
             df = pd.read_csv(JOURNAL_FILE)
             for col in JOURNAL_COLUMNS:
                 if col not in df.columns:
-                    df[col] = "Yes" if col == "Telegram_Sent" else ([get_stock_sector(sym, tp) for sym, tp in zip(df.get("Symbol", ""), df.get("Type", "STOCK"))] if col == "Sector" else "")
+                    if col == "Telegram_Sent": df[col] = "Yes"
+                    elif col == "Entry_Status": df[col] = "DIRECT"
+                    elif col == "Sector":
+                        df[col] = [get_stock_sector(sym, tp) for sym, tp in zip(df.get("Symbol", ""), df.get("Type", "STOCK"))]
+                    else:
+                        df[col] = ""
             return df[JOURNAL_COLUMNS]
         except Exception:
             pass
@@ -373,18 +387,68 @@ def append_signals_to_local_journal(signals: list[dict], timeframe_label: str) -
     now_ist = datetime.now(IST)
     date_str, logged_str = now_ist.strftime("%d-%b-%Y"), now_ist.strftime("%d-%b-%Y %I:%M %p")
     new_rows, updated = [], 0
+
     for s in signals:
         sig_id = f"{timeframe_label}|{s['Symbol']}|{s['Side']}|{s['Candle_IST']}"
-        tg_st, note = s.get("Telegram_Sent", "No"), s.get("Alert_Note", "")
+        tg_st = s.get("Telegram_Sent", "No")
+        note = s.get("Alert_Note", "")
         sec = s.get("Sector") or get_stock_sector(s["Symbol"], s["Type"])
+        entry_status = s.get("Entry_Status", "PENDING_5EMA" if timeframe_label == "5M" else "DIRECT")
+        entry_p = s.get("Entry_Price_5EMA", "")
+        entry_t = s.get("Entry_Time_IST", "")
+        max_mv = s.get("Max_Move_Pts", "")
+        dist_tp1 = s.get("Dist_To_TP1_Before_SL", "")
+
         if sig_id in existing_idx:
             ri = existing_idx[sig_id]
+            changed = False
             if str(df_existing.at[ri, "Telegram_Sent"]).strip() != "Yes" and tg_st == "Yes":
-                df_existing.at[ri, "Telegram_Sent"], df_existing.at[ri, "Alert_Note"] = "Yes", note
-                updated += 1
+                df_existing.at[ri, "Telegram_Sent"] = "Yes"
+                df_existing.at[ri, "Alert_Note"] = note
+                changed = True
+            for col_name, new_val in [
+                ("Entry_Status", entry_status),
+                ("Entry_Price_5EMA", entry_p),
+                ("Entry_Time_IST", entry_t),
+                ("SL", s.get("SL")),
+                ("TP1", s.get("TP1")),
+                ("TP2", s.get("TP2")),
+                ("Max_Move_Pts", max_mv),
+                ("Dist_To_TP1_Before_SL", dist_tp1),
+            ]:
+                if new_val not in (None, ""):
+                    if str(df_existing.at[ri, col_name]) != str(new_val):
+                        df_existing.at[ri, col_name] = new_val
+                        changed = True
+            if changed: updated += 1
             continue
+
         existing_idx[sig_id] = -1
-        new_rows.append({"Signal_ID": sig_id, "Date_IST": date_str, "Candle_Time_IST": s["Candle_IST"], "Logged_At_IST": logged_str, "Timeframe": timeframe_label, "Type": s["Type"], "Sector": sec, "Symbol": s["Symbol"], "Side": s["Side"], "Signal_Price": s["LTP"], "SL": s["SL"], "TP1": s["TP1"], "TP2": s["TP2"], "R_Factor": s.get("R_Factor", np.nan), "ADX": s.get("ADX", np.nan), "Telegram_Sent": tg_st, "Alert_Note": note})
+        new_rows.append({
+            "Signal_ID": sig_id,
+            "Date_IST": date_str,
+            "Candle_Time_IST": s["Candle_IST"],
+            "Logged_At_IST": logged_str,
+            "Timeframe": timeframe_label,
+            "Type": s["Type"],
+            "Sector": sec,
+            "Symbol": s["Symbol"],
+            "Side": s["Side"],
+            "Signal_Price": s.get("Signal_Price", s.get("LTP")),
+            "Entry_Status": entry_status,
+            "Entry_Price_5EMA": entry_p,
+            "Entry_Time_IST": entry_t,
+            "SL": s["SL"],
+            "TP1": s["TP1"],
+            "TP2": s["TP2"],
+            "Max_Move_Pts": max_mv,
+            "Dist_To_TP1_Before_SL": dist_tp1,
+            "R_Factor": s.get("R_Factor", np.nan),
+            "ADX": s.get("ADX", np.nan),
+            "Telegram_Sent": tg_st,
+            "Alert_Note": note
+        })
+
     if not new_rows and updated == 0: return 0
     df_out = pd.concat([pd.DataFrame(new_rows, columns=JOURNAL_COLUMNS), df_existing], ignore_index=True) if new_rows else df_existing
     df_out.to_csv(JOURNAL_FILE, index=False)
@@ -644,9 +708,9 @@ def evaluate_5m_v14(symbol: str, df_5m_raw: pd.DataFrame, asset_type: str = "STO
                 dec = 3 if (asset_type == "COMMODITY" and closes[i] < 15) else 2
                 risk = TSL_ATR_MULT * atr_i
                 if m_buy and master_state == 1 and prev_state != 1:
-                    signal_out = {"Type": asset_type, "Sector": get_stock_sector(symbol, asset_type), "Symbol": symbol, "Side": "BUY", "Candle_IST": df_5m.index[i].strftime("%d-%b %H:%M"), "LTP": round(float(closes[i]), dec), "R_Factor": None if rfactor_now is None else round(rfactor_now, 2), "ADX": round(float(adxs[i]), 1), "SL": round(float(closes[i] - risk), dec), "TP1": round(float(closes[i] + TP1_RR * risk), dec), "TP2": round(float(closes[i] + TP2_RR * risk), dec)}
+                    signal_out = {"Type": asset_type, "Sector": get_stock_sector(symbol, asset_type), "Symbol": symbol, "Side": "BUY", "Candle_IST": df_5m.index[i].strftime("%d-%b %H:%M"), "LTP": round(float(closes[i]), dec), "Signal_Price": round(float(closes[i]), dec), "R_Factor": None if rfactor_now is None else round(rfactor_now, 2), "ADX": round(float(adxs[i]), 1), "SL": round(float(closes[i] - risk), dec), "TP1": round(float(closes[i] + TP1_RR * risk), dec), "TP2": round(float(closes[i] + TP2_RR * risk), dec)}
                 elif m_sell and master_state == -1 and prev_state != -1:
-                    signal_out = {"Type": asset_type, "Sector": get_stock_sector(symbol, asset_type), "Symbol": symbol, "Side": "SELL", "Candle_IST": df_5m.index[i].strftime("%d-%b %H:%M"), "LTP": round(float(closes[i]), dec), "R_Factor": None if rfactor_now is None else round(rfactor_now, 2), "ADX": round(float(adxs[i]), 1), "SL": round(float(closes[i] + risk), dec), "TP1": round(float(closes[i] - TP1_RR * risk), dec), "TP2": round(float(closes[i] - TP2_RR * risk), dec)}
+                    signal_out = {"Type": asset_type, "Sector": get_stock_sector(symbol, asset_type), "Symbol": symbol, "Side": "SELL", "Candle_IST": df_5m.index[i].strftime("%d-%b %H:%M"), "LTP": round(float(closes[i]), dec), "Signal_Price": round(float(closes[i]), dec), "R_Factor": None if rfactor_now is None else round(rfactor_now, 2), "ADX": round(float(adxs[i]), 1), "SL": round(float(closes[i] + risk), dec), "TP1": round(float(closes[i] - TP1_RR * risk), dec), "TP2": round(float(closes[i] - TP2_RR * risk), dec)}
         return signal_out
     except Exception:
         return None
@@ -865,7 +929,190 @@ def scan_1h_signals_engine(fno_symbols: list[str], run_nse: bool, run_comm: bool
     return results, source
 
 # ==============================================================================
-# 10. VERCEL PORTAL JSON EXPORTER, TELEGRAM BUILDER & RUNNERS
+# 10. 5 EMA TOUCH ENTRY & MFE / SL DISTANCE TRACKER
+# ==============================================================================
+def load_pending_5ema() -> list[dict]:
+    if os.path.exists(PENDING_5EMA_FILE):
+        try:
+            with open(PENDING_5EMA_FILE, "r", encoding="utf-8") as fp:
+                return json.load(fp)
+        except Exception:
+            pass
+    return []
+
+def save_pending_5ema(items: list[dict]):
+    with open(PENDING_5EMA_FILE, "w", encoding="utf-8") as fp:
+        json.dump(_sanitize_json(items), fp, ensure_ascii=False, indent=2)
+
+def process_5ema_entries_and_tracking(
+    new_signals_5m: list[dict],
+    upstox_token: str | None,
+    now_str: str,
+    sent_info: dict,
+    active_top_sec: list[str]
+) -> list[dict]:
+    items = load_pending_5ema()
+    today_tag = datetime.now(IST).strftime("%d-%b")
+    existing_ids = {x.get("Signal_ID") for x in items}
+    items = [x for x in items if str(x.get("Candle_IST", "")).startswith(today_tag)]
+
+    for s in new_signals_5m:
+        sid = f"5M|{s['Symbol']}|{s['Side']}|{s['Candle_IST']}"
+        if sid in existing_ids:
+            continue
+        existing_ids.add(sid)
+        risk = abs(float(s["LTP"]) - float(s["SL"]))
+        items.append({
+            "Signal_ID": sid,
+            "Symbol": s["Symbol"],
+            "Type": s["Type"],
+            "Sector": s.get("Sector", ""),
+            "Side": s["Side"],
+            "Candle_IST": s["Candle_IST"],
+            "LTP": float(s["LTP"]),
+            "Signal_Price": float(s["LTP"]),
+            "Risk": round(risk, 3),
+            "Entry_Status": "PENDING_5EMA",
+            "Entry_Price_5EMA": None,
+            "Entry_Time_IST": "",
+            "Candles_Checked": 0,
+            "Last_Checked_Bar": s["Candle_IST"],
+            "SL": float(s["SL"]),
+            "TP1": float(s["TP1"]),
+            "TP2": float(s["TP2"]),
+            "Peak_Fav_Price": None,
+            "Max_Move_Pts": 0.0,
+            "Dist_To_TP1_Before_SL": None,
+            "R_Factor": s.get("R_Factor"),
+            "ADX": s.get("ADX"),
+            "Telegram_Sent": s.get("Telegram_Sent", "No"),
+            "Alert_Note": s.get("Alert_Note", "Waiting for 5 EMA Touch (max 5 candles)")
+        })
+
+    if not items:
+        save_pending_5ema([])
+        return []
+
+    nse_eq_map, mcx_fut_map, _ = load_upstox_instrument_maps()
+    newly_entered = []
+
+    for it in items:
+        if it["Entry_Status"] in ("EXPIRED", "SL HIT", "TP 2 HIT"):
+            continue
+
+        sym, atype = it["Symbol"], it["Type"]
+        dec = 3 if (atype == "COMMODITY" and float(it["Signal_Price"]) < 15) else 2
+        df = pd.DataFrame()
+
+        if upstox_token:
+            ikey = (
+                UPSTOX_INDEX_KEYS.get(sym) if atype == "INDEX"
+                else (mcx_fut_map.get(sym) if atype == "COMMODITY" else nse_eq_map.get(sym))
+            )
+            if ikey:
+                df = upstox_fetch_combined_candles(ikey, "minutes", 5, 3, upstox_token)
+
+        if df is None or df.empty:
+            tk = MAJOR_INDICES.get(sym) if atype == "INDEX" else (COMMODITY_FUTURES.get(sym) if atype == "COMMODITY" else f"{sym}.NS")
+            try:
+                raw = yf.download(tk, period="3d", interval="5m", auto_adjust=False, progress=False)
+                df = extract_ticker_df(raw, tk)
+            except Exception:
+                df = pd.DataFrame()
+
+        if df is None or df.empty or len(df) < 10:
+            continue
+
+        df = normalize_ist(df, restrict_nse_hours=(atype in ("INDEX", "STOCK")))
+        df["ema5"] = pine_ema(df["Close"], 5)
+
+        last_bar = df.iloc[-1]
+        bar_tag = df.index[-1].strftime("%d-%b %H:%M")
+        hi, lo, ema5_now = float(last_bar["High"]), float(last_bar["Low"]), float(last_bar["ema5"])
+
+        # A) PENDING_5EMA -> Check 5 EMA touch within next 5 candles
+        if it["Entry_Status"] == "PENDING_5EMA":
+            if bar_tag != it["Last_Checked_Bar"]:
+                it["Last_Checked_Bar"] = bar_tag
+                it["Candles_Checked"] = int(it.get("Candles_Checked", 0)) + 1
+
+            touched = (lo <= ema5_now) if it["Side"] == "BUY" else (hi >= ema5_now)
+            if touched:
+                entry_p = round(ema5_now, dec)
+                risk = float(it["Risk"])
+                if it["Side"] == "BUY":
+                    sl_p, tp1_p, tp2_p = round(entry_p - risk, dec), round(entry_p + TP1_RR * risk, dec), round(entry_p + TP2_RR * risk, dec)
+                else:
+                    sl_p, tp1_p, tp2_p = round(entry_p + risk, dec), round(entry_p - TP1_RR * risk, dec), round(entry_p - TP2_RR * risk, dec)
+
+                it.update({
+                    "Entry_Status": "ENTERED",
+                    "Entry_Price_5EMA": entry_p,
+                    "Entry_Time_IST": datetime.now(IST).strftime("%d-%b %H:%M"),
+                    "SL": sl_p, "TP1": tp1_p, "TP2": tp2_p,
+                    "Peak_Fav_Price": entry_p,
+                    "Max_Move_Pts": 0.0,
+                    "Telegram_Sent": "Yes",
+                    "Alert_Note": f"5 EMA Touch Entry ({it['Candles_Checked']}/5 candle)"
+                })
+                newly_entered.append(it)
+            elif it["Candles_Checked"] >= 5:
+                it["Entry_Status"] = "EXPIRED"
+                it["Alert_Note"] = "5 EMA not touched within 5 candles"
+
+        # B) ENTERED / TP 1 HIT -> Track Max Move (MFE) & Distance to TP1 before SL
+        elif it["Entry_Status"] in ("ENTERED", "TP 1 HIT"):
+            entry_p = float(it["Entry_Price_5EMA"])
+            peak = float(it["Peak_Fav_Price"] if it["Peak_Fav_Price"] is not None else entry_p)
+
+            if it["Side"] == "BUY":
+                peak = max(peak, hi)
+                it["Peak_Fav_Price"] = round(peak, dec)
+                it["Max_Move_Pts"] = round(max(0.0, peak - entry_p), dec)
+                if hi >= float(it["TP2"]):
+                    it["Entry_Status"] = "TP 2 HIT"
+                elif hi >= float(it["TP1"]):
+                    it["Entry_Status"] = "TP 1 HIT"
+                elif lo <= float(it["SL"]) and it["Entry_Status"] == "ENTERED":
+                    it["Entry_Status"] = "SL HIT"
+                    it["Dist_To_TP1_Before_SL"] = round(max(0.0, float(it["TP1"]) - peak), dec)
+            else:
+                peak = min(peak, lo)
+                it["Peak_Fav_Price"] = round(peak, dec)
+                it["Max_Move_Pts"] = round(max(0.0, entry_p - peak), dec)
+                if lo <= float(it["TP2"]):
+                    it["Entry_Status"] = "TP 2 HIT"
+                elif lo <= float(it["TP1"]):
+                    it["Entry_Status"] = "TP 1 HIT"
+                elif hi >= float(it["SL"]) and it["Entry_Status"] == "ENTERED":
+                    it["Entry_Status"] = "SL HIT"
+                    it["Dist_To_TP1_Before_SL"] = round(max(0.0, peak - float(it["TP1"])), dec)
+
+    save_pending_5ema(items)
+    append_signals_to_local_journal(items, "5M")
+
+    if newly_entered:
+        lines = [
+            "🎯 *MoneyFlow — 5 EMA Touch Entry Confirmed*",
+            f"🕒 {now_str}",
+            format_sentiment_line(sent_info, active_top_sec),
+            "━━━━━━━━━━━━━━━━━━━━"
+        ]
+        for x in newly_entered:
+            cur = "" if x["Type"] == "INDEX" else ("₹" if ("MCX" in x["Symbol"] or x["Type"] == "STOCK") else "$")
+            icon = "🟢" if x["Side"] == "BUY" else "🔴"
+            lines.append(
+                f"{icon} *{clean_tg_symbol(x['Symbol'])}* — *{x['Side']} ENTERED (5 EMA)*\n"
+                f"  Signal: `{cur}{x['Signal_Price']}` → *Entry (5 EMA):* `{cur}{x['Entry_Price_5EMA']}`\n"
+                f"  SL: `{cur}{x['SL']}` | TP 1: `{cur}{x['TP1']}` | TP 2: `{cur}{x['TP2']}`"
+            )
+        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow Portal — Created by R.Modak, Chandrakona Town_")
+        send_telegram_text("\n".join(lines))
+
+    return items
+
+# ==============================================================================
+# 11. VERCEL PORTAL JSON EXPORTER (SAME-DAY MERGE), TELEGRAM & RUNNERS
 # ==============================================================================
 def _sanitize_json(obj):
     if isinstance(obj, dict): return {str(k): _sanitize_json(v) for k, v in obj.items()}
@@ -876,6 +1123,19 @@ def _sanitize_json(obj):
         return None if (math.isnan(v) or math.isinf(v)) else v
     return obj
 
+def _merge_same_day_signals(existing_list: list[dict], new_list: list[dict], today_tag: str) -> list[dict]:
+    merged = {}
+    for s in (existing_list or []):
+        c_ist = str(s.get("Candle_IST", ""))
+        if c_ist.startswith(today_tag):
+            merged[f"{s.get('Symbol')}|{s.get('Side')}|{c_ist}"] = s
+    for s in (new_list or []):
+        c_ist = str(s.get("Candle_IST", ""))
+        merged[f"{s.get('Symbol')}|{s.get('Side')}|{c_ist}"] = s
+    out = list(merged.values())
+    out.sort(key=lambda x: str(x.get("Candle_IST", "")), reverse=True)
+    return out
+
 def export_portal_data_json(now_str: str, source: str, sent_info: dict, sector_df=None, stock_flow_df=None, top_info=None, signals_5m=None, signals_1h=None):
     existing = {}
     if os.path.exists(PORTAL_DATA_FILE):
@@ -885,17 +1145,20 @@ def export_portal_data_json(now_str: str, source: str, sent_info: dict, sector_d
     nse_eq_map, mcx_fut_map, _ = load_upstox_instrument_maps()
     ik = {}
     ik.update(UPSTOX_INDEX_KEYS); ik.update(mcx_fut_map); ik.update(nse_eq_map)
+    today_tag = datetime.now(IST).strftime("%d-%b")
     existing.update({"updated_at_ist": now_str, "data_source": source, "sentiment": sent_info, "instrument_keys": ik})
     if sector_df is not None and not sector_df.empty: existing["sectors"] = json.loads(sector_df.to_json(orient="records"))
     if stock_flow_df is not None and not stock_flow_df.empty: existing["stock_flows"] = json.loads(stock_flow_df.to_json(orient="records"))
     if top_info is not None:
         if top_info.get("top_bullish_sectors"): existing["top_bullish_sectors"] = top_info["top_bullish_sectors"]
         if top_info.get("top_bearish_sectors"): existing["top_bearish_sectors"] = top_info["top_bearish_sectors"]
-    if signals_5m is not None: existing["signals_5m"] = signals_5m
-    if signals_1h is not None: existing["signals_1h"] = signals_1h
+    if signals_5m is not None:
+        existing["signals_5m"] = _merge_same_day_signals(existing.get("signals_5m", []), signals_5m, today_tag)
+    if signals_1h is not None:
+        existing["signals_1h"] = _merge_same_day_signals(existing.get("signals_1h", []), signals_1h, today_tag)
     with open(PORTAL_DATA_FILE, "w", encoding="utf-8") as fp:
         json.dump(_sanitize_json(existing), fp, ensure_ascii=False, allow_nan=False)
-    print(f"Exported {PORTAL_DATA_FILE} successfully.")
+    print(f"Exported {PORTAL_DATA_FILE} (5M today: {len(existing.get('signals_5m', []))}, 1H today: {len(existing.get('signals_1h', []))}).")
 
 def send_telegram_text(full_message: str):
     print(full_message)
@@ -919,7 +1182,7 @@ def build_5m_telegram_message(tg_matched: list[dict], now_str: str, sent_info: d
     comm = [m for m in tg_matched if m["Type"] == "COMMODITY"]
     idx  = [m for m in tg_matched if m["Type"] == "INDEX"]
     stk  = [m for m in tg_matched if m["Type"] == "STOCK"]
-    lines = ["⚡ *MoneyFlow Portal — 5M Live Alert*", f"🕒 {now_str}", format_sentiment_line(sent_info, active_top_sec), f"🔥 *Filter:* Strict RVOL > `{rvol_thresh}x` | Top `{top_n}` Sectors", "━━━━━━━━━━━━━━━━━━━━"]
+    lines = ["⚡ *MoneyFlow Portal — 5M Signal (Wait for 5 EMA Entry)*", f"🕒 {now_str}", format_sentiment_line(sent_info, active_top_sec), f"🔥 *Filter:* Strict RVOL > `{rvol_thresh}x` | Top `{top_n}` Sectors", "━━━━━━━━━━━━━━━━━━━━"]
     if comm:
         lines.append(f"🛢️ *COMMODITY FUTURES — {len(comm)}*\n")
         lines.append("\n\n".join(f"{'🟢' if s['Side']=='BUY' else '🔴'} *{clean_tg_symbol(s['Symbol'])}* — *{s['Side']}* @ `{'₹' if 'MCX' in s['Symbol'] else '$'}{s['LTP']}`" + (f" | RVOL: `{s['R_Factor']}x`" if s.get('R_Factor') is not None else "") + f"\n  SL: `{'₹' if 'MCX' in s['Symbol'] else '$'}{s['SL']}` | TP 1: `{'₹' if 'MCX' in s['Symbol'] else '$'}{s['TP1']}` | TP 2: `{'₹' if 'MCX' in s['Symbol'] else '$'}{s['TP2']}` | ADX: `{s['ADX']}`" for s in comm))
@@ -969,37 +1232,21 @@ def run_5m_scan(fno_symbols: list[str], run_nse: bool, run_comm: bool, enforce_a
     now_str = datetime.now(IST).strftime("%d-%b-%Y %I:%M %p IST")
     sent_info = evaluate_nifty_market_sentiment(upstox_token)
     sector_df, stock_flow_df, top_info = compute_sector_money_flow(fno_symbols, upstox_token, top_n=TOP_SECTORS_COUNT) if run_nse else (pd.DataFrame(), pd.DataFrame(), {"top_bullish_sectors": [], "top_bearish_sectors": []})
-    all_raw, source = scan_5m_signals_engine(fno_symbols, run_nse=run_nse, run_comm=run_comm, enforce_age_guard=enforce_age_guard, upstox_token=upstox_token)
-    if not all_raw:
-        export_portal_data_json(now_str, source, sent_info, sector_df, stock_flow_df, top_info, signals_5m=[])
-        print(f"[{now_str}] Sentiment={sent_info['sentiment']} | Source={source} | No 5m signals.")
-        return
-    all_tagged, tg_matched = classify_signals_for_telegram(all_raw, sent_info["sentiment"], top_info.get("top_bullish_sectors", []), top_info.get("top_bearish_sectors", []), TOP_SECTORS_COUNT, True)
-    export_portal_data_json(now_str, source, sent_info, sector_df, stock_flow_df, top_info, signals_5m=all_tagged)
-    append_signals_to_local_journal(all_tagged, "5M")
-    pd.DataFrame(all_tagged).to_csv("5m_fno_indices_comm_signals.csv", index=False)
-    if not tg_matched:
-        print(f"[{now_str}] Logged {len(all_tagged)} 5m signal(s) to journal, 0 qualified for Telegram.")
-        return
     active_top_sec = top_info["top_bullish_sectors"] if sent_info["sentiment"] == "BULLISH" else top_info["top_bearish_sectors"]
-    send_telegram_text(build_5m_telegram_message(tg_matched, now_str, sent_info, active_top_sec, MIN_RFACTOR_THRESHOLD, TOP_SECTORS_COUNT))
 
-def run_1h_crossover_scan(fno_symbols: list[str], run_nse: bool, run_comm: bool, enforce_age_guard: bool, upstox_token: str | None):
-    now_str = datetime.now(IST).strftime("%d-%b-%Y %I:%M %p IST")
-    sent_info = evaluate_nifty_market_sentiment(upstox_token)
-    all_raw, source = scan_1h_signals_engine(fno_symbols, run_nse=run_nse, run_comm=run_comm, enforce_age_guard=enforce_age_guard, upstox_token=upstox_token)
-    if not all_raw:
-        export_portal_data_json(now_str, source, sent_info, signals_1h=[])
-        print(f"[{now_str}] Sentiment={sent_info['sentiment']} | Source={source} | No 1H crossover signals.")
-        return
-    all_tagged, tg_matched = classify_signals_for_telegram(all_raw, sent_info["sentiment"], [], [], TOP_SECTORS_COUNT, False)
-    export_portal_data_json(now_str, source, sent_info, signals_1h=all_tagged)
-    append_signals_to_local_journal(all_tagged, "1H")
-    pd.DataFrame(all_tagged).to_csv("1h_fno_indices_comm_signals.csv", index=False)
+    all_raw, source = scan_5m_signals_engine(fno_symbols, run_nse=run_nse, run_comm=run_comm, enforce_age_guard=enforce_age_guard, upstox_token=upstox_token)
+    all_tagged, tg_matched = classify_signals_for_telegram(all_raw, sent_info["sentiment"], top_info.get("top_bullish_sectors", []), top_info.get("top_bearish_sectors", []), TOP_SECTORS_COUNT, True) if all_raw else ([], [])
+
+    # Always run 5 EMA touch & MFE/SL tracker even if 0 new signals this minute
+    tracked_5m = process_5ema_entries_and_tracking(all_tagged, upstox_token, now_str, sent_info, active_top_sec)
+    export_portal_data_json(now_str, source, sent_info, sector_df, stock_flow_df, top_info, signals_5m=tracked_5m)
+
+    if all_tagged:
+        pd.DataFrame(all_tagged).to_csv("5m_fno_indices_comm_signals.csv", index=False)
+
     if not tg_matched:
-        print(f"[{now_str}] Logged {len(all_tagged)} 1H signal(s) to journal, 0 aligned with sentiment.")
+        print(f"[{now_str}] Sentiment={sent_info['sentiment']} | Source={source} | Active tracked: {len(tracked_5m)} | New TG alerts: 0")
         return
-    send_telegram_text(build_1h_telegram_message(tg_matched, now_str, sent_info))
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="MoneyFlow Portal Auto Scanner")
