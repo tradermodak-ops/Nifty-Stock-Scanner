@@ -1,5 +1,5 @@
 {
-  "config_version": 1797520962015,
+  "config_version": 1797520996477,
   "sentiment_mode": "ALL",
   "top_sectors": 6,
   "min_rvol": 1.5,
@@ -11,8 +11,8 @@
   "mcx_close": "23:59",
   "tv_layout": "",
   "send_headsup_alerts": false,
-  "send_status_alerts": true,
-  "send_eod_summary": true,
+  "send_status_alerts": false,
+  "send_eod_summary": false,
   "default_audio_alert": false,
   "live_5s_default": true,
   "data_source_pref": "UPSTOX"
