@@ -1,4 +1,5 @@
 Signal_ID,Date_IST,Candle_Time_IST,Logged_At_IST,Timeframe,Type,Sector,Symbol,Side,Signal_Price,SL,TP1,TP2,R_Factor,ADX,Telegram_Sent,Alert_Note
+5M|NIFTY 50|SELL|17-Dec 13:00,17-Dec-2026,17-Dec 13:00,17-Dec-2026 01:06 PM,5M,INDEX,Major Index,NIFTY 50,SELL,25610.55,25647.44,25536.77,25463.0,,23.8,Yes,Sent: Bearish Index
 5M|KEI|SELL|17-Dec 12:55,17-Dec-2026,17-Dec 12:55,17-Dec-2026 01:04 PM,5M,STOCK,Infra & Capital Goods,KEI,SELL,3704.5,3716.42,3680.67,3656.84,3.86,24.4,No,Not Sent: Infra & Capital Goods not in Top 3 Bearish Sectors
 5M|NIFTY 50|SELL|17-Dec 12:30,17-Dec-2026,17-Dec 12:30,17-Dec-2026 12:36 PM,5M,INDEX,Major Index,NIFTY 50,SELL,25627.05,25658.62,25563.91,25500.77,,21.9,No,Not Sent: Market Bullish (SELL)
 5M|APARINDS|BUY|17-Dec 12:30,17-Dec-2026,17-Dec 12:30,17-Dec-2026 12:36 PM,5M,STOCK,Others,APARINDS,BUY,15338.0,15200.07,15613.87,15889.74,3.02,22.8,No,Not Sent: Others not in Top 3 Bullish Sectors
