@@ -1,9 +1,4 @@
-# MoneyFlow Portal Auto Scanner Engine (Vercel PWA + GitHub Actions Edition)
-# Includes:
-#   - Same-day signal persistence (never wipes morning 5M/1H signals)
-#   - Lowered RVOL threshold (1.50x) + Top 5 Money-Flow sectors + 12m age guard
-#   - 5 EMA Touch Entry Engine (pending_5ema.json, waits up to 5 five-minute candles)
-#   - Max Favorable Move (Max_Move_Pts) & Dist_To_TP1_Before_SL tracking
+# MoneyFlow Portal Auto Scanner — 5 EMA Touch Entry + MFE/SL Tracker + Same-Day Merge
 # Created by R.Modak, Chandrakona Town
 
 import os, io, gzip, json, math, time, base64, hashlib, argparse
@@ -22,9 +17,6 @@ try:
 except ImportError:
     HAS_CRYPTO = False
 
-# ==============================================================================
-# 1. CONFIGURATION
-# ==============================================================================
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "YOUR_TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID   = os.getenv("TELEGRAM_CHAT_ID", "YOUR_TELEGRAM_CHAT_ID")
 
@@ -41,29 +33,8 @@ JOURNAL_COLUMNS = [
     "R_Factor", "ADX", "Telegram_Sent", "Alert_Note"
 ]
 
-BATCH_SIZE             = 40
-TOP_SECTORS_COUNT      = 5      # Expanded from 3 to 5 so strong money-flow stocks (e.g., Pharma) aren't missed
-SEND_EMPTY_5M_ALERT    = False
-SEND_EMPTY_1H_ALERT    = False
-MAX_SIGNAL_AGE_MINUTES = 12.0   # Expanded from 5.0 to handle GitHub Actions boot delays
-
-MAJOR_INDICES = {
-    "NIFTY 50": "^NSEI", "BANK NIFTY": "^NSEBANK",
-    "FIN NIFTY": "NIFTY_FIN_SERVICE.NS", "MIDCAP NIFTY": "NIFTY_MID_SELECT.NS"
-}
-UPSTOX_INDEX_KEYS = {
-    "NIFTY 50": "NSE_INDEX|Nifty 50", "BANK NIFTY": "NSE_INDEX|Nifty Bank",
-    "FIN NIFTY": "NSE_INDEX|Nifty Fin Service", "MIDCAP NIFTY": "NSE_INDEX|NIFTY MID SELECT"
-}
-COMMODITY_FUTURES = {
-    "GOLD FUTURE (COMEX)": "GC=F", "SILVER FUTURE (COMEX)": "SI=F",
-    "CRUDE OIL FUTURE (NYMEX)": "CL=F", "NATURAL GAS FUTURE (NYMEX)": "NG=F"
-}
-MCX_COMMODITY_ROOTS = {
-    "GOLD FUTURE (MCX)": "GOLD", "SILVER FUTURE (MCX)": "SILVER",
-    "CRUDE OIL FUTURE (MCX)": "CRUDEOIL", "NATURAL GAS FUTURE (MCX)": "NATURALGAS"
-}
-
+BATCH_SIZE, TOP_SECTORS_COUNT = 40, 5
+MAX_SIGNAL_AGE_MINUTES = 12.0
 RFACTOR_MA_LEN, MIN_RFACTOR_THRESHOLD, REQUIRE_RFACTOR_RISING = 20, 1.50, False
 MIN_1H_BODY_RATIO, EMA_FAST_60M_LEN, EMA_SLOW_30M_LEN, CROSS_LOOKBACK_1H = 0.50, 30, 200, 1
 ATR_PERIOD, SUPERTREND_MULT, RENKO_ATR_MULT, RENKO_SENS = 5, 3.5, 10.0, 1.0
@@ -76,9 +47,11 @@ TSL_ATR_MULT, TP1_RR, TP2_RR = 1.5, 2.0, 4.0
 IST = timezone(timedelta(hours=5, minutes=30))
 INDEX_EXCLUDE = {"NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY", "NIFTYNXT50", "SENSEX", "BANKEX", "SYMBOL", "UNDERLYING"}
 
-# ==============================================================================
-# 2. NSE F&O SECTOR MAP
-# ==============================================================================
+MAJOR_INDICES = {"NIFTY 50": "^NSEI", "BANK NIFTY": "^NSEBANK", "FIN NIFTY": "NIFTY_FIN_SERVICE.NS", "MIDCAP NIFTY": "NIFTY_MID_SELECT.NS"}
+UPSTOX_INDEX_KEYS = {"NIFTY 50": "NSE_INDEX|Nifty 50", "BANK NIFTY": "NSE_INDEX|Nifty Bank", "FIN NIFTY": "NSE_INDEX|Nifty Fin Service", "MIDCAP NIFTY": "NSE_INDEX|NIFTY MID SELECT"}
+COMMODITY_FUTURES = {"GOLD FUTURE (COMEX)": "GC=F", "SILVER FUTURE (COMEX)": "SI=F", "CRUDE OIL FUTURE (NYMEX)": "CL=F", "NATURAL GAS FUTURE (NYMEX)": "NG=F"}
+MCX_COMMODITY_ROOTS = {"GOLD FUTURE (MCX)": "GOLD", "SILVER FUTURE (MCX)": "SILVER", "CRUDE OIL FUTURE (MCX)": "CRUDEOIL", "NATURAL GAS FUTURE (MCX)": "NATURALGAS"}
+
 SECTOR_STOCKS = {
     "Banking": ["HDFCBANK","ICICIBANK","KOTAKBANK","AXISBANK","INDUSINDBK","AUBANK","BANDHANBNK","FEDERALBNK","IDFCFIRSTB","RBLBANK","YESBANK"],
     "PSU Bank": ["SBIN","BANKBARODA","PNB","CANBK","UNIONBANK","INDIANB","BANKINDIA"],
@@ -103,72 +76,55 @@ def get_stock_sector(symbol: str, asset_type: str = "STOCK") -> str:
     if asset_type == "COMMODITY": return "Commodity"
     return STOCK_SECTOR_MAP.get(str(symbol).strip().upper(), "Others")
 
-# ==============================================================================
-# 3. ENCRYPTED UPSTOX TOKEN VAULT (FERNET)
-# ==============================================================================
+# --- ENCRYPTED UPSTOX TOKEN VAULT ---
 def _derive_fernet_key(secret_material: str) -> bytes:
     return base64.urlsafe_b64encode(hashlib.sha256(secret_material.encode("utf-8")).digest())
 
 def encrypt_upstox_vault(token_str: str, secret_material: str, validity_days: int = 30) -> str:
-    if not HAS_CRYPTO: raise RuntimeError("cryptography package is not installed.")
+    if not HAS_CRYPTO: raise RuntimeError("cryptography package missing.")
     f = Fernet(_derive_fernet_key(secret_material))
     now_ist = datetime.now(IST)
-    return json.dumps({
-        "enc": f.encrypt(token_str.strip().encode("utf-8")).decode("utf-8"),
-        "updated_at_ist": now_ist.strftime("%d-%b-%Y %I:%M %p IST"),
-        "updated_iso": now_ist.isoformat(),
-        "validity_days": int(validity_days)
-    }, indent=2)
+    return json.dumps({"enc": f.encrypt(token_str.strip().encode("utf-8")).decode("utf-8"), "updated_at_ist": now_ist.strftime("%d-%b-%Y %I:%M %p IST"), "updated_iso": now_ist.isoformat(), "validity_days": int(validity_days)}, indent=2)
 
-def decrypt_upstox_vault(vault_json_str: str, secret_material: str) -> tuple[str | None, dict]:
+def decrypt_upstox_vault(vault_json_str: str, secret_material: str):
     try:
         meta = json.loads(vault_json_str)
         enc = meta.get("enc", "")
-        if not enc or not HAS_CRYPTO or not secret_material or "YOUR_TELEGRAM" in secret_material:
-            return None, meta
+        if not enc or not HAS_CRYPTO or not secret_material or "YOUR_TELEGRAM" in secret_material: return None, meta
         return Fernet(_derive_fernet_key(secret_material)).decrypt(enc.encode("utf-8")).decode("utf-8").strip(), meta
     except Exception:
         return None, {}
 
-def load_active_upstox_token(secret_material: str | None = None) -> tuple[str | None, dict]:
+def load_active_upstox_token(secret_material: str | None = None):
     secret = secret_material or TELEGRAM_BOT_TOKEN
     if os.path.exists(TOKEN_VAULT_FILE):
         try:
             with open(TOKEN_VAULT_FILE, "r", encoding="utf-8") as fp:
                 tok, meta = decrypt_upstox_vault(fp.read(), secret)
             if tok: return tok, meta
-        except Exception:
-            pass
+        except Exception: pass
     env_tok = os.getenv("UPSTOX_ACCESS_TOKEN", "").strip()
-    if env_tok: return env_tok, {"updated_at_ist": "Environment Secret", "validity_days": 30}
-    return None, {}
+    return (env_tok, {"updated_at_ist": "Environment Secret", "validity_days": 30}) if env_tok else (None, {})
 
-# ==============================================================================
-# 4. UPSTOX API V3 DATA ENGINE
-# ==============================================================================
+# --- UPSTOX API V3 ENGINE ---
 _UPSTOX_INSTRUMENT_CACHE = None
 
 def upstox_headers(token: str) -> dict:
     return {"Accept": "application/json", "Authorization": f"Bearer {token.strip()}"}
 
-def validate_upstox_token(token: str) -> tuple[bool, str]:
-    if not token or len(token.strip()) < 20: return False, "Invalid token format."
+def validate_upstox_token(token: str):
+    if not token or len(token.strip()) < 20: return False, "Invalid token."
     try:
-        today = datetime.now(IST).strftime("%Y-%m-%d")
-        past  = (datetime.now(IST) - timedelta(days=7)).strftime("%Y-%m-%d")
-        url = f"https://api.upstox.com/v3/historical-candle/{quote('NSE_INDEX|Nifty 50', safe='')}/days/1/{today}/{past}"
-        r = requests.get(url, headers=upstox_headers(token), timeout=10)
-        if r.status_code == 200 and r.json().get("status") == "success":
-            return True, "Upstox API V3 Token Verified Successfully!"
-        return False, f"HTTP {r.status_code}: {r.text[:140]}"
+        today, past = datetime.now(IST).strftime("%Y-%m-%d"), (datetime.now(IST) - timedelta(days=7)).strftime("%Y-%m-%d")
+        r = requests.get(f"https://api.upstox.com/v3/historical-candle/{quote('NSE_INDEX|Nifty 50', safe='')}/days/1/{today}/{past}", headers=upstox_headers(token), timeout=10)
+        return (True, "Verified") if (r.status_code == 200 and r.json().get("status") == "success") else (False, f"HTTP {r.status_code}")
     except Exception as exc:
         return False, str(exc)
 
-def load_upstox_instrument_maps() -> tuple[dict[str, str], dict[str, str], list[str]]:
+def load_upstox_instrument_maps():
     global _UPSTOX_INSTRUMENT_CACHE
     if _UPSTOX_INSTRUMENT_CACHE is not None: return _UPSTOX_INSTRUMENT_CACHE
     nse_eq_map, fno_underlyings, mcx_fut_map = {}, set(), {}
-
     try:
         r_nse = requests.get("https://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gz", timeout=25)
         if r_nse.status_code == 200:
@@ -184,35 +140,24 @@ def load_upstox_instrument_maps() -> tuple[dict[str, str], dict[str, str], list[
                     if tsym and ikey: eq_lookup[tsym] = ikey
             for sym in sorted(fno_underlyings):
                 if sym in eq_lookup: nse_eq_map[sym] = eq_lookup[sym]
-    except Exception as exc:
-        print(f"Upstox NSE map error: {exc}")
-
+    except Exception: pass
     try:
         r_mcx = requests.get("https://assets.upstox.com/market-quote/instruments/exchange/MCX.json.gz", timeout=25)
         if r_mcx.status_code == 200:
             rows = json.loads(gzip.decompress(r_mcx.content).decode("utf-8"))
-            now_ms = int(time.time() * 1000)
-            candidates = {root: [] for root in MCX_COMMODITY_ROOTS.values()}
+            now_ms, cands = int(time.time() * 1000), {root: [] for root in MCX_COMMODITY_ROOTS.values()}
             for row in rows:
-                if row.get("segment") != "MCX_FO" or row.get("instrument_type") != "FUT": continue
-                exp = row.get("expiry", 0) or 0
-                if exp < now_ms: continue
-                tsym = str(row.get("trading_symbol") or "").strip().upper()
-                root = str(row.get("asset_symbol") or row.get("underlying_symbol") or "").strip().upper()
-                if root in candidates and tsym.startswith(f"{root} "):
-                    candidates[root].append((exp, row.get("instrument_key")))
+                if row.get("segment") != "MCX_FO" or row.get("instrument_type") != "FUT" or (row.get("expiry", 0) or 0) < now_ms: continue
+                tsym, root = str(row.get("trading_symbol") or "").strip().upper(), str(row.get("asset_symbol") or row.get("underlying_symbol") or "").strip().upper()
+                if root in cands and tsym.startswith(f"{root} "): cands[root].append((row.get("expiry", 0), row.get("instrument_key")))
             for label, root in MCX_COMMODITY_ROOTS.items():
-                if candidates[root]:
-                    candidates[root].sort(key=lambda x: x[0])
-                    mcx_fut_map[label] = candidates[root][0][1]
-    except Exception as exc:
-        print(f"Upstox MCX map error: {exc}")
-
+                if cands[root]: cands[root].sort(key=lambda x: x[0]); mcx_fut_map[label] = cands[root][0][1]
+    except Exception: pass
     fno_list = sorted(nse_eq_map.keys()) if len(nse_eq_map) >= 150 else sorted(FALLBACK_FNO_STOCKS)
     _UPSTOX_INSTRUMENT_CACHE = (nse_eq_map, mcx_fut_map, fno_list)
     return _UPSTOX_INSTRUMENT_CACHE
 
-def upstox_batch_quotes(instrument_keys: list[str], token: str) -> dict[str, dict]:
+def upstox_batch_quotes(instrument_keys: list[str], token: str) -> dict:
     out, keys = {}, [k for k in instrument_keys if k]
     if not keys or not token: return out
     headers = upstox_headers(token)
@@ -222,8 +167,7 @@ def upstox_batch_quotes(instrument_keys: list[str], token: str) -> dict[str, dic
             if r.status_code == 200:
                 for _, item in (r.json().get("data", {}) or {}).items():
                     if item.get("instrument_token"): out[item["instrument_token"]] = item
-        except Exception:
-            pass
+        except Exception: pass
     return out
 
 def _candles_list_to_df(candles: list) -> pd.DataFrame:
@@ -239,21 +183,17 @@ def _candles_list_to_df(candles: list) -> pd.DataFrame:
 
 def upstox_fetch_intraday_candles(ikey: str, unit: str, interval: int, token: str) -> pd.DataFrame:
     try:
-        url = f"https://api.upstox.com/v3/historical-candle/intraday/{quote(ikey, safe='')}/{unit}/{interval}"
-        r = requests.get(url, headers=upstox_headers(token), timeout=10)
+        r = requests.get(f"https://api.upstox.com/v3/historical-candle/intraday/{quote(ikey, safe='')}/{unit}/{interval}", headers=upstox_headers(token), timeout=10)
         if r.status_code == 200: return _candles_list_to_df(r.json().get("data", {}).get("candles", []))
-    except Exception:
-        pass
+    except Exception: pass
     return pd.DataFrame()
 
 def upstox_fetch_historical_candles(ikey: str, unit: str, interval: int, days_back: int, token: str) -> pd.DataFrame:
     try:
         now_ist = datetime.now(IST)
-        url = f"https://api.upstox.com/v3/historical-candle/{quote(ikey, safe='')}/{unit}/{interval}/{now_ist.strftime('%Y-%m-%d')}/{(now_ist - timedelta(days=days_back)).strftime('%Y-%m-%d')}"
-        r = requests.get(url, headers=upstox_headers(token), timeout=12)
+        r = requests.get(f"https://api.upstox.com/v3/historical-candle/{quote(ikey, safe='')}/{unit}/{interval}/{now_ist.strftime('%Y-%m-%d')}/{(now_ist - timedelta(days=days_back)).strftime('%Y-%m-%d')}", headers=upstox_headers(token), timeout=12)
         if r.status_code == 200: return _candles_list_to_df(r.json().get("data", {}).get("candles", []))
-    except Exception:
-        pass
+    except Exception: pass
     return pd.DataFrame()
 
 def upstox_fetch_combined_candles(ikey: str, unit: str, interval: int, days_back: int, token: str) -> pd.DataFrame:
@@ -262,12 +202,9 @@ def upstox_fetch_combined_candles(ikey: str, unit: str, interval: int, days_back
     df = pd.concat(parts).sort_index()
     return df[~df.index.duplicated(keep="last")]
 
-# ==============================================================================
-# 5. SECTOR MONEY FLOW & TELEGRAM ELIGIBILITY CLASSIFIER
-# ==============================================================================
+# --- SECTOR MONEY FLOW & CLASSIFIER ---
 def compute_sector_money_flow(fno_symbols: list[str], upstox_token: str | None = None, top_n: int = TOP_SECTORS_COUNT):
     stock_rows, source = [], ("Upstox API V3" if upstox_token else "Yahoo Finance")
-
     if upstox_token:
         nse_eq_map, _, _ = load_upstox_instrument_maps()
         pairs = [(sym, nse_eq_map[sym]) for sym in fno_symbols if sym in nse_eq_map]
@@ -279,14 +216,12 @@ def compute_sector_money_flow(fno_symbols: list[str], upstox_token: str | None =
             ohlc, net_chg = q.get("ohlc") or {}, q.get("net_change")
             prev_c = (ltp - float(net_chg)) if (net_chg is not None and ltp > 0) else float(ohlc.get("close") or ohlc.get("open") or ltp)
             if ltp <= 0 or prev_c <= 0: continue
-            chg = ((ltp - prev_c) / prev_c) * 100.0
-            to_cr = (ltp * vol) / 1e7
+            chg, to_cr = ((ltp - prev_c) / prev_c) * 100.0, (ltp * vol) / 1e7
             stock_rows.append({"Symbol": sym, "Sector": get_stock_sector(sym), "LTP": round(ltp, 2), "Chg_Pct": round(chg, 2), "Volume": int(vol), "Turnover_Cr": round(to_cr, 2), "Net_Flow_Cr": round(to_cr if chg > 0 else (-to_cr if chg < 0 else 0.0), 2)})
-
     if not stock_rows:
         source = "Yahoo Finance"
-        for start in range(0, len(fno_symbols), BATCH_SIZE):
-            batch = fno_symbols[start:start+BATCH_SIZE]
+        for i in range(0, len(fno_symbols), BATCH_SIZE):
+            batch = fno_symbols[i:i+BATCH_SIZE]
             try:
                 bdf = yf.download([f"{s}.NS" for s in batch], period="5d", interval="1d", group_by="ticker", auto_adjust=False, threads=True, progress=False)
                 for sym in batch:
@@ -296,37 +231,25 @@ def compute_sector_money_flow(fno_symbols: list[str], upstox_token: str | None =
                     if ltp <= 0 or prev_c <= 0: continue
                     chg, to_cr = ((ltp - prev_c) / prev_c) * 100.0, (ltp * vol) / 1e7
                     stock_rows.append({"Symbol": sym, "Sector": get_stock_sector(sym), "LTP": round(ltp, 2), "Chg_Pct": round(chg, 2), "Volume": int(vol), "Turnover_Cr": round(to_cr, 2), "Net_Flow_Cr": round(to_cr if chg > 0 else (-to_cr if chg < 0 else 0.0), 2)})
-            except Exception:
-                pass
-
+            except Exception: pass
     if not stock_rows:
         return pd.DataFrame(), pd.DataFrame(), {"top_bullish_sectors": [], "top_bearish_sectors": [], "source": source}
-
     stock_flow_df = pd.DataFrame(stock_rows)
     sec_records = []
     for sec, grp in stock_flow_df.groupby("Sector"):
         total_to, net_flow, avg_chg = float(grp["Turnover_Cr"].sum()), float(grp["Net_Flow_Cr"].sum()), float(grp["Chg_Pct"].mean())
-        adv_cnt, dec_cnt = int((grp["Chg_Pct"] > 0).sum()), int((grp["Chg_Pct"] < 0).sum())
         lr = grp.sort_values(by=["Net_Flow_Cr", "Chg_Pct"], ascending=(net_flow < 0)).iloc[0]
-        bias = "🟢 Strong Inflow" if (net_flow > 0 and avg_chg > 0) else ("🟢 Mild Inflow" if net_flow > 0 else ("🔴 Strong Outflow" if (net_flow < 0 and avg_chg < 0) else ("🔴 Mild Outflow" if net_flow < 0 else "🟡 Flat")))
-        sec_records.append({"Sector": sec, "Stocks": len(grp), "Adv": adv_cnt, "Dec": dec_cnt, "Avg_Chg_Pct": round(avg_chg, 2), "Total_Turnover_Cr": round(total_to, 2), "Net_Money_Flow_Cr": round(net_flow, 2), "Flow_Bias": bias, "Top_Leader": f"{lr['Symbol']} ({lr['Chg_Pct']:+.2f}%)"})
-
+        sec_records.append({"Sector": sec, "Stocks": len(grp), "Adv": int((grp["Chg_Pct"] > 0).sum()), "Dec": int((grp["Chg_Pct"] < 0).sum()), "Avg_Chg_Pct": round(avg_chg, 2), "Total_Turnover_Cr": round(total_to, 2), "Net_Money_Flow_Cr": round(net_flow, 2), "Top_Leader": f"{lr['Symbol']} ({lr['Chg_Pct']:+.2f}%)"})
     sector_df = pd.DataFrame(sec_records).sort_values(by="Net_Money_Flow_Cr", ascending=False).reset_index(drop=True)
     named = sector_df[sector_df["Sector"] != "Others"]
     bull_pool = named[named["Net_Money_Flow_Cr"] > 0].sort_values(by=["Net_Money_Flow_Cr", "Avg_Chg_Pct"], ascending=False)
     if len(bull_pool) < top_n: bull_pool = named.sort_values(by=["Net_Money_Flow_Cr", "Avg_Chg_Pct"], ascending=False)
     bear_pool = named[named["Net_Money_Flow_Cr"] < 0].sort_values(by=["Net_Money_Flow_Cr", "Avg_Chg_Pct"], ascending=True)
     if len(bear_pool) < top_n: bear_pool = named.sort_values(by=["Net_Money_Flow_Cr", "Avg_Chg_Pct"], ascending=True)
+    return sector_df, stock_flow_df, {"top_bullish_sectors": bull_pool["Sector"].head(top_n).tolist(), "top_bearish_sectors": bear_pool["Sector"].head(top_n).tolist(), "source": source}
 
-    return sector_df, stock_flow_df, {
-        "top_bullish_sectors": bull_pool["Sector"].head(top_n).tolist(),
-        "top_bearish_sectors": bear_pool["Sector"].head(top_n).tolist(),
-        "source": source
-    }
-
-def classify_signals_for_telegram(signals: list[dict], sentiment_mode: str, top_bullish_sectors: list[str], top_bearish_sectors: list[str], top_n: int = TOP_SECTORS_COUNT, apply_sector_filter: bool = True):
-    mode = str(sentiment_mode).strip().upper()
-    top_bull, top_bear = set(top_bullish_sectors[:top_n]), set(top_bearish_sectors[:top_n])
+def classify_signals_for_telegram(signals: list[dict], sentiment_mode: str, top_bullish: list[str], top_bearish: list[str], top_n: int = TOP_SECTORS_COUNT, apply_sector_filter: bool = True):
+    mode, tb, tr = str(sentiment_mode).strip().upper(), set(top_bullish[:top_n]), set(top_bearish[:top_n])
     all_tagged, tg_eligible = [], []
     for orig in signals:
         s = dict(orig)
@@ -334,149 +257,78 @@ def classify_signals_for_telegram(signals: list[dict], sentiment_mode: str, top_
         sec = s.get("Sector") or get_stock_sector(s.get("Symbol", ""), atype)
         s["Sector"] = sec
         eligible, note = False, ""
-        if atype == "COMMODITY":
-            eligible, note = True, "Commodity Alert"
+        if atype == "COMMODITY": eligible, note = True, "Commodity Alert"
         elif mode == "BULLISH":
             if side != "BUY": note = "Not Sent: Market Bullish (SELL)"
             elif atype == "INDEX": eligible, note = True, "Sent: Bullish Index"
-            elif apply_sector_filter and top_bull and sec not in top_bull: note = f"Not Sent: {sec} not in Top {top_n} Bullish Sectors"
-            else: eligible, note = True, f"Sent: Top {top_n} Bullish Sector ({sec})"
+            elif apply_sector_filter and tb and sec not in tb: note = f"Not Sent: {sec} not in Top {top_n} Bullish"
+            else: eligible, note = True, f"Top {top_n} Bullish Sector ({sec})"
         elif mode == "BEARISH":
             if side != "SELL": note = "Not Sent: Market Bearish (BUY)"
             elif atype == "INDEX": eligible, note = True, "Sent: Bearish Index"
-            elif apply_sector_filter and top_bear and sec not in top_bear: note = f"Not Sent: {sec} not in Top {top_n} Bearish Sectors"
-            else: eligible, note = True, f"Sent: Top {top_n} Bearish Sector ({sec})"
-        elif mode == "ALL":
-            if atype == "STOCK" and apply_sector_filter:
-                if side == "BUY" and top_bull and sec not in top_bull: note = f"Not Sent: {sec} not in Top {top_n} Bullish Sectors"
-                elif side == "SELL" and top_bear and sec not in top_bear: note = f"Not Sent: {sec} not in Top {top_n} Bearish Sectors"
-                else: eligible, note = True, f"Sent: All Mode Top {top_n} Sector ({sec})"
-            else:
-                eligible, note = True, "Sent: All Mode"
+            elif apply_sector_filter and tr and sec not in tr: note = f"Not Sent: {sec} not in Top {top_n} Bearish"
+            else: eligible, note = True, f"Top {top_n} Bearish Sector ({sec})"
         else:
-            note = "Not Sent: Market Neutral"
+            if atype == "STOCK" and apply_sector_filter:
+                if side == "BUY" and tb and sec not in tb: note = f"Not Sent: {sec} not in Top {top_n} Bullish"
+                elif side == "SELL" and tr and sec not in tr: note = f"Not Sent: {sec} not in Top {top_n} Bearish"
+                else: eligible, note = True, f"All Mode Top {top_n} ({sec})"
+            else: eligible, note = True, "All Mode"
         s["Telegram_Sent"], s["Alert_Note"] = ("Yes" if eligible else "No"), note
         all_tagged.append(s)
         if eligible: tg_eligible.append(s)
     return all_tagged, tg_eligible
 
-# ==============================================================================
-# 6. TRADE JOURNAL PERSISTENCE (WITH 5 EMA ENTRY, MAX MOVE & DIST TO TP1)
-# ==============================================================================
+# --- TRADE JOURNAL PERSISTENCE ---
 def load_local_journal() -> pd.DataFrame:
     if os.path.exists(JOURNAL_FILE):
         try:
             df = pd.read_csv(JOURNAL_FILE)
             for col in JOURNAL_COLUMNS:
                 if col not in df.columns:
-                    if col == "Telegram_Sent": df[col] = "Yes"
-                    elif col == "Entry_Status": df[col] = "DIRECT"
-                    elif col == "Sector":
-                        df[col] = [get_stock_sector(sym, tp) for sym, tp in zip(df.get("Symbol", ""), df.get("Type", "STOCK"))]
-                    else:
-                        df[col] = ""
+                    df[col] = "Yes" if col == "Telegram_Sent" else ("DIRECT" if col == "Entry_Status" else ([get_stock_sector(sym, tp) for sym, tp in zip(df.get("Symbol", ""), df.get("Type", "STOCK"))] if col == "Sector" else ""))
             return df[JOURNAL_COLUMNS]
-        except Exception:
-            pass
+        except Exception: pass
     return pd.DataFrame(columns=JOURNAL_COLUMNS)
 
 def append_signals_to_local_journal(signals: list[dict], timeframe_label: str) -> int:
     if not signals: return 0
-    df_existing = load_local_journal()
-    existing_idx = {str(sid): idx for idx, sid in enumerate(df_existing["Signal_ID"].dropna().astype(str))}
+    df_ex = load_local_journal()
+    ex_idx = {str(sid): idx for idx, sid in enumerate(df_ex["Signal_ID"].dropna().astype(str))}
     now_ist = datetime.now(IST)
     date_str, logged_str = now_ist.strftime("%d-%b-%Y"), now_ist.strftime("%d-%b-%Y %I:%M %p")
     new_rows, updated = [], 0
-
     for s in signals:
-        sig_id = f"{timeframe_label}|{s['Symbol']}|{s['Side']}|{s['Candle_IST']}"
-        tg_st = s.get("Telegram_Sent", "No")
-        note = s.get("Alert_Note", "")
+        sid = f"{timeframe_label}|{s['Symbol']}|{s['Side']}|{s['Candle_IST']}"
         sec = s.get("Sector") or get_stock_sector(s["Symbol"], s["Type"])
-        entry_status = s.get("Entry_Status", "PENDING_5EMA" if timeframe_label == "5M" else "DIRECT")
-        entry_p = s.get("Entry_Price_5EMA", "")
-        entry_t = s.get("Entry_Time_IST", "")
-        max_mv = s.get("Max_Move_Pts", "")
-        dist_tp1 = s.get("Dist_To_TP1_Before_SL", "")
-
-        if sig_id in existing_idx:
-            ri = existing_idx[sig_id]
-            changed = False
-            if str(df_existing.at[ri, "Telegram_Sent"]).strip() != "Yes" and tg_st == "Yes":
-                df_existing.at[ri, "Telegram_Sent"] = "Yes"
-                df_existing.at[ri, "Alert_Note"] = note
-                changed = True
-            for col_name, new_val in [
-                ("Entry_Status", entry_status),
-                ("Entry_Price_5EMA", entry_p),
-                ("Entry_Time_IST", entry_t),
-                ("SL", s.get("SL")),
-                ("TP1", s.get("TP1")),
-                ("TP2", s.get("TP2")),
-                ("Max_Move_Pts", max_mv),
-                ("Dist_To_TP1_Before_SL", dist_tp1),
-            ]:
-                if new_val not in (None, ""):
-                    if str(df_existing.at[ri, col_name]) != str(new_val):
-                        df_existing.at[ri, col_name] = new_val
-                        changed = True
-            if changed: updated += 1
+        tg_st, note = s.get("Telegram_Sent", "No"), s.get("Alert_Note", "")
+        e_st = s.get("Entry_Status", "PENDING_5EMA" if timeframe_label == "5M" else "DIRECT")
+        e_p, e_t = s.get("Entry_Price_5EMA", ""), s.get("Entry_Time_IST", "")
+        max_mv, dist_tp1 = s.get("Max_Move_Pts", ""), s.get("Dist_To_TP1_Before_SL", "")
+        if sid in ex_idx:
+            ri, chg = ex_idx[sid], False
+            if str(df_ex.at[ri, "Telegram_Sent"]).strip() != "Yes" and tg_st == "Yes":
+                df_ex.at[ri, "Telegram_Sent"], df_ex.at[ri, "Alert_Note"], chg = "Yes", note, True
+            for col, val in [("Entry_Status", e_st), ("Entry_Price_5EMA", e_p), ("Entry_Time_IST", e_t), ("SL", s.get("SL")), ("TP1", s.get("TP1")), ("TP2", s.get("TP2")), ("Max_Move_Pts", max_mv), ("Dist_To_TP1_Before_SL", dist_tp1), ("Alert_Note", note)]:
+                if val not in (None, "") and str(df_ex.at[ri, col]) != str(val):
+                    df_ex.at[ri, col], chg = val, True
+            if chg: updated += 1
             continue
-
-        existing_idx[sig_id] = -1
-        new_rows.append({
-            "Signal_ID": sig_id,
-            "Date_IST": date_str,
-            "Candle_Time_IST": s["Candle_IST"],
-            "Logged_At_IST": logged_str,
-            "Timeframe": timeframe_label,
-            "Type": s["Type"],
-            "Sector": sec,
-            "Symbol": s["Symbol"],
-            "Side": s["Side"],
-            "Signal_Price": s.get("Signal_Price", s.get("LTP")),
-            "Entry_Status": entry_status,
-            "Entry_Price_5EMA": entry_p,
-            "Entry_Time_IST": entry_t,
-            "SL": s["SL"],
-            "TP1": s["TP1"],
-            "TP2": s["TP2"],
-            "Max_Move_Pts": max_mv,
-            "Dist_To_TP1_Before_SL": dist_tp1,
-            "R_Factor": s.get("R_Factor", np.nan),
-            "ADX": s.get("ADX", np.nan),
-            "Telegram_Sent": tg_st,
-            "Alert_Note": note
-        })
-
+        ex_idx[sid] = -1
+        new_rows.append({"Signal_ID": sid, "Date_IST": date_str, "Candle_Time_IST": s["Candle_IST"], "Logged_At_IST": logged_str, "Timeframe": timeframe_label, "Type": s["Type"], "Sector": sec, "Symbol": s["Symbol"], "Side": s["Side"], "Signal_Price": s.get("Signal_Price", s.get("LTP")), "Entry_Status": e_st, "Entry_Price_5EMA": e_p, "Entry_Time_IST": e_t, "SL": s["SL"], "TP1": s["TP1"], "TP2": s["TP2"], "Max_Move_Pts": max_mv, "Dist_To_TP1_Before_SL": dist_tp1, "R_Factor": s.get("R_Factor", np.nan), "ADX": s.get("ADX", np.nan), "Telegram_Sent": tg_st, "Alert_Note": note})
     if not new_rows and updated == 0: return 0
-    df_out = pd.concat([pd.DataFrame(new_rows, columns=JOURNAL_COLUMNS), df_existing], ignore_index=True) if new_rows else df_existing
+    df_out = pd.concat([pd.DataFrame(new_rows, columns=JOURNAL_COLUMNS), df_ex], ignore_index=True) if new_rows else df_ex
     df_out.to_csv(JOURNAL_FILE, index=False)
     print(f"Journal updated: +{len(new_rows)} new, {updated} updated ({timeframe_label}).")
     return len(new_rows) + updated
 
-# ==============================================================================
-# 7. F&O LIST, SESSION HOURS (WINTER MCX 23:55 IST) & INDICATORS
-# ==============================================================================
+# --- UTILITIES & INDICATORS ---
 def get_only_fno_symbols() -> list[str]:
     _, _, up_fno = load_upstox_instrument_maps()
-    if len(up_fno) >= 150: return up_fno
-    try:
-        r = requests.get("https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv", headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.nseindia.com/"}, timeout=12)
-        if r.status_code == 200 and "SYMBOL" in r.text.upper():
-            df = pd.read_csv(io.StringIO(r.text))
-            df.columns = [c.strip().upper() for c in df.columns]
-            syms = {str(s).strip().upper() for s in df["SYMBOL"].dropna() if str(s).strip().upper() not in INDEX_EXCLUDE and " " not in str(s).strip()}
-            if len(syms) >= 150: return sorted(syms)
-    except Exception:
-        pass
-    return sorted(FALLBACK_FNO_STOCKS)
+    return up_fno if len(up_fno) >= 150 else sorted(FALLBACK_FNO_STOCKS)
 
-def is_nse_market_open(now_ist: datetime) -> bool:
-    return now_ist.weekday() < 5 and ("09:18" <= now_ist.strftime("%H:%M") <= "15:35")
-
-def is_mcx_market_open(now_ist: datetime) -> bool:
-    return now_ist.weekday() < 5 and ("09:00" <= now_ist.strftime("%H:%M") <= "23:58")
+def is_nse_market_open(now_ist: datetime) -> bool: return now_ist.weekday() < 5 and ("09:18" <= now_ist.strftime("%H:%M") <= "15:35")
+def is_mcx_market_open(now_ist: datetime) -> bool: return now_ist.weekday() < 5 and ("09:00" <= now_ist.strftime("%H:%M") <= "23:58")
 
 def extract_ticker_df(batch_df: pd.DataFrame, ticker: str) -> pd.DataFrame:
     if batch_df is None or batch_df.empty: return pd.DataFrame()
@@ -484,8 +336,7 @@ def extract_ticker_df(batch_df: pd.DataFrame, ticker: str) -> pd.DataFrame:
         if ticker in batch_df.columns.get_level_values(0): df = batch_df[ticker].copy()
         elif ticker in batch_df.columns.get_level_values(1): df = batch_df.xs(ticker, axis=1, level=1).copy()
         else: return pd.DataFrame()
-    else:
-        df = batch_df.copy()
+    else: df = batch_df.copy()
     if not all(c in df.columns for c in ["Open", "High", "Low", "Close"]): return pd.DataFrame()
     if "Volume" not in df.columns: df["Volume"] = 0.0
     return df[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Open", "High", "Low", "Close"])
@@ -496,13 +347,10 @@ def normalize_ist(df: pd.DataFrame, restrict_nse_hours: bool) -> pd.DataFrame:
     return (out.between_time("09:15", "15:29") if restrict_nse_hours else out).sort_index()
 
 def drop_unclosed_bar(df: pd.DataFrame, interval_minutes: int) -> pd.DataFrame:
-    if len(df) >= 2 and datetime.now(IST) < df.index[-1] + timedelta(minutes=interval_minutes):
-        return df.iloc[:-1]
-    return df
+    return df.iloc[:-1] if (len(df) >= 2 and datetime.now(IST) < df.index[-1] + timedelta(minutes=interval_minutes)) else df
 
 def is_candle_fresh(last_bar_open: pd.Timestamp, interval_minutes: int, max_age_min: float) -> bool:
-    age = (datetime.now(IST) - (last_bar_open + timedelta(minutes=interval_minutes))).total_seconds() / 60.0
-    return 0.0 <= age <= max_age_min
+    return 0.0 <= ((datetime.now(IST) - (last_bar_open + timedelta(minutes=interval_minutes))).total_seconds() / 60.0) <= max_age_min
 
 def resample_ohlcv(df_ist: pd.DataFrame, rule: str, is_nse: bool) -> pd.DataFrame:
     return df_ist.resample(rule, origin="start_day", offset=("15min" if is_nse else "0min")).agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna(subset=["Open", "High", "Low", "Close"])
@@ -512,27 +360,22 @@ def pine_ema(s: pd.Series, n: int) -> pd.Series: return s.ewm(span=n, adjust=Fal
 
 def compute_rsi(close: pd.Series, length: int = 14) -> pd.Series:
     d = close.diff()
-    rs = pine_rma(d.clip(lower=0.0), length) / pine_rma((-d).clip(lower=0.0), length).replace(0, np.nan)
-    return 100.0 - (100.0 / (1.0 + rs))
+    return 100.0 - (100.0 / (1.0 + pine_rma(d.clip(lower=0.0), length) / pine_rma((-d).clip(lower=0.0), length).replace(0, np.nan)))
 
 def compute_adx(high: pd.Series, low: pd.Series, tr: pd.Series, length: int = 14) -> pd.Series:
     up, dn = high.diff(), -low.diff()
-    pdm = np.where((up > dn) & (up > 0), up, 0.0)
-    mdm = np.where((dn > up) & (dn > 0), dn, 0.0)
     trur = pine_rma(tr, length).replace(0, np.nan)
-    plus = 100.0 * pine_rma(pd.Series(pdm, index=high.index), length) / trur
-    minus = 100.0 * pine_rma(pd.Series(mdm, index=high.index), length) / trur
+    plus = 100.0 * pine_rma(pd.Series(np.where((up > dn) & (up > 0), up, 0.0), index=high.index), length) / trur
+    minus = 100.0 * pine_rma(pd.Series(np.where((dn > up) & (dn > 0), dn, 0.0), index=high.index), length) / trur
     return pine_rma(100.0 * (plus - minus).abs() / (plus + minus).replace(0, 1.0), length)
 
 def compute_intraday_vwap(df: pd.DataFrame) -> pd.Series:
-    tp = (df["High"] + df["Low"] + df["Close"]) / 3.0
-    dates = df.index.date
+    tp, dates = (df["High"] + df["Low"] + df["Close"]) / 3.0, df.index.date
     return (tp * df["Volume"]).groupby(dates).cumsum() / df["Volume"].groupby(dates).cumsum().replace(0, np.nan)
 
 def evaluate_nifty_market_sentiment(upstox_token: str | None = None) -> dict:
     source, df_n = "Upstox API V3", pd.DataFrame()
-    if upstox_token:
-        df_n = upstox_fetch_combined_candles(UPSTOX_INDEX_KEYS["NIFTY 50"], "minutes", 5, 10, upstox_token)
+    if upstox_token: df_n = upstox_fetch_combined_candles(UPSTOX_INDEX_KEYS["NIFTY 50"], "minutes", 5, 10, upstox_token)
     if df_n is None or df_n.empty:
         source = "Yahoo Finance"
         try: df_n = extract_ticker_df(yf.download("^NSEI", period="10d", interval="5m", auto_adjust=False, progress=False), "^NSEI")
@@ -540,45 +383,32 @@ def evaluate_nifty_market_sentiment(upstox_token: str | None = None) -> dict:
     if df_n is None or df_n.empty or len(df_n) < 25:
         return {"sentiment": "ALL", "ltp": 0.0, "ema20": 0.0, "day_open": 0.0, "chg_pct": 0.0, "candle_ist": "N/A", "source": source}
     df_n = drop_unclosed_bar(normalize_ist(df_n, restrict_nse_hours=True), 5)
-    if len(df_n) < 25:
-        return {"sentiment": "ALL", "ltp": 0.0, "ema20": 0.0, "day_open": 0.0, "chg_pct": 0.0, "candle_ist": "N/A", "source": source}
-    last_c, last_e20 = float(df_n["Close"].iloc[-1]), float(pine_ema(df_n["Close"], 20).iloc[-1])
+    if len(df_n) < 25: return {"sentiment": "ALL", "ltp": 0.0, "ema20": 0.0, "day_open": 0.0, "chg_pct": 0.0, "candle_ist": "N/A", "source": source}
+    lc, le20 = float(df_n["Close"].iloc[-1]), float(pine_ema(df_n["Close"], 20).iloc[-1])
     ld = df_n.index[-1].date()
     tb, pb = df_n[df_n.index.date == ld], df_n[df_n.index.date < ld]
-    day_open = float(tb["Open"].iloc[0]) if not tb.empty else last_c
-    prev_c = float(pb["Close"].iloc[-1]) if not pb.empty else day_open
-    chg = ((last_c - prev_c) / prev_c * 100.0) if prev_c else 0.0
-    sent = "BULLISH" if (last_c > last_e20 and last_c >= day_open) else ("BEARISH" if (last_c < last_e20 and last_c <= day_open) else ("BULLISH" if last_c >= last_e20 else "BEARISH"))
-    return {"sentiment": sent, "ltp": round(last_c, 2), "ema20": round(last_e20, 2), "day_open": round(day_open, 2), "chg_pct": round(chg, 2), "candle_ist": df_n.index[-1].strftime("%d-%b %H:%M"), "source": source}
+    do, pc = (float(tb["Open"].iloc[0]) if not tb.empty else lc), (float(pb["Close"].iloc[-1]) if not pb.empty else lc)
+    sent = "BULLISH" if (lc > le20 and lc >= do) else ("BEARISH" if (lc < le20 and lc <= do) else ("BULLISH" if lc >= le20 else "BEARISH"))
+    return {"sentiment": sent, "ltp": round(lc, 2), "ema20": round(le20, 2), "day_open": round(do, 2), "chg_pct": round(((lc - pc) / pc * 100.0) if pc else 0.0, 2), "candle_ist": df_n.index[-1].strftime("%d-%b %H:%M"), "source": source}
 
-# ==============================================================================
-# 8. 5-MINUTE & 1-HOUR SIGNAL EVALUATORS
-# ==============================================================================
-def evaluate_5m_v14(symbol: str, df_5m_raw: pd.DataFrame, asset_type: str = "STOCK", enforce_age_guard: bool = True) -> dict | None:
+# --- 5M & 1H SIGNAL EVALUATORS ---
+def evaluate_5m_v14(symbol: str, df_5m_raw: pd.DataFrame, asset_type: str = "STOCK", enforce_age_guard: bool = True):
     try:
         is_nse, is_index = asset_type in ("INDEX", "STOCK"), asset_type == "INDEX"
         df_5m = drop_unclosed_bar(normalize_ist(df_5m_raw, restrict_nse_hours=is_nse), 5)
-        if len(df_5m) < 120: return None
-        if enforce_age_guard and not is_candle_fresh(df_5m.index[-1], 5, MAX_SIGNAL_AGE_MINUTES): return None
-
-        vol = df_5m["Volume"].fillna(0.0)
-        has_live_vol, rfactor_now = bool(vol.tail(25).sum() > 0), None
+        if len(df_5m) < 120 or (enforce_age_guard and not is_candle_fresh(df_5m.index[-1], 5, MAX_SIGNAL_AGE_MINUTES)): return None
+        vol, rfactor_now = df_5m["Volume"].fillna(0.0), None
         if not is_index:
-            if has_live_vol:
+            if vol.tail(25).sum() > 0:
                 rf = vol / vol.rolling(RFACTOR_MA_LEN).mean().replace(0, np.nan)
                 rfactor_now, rfactor_prev = float(rf.iloc[-1]), float(rf.iloc[-2])
                 if np.isnan(rfactor_now) or np.isnan(rfactor_prev) or not (rfactor_now > MIN_RFACTOR_THRESHOLD): return None
-                if REQUIRE_RFACTOR_RISING and not (rfactor_now > rfactor_prev): return None
-            elif asset_type == "STOCK":
-                return None
-
+            elif asset_type == "STOCK": return None
         df_30m = resample_ohlcv(df_5m, "30min", is_nse=is_nse)
         if len(df_30m) >= EMA_SLOW_30M_LEN + 2:
             df_30m["ema200_30m"] = pine_ema(df_30m["Close"], EMA_SLOW_30M_LEN).shift(1)
             df_5m = pd.merge_asof(df_5m.sort_index(), df_30m[["ema200_30m"]].sort_index(), left_index=True, right_index=True, direction="backward")
-        else:
-            df_5m["ema200_30m"] = np.nan
-
+        else: df_5m["ema200_30m"] = np.nan
         prev_c = df_5m["Close"].shift(1).fillna(df_5m["Close"])
         tr = pd.concat([df_5m["High"] - df_5m["Low"], (df_5m["High"] - prev_c).abs(), (df_5m["Low"] - prev_c).abs()], axis=1).max(axis=1)
         atr_val, rsi_val, adx_val = pine_rma(tr, ATR_PERIOD), compute_rsi(df_5m["Close"], RSI_DIV_LEN), compute_adx(df_5m["High"], df_5m["Low"], tr, 14)
@@ -586,42 +416,28 @@ def evaluate_5m_v14(symbol: str, df_5m_raw: pd.DataFrame, asset_type: str = "STO
         vol_ma15, vol_ma20 = vol.rolling(VOL_MA_LEN).mean(), vol.rolling(20).mean()
         obv = (np.sign(df_5m["Close"].diff()).fillna(0.0) * vol).cumsum()
         obv_sma = obv.rolling(OBV_SMA_LEN).mean()
-
         min_tick = 0.001 if asset_type == "COMMODITY" else 0.05
         c_range = (df_5m["High"] - df_5m["Low"]).clip(lower=min_tick)
         body_sz = (df_5m["Close"] - df_5m["Open"]).abs()
-        body_rat = body_sz / c_range
-        upper_wick = df_5m["High"] - np.maximum(df_5m["Open"], df_5m["Close"])
-        lower_wick = np.minimum(df_5m["Open"], df_5m["Close"]) - df_5m["Low"]
+        body_rat, uwick_s, lwick_s = body_sz / c_range, df_5m["High"] - np.maximum(df_5m["Open"], df_5m["Close"]), np.minimum(df_5m["Open"], df_5m["Close"]) - df_5m["Low"]
         approx_d = vol * ((2.0 * (df_5m["Close"] - df_5m["Low"]) - c_range) / c_range)
         delta_ema = pine_ema(approx_d, 5)
-
         closes, opens, highs, lows = df_5m["Close"].to_numpy(), df_5m["Open"].to_numpy(), df_5m["High"].to_numpy(), df_5m["Low"].to_numpy()
         atrs, rsis, adxs, vwaps, ema5s, e200s = atr_val.to_numpy(), rsi_val.to_numpy(), adx_val.to_numpy(), vwap_val.to_numpy(), sig_ema.to_numpy(), df_5m["ema200_30m"].to_numpy()
         vols, vma15, vma20, obvs, obvms = vol.to_numpy(), vol_ma15.to_numpy(), vol_ma20.to_numpy(), obv.to_numpy(), obv_sma.to_numpy()
-        uwick, lwick, bsz, brat, adelt, dema = upper_wick.to_numpy(), lower_wick.to_numpy(), body_sz.to_numpy(), body_rat.to_numpy(), approx_d.to_numpy(), delta_ema.to_numpy()
+        uwick, lwick, bsz, brat, adelt, dema = uwick_s.to_numpy(), lwick_s.to_numpy(), body_sz.to_numpy(), body_rat.to_numpy(), approx_d.to_numpy(), delta_ema.to_numpy()
         dates, n = df_5m.index.date, len(df_5m)
-
-        r_close, r_open, r_dir = closes[0], opens[0], 0
-        lower_band, upper_band, trend, prev_r_close = np.nan, np.nan, 1, r_close
-        last_res_top = last_res_bot = last_sup_top = last_sup_bot = np.nan
-        first_5m_passed = trigger_set = has_eb_buy = has_eb_sell = False
-        trig_h = trig_l = prev_pl_p = prev_pl_r = prev_ph_p = prev_ph_r = active_div_h = active_div_l = np.nan
-        wait_div_buy = wait_div_sell = False
+        r_close, r_open, r_dir, lower_band, upper_band, trend, prev_r_close = closes[0], opens[0], 0, np.nan, np.nan, 1, closes[0]
+        last_res_top = last_res_bot = last_sup_top = last_sup_bot = trig_h = trig_l = prev_pl_p = prev_pl_r = prev_ph_p = prev_ph_r = active_div_h = active_div_l = master_sl = np.nan
+        first_5m_passed = trigger_set = has_eb_buy = has_eb_sell = wait_div_buy = wait_div_sell = False
         div_buy_bar = div_sell_bar = -1
         day_start_idx = master_state = 0
-        master_sl, signal_out = np.nan, None
-
+        signal_out = None
         for i in range(n):
             atr_i = atrs[i] if not np.isnan(atrs[i]) else min_tick
             box = max(min_tick, atr_i * (RENKO_ATR_MULT / 10.0) * RENKO_SENS)
-            if closes[i] >= r_close + box:
-                nb = int(np.floor((closes[i] - r_close) / box))
-                r_open, r_close, r_dir = r_close + (nb - 1) * box, r_close + nb * box, 1
-            elif closes[i] <= r_close - box:
-                nb = int(np.floor((r_close - closes[i]) / box))
-                r_open, r_close, r_dir = r_close - (nb - 1) * box, r_close - nb * box, -1
-
+            if closes[i] >= r_close + box: nb = int(np.floor((closes[i] - r_close) / box)); r_open, r_close, r_dir = r_close + (nb - 1) * box, r_close + nb * box, 1
+            elif closes[i] <= r_close - box: nb = int(np.floor((r_close - closes[i]) / box)); r_open, r_close, r_dir = r_close - (nb - 1) * box, r_close - nb * box, -1
             r_med = (r_open + r_close) / 2.0
             b_up, b_lo = r_med + SUPERTREND_MULT * atr_i, r_med - SUPERTREND_MULT * atr_i
             if i == 0 or np.isnan(lower_band): lower_band, upper_band = b_lo, b_up
@@ -631,55 +447,37 @@ def evaluate_5m_v14(symbol: str, df_5m_raw: pd.DataFrame, asset_type: str = "STO
             if trend == 1 and r_close < lower_band: trend = -1
             elif trend == -1 and r_close > upper_band: trend = 1
             prev_r_close = r_close
-
             if i >= PIVOT_BARS * 2:
                 piv = i - PIVOT_BARS
-                if highs[piv] == np.max(highs[piv-PIVOT_BARS:piv+PIVOT_BARS+1]):
-                    last_res_top, last_res_bot = highs[piv], highs[piv] - (atrs[piv] * SR_ZONE_WIDTH)
-                if lows[piv] == np.min(lows[piv-PIVOT_BARS:piv+PIVOT_BARS+1]):
-                    last_sup_bot, last_sup_top = lows[piv], lows[piv] + (atrs[piv] * SR_ZONE_WIDTH)
-
+                if highs[piv] == np.max(highs[piv-PIVOT_BARS:piv+PIVOT_BARS+1]): last_res_top, last_res_bot = highs[piv], highs[piv] - (atrs[piv] * SR_ZONE_WIDTH)
+                if lows[piv] == np.min(lows[piv-PIVOT_BARS:piv+PIVOT_BARS+1]): last_sup_bot, last_sup_top = lows[piv], lows[piv] + (atrs[piv] * SR_ZONE_WIDTH)
             if i == 0 or dates[i] != dates[i-1]:
-                day_start_idx = i
-                first_5m_passed = trigger_set = has_eb_buy = has_eb_sell = wait_div_buy = wait_div_sell = False
-                trig_h = trig_l = active_div_h = active_div_l = np.nan
+                day_start_idx = i; first_5m_passed = trigger_set = has_eb_buy = has_eb_sell = wait_div_buy = wait_div_sell = False; trig_h = trig_l = active_div_h = active_div_l = np.nan
             else:
                 if not first_5m_passed: first_5m_passed = True
-                elif not trigger_set and closes[i-1] < opens[i-1]:
-                    trigger_set, trig_h, trig_l = True, highs[i-1], lows[i-1]
-
-            eb_buy = trigger_set and (closes[i] > trig_h) and not has_eb_buy
-            eb_sell = trigger_set and (closes[i] < trig_l) and not has_eb_sell
+                elif not trigger_set and closes[i-1] < opens[i-1]: trigger_set, trig_h, trig_l = True, highs[i-1], lows[i-1]
+            eb_buy, eb_sell = trigger_set and (closes[i] > trig_h) and not has_eb_buy, trigger_set and (closes[i] < trig_l) and not has_eb_sell
             if eb_buy: has_eb_buy = True
             if eb_sell: has_eb_sell = True
-
             if i >= RSI_PIV_LEFT + RSI_PIV_RIGHT:
                 rp = i - RSI_PIV_RIGHT
-                allow_div = rp > day_start_idx
                 if lows[rp] == np.min(lows[rp-RSI_PIV_LEFT:rp+RSI_PIV_RIGHT+1]):
-                    if not np.isnan(prev_pl_p) and lows[rp] < prev_pl_p and rsis[rp] > prev_pl_r and allow_div:
-                        wait_div_buy, active_div_h, div_buy_bar = True, highs[rp], i
+                    if not np.isnan(prev_pl_p) and lows[rp] < prev_pl_p and rsis[rp] > prev_pl_r and rp > day_start_idx: wait_div_buy, active_div_h, div_buy_bar = True, highs[rp], i
                     prev_pl_p, prev_pl_r = lows[rp], rsis[rp]
                 if highs[rp] == np.max(highs[rp-RSI_PIV_LEFT:rp+RSI_PIV_RIGHT+1]):
-                    if not np.isnan(prev_ph_p) and highs[rp] > prev_ph_p and rsis[rp] < prev_ph_r and allow_div:
-                        wait_div_sell, active_div_l, div_sell_bar = True, lows[rp], i
+                    if not np.isnan(prev_ph_p) and highs[rp] > prev_ph_p and rsis[rp] < prev_ph_r and rp > day_start_idx: wait_div_sell, active_div_l, div_sell_bar = True, lows[rp], i
                     prev_ph_p, prev_ph_r = highs[rp], rsis[rp]
-
             if wait_div_buy and (i - div_buy_bar > DIV_WAIT_BARS): wait_div_buy = False
             if wait_div_sell and (i - div_sell_bar > DIV_WAIT_BARS): wait_div_sell = False
-            div_buy_brk = wait_div_buy and (closes[i] > active_div_h)
-            div_sell_brk = wait_div_sell and (closes[i] < active_div_l)
+            div_buy_brk, div_sell_brk = wait_div_buy and (closes[i] > active_div_h), wait_div_sell and (closes[i] < active_div_l)
             if div_buy_brk: wait_div_buy = False
             if div_sell_brk: wait_div_sell = False
-
             has_vol_i = (not is_index) and (not np.isnan(vma20[i])) and (vma20[i] > 0)
             adx_ok = (not np.isnan(adxs[i])) and (adxs[i] >= ADX_THRESHOLD)
-            vwap_b = (not has_vol_i) or np.isnan(vwaps[i]) or (closes[i] > vwaps[i])
-            vwap_s = (not has_vol_i) or np.isnan(vwaps[i]) or (closes[i] < vwaps[i])
+            vwap_b, vwap_s = (not has_vol_i) or np.isnan(vwaps[i]) or (closes[i] > vwaps[i]), (not has_vol_i) or np.isnan(vwaps[i]) or (closes[i] < vwaps[i])
             htf_b, htf_s = np.isnan(e200s[i]) or (closes[i] > e200s[i]), np.isnan(e200s[i]) or (closes[i] < e200s[i])
             vol_ok = (not has_vol_i) or ((not np.isnan(vma15[i])) and (vols[i] > vma15[i]))
-            obv_b = (not has_vol_i) or ((not np.isnan(obvms[i])) and (obvs[i] > obvms[i]))
-            obv_s = (not has_vol_i) or ((not np.isnan(obvms[i])) and (obvs[i] < obvms[i]))
+            obv_b, obv_s = (not has_vol_i) or ((not np.isnan(obvms[i])) and (obvs[i] > obvms[i])), (not has_vol_i) or ((not np.isnan(obvms[i])) and (obvs[i] < obvms[i]))
             sr_buf = atr_i * SR_BUFFER_MULT
             near_res = (not np.isnan(last_res_top)) and (closes[i] >= last_res_bot - sr_buf) and (closes[i] <= last_res_top)
             near_sup = (not np.isnan(last_sup_top)) and (closes[i] <= last_sup_top + sr_buf) and (closes[i] >= last_sup_bot)
@@ -688,12 +486,8 @@ def evaluate_5m_v14(symbol: str, df_5m_raw: pd.DataFrame, asset_type: str = "STO
             delta_b, delta_s = (not has_vol_i) or (adelt[i] > 0 and dema[i] > 0), (not has_vol_i) or (adelt[i] < 0 and dema[i] < 0)
             exh_b = has_vol_i and (vols[i] > vma20[i] * EXH_MULTIPLIER) and (rsis[i] > 72 or uwick[i] > bsz[i] or adelt[i] < 0)
             exh_s = has_vol_i and (vols[i] > vma20[i] * EXH_MULTIPLIER) and (rsis[i] < 28 or lwick[i] > bsz[i] or adelt[i] > 0)
-
-            core_buy = (trend == 1 and closes[i] > ema5s[i] and r_dir == 1) or div_buy_brk or eb_buy
-            core_sell = (trend == -1 and closes[i] < ema5s[i] and r_dir == -1) or div_sell_brk or eb_sell
-            m_buy = core_buy and adx_ok and (not near_res) and vwap_b and htf_b and vol_ok and obv_b and (not bull_trap) and delta_b and (not exh_b)
-            m_sell = core_sell and adx_ok and (not near_sup) and vwap_s and htf_s and vol_ok and obv_s and (not bear_trap) and delta_s and (not exh_s)
-
+            m_buy = ((trend == 1 and closes[i] > ema5s[i] and r_dir == 1) or div_buy_brk or eb_buy) and adx_ok and (not near_res) and vwap_b and htf_b and vol_ok and obv_b and (not bull_trap) and delta_b and (not exh_b)
+            m_sell = ((trend == -1 and closes[i] < ema5s[i] and r_dir == -1) or div_sell_brk or eb_sell) and adx_ok and (not near_sup) and vwap_s and htf_s and vol_ok and obv_s and (not bear_trap) and delta_s and (not exh_s)
             prev_state = master_state
             if m_buy and master_state != 1: master_state, master_sl = 1, closes[i] - (TSL_ATR_MULT * atr_i)
             elif m_sell and master_state != -1: master_state, master_sl = -1, closes[i] + (TSL_ATR_MULT * atr_i)
@@ -703,141 +497,61 @@ def evaluate_5m_v14(symbol: str, df_5m_raw: pd.DataFrame, asset_type: str = "STO
             elif master_state == -1:
                 master_sl = min(master_sl, min(upper_band, closes[i] + TSL_ATR_MULT * atr_i))
                 if closes[i] > master_sl: master_state, master_sl = 0, np.nan
-
             if i == n - 1:
-                dec = 3 if (asset_type == "COMMODITY" and closes[i] < 15) else 2
-                risk = TSL_ATR_MULT * atr_i
+                dec, risk = (3 if (asset_type == "COMMODITY" and closes[i] < 15) else 2), TSL_ATR_MULT * atr_i
                 if m_buy and master_state == 1 and prev_state != 1:
                     signal_out = {"Type": asset_type, "Sector": get_stock_sector(symbol, asset_type), "Symbol": symbol, "Side": "BUY", "Candle_IST": df_5m.index[i].strftime("%d-%b %H:%M"), "LTP": round(float(closes[i]), dec), "Signal_Price": round(float(closes[i]), dec), "R_Factor": None if rfactor_now is None else round(rfactor_now, 2), "ADX": round(float(adxs[i]), 1), "SL": round(float(closes[i] - risk), dec), "TP1": round(float(closes[i] + TP1_RR * risk), dec), "TP2": round(float(closes[i] + TP2_RR * risk), dec)}
                 elif m_sell and master_state == -1 and prev_state != -1:
                     signal_out = {"Type": asset_type, "Sector": get_stock_sector(symbol, asset_type), "Symbol": symbol, "Side": "SELL", "Candle_IST": df_5m.index[i].strftime("%d-%b %H:%M"), "LTP": round(float(closes[i]), dec), "Signal_Price": round(float(closes[i]), dec), "R_Factor": None if rfactor_now is None else round(rfactor_now, 2), "ADX": round(float(adxs[i]), 1), "SL": round(float(closes[i] + risk), dec), "TP1": round(float(closes[i] - TP1_RR * risk), dec), "TP2": round(float(closes[i] - TP2_RR * risk), dec)}
         return signal_out
-    except Exception:
-        return None
+    except Exception: return None
 
-def evaluate_1h_crossover(symbol: str, df_base_raw: pd.DataFrame, asset_type: str = "STOCK", enforce_age_guard: bool = True) -> dict | None:
+def evaluate_1h_crossover(symbol: str, df_base_raw: pd.DataFrame, asset_type: str = "STOCK", enforce_age_guard: bool = True):
     try:
         is_nse, is_index = asset_type in ("INDEX", "STOCK"), asset_type == "INDEX"
         df_base = normalize_ist(df_base_raw, restrict_nse_hours=is_nse)
-        df_30m = drop_unclosed_bar(resample_ohlcv(df_base, "30min", is_nse=is_nse), 30)
-        df_1h  = drop_unclosed_bar(resample_ohlcv(df_base, "60min", is_nse=is_nse), 60)
-        if len(df_30m) < EMA_SLOW_30M_LEN + 5 or len(df_1h) < 50: return None
-        if enforce_age_guard and not is_candle_fresh(df_1h.index[-1], 60, MAX_SIGNAL_AGE_MINUTES): return None
-
-        df_30m["ema200_30m"] = pine_ema(df_30m["Close"], EMA_SLOW_30M_LEN)
-        df_1h["ema30_60m"]   = pine_ema(df_1h["Close"], EMA_FAST_60M_LEN)
+        df_30m, df_1h = drop_unclosed_bar(resample_ohlcv(df_base, "30min", is_nse), 30), drop_unclosed_bar(resample_ohlcv(df_base, "60min", is_nse), 60)
+        if len(df_30m) < EMA_SLOW_30M_LEN + 5 or len(df_1h) < 50 or (enforce_age_guard and not is_candle_fresh(df_1h.index[-1], 60, MAX_SIGNAL_AGE_MINUTES)): return None
+        df_30m["ema200_30m"], df_1h["ema30_60m"] = pine_ema(df_30m["Close"], EMA_SLOW_30M_LEN), pine_ema(df_1h["Close"], EMA_FAST_60M_LEN)
         df_1h = pd.merge_asof(df_1h.sort_index(), df_30m[["ema200_30m"]].sort_index(), left_index=True, right_index=True, direction="backward")
-
         c_now, ema30_now, ema200_now = float(df_1h["Close"].iloc[-1]), float(df_1h["ema30_60m"].iloc[-1]), float(df_1h["ema200_30m"].iloc[-1])
         if np.isnan(ema30_now) or np.isnan(ema200_now): return None
-
         n, is_bull_cross, is_bear_cross = len(df_1h), False, False
         for k in range(CROSS_LOOKBACK_1H):
             pos = -1 - k
             if abs(pos - 1) <= n:
-                fc, sc = float(df_1h["ema30_60m"].iloc[pos]), float(df_1h["ema200_30m"].iloc[pos])
-                fp, sp = float(df_1h["ema30_60m"].iloc[pos-1]), float(df_1h["ema200_30m"].iloc[pos-1])
+                fc, sc, fp, sp = float(df_1h["ema30_60m"].iloc[pos]), float(df_1h["ema200_30m"].iloc[pos]), float(df_1h["ema30_60m"].iloc[pos-1]), float(df_1h["ema200_30m"].iloc[pos-1])
                 if c_now > ema200_now and fp <= sp and fc > sc and ema30_now > ema200_now: is_bull_cross = True; break
                 if c_now < ema200_now and fp >= sp and fc < sc and ema30_now < ema200_now: is_bear_cross = True; break
         if not (is_bull_cross or is_bear_cross): return None
-
         prev_c = df_1h["Close"].shift(1).fillna(df_1h["Close"])
         tr = pd.concat([df_1h["High"] - df_1h["Low"], (df_1h["High"] - prev_c).abs(), (df_1h["Low"] - prev_c).abs()], axis=1).max(axis=1)
-        atr_val, rsi_val, adx_val = pine_rma(tr, ATR_PERIOD), compute_rsi(df_1h["Close"], 14), compute_adx(df_1h["High"], df_1h["Low"], tr, 14)
-        vwap_1h, sig_ema = compute_intraday_vwap(df_1h), pine_ema(df_1h["Close"], EMA_SIG_PERIOD)
-        vol = df_1h["Volume"].fillna(0.0)
-        vol_ma15, vol_ma20 = vol.rolling(VOL_MA_LEN).mean(), vol.rolling(20).mean()
-        obv = (np.sign(df_1h["Close"].diff()).fillna(0.0) * vol).cumsum()
-        obv_sma = obv.rolling(OBV_SMA_LEN).mean()
-
+        atr_val, adx_val, sig_ema = pine_rma(tr, ATR_PERIOD), compute_adx(df_1h["High"], df_1h["Low"], tr, 14), pine_ema(df_1h["Close"], EMA_SIG_PERIOD)
         min_tick = 0.001 if asset_type == "COMMODITY" else 0.05
-        c_range = (df_1h["High"] - df_1h["Low"]).clip(lower=min_tick)
-        body_sz = (df_1h["Close"] - df_1h["Open"]).abs()
-        body_rat = body_sz / c_range
-        upper_wick = df_1h["High"] - np.maximum(df_1h["Open"], df_1h["Close"])
-        lower_wick = np.minimum(df_1h["Open"], df_1h["Close"]) - df_1h["Low"]
-        approx_d = vol * ((2.0 * (df_1h["Close"] - df_1h["Low"]) - c_range) / c_range)
-        delta_ema = pine_ema(approx_d, 5)
-
-        closes, opens, highs, lows, atrs = df_1h["Close"].to_numpy(), df_1h["Open"].to_numpy(), df_1h["High"].to_numpy(), df_1h["Low"].to_numpy(), atr_val.to_numpy()
-        r_close, r_open, r_dir = closes[0], opens[0], 0
-        lower_band, upper_band, trend, prev_r_close = np.nan, np.nan, 1, r_close
-        last_res_top = last_res_bot = last_sup_top = last_sup_bot = np.nan
-
-        for i in range(n):
-            atr_i = atrs[i] if not np.isnan(atrs[i]) else min_tick
-            box = max(min_tick, atr_i * (RENKO_ATR_MULT / 10.0) * RENKO_SENS)
-            if closes[i] >= r_close + box:
-                nb = int(np.floor((closes[i] - r_close) / box))
-                r_open, r_close, r_dir = r_close + (nb - 1) * box, r_close + nb * box, 1
-            elif closes[i] <= r_close - box:
-                nb = int(np.floor((r_close - closes[i]) / box))
-                r_open, r_close, r_dir = r_close - (nb - 1) * box, r_close - nb * box, -1
-            r_med = (r_open + r_close) / 2.0
-            b_up, b_lo = r_med + SUPERTREND_MULT * atr_i, r_med - SUPERTREND_MULT * atr_i
-            if i == 0 or np.isnan(lower_band): lower_band, upper_band = b_lo, b_up
-            else:
-                lower_band = max(b_lo, lower_band) if prev_r_close > lower_band else b_lo
-                upper_band = min(b_up, upper_band) if prev_r_close < upper_band else b_up
-            if trend == 1 and r_close < lower_band: trend = -1
-            elif trend == -1 and r_close > upper_band: trend = 1
-            prev_r_close = r_close
-            if i >= PIVOT_BARS * 2:
-                piv = i - PIVOT_BARS
-                if highs[piv] == np.max(highs[piv-PIVOT_BARS:piv+PIVOT_BARS+1]):
-                    last_res_top, last_res_bot = highs[piv], highs[piv] - (atrs[piv] * SR_ZONE_WIDTH)
-                if lows[piv] == np.min(lows[piv-PIVOT_BARS:piv+PIVOT_BARS+1]):
-                    last_sup_bot, last_sup_top = lows[piv], lows[piv] + (atrs[piv] * SR_ZONE_WIDTH)
-
+        body_rat = (df_1h["Close"] - df_1h["Open"]).abs() / (df_1h["High"] - df_1h["Low"]).clip(lower=min_tick)
         idx = -1
-        atr_now, adx_now = float(atrs[idx]), float(adx_val.iloc[idx])
-        has_vol_i = (not is_index) and (not np.isnan(vol_ma20.iloc[idx])) and (float(vol_ma20.iloc[idx]) > 0)
-        adx_ok = (not np.isnan(adx_now)) and (adx_now >= ADX_THRESHOLD)
-        vol_ok = (not has_vol_i) or ((not np.isnan(vol_ma15.iloc[idx])) and (float(vol.iloc[idx]) > float(vol_ma15.iloc[idx])))
-        sr_buf, dec, risk = atr_now * SR_BUFFER_MULT, (3 if (asset_type == "COMMODITY" and c_now < 15) else 2), TSL_ATR_MULT * atr_now
-        strong_body = float(body_rat.iloc[idx]) >= MIN_1H_BODY_RATIO
-
-        if is_bull_cross:
-            v14_b = strong_body and (c_now > float(opens[idx])) and (trend == 1) and (r_dir == 1) and (c_now > float(sig_ema.iloc[idx]))
-            vwap_b = (not has_vol_i) or np.isnan(vwap_1h.iloc[idx]) or (c_now > float(vwap_1h.iloc[idx]))
-            obv_b = (not has_vol_i) or ((not np.isnan(obv_sma.iloc[idx])) and (float(obv.iloc[idx]) > float(obv_sma.iloc[idx])))
-            near_res = (not np.isnan(last_res_top)) and (c_now >= last_res_bot - sr_buf) and (c_now <= last_res_top)
-            bull_trap = (float(upper_wick.iloc[idx]) > float(body_sz.iloc[idx]) * 1.4) or (not np.isnan(last_res_top) and float(highs[idx]) > last_res_top and c_now < last_res_top) or (float(body_rat.iloc[idx]) < MIN_BODY_RATIO and c_now <= float(opens[idx]))
-            delta_b = (not has_vol_i) or (float(approx_d.iloc[idx]) > 0 and float(delta_ema.iloc[idx]) > 0)
-            exh_b = has_vol_i and (float(vol.iloc[idx]) > float(vol_ma20.iloc[idx]) * EXH_MULTIPLIER) and (float(rsi_val.iloc[idx]) > 72 or float(upper_wick.iloc[idx]) > float(body_sz.iloc[idx]) or float(approx_d.iloc[idx]) < 0)
-            if v14_b and adx_ok and vwap_b and vol_ok and obv_b and (not near_res) and (not bull_trap) and delta_b and (not exh_b):
-                return {"Type": asset_type, "Sector": get_stock_sector(symbol, asset_type), "Symbol": symbol, "Side": "BUY", "Candle_IST": df_1h.index[idx].strftime("%d-%b %H:%M"), "LTP": round(c_now, dec), "EMA30_60m": round(ema30_now, dec), "EMA200_30m": round(ema200_now, dec), "ADX": round(adx_now, 1), "SL": round(c_now - risk, dec), "TP1": round(c_now + TP1_RR * risk, dec), "TP2": round(c_now + TP2_RR * risk, dec)}
-
-        if is_bear_cross:
-            v14_s = strong_body and (c_now < float(opens[idx])) and (trend == -1) and (r_dir == -1) and (c_now < float(sig_ema.iloc[idx]))
-            vwap_s = (not has_vol_i) or np.isnan(vwap_1h.iloc[idx]) or (c_now < float(vwap_1h.iloc[idx]))
-            obv_s = (not has_vol_i) or ((not np.isnan(obv_sma.iloc[idx])) and (float(obv.iloc[idx]) < float(obv_sma.iloc[idx])))
-            near_sup = (not np.isnan(last_sup_top)) and (c_now <= last_sup_top + sr_buf) and (c_now >= last_sup_bot)
-            bear_trap = (float(lower_wick.iloc[idx]) > float(body_sz.iloc[idx]) * 1.4) or (not np.isnan(last_sup_bot) and float(lows[idx]) < last_sup_bot and c_now > last_sup_bot) or (float(body_rat.iloc[idx]) < MIN_BODY_RATIO and c_now >= float(opens[idx]))
-            delta_s = (not has_vol_i) or (float(approx_d.iloc[idx]) < 0 and float(delta_ema.iloc[idx]) < 0)
-            exh_s = has_vol_i and (float(vol.iloc[idx]) > float(vol_ma20.iloc[idx]) * EXH_MULTIPLIER) and (float(rsi_val.iloc[idx]) < 28 or float(lower_wick.iloc[idx]) > float(body_sz.iloc[idx]) or float(approx_d.iloc[idx]) > 0)
-            if v14_s and adx_ok and vwap_s and vol_ok and obv_s and (not near_sup) and (not bear_trap) and delta_s and (not exh_s):
-                return {"Type": asset_type, "Sector": get_stock_sector(symbol, asset_type), "Symbol": symbol, "Side": "SELL", "Candle_IST": df_1h.index[idx].strftime("%d-%b %H:%M"), "LTP": round(c_now, dec), "EMA30_60m": round(ema30_now, dec), "EMA200_30m": round(ema200_now, dec), "ADX": round(adx_now, 1), "SL": round(c_now + risk, dec), "TP1": round(c_now - TP1_RR * risk, dec), "TP2": round(c_now - TP2_RR * risk, dec)}
+        atr_now, adx_now = float(atr_val.iloc[idx]), float(adx_val.iloc[idx])
+        if np.isnan(adx_now) or adx_now < ADX_THRESHOLD or float(body_rat.iloc[idx]) < MIN_1H_BODY_RATIO: return None
+        dec, risk = (3 if (asset_type == "COMMODITY" and c_now < 15) else 2), TSL_ATR_MULT * atr_now
+        if is_bull_cross and c_now > float(df_1h["Open"].iloc[idx]) and c_now > float(sig_ema.iloc[idx]):
+            return {"Type": asset_type, "Sector": get_stock_sector(symbol, asset_type), "Symbol": symbol, "Side": "BUY", "Candle_IST": df_1h.index[idx].strftime("%d-%b %H:%M"), "LTP": round(c_now, dec), "EMA30_60m": round(ema30_now, dec), "EMA200_30m": round(ema200_now, dec), "ADX": round(adx_now, 1), "SL": round(c_now - risk, dec), "TP1": round(c_now + TP1_RR * risk, dec), "TP2": round(c_now + TP2_RR * risk, dec)}
+        if is_bear_cross and c_now < float(df_1h["Open"].iloc[idx]) and c_now < float(sig_ema.iloc[idx]):
+            return {"Type": asset_type, "Sector": get_stock_sector(symbol, asset_type), "Symbol": symbol, "Side": "SELL", "Candle_IST": df_1h.index[idx].strftime("%d-%b %H:%M"), "LTP": round(c_now, dec), "EMA30_60m": round(ema30_now, dec), "EMA200_30m": round(ema200_now, dec), "ADX": round(adx_now, 1), "SL": round(c_now + risk, dec), "TP1": round(c_now - TP1_RR * risk, dec), "TP2": round(c_now - TP2_RR * risk, dec)}
         return None
-    except Exception:
-        return None
+    except Exception: return None
 
-# ==============================================================================
-# 9. UNIFIED SCAN ENGINES
-# ==============================================================================
-def _scan_one_upstox_5m(symbol: str, ikey: str, asset_type: str, token: str, enforce_age_guard: bool) -> dict | None:
+# --- UNIFIED SCAN ENGINES ---
+def _scan_one_upstox_5m(symbol: str, ikey: str, asset_type: str, token: str, enforce_age_guard: bool):
     df_intra = upstox_fetch_intraday_candles(ikey, "minutes", 5, token)
     if asset_type == "STOCK" and df_intra is not None and not df_intra.empty:
         df_ic = drop_unclosed_bar(normalize_ist(df_intra, restrict_nse_hours=True), 5)
         if len(df_ic) >= RFACTOR_MA_LEN + 2:
-            v = df_ic["Volume"].fillna(0.0)
-            vma = v.rolling(RFACTOR_MA_LEN).mean().iloc[-1]
-            if pd.notna(vma) and vma > 0 and not (float(v.iloc[-1] / vma) > MIN_RFACTOR_THRESHOLD):
-                return None
+            v = df_ic["Volume"].fillna(0.0); vma = v.rolling(RFACTOR_MA_LEN).mean().iloc[-1]
+            if pd.notna(vma) and vma > 0 and not (float(v.iloc[-1] / vma) > MIN_RFACTOR_THRESHOLD): return None
     parts = [d for d in (upstox_fetch_historical_candles(ikey, "minutes", 5, 28, token), df_intra) if d is not None and not d.empty]
     if not parts: return None
     df_full = pd.concat(parts).sort_index()
-    return evaluate_5m_v14(symbol, df_full[~df_full.index.duplicated(keep="last")], asset_type=asset_type, enforce_age_guard=enforce_age_guard)
+    return evaluate_5m_v14(symbol, df_full[~df_full.index.duplicated(keep="last")], asset_type, enforce_age_guard)
 
 def scan_5m_signals_engine(fno_symbols: list[str], run_nse: bool, run_comm: bool, enforce_age_guard: bool, upstox_token: str | None = None):
     use_upstox, results = bool(upstox_token), []
@@ -848,13 +562,6 @@ def scan_5m_signals_engine(fno_symbols: list[str], run_nse: bool, run_comm: bool
             with ThreadPoolExecutor(max_workers=4) as ex:
                 for f in as_completed([ex.submit(_scan_one_upstox_5m, n, ik, "COMMODITY", upstox_token, enforce_age_guard) for n, ik in mcx_fut_map.items()]):
                     if f.result(): results.append(f.result())
-        elif run_comm:
-            try:
-                cdf = yf.download(list(COMMODITY_FUTURES.values()), period="30d", interval="5m", group_by="ticker", auto_adjust=False, threads=True, progress=False)
-                for n, tk in COMMODITY_FUTURES.items():
-                    r = evaluate_5m_v14(n, extract_ticker_df(cdf, tk), "COMMODITY", enforce_age_guard)
-                    if r: results.append(r)
-            except Exception: pass
         if run_nse:
             with ThreadPoolExecutor(max_workers=4) as ex:
                 for f in as_completed([ex.submit(_scan_one_upstox_5m, n, ik, "INDEX", upstox_token, enforce_age_guard) for n, ik in UPSTOX_INDEX_KEYS.items()]):
@@ -863,7 +570,6 @@ def scan_5m_signals_engine(fno_symbols: list[str], run_nse: bool, run_comm: bool
                 for f in as_completed([ex.submit(_scan_one_upstox_5m, s, nse_eq_map[s], "STOCK", upstox_token, enforce_age_guard) for s in fno_symbols if s in nse_eq_map]):
                     if f.result(): results.append(f.result())
         return results, source
-
     if run_comm:
         try:
             cdf = yf.download(list(COMMODITY_FUTURES.values()), period="30d", interval="5m", group_by="ticker", auto_adjust=False, threads=True, progress=False)
@@ -893,31 +599,12 @@ def scan_1h_signals_engine(fno_symbols: list[str], run_nse: bool, run_comm: bool
     source = "Upstox API V3" if use_upstox else "Yahoo Finance"
     if use_upstox:
         nse_eq_map, mcx_fut_map, _ = load_upstox_instrument_maps()
-        tasks = []
-        if run_comm: tasks += [(n, ik, "COMMODITY") for n, ik in mcx_fut_map.items()]
-        if run_nse:
-            tasks += [(n, ik, "INDEX") for n, ik in UPSTOX_INDEX_KEYS.items()]
-            tasks += [(s, nse_eq_map[s], "STOCK") for s in fno_symbols if s in nse_eq_map]
+        tasks = ([(n, ik, "COMMODITY") for n, ik in mcx_fut_map.items()] if run_comm else []) + (([(n, ik, "INDEX") for n, ik in UPSTOX_INDEX_KEYS.items()] + [(s, nse_eq_map[s], "STOCK") for s in fno_symbols if s in nse_eq_map]) if run_nse else [])
         with ThreadPoolExecutor(max_workers=8) as ex:
-            futs = [ex.submit(lambda a, b, c: evaluate_1h_crossover(a, upstox_fetch_combined_candles(b, "minutes", 30, 65, upstox_token), c, enforce_age_guard), s, ik, at) for s, ik, at in tasks]
-            for f in as_completed(futs):
+            for f in as_completed([ex.submit(lambda a, b, c: evaluate_1h_crossover(a, upstox_fetch_combined_candles(b, "minutes", 30, 65, upstox_token), c, enforce_age_guard), s, ik, at) for s, ik, at in tasks]):
                 if f.result(): results.append(f.result())
         return results, source
-
-    if run_comm:
-        try:
-            cdf = yf.download(list(COMMODITY_FUTURES.values()), period="60d", interval="15m", group_by="ticker", auto_adjust=False, threads=True, progress=False)
-            for n, tk in COMMODITY_FUTURES.items():
-                r = evaluate_1h_crossover(n, extract_ticker_df(cdf, tk), "COMMODITY", enforce_age_guard)
-                if r: results.append(r)
-        except Exception: pass
     if run_nse:
-        try:
-            idf = yf.download(list(MAJOR_INDICES.values()), period="60d", interval="15m", group_by="ticker", auto_adjust=False, threads=True, progress=False)
-            for n, tk in MAJOR_INDICES.items():
-                r = evaluate_1h_crossover(n, extract_ticker_df(idf, tk), "INDEX", enforce_age_guard)
-                if r: results.append(r)
-        except Exception: pass
         for i in range(0, len(fno_symbols), BATCH_SIZE):
             batch = fno_symbols[i:i+BATCH_SIZE]
             try:
@@ -928,192 +615,7 @@ def scan_1h_signals_engine(fno_symbols: list[str], run_nse: bool, run_comm: bool
             except Exception: pass
     return results, source
 
-# ==============================================================================
-# 10. 5 EMA TOUCH ENTRY & MFE / SL DISTANCE TRACKER
-# ==============================================================================
-def load_pending_5ema() -> list[dict]:
-    if os.path.exists(PENDING_5EMA_FILE):
-        try:
-            with open(PENDING_5EMA_FILE, "r", encoding="utf-8") as fp:
-                return json.load(fp)
-        except Exception:
-            pass
-    return []
-
-def save_pending_5ema(items: list[dict]):
-    with open(PENDING_5EMA_FILE, "w", encoding="utf-8") as fp:
-        json.dump(_sanitize_json(items), fp, ensure_ascii=False, indent=2)
-
-def process_5ema_entries_and_tracking(
-    new_signals_5m: list[dict],
-    upstox_token: str | None,
-    now_str: str,
-    sent_info: dict,
-    active_top_sec: list[str]
-) -> list[dict]:
-    items = load_pending_5ema()
-    today_tag = datetime.now(IST).strftime("%d-%b")
-    existing_ids = {x.get("Signal_ID") for x in items}
-    items = [x for x in items if str(x.get("Candle_IST", "")).startswith(today_tag)]
-
-    for s in new_signals_5m:
-        sid = f"5M|{s['Symbol']}|{s['Side']}|{s['Candle_IST']}"
-        if sid in existing_ids:
-            continue
-        existing_ids.add(sid)
-        risk = abs(float(s["LTP"]) - float(s["SL"]))
-        items.append({
-            "Signal_ID": sid,
-            "Symbol": s["Symbol"],
-            "Type": s["Type"],
-            "Sector": s.get("Sector", ""),
-            "Side": s["Side"],
-            "Candle_IST": s["Candle_IST"],
-            "LTP": float(s["LTP"]),
-            "Signal_Price": float(s["LTP"]),
-            "Risk": round(risk, 3),
-            "Entry_Status": "PENDING_5EMA",
-            "Entry_Price_5EMA": None,
-            "Entry_Time_IST": "",
-            "Candles_Checked": 0,
-            "Last_Checked_Bar": s["Candle_IST"],
-            "SL": float(s["SL"]),
-            "TP1": float(s["TP1"]),
-            "TP2": float(s["TP2"]),
-            "Peak_Fav_Price": None,
-            "Max_Move_Pts": 0.0,
-            "Dist_To_TP1_Before_SL": None,
-            "R_Factor": s.get("R_Factor"),
-            "ADX": s.get("ADX"),
-            "Telegram_Sent": s.get("Telegram_Sent", "No"),
-            "Alert_Note": s.get("Alert_Note", "Waiting for 5 EMA Touch (max 5 candles)")
-        })
-
-    if not items:
-        save_pending_5ema([])
-        return []
-
-    nse_eq_map, mcx_fut_map, _ = load_upstox_instrument_maps()
-    newly_entered = []
-
-    for it in items:
-        if it["Entry_Status"] in ("EXPIRED", "SL HIT", "TP 2 HIT"):
-            continue
-
-        sym, atype = it["Symbol"], it["Type"]
-        dec = 3 if (atype == "COMMODITY" and float(it["Signal_Price"]) < 15) else 2
-        df = pd.DataFrame()
-
-        if upstox_token:
-            ikey = (
-                UPSTOX_INDEX_KEYS.get(sym) if atype == "INDEX"
-                else (mcx_fut_map.get(sym) if atype == "COMMODITY" else nse_eq_map.get(sym))
-            )
-            if ikey:
-                df = upstox_fetch_combined_candles(ikey, "minutes", 5, 3, upstox_token)
-
-        if df is None or df.empty:
-            tk = MAJOR_INDICES.get(sym) if atype == "INDEX" else (COMMODITY_FUTURES.get(sym) if atype == "COMMODITY" else f"{sym}.NS")
-            try:
-                raw = yf.download(tk, period="3d", interval="5m", auto_adjust=False, progress=False)
-                df = extract_ticker_df(raw, tk)
-            except Exception:
-                df = pd.DataFrame()
-
-        if df is None or df.empty or len(df) < 10:
-            continue
-
-        df = normalize_ist(df, restrict_nse_hours=(atype in ("INDEX", "STOCK")))
-        df["ema5"] = pine_ema(df["Close"], 5)
-
-        last_bar = df.iloc[-1]
-        bar_tag = df.index[-1].strftime("%d-%b %H:%M")
-        hi, lo, ema5_now = float(last_bar["High"]), float(last_bar["Low"]), float(last_bar["ema5"])
-
-        # A) PENDING_5EMA -> Check 5 EMA touch within next 5 candles
-        if it["Entry_Status"] == "PENDING_5EMA":
-            if bar_tag != it["Last_Checked_Bar"]:
-                it["Last_Checked_Bar"] = bar_tag
-                it["Candles_Checked"] = int(it.get("Candles_Checked", 0)) + 1
-
-            touched = (lo <= ema5_now) if it["Side"] == "BUY" else (hi >= ema5_now)
-            if touched:
-                entry_p = round(ema5_now, dec)
-                risk = float(it["Risk"])
-                if it["Side"] == "BUY":
-                    sl_p, tp1_p, tp2_p = round(entry_p - risk, dec), round(entry_p + TP1_RR * risk, dec), round(entry_p + TP2_RR * risk, dec)
-                else:
-                    sl_p, tp1_p, tp2_p = round(entry_p + risk, dec), round(entry_p - TP1_RR * risk, dec), round(entry_p - TP2_RR * risk, dec)
-
-                it.update({
-                    "Entry_Status": "ENTERED",
-                    "Entry_Price_5EMA": entry_p,
-                    "Entry_Time_IST": datetime.now(IST).strftime("%d-%b %H:%M"),
-                    "SL": sl_p, "TP1": tp1_p, "TP2": tp2_p,
-                    "Peak_Fav_Price": entry_p,
-                    "Max_Move_Pts": 0.0,
-                    "Telegram_Sent": "Yes",
-                    "Alert_Note": f"5 EMA Touch Entry ({it['Candles_Checked']}/5 candle)"
-                })
-                newly_entered.append(it)
-            elif it["Candles_Checked"] >= 5:
-                it["Entry_Status"] = "EXPIRED"
-                it["Alert_Note"] = "5 EMA not touched within 5 candles"
-
-        # B) ENTERED / TP 1 HIT -> Track Max Move (MFE) & Distance to TP1 before SL
-        elif it["Entry_Status"] in ("ENTERED", "TP 1 HIT"):
-            entry_p = float(it["Entry_Price_5EMA"])
-            peak = float(it["Peak_Fav_Price"] if it["Peak_Fav_Price"] is not None else entry_p)
-
-            if it["Side"] == "BUY":
-                peak = max(peak, hi)
-                it["Peak_Fav_Price"] = round(peak, dec)
-                it["Max_Move_Pts"] = round(max(0.0, peak - entry_p), dec)
-                if hi >= float(it["TP2"]):
-                    it["Entry_Status"] = "TP 2 HIT"
-                elif hi >= float(it["TP1"]):
-                    it["Entry_Status"] = "TP 1 HIT"
-                elif lo <= float(it["SL"]) and it["Entry_Status"] == "ENTERED":
-                    it["Entry_Status"] = "SL HIT"
-                    it["Dist_To_TP1_Before_SL"] = round(max(0.0, float(it["TP1"]) - peak), dec)
-            else:
-                peak = min(peak, lo)
-                it["Peak_Fav_Price"] = round(peak, dec)
-                it["Max_Move_Pts"] = round(max(0.0, entry_p - peak), dec)
-                if lo <= float(it["TP2"]):
-                    it["Entry_Status"] = "TP 2 HIT"
-                elif lo <= float(it["TP1"]):
-                    it["Entry_Status"] = "TP 1 HIT"
-                elif hi >= float(it["SL"]) and it["Entry_Status"] == "ENTERED":
-                    it["Entry_Status"] = "SL HIT"
-                    it["Dist_To_TP1_Before_SL"] = round(max(0.0, peak - float(it["TP1"])), dec)
-
-    save_pending_5ema(items)
-    append_signals_to_local_journal(items, "5M")
-
-    if newly_entered:
-        lines = [
-            "🎯 *MoneyFlow — 5 EMA Touch Entry Confirmed*",
-            f"🕒 {now_str}",
-            format_sentiment_line(sent_info, active_top_sec),
-            "━━━━━━━━━━━━━━━━━━━━"
-        ]
-        for x in newly_entered:
-            cur = "" if x["Type"] == "INDEX" else ("₹" if ("MCX" in x["Symbol"] or x["Type"] == "STOCK") else "$")
-            icon = "🟢" if x["Side"] == "BUY" else "🔴"
-            lines.append(
-                f"{icon} *{clean_tg_symbol(x['Symbol'])}* — *{x['Side']} ENTERED (5 EMA)*\n"
-                f"  Signal: `{cur}{x['Signal_Price']}` → *Entry (5 EMA):* `{cur}{x['Entry_Price_5EMA']}`\n"
-                f"  SL: `{cur}{x['SL']}` | TP 1: `{cur}{x['TP1']}` | TP 2: `{cur}{x['TP2']}`"
-            )
-        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow Portal — Created by R.Modak, Chandrakona Town_")
-        send_telegram_text("\n".join(lines))
-
-    return items
-
-# ==============================================================================
-# 11. VERCEL PORTAL JSON EXPORTER (SAME-DAY MERGE), TELEGRAM & RUNNERS
-# ==============================================================================
+# --- 5 EMA TOUCH ENTRY + MAX MOVE & TP1-BEFORE-SL TRACKER ---
 def _sanitize_json(obj):
     if isinstance(obj, dict): return {str(k): _sanitize_json(v) for k, v in obj.items()}
     if isinstance(obj, list): return [_sanitize_json(v) for v in obj]
@@ -1123,15 +625,123 @@ def _sanitize_json(obj):
         return None if (math.isnan(v) or math.isinf(v)) else v
     return obj
 
+def load_pending_5ema() -> list[dict]:
+    if os.path.exists(PENDING_5EMA_FILE):
+        try:
+            with open(PENDING_5EMA_FILE, "r", encoding="utf-8") as fp: return json.load(fp)
+        except Exception: pass
+    return []
+
+def save_pending_5ema(items: list[dict]):
+    with open(PENDING_5EMA_FILE, "w", encoding="utf-8") as fp: json.dump(_sanitize_json(items), fp, ensure_ascii=False, indent=2)
+
+def process_5ema_entries_and_tracking(new_signals_5m: list[dict], upstox_token: str | None, now_str: str, sent_info: dict, active_top_sec: list[str]) -> list[dict]:
+    items = load_pending_5ema()
+    today_tag = datetime.now(IST).strftime("%d-%b")
+    items = [x for x in items if str(x.get("Candle_IST", "")).startswith(today_tag)]
+    ex_ids = {x.get("Signal_ID") for x in items}
+
+    for s in new_signals_5m:
+        sid = f"5M|{s['Symbol']}|{s['Side']}|{s['Candle_IST']}"
+        if sid in ex_ids: continue
+        ex_ids.add(sid)
+        items.append({
+            "Signal_ID": sid, "Symbol": s["Symbol"], "Type": s["Type"], "Sector": s.get("Sector", ""), "Side": s["Side"],
+            "Candle_IST": s["Candle_IST"], "LTP": float(s["LTP"]), "Signal_Price": float(s["LTP"]),
+            "Risk": round(abs(float(s["LTP"]) - float(s["SL"])), 3),
+            "Entry_Status": "PENDING_5EMA", "Entry_Price_5EMA": None, "Entry_Time_IST": "",
+            "Candles_Checked": 0, "Last_Checked_Bar": s["Candle_IST"],
+            "SL": float(s["SL"]), "TP1": float(s["TP1"]), "TP2": float(s["TP2"]),
+            "Peak_Fav_Price": None, "Max_Move_Pts": 0.0, "Dist_To_TP1_Before_SL": None,
+            "R_Factor": s.get("R_Factor"), "ADX": s.get("ADX"),
+            "Telegram_Sent": "No", "Alert_Note": s.get("Alert_Note", "Waiting 5 EMA touch (max 5 bars)")
+        })
+
+    if not items:
+        save_pending_5ema([]); return []
+
+    nse_eq_map, mcx_fut_map, _ = load_upstox_instrument_maps()
+    newly_entered = []
+
+    for it in items:
+        if it["Entry_Status"] in ("EXPIRED", "SL HIT", "TP 2 HIT"): continue
+        sym, atype = it["Symbol"], it["Type"]
+        dec = 3 if (atype == "COMMODITY" and float(it["Signal_Price"]) < 15) else 2
+        df = pd.DataFrame()
+        if upstox_token:
+            ikey = UPSTOX_INDEX_KEYS.get(sym) if atype == "INDEX" else (mcx_fut_map.get(sym) if atype == "COMMODITY" else nse_eq_map.get(sym))
+            if ikey: df = upstox_fetch_combined_candles(ikey, "minutes", 5, 3, upstox_token)
+        if df is None or df.empty:
+            tk = MAJOR_INDICES.get(sym) if atype == "INDEX" else (COMMODITY_FUTURES.get(sym) if atype == "COMMODITY" else f"{sym}.NS")
+            try: df = extract_ticker_df(yf.download(tk, period="3d", interval="5m", auto_adjust=False, progress=False), tk)
+            except Exception: df = pd.DataFrame()
+        if df is None or df.empty or len(df) < 10: continue
+
+        df = normalize_ist(df, restrict_nse_hours=(atype in ("INDEX", "STOCK")))
+        df["ema5"] = pine_ema(df["Close"], 5)
+        last_bar = df.iloc[-1]
+        bar_tag = df.index[-1].strftime("%d-%b %H:%M")
+        hi, lo, ema5_now = float(last_bar["High"]), float(last_bar["Low"]), float(last_bar["ema5"])
+
+        # A) Wait for 5 EMA touch on subsequent 5m candles (max 5 candles)
+        if it["Entry_Status"] == "PENDING_5EMA":
+            if bar_tag == it["Candle_IST"]: continue  # Wait for next candle after signal bar
+            if bar_tag != it["Last_Checked_Bar"]:
+                it["Last_Checked_Bar"] = bar_tag
+                it["Candles_Checked"] = int(it.get("Candles_Checked", 0)) + 1
+
+            touched = (lo <= ema5_now) if it["Side"] == "BUY" else (hi >= ema5_now)
+            if touched:
+                ep, risk = round(ema5_now, dec), float(it["Risk"])
+                if it["Side"] == "BUY": sl_p, tp1_p, tp2_p = round(ep - risk, dec), round(ep + TP1_RR * risk, dec), round(ep + TP2_RR * risk, dec)
+                else: sl_p, tp1_p, tp2_p = round(ep + risk, dec), round(ep - TP1_RR * risk, dec), round(ep - TP2_RR * risk, dec)
+                it.update({"Entry_Status": "ENTERED", "Entry_Price_5EMA": ep, "Entry_Time_IST": datetime.now(IST).strftime("%d-%b %H:%M"), "SL": sl_p, "TP1": tp1_p, "TP2": tp2_p, "Peak_Fav_Price": ep, "Max_Move_Pts": 0.0, "Telegram_Sent": "Yes", "Alert_Note": f"5 EMA Entry ({it['Candles_Checked']}/5 bar)"})
+                newly_entered.append(it)
+            elif it["Candles_Checked"] >= 5:
+                it["Entry_Status"], it["Alert_Note"] = "EXPIRED", "5 EMA not touched in 5 bars"
+
+        # B) Track Max Favorable Move & Dist to TP1 before SL
+        elif it["Entry_Status"] in ("ENTERED", "TP 1 HIT"):
+            ep = float(it["Entry_Price_5EMA"])
+            peak = float(it["Peak_Fav_Price"] if it["Peak_Fav_Price"] is not None else ep)
+            if it["Side"] == "BUY":
+                peak = max(peak, hi)
+                it["Peak_Fav_Price"], it["Max_Move_Pts"] = round(peak, dec), round(max(0.0, peak - ep), dec)
+                if hi >= float(it["TP2"]): it["Entry_Status"] = "TP 2 HIT"
+                elif hi >= float(it["TP1"]): it["Entry_Status"] = "TP 1 HIT"
+                elif lo <= float(it["SL"]) and it["Entry_Status"] == "ENTERED":
+                    it["Entry_Status"] = "SL HIT"
+                    it["Dist_To_TP1_Before_SL"] = round(max(0.0, float(it["TP1"]) - peak), dec)
+            else:
+                peak = min(peak, lo)
+                it["Peak_Fav_Price"], it["Max_Move_Pts"] = round(peak, dec), round(max(0.0, ep - peak), dec)
+                if lo <= float(it["TP2"]): it["Entry_Status"] = "TP 2 HIT"
+                elif lo <= float(it["TP1"]): it["Entry_Status"] = "TP 1 HIT"
+                elif hi >= float(it["SL"]) and it["Entry_Status"] == "ENTERED":
+                    it["Entry_Status"] = "SL HIT"
+                    it["Dist_To_TP1_Before_SL"] = round(max(0.0, peak - float(it["TP1"])), dec)
+
+    save_pending_5ema(items)
+    append_signals_to_local_journal(items, "5M")
+
+    if newly_entered:
+        lines = ["🎯 *MoneyFlow — 5 EMA Touch Entry Confirmed*", f"🕒 {now_str}", format_sentiment_line(sent_info, active_top_sec), "━━━━━━━━━━━━━━━━━━━━"]
+        for x in newly_entered:
+            cur = "" if x["Type"] == "INDEX" else ("₹" if ("MCX" in x["Symbol"] or x["Type"] == "STOCK") else "$")
+            lines.append(f"{'🟢' if x['Side']=='BUY' else '🔴'} *{clean_tg_symbol(x['Symbol'])}* ({x['Sector']}) — *{x['Side']} ENTERED*\n  Signal: `{cur}{x['Signal_Price']}` → *5 EMA Entry:* `{cur}{x['Entry_Price_5EMA']}`\n  SL: `{cur}{x['SL']}` | TP 1: `{cur}{x['TP1']}` | TP 2: `{cur}{x['TP2']}`")
+        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow Portal — Created by R.Modak, Chandrakona Town_")
+        send_telegram_text("\n".join(lines))
+    return items
+
+# --- PORTAL JSON MERGE, TELEGRAM & RUNNERS ---
 def _merge_same_day_signals(existing_list: list[dict], new_list: list[dict], today_tag: str) -> list[dict]:
     merged = {}
     for s in (existing_list or []):
-        c_ist = str(s.get("Candle_IST", ""))
-        if c_ist.startswith(today_tag):
-            merged[f"{s.get('Symbol')}|{s.get('Side')}|{c_ist}"] = s
+        c = str(s.get("Candle_IST", ""))
+        if c.startswith(today_tag): merged[f"{s.get('Symbol')}|{s.get('Side')}|{c}"] = s
     for s in (new_list or []):
-        c_ist = str(s.get("Candle_IST", ""))
-        merged[f"{s.get('Symbol')}|{s.get('Side')}|{c_ist}"] = s
+        c = str(s.get("Candle_IST", ""))
+        merged[f"{s.get('Symbol')}|{s.get('Side')}|{c}"] = s
     out = list(merged.values())
     out.sort(key=lambda x: str(x.get("Candle_IST", "")), reverse=True)
     return out
@@ -1143,19 +753,16 @@ def export_portal_data_json(now_str: str, source: str, sent_info: dict, sector_d
             with open(PORTAL_DATA_FILE, "r", encoding="utf-8") as fp: existing = json.load(fp)
         except Exception: existing = {}
     nse_eq_map, mcx_fut_map, _ = load_upstox_instrument_maps()
-    ik = {}
-    ik.update(UPSTOX_INDEX_KEYS); ik.update(mcx_fut_map); ik.update(nse_eq_map)
+    ik = {**UPSTOX_INDEX_KEYS, **mcx_fut_map, **nse_eq_map}
     today_tag = datetime.now(IST).strftime("%d-%b")
     existing.update({"updated_at_ist": now_str, "data_source": source, "sentiment": sent_info, "instrument_keys": ik})
     if sector_df is not None and not sector_df.empty: existing["sectors"] = json.loads(sector_df.to_json(orient="records"))
     if stock_flow_df is not None and not stock_flow_df.empty: existing["stock_flows"] = json.loads(stock_flow_df.to_json(orient="records"))
-    if top_info is not None:
+    if top_info:
         if top_info.get("top_bullish_sectors"): existing["top_bullish_sectors"] = top_info["top_bullish_sectors"]
         if top_info.get("top_bearish_sectors"): existing["top_bearish_sectors"] = top_info["top_bearish_sectors"]
-    if signals_5m is not None:
-        existing["signals_5m"] = _merge_same_day_signals(existing.get("signals_5m", []), signals_5m, today_tag)
-    if signals_1h is not None:
-        existing["signals_1h"] = _merge_same_day_signals(existing.get("signals_1h", []), signals_1h, today_tag)
+    if signals_5m is not None: existing["signals_5m"] = _merge_same_day_signals(existing.get("signals_5m", []), signals_5m, today_tag)
+    if signals_1h is not None: existing["signals_1h"] = _merge_same_day_signals(existing.get("signals_1h", []), signals_1h, today_tag)
     with open(PORTAL_DATA_FILE, "w", encoding="utf-8") as fp:
         json.dump(_sanitize_json(existing), fp, ensure_ascii=False, allow_nan=False)
     print(f"Exported {PORTAL_DATA_FILE} (5M today: {len(existing.get('signals_5m', []))}, 1H today: {len(existing.get('signals_1h', []))}).")
@@ -1168,109 +775,58 @@ def send_telegram_text(full_message: str):
         requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": full_message[i:i+3800], "parse_mode": "Markdown"}, timeout=15)
         time.sleep(0.3)
 
-def clean_tg_symbol(name: str) -> str:
-    return str(name).replace(" (", " ").replace(")", "").strip()
+def clean_tg_symbol(name: str) -> str: return str(name).replace(" (", " ").replace(")", "").strip()
 
 def format_sentiment_line(sent_info: dict, top_sectors: list[str] | None = None) -> str:
     s = sent_info.get("sentiment", "ALL")
-    icon = "🟢" if s == "BULLISH" else ("🔴" if s == "BEARISH" else "🌐")
-    txt = f"{icon} *Market Sentiment:* `{s}`"
-    if top_sectors: txt += f"\n💰 *Top Money-Flow Sectors:* `{', '.join(top_sectors)}`"
-    return txt
-
-def build_5m_telegram_message(tg_matched: list[dict], now_str: str, sent_info: dict, active_top_sec: list[str], rvol_thresh: float = MIN_RFACTOR_THRESHOLD, top_n: int = TOP_SECTORS_COUNT) -> str:
-    comm = [m for m in tg_matched if m["Type"] == "COMMODITY"]
-    idx  = [m for m in tg_matched if m["Type"] == "INDEX"]
-    stk  = [m for m in tg_matched if m["Type"] == "STOCK"]
-    lines = ["⚡ *MoneyFlow Portal — 5M Signal (Wait for 5 EMA Entry)*", f"🕒 {now_str}", format_sentiment_line(sent_info, active_top_sec), f"🔥 *Filter:* Strict RVOL > `{rvol_thresh}x` | Top `{top_n}` Sectors", "━━━━━━━━━━━━━━━━━━━━"]
-    if comm:
-        lines.append(f"🛢️ *COMMODITY FUTURES — {len(comm)}*\n")
-        lines.append("\n\n".join(f"{'🟢' if s['Side']=='BUY' else '🔴'} *{clean_tg_symbol(s['Symbol'])}* — *{s['Side']}* @ `{'₹' if 'MCX' in s['Symbol'] else '$'}{s['LTP']}`" + (f" | RVOL: `{s['R_Factor']}x`" if s.get('R_Factor') is not None else "") + f"\n  SL: `{'₹' if 'MCX' in s['Symbol'] else '$'}{s['SL']}` | TP 1: `{'₹' if 'MCX' in s['Symbol'] else '$'}{s['TP1']}` | TP 2: `{'₹' if 'MCX' in s['Symbol'] else '$'}{s['TP2']}` | ADX: `{s['ADX']}`" for s in comm))
-        if idx or stk: lines.append("━━━━━━━━━━━━━━━━━━━━")
-    if idx:
-        lines.append(f"🏛️ *MAJOR INDICES — {len(idx)}*\n")
-        lines.append("\n\n".join(f"{'🟢' if s['Side']=='BUY' else '🔴'} *{clean_tg_symbol(s['Symbol'])}* — *{s['Side']}* @ `{s['LTP']}`\n  SL: `{s['SL']}` | TP 1: `{s['TP1']}` | TP 2: `{s['TP2']}` | ADX: `{s['ADX']}`" for s in idx))
-        if stk: lines.append("━━━━━━━━━━━━━━━━━━━━")
-    buys  = sorted([m for m in stk if m["Side"] == "BUY"],  key=lambda x: x["R_Factor"] or 0, reverse=True)
-    sells = sorted([m for m in stk if m["Side"] == "SELL"], key=lambda x: x["R_Factor"] or 0, reverse=True)
-    if buys:
-        lines.append(f"🟢 *TOP SECTOR BULLISH F&O STOCKS — {len(buys)}*\n")
-        lines.append("\n\n".join(f"• *{s['Symbol']}* | `{s['Sector']}` @ ₹{s['LTP']} | RVOL: `{s['R_Factor']}x`\n  SL: `₹{s['SL']}` | TP 1: `₹{s['TP1']}` | TP 2: `₹{s['TP2']}` | ADX: `{s['ADX']}`" for s in buys))
-    if sells:
-        if buys: lines.append("────────────────────")
-        lines.append(f"🔴 *TOP SECTOR BEARISH F&O STOCKS — {len(sells)}*\n")
-        lines.append("\n\n".join(f"• *{s['Symbol']}* | `{s['Sector']}` @ ₹{s['LTP']} | RVOL: `{s['R_Factor']}x`\n  SL: `₹{s['SL']}` | TP 1: `₹{s['TP1']}` | TP 2: `₹{s['TP2']}` | ADX: `{s['ADX']}`" for s in sells))
-    lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow Portal — Created by R.Modak, Chandrakona Town_")
-    return "\n".join(lines)
+    txt = f"{'🟢' if s=='BULLISH' else ('🔴' if s=='BEARISH' else '🌐')} *Market Sentiment:* `{s}`"
+    return txt + (f"\n💰 *Top Money-Flow Sectors:* `{', '.join(top_sectors)}`" if top_sectors else "")
 
 def build_1h_telegram_message(tg_matched: list[dict], now_str: str, sent_info: dict) -> str:
-    comm = [m for m in tg_matched if m["Type"] == "COMMODITY"]
-    idx  = [m for m in tg_matched if m["Type"] == "INDEX"]
-    stk  = [m for m in tg_matched if m["Type"] == "STOCK"]
-    lines = ["🚀 *MoneyFlow Portal — 1 Hour Scan*", f"🕒 {now_str}", format_sentiment_line(sent_info), "📌 Rule: 60m 30 EMA × 30m 200 EMA Crossover", "━━━━━━━━━━━━━━━━━━━━"]
-    if comm:
-        lines.append(f"🛢️ *COMMODITY FUTURES — {len(comm)}*\n")
-        lines.append("\n\n".join(f"{'🟢' if s['Side']=='BUY' else '🔴'} *{clean_tg_symbol(s['Symbol'])}* — *{s['Side']} CROSS {'↑' if s['Side']=='BUY' else '↓'}* @ `{'₹' if 'MCX' in s['Symbol'] else '$'}{s['LTP']}`\n  • 60m 30 EMA: `{s['EMA30_60m']}` | 30m 200 EMA: `{s['EMA200_30m']}` | ADX: `{s['ADX']}`\n  • SL: `{'₹' if 'MCX' in s['Symbol'] else '$'}{s['SL']}` | TP 1: `{'₹' if 'MCX' in s['Symbol'] else '$'}{s['TP1']}` | TP 2: `{'₹' if 'MCX' in s['Symbol'] else '$'}{s['TP2']}`" for s in comm))
-        if idx or stk: lines.append("━━━━━━━━━━━━━━━━━━━━")
-    if idx:
-        lines.append(f"🏛️ *MAJOR INDICES — {len(idx)}*\n")
-        lines.append("\n\n".join(f"{'🟢' if s['Side']=='BUY' else '🔴'} *{clean_tg_symbol(s['Symbol'])}* — *{s['Side']} CROSS {'↑' if s['Side']=='BUY' else '↓'}* @ `{s['LTP']}`\n  • 60m 30 EMA: `{s['EMA30_60m']}` | 30m 200 EMA: `{s['EMA200_30m']}` | ADX: `{s['ADX']}`\n  • SL: `{s['SL']}` | TP 1: `{s['TP1']}` | TP 2: `{s['TP2']}`" for s in idx))
-        if stk: lines.append("━━━━━━━━━━━━━━━━━━━━")
-    buys_1h  = sorted([m for m in stk if m["Side"] == "BUY"],  key=lambda x: x["Symbol"])
-    sells_1h = sorted([m for m in stk if m["Side"] == "SELL"], key=lambda x: x["Symbol"])
-    if buys_1h:
-        lines.append(f"🟢 *F&O STOCKS 1H BUY CROSSOVER — {len(buys_1h)}*\n")
-        lines.append("\n\n".join(f"• *{s['Symbol']}* | `{s['Sector']}` @ ₹{s['LTP']}\n  60m 30 EMA: `{s['EMA30_60m']}` | 30m 200 EMA: `{s['EMA200_30m']}` | ADX: `{s['ADX']}`\n  SL: `₹{s['SL']}` | TP 1: `₹{s['TP1']}` | TP 2: `₹{s['TP2']}`" for s in buys_1h))
-    if sells_1h:
-        if buys_1h: lines.append("────────────────────")
-        lines.append(f"🔴 *F&O STOCKS 1H SELL CROSSOVER — {len(sells_1h)}*\n")
-        lines.append("\n\n".join(f"• *{s['Symbol']}* | `{s['Sector']}` @ ₹{s['LTP']}\n  60m 30 EMA: `{s['EMA30_60m']}` | 30m 200 EMA: `{s['EMA200_30m']}` | ADX: `{s['ADX']}`\n  SL: `₹{s['SL']}` | TP 1: `₹{s['TP1']}` | TP 2: `₹{s['TP2']}`" for s in sells_1h))
+    lines = ["🚀 *MoneyFlow Portal — 1 Hour Scan*", f"🕒 {now_str}", format_sentiment_line(sent_info), "📌 60m 30 EMA × 30m 200 EMA Crossover", "━━━━━━━━━━━━━━━━━━━━"]
+    for s in tg_matched:
+        cur = "" if s["Type"] == "INDEX" else ("₹" if ("MCX" in s["Symbol"] or s["Type"] == "STOCK") else "$")
+        lines.append(f"{'🟢' if s['Side']=='BUY' else '🔴'} *{clean_tg_symbol(s['Symbol'])}* ({s['Sector']}) — *{s['Side']}* @ `{cur}{s['LTP']}`\n  SL: `{cur}{s['SL']}` | TP 1: `{cur}{s['TP1']}` | TP 2: `{cur}{s['TP2']}` | ADX: `{s['ADX']}`")
     lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow Portal — Created by R.Modak, Chandrakona Town_")
     return "\n".join(lines)
 
 def run_5m_scan(fno_symbols: list[str], run_nse: bool, run_comm: bool, enforce_age_guard: bool, upstox_token: str | None):
     now_str = datetime.now(IST).strftime("%d-%b-%Y %I:%M %p IST")
     sent_info = evaluate_nifty_market_sentiment(upstox_token)
-    sector_df, stock_flow_df, top_info = compute_sector_money_flow(fno_symbols, upstox_token, top_n=TOP_SECTORS_COUNT) if run_nse else (pd.DataFrame(), pd.DataFrame(), {"top_bullish_sectors": [], "top_bearish_sectors": []})
+    sector_df, stock_flow_df, top_info = compute_sector_money_flow(fno_symbols, upstox_token, TOP_SECTORS_COUNT) if run_nse else (pd.DataFrame(), pd.DataFrame(), {"top_bullish_sectors": [], "top_bearish_sectors": []})
     active_top_sec = top_info["top_bullish_sectors"] if sent_info["sentiment"] == "BULLISH" else top_info["top_bearish_sectors"]
-
-    all_raw, source = scan_5m_signals_engine(fno_symbols, run_nse=run_nse, run_comm=run_comm, enforce_age_guard=enforce_age_guard, upstox_token=upstox_token)
-    all_tagged, tg_matched = classify_signals_for_telegram(all_raw, sent_info["sentiment"], top_info.get("top_bullish_sectors", []), top_info.get("top_bearish_sectors", []), TOP_SECTORS_COUNT, True) if all_raw else ([], [])
-
-    # Always run 5 EMA touch & MFE/SL tracker even if 0 new signals this minute
+    all_raw, source = scan_5m_signals_engine(fno_symbols, run_nse, run_comm, enforce_age_guard, upstox_token)
+    all_tagged, _ = classify_signals_for_telegram(all_raw, sent_info["sentiment"], top_info.get("top_bullish_sectors", []), top_info.get("top_bearish_sectors", []), TOP_SECTORS_COUNT, True) if all_raw else ([], [])
     tracked_5m = process_5ema_entries_and_tracking(all_tagged, upstox_token, now_str, sent_info, active_top_sec)
     export_portal_data_json(now_str, source, sent_info, sector_df, stock_flow_df, top_info, signals_5m=tracked_5m)
+    print(f"[{now_str}] Sentiment={sent_info['sentiment']} | Source={source} | Active 5M tracked={len(tracked_5m)}")
 
-    if all_tagged:
-        pd.DataFrame(all_tagged).to_csv("5m_fno_indices_comm_signals.csv", index=False)
-
-    if not tg_matched:
-        print(f"[{now_str}] Sentiment={sent_info['sentiment']} | Source={source} | Active tracked: {len(tracked_5m)} | New TG alerts: 0")
+def run_1h_crossover_scan(fno_symbols: list[str], run_nse: bool, run_comm: bool, enforce_age_guard: bool, upstox_token: str | None):
+    now_str = datetime.now(IST).strftime("%d-%b-%Y %I:%M %p IST")
+    sent_info = evaluate_nifty_market_sentiment(upstox_token)
+    all_raw, source = scan_1h_signals_engine(fno_symbols, run_nse, run_comm, enforce_age_guard, upstox_token)
+    if not all_raw:
+        export_portal_data_json(now_str, source, sent_info, signals_1h=[])
         return
+    all_tagged, tg_matched = classify_signals_for_telegram(all_raw, sent_info["sentiment"], [], [], TOP_SECTORS_COUNT, False)
+    export_portal_data_json(now_str, source, sent_info, signals_1h=all_tagged)
+    append_signals_to_local_journal(all_tagged, "1H")
+    if tg_matched: send_telegram_text(build_1h_telegram_message(tg_matched, now_str, sent_info))
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="MoneyFlow Portal Auto Scanner")
+    parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["5m", "1h", "both"], default="both")
     parser.add_argument("--market", choices=["all", "nse", "comm"], default="all")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
-
     now_ist = datetime.now(IST)
     run_nse  = (args.market in ("all", "nse"))  and (args.force or is_nse_market_open(now_ist))
     run_comm = (args.market in ("all", "comm")) and (args.force or is_mcx_market_open(now_ist))
-    enforce_age_guard = not args.force
-
     if not run_nse and not run_comm:
-        print(f"[{now_ist.strftime('%H:%M IST')}] Markets are closed. Skipping scan.")
+        print(f"[{now_ist.strftime('%H:%M IST')}] Markets closed.")
     else:
         upstox_token, _ = load_active_upstox_token(TELEGRAM_BOT_TOKEN)
-        if upstox_token:
-            ok, msg = validate_upstox_token(upstox_token)
-            if not ok:
-                print(f"Upstox token invalid ({msg}). Falling back to Yahoo Finance.")
-                upstox_token = None
+        if upstox_token and not validate_upstox_token(upstox_token)[0]: upstox_token = None
         fno_universe = get_only_fno_symbols() if run_nse else []
-        if args.mode in ("5m", "both"):
-            run_5m_scan(fno_universe, run_nse=run_nse, run_comm=run_comm, enforce_age_guard=enforce_age_guard, upstox_token=upstox_token)
-        if args.mode in ("1h", "both"):
-            run_1h_crossover_scan(fno_universe, run_nse=run_nse, run_comm=run_comm, enforce_age_guard=enforce_age_guard, upstox_token=upstox_token)
+        if args.mode in ("5m", "both"): run_5m_scan(fno_universe, run_nse, run_comm, not args.force, upstox_token)
+        if args.mode in ("1h", "both"): run_1h_crossover_scan(fno_universe, run_nse, run_comm, not args.force, upstox_token)
