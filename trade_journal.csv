@@ -1,4 +1,5 @@
 Signal_ID,Date_IST,Candle_Time_IST,Logged_At_IST,Timeframe,Type,Sector,Symbol,Side,Signal_Price,SL,TP1,TP2,R_Factor,ADX,Telegram_Sent,Alert_Note
+5M|BANK NIFTY|SELL|17-Dec 09:30,17-Dec-2026,17-Dec 09:30,17-Dec-2026 09:36 AM,5M,INDEX,Major Index,BANK NIFTY,SELL,62908.55,63143.34,62438.96,61969.37,,22.1,Yes,Sent: Bearish Index
 5M|TITAN|SELL|17-Dec 09:15,17-Dec-2026,17-Dec 09:15,17-Dec-2026 09:25 AM,5M,STOCK,Consumer & Telecom,TITAN,SELL,4700.1,4729.71,4640.87,4581.65,5.76,27.5,No,Sent: Top 3 Bearish Sector (Consumer & Telecom)
 5M|APARINDS|BUY|17-Dec 09:15,17-Dec-2026,17-Dec 09:15,17-Dec-2026 09:21 AM,5M,STOCK,Others,APARINDS,BUY,14967.0,14799.97,15301.07,15635.13,8.19,26.0,No,Not Sent: Market Bearish (BUY)
 5M|PETRONET|SELL|16-Dec 15:25,17-Dec-2026,16-Dec 15:25,17-Dec-2026 12:17 AM,5M,STOCK,Oil & Gas,PETRONET,SELL,327.15,328.37,324.7,322.25,3.68,20.7,No,Sent: All Mode Top 3 Sector (Oil & Gas)
