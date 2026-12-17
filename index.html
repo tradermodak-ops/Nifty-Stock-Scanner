@@ -71,16 +71,33 @@
     .btn-danger { background:linear-gradient(180deg,#f43f5e,#be123c); border-color:#fb7185; box-shadow:0 4px 0 #881337; }
     .btn:disabled { opacity:0.4; cursor:not-allowed; }
 
-    .ticker-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.74rem; color:var(--muted); margin:0 4px 9px; }
+    /* Seamless Infinite Scrolling Ticker (Right → Left) */
+    .ticker-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.74rem; color:var(--muted); margin:0 4px 8px; }
     .tk-filter-bar { display:inline-flex; gap:6px; flex-wrap:wrap; }
     .tk-fbtn { padding:4px 10px; border-radius:8px; border:1px solid rgba(0,240,255,0.25); background:rgba(15,23,42,0.85); color:var(--muted); font-size:0.72rem; font-weight:700; cursor:pointer; }
     .tk-fbtn.active { background:rgba(0,240,255,0.2); color:var(--cyan); border-color:var(--cyan); }
     .tk-fbtn.active-mcx { background:rgba(245,158,11,0.22); color:#fcd34d; border-color:#f59e0b; }
 
-    .ticker-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(146px, 1fr)); gap:9px; margin-bottom:16px; perspective:1000px; }
+    .ticker-viewport {
+      width:100%; overflow:hidden; margin-bottom:14px; padding:4px 0 12px;
+      mask-image:linear-gradient(to right, transparent, #000 2.5%, #000 97.5%, transparent);
+      -webkit-mask-image:linear-gradient(to right, transparent, #000 2.5%, #000 97.5%, transparent);
+    }
+    .ticker-track {
+      display:flex; align-items:stretch; width:max-content; gap:10px; padding-right:10px;
+      animation:tickerScroll 95s linear infinite;
+      will-change:transform;
+    }
+    .ticker-viewport:hover .ticker-track,
+    .ticker-viewport:active .ticker-track { animation-play-state:paused; }
+    @keyframes tickerScroll {
+      0% { transform:translate3d(0, 0, 0); }
+      100% { transform:translate3d(-50%, 0, 0); }
+    }
     .ticker-card {
+      min-width:166px; flex:0 0 auto;
       background:linear-gradient(145deg, rgba(15,23,42,0.92), rgba(7,13,28,0.88));
-      border:1px solid rgba(0,240,255,0.24); border-radius:13px; padding:9px 11px; cursor:pointer;
+      border:1px solid rgba(0,240,255,0.24); border-radius:13px; padding:9px 12px; cursor:pointer;
       box-shadow:0 6px 0 #020617, 0 10px 20px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.12);
       transition:transform 0.16s ease, border-color 0.2s, box-shadow 0.2s; transform-style:preserve-3d;
     }
@@ -91,9 +108,9 @@
     .flash-up { animation:fg 0.7s ease; } .flash-dn { animation:fr 0.7s ease; }
     @keyframes fg { 0%{background:rgba(0,255,157,0.32);} 100%{background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,13,28,0.88));} }
     @keyframes fr { 0%{background:rgba(255,56,100,0.32);} 100%{background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,13,28,0.88));} }
-    .tk-top { display:flex; justify-content:space-between; font-size:0.68rem; font-weight:800; color:#7dd3fc; letter-spacing:0.02em; }
-    .tk-price { font-size:1.02rem; font-weight:800; margin-top:4px; letter-spacing:-0.02em; }
-    .tk-chg { font-size:0.73rem; font-weight:700; margin-top:2px; }
+    .tk-top { display:flex; justify-content:space-between; align-items:center; gap:8px; white-space:nowrap; font-size:0.68rem; font-weight:800; color:#7dd3fc; letter-spacing:0.02em; }
+    .tk-price { font-size:1.03rem; font-weight:800; margin-top:4px; letter-spacing:-0.02em; white-space:nowrap; }
+    .tk-chg { font-size:0.73rem; font-weight:700; margin-top:2px; white-space:nowrap; }
     .up { color:#00ff9d; } .dn { color:#ff4d79; } .fl { color:#cbd5e1; }
 
     .controls-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:15px; padding:10px 14px; margin-bottom:14px; box-shadow:0 8px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1); }
@@ -168,7 +185,7 @@
     .modal-body { padding:14px 16px; }
     .toast { position:fixed; bottom:20px; right:20px; z-index:1200; background:#020617; border:1px solid var(--cyan); color:#fff; padding:11px 16px; border-radius:12px; font-size:0.82rem; font-weight:600; display:none; box-shadow:0 0 22px rgba(0,240,255,0.35); }
     .footer { text-align:center; color:var(--muted); font-size:0.8rem; margin-top:26px; }
-    @media (max-width:860px) { .grid-2, .top-sec-banners, .admin-grid { grid-template-columns:1fr; } .ticker-grid { grid-template-columns:repeat(auto-fill, minmax(134px, 1fr)); } }
+    @media (max-width:860px) { .grid-2, .top-sec-banners, .admin-grid { grid-template-columns:1fr; } .ticker-card { min-width:152px; } }
   </style>
 </head>
 <body>
@@ -193,7 +210,7 @@
 
   <div class="ticker-head">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span>⚡ <b>Live Market Ticker</b> (Click any 3D card → TradingView)</span>
+      <span>⚡ <b>Live Ticker</b> (Hover/Hold to Pause • Click → TradingView)</span>
       <div class="tk-filter-bar">
         <button id="tkAllBtn" class="tk-fbtn active" onclick="setTickerFilter('ALL')">All</button>
         <button id="tkIdxBtn" class="tk-fbtn" onclick="setTickerFilter('INDEX')">Indices (14)</button>
@@ -202,7 +219,9 @@
     </div>
     <span id="tickTimeLabel">Syncing live prices...</span>
   </div>
-  <div id="tickerGrid" class="ticker-grid"></div>
+  <div class="ticker-viewport">
+    <div id="tickerGrid" class="ticker-track"></div>
+  </div>
 
   <div class="controls-bar">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -402,7 +421,7 @@
 
 <div id="toast" class="toast"></div>
 <script>
-let portalData=null, liveQuotes={}, prevPrices={}, selectedSentiment=null, selectedDrillSector=null, live5sEnabled=true, tickerFilter="ALL";
+let portalData=null, liveQuotes={}, prevPrices={}, selectedSentiment=null, selectedDrillSector=null, live5sEnabled=true, tickerFilter="ALL", _lastTickerSig="";
 let adminPin=sessionStorage.getItem("mf_admin_pin")||"", journalRows=[], sectorChart=null, donutChart=null;
 let userCfg=Object.assign({nseOpen:"09:15",nseClose:"15:30",mcxOpen:"09:00",mcxClose:"23:55",tvLayout:""}, JSON.parse(localStorage.getItem("mf_portal_cfg")||"{}"));
 
@@ -554,12 +573,46 @@ async function pollLiveQuotes(){
 function toggleLive5s(){ live5sEnabled=!live5sEnabled; liveToggleBtn.textContent=live5sEnabled?"⚡ 5s Live: ON":"⏸️ 5s Live: OFF"; liveToggleBtn.classList.toggle("active",live5sEnabled); if(live5sEnabled) pollLiveQuotes(); }
 
 function renderTickerBar(){
-  tickerGrid.innerHTML=getWatchlist().map(w=>{
-    const q=liveQuotes[w.sym], p=prevPrices[w.sym], fl=(q&&p!=null&&q.ltp!==p)?(q.ltp>p?"flash-up":"flash-dn"):"";
-    const ch=q?Number(q.chg_pct):0, cls=!q?"fl":(ch>0?"up":(ch<0?"dn":"fl"));
-    return `<div class="ticker-card ${w.isMcx?"mcx-card":""} ${fl}" onclick="openTvModal('${w.sym.replace(/'/g,"\\'")}','${w.t}','5')"><div class="tk-top"><span>${w.lbl}</span><span>${w.isMcx?"MCX":"IDX"} ↗</span></div><div class="tk-price">${q?w.c+Number(q.ltp).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}):"—"}</div><div class="tk-chg ${cls}">${q?(ch>0?"▲ +":(ch<0?"▼ ":"• "))+ch.toFixed(2)+"%":"..."}</div></div>`;
-  }).join("");
-  bind3DTilt(".ticker-card");
+  const list = getWatchlist();
+  const sig = tickerFilter + "|" + list.map(w => w.sym).join(",");
+
+  // তালিকা বা ফিল্টার বদলালেই শুধু ২x ডুপ্লিকেট ট্র্যাক তৈরি হবে (৫ সেকেন্ডের আপডেটে অ্যানিমেশন রিসেট হবে না)
+  if (_lastTickerSig !== sig || !tickerGrid.children.length) {
+    _lastTickerSig = sig;
+    const makeCard = (w) => {
+      const q = liveQuotes[w.sym], ch = q ? Number(q.chg_pct) : 0;
+      const cls = !q ? "fl" : (ch > 0 ? "up" : (ch < 0 ? "dn" : "fl"));
+      const safeSym = w.sym.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      const attrSym = w.sym.replace(/"/g, "&quot;");
+      return `<div class="ticker-card ${w.isMcx?"mcx-card":""}" data-sym="${attrSym}" data-cur="${w.c}" onclick="openTvModal('${safeSym}','${w.t}','5')">
+        <div class="tk-top"><span>${w.lbl}</span><span>${w.isMcx?"MCX":"IDX"} ↗</span></div>
+        <div class="tk-price">${q ? w.c + Number(q.ltp).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}) : "—"}</div>
+        <div class="tk-chg ${cls}">${q ? (ch>0?"▲ +":(ch<0?"▼ ":"• "))+ch.toFixed(2)+"%" : "..."}</div>
+      </div>`;
+    };
+    const html = list.map(makeCard).join("");
+    tickerGrid.innerHTML = html + html;
+    tickerGrid.style.animationDuration = Math.max(24, list.length * 2.6) + "s";
+    bind3DTilt(".ticker-card");
+    return;
+  }
+
+  // চলন্ত কার্ডগুলোর ভেতরেই শুধু দাম, % ও ফ্ল্যাশ রঙ আপডেট
+  tickerGrid.querySelectorAll(".ticker-card").forEach(card => {
+    const sym = card.getAttribute("data-sym"), cur = card.getAttribute("data-cur") || "";
+    const q = liveQuotes[sym], p = prevPrices[sym];
+    if (!q) return;
+    const priceEl = card.querySelector(".tk-price"), chgEl = card.querySelector(".tk-chg");
+    const ch = Number(q.chg_pct);
+    priceEl.textContent = cur + Number(q.ltp).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+    chgEl.textContent = (ch>0?"▲ +":(ch<0?"▼ ":"• ")) + ch.toFixed(2) + "%";
+    chgEl.className = "tk-chg " + (ch>0?"up":(ch<0?"dn":"fl"));
+    if (p != null && q.ltp !== p) {
+      card.classList.remove("flash-up", "flash-dn");
+      void card.offsetWidth;
+      card.classList.add(q.ltp > p ? "flash-up" : "flash-dn");
+    }
+  });
 }
 
 function setSentimentMode(m){ selectedSentiment=m; syncSentimentBtns(); renderAllViews(); }
