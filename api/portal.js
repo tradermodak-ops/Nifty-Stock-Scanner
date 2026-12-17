@@ -1,11 +1,21 @@
-// MoneyFlow Portal v15.1 — Vercel Serverless API (Created by R.Modak, Chandrakona Town)
+// MoneyFlow Portal v16 — Vercel Serverless API
+// Features: User Login (Username + Password + Expiry + Block/Unblock) + Global Locked Admin Config
+// Created by R.Modak, Chandrakona Town
+
 const crypto = require("crypto");
-const TG_TOKEN     = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
-const TG_CHAT      = (process.env.TELEGRAM_CHAT_ID || "").trim();
-const ADMIN_PIN    = (process.env.ADMIN_PIN || "9990").trim();
-const GITHUB_TOKEN = (process.env.GITHUB_TOKEN || "").trim();
-const GITHUB_REPO  = (process.env.GITHUB_REPO || "tradermodak-ops/Nifty-Stock-Scanner").trim();
-const JOURNAL_FILE = "trade_journal.csv", PORTAL_DATA_FILE = "portal_data.json", TOKEN_VAULT_FILE = "upstox_token.enc", CONFIG_FILE = "portal_config.json";
+
+const TG_TOKEN       = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
+const TG_CHAT        = (process.env.TELEGRAM_CHAT_ID || "").trim();
+const ADMIN_PIN      = (process.env.ADMIN_PIN || "9990").trim();
+const GITHUB_TOKEN   = (process.env.GITHUB_TOKEN || "").trim();
+const GITHUB_REPO    = (process.env.GITHUB_REPO || "tradermodak-ops/Nifty-Stock-Scanner").trim();
+const SESSION_SECRET = (process.env.SESSION_SECRET || `${ADMIN_PIN}|${TG_TOKEN}|mf_v16_secret`).trim();
+
+const JOURNAL_FILE     = "trade_journal.csv";
+const PORTAL_DATA_FILE = "portal_data.json";
+const TOKEN_VAULT_FILE = "upstox_token.enc";
+const CONFIG_FILE      = "portal_config.json";
+const USERS_FILE       = "portal_users.json";
 
 const JOURNAL_COLUMNS = [
   "Signal_ID","Date_IST","Candle_Time_IST","Logged_At_IST","Timeframe","Type","Sector","Symbol","Side",
@@ -14,8 +24,75 @@ const JOURNAL_COLUMNS = [
   "R_Factor","ADX","Telegram_Sent","Trade_Tag","Alert_Note"
 ];
 
-let cachedToken = { token: null, meta: {}, ts: 0 };
+const DEFAULT_CONFIG = {
+  config_version: 1,
+  sentiment_mode: "AUTO",
+  top_sectors: 5,
+  min_rvol: 1.5,
+  risk_per_trade: 1000,
+  link_sectors: true,
+  nse_open: "09:15",
+  nse_close: "15:30",
+  mcx_open: "09:00",
+  mcx_close: "23:55",
+  tv_layout: "",
+  send_headsup_alerts: false,
+  send_status_alerts: true,
+  send_eod_summary: true,
+  default_audio_alert: false,
+  live_5s_default: true,
+  data_source_pref: "AUTO"
+};
 
+let cachedToken = { token: null, meta: {}, ts: 0 };
+let cachedCfg   = { data: null, ts: 0 };
+let cachedUsers = { data: null, sha: null, ts: 0 };
+
+function safeJsonParse(txt, fallback) {
+  try { return txt ? JSON.parse(txt) : fallback; } catch (e) { return fallback; }
+}
+
+// --- PASSWORD HASHING (SCRYPT) & HMAC SESSION TOKENS ---
+function hashPassword(pw) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(String(pw), salt, 32).toString("hex");
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(pw, stored) {
+  try {
+    const [salt, hashHex] = String(stored || "").split(":");
+    if (!salt || !hashHex) return false;
+    const derived = crypto.scryptSync(String(pw), salt, 32);
+    const expected = Buffer.from(hashHex, "hex");
+    return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
+  } catch (e) { return false; }
+}
+
+function b64url(buf) {
+  return Buffer.from(buf).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function signSession(payload) {
+  const body = b64url(JSON.stringify({ ...payload, exp: Date.now() + 7 * 86400000 }));
+  const sig = b64url(crypto.createHmac("sha256", SESSION_SECRET).update(body).digest());
+  return `${body}.${sig}`;
+}
+
+function verifySessionToken(tok) {
+  try {
+    const [body, sig] = String(tok || "").split(".");
+    if (!body || !sig) return null;
+    const expected = b64url(crypto.createHmac("sha256", SESSION_SECRET).update(body).digest());
+    const a = Buffer.from(sig), b = Buffer.from(expected);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    const data = JSON.parse(Buffer.from(body.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"));
+    if (!data?.exp || Date.now() > data.exp) return null;
+    return data;
+  } catch (e) { return null; }
+}
+
+// --- FERNET ENCRYPTION FOR UPSTOX TOKEN ---
 function deriveKeys(secret) {
   const d = crypto.createHash("sha256").update(secret, "utf8").digest();
   return { sign: d.subarray(0, 16), enc: d.subarray(16, 32) };
@@ -36,8 +113,10 @@ function fernetDecrypt(tok, secret) {
   const dc = crypto.createDecipheriv("aes-128-cbc", enc, raw.subarray(9, 25));
   return Buffer.concat([dc.update(raw.subarray(25, raw.length - 32)), dc.final()]).toString("utf8").trim();
 }
+
+// --- GITHUB REST HELPERS ---
 function ghHdr() {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v15" };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v16" };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -57,13 +136,62 @@ async function ghPut(fn, str, msg, sha = null) {
   });
   return r.ok ? { ok: true } : { ok: false, error: `GitHub HTTP ${r.status}` };
 }
-function safeJsonParse(txt, fallback) {
-  try { return txt ? JSON.parse(txt) : fallback; } catch (e) { return fallback; }
+
+// --- IST TIME HELPERS ---
+function istTodayIso() {
+  return new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
 }
+function istNow() {
+  const d = new Date(Date.now() + 5.5 * 3600000);
+  const mo = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const dd = String(d.getUTCDate()).padStart(2, "0"), yy = d.getUTCFullYear();
+  let hr = d.getUTCHours(); const mn = String(d.getUTCMinutes()).padStart(2, "0"), ap = hr >= 12 ? "PM" : "AM"; hr = hr % 12 || 12;
+  return {
+    display: `${dd}-${mo[d.getUTCMonth()]}-${yy} ${String(hr).padStart(2, "0")}:${mn} ${ap} IST`,
+    iso: `${yy}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${dd}T${String(d.getUTCHours()).padStart(2, "0")}:${mn}:${String(d.getUTCSeconds()).padStart(2, "0")}+05:30`
+  };
+}
+
+// --- CONFIG & USERS LOADERS ---
+async function loadConfig(fresh = false) {
+  if (!fresh && cachedCfg.data && (Date.now() - cachedCfg.ts) < 12000) return cachedCfg.data;
+  const { text } = await ghGet(CONFIG_FILE);
+  const parsed = safeJsonParse(text, {});
+  const merged = { ...DEFAULT_CONFIG, ...(parsed && typeof parsed === "object" ? parsed : {}) };
+  cachedCfg = { data: merged, ts: Date.now() };
+  return merged;
+}
+async function loadUsers(fresh = false) {
+  if (!fresh && cachedUsers.data && (Date.now() - cachedUsers.ts) < 20000) return cachedUsers;
+  const { text, sha } = await ghGet(USERS_FILE);
+  const arr = safeJsonParse(text, []);
+  cachedUsers = { data: Array.isArray(arr) ? arr : [], sha, ts: Date.now() };
+  return cachedUsers;
+}
+function isUserExpired(u) {
+  return Boolean(u?.expiry && String(u.expiry).trim() && istTodayIso() > String(u.expiry).trim());
+}
+async function authenticateRequest(req, body = {}) {
+  const hdr = String(req.headers.authorization || "");
+  const tok = hdr.startsWith("Bearer ") ? hdr.slice(7).trim() : String(req.query.token || body.session_token || "").trim();
+  const sess = verifySessionToken(tok);
+  if (!sess) return { ok: false, error: "সেশন পাওয়া যায়নি বা মেয়াদ শেষ। পুনরায় লগইন করুন।" };
+  if (sess.role === "admin") return { ok: true, role: "admin", username: "Admin" };
+  if (sess.role === "user") {
+    const { data: users } = await loadUsers(false);
+    const u = users.find(x => String(x.username).toLowerCase() === String(sess.username).toLowerCase());
+    if (!u) return { ok: false, error: "আপনার অ্যাকাউন্টটি মুছে ফেলা হয়েছে।" };
+    if (u.active === false) return { ok: false, error: "আপনার অ্যাকাউন্ট ব্লক করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।" };
+    if (isUserExpired(u)) return { ok: false, error: `আপনার অ্যাক্সেসের মেয়াদ (${u.expiry}) শেষ হয়ে গেছে।` };
+    return { ok: true, role: "user", username: u.username, expiry: u.expiry || "" };
+  }
+  return { ok: false, error: "অবৈধ সেশন।" };
+}
+
+// --- UPSTOX & QUOTES ---
 function calcDaysLeft(meta) {
   if (!meta?.updated_iso) return null;
-  const days = Number(meta.validity_days || 30);
-  const exp = new Date(meta.updated_iso).getTime() + days * 86400000;
+  const exp = new Date(meta.updated_iso).getTime() + Number(meta.validity_days || 30) * 86400000;
   return Math.max(0, Math.ceil((exp - Date.now()) / 86400000));
 }
 async function loadToken(fresh = false) {
@@ -79,16 +207,12 @@ async function loadToken(fresh = false) {
   if (envT) { cachedToken = { token: envT, meta: { updated_at_ist: "Vercel Env", validity_days: 30 }, ts: Date.now() }; return cachedToken; }
   return { token: null, meta: {}, ts: Date.now() };
 }
-function istNow() {
-  const d = new Date(Date.now() + 5.5 * 3600000), mo = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  const dd = String(d.getUTCDate()).padStart(2,"0"), yy = d.getUTCFullYear();
-  let hr = d.getUTCHours(); const mn = String(d.getUTCMinutes()).padStart(2,"0"), ap = hr>=12?"PM":"AM"; hr = hr%12||12;
-  return { display: `${dd}-${mo[d.getUTCMonth()]}-${yy} ${String(hr).padStart(2,"0")}:${mn} ${ap} IST`, iso: `${yy}-${String(d.getUTCMonth()+1).padStart(2,"0")}-${dd}T${String(d.getUTCHours()).padStart(2,"0")}:${mn}:${String(d.getUTCSeconds()).padStart(2,"0")}+05:30` };
-}
 async function valUpstox(tok) {
   try {
-    const d0 = new Date(Date.now()+5.5*3600000).toISOString().slice(0,10), d7 = new Date(Date.now()+5.5*3600000-7*86400000).toISOString().slice(0,10);
-    const r = await fetch(`https://api.upstox.com/v3/historical-candle/${encodeURIComponent("NSE_INDEX|Nifty 50")}/days/1/${d0}/${d7}`, { headers: { Accept: "application/json", Authorization: `Bearer ${tok}` } });
+    const d0 = istTodayIso(), d7 = new Date(Date.now() + 5.5 * 3600000 - 7 * 86400000).toISOString().slice(0, 10);
+    const r = await fetch(`https://api.upstox.com/v3/historical-candle/${encodeURIComponent("NSE_INDEX|Nifty 50")}/days/1/${d0}/${d7}`, {
+      headers: { Accept: "application/json", Authorization: `Bearer ${tok}` }
+    });
     return (r.ok && (await r.json()).status === "success") ? { ok: true } : { ok: false, error: `HTTP ${r.status}` };
   } catch (e) { return { ok: false, error: e.message }; }
 }
@@ -96,47 +220,57 @@ async function upQuotes(keys, tok) {
   const out = {};
   for (let i = 0; i < keys.length; i += 200) {
     try {
-      const r = await fetch(`https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(keys.slice(i,i+200).join(","))}`, { headers: { Accept: "application/json", Authorization: `Bearer ${tok}` } });
+      const r = await fetch(`https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(keys.slice(i, i + 200).join(","))}`, {
+        headers: { Accept: "application/json", Authorization: `Bearer ${tok}` }
+      });
       if (r.ok) for (const it of Object.values((await r.json()).data || {})) {
         const ltp = Number(it.last_price || 0); if (!it.instrument_token || ltp <= 0) continue;
-        const pc = it.net_change != null ? ltp - Number(it.net_change) : Number((it.ohlc||{}).close || (it.ohlc||{}).open || ltp);
-        out[it.instrument_token] = { ltp: +ltp.toFixed(3), chg_pct: +(pc>0?((ltp-pc)/pc)*100:0).toFixed(2), vol: Number(it.volume||0) };
+        const pc = it.net_change != null ? ltp - Number(it.net_change) : Number((it.ohlc || {}).close || (it.ohlc || {}).open || ltp);
+        out[it.instrument_token] = { ltp: +ltp.toFixed(3), chg_pct: +(pc > 0 ? ((ltp - pc) / pc) * 100 : 0).toFixed(2), vol: Number(it.volume || 0) };
       }
     } catch (e) {}
   }
   return out;
 }
-const YF_MAP = {"NIFTY 50":"^NSEI","BANK NIFTY":"^NSEBANK","FIN NIFTY":"NIFTY_FIN_SERVICE.NS","MIDCAP NIFTY":"NIFTY_MID_SELECT.NS","SENSEX":"^BSESN","INDIA VIX":"^INDIAVIX","NIFTY IT":"^CNXIT","NIFTY PHARMA":"^CNXPHARMA","NIFTY AUTO":"^CNXAUTO","NIFTY METAL":"^CNXMETAL","NIFTY FMCG":"^CNXFMCG","NIFTY ENERGY":"^CNXENERGY","NIFTY PSU BANK":"^CNXPSUBANK","NIFTY REALTY":"^CNXREALTY","GOLD (COMEX)":"GC=F","SILVER (COMEX)":"SI=F","CRUDEOIL (NYMEX)":"CL=F","NATURALGAS (NYMEX)":"NG=F","COPPER (COMEX)":"HG=F"};
+const YF_MAP = {
+  "NIFTY 50":"^NSEI","BANK NIFTY":"^NSEBANK","FIN NIFTY":"NIFTY_FIN_SERVICE.NS","MIDCAP NIFTY":"NIFTY_MID_SELECT.NS",
+  "SENSEX":"^BSESN","INDIA VIX":"^INDIAVIX","NIFTY IT":"^CNXIT","NIFTY PHARMA":"^CNXPHARMA","NIFTY AUTO":"^CNXAUTO",
+  "NIFTY METAL":"^CNXMETAL","NIFTY FMCG":"^CNXFMCG","NIFTY ENERGY":"^CNXENERGY","NIFTY PSU BANK":"^CNXPSUBANK",
+  "NIFTY REALTY":"^CNXREALTY","GOLD (COMEX)":"GC=F","SILVER (COMEX)":"SI=F","CRUDEOIL (NYMEX)":"CL=F",
+  "NATURALGAS (NYMEX)":"NG=F","COPPER (COMEX)":"HG=F"
+};
 async function yfQuotes(syms) {
   const out = {};
-  await Promise.all(syms.filter(s => YF_MAP[s] || !s.includes("(MCX)")).slice(0,28).map(async s => {
+  await Promise.all(syms.filter(s => YF_MAP[s] || !s.includes("(MCX)")).slice(0, 28).map(async s => {
     try {
-      const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(YF_MAP[s]||s+".NS")}?range=2d&interval=5m`, { headers: { "User-Agent": "Mozilla/5.0" } });
+      const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(YF_MAP[s] || s + ".NS")}?range=2d&interval=5m`, { headers: { "User-Agent": "Mozilla/5.0" } });
       const m = r.ok && (await r.json())?.chart?.result?.[0]?.meta;
       if (m?.regularMarketPrice) {
         const ltp = +m.regularMarketPrice, pc = +(m.chartPreviousClose || m.previousClose || ltp);
-        out[s] = { ltp: +ltp.toFixed(3), chg_pct: +(pc>0?((ltp-pc)/pc)*100:0).toFixed(2) };
+        out[s] = { ltp: +ltp.toFixed(3), chg_pct: +(pc > 0 ? ((ltp - pc) / pc) * 100 : 0).toFixed(2) };
       }
     } catch (e) {}
   }));
   return out;
 }
+
+// --- CSV & TELEGRAM ---
 function parseCsvLine(ln) {
   const a = []; let cur = "", q = false;
   for (let i = 0; i < ln.length; i++) {
     const c = ln[i];
-    if (q) { if (c === '"' && ln[i+1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+    if (q) { if (c === '"' && ln[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
     else { if (c === '"') q = true; else if (c === ",") { a.push(cur); cur = ""; } else cur += c; }
   }
   a.push(cur); return a;
 }
 function parseCsv(txt) {
-  const ls = (txt||"").split(/\r?\n/).filter(l => l.trim()); if (ls.length < 2) return [];
+  const ls = (txt || "").split(/\r?\n/).filter(l => l.trim()); if (ls.length < 2) return [];
   const hs = parseCsvLine(ls[0]).map(x => x.replace(/^\uFEFF/, "").trim());
-  return ls.slice(1).map(l => { const v = parseCsvLine(l), o = {}; hs.forEach((h,i) => o[h] = (v[i]||"").trim()); if (!o.Trade_Tag) o.Trade_Tag = "Paper"; return o; });
+  return ls.slice(1).map(l => { const v = parseCsvLine(l), o = {}; hs.forEach((h, i) => o[h] = (v[i] || "").trim()); if (!o.Trade_Tag) o.Trade_Tag = "Paper"; return o; });
 }
-const escCsv = v => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
-const toCsv = rows => [JOURNAL_COLUMNS.join(","), ...rows.map(r => JOURNAL_COLUMNS.map(c => escCsv(r[c]??"")).join(","))].join("\n") + "\n";
+const escCsv = v => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const toCsv = rows => [JOURNAL_COLUMNS.join(","), ...rows.map(r => JOURNAL_COLUMNS.map(c => escCsv(r[c] ?? "")).join(","))].join("\n") + "\n";
 
 async function sendTelegramChunks(text) {
   if (!TG_TOKEN || !TG_CHAT) return { ok: false, error: "Telegram credentials missing" };
@@ -157,53 +291,131 @@ async function sendTelegramChunks(text) {
   return { ok: true };
 }
 
+// --- MAIN HANDLER ---
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
-    if (req.method === "GET") {
-      const act = req.query.action || "data";
-      if (act === "data") {
-        const [{ text }, { text: cTxt }, tok] = await Promise.all([ghGet(PORTAL_DATA_FILE), ghGet(CONFIG_FILE), loadToken()]);
-        if (!text) return res.status(200).json({ ready: false });
-        const data = safeJsonParse(text, null);
-        if (!data) return res.status(200).json({ ready: false });
-        const tMeta = tok.meta?.updated_at_ist ? tok.meta : (data.token_status || {});
-        return res.status(200).json({
-          ready: true, ...data,
-          token_status: { active: Boolean(tok.token), updated_at_ist: tMeta.updated_at_ist || "", updated_iso: tMeta.updated_iso || "", validity_days: Number(tMeta.validity_days||30), days_left: calcDaysLeft(tMeta) },
-          config: safeJsonParse(cTxt, { send_headsup_alerts: false })
-        });
-      }
-      if (act === "quotes") {
-        const pairs = (req.query.map||"").split(",").filter(Boolean).map(p => { const [sym, key=""] = p.split("::"); return { sym, key }; });
-        const { token } = await loadToken(), q = {}; let src = "Yahoo Finance";
-        if (token) {
-          const uq = await upQuotes(pairs.filter(x => x.key).map(x => x.key), token);
-          if (Object.keys(uq).length) src = "Upstox API V3";
-          for (const p of pairs) if (p.key && uq[p.key]) q[p.sym] = uq[p.key];
-        }
-        const miss = pairs.filter(x => !q[x.sym]).map(x => x.sym);
-        if (miss.length) Object.assign(q, await yfQuotes(miss));
-        return res.status(200).json({ quotes: q, source: src, tick_ist: istNow().display });
-      }
-      return res.status(400).json({ error: "Bad GET action" });
-    }
     if (req.method === "POST") {
       const b = typeof req.body === "string" ? safeJsonParse(req.body, {}) : (req.body || {});
-      if (!b.pin || String(b.pin).trim() !== ADMIN_PIN) return res.status(401).json({ ok: false, error: "Invalid Admin PIN" });
-      if (b.action === "auth_check") {
-        const [{ token, meta }, { text: cTxt }] = await Promise.all([loadToken(true), ghGet(CONFIG_FILE)]);
-        return res.status(200).json({ ok: true, token_active: Boolean(token), token_meta: { ...meta, days_left: calcDaysLeft(meta) }, config: safeJsonParse(cTxt, { send_headsup_alerts: false }) });
+      if (b.action === "login") {
+        if (b.login_type === "admin") {
+          if (!b.pin || String(b.pin).trim() !== ADMIN_PIN) {
+            return res.status(401).json({ ok: false, error: "❌ ভুল Admin PIN।" });
+          }
+          const session_token = signSession({ role: "admin", username: "Admin" });
+          return res.status(200).json({ ok: true, role: "admin", username: "Admin", session_token });
+        }
+        const uname = String(b.username || "").trim();
+        const pw = String(b.password || "");
+        if (!uname || !pw) return res.status(400).json({ ok: false, error: "ইউজারনেম এবং পাসওয়ার্ড দিন।" });
+        const { data: users } = await loadUsers(true);
+        const u = users.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+        if (!u || !verifyPassword(pw, u.password_hash)) {
+          return res.status(401).json({ ok: false, error: "❌ ইউজারনেম বা পাসওয়ার্ড ভুল।" });
+        }
+        if (u.active === false) {
+          return res.status(403).json({ ok: false, error: "🚫 আপনার অ্যাকাউন্ট ব্লক করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।" });
+        }
+        if (isUserExpired(u)) {
+          return res.status(403).json({ ok: false, error: `⏳ আপনার অ্যাকাউন্টের মেয়াদ (${u.expiry}) শেষ হয়ে গেছে।` });
+        }
+        const session_token = signSession({ role: "user", username: u.username });
+        return res.status(200).json({ ok: true, role: "user", username: u.username, expiry: u.expiry || "", session_token });
       }
+
+      const auth = await authenticateRequest(req, b);
+      if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
+      if (auth.role !== "admin") return res.status(403).json({ ok: false, error: "শুধু Admin-এর অনুমতি আছে।" });
+
       if (b.action === "save_config") {
-        const cfg = { send_headsup_alerts: Boolean(b.send_headsup_alerts) };
-        const pr = await ghPut(CONFIG_FILE, JSON.stringify(cfg, null, 2), "Update portal alert config [skip ci]");
-        return res.status(pr.ok?200:500).json(pr.ok ? { ok: true, config: cfg } : pr);
+        const cur = await loadConfig(true);
+        const inc = b.config || {};
+        const nextCfg = {
+          config_version: Date.now(),
+          sentiment_mode: ["AUTO", "BULLISH", "BEARISH", "ALL"].includes(String(inc.sentiment_mode).toUpperCase()) ? String(inc.sentiment_mode).toUpperCase() : cur.sentiment_mode,
+          top_sectors: Math.min(10, Math.max(1, Number(inc.top_sectors || cur.top_sectors))),
+          min_rvol: Math.min(10, Math.max(0.5, Number(inc.min_rvol || cur.min_rvol))),
+          risk_per_trade: Math.max(100, Number(inc.risk_per_trade || cur.risk_per_trade)),
+          link_sectors: Boolean(inc.link_sectors),
+          nse_open: String(inc.nse_open || cur.nse_open).trim(),
+          nse_close: String(inc.nse_close || cur.nse_close).trim(),
+          mcx_open: String(inc.mcx_open || cur.mcx_open).trim(),
+          mcx_close: String(inc.mcx_close || cur.mcx_close).trim(),
+          tv_layout: String(inc.tv_layout || "").trim(),
+          send_headsup_alerts: Boolean(inc.send_headsup_alerts),
+          send_status_alerts: Boolean(inc.send_status_alerts),
+          send_eod_summary: Boolean(inc.send_eod_summary),
+          default_audio_alert: Boolean(inc.default_audio_alert),
+          live_5s_default: Boolean(inc.live_5s_default),
+          data_source_pref: ["AUTO", "UPSTOX", "YAHOO"].includes(String(inc.data_source_pref).toUpperCase()) ? String(inc.data_source_pref).toUpperCase() : cur.data_source_pref
+        };
+        const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin locked global config update [skip ci]");
+        if (pr.ok) {
+          cachedCfg = { data: nextCfg, ts: Date.now() };
+          return res.status(200).json({ ok: true, config: nextCfg });
+        }
+        return res.status(500).json(pr);
       }
+
+      if (b.action === "list_users") {
+        const { data: users } = await loadUsers(true);
+        const safe = users.map(u => ({
+          username: u.username, active: u.active !== false, expiry: u.expiry || "",
+          expired: isUserExpired(u), note: u.note || "", created_at: u.created_at || ""
+        }));
+        return res.status(200).json({ ok: true, users: safe });
+      }
+
+      if (b.action === "add_user") {
+        const uname = String(b.username || "").trim();
+        const pw = String(b.password || "").trim();
+        const expiry = String(b.expiry || "").trim();
+        const note = String(b.note || "").trim();
+        if (!uname || uname.length < 3) return res.status(400).json({ ok: false, error: "ইউজারনেম কমপক্ষে ৩ অক্ষরের হতে হবে।" });
+        if (!pw || pw.length < 4) return res.status(400).json({ ok: false, error: "পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।" });
+        const { data: users, sha } = await loadUsers(true);
+        if (users.some(x => String(x.username).toLowerCase() === uname.toLowerCase())) {
+          return res.status(400).json({ ok: false, error: "এই ইউজারনেম ইতিমধ্যেই আছে।" });
+        }
+        users.push({ username: uname, password_hash: hashPassword(pw), active: true, expiry, note, created_at: istNow().display });
+        const pr = await ghPut(USERS_FILE, JSON.stringify(users, null, 2), `Add user ${uname} [skip ci]`, sha);
+        if (pr.ok) { cachedUsers = { data: users, sha: null, ts: Date.now() }; return res.status(200).json({ ok: true }); }
+        return res.status(500).json(pr);
+      }
+
+      if (b.action === "update_user") {
+        const uname = String(b.username || "").trim();
+        const { data: users, sha } = await loadUsers(true);
+        const u = users.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+        if (!u) return res.status(404).json({ ok: false, error: "ইউজার পাওয়া যায়নি।" });
+        if (typeof b.active === "boolean") u.active = b.active;
+        if (typeof b.expiry === "string") u.expiry = b.expiry.trim();
+        if (typeof b.note === "string") u.note = b.note.trim();
+        if (b.new_password && String(b.new_password).trim().length >= 4) {
+          u.password_hash = hashPassword(String(b.new_password).trim());
+        }
+        const pr = await ghPut(USERS_FILE, JSON.stringify(users, null, 2), `Update user ${uname} [skip ci]`, sha);
+        if (pr.ok) { cachedUsers = { data: users, sha: null, ts: Date.now() }; return res.status(200).json({ ok: true }); }
+        return res.status(500).json(pr);
+      }
+
+      if (b.action === "delete_user") {
+        const uname = String(b.username || "").trim();
+        const { data: users, sha } = await loadUsers(true);
+        const next = users.filter(x => String(x.username).toLowerCase() !== uname.toLowerCase());
+        const pr = await ghPut(USERS_FILE, JSON.stringify(next, null, 2), `Delete user ${uname} [skip ci]`, sha);
+        if (pr.ok) { cachedUsers = { data: next, sha: null, ts: Date.now() }; return res.status(200).json({ ok: true }); }
+        return res.status(500).json(pr);
+      }
+
       if (b.action === "get_journal") {
-        const [{ text }, tok] = await Promise.all([ghGet(JOURNAL_FILE), loadToken(true)]);
-        return res.status(200).json({ ok: true, rows: text ? parseCsv(text) : [], token_active: Boolean(tok.token), token_meta: { ...tok.meta, days_left: calcDaysLeft(tok.meta) } });
+        const [{ text }, tok, cfg] = await Promise.all([ghGet(JOURNAL_FILE), loadToken(true), loadConfig(true)]);
+        return res.status(200).json({
+          ok: true, rows: text ? parseCsv(text) : [], config: cfg,
+          token_active: Boolean(tok.token), token_meta: { ...tok.meta, days_left: calcDaysLeft(tok.meta) }
+        });
       }
+
       if (b.action === "toggle_trade_tag") {
         const { text, sha } = await ghGet(JOURNAL_FILE);
         const rows = text ? parseCsv(text) : [], tag = b.trade_tag === "Taken" ? "Taken" : "Paper";
@@ -211,28 +423,31 @@ module.exports = async (req, res) => {
         for (const r of rows) if (r.Signal_ID === b.signal_id) { r.Trade_Tag = tag; hit = true; }
         if (!hit) return res.status(404).json({ ok: false, error: "Signal ID not found" });
         const pr = await ghPut(JOURNAL_FILE, toCsv(rows), `Tag ${b.signal_id} as ${tag} [skip ci]`, sha);
-        return res.status(pr.ok?200:500).json(pr.ok ? { ok: true, signal_id: b.signal_id, trade_tag: tag } : pr);
+        return res.status(pr.ok ? 200 : 500).json(pr.ok ? { ok: true, signal_id: b.signal_id, trade_tag: tag } : pr);
       }
+
       if (b.action === "clear_journal") {
         const pr = await ghPut(JOURNAL_FILE, JOURNAL_COLUMNS.join(",") + "\n", "Clear journal [skip ci]");
-        return res.status(pr.ok?200:500).json(pr);
+        return res.status(pr.ok ? 200 : 500).json(pr);
       }
+
       if (b.action === "save_upstox") {
-        const nt = String(b.upstox_token||"").trim(), chk = await valUpstox(nt);
+        const nt = String(b.upstox_token || "").trim(), chk = await valUpstox(nt);
         if (!chk.ok) return res.status(400).json({ ok: false, error: chk.error });
         const now = istNow(), v = { enc: fernetEncrypt(nt, TG_TOKEN), updated_at_ist: now.display, updated_iso: now.iso, validity_days: 30 };
         const pr = await ghPut(TOKEN_VAULT_FILE, JSON.stringify(v, null, 2), "Update Upstox token [skip ci]");
         if (pr.ok) { cachedToken = { token: nt, meta: v, ts: Date.now() }; return res.status(200).json({ ok: true, message: "Token saved!", token_meta: { ...v, days_left: 30 } }); }
         return res.status(500).json(pr);
       }
+
       if (b.action === "send_telegram") {
         const tf = b.timeframe || "5M";
         const sigs = Array.isArray(b.signals) ? b.signals : [];
         if (!sigs.length) return res.status(400).json({ ok: false, error: "No signals" });
         const lines = [`📤 *MoneyFlow Manual ${tf} Alert*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
         for (const s of sigs) {
-          const cur = s.Type==="INDEX"?"":(s.Type==="COMMODITY"&&!String(s.Symbol).includes("MCX")?"$":"₹");
-          lines.push(`${s.Side==="BUY"?"🟢":"🔴"} *${s.Symbol}* [${s.Setup_Grade||"-"} ${s.Setup_Score||""}] — *${s.Side}* @ \`${cur}${s.Entry_Price_5EMA||s.LTP}\`\n  SL: \`${cur}${s.SL}\` | TP1: \`${cur}${s.TP1}\` | TP2: \`${cur}${s.TP2}\``);
+          const cur = s.Type === "INDEX" ? "" : (s.Type === "COMMODITY" && !String(s.Symbol).includes("MCX") ? "$" : "₹");
+          lines.push(`${s.Side === "BUY" ? "🟢" : "🔴"} *${s.Symbol}* [${s.Setup_Grade || "-"} ${s.Setup_Score || ""}] — *${s.Side}* @ \`${cur}${s.Entry_Price_5EMA || s.LTP}\`\n  SL: \`${cur}${s.SL}\` | TP1: \`${cur}${s.TP1}\` | TP2: \`${cur}${s.TP2}\``);
         }
         const sent = await sendTelegramChunks(lines.join("\n"));
         if (!sent.ok) return res.status(500).json(sent);
@@ -250,12 +465,51 @@ module.exports = async (req, res) => {
         } catch (e) {}
         return res.status(200).json({ ok: true, count: sigs.length });
       }
+
       if (b.action === "trigger_scan") {
         const ev = b.event_type === "scan_1h_nse" ? "scan_1h_nse" : "scan_5m";
-        const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/dispatches`, { method: "POST", headers: { ...ghHdr(), "Content-Type": "application/json" }, body: JSON.stringify({ event_type: ev }) });
+        const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/dispatches`, {
+          method: "POST", headers: { ...ghHdr(), "Content-Type": "application/json" }, body: JSON.stringify({ event_type: ev })
+        });
         return (r.ok || r.status === 204) ? res.status(200).json({ ok: true, message: `${ev} triggered!` }) : res.status(500).json({ ok: false, error: `HTTP ${r.status}` });
       }
+
       return res.status(400).json({ ok: false, error: "Unknown action" });
+    }
+
+    if (req.method === "GET") {
+      const auth = await authenticateRequest(req);
+      if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
+
+      const act = req.query.action || "data";
+      if (act === "data") {
+        const [{ text }, cfg, tok] = await Promise.all([ghGet(PORTAL_DATA_FILE), loadConfig(true), loadToken()]);
+        if (!text) return res.status(200).json({ ready: false, config: cfg, role: auth.role, username: auth.username });
+        const data = safeJsonParse(text, null);
+        if (!data) return res.status(200).json({ ready: false, config: cfg, role: auth.role, username: auth.username });
+        const tMeta = tok.meta?.updated_at_ist ? tok.meta : (data.token_status || {});
+        return res.status(200).json({
+          ready: true, ...data, config: cfg,
+          role: auth.role, username: auth.username, expiry: auth.expiry || "",
+          token_status: auth.role === "admin"
+            ? { active: Boolean(tok.token), updated_at_ist: tMeta.updated_at_ist || "", updated_iso: tMeta.updated_iso || "", validity_days: Number(tMeta.validity_days || 30), days_left: calcDaysLeft(tMeta) }
+            : undefined
+        });
+      }
+      if (act === "quotes") {
+        const pairs = (req.query.map || "").split(",").filter(Boolean).map(p => { const [sym, key = ""] = p.split("::"); return { sym, key }; });
+        const [cfg, tokState] = await Promise.all([loadConfig(false), loadToken()]);
+        const q = {}; let src = "Yahoo Finance";
+        if (cfg.data_source_pref !== "YAHOO" && tokState.token) {
+          const uq = await upQuotes(pairs.filter(x => x.key).map(x => x.key), tokState.token);
+          if (Object.keys(uq).length) src = "Upstox API V3";
+          for (const p of pairs) if (p.key && uq[p.key]) q[p.sym] = uq[p.key];
+        }
+        const miss = pairs.filter(x => !q[x.sym]).map(x => x.sym);
+        if (miss.length && cfg.data_source_pref !== "UPSTOX") Object.assign(q, await yfQuotes(miss));
+        return res.status(200).json({ quotes: q, source: src, tick_ist: istNow().display, config_version: cfg.config_version || 1 });
+      }
+      return res.status(400).json({ error: "Bad GET action" });
     }
     return res.status(405).json({ error: "Method not allowed" });
   } catch (e) { return res.status(500).json({ ok: false, error: e.message }); }
