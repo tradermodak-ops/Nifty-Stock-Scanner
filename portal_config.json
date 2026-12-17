@@ -1,0 +1,19 @@
+{
+  "config_version": 1797520962015,
+  "sentiment_mode": "ALL",
+  "top_sectors": 6,
+  "min_rvol": 1.5,
+  "risk_per_trade": 1000,
+  "link_sectors": true,
+  "nse_open": "09:00",
+  "nse_close": "15:50",
+  "mcx_open": "09:00",
+  "mcx_close": "23:59",
+  "tv_layout": "",
+  "send_headsup_alerts": false,
+  "send_status_alerts": true,
+  "send_eod_summary": true,
+  "default_audio_alert": false,
+  "live_5s_default": true,
+  "data_source_pref": "UPSTOX"
+}
