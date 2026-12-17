@@ -1,5 +1,5 @@
 // ==============================================================================
-// MoneyFlow Portal — Vercel Serverless API (Cyber 3D + All Indices + 5 EMA Journal)
+// MoneyFlow Portal — Vercel Serverless API (All Indices + All MCX Futures + 5 EMA)
 // Created by R.Modak, Chandrakona Town
 // ==============================================================================
 
@@ -25,7 +25,6 @@ const JOURNAL_COLUMNS = [
 
 let cachedTokenState = { token: null, meta: {}, ts: 0 };
 
-// 1. FERNET ENCRYPT / DECRYPT
 function deriveFernetKeys(secretMaterial) {
   const digest = crypto.createHash("sha256").update(secretMaterial, "utf8").digest();
   return { signingKey: digest.subarray(0, 16), encKey: digest.subarray(16, 32) };
@@ -58,7 +57,6 @@ function fernetDecrypt(tokenStr, secretMaterial) {
   return Buffer.concat([decipher.update(ct), decipher.final()]).toString("utf8").trim();
 }
 
-// 2. GITHUB REST API HELPERS
 function ghHeaders() {
   const h = {
     Accept: "application/vnd.github+json",
@@ -92,11 +90,9 @@ async function githubPutFile(filename, contentStr, message, sha = null) {
     body: JSON.stringify(body)
   });
   if (r.ok) return { ok: true };
-  const errTxt = await r.text();
-  return { ok: false, error: `GitHub HTTP ${r.status}: ${errTxt.slice(0, 180)}` };
+  return { ok: false, error: `GitHub HTTP ${r.status}: ${(await r.text()).slice(0, 180)}` };
 }
 
-// 3. UPSTOX TOKEN & 5-SEC LIVE QUOTES (ALL 14 INDICES + COMMODITIES + STOCKS)
 async function loadUpstoxToken(forceFresh = false) {
   const now = Date.now();
   if (!forceFresh && cachedTokenState.token && (now - cachedTokenState.ts) < 120000) return cachedTokenState;
@@ -178,34 +174,23 @@ async function fetchUpstoxQuotes(keys, token) {
 }
 
 const YF_INDEX_MAP = {
-  "NIFTY 50": "^NSEI",
-  "BANK NIFTY": "^NSEBANK",
-  "FIN NIFTY": "NIFTY_FIN_SERVICE.NS",
-  "MIDCAP NIFTY": "NIFTY_MID_SELECT.NS",
-  "SENSEX": "^BSESN",
-  "INDIA VIX": "^INDIAVIX",
-  "NIFTY IT": "^CNXIT",
-  "NIFTY PHARMA": "^CNXPHARMA",
-  "NIFTY AUTO": "^CNXAUTO",
-  "NIFTY METAL": "^CNXMETAL",
-  "NIFTY FMCG": "^CNXFMCG",
-  "NIFTY ENERGY": "^CNXENERGY",
-  "NIFTY PSU BANK": "^CNXPSUBANK",
-  "NIFTY REALTY": "^CNXREALTY",
-  "GOLD FUTURE (MCX)": "GC=F",
-  "GOLD FUTURE (COMEX)": "GC=F",
-  "SILVER FUTURE (MCX)": "SI=F",
-  "SILVER FUTURE (COMEX)": "SI=F",
-  "CRUDE OIL FUTURE (MCX)": "CL=F",
-  "CRUDE OIL FUTURE (NYMEX)": "CL=F",
-  "NATURAL GAS FUTURE (MCX)": "NG=F",
-  "NATURAL GAS FUTURE (NYMEX)": "NG=F"
+  "NIFTY 50": "^NSEI", "BANK NIFTY": "^NSEBANK", "FIN NIFTY": "NIFTY_FIN_SERVICE.NS",
+  "MIDCAP NIFTY": "NIFTY_MID_SELECT.NS", "SENSEX": "^BSESN", "INDIA VIX": "^INDIAVIX",
+  "NIFTY IT": "^CNXIT", "NIFTY PHARMA": "^CNXPHARMA", "NIFTY AUTO": "^CNXAUTO",
+  "NIFTY METAL": "^CNXMETAL", "NIFTY FMCG": "^CNXFMCG", "NIFTY ENERGY": "^CNXENERGY",
+  "NIFTY PSU BANK": "^CNXPSUBANK", "NIFTY REALTY": "^CNXREALTY",
+  "GOLD (MCX)": "GC=F", "GOLD (COMEX)": "GC=F", "GOLDM (MCX)": "GC=F",
+  "SILVER (MCX)": "SI=F", "SILVER (COMEX)": "SI=F", "SILVERM (MCX)": "SI=F",
+  "CRUDEOIL (MCX)": "CL=F", "CRUDEOIL (NYMEX)": "CL=F", "CRUDEOILM (MCX)": "CL=F",
+  "NATURALGAS (MCX)": "NG=F", "NATURALGAS (NYMEX)": "NG=F", "NATGASMINI (MCX)": "NG=F",
+  "COPPER (MCX)": "HG=F", "COPPER (COMEX)": "HG=F", "ALUMINIUM (MCX)": "ALI=F"
 };
 
 async function fetchYahooFallbackQuotes(symbols) {
   const out = {};
+  const eligible = symbols.filter((s) => YF_INDEX_MAP[s] || !s.includes("(MCX)")).slice(0, 28);
   await Promise.all(
-    symbols.slice(0, 24).map(async (sym) => {
+    eligible.map(async (sym) => {
       const tk = YF_INDEX_MAP[sym] || `${sym}.NS`;
       try {
         const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(tk)}?range=2d&interval=5m`, {
@@ -224,7 +209,6 @@ async function fetchYahooFallbackQuotes(symbols) {
   return out;
 }
 
-// 4. CSV HELPERS
 function parseCsvLine(line) {
   const res = [];
   let cur = "", inQ = false;
@@ -265,7 +249,6 @@ function objectsToCsv(rows) {
   return [JOURNAL_COLUMNS.join(","), ...rows.map((r) => JOURNAL_COLUMNS.map((c) => csvEscape(r[c] ?? "")).join(","))].join("\n") + "\n";
 }
 
-// 5. TELEGRAM MESSAGE BUILDER
 function cleanSym(name) { return String(name || "").replace(" (", " ").replace(")", "").trim(); }
 
 function buildTelegramMessage(tf, signals, sentiment, topSectors, rvolThresh, topN) {
@@ -294,7 +277,7 @@ function buildTelegramMessage(tf, signals, sentiment, topSectors, rvolThresh, to
     return `${icon} *${cleanSym(s.Symbol)}* | \`${s.Sector || "NSE"}\` — *${s.Side}* @ \`${cur}${s.LTP}\`\n  SL: \`${cur}${s.SL}\` | TP 1: \`${cur}${s.TP1}\` | TP 2: \`${cur}${s.TP2}\` | ADX: \`${s.ADX}\``;
   };
 
-  if (comm.length) { lines.push(`🛢️ *COMMODITY FUTURES — ${comm.length}*\n`, comm.map(fmtItem).join("\n\n")); if (idx.length || stocks.length) lines.push("━━━━━━━━━━━━━━━━━━━━"); }
+  if (comm.length) { lines.push(`🛢️ *MCX COMMODITY FUTURES — ${comm.length}*\n`, comm.map(fmtItem).join("\n\n")); if (idx.length || stocks.length) lines.push("━━━━━━━━━━━━━━━━━━━━"); }
   if (idx.length) { lines.push(`🏛️ *MAJOR INDICES — ${idx.length}*\n`, idx.map(fmtItem).join("\n\n")); if (stocks.length) lines.push("━━━━━━━━━━━━━━━━━━━━"); }
   if (buys.length) lines.push(`🟢 *BULLISH F&O STOCKS — ${buys.length}*\n`, buys.map(fmtItem).join("\n\n"));
   if (sells.length) { if (buys.length) lines.push("────────────────────"); lines.push(`🔴 *BEARISH F&O STOCKS — ${sells.length}*\n`, sells.map(fmtItem).join("\n\n")); }
@@ -315,7 +298,6 @@ async function sendTelegramChunks(text) {
   return { ok: true };
 }
 
-// 6. MAIN VERCEL SERVERLESS HANDLER
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
   try {
