@@ -1,4 +1,6 @@
 Signal_ID,Date_IST,Candle_Time_IST,Logged_At_IST,Timeframe,Type,Sector,Symbol,Side,Signal_Price,SL,TP1,TP2,R_Factor,ADX,Telegram_Sent,Alert_Note
+5M|NIFTY 50|SELL|17-Dec 11:00,17-Dec-2026,17-Dec 11:00,17-Dec-2026 11:06 AM,5M,INDEX,Major Index,NIFTY 50,SELL,25573.45,25619.3,25481.76,25390.06,,26.0,No,Not Sent: Market Bullish (SELL)
+5M|CROMPTON|BUY|17-Dec 11:00,17-Dec-2026,17-Dec 11:00,17-Dec-2026 11:06 AM,5M,STOCK,Infra & Capital Goods,CROMPTON,BUY,207.57,204.53,213.66,219.74,4.19,26.8,Yes,Sent: Top 3 Bullish Sector (Infra & Capital Goods)
 5M|SHREECEM|SELL|17-Dec 10:55,17-Dec-2026,17-Dec 10:55,17-Dec-2026 11:04 AM,5M,STOCK,Infra & Capital Goods,SHREECEM,SELL,22995.0,23123.28,22738.45,22481.89,10.28,25.9,No,Not Sent: Infra & Capital Goods not in Top 3 Bearish Sectors
 5M|CDSL|SELL|17-Dec 09:55,17-Dec-2026,17-Dec 09:55,17-Dec-2026 10:02 AM,5M,STOCK,Financial Services,CDSL,SELL,1385.0,1392.64,1369.72,1354.44,3.55,20.5,Yes,Sent: Top 3 Bearish Sector (Financial Services)
 5M|BANK NIFTY|SELL|17-Dec 09:30,17-Dec-2026,17-Dec 09:30,17-Dec-2026 09:36 AM,5M,INDEX,Major Index,BANK NIFTY,SELL,62908.55,63143.34,62438.96,61969.37,,22.1,Yes,Sent: Bearish Index
