@@ -1,10 +1,4 @@
-# MoneyFlow Portal Auto Scanner — Cyber 3D Edition
-# Features:
-#   - Time-Adjusted Live RVOL for all F&O Stocks & Sector Avg RVOL
-#   - All 14 Major + Sectoral Indices & MCX Commodities in Live Ticker
-#   - Same-Day Signal Persistence (never wipes morning 5M/1H signals)
-#   - 5 EMA Touch Entry Engine (pending_5ema.json, waits up to 5 candles)
-#   - Max Favorable Move (Max_Move_Pts) & Dist_To_TP1_Before_SL Tracking
+# MoneyFlow Portal Auto Scanner — Cyber 3D + All Indices + All Active MCX Futures
 # Created by R.Modak, Chandrakona Town
 
 import os, io, gzip, json, math, time, base64, hashlib, argparse
@@ -80,14 +74,23 @@ ALL_TICKER_INDEX_KEYS = {
     "NIFTY PSU BANK": "NSE_INDEX|Nifty PSU Bank",
     "NIFTY REALTY":   "NSE_INDEX|Nifty Realty"
 }
+
+# Global Fallback if Upstox token is inactive
 COMMODITY_FUTURES = {
-    "GOLD FUTURE (COMEX)": "GC=F", "SILVER FUTURE (COMEX)": "SI=F",
-    "CRUDE OIL FUTURE (NYMEX)": "CL=F", "NATURAL GAS FUTURE (NYMEX)": "NG=F"
+    "GOLD (COMEX)": "GC=F", "SILVER (COMEX)": "SI=F",
+    "CRUDEOIL (NYMEX)": "CL=F", "NATURALGAS (NYMEX)": "NG=F",
+    "COPPER (COMEX)": "HG=F"
 }
-MCX_COMMODITY_ROOTS = {
-    "GOLD FUTURE (MCX)": "GOLD", "SILVER FUTURE (MCX)": "SILVER",
-    "CRUDE OIL FUTURE (MCX)": "CRUDEOIL", "NATURAL GAS FUTURE (MCX)": "NATURALGAS"
-}
+
+# Priority display order for MCX Futures in Live Ticker (any extra active MCX future is also auto-added!)
+MCX_PRIORITY_ORDER = [
+    "GOLD", "GOLDM", "GOLDGUINEA", "GOLDPETAL", "GOLDTEN",
+    "SILVER", "SILVERM", "SILVERMIC",
+    "CRUDEOIL", "CRUDEOILM", "NATURALGAS", "NATGASMINI",
+    "COPPER", "ZINC", "ZINCMINI", "ALUMINIUM", "ALUMINI",
+    "LEAD", "LEADMINI", "NICKEL",
+    "MENTHAOIL", "COTTONCNDY", "KAPAS", "MCXBULLDEX", "MCXMETLDEX"
+]
 
 SECTOR_STOCKS = {
     "Banking": ["HDFCBANK","ICICIBANK","KOTAKBANK","AXISBANK","INDUSINDBK","AUBANK","BANDHANBNK","FEDERALBNK","IDFCFIRSTB","RBLBANK","YESBANK"],
@@ -110,7 +113,7 @@ FALLBACK_FNO_STOCKS = sorted(STOCK_SECTOR_MAP.keys())
 
 def get_stock_sector(symbol: str, asset_type: str = "STOCK") -> str:
     if asset_type == "INDEX": return "Major Index"
-    if asset_type == "COMMODITY": return "Commodity"
+    if asset_type == "COMMODITY": return "MCX Commodity"
     return STOCK_SECTOR_MAP.get(str(symbol).strip().upper(), "Others")
 
 # ==============================================================================
@@ -153,7 +156,7 @@ def load_active_upstox_token(secret_material: str | None = None):
     return (env_tok, {"updated_at_ist": "Environment Secret", "validity_days": 30}) if env_tok else (None, {})
 
 # ==============================================================================
-# 3. UPSTOX API V3 ENGINE
+# 3. UPSTOX API V3 ENGINE (DYNAMICALLY LOADS ALL ACTIVE MCX FUTURES)
 # ==============================================================================
 _UPSTOX_INSTRUMENT_CACHE = None
 
@@ -170,9 +173,12 @@ def validate_upstox_token(token: str):
         return False, str(exc)
 
 def load_upstox_instrument_maps():
+    """Loads ALL NSE F&O equities and ALL active front-month MCX Futures dynamically."""
     global _UPSTOX_INSTRUMENT_CACHE
     if _UPSTOX_INSTRUMENT_CACHE is not None: return _UPSTOX_INSTRUMENT_CACHE
     nse_eq_map, fno_underlyings, mcx_fut_map = {}, set(), {}
+
+    # 1. NSE F&O Equities
     try:
         r_nse = requests.get("https://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gz", timeout=25)
         if r_nse.status_code == 200:
@@ -188,23 +194,40 @@ def load_upstox_instrument_maps():
                     if tsym and ikey: eq_lookup[tsym] = ikey
             for sym in sorted(fno_underlyings):
                 if sym in eq_lookup: nse_eq_map[sym] = eq_lookup[sym]
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"Upstox NSE map error: {exc}")
+
+    # 2. ALL Active MCX Futures (auto-discovers nearest expiry for EVERY MCX commodity & index)
     try:
         r_mcx = requests.get("https://assets.upstox.com/market-quote/instruments/exchange/MCX.json.gz", timeout=25)
         if r_mcx.status_code == 200:
             rows = json.loads(gzip.decompress(r_mcx.content).decode("utf-8"))
-            now_ms, cands = int(time.time() * 1000), {root: [] for root in MCX_COMMODITY_ROOTS.values()}
+            now_ms = int(time.time() * 1000)
+            cands = {}
             for row in rows:
-                if row.get("segment") != "MCX_FO" or row.get("instrument_type") != "FUT" or (row.get("expiry", 0) or 0) < now_ms: continue
-                tsym, root = str(row.get("trading_symbol") or "").strip().upper(), str(row.get("asset_symbol") or row.get("underlying_symbol") or "").strip().upper()
-                if root in cands and tsym.startswith(f"{root} "): cands[root].append((row.get("expiry", 0), row.get("instrument_key")))
-            for label, root in MCX_COMMODITY_ROOTS.items():
-                if cands[root]: cands[root].sort(key=lambda x: x[0]); mcx_fut_map[label] = cands[root][0][1]
-    except Exception:
-        pass
+                if row.get("segment") != "MCX_FO": continue
+                itype = str(row.get("instrument_type") or "").upper()
+                if itype not in ("FUT", "FUTCOM", "FUTIDX"): continue
+                exp = int(row.get("expiry") or 0)
+                if exp < now_ms: continue
+                tsym = str(row.get("trading_symbol") or "").strip().upper()
+                root = str(row.get("asset_symbol") or row.get("underlying_symbol") or (tsym.split()[0] if tsym else "")).strip().upper()
+                ikey = row.get("instrument_key")
+                if not root or not ikey or " " in root: continue
+                cands.setdefault(root, []).append((exp, ikey))
+
+            # Sort roots: priority list first, then alphabetical for any additional active MCX futures
+            prio_idx = {r: i for i, r in enumerate(MCX_PRIORITY_ORDER)}
+            sorted_roots = sorted(cands.keys(), key=lambda r: (prio_idx.get(r, 999), r))
+            for root in sorted_roots:
+                cands[root].sort(key=lambda x: x[0])
+                mcx_fut_map[f"{root} (MCX)"] = cands[root][0][1]
+    except Exception as exc:
+        print(f"Upstox MCX map error: {exc}")
+
     fno_list = sorted(nse_eq_map.keys()) if len(nse_eq_map) >= 150 else sorted(FALLBACK_FNO_STOCKS)
     _UPSTOX_INSTRUMENT_CACHE = (nse_eq_map, mcx_fut_map, fno_list)
+    print(f"Loaded maps: {len(nse_eq_map)} NSE F&O stocks, {len(mcx_fut_map)} active MCX futures.")
     return _UPSTOX_INSTRUMENT_CACHE
 
 def upstox_batch_quotes(instrument_keys: list[str], token: str) -> dict:
@@ -273,8 +296,7 @@ def _fetch_20d_avg_volumes(fno_symbols: list[str]) -> dict[str, float]:
                     hist_vol = sub["Volume"].iloc[:-1].tail(20)
                     pos_vol = hist_vol[hist_vol > 0]
                     mv = float(pos_vol.mean()) if len(pos_vol) else 0.0
-                    if mv > 0:
-                        avg_map[sym] = mv
+                    if mv > 0: avg_map[sym] = mv
         except Exception:
             pass
     return avg_map
@@ -286,16 +308,11 @@ def compute_sector_money_flow(fno_symbols: list[str], upstox_token: str | None =
     now_ist = datetime.now(IST)
     mkt_open = now_ist.replace(hour=9, minute=15, second=0, microsecond=0)
     elapsed_min = (now_ist - mkt_open).total_seconds() / 60.0
-    if now_ist.weekday() >= 5 or elapsed_min <= 0 or elapsed_min >= 375:
-        time_fraction = 1.0
-    else:
-        time_fraction = max(5.0, elapsed_min) / 375.0
+    time_fraction = 1.0 if (now_ist.weekday() >= 5 or elapsed_min <= 0 or elapsed_min >= 375) else (max(5.0, elapsed_min) / 375.0)
 
     def _calc_rvol(sym: str, vol: float) -> float:
         avg_v = avg_vol_map.get(sym, 0.0)
-        if avg_v <= 0 or vol <= 0:
-            return 0.0
-        return round(vol / max(1.0, avg_v * time_fraction), 2)
+        return round(vol / max(1.0, avg_v * time_fraction), 2) if (avg_v > 0 and vol > 0) else 0.0
 
     if upstox_token:
         nse_eq_map, _, _ = load_upstox_instrument_maps()
@@ -309,11 +326,7 @@ def compute_sector_money_flow(fno_symbols: list[str], upstox_token: str | None =
             prev_c = (ltp - float(net_chg)) if (net_chg is not None and ltp > 0) else float(ohlc.get("close") or ohlc.get("open") or ltp)
             if ltp <= 0 or prev_c <= 0: continue
             chg, to_cr = ((ltp - prev_c) / prev_c) * 100.0, (ltp * vol) / 1e7
-            stock_rows.append({
-                "Symbol": sym, "Sector": get_stock_sector(sym), "LTP": round(ltp, 2),
-                "Chg_Pct": round(chg, 2), "Volume": int(vol), "RVOL": _calc_rvol(sym, vol),
-                "Turnover_Cr": round(to_cr, 2), "Net_Flow_Cr": round(to_cr if chg > 0 else (-to_cr if chg < 0 else 0.0), 2)
-            })
+            stock_rows.append({"Symbol": sym, "Sector": get_stock_sector(sym), "LTP": round(ltp, 2), "Chg_Pct": round(chg, 2), "Volume": int(vol), "RVOL": _calc_rvol(sym, vol), "Turnover_Cr": round(to_cr, 2), "Net_Flow_Cr": round(to_cr if chg > 0 else (-to_cr if chg < 0 else 0.0), 2)})
 
     if not stock_rows:
         source = "Yahoo Finance"
@@ -327,13 +340,8 @@ def compute_sector_money_flow(fno_symbols: list[str], upstox_token: str | None =
                     ltp, prev_c, vol = float(sub["Close"].iloc[-1]), float(sub["Close"].iloc[-2]), float(sub["Volume"].iloc[-1] or 0.0)
                     if ltp <= 0 or prev_c <= 0: continue
                     chg, to_cr = ((ltp - prev_c) / prev_c) * 100.0, (ltp * vol) / 1e7
-                    stock_rows.append({
-                        "Symbol": sym, "Sector": get_stock_sector(sym), "LTP": round(ltp, 2),
-                        "Chg_Pct": round(chg, 2), "Volume": int(vol), "RVOL": _calc_rvol(sym, vol),
-                        "Turnover_Cr": round(to_cr, 2), "Net_Flow_Cr": round(to_cr if chg > 0 else (-to_cr if chg < 0 else 0.0), 2)
-                    })
-            except Exception:
-                pass
+                    stock_rows.append({"Symbol": sym, "Sector": get_stock_sector(sym), "LTP": round(ltp, 2), "Chg_Pct": round(chg, 2), "Volume": int(vol), "RVOL": _calc_rvol(sym, vol), "Turnover_Cr": round(to_cr, 2), "Net_Flow_Cr": round(to_cr if chg > 0 else (-to_cr if chg < 0 else 0.0), 2)})
+            except Exception: pass
 
     if not stock_rows:
         return pd.DataFrame(), pd.DataFrame(), {"top_bullish_sectors": [], "top_bearish_sectors": [], "source": source}
@@ -344,12 +352,7 @@ def compute_sector_money_flow(fno_symbols: list[str], upstox_token: str | None =
         total_to, net_flow, avg_chg = float(grp["Turnover_Cr"].sum()), float(grp["Net_Flow_Cr"].sum()), float(grp["Chg_Pct"].mean())
         avg_rvol = round(float(grp["RVOL"].mean()), 2) if "RVOL" in grp.columns else 0.0
         lr = grp.sort_values(by=["Net_Flow_Cr", "Chg_Pct"], ascending=(net_flow < 0)).iloc[0]
-        sec_records.append({
-            "Sector": sec, "Stocks": len(grp), "Adv": int((grp["Chg_Pct"] > 0).sum()),
-            "Dec": int((grp["Chg_Pct"] < 0).sum()), "Avg_Chg_Pct": round(avg_chg, 2),
-            "Avg_RVOL": avg_rvol, "Total_Turnover_Cr": round(total_to, 2),
-            "Net_Money_Flow_Cr": round(net_flow, 2), "Top_Leader": f"{lr['Symbol']} ({lr['Chg_Pct']:+.2f}%)"
-        })
+        sec_records.append({"Sector": sec, "Stocks": len(grp), "Adv": int((grp["Chg_Pct"] > 0).sum()), "Dec": int((grp["Chg_Pct"] < 0).sum()), "Avg_Chg_Pct": round(avg_chg, 2), "Avg_RVOL": avg_rvol, "Total_Turnover_Cr": round(total_to, 2), "Net_Money_Flow_Cr": round(net_flow, 2), "Top_Leader": f"{lr['Symbol']} ({lr['Chg_Pct']:+.2f}%)"})
 
     sector_df = pd.DataFrame(sec_records).sort_values(by="Net_Money_Flow_Cr", ascending=False).reset_index(drop=True)
     named = sector_df[sector_df["Sector"] != "Others"]
@@ -357,12 +360,7 @@ def compute_sector_money_flow(fno_symbols: list[str], upstox_token: str | None =
     if len(bull_pool) < top_n: bull_pool = named.sort_values(by=["Net_Money_Flow_Cr", "Avg_Chg_Pct"], ascending=False)
     bear_pool = named[named["Net_Money_Flow_Cr"] < 0].sort_values(by=["Net_Money_Flow_Cr", "Avg_Chg_Pct"], ascending=True)
     if len(bear_pool) < top_n: bear_pool = named.sort_values(by=["Net_Money_Flow_Cr", "Avg_Chg_Pct"], ascending=True)
-
-    return sector_df, stock_flow_df, {
-        "top_bullish_sectors": bull_pool["Sector"].head(top_n).tolist(),
-        "top_bearish_sectors": bear_pool["Sector"].head(top_n).tolist(),
-        "source": source
-    }
+    return sector_df, stock_flow_df, {"top_bullish_sectors": bull_pool["Sector"].head(top_n).tolist(), "top_bearish_sectors": bear_pool["Sector"].head(top_n).tolist(), "source": source}
 
 def classify_signals_for_telegram(signals: list[dict], sentiment_mode: str, top_bullish: list[str], top_bearish: list[str], top_n: int = TOP_SECTORS_COUNT, apply_sector_filter: bool = True):
     mode, tb, tr = str(sentiment_mode).strip().upper(), set(top_bullish[:top_n]), set(top_bearish[:top_n])
@@ -373,7 +371,7 @@ def classify_signals_for_telegram(signals: list[dict], sentiment_mode: str, top_
         sec = s.get("Sector") or get_stock_sector(s.get("Symbol", ""), atype)
         s["Sector"] = sec
         eligible, note = False, ""
-        if atype == "COMMODITY": eligible, note = True, "Commodity Alert"
+        if atype == "COMMODITY": eligible, note = True, "MCX Commodity Alert"
         elif mode == "BULLISH":
             if side != "BUY": note = "Not Sent: Market Bullish (SELL)"
             elif atype == "INDEX": eligible, note = True, "Sent: Bullish Index"
@@ -406,8 +404,7 @@ def load_local_journal() -> pd.DataFrame:
                 if col not in df.columns:
                     df[col] = "Yes" if col == "Telegram_Sent" else ("DIRECT" if col == "Entry_Status" else ([get_stock_sector(sym, tp) for sym, tp in zip(df.get("Symbol", ""), df.get("Type", "STOCK"))] if col == "Sector" else ""))
             return df[JOURNAL_COLUMNS]
-        except Exception:
-            pass
+        except Exception: pass
     return pd.DataFrame(columns=JOURNAL_COLUMNS)
 
 def append_signals_to_local_journal(signals: list[dict], timeframe_label: str) -> int:
@@ -434,18 +431,10 @@ def append_signals_to_local_journal(signals: list[dict], timeframe_label: str) -
             if chg: updated += 1
             continue
         ex_idx[sid] = -1
-        new_rows.append({
-            "Signal_ID": sid, "Date_IST": date_str, "Candle_Time_IST": s["Candle_IST"], "Logged_At_IST": logged_str,
-            "Timeframe": timeframe_label, "Type": s["Type"], "Sector": sec, "Symbol": s["Symbol"], "Side": s["Side"],
-            "Signal_Price": s.get("Signal_Price", s.get("LTP")), "Entry_Status": e_st, "Entry_Price_5EMA": e_p,
-            "Entry_Time_IST": e_t, "SL": s["SL"], "TP1": s["TP1"], "TP2": s["TP2"], "Max_Move_Pts": max_mv,
-            "Dist_To_TP1_Before_SL": dist_tp1, "R_Factor": s.get("R_Factor", np.nan), "ADX": s.get("ADX", np.nan),
-            "Telegram_Sent": tg_st, "Alert_Note": note
-        })
+        new_rows.append({"Signal_ID": sid, "Date_IST": date_str, "Candle_Time_IST": s["Candle_IST"], "Logged_At_IST": logged_str, "Timeframe": timeframe_label, "Type": s["Type"], "Sector": sec, "Symbol": s["Symbol"], "Side": s["Side"], "Signal_Price": s.get("Signal_Price", s.get("LTP")), "Entry_Status": e_st, "Entry_Price_5EMA": e_p, "Entry_Time_IST": e_t, "SL": s["SL"], "TP1": s["TP1"], "TP2": s["TP2"], "Max_Move_Pts": max_mv, "Dist_To_TP1_Before_SL": dist_tp1, "R_Factor": s.get("R_Factor", np.nan), "ADX": s.get("ADX", np.nan), "Telegram_Sent": tg_st, "Alert_Note": note})
     if not new_rows and updated == 0: return 0
     df_out = pd.concat([pd.DataFrame(new_rows, columns=JOURNAL_COLUMNS), df_ex], ignore_index=True) if new_rows else df_ex
     df_out.to_csv(JOURNAL_FILE, index=False)
-    print(f"Journal updated: +{len(new_rows)} new, {updated} updated ({timeframe_label}).")
     return len(new_rows) + updated
 
 # ==============================================================================
@@ -638,7 +627,7 @@ def evaluate_5m_v14(symbol: str, df_5m_raw: pd.DataFrame, asset_type: str = "STO
 
 def evaluate_1h_crossover(symbol: str, df_base_raw: pd.DataFrame, asset_type: str = "STOCK", enforce_age_guard: bool = True):
     try:
-        is_nse, is_index = asset_type in ("INDEX", "STOCK"), asset_type == "INDEX"
+        is_nse = asset_type in ("INDEX", "STOCK")
         df_base = normalize_ist(df_base_raw, restrict_nse_hours=is_nse)
         df_30m, df_1h = drop_unclosed_bar(resample_ohlcv(df_base, "30min", is_nse), 30), drop_unclosed_bar(resample_ohlcv(df_base, "60min", is_nse), 60)
         if len(df_30m) < EMA_SLOW_30M_LEN + 5 or len(df_1h) < 50 or (enforce_age_guard and not is_candle_fresh(df_1h.index[-1], 60, MAX_SIGNAL_AGE_MINUTES)): return None
@@ -671,7 +660,7 @@ def evaluate_1h_crossover(symbol: str, df_base_raw: pd.DataFrame, asset_type: st
     except Exception: return None
 
 # ==============================================================================
-# 8. UNIFIED SCAN ENGINES
+# 8. UNIFIED SCAN ENGINES (SCANS ALL ACTIVE MCX FUTURES + NSE F&O)
 # ==============================================================================
 def _scan_one_upstox_5m(symbol: str, ikey: str, asset_type: str, token: str, enforce_age_guard: bool):
     df_intra = upstox_fetch_intraday_candles(ikey, "minutes", 5, token)
@@ -691,7 +680,7 @@ def scan_5m_signals_engine(fno_symbols: list[str], run_nse: bool, run_comm: bool
     if use_upstox:
         nse_eq_map, mcx_fut_map, _ = load_upstox_instrument_maps()
         if run_comm and mcx_fut_map:
-            with ThreadPoolExecutor(max_workers=4) as ex:
+            with ThreadPoolExecutor(max_workers=6) as ex:
                 for f in as_completed([ex.submit(_scan_one_upstox_5m, n, ik, "COMMODITY", upstox_token, enforce_age_guard) for n, ik in mcx_fut_map.items()]):
                     if f.result(): results.append(f.result())
         if run_nse:
@@ -807,8 +796,9 @@ def process_5ema_entries_and_tracking(new_signals_5m: list[dict], upstox_token: 
             if ikey: df = upstox_fetch_combined_candles(ikey, "minutes", 5, 3, upstox_token)
         if df is None or df.empty:
             tk = MAJOR_INDICES.get(sym) if atype == "INDEX" else (COMMODITY_FUTURES.get(sym) if atype == "COMMODITY" else f"{sym}.NS")
-            try: df = extract_ticker_df(yf.download(tk, period="3d", interval="5m", auto_adjust=False, progress=False), tk)
-            except Exception: df = pd.DataFrame()
+            if tk:
+                try: df = extract_ticker_df(yf.download(tk, period="3d", interval="5m", auto_adjust=False, progress=False), tk)
+                except Exception: df = pd.DataFrame()
         if df is None or df.empty or len(df) < 10: continue
 
         df = normalize_ist(df, restrict_nse_hours=(atype in ("INDEX", "STOCK")))
@@ -866,7 +856,7 @@ def process_5ema_entries_and_tracking(new_signals_5m: list[dict], upstox_token: 
     return items
 
 # ==============================================================================
-# 10. PORTAL JSON MERGE (WITH ALL 14 INDICES), TELEGRAM & RUNNERS
+# 10. PORTAL JSON MERGE (EXPORTS ALL INDICES + ALL ACTIVE MCX FUTURES)
 # ==============================================================================
 def _merge_same_day_signals(existing_list: list[dict], new_list: list[dict], today_tag: str) -> list[dict]:
     merged = {}
@@ -889,7 +879,13 @@ def export_portal_data_json(now_str: str, source: str, sent_info: dict, sector_d
     nse_eq_map, mcx_fut_map, _ = load_upstox_instrument_maps()
     ik = {**ALL_TICKER_INDEX_KEYS, **mcx_fut_map, **nse_eq_map}
     today_tag = datetime.now(IST).strftime("%d-%b")
-    existing.update({"updated_at_ist": now_str, "data_source": source, "sentiment": sent_info, "instrument_keys": ik})
+    existing.update({
+        "updated_at_ist": now_str,
+        "data_source": source,
+        "sentiment": sent_info,
+        "instrument_keys": ik,
+        "mcx_ticker_symbols": list(mcx_fut_map.keys())
+    })
     if sector_df is not None and not sector_df.empty: existing["sectors"] = json.loads(sector_df.to_json(orient="records"))
     if stock_flow_df is not None and not stock_flow_df.empty: existing["stock_flows"] = json.loads(stock_flow_df.to_json(orient="records"))
     if top_info:
@@ -899,7 +895,7 @@ def export_portal_data_json(now_str: str, source: str, sent_info: dict, sector_d
     if signals_1h is not None: existing["signals_1h"] = _merge_same_day_signals(existing.get("signals_1h", []), signals_1h, today_tag)
     with open(PORTAL_DATA_FILE, "w", encoding="utf-8") as fp:
         json.dump(_sanitize_json(existing), fp, ensure_ascii=False, allow_nan=False)
-    print(f"Exported {PORTAL_DATA_FILE} (5M today: {len(existing.get('signals_5m', []))}, 1H today: {len(existing.get('signals_1h', []))}).")
+    print(f"Exported {PORTAL_DATA_FILE} (MCX Futures: {len(mcx_fut_map)}, 5M: {len(existing.get('signals_5m', []))}, 1H: {len(existing.get('signals_1h', []))}).")
 
 def send_telegram_text(full_message: str):
     print(full_message)
