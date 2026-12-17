@@ -40,7 +40,7 @@ jobs:
       - name: Install Dependencies
         run: pip install --quiet yfinance pandas numpy requests cryptography
 
-      - name: Run 5 Minute Live Alert (Top Sectors + RVOL > 3.0)
+      - name: Run 5M Live Alert & 5 EMA Tracker
         if: >
           (github.event_name == 'repository_dispatch' && github.event.action == 'scan_5m') ||
           (github.event_name == 'workflow_dispatch' && (github.event.inputs.scan_mode == '5m' || github.event.inputs.scan_mode == 'both'))
@@ -54,7 +54,7 @@ jobs:
             python nifty200_v14_auto_scanner.py --mode 5m --market all
           fi
 
-      - name: Run 1 Hour Scan - NSE (4 Indices + F&O)
+      - name: Run 1 Hour Scan - NSE
         if: >
           (github.event_name == 'repository_dispatch' && github.event.action == 'scan_1h_nse') ||
           (github.event_name == 'workflow_dispatch' && (github.event.inputs.scan_mode == '1h' || github.event.inputs.scan_mode == 'both'))
@@ -68,21 +68,22 @@ jobs:
             python nifty200_v14_auto_scanner.py --mode 1h --market nse
           fi
 
-      - name: Run 1 Hour Scan - Commodities (MCX / Global)
+      - name: Run 1 Hour Scan - Commodities
         if: github.event_name == 'repository_dispatch' && github.event.action == 'scan_1h_comm'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python nifty200_v14_auto_scanner.py --mode 1h --market comm
 
-      - name: Save Trade Journal & Portal Snapshot to GitHub
+      - name: Save Trade Journal, Pending 5EMA & Portal Snapshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -f "trade_journal.csv" ] && git add trade_journal.csv
           [ -f "portal_data.json" ] && git add portal_data.json
+          [ -f "pending_5ema.json" ] && git add pending_5ema.json
           if ! git diff --staged --quiet; then
-            git commit -m "Auto-update MoneyFlow portal data & journal [skip ci]"
+            git commit -m "Auto-update MoneyFlow portal, 5EMA tracker & journal [skip ci]"
             for attempt in 1 2 3; do
               git pull --rebase origin main && git push && break
               sleep 3
