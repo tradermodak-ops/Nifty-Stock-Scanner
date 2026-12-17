@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MoneyFlow Portal — Live Sector Flow &amp; Signals</title>
+  <meta name="theme-color" content="#060b16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MoneyFlow" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #060b16;
+      --bg2: #0d1526;
+      --glass: rgba(15, 23, 42, 0.78);
+      --glass-border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --blue: #38bdf8;
+      --indigo: #6366f1;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(34,197,94,0.12), transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(56,189,248,0.13), transparent 36%),
+        radial-gradient(circle at 50% 90%, rgba(99,102,241,0.10), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 36px;
+    }
+    .container { max-width: 1380px; margin: 0 auto; padding: 14px 16px; }
+
+    /* Top Header */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--glass); backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border); border-radius: 16px; padding: 14px 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35); margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      box-shadow: 0 0 20px rgba(56,189,248,0.3);
+      animation: logoGlow 3.2s ease-in-out infinite;
+    }
+    @keyframes logoGlow {
+      0%,100% { box-shadow: 0 0 16px rgba(34,197,94,0.28); }
+      50% { box-shadow: 0 0 26px rgba(56,189,248,0.5); }
+    }
+    .brand h1 {
+      font-size: 1.28rem; font-weight: 800; letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #f8fafc, #38bdf8, #4ade80);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 0.76rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px; }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block;
+      box-shadow: 0 0 0 0 rgba(34,197,94,0.7); animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(34,197,94,0); }
+      100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+    }
+    .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      border: 1px solid var(--glass-border); background: rgba(30,41,59,0.75); color: #e2e8f0;
+    }
+    .pill.open { background: var(--green-soft); color: #86efac; border-color: rgba(34,197,94,0.4); }
+    .pill.closed { background: var(--red-soft); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+    .pill.api { background: rgba(99,102,241,0.22); color: #c7d2fe; border-color: rgba(99,102,241,0.45); }
+    .icon-btn {
+      background: rgba(30,41,59,0.85); border: 1px solid var(--glass-border); color: var(--text);
+      padding: 7px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      transition: all 0.18s;
+    }
+    .icon-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .icon-btn.active { background: rgba(56,189,248,0.18); border-color: var(--blue); color: var(--blue); }
+
+    /* Live 5s Ticker Strip */
+    .ticker-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-size: 0.75rem; color: var(--muted); margin: 0 4px 8px;
+    }
+    .ticker-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px;
+    }
+    .ticker-card {
+      background: var(--glass); border: 1px solid var(--glass-border); border-radius: 14px;
+      padding: 11px 13px; cursor: pointer; transition: transform 0.18s, border-color 0.2s, background 0.35s;
+      position: relative; overflow: hidden;
+    }
+    .ticker-card:hover { transform: translateY(-2px); border-color: rgba(56,189,248,0.6); }
+    .ticker-card.flash-up { animation: flashGreen 0.75s ease; }
+    .ticker-card.flash-dn { animation: flashRed 0.75s ease; }
+    @keyframes flashGreen { 0% { background: rgba(34,197,94,0.28); } 100% { background: var(--glass); } }
+    @keyframes flashRed { 0% { background: rgba(239,68,68,0.28); } 100% { background: var(--glass); } }
+    .tk-top { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+    .tk-price { font-size: 1.15rem; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+    .tk-chg { font-size: 0.77rem; font-weight: 700; margin-top: 2px; }
+    .up { color: #4ade80; }
+    .dn { color: #f87171; }
+    .fl { color: #cbd5e1; }
+
+    /* Control Ribbon */
+    .controls-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--glass); border: 1px solid var(--glass-border); border-radius: 14px;
+      padding: 10px 14px; margin-bottom: 14px;
+    }
+    .seg-group { display: inline-flex; background: rgba(2,6,23,0.75); border-radius: 10px; padding: 3px; border: 1px solid var(--glass-border); }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.78rem;
+      padding: 6px 13px; border-radius: 8px; cursor: pointer; transition: all 0.18s;
+    }
+    .seg-btn.active-bull { background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; }
+    .seg-btn.active-bear { background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; }
+    .seg-btn.active-all  { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; }
+    .ctrl-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 0.78rem; color: var(--muted); }
+    .ctrl-inline select, .ctrl-inline input[type="number"] {
+      background: #0b1220; color: var(--text); border: 1px solid var(--glass-border);
+      border-radius: 8px; padding: 5px 8px; font-size: 0.78rem; font-weight: 600;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1 0 auto; border: 1px solid var(--glass-border); background: var(--glass);
+      color: var(--muted); padding: 11px 16px; border-radius: 12px; font-weight: 700;
+      font-size: 0.85rem; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .tab-btn:hover { border-color: rgba(56,189,248,0.5); color: var(--text); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(34,197,94,0.18));
+      border-color: var(--blue); color: #fff; box-shadow: 0 6px 20px rgba(56,189,248,0.16);
+    }
+    .tab-panel { display: none; animation: fadeIn 0.24s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1.85fr; gap: 14px; margin-bottom: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .card {
+      background: var(--glass); backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border); border-radius: 16px; padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 0.95rem; font-weight: 700; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .kpi { background: rgba(15,23,42,0.82); border: 1px solid var(--glass-border); border-radius: 14px; padding: 13px 15px; }
+    .kpi-lbl { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.32rem; font-weight: 800; margin-top: 4px; }
+
+    /* Gauge */
+    .gauge-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 0; }
+    .gauge-svg { width: 220px; height: 130px; }
+    .gauge-needle { transform-origin: 110px 112px; transition: transform 0.7s cubic-bezier(.22,1,.36,1); }
+    .gauge-label { font-size: 1.12rem; font-weight: 800; margin-top: 4px; }
+
+    /* Sector Heatmap */
+    .heatmap-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 9px;
+    }
+    .hm-tile {
+      border-radius: 12px; padding: 11px 12px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.12); transition: transform 0.16s, box-shadow 0.16s;
+    }
+    .hm-tile:hover { transform: scale(1.025); box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+    .hm-tile.selected { outline: 2px solid #38bdf8; }
+    .hm-name { font-size: 0.8rem; font-weight: 800; color: #fff; }
+    .hm-flow { font-size: 0.95rem; font-weight: 800; margin-top: 4px; }
+    .hm-meta { font-size: 0.71rem; opacity: 0.88; margin-top: 3px; }
+    .top-sec-banners { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .sec-banner { padding: 11px 14px; border-radius: 12px; font-size: 0.82rem; font-weight: 600; }
+    .sec-banner.bull { background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.35); color: #bbf7d0; }
+    .sec-banner.bear { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.35); color: #fecaca; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--glass-border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th {
+      background: rgba(2,6,23,0.85); color: var(--muted); text-align: left;
+      padding: 10px 11px; font-weight: 700; font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    td { padding: 10px 11px; border-top: 1px solid rgba(148,163,184,0.1); white-space: nowrap; }
+    tr:hover td { background: rgba(56,189,248,0.06); }
+    .sym-link {
+      color: #38bdf8; font-weight: 800; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .sym-link:hover { text-decoration: underline; color: #7dd3fc; }
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .tag.buy { background: var(--green-soft); color: #4ade80; }
+    .tag.sell { background: var(--red-soft); color: #f87171; }
+    .tag.sent { background: rgba(34,197,94,0.2); color: #86efac; }
+    .tag.notsent { background: rgba(148,163,184,0.16); color: #cbd5e1; }
+    .tag.tp { background: rgba(34,197,94,0.24); color: #4ade80; }
+    .tag.sl { background: rgba(239,68,68,0.24); color: #f87171; }
+    .tag.run { background: rgba(245,158,11,0.18); color: #fcd34d; }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 0.8rem;
+      cursor: pointer; transition: all 0.18s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.12); }
+    .btn-green { background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, #b91c1c, #ef4444); color: #fff; }
+    .btn-ghost { background: rgba(30,41,59,0.85); color: var(--text); border: 1px solid var(--glass-border); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .input-box {
+      width: 100%; background: #091020; border: 1px solid var(--glass-border); color: var(--text);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; font-family: inherit;
+    }
+
+    /* Admin Lock Box */
+    .lock-box {
+      max-width: 440px; margin: 28px auto; text-align: center;
+      background: rgba(15,23,42,0.9); border: 1px solid rgba(245,158,11,0.35);
+      border-radius: 18px; padding: 28px 22px;
+    }
+    .admin-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 14px; margin-bottom: 14px; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .filter-row select {
+      background: #091020; color: var(--text); border: 1px solid var(--glass-border);
+      border-radius: 9px; padding: 7px 10px; font-size: 0.8rem; font-weight: 600;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.82); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; z-index: 999; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 980px; background: #0c1425; border: 1px solid var(--glass-border);
+      border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .modal.small { max-width: 480px; }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 16px; background: rgba(15,23,42,0.95); border-bottom: 1px solid var(--glass-border);
+    }
+    .modal-body { padding: 14px 16px; }
+    #tvChartContainer { width: 100%; height: 500px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 1200;
+      background: #0f172a; border: 1px solid var(--blue); color: #fff;
+      padding: 11px 16px; border-radius: 12px; font-size: 0.83rem; font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.5); display: none;
+    }
+    .footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 24px; }
+
+    @media (max-width: 860px) {
+      .grid-2, .top-sec-banners, .admin-grid { grid-template-columns: 1fr; }
+      #tvChartContainer { height: 380px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="/icon.svg" alt="MoneyFlow Logo" class="brand-logo" />
+      <div>
+        <h1>MoneyFlow Portal</h1>
+        <div class="brand-sub">
+          <span><span class="pulse-dot"></span><span id="lastScanTime">Loading market snapshot...</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="badge-row">
+      <span id="nseBadge" class="pill">NSE</span>
+      <span id="mcxBadge" class="pill">MCX</span>
+      <span id="sourceBadge" class="pill api">DATA: --</span>
+      <button id="liveToggleBtn" class="icon-btn active" onclick="toggleLive5s()">⚡ 5s Live: ON</button>
+      <button class="icon-btn" onclick="openSettingsModal()">🕒 Settings</button>
+      <button class="icon-btn" onclick="loadPortalData(true)">🔄 Refresh</button>
+    </div>
+  </header>
+
+  <!-- 5-SECOND LIVE TICKER BAR -->
+  <div class="ticker-head">
+    <span>⚡ <b>Live Market Ticker</b> (5-Second Auto-Flash • Click any card for TradingView Chart)</span>
+    <span id="tickTimeLabel">Syncing live prices...</span>
+  </div>
+  <div id="tickerGrid" class="ticker-grid"></div>
+
+  <!-- SENTIMENT & FILTER RIBBON -->
+  <div class="controls-bar">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span style="font-size:0.78rem;font-weight:700;color:var(--muted);">Sentiment Mode:</span>
+      <div class="seg-group">
+        <button id="modeBull" class="seg-btn" onclick="setSentimentMode('BULLISH')">🟢 Bullish</button>
+        <button id="modeBear" class="seg-btn" onclick="setSentimentMode('BEARISH')">🔴 Bearish</button>
+        <button id="modeAll"  class="seg-btn" onclick="setSentimentMode('ALL')">🌐 All</button>
+      </div>
+    </div>
+    <div class="ctrl-inline">
+      <label>Top Sectors:
+        <select id="topNSel" onchange="renderAllViews()">
+          <option value="2">Top 2</option>
+          <option value="3" selected>Top 3</option>
+        </select>
+      </label>
+      <label>Min RVOL (&gt;):
+        <input id="minRvolInput" type="number" min="1.5" max="6" step="0.25" value="3.0" style="width:68px;" onchange="renderAllViews()" />
+      </label>
+      <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+        <input id="linkSectorChk" type="checkbox" checked onchange="renderAllViews()" />
+        <span>Link Top Sectors to 5M Alert</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('sector', this)">💰 Sector Money Flow</button>
+    <button class="tab-btn" onclick="switchTab('m5', this)">⚡ 5 Minute Live Alert <span id="cnt5m"></span></button>
+    <button class="tab-btn" onclick="switchTab('h1', this)">🚀 1 Hour Scan <span id="cnt1h"></span></button>
+    <button class="tab-btn" id="journalTabBtn" onclick="switchTab('journal', this)">🔒 Trade Journal &amp; Admin</button>
+  </nav>
+
+  <!-- TAB 1: SECTOR MONEY FLOW -->
+  <section id="tab-sector" class="tab-panel active">
+    <div class="top-sec-banners">
+      <div id="topBullBanner" class="sec-banner bull">🟢 Top Bullish Sectors: Loading...</div>
+      <div id="topBearBanner" class="sec-banner bear">🔴 Top Bearish Sectors: Loading...</div>
+    </div>
+
+    <div class="grid-4">
+      <div class="kpi"><div class="kpi-lbl">💵 Total F&amp;O Turnover</div><div id="kpiTurnover" class="kpi-val">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">🟢 Advancing Stocks</div><div id="kpiAdv" class="kpi-val up">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">🔴 Declining Stocks</div><div id="kpiDec" class="kpi-val dn">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">⚡ Active 5M Alert Signals</div><div id="kpi5m" class="kpi-val">—</div></div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Sentiment Speedometer Gauge -->
+      <div class="card">
+        <div class="card-title">
+          <span>🧭 Live Market Sentiment Meter</span>
+          <span id="autoSentPill" class="pill">AUTO</span>
+        </div>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 220 130">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ef4444"/>
+                <stop offset="50%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#22c55e"/>
+              </linearGradient>
+            </defs>
+            <path d="M 22 112 A 88 88 0 0 1 198 112" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="18" stroke-linecap="round"/>
+            <path d="M 22 112 A 88 88 0 0 1 198 112" fill="none" stroke="url(#gaugeGrad)" stroke-width="18" stroke-linecap="round"/>
+            <g id="gaugeNeedle" class="gauge-needle" transform="rotate(0)">
+              <polygon points="106,112 114,112 110,32" fill="#f8fafc"/>
+              <circle cx="110" cy="112" r="9" fill="#38bdf8" stroke="#060b16" stroke-width="3"/>
+            </g>
+          </svg>
+          <div id="gaugeText" class="gauge-label">—</div>
+          <div id="gaugeSub" style="font-size:0.78rem;color:var(--muted);margin-top:4px;text-align:center;">NIFTY 50 vs 5m 20 EMA &amp; Day Open</div>
+        </div>
+      </div>
+
+      <!-- Net Money Flow Bar Chart -->
+      <div class="card">
+        <div class="card-title"><span>📊 Net Sector Money Flow (₹ Crore)</span></div>
+        <div style="height:220px;"><canvas id="sectorBarChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Interactive Sector Heatmap -->
+    <div class="card">
+      <div class="card-title">
+        <span>🔥 Interactive Sector Money Flow Heatmap</span>
+        <span style="font-size:0.75rem;color:var(--muted);">Tap any sector tile to inspect live stocks below</span>
+      </div>
+      <div id="sectorHeatmap" class="heatmap-grid"></div>
+    </div>
+
+    <!-- Sector Stock Drill-down -->
+    <div class="card">
+      <div class="card-title">
+        <span id="drillTitle">🔍 Sector Constituents (5-Sec Live LTP)</span>
+        <span style="font-size:0.75rem;color:var(--muted);">Click any symbol to open TradingView Chart</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Symbol (Chart)</th><th>Live LTP</th><th>% Chg</th><th>Turnover (₹ Cr)</th><th>Net Flow (₹ Cr)</th><th>Volume</th>
+            </tr>
+          </thead>
+          <tbody id="drillBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 5 MINUTE LIVE ALERT -->
+  <section id="tab-m5" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>⚡ 5 Minute Live Alert (Top Money-Flow Sectors + RVOL Filter)</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="scope5m" class="icon-btn" onchange="render5mTable()">
+            <option value="eligible">Alert-Eligible Only (Top Sectors)</option>
+            <option value="all">Show All Detected (BUY &amp; SELL)</option>
+          </select>
+          <button id="btnSend5m" class="btn btn-green" onclick="manualSendTelegram('5M')" disabled>🔒 Telegram Locked</button>
+          <button class="btn btn-ghost" onclick="exportSignalsCsv('5M')">📥 CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Symbol (5m Chart)</th><th>Sector</th><th>Side</th><th>Signal Rate</th>
+              <th>Live LTP</th><th>Move</th><th>Status</th><th>RVOL</th>
+              <th>ADX</th><th>SL</th><th>TP 1</th><th>TP 2</th><th>Candle (IST)</th>
+            </tr>
+          </thead>
+          <tbody id="body5m"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: 1 HOUR SCAN -->
+  <section id="tab-h1" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>🚀 1 Hour Scan (60m 30 EMA × 30m 200 EMA Crossover)</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="scope1h" class="icon-btn" onchange="render1hTable()">
+            <option value="eligible">Sentiment Aligned</option>
+            <option value="all">Show All (BUY &amp; SELL)</option>
+          </select>
+          <button id="btnSend1h" class="btn btn-green" onclick="manualSendTelegram('1H')" disabled>🔒 Telegram Locked</button>
+          <button class="btn btn-ghost" onclick="exportSignalsCsv('1H')">📥 CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Symbol (1H Chart)</th><th>Sector</th><th>Side</th><th>Signal Rate</th>
+              <th>Live LTP</th><th>Move</th><th>Status</th><th>60m 30 EMA</th>
+              <th>30m 200 EMA</th><th>ADX</th><th>SL</th><th>TP 1</th><th>TP 2</th><th>Candle (IST)</th>
+            </tr>
+          </thead>
+          <tbody id="body1h"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TRADE JOURNAL & ADMIN VAULT -->
+  <section id="tab-journal" class="tab-panel">
+    <div id="adminLockScreen" class="lock-box">
+      <div style="font-size:2.2rem;margin-bottom:8px;">🔐</div>
+      <h2 style="font-size:1.15rem;margin-bottom:6px;">Admin Access Required</h2>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;">
+        Trade Journal, Live Profit/Loss Tracker, Telegram Controls &amp; 30-Day Upstox API Manager are strictly Admin-Only.
+      </p>
+      <input id="adminPinInput" type="password" class="input-box" placeholder="Enter Admin PIN" onkeydown="if(event.key==='Enter') unlockAdmin()" />
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:10px;" onclick="unlockAdmin()">🔓 Unlock Admin Vault</button>
+      <div id="pinErrMsg" style="color:var(--red);font-size:0.8rem;margin-top:8px;"></div>
+    </div>
+
+    <div id="adminContent" style="display:none;">
+      <div class="admin-grid">
+        <!-- Upstox 30-Day Token Manager & Trigger -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-title">
+            <span>🔑 Upstox API Manager (30-Day)</span>
+            <button class="icon-btn" onclick="lockAdmin()">🔒 Lock</button>
+          </div>
+          <div id="tokenStatusBox" style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">Checking vault...</div>
+          <textarea id="upstoxTokenInput" class="input-box" rows="3" placeholder="Paste Upstox Analytics / Access Token (eyJ...)"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="saveUpstoxToken()">🧪 Test &amp; Save Token</button>
+            <button class="btn btn-ghost" onclick="triggerGitHubScan('scan_5m')">⚡ Force 5M Scan</button>
+            <button class="btn btn-ghost" onclick="triggerGitHubScan('scan_1h_nse')">🚀 Force 1H Scan</button>
+          </div>
+        </div>
+
+        <!-- Journal Performance Donut + KPIs -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-title">
+            <span>📊 Trade Journal Analytics (Live 5s LTP)</span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-ghost" onclick="loadAdminJournal()">🔄 Reload</button>
+              <button class="btn btn-ghost" onclick="exportJournalCsv()">📥 CSV</button>
+              <button class="btn btn-danger" onclick="clearAdminJournal()">🗑️ Clear</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+            <div style="width:140px;height:140px;"><canvas id="journalDonutChart"></canvas></div>
+            <div style="flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;">
+              <div class="kpi"><div class="kpi-lbl">Total Logged</div><div id="jkTotal" class="kpi-val">0</div></div>
+              <div class="kpi"><div class="kpi-lbl">✅ Sent to TG</div><div id="jkSent" class="kpi-val up">0</div></div>
+              <div class="kpi"><div class="kpi-lbl">⏭️ Not Sent</div><div id="jkNotSent" class="kpi-val">0</div></div>
+              <div class="kpi"><div class="kpi-lbl">🎯 Target Hit</div><div id="jkTp" class="kpi-val up">0</div></div>
+              <div class="kpi"><div class="kpi-lbl">🛑 SL Hit</div><div id="jkSl" class="kpi-val dn">0</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Complete Journal Table (Bullish + Bearish + Telegram Status) -->
+      <div class="card">
+        <div class="filter-row">
+          <select id="jfDate" onchange="renderJournalTable()"><option value="ALL">All Dates</option></select>
+          <select id="jfTf" onchange="renderJournalTable()"><option value="ALL">All TF</option><option value="5M">5M</option><option value="1H">1H</option></select>
+          <select id="jfSec" onchange="renderJournalTable()"><option value="ALL">All Sectors</option></select>
+          <select id="jfSide" onchange="renderJournalTable()"><option value="ALL">All Signals</option><option value="BUY">BUY</option><option value="SELL">SELL</option></select>
+          <select id="jfTg" onchange="renderJournalTable()"><option value="ALL">All Telegram</option><option value="YES">✅ Sent Only</option><option value="NO">⏭️ Not Sent Only</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th><th>Time (IST)</th><th>TF</th><th>Sector</th><th>Symbol (Chart)</th>
+                <th>Side</th><th>Telegram</th><th>Signal Rate</th><th>Live LTP</th>
+                <th>Points / %</th><th>SL</th><th>TP 1</th><th>TP 2</th><th>Status</th><th>RVOL</th><th>Filter Reason</th>
+              </tr>
+            </thead>
+            <tbody id="journalBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">MoneyFlow Portal — Created by R.Modak, Chandrakona Town</footer>
+</div>
+
+<!-- IN-APP TRADINGVIEW CHART MODAL -->
+<div id="tvModal" class="modal-backdrop" onclick="if(event.target===this) closeTvModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div style="font-weight:800;font-size:0.95rem;" id="tvModalTitle">TradingView Chart</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a id="tvExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none;">Open in TradingView ↗</a>
+        <button class="icon-btn" onclick="closeTvModal()">✕ Close</button>
+      </div>
+    </div>
+    <div class="modal-body" style="padding:0;">
+      <div id="tvChartContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL (TRADING HOURS & TRADINGVIEW LAYOUT ID) -->
+<div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettingsModal()">
+  <div class="modal small">
+    <div class="modal-head">
+      <div style="font-weight:800;">🕒 Trading Hours &amp; TradingView Settings</div>
+      <button class="icon-btn" onclick="closeSettingsModal()">✕</button>
+    </div>
+    <div class="modal-body" style="display:grid;gap:12px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div><label style="font-size:0.75rem;color:var(--muted);">NSE Open (IST)</label><input id="cfgNseOpen" class="input-box" value="09:15"/></div>
+        <div><label style="font-size:0.75rem;color:var(--muted);">NSE Close (IST)</label><input id="cfgNseClose" class="input-box" value="15:30"/></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div><label style="font-size:0.75rem;color:var(--muted);">MCX Open (IST)</label><input id="cfgMcxOpen" class="input-box" value="09:00"/></div>
+        <div><label style="font-size:0.75rem;color:var(--muted);">MCX Close (IST)</label><input id="cfgMcxClose" class="input-box" value="23:55"/></div>
+      </div>
+      <div>
+        <label style="font-size:0.75rem;color:var(--muted);">TradingView Custom Layout ID (Optional)</label>
+        <input id="cfgTvLayout" class="input-box" placeholder="e.g. AbCd1234 (leave blank for default)" />
+      </div>
+      <button class="btn btn-green" style="justify-content:center;" onclick="saveSettings()">💾 Save Preferences</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+// ==============================================================================
+// STATE & CONFIGURATION
+// ==============================================================================
+let portalData = null;
+let liveQuotes = {};
+let prevPrices = {};
+let selectedSentiment = null; // 'BULLISH' | 'BEARISH' | 'ALL'
+let selectedDrillSector = null;
+let live5sEnabled = true;
+let adminPin = sessionStorage.getItem("mf_admin_pin") || "";
+let journalRows = [];
+let sectorChartInstance = null;
+let donutChartInstance = null;
+
+const DEFAULT_CFG = { nseOpen: "09:15", nseClose: "15:30", mcxOpen: "09:00", mcxClose: "23:55", tvLayout: "" };
+let userCfg = Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem("mf_portal_cfg") || "{}"));
+
+const TV_MAP = {
+  "NIFTY 50": "NSE:NIFTY",
+  "BANK NIFTY": "NSE:BANKNIFTY",
+  "FIN NIFTY": "NSE:CNXFINANCE",
+  "MIDCAP NIFTY": "NSE:NIFTY_MID_SELECT",
+  "GOLD FUTURE (MCX)": "MCX:GOLD1!",
+  "SILVER FUTURE (MCX)": "MCX:SILVER1!",
+  "CRUDE OIL FUTURE (MCX)": "MCX:CRUDEOIL1!",
+  "NATURAL GAS FUTURE (MCX)": "MCX:NATURALGAS1!",
+  "GOLD FUTURE (COMEX)": "COMEX:GC1!",
+  "SILVER FUTURE (COMEX)": "COMEX:SI1!",
+  "CRUDE OIL FUTURE (NYMEX)": "NYMEX:CL1!",
+  "NATURAL GAS FUTURE (NYMEX)": "NYMEX:NG1!"
+};
+
+function getTvSymbol(symbol, assetType) {
+  const u = String(symbol || "").trim().toUpperCase();
+  if (TV_MAP[u]) return TV_MAP[u];
+  if (assetType === "COMMODITY") return `MCX:${u.split(" ")[0]}1!`;
+  return "NSE:" + u.replace(/&/g, "_").replace(/-/g, "_");
+}
+
+function getTvExternalUrl(symbol, assetType, interval = "5") {
+  const tvSym = getTvSymbol(symbol, assetType);
+  const lay = (userCfg.tvLayout || "").trim().replace(/^\/|\/$/g, "");
+  const base = lay ? `https://www.tradingview.com/chart/${lay}/` : "https://www.tradingview.com/chart/";
+  return `${base}?symbol=${encodeURIComponent(tvSym)}&interval=${interval}`;
+}
+
+function showToast(msg, ms = 3200) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = "none"; }, ms);
+}
+
+// ==============================================================================
+// SESSION BADGES & SETTINGS
+// ==============================================================================
+function updateSessionBadges() {
+  const d = new Date(Date.now() + 5.5 * 3600 * 1000);
+  const wd = d.getUTCDay(); // 0=Sun, 6=Sat
+  const hhmm = String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+  const isWknd = wd === 0 || wd === 6;
+
+  const nseOpen = !isWknd && hhmm >= userCfg.nseOpen && hhmm <= userCfg.nseClose;
+  const mcxOpen = !isWknd && hhmm >= userCfg.mcxOpen && hhmm <= userCfg.mcxClose;
+
+  const nb = document.getElementById("nseBadge");
+  nb.className = "pill " + (nseOpen ? "open" : "closed");
+  nb.textContent = `NSE ${nseOpen ? "OPEN" : "CLOSED"} (${userCfg.nseOpen}–${userCfg.nseClose})`;
+
+  const mb = document.getElementById("mcxBadge");
+  mb.className = "pill " + (mcxOpen ? "open" : "closed");
+  mb.textContent = `MCX ${mcxOpen ? "OPEN" : "CLOSED"} (${userCfg.mcxOpen}–${userCfg.mcxClose})`;
+}
+
+function openSettingsModal() {
+  document.getElementById("cfgNseOpen").value = userCfg.nseOpen;
+  document.getElementById("cfgNseClose").value = userCfg.nseClose;
+  document.getElementById("cfgMcxOpen").value = userCfg.mcxOpen;
+  document.getElementById("cfgMcxClose").value = userCfg.mcxClose;
+  document.getElementById("cfgTvLayout").value = userCfg.tvLayout || "";
+  document.getElementById("settingsModal").classList.add("open");
+}
+function closeSettingsModal() { document.getElementById("settingsModal").classList.remove("open"); }
+function saveSettings() {
+  userCfg = {
+    nseOpen: document.getElementById("cfgNseOpen").value.trim() || "09:15",
+    nseClose: document.getElementById("cfgNseClose").value.trim() || "15:30",
+    mcxOpen: document.getElementById("cfgMcxOpen").value.trim() || "09:00",
+    mcxClose: document.getElementById("cfgMcxClose").value.trim() || "23:55",
+    tvLayout: document.getElementById("cfgTvLayout").value.trim()
+  };
+  localStorage.setItem("mf_portal_cfg", JSON.stringify(userCfg));
+  updateSessionBadges();
+  closeSettingsModal();
+  showToast("✅ Settings saved!");
+}
+
+// ==============================================================================
+// IN-APP TRADINGVIEW CHART MODAL
+// ==============================================================================
+function openTvModal(symbol, assetType, interval = "5") {
+  const tvSym = getTvSymbol(symbol, assetType);
+  document.getElementById("tvModalTitle").textContent = `${symbol} — ${interval === "60" ? "1 Hour" : "5 Min"} Chart (${tvSym})`;
+  document.getElementById("tvExternalLink").href = getTvExternalUrl(symbol, assetType, interval);
+  const box = document.getElementById("tvChartContainer");
+  box.innerHTML = "";
+  document.getElementById("tvModal").classList.add("open");
+
+  if (typeof TradingView !== "undefined") {
+    new TradingView.widget({
+      autosize: true,
+      symbol: tvSym,
+      interval: interval,
+      timezone: "Asia/Kolkata",
+      theme: "dark",
+      style: "1",
+      locale: "en",
+      toolbar_bg: "#0c1425",
+      enable_publishing: false,
+      allow_symbol_change: true,
+      container_id: "tvChartContainer"
+    });
+  } else {
+    box.innerHTML = `<div style="padding:40px;text-align:center;color:#94a3b8;">Click <b>Open in TradingView ↗</b> above to launch chart.</div>`;
+  }
+}
+function closeTvModal() {
+  document.getElementById("tvModal").classList.remove("open");
+  document.getElementById("tvChartContainer").innerHTML = "";
+}
+
+// ==============================================================================
+// DATA LOADING & 5-SECOND LIVE QUOTE POLLING
+// ==============================================================================
+async function loadPortalData(manual = false) {
+  try {
+    const r = await fetch(`/api/portal?action=data&t=${Date.now()}`);
+    const j = await r.json();
+    if (!j.ready) {
+      document.getElementById("lastScanTime").textContent = "Waiting for first GitHub Actions scan...";
+      return;
+    }
+    portalData = j;
+    document.getElementById("lastScanTime").textContent = `Last Scan: ${j.updated_at_ist || "N/A"}`;
+    document.getElementById("sourceBadge").textContent = `DATA: ${j.data_source || "Upstox"}`;
+
+    if (!selectedSentiment) {
+      const autoS = (j.sentiment?.sentiment || "ALL").toUpperCase();
+      selectedSentiment = (autoS === "BULLISH" || autoS === "BEARISH") ? autoS : "ALL";
+    }
+    if (!selectedDrillSector && j.sectors && j.sectors.length) {
+      selectedDrillSector = j.sectors[0].Sector;
+    }
+
+    syncSentimentButtons();
+    renderAllViews();
+    await pollLiveQuotes();
+    if (manual) showToast("🔄 Market snapshot refreshed!");
+  } catch (e) {
+    if (manual) showToast("⚠️ Could not fetch portal data.");
+  }
+}
+
+function getTickerWatchlist() {
+  const keys = portalData?.instrument_keys || {};
+  const goldSym = keys["GOLD FUTURE (MCX)"] ? "GOLD FUTURE (MCX)" : "GOLD FUTURE (COMEX)";
+  const crudeSym = keys["CRUDE OIL FUTURE (MCX)"] ? "CRUDE OIL FUTURE (MCX)" : "CRUDE OIL FUTURE (NYMEX)";
+  return [
+    { sym: "NIFTY 50", label: "NIFTY 50", type: "INDEX", cur: "" },
+    { sym: "BANK NIFTY", label: "BANK NIFTY", type: "INDEX", cur: "" },
+    { sym: "FIN NIFTY", label: "FIN NIFTY", type: "INDEX", cur: "" },
+    { sym: "MIDCAP NIFTY", label: "MIDCAP NIFTY", type: "INDEX", cur: "" },
+    { sym: goldSym, label: "GOLD", type: "COMMODITY", cur: goldSym.includes("MCX") ? "₹" : "$" },
+    { sym: crudeSym, label: "CRUDE OIL", type: "COMMODITY", cur: crudeSym.includes("MCX") ? "₹" : "$" }
+  ];
+}
+
+function collectVisibleSymbols() {
+  const syms = new Set(getTickerWatchlist().map((w) => w.sym));
+  if (portalData) {
+    (portalData.signals_5m || []).forEach((s) => syms.add(s.Symbol));
+    (portalData.signals_1h || []).forEach((s) => syms.add(s.Symbol));
+    if (selectedDrillSector) {
+      (portalData.stock_flows || [])
+        .filter((x) => x.Sector === selectedDrillSector)
+        .forEach((x) => syms.add(x.Symbol));
+    }
+  }
+  if (adminPin && journalRows.length) {
+    journalRows.slice(0, 60).forEach((r) => syms.add(r.Symbol));
+  }
+  return Array.from(syms);
+}
+
+async function pollLiveQuotes() {
+  if (!live5sEnabled && Object.keys(liveQuotes).length > 0) return;
+  if (document.hidden) return;
+
+  const syms = collectVisibleSymbols();
+  const keyMap = portalData?.instrument_keys || {};
+  const mapParam = syms.map((s) => `${s}::${keyMap[s] || ""}`).join(",");
+  if (!mapParam) return;
+
+  try {
+    const r = await fetch(`/api/portal?action=quotes&map=${encodeURIComponent(mapParam)}&t=${Date.now()}`);
+    const j = await r.json();
+    if (j && j.quotes) {
+      for (const [sym, q] of Object.entries(j.quotes)) {
+        if (liveQuotes[sym]) prevPrices[sym] = liveQuotes[sym].ltp;
+        liveQuotes[sym] = q;
+      }
+      document.getElementById("tickTimeLabel").textContent = `Live (${j.source}) • ${j.tick_ist || ""}`;
+      renderTickerBar();
+      renderDrillDownTable();
+      render5mTable();
+      render1hTable();
+      if (adminPin) renderJournalTable();
+    }
+  } catch (e) {
+    // silent retry on next tick
+  }
+}
+
+function toggleLive5s() {
+  live5sEnabled = !live5sEnabled;
+  const b = document.getElementById("liveToggleBtn");
+  b.textContent = live5sEnabled ? "⚡ 5s Live: ON" : "⏸️ 5s Live: OFF";
+  b.classList.toggle("active", live5sEnabled);
+  if (live5sEnabled) pollLiveQuotes();
+}
+
+// ==============================================================================
+// RENDERING: TICKER BAR, GAUGE, HEATMAP, BAR CHART & DRILL-DOWN
+// ==============================================================================
+function renderTickerBar() {
+  const watch = getTickerWatchlist();
+  const grid = document.getElementById("tickerGrid");
+  grid.innerHTML = watch.map((w) => {
+    const q = liveQuotes[w.sym];
+    const prev = prevPrices[w.sym];
+    let flashCls = "";
+    if (q && prev != null && q.ltp !== prev) {
+      flashCls = q.ltp > prev ? "flash-up" : "flash-dn";
+    }
+    const priceStr = q ? `${w.cur}${Number(q.ltp).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "—";
+    const chg = q ? Number(q.chg_pct) : 0;
+    const chgCls = !q ? "fl" : (chg > 0 ? "up" : (chg < 0 ? "dn" : "fl"));
+    const arrow = !q ? "" : (chg > 0 ? "▲ " : (chg < 0 ? "▼ " : "• "));
+    const chgStr = q ? `${arrow}${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%` : "Loading...";
+    return `
+      <div class="ticker-card ${flashCls}" onclick="openTvModal('${w.sym.replace(/'/g, "\\'")}','${w.type}','5')">
+        <div class="tk-top"><span>${w.label}</span><span>↗ TV</span></div>
+        <div class="tk-price">${priceStr}</div>
+        <div class="tk-chg ${chgCls}">${chgStr}</div>
+      </div>`;
+  }).join("");
+}
+
+function setSentimentMode(mode) {
+  selectedSentiment = mode;
+  syncSentimentButtons();
+  renderAllViews();
+}
+
+function syncSentimentButtons() {
+  document.getElementById("modeBull").className = "seg-btn" + (selectedSentiment === "BULLISH" ? " active-bull" : "");
+  document.getElementById("modeBear").className = "seg-btn" + (selectedSentiment === "BEARISH" ? " active-bear" : "");
+  document.getElementById("modeAll").className  = "seg-btn" + (selectedSentiment === "ALL" ? " active-all" : "");
+}
+
+function renderGauge() {
+  const sInfo = portalData?.sentiment || {};
+  const autoS = (sInfo.sentiment || "ALL").toUpperCase();
+  document.getElementById("autoSentPill").textContent = `AUTO: ${autoS}`;
+
+  const angle = selectedSentiment === "BULLISH" ? 58 : (selectedSentiment === "BEARISH" ? -58 : 0);
+  document.getElementById("gaugeNeedle").setAttribute("transform", `rotate(${angle})`);
+  const gText = document.getElementById("gaugeText");
+  gText.textContent = selectedSentiment === "BULLISH" ? "🟢 BULLISH MODE" : (selectedSentiment === "BEARISH" ? "🔴 BEARISH MODE" : "🌐 ALL SIGNALS MODE");
+  gText.className = "gauge-label " + (selectedSentiment === "BULLISH" ? "up" : (selectedSentiment === "BEARISH" ? "dn" : "fl"));
+
+  if (sInfo.ltp) {
+    document.getElementById("gaugeSub").innerHTML =
+      `NIFTY 50: <b>${sInfo.ltp}</b> (${sInfo.chg_pct >= 0 ? "+" : ""}${sInfo.chg_pct}%) • 5m 20 EMA: <b>${sInfo.ema20}</b> • Open: <b>${sInfo.day_open}</b>`;
+  }
+}
+
+function renderSectorSection() {
+  if (!portalData) return;
+  const topN = Number(document.getElementById("topNSel").value || 3);
+  const topBull = (portalData.top_bullish_sectors || []).slice(0, topN);
+  const topBear = (portalData.top_bearish_sectors || []).slice(0, topN);
+
+  document.getElementById("topBullBanner").innerHTML = `🟢 <b>Top ${topN} Bullish Money-Flow Sectors (5M BUY):</b> ${topBull.join(", ") || "None"}`;
+  document.getElementById("topBearBanner").innerHTML = `🔴 <b>Top ${topN} Bearish Money-Flow Sectors (5M SELL):</b> ${topBear.join(", ") || "None"}`;
+
+  const stocks = portalData.stock_flows || [];
+  const totTo = stocks.reduce((a, b) => a + Number(b.Turnover_Cr || 0), 0);
+  const adv = stocks.filter((x) => Number(x.Chg_Pct) > 0).length;
+  const dec = stocks.filter((x) => Number(x.Chg_Pct) < 0).length;
+  document.getElementById("kpiTurnover").textContent = `₹${Math.round(totTo).toLocaleString("en-IN")} Cr`;
+  document.getElementById("kpiAdv").textContent = adv;
+  document.getElementById("kpiDec").textContent = dec;
+
+  const sectors = portalData.sectors || [];
+  // Heatmap
+  const maxAbs = Math.max(...sectors.map((s) => Math.abs(Number(s.Net_Money_Flow_Cr || 0))), 1);
+  document.getElementById("sectorHeatmap").innerHTML = sectors.map((s) => {
+    const nf = Number(s.Net_Money_Flow_Cr || 0);
+    const intensity = Math.min(0.85, 0.22 + (Math.abs(nf) / maxAbs) * 0.63);
+    const bg = nf >= 0 ? `rgba(22, 163, 74, ${intensity.toFixed(2)})` : `rgba(220, 38, 38, ${intensity.toFixed(2)})`;
+    const sel = s.Sector === selectedDrillSector ? "selected" : "";
+    return `
+      <div class="hm-tile ${sel}" style="background:${bg};" onclick="selectDrillSector('${s.Sector.replace(/'/g, "\\'")}')">
+        <div class="hm-name">${s.Sector}</div>
+        <div class="hm-flow">₹${nf >= 0 ? "+" : ""}${nf.toLocaleString("en-IN", { maximumFractionDigits: 1 })} Cr</div>
+        <div class="hm-meta">Avg: ${s.Avg_Chg_Pct >= 0 ? "+" : ""}${s.Avg_Chg_Pct}% • ${s.Adv}↑/${s.Dec}↓</div>
+        <div class="hm-meta" style="opacity:0.95;font-weight:700;">★ ${s.Top_Leader || ""}</div>
+      </div>`;
+  }).join("");
+
+  // Bar Chart
+  const ctx = document.getElementById("sectorBarChart");
+  if (sectorChartInstance) sectorChartInstance.destroy();
+  sectorChartInstance = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: sectors.map((s) => s.Sector),
+      datasets: [{
+        label: "Net Flow (₹ Cr)",
+        data: sectors.map((s) => Number(s.Net_Money_Flow_Cr || 0)),
+        backgroundColor: sectors.map((s) => Number(s.Net_Money_Flow_Cr) >= 0 ? "rgba(34,197,94,0.82)" : "rgba(239,68,68,0.82)"),
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } },
+        y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.12)" } }
+      }
+    }
+  });
+
+  renderDrillDownTable();
+}
+
+function selectDrillSector(sec) {
+  selectedDrillSector = sec;
+  renderSectorSection();
+  pollLiveQuotes();
+}
+
+function renderDrillDownTable() {
+  if (!portalData || !selectedDrillSector) return;
+  document.getElementById("drillTitle").textContent = `🔍 ${selectedDrillSector} — Constituent F&O Stocks (5s Live LTP)`;
+  const list = (portalData.stock_flows || [])
+    .filter((x) => x.Sector === selectedDrillSector)
+    .sort((a, b) => Number(b.Net_Flow_Cr) - Number(a.Net_Flow_Cr));
+
+  document.getElementById("drillBody").innerHTML = list.map((x) => {
+    const q = liveQuotes[x.Symbol];
+    const ltp = q ? Number(q.ltp) : Number(x.LTP);
+    const chg = q ? Number(q.chg_pct) : Number(x.Chg_Pct);
+    const cls = chg > 0 ? "up" : (chg < 0 ? "dn" : "fl");
+    return `
+      <tr>
+        <td><span class="sym-link" onclick="openTvModal('${x.Symbol}','STOCK','5')">${x.Symbol} ↗</span></td>
+        <td><b>₹${ltp.toFixed(2)}</b></td>
+        <td class="${cls}"><b>${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%</b></td>
+        <td>₹${Number(x.Turnover_Cr).toFixed(2)} Cr</td>
+        <td class="${Number(x.Net_Flow_Cr) >= 0 ? "up" : "dn"}">₹${Number(x.Net_Flow_Cr) >= 0 ? "+" : ""}${Number(x.Net_Flow_Cr).toFixed(2)} Cr</td>
+        <td>${Number(x.Volume || 0).toLocaleString("en-IN")}</td>
+      </tr>`;
+  }).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No stocks in this sector.</td></tr>`;
+}
+
+// ==============================================================================
+// SIGNAL FILTERING & 5M / 1H TABLES WITH 5s LIVE LTP & STATUS
+// ==============================================================================
+function filterSignalsClient(rawList, applySector, checkRvol) {
+  const topN = Number(document.getElementById("topNSel").value || 3);
+  const minRvol = Number(document.getElementById("minRvolInput").value || 3.0);
+  const topBull = new Set((portalData?.top_bullish_sectors || []).slice(0, topN));
+  const topBear = new Set((portalData?.top_bearish_sectors || []).slice(0, topN));
+
+  return (rawList || []).filter((s) => {
+    if (checkRvol && s.Type === "STOCK" && s.R_Factor != null && !(Number(s.R_Factor) > minRvol)) return false;
+    if (s.Type === "COMMODITY") return true;
+    if (selectedSentiment === "BULLISH") {
+      if (s.Side !== "BUY") return false;
+      if (s.Type === "STOCK" && applySector && topBull.size && !topBull.has(s.Sector)) return false;
+      return true;
+    }
+    if (selectedSentiment === "BEARISH") {
+      if (s.Side !== "SELL") return false;
+      if (s.Type === "STOCK" && applySector && topBear.size && !topBear.has(s.Sector)) return false;
+      return true;
+    }
+    // ALL mode
+    if (s.Type === "STOCK" && applySector) {
+      if (s.Side === "BUY" && topBull.size && !topBull.has(s.Sector)) return false;
+      if (s.Side === "SELL" && topBear.size && !topBear.has(s.Sector)) return false;
+    }
+    return true;
+  });
+}
+
+function calcLiveStatus(sigP, liveP, sl, tp1, tp2, side, dec = 2) {
+  if (liveP == null || Number.isNaN(liveP)) return { ltpTxt: "—", moveTxt: "—", statusHtml: `<span class="tag run">⏳ WAIT</span>` };
+  const diff = side === "BUY" ? (liveP - sigP) : (sigP - liveP);
+  const pct = sigP ? (diff / sigP) * 100 : 0;
+  let tagCls = "run", stTxt = "⏳ RUNNING";
+  if (side === "BUY") {
+    if (liveP >= tp2) { tagCls = "tp"; stTxt = "🎯 TP 2 HIT"; }
+    else if (liveP >= tp1) { tagCls = "tp"; stTxt = "✅ TP 1 HIT"; }
+    else if (liveP <= sl) { tagCls = "sl"; stTxt = "🛑 SL HIT"; }
+  } else {
+    if (liveP <= tp2) { tagCls = "tp"; stTxt = "🎯 TP 2 HIT"; }
+    else if (liveP <= tp1) { tagCls = "tp"; stTxt = "✅ TP 1 HIT"; }
+    else if (liveP >= sl) { tagCls = "sl"; stTxt = "🛑 SL HIT"; }
+  }
+  const mvCls = diff >= 0 ? "up" : "dn";
+  return {
+    ltpTxt: `<b>${liveP.toFixed(dec)}</b>`,
+    moveTxt: `<span class="${mvCls}"><b>${diff >= 0 ? "+" : ""}${diff.toFixed(dec)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)</b></span>`,
+    statusHtml: `<span class="tag ${tagCls}">${stTxt}</span>`
+  };
+}
+
+function render5mTable() {
+  if (!portalData) return;
+  const linkSec = document.getElementById("linkSectorChk").checked;
+  const eligible = filterSignalsClient(portalData.signals_5m || [], linkSec, true);
+  const scope = document.getElementById("scope5m").value;
+  const list = scope === "eligible" ? eligible : (portalData.signals_5m || []);
+
+  document.getElementById("cnt5m").textContent = `(${eligible.length})`;
+  document.getElementById("kpi5m").textContent = `${eligible.length} / ${(portalData.signals_5m || []).length}`;
+  updateAdminButtons();
+
+  document.getElementById("body5m").innerHTML = list.map((s) => {
+    const q = liveQuotes[s.Symbol];
+    const dec = (s.Type === "COMMODITY" && Number(s.LTP) < 15) ? 3 : 2;
+    const st = calcLiveStatus(Number(s.LTP), q ? Number(q.ltp) : null, Number(s.SL), Number(s.TP1), Number(s.TP2), s.Side, dec);
+    return `
+      <tr>
+        <td><span class="sym-link" onclick="openTvModal('${s.Symbol.replace(/'/g, "\\'")}','${s.Type}','5')">${s.Symbol} ↗</span></td>
+        <td>${s.Sector || "-"}</td>
+        <td><span class="tag ${s.Side === "BUY" ? "buy" : "sell"}">${s.Side === "BUY" ? "🟢 BUY" : "🔴 SELL"}</span></td>
+        <td>${s.LTP}</td>
+        <td>${st.ltpTxt}</td>
+        <td>${st.moveTxt}</td>
+        <td>${st.statusHtml}</td>
+        <td><b>${s.R_Factor != null ? `${Number(s.R_Factor).toFixed(2)}x 🔥` : "Index"}</b></td>
+        <td>${s.ADX}</td>
+        <td>${s.SL}</td>
+        <td>${s.TP1}</td>
+        <td>${s.TP2}</td>
+        <td>${s.Candle_IST}</td>
+      </tr>`;
+  }).join("") || `<tr><td colspan="13" style="text-align:center;padding:20px;color:var(--muted);">No 5-minute signals matched current filters.</td></tr>`;
+}
+
+function render1hTable() {
+  if (!portalData) return;
+  const eligible = filterSignalsClient(portalData.signals_1h || [], false, false);
+  const scope = document.getElementById("scope1h").value;
+  const list = scope === "eligible" ? eligible : (portalData.signals_1h || []);
+
+  document.getElementById("cnt1h").textContent = `(${eligible.length})`;
+  updateAdminButtons();
+
+  document.getElementById("body1h").innerHTML = list.map((s) => {
+    const q = liveQuotes[s.Symbol];
+    const dec = (s.Type === "COMMODITY" && Number(s.LTP) < 15) ? 3 : 2;
+    const st = calcLiveStatus(Number(s.LTP), q ? Number(q.ltp) : null, Number(s.SL), Number(s.TP1), Number(s.TP2), s.Side, dec);
+    return `
+      <tr>
+        <td><span class="sym-link" onclick="openTvModal('${s.Symbol.replace(/'/g, "\\'")}','${s.Type}','60')">${s.Symbol} ↗</span></td>
+        <td>${s.Sector || "-"}</td>
+        <td><span class="tag ${s.Side === "BUY" ? "buy" : "sell"}">${s.Side === "BUY" ? "🟢 BUY" : "🔴 SELL"}</span></td>
+        <td>${s.LTP}</td>
+        <td>${st.ltpTxt}</td>
+        <td>${st.moveTxt}</td>
+        <td>${st.statusHtml}</td>
+        <td>${s.EMA30_60m}</td>
+        <td>${s.EMA200_30m}</td>
+        <td>${s.ADX}</td>
+        <td>${s.SL}</td>
+        <td>${s.TP1}</td>
+        <td>${s.TP2}</td>
+        <td>${s.Candle_IST}</td>
+      </tr>`;
+  }).join("") || `<tr><td colspan="14" style="text-align:center;padding:20px;color:var(--muted);">No 1-hour EMA crossover signals matched.</td></tr>`;
+}
+
+function renderAllViews() {
+  renderGauge();
+  renderSectorSection();
+  render5mTable();
+  render1hTable();
+}
+
+// ==============================================================================
+// ADMIN VAULT, TRADE JOURNAL, TELEGRAM DISPATCH & UPSTOX TOKEN MANAGER
+// ==============================================================================
+function updateAdminButtons() {
+  const isAdmin = Boolean(adminPin);
+  const linkSec = document.getElementById("linkSectorChk").checked;
+  const el5 = portalData ? filterSignalsClient(portalData.signals_5m || [], linkSec, true) : [];
+  const el1 = portalData ? filterSignalsClient(portalData.signals_1h || [], false, false) : [];
+
+  const b5 = document.getElementById("btnSend5m");
+  const b1 = document.getElementById("btnSend1h");
+  b5.disabled = !isAdmin || el5.length === 0;
+  b1.disabled = !isAdmin || el1.length === 0;
+  b5.textContent = isAdmin ? `📤 Send 5M Alert (${el5.length})` : "🔒 Telegram Locked";
+  b1.textContent = isAdmin ? `📤 Send 1H Alert (${el1.length})` : "🔒 Telegram Locked";
+  document.getElementById("journalTabBtn").textContent = isAdmin ? "📒 Trade Journal (Live 5s)" : "🔒 Trade Journal & Admin";
+}
+
+async function unlockAdmin(silent = false) {
+  const pinVal = silent ? adminPin : document.getElementById("adminPinInput").value.trim();
+  if (!pinVal) return;
+  try {
+    const r = await fetch("/api/portal", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "auth_check", pin: pinVal })
+    });
+    const j = await r.json();
+    if (r.ok && j.ok) {
+      adminPin = pinVal;
+      sessionStorage.setItem("mf_admin_pin", adminPin);
+      document.getElementById("pinErrMsg").textContent = "";
+      document.getElementById("adminLockScreen").style.display = "none";
+      document.getElementById("adminContent").style.display = "block";
+      renderTokenStatus(j.token_active, j.token_meta);
+      updateAdminButtons();
+      await loadAdminJournal();
+      if (!silent) showToast("🔓 Admin Vault & Trade Journal Unlocked!");
+    } else {
+      adminPin = "";
+      sessionStorage.removeItem("mf_admin_pin");
+      if (!silent) document.getElementById("pinErrMsg").textContent = "❌ ভুল Admin PIN দেওয়া হয়েছে।";
+    }
+  } catch (e) {
+    if (!silent) document.getElementById("pinErrMsg").textContent = "Connection error.";
+  }
+}
+
+function lockAdmin() {
+  adminPin = "";
+  journalRows = [];
+  sessionStorage.removeItem("mf_admin_pin");
+  document.getElementById("adminLockScreen").style.display = "block";
+  document.getElementById("adminContent").style.display = "none";
+  document.getElementById("adminPinInput").value = "";
+  updateAdminButtons();
+  showToast("🔒 Admin Panel Locked.");
+}
+
+function renderTokenStatus(active, meta) {
+  const box = document.getElementById("tokenStatusBox");
+  if (!active) {
+    box.innerHTML = `<span class="dn">🟡 No active Upstox token saved. Using Yahoo Finance fallback.</span>`;
+    return;
+  }
+  const valDays = Number(meta?.validity_days || 30);
+  let daysMsg = `Updated: <b>${meta?.updated_at_ist || "Active"}</b>`;
+  if (meta?.updated_iso) {
+    const dt = new Date(meta.updated_iso);
+    const elapsed = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 86400000));
+    const left = Math.max(0, valDays - elapsed);
+    daysMsg += `<br/>📅 Day <b>${elapsed}</b> of ${valDays} (${left <= 3 ? `<span class="dn">⚠️ ${left} days left!</span>` : `<span class="up">${left} days remaining</span>`})`;
+  }
+  box.innerHTML = `<span class="up">🟢 Upstox API V3 Active</span> • ${daysMsg}`;
+}
+
+async function loadAdminJournal() {
+  if (!adminPin) return;
+  const r = await fetch("/api/portal", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "get_journal", pin: adminPin })
+  });
+  const j = await r.json();
+  if (r.ok && j.ok) {
+    journalRows = j.rows || [];
+    renderTokenStatus(j.token_active, j.token_meta);
+    populateJournalFilters();
+    renderJournalTable();
+    pollLiveQuotes();
+  }
+}
+
+function populateJournalFilters() {
+  const dates = Array.from(new Set(journalRows.map((r) => r.Date_IST).filter(Boolean)));
+  const secs = Array.from(new Set(journalRows.map((r) => r.Sector).filter(Boolean))).sort();
+  const dSel = document.getElementById("jfDate");
+  const sSel = document.getElementById("jfSec");
+  const prevD = dSel.value, prevS = sSel.value;
+  dSel.innerHTML = `<option value="ALL">All Dates</option>` + dates.map((d) => `<option value="${d}">${d}</option>`).join("");
+  sSel.innerHTML = `<option value="ALL">All Sectors</option>` + secs.map((s) => `<option value="${s}">${s}</option>`).join("");
+  if (dates.includes(prevD)) dSel.value = prevD;
+  if (secs.includes(prevS)) sSel.value = prevS;
+}
+
+function getFilteredJournal() {
+  const d = document.getElementById("jfDate").value;
+  const tf = document.getElementById("jfTf").value;
+  const sec = document.getElementById("jfSec").value;
+  const side = document.getElementById("jfSide").value;
+  const tg = document.getElementById("jfTg").value;
+
+  return journalRows.filter((r) => {
+    if (d !== "ALL" && r.Date_IST !== d) return false;
+    if (tf !== "ALL" && r.Timeframe !== tf) return false;
+    if (sec !== "ALL" && r.Sector !== sec) return false;
+    if (side !== "ALL" && r.Side !== side) return false;
+    const isYes = String(r.Telegram_Sent).toUpperCase() === "YES";
+    if (tg === "YES" && !isYes) return false;
+    if (tg === "NO" && isYes) return false;
+    return true;
+  });
+}
+
+function renderJournalTable() {
+  const rows = getFilteredJournal();
+  let sentCnt = 0, tpCnt = 0, slCnt = 0, runCnt = 0;
+
+  const html = rows.map((r) => {
+    const isYes = String(r.Telegram_Sent).toUpperCase() === "YES";
+    if (isYes) sentCnt++;
+    const q = liveQuotes[r.Symbol];
+    const dec = (r.Type === "COMMODITY" && Number(r.Signal_Price) < 15) ? 3 : 2;
+    const st = calcLiveStatus(Number(r.Signal_Price), q ? Number(q.ltp) : null, Number(r.SL), Number(r.TP1), Number(r.TP2), r.Side, dec);
+    if (st.statusHtml.includes("TP")) tpCnt++;
+    else if (st.statusHtml.includes("SL")) slCnt++;
+    else runCnt++;
+
+    const iv = r.Timeframe === "1H" ? "60" : "5";
+    return `
+      <tr>
+        <td>${r.Date_IST}</td>
+        <td>${r.Candle_Time_IST}</td>
+        <td><b>${r.Timeframe}</b></td>
+        <td>${r.Sector || "-"}</td>
+        <td><span class="sym-link" onclick="openTvModal('${String(r.Symbol).replace(/'/g, "\\'")}','${r.Type}','${iv}')">${r.Symbol} ↗</span></td>
+        <td><span class="tag ${r.Side === "BUY" ? "buy" : "sell"}">${r.Side === "BUY" ? "🟢 BUY" : "🔴 SELL"}</span></td>
+        <td><span class="tag ${isYes ? "sent" : "notsent"}">${isYes ? "✅ Sent" : "⏭️ Not Sent"}</span></td>
+        <td>${r.Signal_Price}</td>
+        <td>${st.ltpTxt}</td>
+        <td>${st.moveTxt}</td>
+        <td>${r.SL}</td>
+        <td>${r.TP1}</td>
+        <td>${r.TP2}</td>
+        <td>${st.statusHtml}</td>
+        <td>${r.R_Factor && r.R_Factor !== "nan" ? `${Number(r.R_Factor).toFixed(2)}x` : "-"}</td>
+        <td style="color:var(--muted);font-size:0.75rem;">${r.Alert_Note || ""}</td>
+      </tr>`;
+  }).join("");
+
+  document.getElementById("journalBody").innerHTML = html || `<tr><td colspan="16" style="text-align:center;padding:20px;color:var(--muted);">No journal entries match filters.</td></tr>`;
+  document.getElementById("jkTotal").textContent = rows.length;
+  document.getElementById("jkSent").textContent = sentCnt;
+  document.getElementById("jkNotSent").textContent = rows.length - sentCnt;
+  document.getElementById("jkTp").textContent = tpCnt;
+  document.getElementById("jkSl").textContent = slCnt;
+
+  const ctx = document.getElementById("journalDonutChart");
+  if (donutChartInstance) donutChartInstance.destroy();
+  donutChartInstance = new Chart(ctx, {
+    type: "doughnut",
+    data: {
+      labels: ["Target Hit", "SL Hit", "Running"],
+      datasets: [{
+        data: [tpCnt, slCnt, runCnt || (tpCnt + slCnt === 0 ? 1 : 0)],
+        backgroundColor: ["#22c55e", "#ef4444", "#f59e0b"],
+        borderWidth: 0
+      }]
+    },
+    options: { cutout: "66%", plugins: { legend: { display: false } } }
+  });
+}
+
+async function saveUpstoxToken() {
+  const tok = document.getElementById("upstoxTokenInput").value.trim();
+  if (!tok) return showToast("⚠️ Please paste your Upstox token first.");
+  showToast("🧪 Testing Upstox API V3 token...");
+  const r = await fetch("/api/portal", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "save_upstox", pin: adminPin, upstox_token: tok })
+  });
+  const j = await r.json();
+  if (r.ok && j.ok) {
+    document.getElementById("upstoxTokenInput").value = "";
+    renderTokenStatus(true, j.token_meta);
+    showToast("✅ Token verified, encrypted & saved!");
+    pollLiveQuotes();
+  } else {
+    showToast(`❌ ${j.error || "Token save failed"}`, 5000);
+  }
+}
+
+async function manualSendTelegram(tf) {
+  if (!adminPin || !portalData) return;
+  const linkSec = document.getElementById("linkSectorChk").checked;
+  const topN = Number(document.getElementById("topNSel").value || 3);
+  const rvolT = Number(document.getElementById("minRvolInput").value || 3.0);
+  const signals = tf === "5M"
+    ? filterSignalsClient(portalData.signals_5m || [], linkSec, true)
+    : filterSignalsClient(portalData.signals_1h || [], false, false);
+  const topSec = selectedSentiment === "BULLISH"
+    ? (portalData.top_bullish_sectors || []).slice(0, topN)
+    : (selectedSentiment === "BEARISH" ? (portalData.top_bearish_sectors || []).slice(0, topN) : []);
+
+  if (!signals.length) return showToast("No eligible signals to send.");
+  showToast(`📤 Sending ${tf} alert to Telegram...`);
+  const r = await fetch("/api/portal", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "send_telegram", pin: adminPin, timeframe: tf,
+      signals, sentiment: selectedSentiment, top_sectors: topSec, rvol_thresh: rvolT, top_n: topN
+    })
+  });
+  const j = await r.json();
+  if (r.ok && j.ok) {
+    showToast(`✅ Sent ${j.count} signal(s) to Telegram & updated Journal!`);
+    loadAdminJournal();
+  } else {
+    showToast(`❌ ${j.error || "Telegram send failed"}`, 5000);
+  }
+}
+
+async function triggerGitHubScan(evType) {
+  showToast(`⚡ Triggering GitHub Actions (${evType})...`);
+  const r = await fetch("/api/portal", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "trigger_scan", pin: adminPin, event_type: evType })
+  });
+  const j = await r.json();
+  showToast(r.ok && j.ok ? `✅ ${j.message}` : `❌ ${j.error || "Trigger failed"}`, 5000);
+}
+
+async function clearAdminJournal() {
+  if (!confirm("Are you sure you want to clear all saved Trade Journal entries?")) return;
+  const r = await fetch("/api/portal", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "clear_journal", pin: adminPin })
+  });
+  const j = await r.json();
+  if (r.ok && j.ok) {
+    journalRows = [];
+    renderJournalTable();
+    showToast("🗑️ Trade Journal cleared!");
+  } else {
+    showToast(`❌ ${j.error || "Clear failed"}`);
+  }
+}
+
+// ==============================================================================
+// CSV DOWNLOADS & TAB NAVIGATION
+// ==============================================================================
+function downloadCsv(filename, rows) {
+  if (!rows.length) return showToast("No data to export.");
+  const cols = Object.keys(rows[0]);
+  const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const csv = [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+function exportSignalsCsv(tf) {
+  const arr = tf === "5M" ? (portalData?.signals_5m || []) : (portalData?.signals_1h || []);
+  downloadCsv(`moneyflow_${tf.toLowerCase()}_signals.csv`, arr);
+}
+function exportJournalCsv() { downloadCsv("moneyflow_trade_journal.csv", getFilteredJournal()); }
+
+function switchTab(name, btn) {
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+  document.getElementById(`tab-${name}`).classList.add("active");
+  btn.classList.add("active");
+  if (name === "journal" && adminPin && !journalRows.length) loadAdminJournal();
+}
+
+// ==============================================================================
+// BOOTSTRAP & TIMERS (5-SEC LIVE LTP + 60-SEC SNAPSHOT SYNC + PWA SW)
+// ==============================================================================
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+updateSessionBadges();
+loadPortalData(false);
+if (adminPin) unlockAdmin(true);
+
+setInterval(updateSessionBadges, 30000);
+setInterval(pollLiveQuotes, 5000);
+setInterval(() => loadPortalData(false), 60000);
+</script>
+</body>
+</html>
