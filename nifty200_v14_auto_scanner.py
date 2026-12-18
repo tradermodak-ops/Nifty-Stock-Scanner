@@ -1,5 +1,5 @@
-# MoneyFlow Portal Auto Scanner v16.2
-# Indicator: Sri Krishna AI Renko + Early Bird Confluence V5.3 (Exact User Settings)
+# MoneyFlow Portal Auto Scanner v16.3
+# Indicator: MoneyFlow Pro (v16) / Sri Krishna AI Renko + Early Bird Confluence V5.3 (100% Chart-Matched)
 # Scope: NSE F&O Stocks + 5 Major Indices + 6 MCX Futures (Gold/GoldM, Crude/CrudeM, NatGas/NatGasM)
 # Features: ATM +/- 5 Option Chain with Change in OI (Indices + MCX), IST Timestamps Everywhere, Pure CSV Journal
 # Created by R.Modak, Chandrakona Town
@@ -50,7 +50,7 @@ DEFAULT_CONFIG = {
     "data_source_pref": "AUTO"
 }
 
-# === EXACT SRI KRISHNA AI RENKO + EARLY BIRD CONFLUENCE V5.3 PARAMETERS ===
+# === EXACT MONEYFLOW PRO (v16) / V5.3 PARAMETERS ===
 BATCH_SIZE, MAX_SIGNAL_AGE_MINUTES = 40, 12.0
 RFACTOR_MA_LEN, MIN_1H_BODY_RATIO  = 20, 0.50
 EMA_FAST_60M_LEN, EMA_SLOW_30M_LEN, CROSS_LOOKBACK_1H = 30, 200, 1
@@ -68,8 +68,8 @@ MIN_BODY_RATIO    = 0.35
 EXH_MULTIPLIER    = 2.2
 EXH_RSI_HIGH      = 72.0
 EXH_RSI_LOW       = 28.0
-VOL_MA_LEN        = 15   # Advanced Volume Filter MA
-VOL_EXH_MA_LEN    = 20   # Exhaustion Volume MA
+VOL_MA_LEN        = 15   # Advanced Volume Filter MA (Divergence only, exact V5.3)
+VOL_EXH_MA_LEN    = 20   # Exhaustion & RVOL Base MA
 OBV_SMA_LEN       = 10
 HULL_LEN          = 55
 RSI_DIV_LEN       = 14
@@ -79,6 +79,7 @@ DIV_WAIT_BARS     = 30
 TSL_ATR_MULT      = 1.5
 TP1_RR            = 2.0
 TP2_RR            = 4.0
+MAX_PYRAMID       = 3
 
 IST = timezone(timedelta(hours=5, minutes=30))
 INDEX_EXCLUDE = {"NIFTY","BANKNIFTY","FINNIFTY","MIDCPNIFTY","NIFTYNXT50","SENSEX","BANKEX","SYMBOL","UNDERLYING"}
@@ -368,14 +369,12 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist)
     pe_chg_5 = sum(x["pe_chg"] for x in window)
     pcr_5 = round(pe_oi_5 / ce_oi_5, 2) if ce_oi_5 > 0 else 0.0
 
-    # Max Pain computed across full available chain
     best_mp, min_loss = atm_strike, float("inf")
     for cand in strikes_all:
         p = cand["strike"]
         loss = sum(x["ce_oi"] * max(0.0, p - x["strike"]) + x["pe_oi"] * max(0.0, x["strike"] - p) for x in strikes_all)
         if loss < min_loss: min_loss, best_mp = loss, p
 
-    # ATM +/- 5 Multi-Strike Bias Logic
     if (pcr_5 >= 1.15 and pe_chg_5 >= ce_chg_5) or (pe_chg_5 > ce_chg_5 * 1.25 and pcr_5 >= 0.90):
         bias = "BULLISH"
     elif (pcr_5 <= 0.85 and ce_chg_5 >= pe_chg_5) or (ce_chg_5 > pe_chg_5 * 1.25 and pcr_5 <= 1.10):
@@ -455,12 +454,10 @@ def fetch_all_option_chains(tok):
     ts_ist = now_ist_short()
     _, mcx_fut, _, mcx_opts = load_upstox_instrument_maps()
 
-    # 1. All 5 Major Indices
     for label, ikey in UPSTOX_INDEX_KEYS.items():
         res = _fetch_upstox_v2_chain(label, "INDEX", ikey, tok, today_iso, ts_ist)
         if res: out[label] = res
 
-    # 2. All 6 MCX Futures (Try Upstox Option Chain API first, then fallback to MCX.json.gz Option Quotes)
     oi_cache = _read_json(MCX_OI_CACHE_FILE, {})
     if not isinstance(oi_cache, dict) or oi_cache.get("date_ist") != today_iso:
         oi_cache = {"date_ist": today_iso, "base_oi": {}}
@@ -472,7 +469,6 @@ def fetch_all_option_chains(tok):
         if res:
             out[label] = res
             continue
-        # Fallback via MCX option instruments & live quotes
         opt_list = mcx_opts.get(label, [])
         if not opt_list: continue
         sq = mcx_spot_quotes.get(fut_ikey) or {}
@@ -752,7 +748,7 @@ def pine_wma(s, n):
     ws = w.sum()
     return s.rolling(n).apply(lambda x: float(np.dot(x, w) / ws), raw=True)
 def pine_hma(s, n=55):
-    half = max(1, int(round(n / 2.0)))
+    half = max(1, int(n // 2))
     sq = max(1, int(round(math.sqrt(n))))
     return pine_wma(2.0 * pine_wma(s, half) - pine_wma(s, n), sq)
 def compute_rsi(c, n=14):
@@ -793,98 +789,158 @@ def evaluate_nifty_market_sentiment(tok=None):
     sent = "BULLISH" if (lc > e20 and lc >= do) else ("BEARISH" if (lc < e20 and lc <= do) else ("BULLISH" if lc >= e20 else "BEARISH"))
     return {"sentiment": sent, "ltp": round(lc, 2), "ema20": round(e20, 2), "day_open": round(do, 2), "chg_pct": round(((lc - pc) / pc * 100.0) if pc else 0.0, 2), "candle_ist": df.index[-1].strftime("%d-%b %I:%M %p"), "source": src}
 
-# === 5M ACTIVE SIGNAL ENGINE (EXACT SRI KRISHNA AI RENKO + EARLY BIRD V5.3) ===
+# === 5M ACTIVE SIGNAL ENGINE (100% EXACT MATCH WITH MONEYFLOW PRO v16 / V5.3) ===
 def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50):
     try:
         is_nse, is_idx = atype in ("INDEX", "STOCK"), atype == "INDEX"
         df = drop_unclosed_bar(normalize_ist(df_raw, is_nse), 5)
-        if len(df) < 120 or (enforce_age and not is_candle_fresh(df.index[-1], 5, MAX_SIGNAL_AGE_MINUTES)): return None
+        if len(df) < 120 or (enforce_age and not is_candle_fresh(df.index[-1], 5, MAX_SIGNAL_AGE_MINUTES)):
+            return None
         vol, rf_now = df["Volume"].fillna(0.0), None
         if not is_idx:
             if vol.tail(25).sum() > 0:
                 rf = vol / vol.rolling(RFACTOR_MA_LEN).mean().replace(0, np.nan)
                 rf_now = float(rf.iloc[-1])
-                if np.isnan(rf_now) or not (rf_now > min_rvol): return None
-            elif atype == "STOCK": return None
+                if np.isnan(rf_now) or not (rf_now > min_rvol):
+                    return None
+            elif atype == "STOCK":
+                return None
+
         cpr_piv, cpr_w = compute_prev_day_cpr(df)
         d30 = resample_ohlcv(df, "30min", is_nse)
         if len(d30) >= EMA_SLOW_30M_LEN + 2:
             d30["e200"] = pine_ema(d30["Close"], EMA_SLOW_30M_LEN).shift(1)
             df = pd.merge_asof(df.sort_index(), d30[["e200"]].sort_index(), left_index=True, right_index=True, direction="backward")
-        else: df["e200"] = np.nan
+        else:
+            df["e200"] = np.nan
+
         pc = df["Close"].shift(1).fillna(df["Close"])
         tr = pd.concat([df["High"] - df["Low"], (df["High"] - pc).abs(), (df["Low"] - pc).abs()], axis=1).max(axis=1)
-        atrs = pine_rma(tr, ATR_PERIOD).to_numpy()
+        atrs = tr.ewm(alpha=1.0 / ATR_PERIOD, min_periods=ATR_PERIOD, adjust=False).mean().to_numpy()
         rsis = compute_rsi(df["Close"], RSI_DIV_LEN).to_numpy()
         adxs = compute_adx(df["High"], df["Low"], tr, 14).to_numpy()
         vwaps = compute_vwap(df).to_numpy()
         ema5s = pine_ema(df["Close"], EMA_SIG_PERIOD).to_numpy()
         e200s = df["e200"].to_numpy()
+
         mhull = pine_hma(df["Close"], HULL_LEN)
-        hull_up_arr = (mhull > mhull.shift(2)).fillna(True).to_numpy()
-        hull_dn_arr = (mhull < mhull.shift(2)).fillna(True).to_numpy()
+        hull_up_arr = (mhull > mhull.shift(2)).fillna(False).to_numpy()
+        hull_dn_arr = (mhull < mhull.shift(2)).fillna(False).to_numpy()
+
         vma15 = vol.rolling(VOL_MA_LEN).mean().to_numpy()
         vma20 = vol.rolling(VOL_EXH_MA_LEN).mean().to_numpy()
         obv = (np.sign(df["Close"].diff()).fillna(0.0) * vol).cumsum()
         obvs, obvms = obv.to_numpy(), obv.rolling(OBV_SMA_LEN).mean().to_numpy()
+
         mt = 0.001 if atype == "COMMODITY" else 0.05
-        cr = (df["High"] - df["Low"]).clip(lower=mt); bsz_s = (df["Close"] - df["Open"]).abs()
+        cr = (df["High"] - df["Low"]).clip(lower=mt)
+        bsz_s = (df["Close"] - df["Open"]).abs()
         adelt_s = vol * ((2.0 * (df["Close"] - df["Low"]) - cr) / cr)
         uwick = (df["High"] - np.maximum(df["Open"], df["Close"])).to_numpy()
         lwick = (np.minimum(df["Open"], df["Close"]) - df["Low"]).to_numpy()
-        bsz, brat, adelt, dema = bsz_s.to_numpy(), (bsz_s / cr).to_numpy(), adelt_s.to_numpy(), pine_ema(adelt_s, 5).to_numpy()
+        bsz, brat = bsz_s.to_numpy(), (bsz_s / cr).to_numpy()
+        adelt, dema = adelt_s.to_numpy(), pine_ema(adelt_s, 5).to_numpy()
         cl, op, hi, lo, vols = df["Close"].to_numpy(), df["Open"].to_numpy(), df["High"].to_numpy(), df["Low"].to_numpy(), vol.to_numpy()
         dates, n = df.index.date, len(df)
+
         rc, ro, rdir, lb, ub, trend, prc = cl[0], op[0], 0, np.nan, np.nan, 1, cl[0]
-        r_top = r_bot = s_top = s_bot = th = tl = plp = plr = php = phr = adh = adl = msl = np.nan
-        f5 = ts = eb_b = eb_s = wdb = wds = False; dbb = dsb = -1; ds = mst = 0; out = None
+        r_top = r_bot = s_top = s_bot = th = tl = plp = plr = php = phr = adh = adl = np.nan
+        ent_p = msl = tp1_p = tp2_p = np.nan
+        f5 = ts = eb_b = eb_s = wdb = wds = tp1_h = tp2_h = False
+        dbb = dsb = -1
+        ds = mst = mpyr = 0
+        out = None
 
         for i in range(n):
-            ai = atrs[i] if not np.isnan(atrs[i]) else mt
-            bx = max(mt, ai * (RENKO_ATR_MULT / 10.0) * RENKO_SENS)
-            if cl[i] >= rc + bx: nb = int(np.floor((cl[i] - rc) / bx)); ro, rc, rdir = rc + (nb - 1) * bx, rc + nb * bx, 1
-            elif cl[i] <= rc - bx: nb = int(np.floor((rc - cl[i]) / bx)); ro, rc, rdir = rc - (nb - 1) * bx, rc - nb * bx, -1
-            rm = (ro + rc) / 2.0; bup, blo = rm + SUPERTREND_MULT * ai, rm - SUPERTREND_MULT * ai
-            if i == 0 or np.isnan(lb): lb, ub = blo, bup
-            else: lb = max(blo, lb) if prc > lb else blo; ub = min(bup, ub) if prc < ub else bup
-            if trend == 1 and rc < lb: trend = -1
-            elif trend == -1 and rc > ub: trend = 1
+            ai = atrs[i]
+            if not np.isnan(ai):
+                bx = max(mt, ai * (RENKO_ATR_MULT / 10.0) * RENKO_SENS)
+                if cl[i] >= rc + bx:
+                    nb = int(np.floor((cl[i] - rc) / bx))
+                    ro, rc, rdir = rc + (nb - 1) * bx, rc + nb * bx, 1
+                elif cl[i] <= rc - bx:
+                    nb = int(np.floor((rc - cl[i]) / bx))
+                    ro, rc, rdir = rc - (nb - 1) * bx, rc - nb * bx, -1
+
+                rm = (ro + rc) / 2.0
+                bup, blo = rm + SUPERTREND_MULT * ai, rm - SUPERTREND_MULT * ai
+                if np.isnan(lb):
+                    lb, ub = blo, bup
+                else:
+                    lb = max(blo, lb) if prc > lb else blo
+                    ub = min(bup, ub) if prc < ub else bup
+                if trend == 1 and rc < lb:
+                    trend = -1
+                elif trend == -1 and rc > ub:
+                    trend = 1
             prc = rc
+
+            # Support & Resistance Pivot Zones (Exact V5.3)
             if i >= PIVOT_BARS * 2:
                 pv = i - PIVOT_BARS
-                if hi[pv] == np.max(hi[pv-PIVOT_BARS:pv+PIVOT_BARS+1]): r_top, r_bot = hi[pv], hi[pv] - atrs[pv] * SR_ZONE_WIDTH
-                if lo[pv] == np.min(lo[pv-PIVOT_BARS:pv+PIVOT_BARS+1]): s_bot, s_top = lo[pv], lo[pv] + atrs[pv] * SR_ZONE_WIDTH
-            if i == 0 or dates[i] != dates[i-1]:
-                ds = i; f5 = ts = eb_b = eb_s = wdb = wds = False; th = tl = adh = adl = np.nan
+                if not np.isnan(atrs[pv]):
+                    if hi[pv] == np.max(hi[pv - PIVOT_BARS:pv + PIVOT_BARS + 1]):
+                        r_top, r_bot = hi[pv], hi[pv] - atrs[pv] * SR_ZONE_WIDTH
+                    if lo[pv] == np.min(lo[pv - PIVOT_BARS:pv + PIVOT_BARS + 1]):
+                        s_bot, s_top = lo[pv], lo[pv] + atrs[pv] * SR_ZONE_WIDTH
+
+            # Early Bird Session & Red Bar Trigger (Exact V5.3)
+            if i == 0 or dates[i] != dates[i - 1]:
+                ds = i
+                f5 = ts = eb_b = eb_s = wdb = wds = False
+                th = tl = adh = adl = np.nan
             else:
-                if not f5: f5 = True
-                elif not ts and cl[i-1] < op[i-1]: ts, th, tl = True, hi[i-1], lo[i-1]
-            b_eb, s_eb = ts and cl[i] > th and not eb_b, ts and cl[i] < tl and not eb_s
-            if b_eb: eb_b = True
-            if s_eb: eb_s = True
+                if not f5:
+                    f5 = True
+                elif not ts and cl[i - 1] < op[i - 1]:
+                    ts, th, tl = True, hi[i - 1], lo[i - 1]
+
+            b_eb = ts and not np.isnan(th) and cl[i] > th and not eb_b
+            s_eb = ts and not np.isnan(tl) and cl[i] < tl and not eb_s
+            if b_eb:
+                eb_b = True
+            if s_eb:
+                eb_s = True
+
+            # 5M RSI Divergence Pivot & Breakout (Exact V5.3)
             if i >= RSI_PIV_LEFT + RSI_PIV_RIGHT:
                 rp = i - RSI_PIV_RIGHT
-                if lo[rp] == np.min(lo[rp-RSI_PIV_LEFT:rp+RSI_PIV_RIGHT+1]):
-                    if not np.isnan(plp) and lo[rp] < plp and rsis[rp] > plr and rp > ds: wdb, adh, dbb = True, hi[rp], i
+                if lo[rp] == np.min(lo[rp - RSI_PIV_LEFT:rp + RSI_PIV_RIGHT + 1]):
+                    if not np.isnan(plp) and lo[rp] < plp and rsis[rp] > plr and rp > ds:
+                        wdb, adh, dbb = True, hi[rp], i
                     plp, plr = lo[rp], rsis[rp]
-                if hi[rp] == np.max(hi[rp-RSI_PIV_LEFT:rp+RSI_PIV_RIGHT+1]):
-                    if not np.isnan(php) and hi[rp] > php and rsis[rp] < phr and rp > ds: wds, adl, dsb = True, lo[rp], i
+                if hi[rp] == np.max(hi[rp - RSI_PIV_LEFT:rp + RSI_PIV_RIGHT + 1]):
+                    if not np.isnan(php) and hi[rp] > php and rsis[rp] < phr and rp > ds:
+                        wds, adl, dsb = True, lo[rp], i
                     php, phr = hi[rp], rsis[rp]
-            if wdb and i - dbb > DIV_WAIT_BARS: wdb = False
-            if wds and i - dsb > DIV_WAIT_BARS: wds = False
-            dbk, dsk = wdb and cl[i] > adh, wds and cl[i] < adl
-            if dbk: wdb = False
-            if dsk: wds = False
 
+            if wdb and i - dbb > DIV_WAIT_BARS:
+                wdb = False
+            if wds and i - dsb > DIV_WAIT_BARS:
+                wds = False
+
+            dbk = wdb and not np.isnan(adh) and cl[i] > adh
+            dsk = wds and not np.isnan(adl) and cl[i] < adl
+            if dbk:
+                wdb = False
+            if dsk:
+                wds = False
+
+            # Filters (Exact V5.3 Separation: Adv Filters on Divergence only, Core Filters on Master)
             hv = (not is_idx) and (not np.isnan(vma20[i])) and vma20[i] > 0
             aok = (not np.isnan(adxs[i])) and adxs[i] >= ADX_THRESHOLD
-            vb, vs = (not hv) or np.isnan(vwaps[i]) or cl[i] > vwaps[i], (not hv) or np.isnan(vwaps[i]) or cl[i] < vwaps[i]
-            hb, hs = np.isnan(e200s[i]) or cl[i] > e200s[i], np.isnan(e200s[i]) or cl[i] < e200s[i]
-            vo = (not hv) or ((not np.isnan(vma15[i])) and vols[i] > vma15[i])
-            ob, os_ = (not hv) or ((not np.isnan(obvms[i])) and obvs[i] > obvms[i]), (not hv) or ((not np.isnan(obvms[i])) and obvs[i] < obvms[i])
-            sb = ai * SR_BUFFER_MULT
-            nr = (not np.isnan(r_top)) and cl[i] >= r_bot - sb and cl[i] <= r_top
-            ns = (not np.isnan(s_top)) and cl[i] <= s_top + sb and cl[i] >= s_bot
+            vb = (not hv) or np.isnan(vwaps[i]) or cl[i] > vwaps[i]
+            vs = (not hv) or np.isnan(vwaps[i]) or cl[i] < vwaps[i]
+            hb_adv = np.isnan(e200s[i]) or cl[i] > e200s[i]
+            hs_adv = np.isnan(e200s[i]) or cl[i] < e200s[i]
+            vo_adv = (not hv) or ((not np.isnan(vma15[i])) and vols[i] > vma15[i])
+            ob = (not hv) or ((not np.isnan(obvms[i])) and obvs[i] > obvms[i])
+            os_ = (not hv) or ((not np.isnan(obvms[i])) and obvs[i] < obvms[i])
+
+            sb = ai * SR_BUFFER_MULT if not np.isnan(ai) else 0.0
+            nr = (not np.isnan(ai)) and (not np.isnan(r_top)) and cl[i] >= r_bot - sb and cl[i] <= r_top
+            ns = (not np.isnan(ai)) and (not np.isnan(s_top)) and cl[i] <= s_top + sb and cl[i] >= s_bot
+
             bt = uwick[i] > bsz[i] * 1.4 or (not np.isnan(r_top) and hi[i] > r_top and cl[i] < r_top) or (brat[i] < MIN_BODY_RATIO and cl[i] <= op[i])
             brt = lwick[i] > bsz[i] * 1.4 or (not np.isnan(s_bot) and lo[i] < s_bot and cl[i] > s_bot) or (brat[i] < MIN_BODY_RATIO and cl[i] >= op[i])
             db = (not hv) or (adelt[i] > 0 and dema[i] > 0)
@@ -892,24 +948,71 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50)
             xb = hv and vols[i] > vma20[i] * EXH_MULTIPLIER and (rsis[i] > EXH_RSI_HIGH or uwick[i] > bsz[i] or adelt[i] < 0)
             xs = hv and vols[i] > vma20[i] * EXH_MULTIPLIER and (rsis[i] < EXH_RSI_LOW or lwick[i] > bsz[i] or adelt[i] > 0)
 
-            core_b = (trend == 1 and cl[i] > ema5s[i] and rdir == 1) or dbk or (b_eb and hull_up_arr[i])
-            core_s = (trend == -1 and cl[i] < ema5s[i] and rdir == -1) or dsk or (s_eb and hull_dn_arr[i])
-            mb = core_b and aok and not nr and vb and hb and vo and ob and not bt and db and not xb
-            ms = core_s and aok and not ns and vs and hs and vo and os_ and not brt and ds_ and not xs
+            fire_div_b = dbk and vb and vo_adv and hb_adv and ob
+            fire_div_s = dsk and vs and vo_adv and hs_adv and os_
 
+            core_b = (trend == 1 and cl[i] > ema5s[i] and rdir == 1) or fire_div_b or (b_eb and hull_up_arr[i])
+            core_s = (trend == -1 and cl[i] < ema5s[i] and rdir == -1) or fire_div_s or (s_eb and hull_dn_arr[i])
+
+            # Exact V5.3 Master Buy/Sell Confluence (No 30m 200 EMA / Vol15 block here)
+            mb = core_b and aok and not nr and vb and ob and not bt and db and not xb
+            ms = core_s and aok and not ns and vs and os_ and not brt and ds_ and not xs
+
+            pyr_b_trig = (i > 0) and (cl[i] > ema5s[i]) and (cl[i - 1] <= ema5s[i - 1])
+            pyr_s_trig = (i > 0) and (cl[i] < ema5s[i]) and (cl[i - 1] >= ema5s[i - 1])
+            pyr_b = (mst == 1) and (rdir == 1) and pyr_b_trig and (mpyr < MAX_PYRAMID) and aok and not nr and vb and not bt and db and not xb and not mb
+            pyr_s = (mst == -1) and (rdir == -1) and pyr_s_trig and (mpyr < MAX_PYRAMID) and aok and not ns and vs and not brt and ds_ and not xs and not ms
+
+            # Exact V5.3 Multi-Stage TP & Trailing SL State Machine
             pst = mst
-            if mb and mst != 1: mst, msl = 1, cl[i] - TSL_ATR_MULT * ai
-            elif ms and mst != -1: mst, msl = -1, cl[i] + TSL_ATR_MULT * ai
-            if mst == 1:
-                msl = max(msl, max(lb, cl[i] - TSL_ATR_MULT * ai))
-                if cl[i] < msl: mst, msl = 0, np.nan
-            elif mst == -1:
-                msl = min(msl, min(ub, cl[i] + TSL_ATR_MULT * ai))
-                if cl[i] > msl: mst, msl = 0, np.nan
+            if not np.isnan(ai):
+                if mb and mst != 1:
+                    mst, ent_p, mpyr, tp1_h, tp2_h = 1, cl[i], 0, False, False
+                    rk = TSL_ATR_MULT * ai
+                    msl, tp1_p, tp2_p = cl[i] - rk, cl[i] + TP1_RR * rk, cl[i] + TP2_RR * rk
+                elif ms and mst != -1:
+                    mst, ent_p, mpyr, tp1_h, tp2_h = -1, cl[i], 0, False, False
+                    rk = TSL_ATR_MULT * ai
+                    msl, tp1_p, tp2_p = cl[i] + rk, cl[i] - TP1_RR * rk, cl[i] - TP2_RR * rk
+                elif pyr_b:
+                    mpyr += 1
+                    new_sl = cl[i] - TSL_ATR_MULT * ai
+                    msl = new_sl if np.isnan(msl) else max(msl, new_sl)
+                elif pyr_s:
+                    mpyr += 1
+                    new_sl = cl[i] + TSL_ATR_MULT * ai
+                    msl = new_sl if np.isnan(msl) else min(msl, new_sl)
 
-            if i == n - 1 and ((mb and mst == 1 and pst != 1) or (ms and mst == -1 and pst != -1)):
+                if mst == 1:
+                    if not tp1_h and not np.isnan(tp1_p) and hi[i] >= tp1_p:
+                        tp1_h = True
+                        msl = ent_p if np.isnan(msl) else max(msl, ent_p)
+                    if tp1_h and not tp2_h and not np.isnan(tp2_p) and hi[i] >= tp2_p:
+                        tp2_h = True
+                        msl = tp1_p if np.isnan(msl) else max(msl, tp1_p)
+                    trl = cl[i] - TSL_ATR_MULT * ai
+                    dyn = max(lb, trl) if not np.isnan(lb) else trl
+                    msl = dyn if np.isnan(msl) else max(msl, dyn)
+                    if cl[i] < msl:
+                        mst, msl, ent_p, tp1_p, tp2_p = 0, np.nan, np.nan, np.nan, np.nan
+                elif mst == -1:
+                    if not tp1_h and not np.isnan(tp1_p) and lo[i] <= tp1_p:
+                        tp1_h = True
+                        msl = ent_p if np.isnan(msl) else min(msl, ent_p)
+                    if tp1_h and not tp2_h and not np.isnan(tp2_p) and lo[i] <= tp2_p:
+                        tp2_h = True
+                        msl = tp1_p if np.isnan(msl) else min(msl, tp1_p)
+                    trl = cl[i] + TSL_ATR_MULT * ai
+                    dyn = min(ub, trl) if not np.isnan(ub) else trl
+                    msl = dyn if np.isnan(msl) else min(msl, dyn)
+                    if cl[i] > msl:
+                        mst, msl, ent_p, tp1_p, tp2_p = 0, np.nan, np.nan, np.nan, np.nan
+
+            if i == n - 1 and not np.isnan(ai) and ((mb and mst == 1 and pst != 1) or (ms and mst == -1 and pst != -1)):
                 side = "BUY" if (mb and mst == 1 and pst != 1) else "SELL"
-                dec, risk, vw = (3 if (atype == "COMMODITY" and cl[i] < 15) else 2), TSL_ATR_MULT * ai, vwaps[i]
+                dec = 3 if (atype == "COMMODITY" and cl[i] < 15) else 2
+                risk = TSL_ATR_MULT * ai
+                vw = vwaps[i]
                 vd = round(((cl[i] - vw) / vw * 100.0) if side == "BUY" else ((vw - cl[i]) / vw * 100.0), 2) if (not np.isnan(vw) and vw > 0) else None
                 out = {
                     "Type": atype, "Sector": get_stock_sector(sym, atype), "Symbol": sym, "Side": side,
@@ -924,7 +1027,8 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50)
                     "Source": "Scanner 5M"
                 }
         return out
-    except Exception: return None
+    except Exception:
+        return None
 
 # === 1H SWING SIGNAL ENGINE ===
 def evaluate_1h_crossover(sym, df_raw, atype="STOCK", enforce_age=True):
@@ -1176,7 +1280,7 @@ def process_5ema_entries_and_tracking(new_sigs, tok, now_str, sent_label, active
         for x in entered:
             c = _cur_sym(x["Symbol"], x["Type"])
             lines.append(f"{'🟢' if x['Side']=='BUY' else '🔴'} *{x['Symbol']}* [`{x.get('Setup_Grade','-')} {x.get('Setup_Score','')}`] — *{x['Side']} ENTERED*\n  Signal: `{c}{x.get('Signal_Price','')}` → *5 EMA Entry:* `{c}{x.get('Entry_Price_5EMA','')}`\n  SL: `{c}{x.get('SL','')}` | TP1: `{c}{x.get('TP1','')}` | TP2: `{c}{x.get('TP2','')}`")
-        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.2 — Created by R.Modak_")
+        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.3 — Created by R.Modak_")
         send_telegram_text("\n".join(lines))
     if updates and cfg["send_status_alerts"]:
         ul = ["📢 *MoneyFlow — Trade Status Update*", f"🕒 {now_str}", "━━━━━━━━━━━━━━━━━━━━"]
@@ -1223,7 +1327,7 @@ def maybe_send_eod_summary(market_kind, cfg):
         f"• TP1/TP2: `{tp_c}` | SL: `{sl_c}` | BE: `{be_c}` | EOD: `{ec_c}`",
         f"• Win Rate: `{(tp_c/(tp_c+sl_c)*100.0 if (tp_c+sl_c) else 0):.1f}%`",
         f"• Avg Max Move: `+{round(float(mv_v.mean()),2) if len(mv_v) else 0}` | Net PnL: `{round(float(pnl_v.sum()),2) if len(pnl_v) else 0:+.2f}`",
-        f"• Best Sector: `{best_sec}`", "━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.2 — Created by R.Modak_"
+        f"• Best Sector: `{best_sec}`", "━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.3 — Created by R.Modak_"
     ])
     send_telegram_text(msg)
     state["nse_date" if market_kind == "NSE" else "mcx_date"] = today_iso
@@ -1280,7 +1384,7 @@ def run_5m_scan(fno, rnse, rcomm, e_age, tok, tok_meta, cfg):
     tracked = process_5ema_entries_and_tracking(tagged, tok, now_str, eff_sent, active_top, cfg)
     export_portal_json(now_str, src, sent, sec_df, stk_df, top_info, sigs_5m=tracked, opt_bias=opt_bias, tok_meta=tok_meta)
     maybe_send_eod_summary("NSE", cfg); maybe_send_eod_summary("MCX", cfg)
-    print(f"[{now_str}] v16.2 Active OK | Mode={eff_sent} | TopN={top_n} | RVOL>{min_rv} | Tracked={len(tracked)} | Chains={len(opt_bias)}")
+    print(f"[{now_str}] v16.3 Active OK | Mode={eff_sent} | TopN={top_n} | RVOL>{min_rv} | Tracked={len(tracked)} | Chains={len(opt_bias)}")
 
 def run_1h_scan(fno, rnse, rcomm, e_age, tok, tok_meta, cfg):
     now_str = datetime.now(IST).strftime("%d-%b-%Y %I:%M %p IST")
