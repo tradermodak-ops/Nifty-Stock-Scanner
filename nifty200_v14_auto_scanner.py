@@ -1,8 +1,10 @@
-# MoneyFlow Portal Auto Scanner v16.4
-# Indicator: MoneyFlow Pro (v16) / Sri Krishna AI Renko + Early Bird Confluence V5.3 (100% Chart-Matched)
+# MoneyFlow Portal Auto Scanner v16.5
+# Indicator: MoneyFlow Pro (v16) — 100% Exact Match with User Indicator Settings
+#   (ATR 5, ST 3.5, Renko 10 Auto, EMA 5, MTF Macro 30m 10 EMA ON, VWAP ON, ADX 15,
+#    S&R 10/0.5/0.5, TSL 1.5, Pyramid Max 3 ON, Sweep 0.35, Delta ON, Exh 2.2x 72/28,
+#    TP1 2R BE / TP2 4R, Hull 55 EB, Adv Vol 15 & 30m 200 EMA on Div, OBV 10, RVOL=0 Send All)
 # Scope: NSE F&O Stocks + 5 Major Indices + 6 MCX Futures (Gold/GoldM, Crude/CrudeM, NatGas/NatGasM)
 #        + Automated Option Scanner (2-Strike ITM BUY & ATM/2-Strike OTM SELL for all 5 Indices & 6 MCX)
-# Features: ATM +/- 5 Option Chain with Change in OI (Indices + MCX), IST Timestamps Everywhere, Pure CSV Journal
 # Created by R.Modak, Chandrakona Town
 
 import os, csv, gzip, json, math, time, base64, hashlib, argparse
@@ -36,9 +38,9 @@ JOURNAL_COLUMNS = [
 ]
 
 DEFAULT_CONFIG = {
-    "sentiment_mode": "AUTO",
+    "sentiment_mode": "ALL",
     "top_sectors": 5,
-    "min_rvol": 1.50,
+    "min_rvol": 0.0,
     "risk_per_trade": 1000,
     "link_sectors": True,
     "nse_open": "09:15",
@@ -51,37 +53,41 @@ DEFAULT_CONFIG = {
     "data_source_pref": "AUTO"
 }
 
-# === EXACT MONEYFLOW PRO (v16) / V5.3 PARAMETERS ===
+# === EXACT MONEYFLOW PRO (v16) USER INDICATOR PARAMETERS ===
 BATCH_SIZE, MAX_SIGNAL_AGE_MINUTES = 40, 12.0
 RFACTOR_MA_LEN, MIN_1H_BODY_RATIO  = 20, 0.50
 EMA_FAST_60M_LEN, EMA_SLOW_30M_LEN, CROSS_LOOKBACK_1H = 30, 200, 1
 OPTION_STRIKE_DEPTH = 2  # 2 ITM strikes (BUY) & ATM + 2 OTM strikes (SELL)
 
-ATR_PERIOD        = 5
-SUPERTREND_MULT   = 3.5
-RENKO_ATR_MULT    = 10.0
-RENKO_SENS        = 1.0
-EMA_SIG_PERIOD    = 5
-ADX_THRESHOLD     = 20.0
-PIVOT_BARS        = 10
-SR_ZONE_WIDTH     = 0.5
-SR_BUFFER_MULT    = 0.5
-MIN_BODY_RATIO    = 0.35
-EXH_MULTIPLIER    = 2.2
-EXH_RSI_HIGH      = 72.0
-EXH_RSI_LOW       = 28.0
-VOL_MA_LEN        = 15   # Advanced Volume Filter MA (Divergence only, exact V5.3)
-VOL_EXH_MA_LEN    = 20   # Exhaustion & RVOL Base MA
-OBV_SMA_LEN       = 10
-HULL_LEN          = 55
-RSI_DIV_LEN       = 14
-RSI_PIV_LEFT      = 5
-RSI_PIV_RIGHT     = 5
-DIV_WAIT_BARS     = 30
-TSL_ATR_MULT      = 1.5
-TP1_RR            = 2.0
-TP2_RR            = 4.0
-MAX_PYRAMID       = 3
+ATR_PERIOD           = 5
+SUPERTREND_MULT      = 3.5
+RENKO_ATR_MULT       = 10.0
+RENKO_SENS           = 1.0
+EMA_SIG_PERIOD       = 5
+USE_MTF_MACRO        = True   # MTF Macro Filter ON (30m 10 EMA)
+MTF_MACRO_EMA_LEN    = 10
+ADX_THRESHOLD        = 15.0   # Exact user Choppy ADX Threshold = 15
+PIVOT_BARS           = 10
+SR_ZONE_WIDTH        = 0.5
+SR_BUFFER_MULT       = 0.5
+MIN_BODY_RATIO       = 0.35
+EXH_MULTIPLIER       = 2.2
+EXH_RSI_HIGH         = 72.0
+EXH_RSI_LOW          = 28.0
+VOL_MA_LEN           = 15     # Advanced Volume Filter MA (Divergence only)
+VOL_EXH_MA_LEN       = 20     # Exhaustion & RVOL Base MA
+OBV_SMA_LEN          = 10
+HULL_LEN             = 55
+RSI_DIV_LEN          = 14
+RSI_PIV_LEFT         = 5
+RSI_PIV_RIGHT        = 5
+DIV_WAIT_BARS        = 30
+TSL_ATR_MULT         = 1.5
+TP1_RR               = 2.0
+TP2_RR               = 4.0
+MAX_PYRAMID          = 3
+SEND_PYRAMID_SIGNALS = True   # Also send Pyramid (+BUY/+SELL) signals
+DISABLE_RVOL_BLOCK   = True   # Exact match with Min RVOL = 0 (Send All); RVOL still shown
 
 IST = timezone(timedelta(hours=5, minutes=30))
 INDEX_EXCLUDE = {"NIFTY","BANKNIFTY","FINNIFTY","MIDCPNIFTY","NIFTYNXT50","SENSEX","BANKEX","SYMBOL","UNDERLYING"}
@@ -210,8 +216,8 @@ def load_portal_config():
     cfg = dict(DEFAULT_CONFIG)
     if isinstance(raw, dict): cfg.update(raw)
     cfg["top_sectors"] = max(1, min(10, int(cfg.get("top_sectors", 5))))
-    cfg["min_rvol"] = max(0.5, float(cfg.get("min_rvol", 1.50)))
-    cfg["sentiment_mode"] = str(cfg.get("sentiment_mode", "AUTO")).strip().upper()
+    cfg["min_rvol"] = max(0.0, float(cfg.get("min_rvol", 0.0)))
+    cfg["sentiment_mode"] = str(cfg.get("sentiment_mode", "ALL")).strip().upper()
     cfg["data_source_pref"] = str(cfg.get("data_source_pref", "AUTO")).strip().upper()
     cfg["link_sectors"] = bool(cfg.get("link_sectors", True))
     cfg["send_headsup_alerts"] = bool(cfg.get("send_headsup_alerts", False))
@@ -366,7 +372,6 @@ def upstox_fetch_combined(ikey, unit, iv, days, tok):
     return df[~df.index.duplicated(keep="last")].copy()
 
 # === OPTION CHAIN ANALYSIS (ATM +/- 5 STRIKES) + ITM/ATM/OTM OPTION CONTRACT BUILDER ===
-# Covers ALL 5 Major Indices + ALL 6 MCX Futures (Gold/GoldM, Crude/CrudeM, NatGas/NatGasM)
 def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist):
     if not strikes_all: return None, []
     strikes_all = sorted(strikes_all, key=lambda x: x["strike"])
@@ -409,9 +414,7 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist)
             "pe_chg": int(x["pe_chg"])
         })
 
-    # Build Option Scanner Targets:
-    # - 2 Strikes ITM -> BUY only (CE below ATM, PE above ATM)
-    # - ATM + 2 Strikes OTM -> SELL only (CE at/above ATM, PE at/below ATM)
+    # Option Scanner Targets: 2 Strikes ITM -> BUY only | ATM & 2 Strikes OTM -> SELL only
     short_u = INDEX_SHORT_NAMES.get(label, label)
     is_mcx = (category == "MCX")
     scan_targets = []
@@ -420,17 +423,13 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist)
     for idx in range(scan_lo, scan_hi):
         row = strikes_all[idx]
         sp_txt = _fmt_strike(row["strike"])
-        diff = idx - atm_idx  # <0 means strike < ATM, 0 means ATM, >0 means strike > ATM
+        diff = idx - atm_idx
 
-        # Call Option (CE)
         ce_ik = row.get("ce_ikey")
         if ce_ik:
-            if diff < 0:
-                mon, allow_side = "ITM", "BUY"
-            elif diff == 0:
-                mon, allow_side = "ATM", "SELL"
-            else:
-                mon, allow_side = "OTM", "SELL"
+            if diff < 0: mon, allow_side = "ITM", "BUY"
+            elif diff == 0: mon, allow_side = "ATM", "SELL"
+            else: mon, allow_side = "OTM", "SELL"
             scan_targets.append({
                 "symbol": f"{short_u} {sp_txt} CE",
                 "ikey": ce_ik,
@@ -444,15 +443,11 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist)
                 "allowed_side": allow_side
             })
 
-        # Put Option (PE)
         pe_ik = row.get("pe_ikey")
         if pe_ik:
-            if diff > 0:
-                mon, allow_side = "ITM", "BUY"
-            elif diff == 0:
-                mon, allow_side = "ATM", "SELL"
-            else:
-                mon, allow_side = "OTM", "SELL"
+            if diff > 0: mon, allow_side = "ITM", "BUY"
+            elif diff == 0: mon, allow_side = "ATM", "SELL"
+            else: mon, allow_side = "OTM", "SELL"
             scan_targets.append({
                 "symbol": f"{short_u} {sp_txt} PE",
                 "ikey": pe_ik,
@@ -686,7 +681,7 @@ def compute_setup_grade(sig, sec_ranks, h1_match_set):
     score += (22 if rf >= 3.0 else (16 if rf >= 2.0 else (10 if rf >= 1.5 else 4))) if rf is not None else 10
     try: adx = float(sig.get("ADX") or 0.0)
     except Exception: adx = 0.0
-    score += 18 if adx >= 30 else (14 if adx >= 25 else (9 if adx >= 20 else 4))
+    score += 18 if adx >= 30 else (14 if adx >= 25 else (9 if adx >= ADX_THRESHOLD else 4))
     cw, piv, ltp = sig.get("CPR_Width_Pct"), sig.get("CPR_Pivot"), float(sig.get("LTP") or 0.0)
     if cw is not None:
         score += 12 if cw < 0.35 else (7 if cw < 0.70 else 3)
@@ -706,18 +701,18 @@ def classify_signals_for_telegram(signals, sentiment_mode, top_bull, top_bear, t
         at, side, sym = s.get("Type", "STOCK"), s.get("Side", ""), str(s.get("Symbol", ""))
         sec = s.get("Sector") or get_stock_sector(sym, at)
         s["Sector"] = sec
-        ok, note = False, s.get("Alert_Note", "")
+        base_note = s.get("Alert_Note", "")
+        ok, note = False, base_note
         if at == "COMMODITY":
-            ok, note = True, "MCX Commodity Alert"
+            ok, note = True, (base_note or "MCX Commodity Alert")
         elif at == "OPTION":
             mon = s.get("Option_Moneyness", "")
             ot = s.get("Option_Type", "CE" if sym.endswith("CE") else "PE")
             is_mcx_opt = "(MCX)" in sym.upper() or s.get("Option_Category") == "MCX"
-            # Directional view: CE BUY & PE SELL are Bullish; PE BUY & CE SELL are Bearish
             opt_view = "BULLISH" if ((ot == "CE" and side == "BUY") or (ot == "PE" and side == "SELL")) else "BEARISH"
             if is_mcx_opt or mode == "ALL":
                 ok = True
-                note = f"{mon} {side} Option ({opt_view})"
+                note = base_note or f"{mon} {side} Option ({opt_view})"
             elif mode == opt_view:
                 ok = True
                 note = f"{mon} {side} Option • {mode} Aligned"
@@ -726,20 +721,20 @@ def classify_signals_for_telegram(signals, sentiment_mode, top_bull, top_bear, t
                 note = f"Skipped: {mon} {side} ({opt_view}) vs {mode} Market"
         elif mode == "BULLISH":
             if side != "BUY": note = "Skipped: Market Bullish (SELL)"
-            elif at == "INDEX": ok, note = True, "Bullish Index"
+            elif at == "INDEX": ok, note = True, (base_note or "Bullish Index")
             elif apply_sec and tb and sec not in tb: note = f"Skipped: {sec} outside Top {top_n}"
-            else: ok, note = True, f"Top {top_n} Bullish ({sec})"
+            else: ok, note = True, (base_note or f"Top {top_n} Bullish ({sec})")
         elif mode == "BEARISH":
             if side != "SELL": note = "Skipped: Market Bearish (BUY)"
-            elif at == "INDEX": ok, note = True, "Bearish Index"
+            elif at == "INDEX": ok, note = True, (base_note or "Bearish Index")
             elif apply_sec and tr and sec not in tr: note = f"Skipped: {sec} outside Top {top_n}"
-            else: ok, note = True, f"Top {top_n} Bearish ({sec})"
+            else: ok, note = True, (base_note or f"Top {top_n} Bearish ({sec})")
         else:
             if at == "STOCK" and apply_sec:
                 if side == "BUY" and tb and sec not in tb: note = f"Skipped: {sec} outside Top {top_n} Bull"
                 elif side == "SELL" and tr and sec not in tr: note = f"Skipped: {sec} outside Top {top_n} Bear"
-                else: ok, note = True, f"All Mode Top {top_n} ({sec})"
-            else: ok, note = True, "All Mode"
+                else: ok, note = True, (base_note or f"All Mode Top {top_n} ({sec})")
+            else: ok, note = True, (base_note or "All Mode")
         s["Telegram_Sent"], s["Alert_Note"] = ("Yes" if ok else "No"), note
         all_t.append(s)
         if ok: tg_e.append(s)
@@ -885,17 +880,18 @@ def evaluate_nifty_market_sentiment(tok=None):
         try: df = extract_ticker_df(yf.download("^NSEI", period="10d", interval="5m", auto_adjust=False, progress=False), "^NSEI")
         except Exception: df = pd.DataFrame()
     if df is None or df.empty or len(df) < 25:
-        return {"sentiment": "ALL", "ltp": 0.0, "ema20": 0.0, "day_open": 0.0, "chg_pct": 0.0, "candle_ist": "N/A", "source": src}
+        return {"sentiment": "NEUTRAL", "ltp": 0.0, "ema20": 0.0, "day_open": 0.0, "chg_pct": 0.0, "candle_ist": "N/A", "source": src}
     df = drop_unclosed_bar(normalize_ist(df, True), 5)
-    if len(df) < 25: return {"sentiment": "ALL", "ltp": 0.0, "ema20": 0.0, "day_open": 0.0, "chg_pct": 0.0, "candle_ist": "N/A", "source": src}
+    if len(df) < 25: return {"sentiment": "NEUTRAL", "ltp": 0.0, "ema20": 0.0, "day_open": 0.0, "chg_pct": 0.0, "candle_ist": "N/A", "source": src}
     lc, e20 = float(df["Close"].iloc[-1]), float(pine_ema(df["Close"], 20).iloc[-1])
     ld = df.index[-1].date(); tb, pb = df[df.index.date == ld], df[df.index.date < ld]
     do, pc = (float(tb["Open"].iloc[0]) if not tb.empty else lc), (float(pb["Close"].iloc[-1]) if not pb.empty else lc)
-    sent = "BULLISH" if (lc > e20 and lc >= do) else ("BEARISH" if (lc < e20 and lc <= do) else ("BULLISH" if lc >= e20 else "BEARISH"))
+    diff_pct = ((lc - e20) / e20 * 100.0) if e20 > 0 else 0.0
+    sent = "BULLISH" if diff_pct >= 0.03 else ("BEARISH" if diff_pct <= -0.03 else "NEUTRAL")
     return {"sentiment": sent, "ltp": round(lc, 2), "ema20": round(e20, 2), "day_open": round(do, 2), "chg_pct": round(((lc - pc) / pc * 100.0) if pc else 0.0, 2), "candle_ist": df.index[-1].strftime("%d-%b %I:%M %p"), "source": src}
 
-# === 5M ACTIVE SIGNAL ENGINE (100% EXACT MATCH WITH MONEYFLOW PRO v16 / V5.3) ===
-def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50, is_mcx_asset=False, allowed_side=None, extra_meta=None):
+# === 5M ACTIVE SIGNAL ENGINE (100% EXACT MATCH WITH USER'S MONEYFLOW PRO v16 SETTINGS) ===
+def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=0.0, is_mcx_asset=False, allowed_side=None, extra_meta=None):
     try:
         is_idx = (atype == "INDEX")
         is_opt = (atype == "OPTION")
@@ -905,6 +901,7 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50,
         if len(df) < min_bars or (enforce_age and not is_candle_fresh(df.index[-1], 5, MAX_SIGNAL_AGE_MINUTES)):
             return None
 
+        # Calculate RVOL for display & grading (no RVOL block when DISABLE_RVOL_BLOCK=True or min_rvol<=0)
         vol, rf_now = df["Volume"].fillna(0.0), None
         if not is_idx:
             if vol.tail(25).sum() > 0:
@@ -912,19 +909,20 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50,
                 rv_val = float(rf.iloc[-1])
                 if not np.isnan(rv_val):
                     rf_now = rv_val
-                if atype == "STOCK" and (rf_now is None or not (rf_now > min_rvol)):
-                    return None
-                if atype == "COMMODITY" and (rf_now is None or not (rf_now > min_rvol)):
-                    return None
-            elif atype == "STOCK":
+                if (not DISABLE_RVOL_BLOCK) and min_rvol > 0 and atype in ("STOCK", "COMMODITY"):
+                    if rf_now is None or not (rf_now > min_rvol):
+                        return None
+            elif (not DISABLE_RVOL_BLOCK) and min_rvol > 0 and atype == "STOCK":
                 return None
 
         cpr_piv, cpr_w = compute_prev_day_cpr(df)
         d30 = resample_ohlcv(df, "30min", is_nse)
-        if len(d30) >= EMA_SLOW_30M_LEN + 2:
-            d30["e200"] = pine_ema(d30["Close"], EMA_SLOW_30M_LEN).shift(1)
-            df = pd.merge_asof(df.sort_index(), d30[["e200"]].sort_index(), left_index=True, right_index=True, direction="backward")
+        if not d30.empty:
+            d30["e10_macro"] = pine_ema(d30["Close"], MTF_MACRO_EMA_LEN).shift(1) if len(d30) >= MTF_MACRO_EMA_LEN + 2 else np.nan
+            d30["e200"] = pine_ema(d30["Close"], EMA_SLOW_30M_LEN).shift(1) if len(d30) >= EMA_SLOW_30M_LEN + 2 else np.nan
+            df = pd.merge_asof(df.sort_index(), d30[["e10_macro", "e200"]].sort_index(), left_index=True, right_index=True, direction="backward")
         else:
+            df["e10_macro"] = np.nan
             df["e200"] = np.nan
 
         pc = df["Close"].shift(1).fillna(df["Close"])
@@ -934,6 +932,7 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50,
         adxs = compute_adx(df["High"], df["Low"], tr, 14).to_numpy()
         vwaps = compute_vwap(df).to_numpy()
         ema5s = pine_ema(df["Close"], EMA_SIG_PERIOD).to_numpy()
+        e10ms = df["e10_macro"].to_numpy()
         e200s = df["e200"].to_numpy()
 
         mhull = pine_hma(df["Close"], HULL_LEN)
@@ -988,7 +987,7 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50,
                     trend = 1
             prc = rc
 
-            # Support & Resistance Pivot Zones (Exact V5.3)
+            # Support & Resistance Pivot Zones
             if i >= PIVOT_BARS * 2:
                 pv = i - PIVOT_BARS
                 if not np.isnan(atrs[pv]):
@@ -997,7 +996,7 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50,
                     if lo[pv] == np.min(lo[pv - PIVOT_BARS:pv + PIVOT_BARS + 1]):
                         s_bot, s_top = lo[pv], lo[pv] + atrs[pv] * SR_ZONE_WIDTH
 
-            # Early Bird Session & Red Bar Trigger (Exact V5.3)
+            # Early Bird Session & Red Bar Trigger
             if i == 0 or dates[i] != dates[i - 1]:
                 ds = i
                 f5 = ts = eb_b = eb_s = wdb = wds = False
@@ -1015,7 +1014,7 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50,
             if s_eb:
                 eb_s = True
 
-            # 5M RSI Divergence Pivot & Breakout (Exact V5.3)
+            # 5M RSI Divergence Pivot & Breakout
             if i >= RSI_PIV_LEFT + RSI_PIV_RIGHT:
                 rp = i - RSI_PIV_RIGHT
                 if lo[rp] == np.min(lo[rp - RSI_PIV_LEFT:rp + RSI_PIV_RIGHT + 1]):
@@ -1039,9 +1038,14 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50,
             if dsk:
                 wds = False
 
-            # Filters (Exact V5.3 Separation: Adv Filters on Divergence only, Core Filters on Master)
+            # Exact Indicator Filters:
+            # - MTF Macro 30m 10 EMA ON (Master + Pyramid)
+            # - ADX >= 15 (Master + Pyramid)
+            # - Adv Vol 15 & 30m 200 EMA on Divergence only
             hv = (not is_idx) and (not np.isnan(vma20[i])) and vma20[i] > 0
             aok = (not np.isnan(adxs[i])) and adxs[i] >= ADX_THRESHOLD
+            htf_b = (not USE_MTF_MACRO) or np.isnan(e10ms[i]) or cl[i] > e10ms[i]
+            htf_s = (not USE_MTF_MACRO) or np.isnan(e10ms[i]) or cl[i] < e10ms[i]
             vb = (not hv) or np.isnan(vwaps[i]) or cl[i] > vwaps[i]
             vs = (not hv) or np.isnan(vwaps[i]) or cl[i] < vwaps[i]
             hb_adv = np.isnan(e200s[i]) or cl[i] > e200s[i]
@@ -1067,15 +1071,15 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50,
             core_b = (trend == 1 and cl[i] > ema5s[i] and rdir == 1) or fire_div_b or (b_eb and hull_up_arr[i])
             core_s = (trend == -1 and cl[i] < ema5s[i] and rdir == -1) or fire_div_s or (s_eb and hull_dn_arr[i])
 
-            mb = core_b and aok and not nr and vb and ob and not bt and db and not xb
-            ms = core_s and aok and not ns and vs and os_ and not brt and ds_ and not xs
+            mb = core_b and aok and not nr and vb and htf_b and ob and not bt and db and not xb
+            ms = core_s and aok and not ns and vs and htf_s and os_ and not brt and ds_ and not xs
 
             pyr_b_trig = (i > 0) and (cl[i] > ema5s[i]) and (cl[i - 1] <= ema5s[i - 1])
             pyr_s_trig = (i > 0) and (cl[i] < ema5s[i]) and (cl[i - 1] >= ema5s[i - 1])
-            pyr_b = (mst == 1) and (rdir == 1) and pyr_b_trig and (mpyr < MAX_PYRAMID) and aok and not nr and vb and not bt and db and not xb and not mb
-            pyr_s = (mst == -1) and (rdir == -1) and pyr_s_trig and (mpyr < MAX_PYRAMID) and aok and not ns and vs and not brt and ds_ and not xs and not ms
+            pyr_b = (mst == 1) and (rdir == 1) and pyr_b_trig and (mpyr < MAX_PYRAMID) and aok and not nr and vb and htf_b and not bt and db and not xb and not mb
+            pyr_s = (mst == -1) and (rdir == -1) and pyr_s_trig and (mpyr < MAX_PYRAMID) and aok and not ns and vs and htf_s and not brt and ds_ and not xs and not ms
 
-            # Exact V5.3 Multi-Stage TP & Trailing SL State Machine
+            # Multi-Stage TP & Trailing SL State Machine
             pst = mst
             if not np.isnan(ai):
                 if mb and mst != 1:
@@ -1120,14 +1124,29 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50,
                     if cl[i] > msl:
                         mst, msl, ent_p, tp1_p, tp2_p = 0, np.nan, np.nan, np.nan, np.nan
 
-            if i == n - 1 and not np.isnan(ai) and ((mb and mst == 1 and pst != 1) or (ms and mst == -1 and pst != -1)):
-                side = "BUY" if (mb and mst == 1 and pst != 1) else "SELL"
+            is_master_buy  = (mb and mst == 1 and pst != 1)
+            is_master_sell = (ms and mst == -1 and pst != -1)
+            is_pyr_buy     = SEND_PYRAMID_SIGNALS and pyr_b
+            is_pyr_sell    = SEND_PYRAMID_SIGNALS and pyr_s
+
+            if i == n - 1 and not np.isnan(ai) and (is_master_buy or is_master_sell or is_pyr_buy or is_pyr_sell):
+                is_pyr = not (is_master_buy or is_master_sell)
+                side = "BUY" if (is_master_buy or is_pyr_buy) else "SELL"
                 if allowed_side and side != allowed_side:
                     return None
                 dec = 3 if (atype == "COMMODITY" and cl[i] < 15) else 2
                 risk = TSL_ATR_MULT * ai
+                sl_v  = (msl if (is_pyr and not np.isnan(msl)) else (cl[i] - risk if side == "BUY" else cl[i] + risk))
+                tp1_v = (tp1_p if (is_pyr and not np.isnan(tp1_p)) else (cl[i] + TP1_RR * risk if side == "BUY" else cl[i] - TP1_RR * risk))
+                tp2_v = (tp2_p if (is_pyr and not np.isnan(tp2_p)) else (cl[i] + TP2_RR * risk if side == "BUY" else cl[i] - TP2_RR * risk))
+                if side == "BUY":
+                    sl_v = max(0.05, float(sl_v))
+                else:
+                    tp1_v = max(0.05, float(tp1_v))
+                    tp2_v = max(0.05, float(tp2_v))
                 vw = vwaps[i]
                 vd = round(((cl[i] - vw) / vw * 100.0) if side == "BUY" else ((vw - cl[i]) / vw * 100.0), 2) if (not np.isnan(vw) and vw > 0) else None
+                pyr_tag = f" (+{side})" if is_pyr else ""
                 out = {
                     "Type": atype, "Sector": get_stock_sector(sym, atype), "Symbol": sym, "Side": side,
                     "Candle_IST": df.index[i].strftime("%d-%b %H:%M"),
@@ -1135,13 +1154,18 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50,
                     "LTP": round(float(cl[i]), dec), "Signal_Price": round(float(cl[i]), dec),
                     "R_Factor": None if rf_now is None else round(rf_now, 2),
                     "ADX": round(float(adxs[i]), 1), "CPR_Pivot": cpr_piv, "CPR_Width_Pct": cpr_w, "VWAP_Dist_Pct": vd,
-                    "SL": round(float(max(0.05, cl[i] - risk) if side == "BUY" else cl[i] + risk), dec),
-                    "TP1": round(float(cl[i] + TP1_RR * risk if side == "BUY" else max(0.05, cl[i] - TP1_RR * risk)), dec),
-                    "TP2": round(float(cl[i] + TP2_RR * risk if side == "BUY" else max(0.05, cl[i] - TP2_RR * risk)), dec),
-                    "Source": "Scanner 5M"
+                    "SL": round(float(sl_v), dec),
+                    "TP1": round(float(tp1_v), dec),
+                    "TP2": round(float(tp2_v), dec),
+                    "Source": f"Scanner 5M{pyr_tag}",
+                    "Alert_Note": f"Pyramid Add-on (+{side})" if is_pyr else ""
                 }
                 if extra_meta:
-                    out.update(extra_meta)
+                    em = dict(extra_meta)
+                    if is_pyr:
+                        if em.get("Source"): em["Source"] = f"{em['Source']}{pyr_tag}"
+                        if em.get("Alert_Note"): em["Alert_Note"] = f"{em['Alert_Note']} • Pyramid (+{side})"
+                    out.update(em)
         return out
     except Exception:
         return None
@@ -1189,7 +1213,7 @@ def evaluate_1h_crossover(sym, df_raw, atype="STOCK", enforce_age=True):
 
 def _scan_one_up5(sym, ik, at, tok, e_age, min_rvol):
     di = upstox_fetch_intraday(ik, "minutes", 5, tok)
-    if at == "STOCK" and di is not None and not di.empty:
+    if (not DISABLE_RVOL_BLOCK) and min_rvol > 0 and at == "STOCK" and di is not None and not di.empty:
         dc = drop_unclosed_bar(normalize_ist(di, True), 5)
         if len(dc) >= RFACTOR_MA_LEN + 2:
             v = dc["Volume"].fillna(0.0); vm = v.rolling(RFACTOR_MA_LEN).mean().iloc[-1]
@@ -1223,14 +1247,13 @@ def _scan_one_up1h(sym, ik, at, tok, e_age):
     df = upstox_fetch_combined(ik, "minutes", 30, 65, tok)
     return None if (df is None or df.empty) else evaluate_1h_crossover(sym, df, at, e_age)
 
-def scan_5m_engine(fno, rnse, rcomm, e_age, tok=None, min_rvol=1.50, opt_targets=None):
+def scan_5m_engine(fno, rnse, rcomm, e_age, tok=None, min_rvol=0.0, opt_targets=None):
     res, src = [], ("Upstox API V3" if tok else "Yahoo Finance")
     opt_ikey_map = {}
     if tok:
         neq, mcx, _, _ = load_upstox_instrument_maps()
         jobs = ([(n, ik, "COMMODITY") for n, ik in mcx.items()] if rcomm else []) + (([(n, ik, "INDEX") for n, ik in UPSTOX_INDEX_KEYS.items()] + [(s, neq[s], "STOCK") for s in fno if s in neq]) if rnse else [])
 
-        # Liquidity pre-filter for Option contracts (1 batch quote call skips zero-volume strikes)
         liquid_opts = []
         if opt_targets:
             oq = upstox_batch_quotes([o["ikey"] for o in opt_targets], tok)
@@ -1438,7 +1461,7 @@ def process_5ema_entries_and_tracking(new_sigs, tok, now_str, sent_label, active
             c = _cur_sym(x["Symbol"], x["Type"])
             tag_ext = f" [{x['Option_Moneyness']}]" if x.get("Type") == "OPTION" and x.get("Option_Moneyness") else ""
             lines.append(f"{'🟢' if x['Side']=='BUY' else '🔴'} *{x['Symbol']}*{tag_ext} [`{x.get('Setup_Grade','-')} {x.get('Setup_Score','')}`] — *{x['Side']} ENTERED*\n  Signal: `{c}{x.get('Signal_Price','')}` → *5 EMA Entry:* `{c}{x.get('Entry_Price_5EMA','')}`\n  SL: `{c}{x.get('SL','')}` | TP1: `{c}{x.get('TP1','')}` | TP2: `{c}{x.get('TP2','')}`")
-        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.4 — Created by R.Modak_")
+        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.5 — Created by R.Modak_")
         send_telegram_text("\n".join(lines))
     if updates and cfg["send_status_alerts"]:
         ul = ["📢 *MoneyFlow — Trade Status Update*", f"🕒 {now_str}", "━━━━━━━━━━━━━━━━━━━━"]
@@ -1486,7 +1509,7 @@ def maybe_send_eod_summary(market_kind, cfg):
         f"• TP1/TP2: `{tp_c}` | SL: `{sl_c}` | BE: `{be_c}` | EOD: `{ec_c}`",
         f"• Win Rate: `{(tp_c/(tp_c+sl_c)*100.0 if (tp_c+sl_c) else 0):.1f}%`",
         f"• Avg Max Move: `+{round(float(mv_v.mean()),2) if len(mv_v) else 0}` | Net PnL: `{round(float(pnl_v.sum()),2) if len(pnl_v) else 0:+.2f}`",
-        f"• Best Sector: `{best_sec}`", "━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.4 — Created by R.Modak_"
+        f"• Best Sector: `{best_sec}`", "━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.5 — Created by R.Modak_"
     ])
     send_telegram_text(msg)
     state["nse_date" if market_kind == "NSE" else "mcx_date"] = today_iso
@@ -1554,7 +1577,7 @@ def run_5m_scan(fno, rnse, rcomm, e_age, tok, tok_meta, cfg):
     export_portal_json(now_str, src, sent, sec_df, stk_df, top_info, sigs_5m=tracked, opt_bias=opt_bias, tok_meta=tok_meta, opt_ikeys=opt_ikeys)
     maybe_send_eod_summary("NSE", cfg); maybe_send_eod_summary("MCX", cfg)
     n_opt_sig = sum(1 for x in tagged if x.get("Type") == "OPTION")
-    print(f"[{now_str}] v16.4 Active OK | Mode={eff_sent} | Tracked={len(tracked)} | OptTargets={len(opt_targets)} | OptSigs={n_opt_sig} | Chains={len(opt_bias)}")
+    print(f"[{now_str}] v16.5 Exact-Match OK | Mode={eff_sent} | ADX>={ADX_THRESHOLD} | MTF30m10=ON | Pyr=ON | Tracked={len(tracked)} | OptTargets={len(opt_targets)} | OptSigs={n_opt_sig}")
 
 def run_1h_scan(fno, rnse, rcomm, e_age, tok, tok_meta, cfg):
     now_str = datetime.now(IST).strftime("%d-%b-%Y %I:%M %p IST")
