@@ -4622,7 +4622,7 @@
     "Risk": 10.93,
     "Setup_Score": 38,
     "Setup_Grade": "C",
-    "Entry_Status": "TP 1 HIT",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 286.68,
     "Entry_Time_IST": "18-Dec 07:31 PM",
     "Candles_Checked": 3,
@@ -4634,7 +4634,7 @@
     "Peak_Fav_Price": 249.1,
     "Max_Move_Pts": 37.58,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 26.78,
     "R_Factor": 1.03,
     "ADX": 23.2,
     "Telegram_Sent": "Yes",
@@ -4643,7 +4643,7 @@
     "Option_Moneyness": "OTM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "TP1 Hit • SL moved to Cost"
+    "Alert_Note": "Auto EOD Close @ 259.9"
   },
   {
     "Signal_ID": "5M|CRUDEOIL (MCX) 7400 CE|BUY|18-Dec 19:15",
@@ -4694,7 +4694,7 @@
     "Risk": 11.68,
     "Setup_Score": 47,
     "Setup_Grade": "C",
-    "Entry_Status": "TP 1 HIT",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 310.23,
     "Entry_Time_IST": "18-Dec 07:31 PM",
     "Candles_Checked": 3,
@@ -4706,7 +4706,7 @@
     "Peak_Fav_Price": 272.5,
     "Max_Move_Pts": 37.73,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 27.63,
     "R_Factor": 1.19,
     "ADX": 25.0,
     "Telegram_Sent": "Yes",
@@ -4715,7 +4715,7 @@
     "Option_Moneyness": "OTM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "TP1 Hit • SL moved to Cost"
+    "Alert_Note": "Auto EOD Close @ 282.6"
   },
   {
     "Signal_ID": "5M|GOLDM (MCX) 125500 PE|BUY|18-Dec 19:15",
@@ -4802,7 +4802,7 @@
     "Risk": 12.27,
     "Setup_Score": 44,
     "Setup_Grade": "C",
-    "Entry_Status": "TP 1 HIT",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 335.65,
     "Entry_Time_IST": "18-Dec 07:31 PM",
     "Candles_Checked": 3,
@@ -4814,7 +4814,7 @@
     "Peak_Fav_Price": 295.3,
     "Max_Move_Pts": 40.35,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 30.15,
     "R_Factor": 1.98,
     "ADX": 22.8,
     "Telegram_Sent": "Yes",
@@ -4823,7 +4823,7 @@
     "Option_Moneyness": "ATM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "TP1 Hit • SL moved to Cost"
+    "Alert_Note": "Auto EOD Close @ 305.5"
   },
   {
     "Signal_ID": "5M|CRUDEOILM (MCX) 7400 PE|SELL|18-Dec 19:15",
@@ -4838,7 +4838,7 @@
     "Risk": 13.8,
     "Setup_Score": 43,
     "Setup_Grade": "C",
-    "Entry_Status": "TP 1 HIT",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 292.88,
     "Entry_Time_IST": "18-Dec 07:31 PM",
     "Candles_Checked": 3,
@@ -4850,7 +4850,7 @@
     "Peak_Fav_Price": 256.05,
     "Max_Move_Pts": 36.83,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 25.88,
     "R_Factor": 1.08,
     "ADX": 28.6,
     "Telegram_Sent": "Yes",
@@ -4859,7 +4859,7 @@
     "Option_Moneyness": "OTM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "TP1 Hit • SL moved to Cost"
+    "Alert_Note": "Auto EOD Close @ 267.0"
   },
   {
     "Signal_ID": "5M|CRUDEOILM (MCX) 7400 CE|BUY|18-Dec 19:15",
@@ -4910,7 +4910,7 @@
     "Risk": 14.5,
     "Setup_Score": 43,
     "Setup_Grade": "C",
-    "Entry_Status": "TP 1 HIT",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 316.86,
     "Entry_Time_IST": "18-Dec 07:31 PM",
     "Candles_Checked": 3,
@@ -4922,7 +4922,7 @@
     "Peak_Fav_Price": 278.15,
     "Max_Move_Pts": 38.71,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 26.56,
     "R_Factor": 1.48,
     "ADX": 28.4,
     "Telegram_Sent": "Yes",
@@ -4931,7 +4931,7 @@
     "Option_Moneyness": "OTM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "TP1 Hit • SL moved to Cost"
+    "Alert_Note": "Auto EOD Close @ 290.3"
   },
   {
     "Signal_ID": "5M|CRUDEOILM (MCX) 7450 CE|BUY|18-Dec 19:15",
@@ -4982,7 +4982,7 @@
     "Risk": 12.58,
     "Setup_Score": 50,
     "Setup_Grade": "B",
-    "Entry_Status": "TP 1 HIT",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 342.65,
     "Entry_Time_IST": "18-Dec 07:31 PM",
     "Candles_Checked": 3,
@@ -4994,7 +4994,7 @@
     "Peak_Fav_Price": 302.3,
     "Max_Move_Pts": 40.35,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 28.8,
     "R_Factor": 2.26,
     "ADX": 23.7,
     "Telegram_Sent": "Yes",
@@ -5003,7 +5003,7 @@
     "Option_Moneyness": "ATM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "TP1 Hit • SL moved to Cost"
+    "Alert_Note": "Auto EOD Close @ 313.85"
   },
   {
     "Signal_ID": "5M|NATURALGAS (MCX) 325 CE|SELL|18-Dec 19:15",
@@ -5234,7 +5234,7 @@
     "Risk": 18.74,
     "Setup_Score": 65,
     "Setup_Grade": "A",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 339.32,
     "Entry_Time_IST": "18-Dec 07:41 PM",
     "Candles_Checked": 2,
@@ -5246,7 +5246,7 @@
     "Peak_Fav_Price": 369.0,
     "Max_Move_Pts": 29.68,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": -1.22,
     "R_Factor": 3.14,
     "ADX": 30.7,
     "Telegram_Sent": "Yes",
@@ -5255,7 +5255,7 @@
     "Option_Moneyness": "ITM",
     "Option_Type": "CE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (2/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 338.1"
   },
   {
     "Signal_ID": "5M|CRUDEOILM (MCX) 7500 CE|BUY|18-Dec 19:30",
@@ -5306,7 +5306,7 @@
     "Risk": 1.48,
     "Setup_Score": 44,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 15.12,
     "Entry_Time_IST": "18-Dec 07:51 PM",
     "Candles_Checked": 3,
@@ -5318,7 +5318,7 @@
     "Peak_Fav_Price": 17.45,
     "Max_Move_Pts": 2.33,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": -1.37,
     "R_Factor": 2.24,
     "ADX": 22.3,
     "Telegram_Sent": "Yes",
@@ -5327,7 +5327,7 @@
     "Option_Moneyness": "ITM",
     "Option_Type": "CE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (3/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 13.75"
   },
   {
     "Signal_ID": "5M|GOLD (MCX) 126000 PE|BUY|18-Dec 19:40",
@@ -5378,7 +5378,7 @@
     "Risk": 1.53,
     "Setup_Score": 38,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 15.02,
     "Entry_Time_IST": "18-Dec 07:51 PM",
     "Candles_Checked": 2,
@@ -5390,7 +5390,7 @@
     "Peak_Fav_Price": 17.5,
     "Max_Move_Pts": 2.48,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": -1.12,
     "R_Factor": 1.81,
     "ADX": 20.9,
     "Telegram_Sent": "Yes",
@@ -5399,7 +5399,7 @@
     "Option_Moneyness": "ITM",
     "Option_Type": "CE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (2/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 13.9"
   },
   {
     "Signal_ID": "5M|CRUDEOIL (MCX)|BUY|18-Dec 19:50",
@@ -5414,7 +5414,7 @@
     "Risk": 34.21,
     "Setup_Score": 59,
     "Setup_Grade": "B",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 7514.01,
     "Entry_Time_IST": "18-Dec 08:01 PM",
     "Candles_Checked": 2,
@@ -5426,7 +5426,7 @@
     "Peak_Fav_Price": 7577.0,
     "Max_Move_Pts": 62.99,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 36.99,
     "R_Factor": 1.37,
     "ADX": 32.1,
     "Telegram_Sent": "Yes",
@@ -5435,7 +5435,7 @@
     "Option_Moneyness": "",
     "Option_Type": "",
     "Option_Category": "",
-    "Alert_Note": "5 EMA Entry (2/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 7551.0"
   },
   {
     "Signal_ID": "5M|NATURALGAS (MCX) 325 PE|SELL|18-Dec 19:50",
@@ -5450,7 +5450,7 @@
     "Risk": 1.3,
     "Setup_Score": 32,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 8.38,
     "Entry_Time_IST": "18-Dec 08:06 PM",
     "Candles_Checked": 3,
@@ -5462,7 +5462,7 @@
     "Peak_Fav_Price": 7.05,
     "Max_Move_Pts": 1.33,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": -0.07,
     "R_Factor": 0.87,
     "ADX": 21.1,
     "Telegram_Sent": "Yes",
@@ -5471,7 +5471,7 @@
     "Option_Moneyness": "OTM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (3/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 8.45"
   },
   {
     "Signal_ID": "5M|NATURALGAS (MCX) 330 PE|SELL|18-Dec 19:50",
@@ -5486,7 +5486,7 @@
     "Risk": 1.44,
     "Setup_Score": 32,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 10.78,
     "Entry_Time_IST": "18-Dec 08:06 PM",
     "Candles_Checked": 3,
@@ -5498,7 +5498,7 @@
     "Peak_Fav_Price": 9.25,
     "Max_Move_Pts": 1.53,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": -0.27,
     "R_Factor": 1.19,
     "ADX": 21.8,
     "Telegram_Sent": "Yes",
@@ -5507,7 +5507,7 @@
     "Option_Moneyness": "OTM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (3/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 11.05"
   },
   {
     "Signal_ID": "5M|NATGASMINI (MCX) 325 PE|SELL|18-Dec 19:50",
@@ -5522,7 +5522,7 @@
     "Risk": 1.27,
     "Setup_Score": 32,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 8.38,
     "Entry_Time_IST": "18-Dec 08:06 PM",
     "Candles_Checked": 3,
@@ -5534,7 +5534,7 @@
     "Peak_Fav_Price": 7.05,
     "Max_Move_Pts": 1.33,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": -0.02,
     "R_Factor": 0.83,
     "ADX": 20.8,
     "Telegram_Sent": "Yes",
@@ -5543,7 +5543,7 @@
     "Option_Moneyness": "OTM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (3/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 8.4"
   },
   {
     "Signal_ID": "5M|GOLD (MCX) 126000 CE|SELL|18-Dec 19:55",
@@ -5810,7 +5810,7 @@
     "Risk": 0.92,
     "Setup_Score": 32,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 8.23,
     "Entry_Time_IST": "18-Dec 08:56 PM",
     "Candles_Checked": 4,
@@ -5822,7 +5822,7 @@
     "Peak_Fav_Price": 7.05,
     "Max_Move_Pts": 1.18,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": -0.22,
     "R_Factor": 0.54,
     "ADX": 17.3,
     "Telegram_Sent": "Yes",
@@ -5831,7 +5831,7 @@
     "Option_Moneyness": "OTM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (4/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 8.45"
   },
   {
     "Signal_ID": "5M|NATURALGAS (MCX) 330 PE|SELL|18-Dec 20:35",
@@ -5846,7 +5846,7 @@
     "Risk": 1.09,
     "Setup_Score": 32,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 10.6,
     "Entry_Time_IST": "18-Dec 08:56 PM",
     "Candles_Checked": 4,
@@ -5858,7 +5858,7 @@
     "Peak_Fav_Price": 9.25,
     "Max_Move_Pts": 1.35,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": -0.45,
     "R_Factor": 0.71,
     "ADX": 17.4,
     "Telegram_Sent": "Yes",
@@ -5867,7 +5867,7 @@
     "Option_Moneyness": "OTM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (4/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 11.05"
   },
   {
     "Signal_ID": "5M|NATURALGAS (MCX) 335 PE|SELL|18-Dec 20:35",
@@ -5882,7 +5882,7 @@
     "Risk": 1.18,
     "Setup_Score": 32,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 13.29,
     "Entry_Time_IST": "18-Dec 08:46 PM",
     "Candles_Checked": 2,
@@ -5894,7 +5894,7 @@
     "Peak_Fav_Price": 11.85,
     "Max_Move_Pts": 1.44,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": -0.56,
     "R_Factor": 0.78,
     "ADX": 16.5,
     "Telegram_Sent": "Yes",
@@ -5903,7 +5903,7 @@
     "Option_Moneyness": "ATM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (2/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 13.85"
   },
   {
     "Signal_ID": "5M|NATGASMINI (MCX) 335 PE|SELL|18-Dec 20:35",
@@ -5918,7 +5918,7 @@
     "Risk": 1.19,
     "Setup_Score": 32,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 13.43,
     "Entry_Time_IST": "18-Dec 08:56 PM",
     "Candles_Checked": 4,
@@ -5930,7 +5930,7 @@
     "Peak_Fav_Price": 11.85,
     "Max_Move_Pts": 1.58,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": -0.37,
     "R_Factor": 0.8,
     "ADX": 16.1,
     "Telegram_Sent": "Yes",
@@ -5939,7 +5939,7 @@
     "Option_Moneyness": "ATM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (4/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 13.8"
   },
   {
     "Signal_ID": "5M|GOLD (MCX) 126000 CE|SELL|18-Dec 21:05",
@@ -6278,7 +6278,7 @@
     "Risk": 74.16,
     "Setup_Score": 32,
     "Setup_Grade": "C",
-    "Entry_Status": "TP 1 HIT",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 1860.39,
     "Entry_Time_IST": "18-Dec 10:37 PM",
     "Candles_Checked": 3,
@@ -6290,7 +6290,7 @@
     "Peak_Fav_Price": 1701.0,
     "Max_Move_Pts": 159.39,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 127.89,
     "R_Factor": 0.93,
     "ADX": 22.5,
     "Telegram_Sent": "Yes",
@@ -6299,7 +6299,7 @@
     "Option_Moneyness": "OTM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "TP1 Hit • SL moved to Cost"
+    "Alert_Note": "Auto EOD Close @ 1732.5"
   },
   {
     "Signal_ID": "5M|NATURALGAS (MCX) 320 CE|BUY|18-Dec 22:40",
@@ -6314,7 +6314,7 @@
     "Risk": 1.09,
     "Setup_Score": 32,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 17.83,
     "Entry_Time_IST": "18-Dec 10:52 PM",
     "Candles_Checked": 2,
@@ -6326,7 +6326,7 @@
     "Peak_Fav_Price": 18.75,
     "Max_Move_Pts": 0.92,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": -1.08,
     "R_Factor": 0.47,
     "ADX": 17.0,
     "Telegram_Sent": "Yes",
@@ -6335,7 +6335,7 @@
     "Option_Moneyness": "ITM",
     "Option_Type": "CE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (2/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 16.75"
   },
   {
     "Signal_ID": "5M|NATURALGAS (MCX) 325 CE|BUY|18-Dec 22:40",
@@ -6350,7 +6350,7 @@
     "Risk": 1.06,
     "Setup_Score": 32,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "SL HIT",
     "Entry_Price_5EMA": 15.01,
     "Entry_Time_IST": "18-Dec 10:52 PM",
     "Candles_Checked": 2,
@@ -6361,8 +6361,8 @@
     "Breakeven_SL": "No",
     "Peak_Fav_Price": 15.8,
     "Max_Move_Pts": 0.79,
-    "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "Dist_To_TP1_Before_SL": 1.33,
+    "EOD_PnL_Pts": -1.06,
     "R_Factor": 0.96,
     "ADX": 16.4,
     "Telegram_Sent": "Yes",
@@ -6386,7 +6386,7 @@
     "Risk": 1.02,
     "Setup_Score": 32,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "SL HIT",
     "Entry_Price_5EMA": 15.01,
     "Entry_Time_IST": "18-Dec 10:52 PM",
     "Candles_Checked": 2,
@@ -6397,8 +6397,8 @@
     "Breakeven_SL": "No",
     "Peak_Fav_Price": 15.8,
     "Max_Move_Pts": 0.79,
-    "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "Dist_To_TP1_Before_SL": 1.25,
+    "EOD_PnL_Pts": -1.02,
     "R_Factor": 0.95,
     "ADX": 15.3,
     "Telegram_Sent": "Yes",
@@ -6422,7 +6422,7 @@
     "Risk": 11.02,
     "Setup_Score": 38,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 308.61,
     "Entry_Time_IST": "18-Dec 11:21 PM",
     "Candles_Checked": 5,
@@ -6434,7 +6434,7 @@
     "Peak_Fav_Price": 301.7,
     "Max_Move_Pts": 6.91,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 3.11,
     "R_Factor": 0.5,
     "ADX": 19.7,
     "Telegram_Sent": "Yes",
@@ -6443,7 +6443,7 @@
     "Option_Moneyness": "OTM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (5/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 305.5"
   },
   {
     "Signal_ID": "5M|CRUDEOILM (MCX) 7550 PE|SELL|18-Dec 22:55",
@@ -6458,7 +6458,7 @@
     "Risk": 11.85,
     "Setup_Score": 38,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 341.36,
     "Entry_Time_IST": "18-Dec 11:21 PM",
     "Candles_Checked": 5,
@@ -6470,7 +6470,7 @@
     "Peak_Fav_Price": 334.65,
     "Max_Move_Pts": 6.71,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 2.41,
     "R_Factor": 0.4,
     "ADX": 19.2,
     "Telegram_Sent": "Yes",
@@ -6479,7 +6479,7 @@
     "Option_Moneyness": "ATM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (5/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 338.95"
   },
   {
     "Signal_ID": "5M|CRUDEOIL (MCX) 7450 CE|BUY|18-Dec 23:00",
@@ -6494,7 +6494,7 @@
     "Risk": 12.62,
     "Setup_Score": 44,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 363.36,
     "Entry_Time_IST": "18-Dec 11:27 PM",
     "Candles_Checked": 5,
@@ -6506,7 +6506,7 @@
     "Peak_Fav_Price": 370.5,
     "Max_Move_Pts": 7.14,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 0.74,
     "R_Factor": 1.68,
     "ADX": 21.0,
     "Telegram_Sent": "Yes",
@@ -6515,7 +6515,7 @@
     "Option_Moneyness": "ITM",
     "Option_Type": "CE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (5/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 364.1"
   },
   {
     "Signal_ID": "5M|CRUDEOIL (MCX) 7550 PE|SELL|18-Dec 23:00",
@@ -6530,7 +6530,7 @@
     "Risk": 12.0,
     "Setup_Score": 38,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 337.11,
     "Entry_Time_IST": "18-Dec 11:27 PM",
     "Candles_Checked": 5,
@@ -6542,7 +6542,7 @@
     "Peak_Fav_Price": 327.0,
     "Max_Move_Pts": 10.11,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 5.11,
     "R_Factor": 1.09,
     "ADX": 19.2,
     "Telegram_Sent": "Yes",
@@ -6551,7 +6551,7 @@
     "Option_Moneyness": "ATM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (5/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 332.0"
   },
   {
     "Signal_ID": "5M|GOLD (MCX) 125000 CE|BUY|18-Dec 23:10",
@@ -6566,7 +6566,7 @@
     "Risk": 95.17,
     "Setup_Score": 53,
     "Setup_Grade": "B",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 2325.68,
     "Entry_Time_IST": "18-Dec 11:30 PM",
     "Candles_Checked": 3,
@@ -6578,7 +6578,7 @@
     "Peak_Fav_Price": 2450.0,
     "Max_Move_Pts": 124.32,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 86.82,
     "R_Factor": 3.44,
     "ADX": 18.4,
     "Telegram_Sent": "Yes",
@@ -6587,7 +6587,7 @@
     "Option_Moneyness": "ITM",
     "Option_Type": "CE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (3/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 2412.5"
   },
   {
     "Signal_ID": "5M|GOLDM (MCX)|BUY|18-Dec 23:10",
@@ -6602,7 +6602,7 @@
     "Risk": 193.15,
     "Setup_Score": 62,
     "Setup_Grade": "B",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 124681.27,
     "Entry_Time_IST": "18-Dec 11:27 PM",
     "Candles_Checked": 3,
@@ -6614,7 +6614,7 @@
     "Peak_Fav_Price": 124948.0,
     "Max_Move_Pts": 266.73,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 178.73,
     "R_Factor": 3.23,
     "ADX": 15.9,
     "Telegram_Sent": "Yes",
@@ -6623,7 +6623,7 @@
     "Option_Moneyness": "",
     "Option_Type": "",
     "Option_Category": "",
-    "Alert_Note": "5 EMA Entry (3/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 124860.0"
   },
   {
     "Signal_ID": "5M|GOLD (MCX) 125000 PE|SELL|18-Dec 23:10",
@@ -6638,7 +6638,7 @@
     "Risk": 84.33,
     "Setup_Score": 50,
     "Setup_Grade": "B",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 1821.64,
     "Entry_Time_IST": "18-Dec 11:27 PM",
     "Candles_Checked": 3,
@@ -6650,7 +6650,7 @@
     "Peak_Fav_Price": 1701.0,
     "Max_Move_Pts": 120.64,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 89.14,
     "R_Factor": 3.68,
     "ADX": 19.1,
     "Telegram_Sent": "Yes",
@@ -6659,7 +6659,7 @@
     "Option_Moneyness": "OTM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (3/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 1732.5"
   },
   {
     "Signal_ID": "5M|GOLDM (MCX) 124000 CE|BUY|18-Dec 23:10",
@@ -6674,7 +6674,7 @@
     "Risk": 104.66,
     "Setup_Score": 38,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 2305.74,
     "Entry_Time_IST": "18-Dec 11:27 PM",
     "Candles_Checked": 3,
@@ -6686,7 +6686,7 @@
     "Peak_Fav_Price": 2475.0,
     "Max_Move_Pts": 169.26,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 113.26,
     "R_Factor": 1.99,
     "ADX": 17.2,
     "Telegram_Sent": "Yes",
@@ -6695,7 +6695,7 @@
     "Option_Moneyness": "ITM",
     "Option_Type": "CE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (3/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 2419.0"
   },
   {
     "Signal_ID": "5M|GOLDM (MCX) 124000 PE|SELL|18-Dec 23:10",
@@ -6710,7 +6710,7 @@
     "Risk": 87.04,
     "Setup_Score": 50,
     "Setup_Grade": "B",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 1619.38,
     "Entry_Time_IST": "18-Dec 11:21 PM",
     "Candles_Checked": 2,
@@ -6722,7 +6722,7 @@
     "Peak_Fav_Price": 1539.0,
     "Max_Move_Pts": 80.38,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 57.38,
     "R_Factor": 2.36,
     "ADX": 18.8,
     "Telegram_Sent": "Yes",
@@ -6731,7 +6731,7 @@
     "Option_Moneyness": "OTM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (2/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 1562.0"
   },
   {
     "Signal_ID": "5M|GOLDM (MCX) 124500 CE|BUY|18-Dec 23:10",
@@ -6746,7 +6746,7 @@
     "Risk": 101.12,
     "Setup_Score": 44,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 2032.3,
     "Entry_Time_IST": "18-Dec 11:27 PM",
     "Candles_Checked": 3,
@@ -6758,7 +6758,7 @@
     "Peak_Fav_Price": 2177.0,
     "Max_Move_Pts": 144.7,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 95.7,
     "R_Factor": 2.13,
     "ADX": 16.6,
     "Telegram_Sent": "Yes",
@@ -6767,7 +6767,7 @@
     "Option_Moneyness": "ITM",
     "Option_Type": "CE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (3/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 2128.0"
   },
   {
     "Signal_ID": "5M|GOLDM (MCX) 125000 PE|SELL|18-Dec 23:10",
@@ -6782,7 +6782,7 @@
     "Risk": 104.52,
     "Setup_Score": 44,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 2095.31,
     "Entry_Time_IST": "18-Dec 11:27 PM",
     "Candles_Checked": 3,
@@ -6794,7 +6794,7 @@
     "Peak_Fav_Price": 1960.0,
     "Max_Move_Pts": 135.31,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 103.31,
     "R_Factor": 2.33,
     "ADX": 19.2,
     "Telegram_Sent": "Yes",
@@ -6803,7 +6803,7 @@
     "Option_Moneyness": "ATM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (3/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 1992.0"
   },
   {
     "Signal_ID": "5M|GOLDM (MCX) 124500 PE|SELL|18-Dec 23:10",
@@ -6818,7 +6818,7 @@
     "Risk": 95.48,
     "Setup_Score": 44,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 1834.61,
     "Entry_Time_IST": "18-Dec 11:21 PM",
     "Candles_Checked": 2,
@@ -6830,7 +6830,7 @@
     "Peak_Fav_Price": 1746.5,
     "Max_Move_Pts": 88.11,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 63.11,
     "R_Factor": 2.06,
     "ADX": 16.6,
     "Telegram_Sent": "Yes",
@@ -6839,7 +6839,7 @@
     "Option_Moneyness": "OTM",
     "Option_Type": "PE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (2/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 1771.5"
   },
   {
     "Signal_ID": "5M|CRUDEOIL (MCX) 7500 CE|BUY|18-Dec 23:10",
@@ -6854,7 +6854,7 @@
     "Risk": 11.23,
     "Setup_Score": 38,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 337.44,
     "Entry_Time_IST": "18-Dec 11:27 PM",
     "Candles_Checked": 3,
@@ -6866,7 +6866,7 @@
     "Peak_Fav_Price": 344.4,
     "Max_Move_Pts": 6.96,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 0.66,
     "R_Factor": 0.78,
     "ADX": 20.4,
     "Telegram_Sent": "Yes",
@@ -6875,7 +6875,7 @@
     "Option_Moneyness": "ITM",
     "Option_Type": "CE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (3/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 338.1"
   },
   {
     "Signal_ID": "5M|CRUDEOILM (MCX) 7450 CE|BUY|18-Dec 23:10",
@@ -6890,7 +6890,7 @@
     "Risk": 12.64,
     "Setup_Score": 38,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 369.06,
     "Entry_Time_IST": "18-Dec 11:27 PM",
     "Candles_Checked": 3,
@@ -6902,7 +6902,7 @@
     "Peak_Fav_Price": 380.15,
     "Max_Move_Pts": 11.09,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 2.39,
     "R_Factor": 0.92,
     "ADX": 20.7,
     "Telegram_Sent": "Yes",
@@ -6911,7 +6911,7 @@
     "Option_Moneyness": "ITM",
     "Option_Type": "CE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (3/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 371.45"
   },
   {
     "Signal_ID": "5M|CRUDEOILM (MCX) 7500 CE|BUY|18-Dec 23:10",
@@ -6926,7 +6926,7 @@
     "Risk": 11.75,
     "Setup_Score": 38,
     "Setup_Grade": "C",
-    "Entry_Status": "ENTERED",
+    "Entry_Status": "EOD CLOSED",
     "Entry_Price_5EMA": 343.36,
     "Entry_Time_IST": "18-Dec 11:27 PM",
     "Candles_Checked": 3,
@@ -6938,7 +6938,7 @@
     "Peak_Fav_Price": 351.0,
     "Max_Move_Pts": 7.64,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 1.64,
     "R_Factor": 0.92,
     "ADX": 21.6,
     "Telegram_Sent": "Yes",
@@ -6947,7 +6947,7 @@
     "Option_Moneyness": "ITM",
     "Option_Type": "CE",
     "Option_Category": "MCX",
-    "Alert_Note": "5 EMA Entry (3/5 bar)"
+    "Alert_Note": "Auto EOD Close @ 345.0"
   },
   {
     "Signal_ID": "5M|GOLD (MCX)|BUY|18-Dec 23:30",
@@ -6962,7 +6962,7 @@
     "Risk": 204.39,
     "Setup_Score": 62,
     "Setup_Grade": "B",
-    "Entry_Status": "PENDING_5EMA",
+    "Entry_Status": "EXPIRED",
     "Entry_Price_5EMA": null,
     "Entry_Time_IST": "",
     "Candles_Checked": 1,
@@ -6983,7 +6983,7 @@
     "Option_Moneyness": "",
     "Option_Type": "",
     "Option_Category": "",
-    "Alert_Note": "MCX Commodity Alert"
+    "Alert_Note": "EOD before 5 EMA touch"
   },
   {
     "Signal_ID": "5M|CRUDEOIL (MCX) 7450 CE|BUY|18-Dec 23:30",
@@ -6998,7 +6998,7 @@
     "Risk": 12.07,
     "Setup_Score": 38,
     "Setup_Grade": "C",
-    "Entry_Status": "PENDING_5EMA",
+    "Entry_Status": "EXPIRED",
     "Entry_Price_5EMA": null,
     "Entry_Time_IST": "",
     "Candles_Checked": 1,
@@ -7019,7 +7019,7 @@
     "Option_Moneyness": "ITM",
     "Option_Type": "CE",
     "Option_Category": "MCX",
-    "Alert_Note": "ITM BUY Option (2027-01-15) • Pyramid (+BUY)"
+    "Alert_Note": "EOD before 5 EMA touch"
   },
   {
     "Signal_ID": "5M|CRUDEOILM (MCX) 7450 CE|BUY|18-Dec 23:30",
@@ -7034,7 +7034,7 @@
     "Risk": 12.6,
     "Setup_Score": 38,
     "Setup_Grade": "C",
-    "Entry_Status": "PENDING_5EMA",
+    "Entry_Status": "EXPIRED",
     "Entry_Price_5EMA": null,
     "Entry_Time_IST": "",
     "Candles_Checked": 1,
@@ -7055,6 +7055,6 @@
     "Option_Moneyness": "ITM",
     "Option_Type": "CE",
     "Option_Category": "MCX",
-    "Alert_Note": "ITM BUY Option (2027-01-15) • Pyramid (+BUY)"
+    "Alert_Note": "EOD before 5 EMA touch"
   }
 ]
