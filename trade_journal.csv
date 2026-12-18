@@ -1,1 +1,3 @@
 Signal_ID,Date_IST,Candle_Time_IST,Logged_At_IST,Timeframe,Type,Sector,Symbol,Side,Setup_Score,Setup_Grade,Signal_Price,Entry_Status,Entry_Price_5EMA,Entry_Time_IST,SL,TP1,TP2,Breakeven_SL,Max_Move_Pts,Dist_To_TP1_Before_SL,EOD_PnL_Pts,R_Factor,ADX,Telegram_Sent,Trade_Tag,Alert_Note
+5M|GOLDPETAL (MCX)|SELL|18-Dec 09:00,18-Dec-2026,18-Dec 09:00,18-Dec-2026 09:11 AM,5M,COMMODITY,MCX Commodity,GOLDPETAL (MCX),SELL,76,A,12614.0,PENDING_5EMA,,,12660.63,12520.74,12427.49,No,0.0,,,2.27,43.6,No,Paper,MCX Commodity Alert
+5M|ALUMINI (MCX)|SELL|18-Dec 09:05,18-Dec-2026,18-Dec 09:05,18-Dec-2026 09:11 AM,5M,COMMODITY,MCX Commodity,ALUMINI (MCX),SELL,66,A,295.2,PENDING_5EMA,,,296.21,293.18,291.16,No,0.0,,,1.76,29.3,No,Paper,MCX Commodity Alert
