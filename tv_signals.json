@@ -1,0 +1,30 @@
+{
+  "ver": 1797583984559,
+  "signals": [
+    {
+      "id": "NIFTY 50|BUY|1797583984559",
+      "ts": 1797583984559,
+      "date_iso": "2026-12-18",
+      "Candle_IST": "18-Dec 14:23",
+      "Timestamp_IST": "18-Dec 02:23 PM IST",
+      "Symbol": "NIFTY 50",
+      "Raw_Symbol": "NIFTY 50",
+      "Type": "INDEX",
+      "Sector": "Major Index",
+      "Side": "BUY",
+      "LTP": 24500,
+      "Signal_Price": 24500,
+      "Entry_Price_5EMA": 24500,
+      "Entry_Status": "INDICATOR",
+      "R_Factor": 2.4,
+      "Timeframe": "5",
+      "SL": 24420,
+      "TP1": 24660,
+      "TP2": 24820,
+      "Setup_Grade": "TV",
+      "Setup_Score": "",
+      "Source": "TradingView Indicator",
+      "Alert_Note": "Connection Test Signal"
+    }
+  ]
+}
