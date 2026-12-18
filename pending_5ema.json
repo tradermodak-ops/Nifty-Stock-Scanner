@@ -3038,11 +3038,11 @@
     "Risk": 200.15,
     "Setup_Score": 71,
     "Setup_Grade": "A",
-    "Entry_Status": "PENDING_5EMA",
+    "Entry_Status": "EXPIRED",
     "Entry_Price_5EMA": null,
     "Entry_Time_IST": "",
-    "Candles_Checked": 4,
-    "Last_Checked_Bar": "18-Dec 15:55",
+    "Candles_Checked": 5,
+    "Last_Checked_Bar": "18-Dec 16:05",
     "SL": 125428.15,
     "TP1": 124827.7,
     "TP2": 124427.4,
@@ -3055,7 +3055,7 @@
     "ADX": 34.0,
     "Telegram_Sent": "No",
     "Source": "Scanner 5M",
-    "Alert_Note": "MCX Commodity Alert"
+    "Alert_Note": "5 EMA not touched in 5 bars"
   },
   {
     "Signal_ID": "5M|BHARATFORG|BUY|18-Dec 15:10",
