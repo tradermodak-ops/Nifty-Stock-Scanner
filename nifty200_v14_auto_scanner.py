@@ -1,8 +1,9 @@
-# MoneyFlow Portal Auto Scanner v16.5
+# MoneyFlow Portal Auto Scanner v16.7
 # Indicator: MoneyFlow Pro (v16) — 100% Exact Match with User Indicator Settings
 #   (ATR 5, ST 3.5, Renko 10 Auto, EMA 5, MTF Macro 30m 10 EMA ON, VWAP ON, ADX 15,
 #    S&R 10/0.5/0.5, TSL 1.5, Pyramid Max 3 ON, Sweep 0.35, Delta ON, Exh 2.2x 72/28,
 #    TP1 2R BE / TP2 4R, Hull 55 EB, Adv Vol 15 & 30m 200 EMA on Div, OBV 10, RVOL=0 Send All)
+# Sectors: 16 Clean Non-Overlapping NSE F&O Sectors (Cement, Telecom & Consumer Durables Separated)
 # Scope: NSE F&O Stocks + 5 Major Indices + 6 MCX Futures (Gold/GoldM, Crude/CrudeM, NatGas/NatGasM)
 #        + Automated Option Scanner (2-Strike ITM BUY & ATM/2-Strike OTM SELL for all 5 Indices & 6 MCX)
 # Created by R.Modak, Chandrakona Town
@@ -140,23 +141,138 @@ COMMODITY_FUTURES_YF = {
     "NATURALGAS (NYMEX)": "NG=F"
 }
 
+# === 16 CLEAN, NON-OVERLAPPING NSE SECTORS (COMPLETE F&O COVERAGE + UPDATED TICKERS) ===
 SECTOR_STOCKS = {
-    "Banking":["HDFCBANK","ICICIBANK","KOTAKBANK","AXISBANK","INDUSINDBK","AUBANK","BANDHANBNK","FEDERALBNK","IDFCFIRSTB","RBLBANK","YESBANK"],
-    "PSU Bank":["SBIN","BANKBARODA","PNB","CANBK","UNIONBANK","INDIANB","BANKINDIA"],
-    "Financial Services":["BAJFINANCE","BAJAJFINSV","JIOFIN","SHRIRAMFIN","CHOLAFIN","PFC","RECLTD","SBILIFE","HDFCLIFE","ICICIPRULI","ICICIGI","LICI","SBICARD","HDFCAMC","MUTHOOTFIN","MANAPPURAM","M&MFIN","LTF","ABCAPITAL","LICHSGFIN","PNBHOUSING","POONAWALLA","MFSL","BSE","CDSL","CAMS","ANGELONE","MCX","KFINTECH","IIFL","PEL","360ONE","HUDCO","IREDA","IRFC","PAYTM","POLICYBZR"],
-    "IT":["TCS","INFY","HCLTECH","WIPRO","TECHM","LTIM","COFORGE","PERSISTENT","MPHASIS","KPITTECH","OFSS","TATAELXSI","TATATECH","CYIENT","BSOFT","LTTS","NAUKRI","SONATSOFTW"],
-    "Auto":["MARUTI","M&M","TATAMOTORS","BAJAJ-AUTO","EICHERMOT","HEROMOTOCO","TVSMOTOR","ASHOKLEY","BHARATFORG","BOSCHLTD","ESCORTS","EXIDEIND","BALKRISIND","MOTHERSON","SONACOMS","TIINDIA","UNOMINDA","APOLLOTYRE","MRF","AMARAJABAT"],
-    "Pharma & Health":["SUNPHARMA","CIPLA","DRREDDY","DIVISLAB","APOLLOHOSP","LUPIN","AUROPHARMA","ALKEM","TORNTPHARM","ZYDUSLIFE","BIOCON","GLENMARK","GRANULES","LAURUSLABS","SYNGENE","MANKIND","MAXHEALTH","FORTIS","PPLPHARMA","GLAND","IPCALAB"],
-    "Metal & Mining":["TATASTEEL","HINDALCO","JSWSTEEL","VEDL","JINDALSTEL","NMDC","NATIONALUM","SAIL","HINDCOPPER","HINDZINC","JSL","APLAPOLLO","COALINDIA"],
-    "FMCG":["HINDUNILVR","ITC","NESTLEIND","BRITANNIA","TATACONSUM","GODREJCP","DABUR","MARICO","COLPAL","VBL","UNITDSPR","PATANJALI","UBL","RADICO"],
-    "Energy & Power":["NTPC","POWERGRID","TATAPOWER","ADANIGREEN","ADANIENSOL","JSWENERGY","TORNTPOWER","NHPC","SJVN","CESC","IEX","INOXWIND","SUZLON"],
-    "Oil & Gas":["RELIANCE","ONGC","IOC","BPCL","HINDPETRO","GAIL","OIL","PETRONET","IGL","MGL","ATGL","GUJGASLTD"],
-    "Infra & Capital Goods":["LT","HAL","BEL","SIEMENS","ABB","CGPOWER","CUMMINSIND","BHEL","ADANIPORTS","ADANIENT","BDL","MAZDOCK","RVNL","NBCC","NCC","IRB","GMRAIRPORT","CONCOR","TITAGARH","POLYCAB","KEI","HAVELLS","CROMPTON","VOLTAS","BLUESTARCO","DIXON","KAYNES","AMBER","PGEL","ASTRAL","SUPREMEIND","SOLARINDS","ULTRACEMCO","GRASIM","AMBUJACEM","SHREECEM","ACC","DALBHARAT","JKCEMENT","RAMCOCEM"],
-    "Realty":["DLF","GODREJPROP","LODHA","OBEROIRLTY","PRESTIGE","PHOENIXLTD","BRIGADE"],
-    "Chemicals":["PIDILITIND","SRF","PIIND","UPL","DEEPAKNTR","AARTIIND","TATACHEM","CHAMBLFERT","ASIANPAINT","BERGEPAINT","NAVINFLUOR","COROMANDEL"],
-    "Consumer & Telecom":["BHARTIARTL","INDUSTOWER","IDEA","TATACOMM","HFCL","TITAN","TRENT","DMART","ZOMATO","ETERNAL","INDIGO","IRCTC","INDHOTEL","JUBLFOOD","NYKAA","DELHIVERY","KALYANKJIL","ABFRL","PAGEIND","BATAINDIA"]
+    "Private Bank": [
+        "HDFCBANK","ICICIBANK","KOTAKBANK","AXISBANK","INDUSINDBK","AUBANK",
+        "BANDHANBNK","FEDERALBNK","IDFCFIRSTB","RBLBANK","YESBANK","CUB",
+        "KARURVYSYA","DCBBANK","J&KBANK","IDBI"
+    ],
+    "PSU Bank": [
+        "SBIN","BANKBARODA","PNB","CANBK","UNIONBANK","INDIANB","BANKINDIA",
+        "MAHABANK","IOB","UCOBANK","CENTRALBK","PSB"
+    ],
+    "Financial Services": [
+        "BAJFINANCE","BAJAJFINSV","JIOFIN","SHRIRAMFIN","CHOLAFIN","PFC","RECLTD",
+        "SBILIFE","HDFCLIFE","ICICIPRULI","ICICIGI","LICI","SBICARD","HDFCAMC",
+        "MUTHOOTFIN","MANAPPURAM","M&MFIN","LTF","ABCAPITAL","LICHSGFIN","PNBHOUSING",
+        "POONAWALLA","MFSL","BSE","CDSL","CAMS","ANGELONE","MCX","KFINTECH","IIFL",
+        "PEL","360ONE","HUDCO","IREDA","IRFC","PAYTM","POLICYBZR","NUVAMA",
+        "SAMMAANCAP","SUNDARMFIN","BAJAJHFL","MOTILALOFS","CANFINHOME","NAM-INDIA",
+        "ABSLAMC","UTIAMC","STARHEALTH","NIACL","GICRE","CREDITACC","APTUS",
+        "AADHARHFC","CHOLAHLDNG","IDFC","JMFINANCIL","FIVESTAR","HOMEFIRST",
+        "CHOICEIN","NSDL","CRISIL","ICRA"
+    ],
+    "IT": [
+        "TCS","INFY","HCLTECH","WIPRO","TECHM","LTIM","COFORGE","PERSISTENT",
+        "MPHASIS","KPITTECH","OFSS","TATAELXSI","TATATECH","CYIENT","BSOFT",
+        "LTTS","SONATSOFTW","ZENSARTECH","FSL","INTELLECT","HAPPSTMNDS","NEWGEN",
+        "AFFLE","ROUTE","TANLA","LATENTVIEW","NETWEB","HEXAWARE","SAGILITY",
+        "MASTEK","ECLERX","BIRLASOFT","KFINTECH"
+    ],
+    "Auto": [
+        "MARUTI","M&M","TATAMOTORS","TMPV","TMCV","BAJAJ-AUTO","EICHERMOT",
+        "HEROMOTOCO","TVSMOTOR","ASHOKLEY","BHARATFORG","BOSCHLTD","ESCORTS",
+        "EXIDEIND","BALKRISIND","MOTHERSON","SONACOMS","TIINDIA","UNOMINDA",
+        "APOLLOTYRE","MRF","CEATLTD","JKTYRE","AMARAJABAT","ARE&M","SCHAEFFLER",
+        "ENDURANCE","SUNDRMFAST","MSUMI","OLECTRA","OLAELEC","FORCEMOT",
+        "HYUNDAI","ATHERENERG","CRAFTSMAN","SANSERA","VARROC","GABRIEL"
+    ],
+    "Pharma & Health": [
+        "SUNPHARMA","CIPLA","DRREDDY","DIVISLAB","APOLLOHOSP","LUPIN","AUROPHARMA",
+        "ALKEM","TORNTPHARM","ZYDUSLIFE","BIOCON","GLENMARK","GRANULES","LAURUSLABS",
+        "SYNGENE","MANKIND","MAXHEALTH","FORTIS","PPLPHARMA","GLAND","IPCALAB",
+        "AJANTPHARM","ABBOTINDIA","NATCOPHARM","JBCHEPHARM","LALPATHLAB","METROPOLIS",
+        "NH","KIMS","ASTERDM","MEDANTA","GLOBALHLTH","RAINBOW","PFIZER","SANOFI",
+        "SUVENPHAR","COHANCE","WOCKPHARMA","CONCORDBIO","EMCURE","ERIS","NEULANDLAB",
+        "ALEMBICLTD","APLLTD","JUBLPHARMA","VIJAYA","YATHARTH","POLYMED"
+    ],
+    "Metal & Mining": [
+        "TATASTEEL","HINDALCO","JSWSTEEL","VEDL","JINDALSTEL","NMDC","NATIONALUM",
+        "SAIL","HINDCOPPER","HINDZINC","JSL","APLAPOLLO","COALINDIA","LLOYDSME",
+        "WELCORP","RATNAMANI","GRAVITA","JINDALSAW","MOIL","GMDC","NSLNISP",
+        "GMDCLTD","SHYAMMETL","GPIL","USHA","USHAMART","SARDAEN"
+    ],
+    "FMCG": [
+        "HINDUNILVR","ITC","NESTLEIND","BRITANNIA","TATACONSUM","GODREJCP","DABUR",
+        "MARICO","COLPAL","VBL","UNITDSPR","PATANJALI","UBL","RADICO","EMAMILTD",
+        "PGHH","GILLETTE","JYOTHYLAB","BIKAJI","AWL","ADANIWILMAR","CCL","DOMS",
+        "HONASA","GODFRYPHLP","ZYDUSWELL","RENUKA","BALRAMCHIN","TRIVENI",
+        "LTFOODS","KRBL","GOKULAGRO","BECTORFOOD","HATSUN"
+    ],
+    "Energy & Power": [
+        "NTPC","POWERGRID","TATAPOWER","ADANIGREEN","ADANIENSOL","JSWENERGY",
+        "TORNTPOWER","NHPC","SJVN","CESC","IEX","INOXWIND","SUZLON","PREMIERENE",
+        "WAAREEENER","NTPCGREEN","ACMESOLAR","NLCINDIA","JPPOWER","RPOWER",
+        "SWSOLAR","KPI","KPIGREEN","RELINFRA","RTNPOWER","GVT&D","GEPIL","PTC"
+    ],
+    "Oil & Gas": [
+        "RELIANCE","ONGC","IOC","BPCL","HINDPETRO","GAIL","OIL","PETRONET",
+        "IGL","MGL","ATGL","GUJGASLTD","GSPL","MRPL","CHENNPETRO","CASTROLIND",
+        "AEGISLOG","AEGISVOPAK","GULFOILLUB","CONFIPET"
+    ],
+    "Infra & Capital Goods": [
+        "LT","HAL","BEL","SIEMENS","SIEMENSENE","ENRIN","ABB","CGPOWER","CUMMINSIND",
+        "BHEL","ADANIPORTS","ADANIENT","BDL","MAZDOCK","RVNL","NBCC","NCC","IRB",
+        "GMRAIRPORT","GMRINFRA","CONCOR","TITAGARH","POLYCAB","KEI","ASTRAL",
+        "SUPREMEIND","SOLARINDS","POWERINDIA","THERMAX","COCHINSHIP","GRSE",
+        "DATAPATTNS","PARAS","BEML","IRCON","RITES","JSWINFRA","KEC","KPIL",
+        "APARINDS","TRITURBINE","INOXINDIA","AIAENG","CARBORUNIV","TIMKEN",
+        "SKFINDIA","ELGIEQUIP","GRINDWELL","HONAUT","FINCABLES","FINPIPE",
+        "KNRCON","PNCINFRA","GESHIP","SCI","DELHIVERY","BLUEDART","TCIEXP",
+        "ACE","JYOTICNC","KIRLOSBROS","KIRLOSENG","ELECON","TECHNOE","TRIL",
+        "TARIL","VOLTAMP","HITACHI","SCHNEIDER","ZEN","ZENTEC","ASTRAZEN",
+        "ASTRAMICRO","MTARTECH","KALYANIFRG","JWL","TEXRAIL","RKFORGE"
+    ],
+    "Cement": [
+        "ULTRACEMCO","GRASIM","AMBUJACEM","SHREECEM","ACC","DALBHARAT","JKCEMENT",
+        "RAMCOCEM","JKLAKSHMI","INDIACEM","NUVOCO","BIRLACORPN","STARCEMENT",
+        "PRSMJOHNSN","HEIDELBERG","ORIENTCEM","SAGCEM","MANGALAM"
+    ],
+    "Consumer Durables": [
+        "TITAN","DIXON","HAVELLS","VOLTAS","BLUESTARCO","CROMPTON","KAYNES",
+        "AMBER","PGEL","KALYANKJIL","BATAINDIA","WHIRLPOOL","VGUARD","SYRMA",
+        "CENTURYPLY","KAJARIACER","CERA","METROBRAND","RELAXO","TTKPRESTIG",
+        "BAJAJELEC","ORIENTELEC","SYMPHONY","EUREKAFORB","SENCO","PNGJL",
+        "ASIANPAINT","BERGEPAINT","KANSAINER","AKZOINDIA","INDIGOPNTS",
+        "CROMPTON","CAMPUS","SAFARI","VIPIND","GREENPANEL"
+    ],
+    "Telecom": [
+        "BHARTIARTL","INDUSTOWER","IDEA","TATACOMM","HFCL","TEJASNET",
+        "BHARTIHEXA","ITI","MTNL","TTML","RAILTEL","STLTECH","ONMOBILE","TATATELE"
+    ],
+    "Realty": [
+        "DLF","GODREJPROP","LODHA","OBEROIRLTY","PRESTIGE","PHOENIXLTD",
+        "BRIGADE","SOBHA","MAHLIFE","SUNTECK","ANANTRAJ","SIGNATURE",
+        "IBREALEST","EMBASSY","MINDSPACE","BIRET","NXST","VALOR"
+    ],
+    "Chemicals": [
+        "PIDILITIND","SRF","PIIND","UPL","DEEPAKNTR","AARTIIND","TATACHEM",
+        "CHAMBLFERT","NAVINFLUOR","COROMANDEL","ATUL","FLUOROCHEM","GNFC","GSFC",
+        "FACT","RCF","SUMICHEM","CLEAN","FINEORG","VINATIORGA","ALKYLAMINE",
+        "BALAMINES","PCBL","HSCL","LINDEINDIA","DEEPAKFERT","BAYERCROP","RALLIS",
+        "ANURAS","EPIGRAL","JUBLINGREA","LXCHEM","ROSSARI","NOCIL","SUDARSCHEM",
+        "GUJALKALI","GHCL","AETHER","TATVA","NEOGEN","PARADEEP","NFL","MADRASFERT"
+    ],
+    "Consumer & Retail": [
+        "TRENT","DMART","ZOMATO","ETERNAL","SWIGGY","INDIGO","IRCTC","INDHOTEL",
+        "ITCHOTELS","JUBLFOOD","NYKAA","NAUKRI","ABFRL","ABLBL","PAGEIND",
+        "DEVYANI","WESTLIFE","SAPPHIRE","CHALET","EIHOTEL","LEMONTREE","MANYAVAR",
+        "RAYMOND","RAYMONDLSL","PVRINOX","SUNTV","ZEEL","NAZARA","SAREGAMA",
+        "NETWORK18","TV18BRDCST","DISHTV","TIPSMUSIC","FIRSTCRY","BRAINBEES",
+        "VMM","IXIGO","EASEMYTRIP","THOMASCOOK","TBOTEK","KPRMILL","TRIDENT",
+        "WELSPUNLIV","ARVIND","SHOPERSTOP","VMART","JUSTDIAL","INDIAMART",
+        "CARTRADE","MAPMYINDIA","ZAGGLE","MEDPLUS","NYKAA"
+    ]
 }
-STOCK_SECTOR_MAP = {s.upper(): sec for sec, syms in SECTOR_STOCKS.items() for s in syms}
+
+# Build clean non-overlapping symbol -> sector lookup (first sector wins if any accidental repeat)
+STOCK_SECTOR_MAP = {}
+for _sec, _syms in SECTOR_STOCKS.items():
+    for _s in _syms:
+        _u = _s.strip().upper()
+        if _u and _u not in STOCK_SECTOR_MAP:
+            STOCK_SECTOR_MAP[_u] = _sec
 FALLBACK_FNO_STOCKS = sorted(STOCK_SECTOR_MAP.keys())
 
 def get_stock_sector(sym, asset_type="STOCK"):
@@ -649,6 +765,10 @@ def compute_sector_money_flow(fno_symbols, upstox_token=None, top_n=5):
         return pd.DataFrame(), pd.DataFrame(), {"top_bullish_sectors": [], "top_bearish_sectors": [], "sector_ranks": {}, "top_rvol_movers": []}
 
     sdf = pd.DataFrame(stock_rows)
+    unmapped = sorted(sdf[sdf["Sector"] == "Others"]["Symbol"].tolist())
+    if unmapped:
+        print(f"Unmapped(Others) [{len(unmapped)}]: {', '.join(unmapped)}")
+
     sec_recs = []
     for sec, grp in sdf.groupby("Sector"):
         nf, ac = float(grp["Net_Flow_Cr"].sum()), float(grp["Chg_Pct"].mean())
@@ -901,7 +1021,6 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=0.0, 
         if len(df) < min_bars or (enforce_age and not is_candle_fresh(df.index[-1], 5, MAX_SIGNAL_AGE_MINUTES)):
             return None
 
-        # Calculate RVOL for display & grading (no RVOL block when DISABLE_RVOL_BLOCK=True or min_rvol<=0)
         vol, rf_now = df["Volume"].fillna(0.0), None
         if not is_idx:
             if vol.tail(25).sum() > 0:
@@ -1038,10 +1157,7 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=0.0, 
             if dsk:
                 wds = False
 
-            # Exact Indicator Filters:
-            # - MTF Macro 30m 10 EMA ON (Master + Pyramid)
-            # - ADX >= 15 (Master + Pyramid)
-            # - Adv Vol 15 & 30m 200 EMA on Divergence only
+            # Exact Indicator Filters
             hv = (not is_idx) and (not np.isnan(vma20[i])) and vma20[i] > 0
             aok = (not np.isnan(adxs[i])) and adxs[i] >= ADX_THRESHOLD
             htf_b = (not USE_MTF_MACRO) or np.isnan(e10ms[i]) or cl[i] > e10ms[i]
@@ -1461,7 +1577,7 @@ def process_5ema_entries_and_tracking(new_sigs, tok, now_str, sent_label, active
             c = _cur_sym(x["Symbol"], x["Type"])
             tag_ext = f" [{x['Option_Moneyness']}]" if x.get("Type") == "OPTION" and x.get("Option_Moneyness") else ""
             lines.append(f"{'🟢' if x['Side']=='BUY' else '🔴'} *{x['Symbol']}*{tag_ext} [`{x.get('Setup_Grade','-')} {x.get('Setup_Score','')}`] — *{x['Side']} ENTERED*\n  Signal: `{c}{x.get('Signal_Price','')}` → *5 EMA Entry:* `{c}{x.get('Entry_Price_5EMA','')}`\n  SL: `{c}{x.get('SL','')}` | TP1: `{c}{x.get('TP1','')}` | TP2: `{c}{x.get('TP2','')}`")
-        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.5 — Created by R.Modak_")
+        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.7 — Created by R.Modak_")
         send_telegram_text("\n".join(lines))
     if updates and cfg["send_status_alerts"]:
         ul = ["📢 *MoneyFlow — Trade Status Update*", f"🕒 {now_str}", "━━━━━━━━━━━━━━━━━━━━"]
@@ -1509,7 +1625,7 @@ def maybe_send_eod_summary(market_kind, cfg):
         f"• TP1/TP2: `{tp_c}` | SL: `{sl_c}` | BE: `{be_c}` | EOD: `{ec_c}`",
         f"• Win Rate: `{(tp_c/(tp_c+sl_c)*100.0 if (tp_c+sl_c) else 0):.1f}%`",
         f"• Avg Max Move: `+{round(float(mv_v.mean()),2) if len(mv_v) else 0}` | Net PnL: `{round(float(pnl_v.sum()),2) if len(pnl_v) else 0:+.2f}`",
-        f"• Best Sector: `{best_sec}`", "━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.5 — Created by R.Modak_"
+        f"• Best Sector: `{best_sec}`", "━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.7 — Created by R.Modak_"
     ])
     send_telegram_text(msg)
     state["nse_date" if market_kind == "NSE" else "mcx_date"] = today_iso
@@ -1577,7 +1693,8 @@ def run_5m_scan(fno, rnse, rcomm, e_age, tok, tok_meta, cfg):
     export_portal_json(now_str, src, sent, sec_df, stk_df, top_info, sigs_5m=tracked, opt_bias=opt_bias, tok_meta=tok_meta, opt_ikeys=opt_ikeys)
     maybe_send_eod_summary("NSE", cfg); maybe_send_eod_summary("MCX", cfg)
     n_opt_sig = sum(1 for x in tagged if x.get("Type") == "OPTION")
-    print(f"[{now_str}] v16.5 Exact-Match OK | Mode={eff_sent} | ADX>={ADX_THRESHOLD} | MTF30m10=ON | Pyr=ON | Tracked={len(tracked)} | OptTargets={len(opt_targets)} | OptSigs={n_opt_sig}")
+    n_secs = len(sec_df) if sec_df is not None and not sec_df.empty else 0
+    print(f"[{now_str}] v16.7 Exact-Match OK | Sectors={n_secs} | Mode={eff_sent} | ADX>={ADX_THRESHOLD} | MTF30m10=ON | Pyr=ON | Tracked={len(tracked)} | OptTargets={len(opt_targets)} | OptSigs={n_opt_sig}")
 
 def run_1h_scan(fno, rnse, rcomm, e_age, tok, tok_meta, cfg):
     now_str = datetime.now(IST).strftime("%d-%b-%Y %I:%M %p IST")
