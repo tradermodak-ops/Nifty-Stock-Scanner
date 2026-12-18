@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-  <title>MoneyFlow 3D v16.2 — Cyber Terminal</title>
+  <title>MoneyFlow 3D v16.5 — Cyber Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
-    :root{--bg:#030712;--card:rgba(10,18,36,.85);--border:rgba(0,240,255,.25);--cyan:#00f0ff;--green:#00ff9d;--red:#ff3864;--amber:#f59e0b;--text:#f8fafc;--muted:#94a3b8}
+    :root{--bg:#030712;--card:rgba(10,18,36,.85);--border:rgba(0,240,255,.25);--cyan:#00f0ff;--green:#00ff9d;--red:#ff3864;--amber:#fbbf24;--text:#f8fafc;--muted:#94a3b8}
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:var(--text);min-height:100vh;padding-bottom:44px;background:#030712;overflow-x:hidden;position:relative}
     body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(circle at 15% 10%,rgba(0,240,255,.14),transparent 36%),radial-gradient(circle at 85% 15%,rgba(168,85,247,.15),transparent 38%),radial-gradient(circle at 50% 95%,rgba(0,255,157,.11),transparent 40%),#030712}
@@ -68,7 +68,7 @@
     .tkts{font-size:.62rem;color:var(--muted);margin-top:2px;white-space:nowrap}
 
     /* LAYOUT & CARDS */
-    .up{color:#00ff9d}.dn{color:#ff4d79}.fl{color:#cbd5e1}
+    .up{color:#00ff9d}.dn{color:#ff4d79}.nt{color:#fbbf24}.fl{color:#cbd5e1}
     .status-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:rgba(10,18,36,.78);border:1px solid var(--border);border-radius:12px;padding:8px 13px;margin-bottom:12px;font-size:.75rem;color:var(--muted)}
     .tabs{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 7px;margin-bottom:11px}
     .tb{flex:1 0 auto;border:1px solid var(--border);background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(7,12,26,.95));color:var(--muted);padding:10px 15px;border-radius:12px;font-weight:700;font-size:.82rem;cursor:pointer;white-space:nowrap;box-shadow:0 5px 0 #020617}
@@ -93,9 +93,9 @@
     .oc-card:hover{border-color:var(--cyan);box-shadow:0 9px 0 #020617,0 0 22px rgba(0,240,255,.35)}
     .oc-card.mcx{border-color:rgba(245,158,11,.36)}
 
-    .gw{display:flex;flex-direction:column;align-items:center;padding:6px 0}
-    .gr{padding:8px 14px;border-radius:18px;background:radial-gradient(circle,rgba(0,240,255,.08),rgba(2,6,23,.85));border:1px solid var(--border)}
-    .gl{font-family:'Orbitron',sans-serif;font-size:.96rem;font-weight:800;margin-top:6px}
+    .gw{display:flex;flex-direction:column;align-items:center;padding:4px 0}
+    .gr{padding:8px 16px 4px;border-radius:18px;background:radial-gradient(circle at 50% 85%,rgba(0,240,255,.11),rgba(2,6,23,.9));border:1px solid var(--border);box-shadow:inset 0 2px 14px rgba(0,240,255,.08),0 6px 14px rgba(0,0,0,.5)}
+    .gl{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:800;margin-top:7px;letter-spacing:.05em}
     .bn{padding:11px 13px;border-radius:12px;font-size:.8rem;font-weight:700;box-shadow:0 5px 0 #020617}
     .bn.bu{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(6,78,59,.35));border:1px solid rgba(0,255,157,.45);color:#a7f3d0}
     .bn.be{background:linear-gradient(135deg,rgba(244,63,94,.22),rgba(136,19,55,.35));border:1px solid rgba(255,56,100,.45);color:#fecdd3}
@@ -225,23 +225,38 @@
 
     <div class="g2">
       <div class="card">
-        <div class="ct"><span>🧭 Market Sentiment</span><span id="autoPill" class="pill">AUTO</span></div>
+        <div class="ct"><span>🧭 Market Sentiment</span><span id="autoPill" class="pill">MODE: ALL</span></div>
         <div class="gw">
           <div class="gr">
-            <svg width="210" height="120" viewBox="0 0 220 130">
-              <defs><linearGradient id="gg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ff3864"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#00ff9d"/></linearGradient></defs>
-              <path d="M22 112 A88 88 0 0 1 198 112" fill="none" stroke="rgba(148,163,184,.18)" stroke-width="18" stroke-linecap="round"/>
-              <path d="M22 112 A88 88 0 0 1 198 112" fill="none" stroke="url(#gg)" stroke-width="18" stroke-linecap="round"/>
-              <g id="needle" style="transform-origin:110px 112px;transition:transform .6s"><polygon points="106,112 114,112 110,30" fill="#fff"/><circle cx="110" cy="112" r="9" fill="#00f0ff" stroke="#030712" stroke-width="3"/></g>
+            <svg width="230" height="132" viewBox="0 0 240 138">
+              <defs>
+                <linearGradient id="gg" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ff3864"/>
+                  <stop offset="50%" stop-color="#fbbf24"/>
+                  <stop offset="100%" stop-color="#00ff9d"/>
+                </linearGradient>
+                <filter id="glowNeedle" x="-30%" y="-30%" width="160%" height="160%">
+                  <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#00f0ff" flood-opacity="0.7"/>
+                </filter>
+              </defs>
+              <path d="M28 114 A92 92 0 0 1 212 114" fill="none" stroke="rgba(148,163,184,.16)" stroke-width="18" stroke-linecap="round"/>
+              <path d="M28 114 A92 92 0 0 1 212 114" fill="none" stroke="url(#gg)" stroke-width="18" stroke-linecap="round"/>
+              <text x="20" y="133" fill="#ff4d79" font-size="9" font-weight="700">BEAR</text>
+              <text x="120" y="14" fill="#fbbf24" font-size="9" font-weight="700" text-anchor="middle">NEUTRAL</text>
+              <text x="220" y="133" fill="#00ff9d" font-size="9" font-weight="700" text-anchor="end">BULL</text>
+              <g id="needle" filter="url(#glowNeedle)" style="transform-origin:120px 114px;transition:transform .65s cubic-bezier(.22,1,.36,1)">
+                <polygon points="116,114 124,114 120,28" fill="#ffffff"/>
+                <circle cx="120" cy="114" r="9.5" fill="#00f0ff" stroke="#030712" stroke-width="3"/>
+              </g>
             </svg>
           </div>
-          <div id="gTxt" class="gl">—</div>
+          <div id="gTxt" class="gl nt">NEUTRAL</div>
           <div id="gSub" style="font-size:.75rem;color:var(--muted);margin-top:3px">NIFTY 50 vs 5m 20 EMA</div>
         </div>
       </div>
       <div class="card">
         <div class="ct"><span>📊 Net Sector Money Flow (₹ Cr)</span></div>
-        <div style="height:220px"><canvas id="secChart"></canvas></div>
+        <div style="height:232px"><canvas id="secChart"></canvas></div>
       </div>
     </div>
 
@@ -282,7 +297,7 @@
   <section id="tab-active" class="tp">
     <div class="card">
       <div class="ct">
-        <span>⚡ Active Signal — Sri Krishna AI Renko + Early Bird Confluence (Stocks, Index, Futures &amp; Options)</span>
+        <span>⚡ Active Signal — MoneyFlow Pro (v16) Confluence (Stocks, Index, Futures &amp; Options)</span>
         <div class="row">
           <input id="qAct" class="srch" placeholder="Search symbol..." oninput="renderActive()"/>
           <select id="actTypeF" class="ib" onchange="renderActive()">
@@ -394,7 +409,7 @@
       <div style="font-size:.76rem;color:var(--muted);margin-bottom:6px">Webhook URL (replace YOUR_ADMIN_PIN with your actual Admin PIN):</div>
       <div id="whUrlBox" class="code-box" style="margin-bottom:8px"></div>
       <div style="font-size:.76rem;color:var(--muted);margin-bottom:6px">Alert Message Format (Automatic via Pine Script alert() function):</div>
-      <div class="code-box">{"symbol":"{{ticker}}","side":"BUY","price":{{close}},"tf":"{{interval}}","rvol":2.1,"sl":"","tp1":"","tp2":"","note":"Sri Krishna AI Renko + Early Bird V5.3"}</div>
+      <div class="code-box">{"symbol":"{{ticker}}","side":"BUY","price":{{close}},"tf":"{{interval}}","rvol":2.1,"sl":"","tp1":"","tp2":"","note":"MoneyFlow Pro (v16)"}</div>
     </div>
 
     <div class="card">
@@ -403,7 +418,7 @@
         <button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save &amp; Sync Globally</button>
       </div>
       <div class="cfg-grid">
-        <div class="fld"><label>Sentiment Mode</label><select id="gSent" class="ibx"><option value="AUTO">AUTO (Nifty 50)</option><option value="BULLISH">BULLISH (Locked)</option><option value="BEARISH">BEARISH (Locked)</option><option value="ALL">ALL (Locked)</option></select></div>
+        <div class="fld"><label>Signal Filter Mode</label><select id="gSent" class="ibx"><option value="ALL" selected>ALL (All BUY &amp; SELL Signals)</option><option value="AUTO">AUTO (Follow Nifty 50)</option><option value="BULLISH">BULLISH Only (Locked)</option><option value="BEARISH">BEARISH Only (Locked)</option></select></div>
         <div class="fld"><label>Top Sectors</label><select id="gTopN" class="ibx"><option value="3">Top 3</option><option value="4">Top 4</option><option value="5">Top 5</option><option value="6">Top 6</option></select></div>
         <div class="fld"><label>Min RVOL (&gt;)</label><input id="gRvol" type="number" step="0.25" min="0.5" max="10" class="ibx"/></div>
         <div class="fld"><label>Risk / Trade (₹)</label><input id="gRisk" type="number" step="100" min="100" class="ibx"/></div>
@@ -487,7 +502,7 @@
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Portal v16.2 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
+  <footer class="foot">MoneyFlow Portal v16.5 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
 </div>
 <div id="toast" class="toast"></div>
 
@@ -515,6 +530,95 @@ const IDX = [
   {sym:"NIFTY FMCG",lbl:"NIFTY FMCG",t:"INDEX",c:""},{sym:"NIFTY ENERGY",lbl:"NIFTY ENERGY",t:"INDEX",c:""},
   {sym:"NIFTY PSU BANK",lbl:"NIFTY PSU BANK",t:"INDEX",c:""},{sym:"NIFTY REALTY",lbl:"NIFTY REALTY",t:"INDEX",c:""}
 ];
+
+// --- 3D ISOMETRIC EXTRUDED BAR CHART PLUGIN FOR NET SECTOR MONEY FLOW ---
+const bar3DPlugin = {
+  id: "bar3D",
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    const meta = chart.getDatasetMeta(0);
+    if (!meta || !meta.data || !meta.data.length) return;
+    const vals = chart.data.datasets[0].data || [];
+    ctx.save();
+    meta.data.forEach((bar, idx) => {
+      const v = Number(vals[idx] || 0);
+      const props = bar.getProps(["x", "y", "base", "width"], true);
+      const w = props.width || 16;
+      const x1 = props.x - w / 2;
+      const x2 = props.x + w / 2;
+      const yTop = Math.min(props.y, props.base);
+      const yBot = Math.max(props.y, props.base);
+      const h = yBot - yTop;
+      if (h < 1) return;
+
+      const dx = Math.min(10, Math.max(5, w * 0.30));
+      const dy = Math.min(8, Math.max(4, dx * 0.72));
+      const isPos = v >= 0;
+
+      // 1. Soft Neon 3D Drop Shadow
+      ctx.save();
+      ctx.shadowColor = isPos ? "rgba(0,255,157,0.34)" : "rgba(255,56,100,0.34)";
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetX = 3;
+      ctx.shadowOffsetY = 5;
+      ctx.fillStyle = isPos ? "rgba(0,255,157,0.16)" : "rgba(255,56,100,0.16)";
+      ctx.fillRect(x1, yTop, w, h);
+      ctx.restore();
+
+      // 2. Right 3D Extruded Side Face (Shaded Depth)
+      const sideGrad = ctx.createLinearGradient(x2, yTop - dy, x2 + dx, yBot);
+      if (isPos) {
+        sideGrad.addColorStop(0, "#059669");
+        sideGrad.addColorStop(1, "#022c22");
+      } else {
+        sideGrad.addColorStop(0, "#be123c");
+        sideGrad.addColorStop(1, "#4c0519");
+      }
+      ctx.beginPath();
+      ctx.moveTo(x2, yTop);
+      ctx.lineTo(x2 + dx, yTop - dy);
+      ctx.lineTo(x2 + dx, yBot - dy);
+      ctx.lineTo(x2, yBot);
+      ctx.closePath();
+      ctx.fillStyle = sideGrad;
+      ctx.fill();
+
+      // 3. Top 3D Bevel Cap Face (Specular Highlight)
+      ctx.beginPath();
+      ctx.moveTo(x1, yTop);
+      ctx.lineTo(x1 + dx, yTop - dy);
+      ctx.lineTo(x2 + dx, yTop - dy);
+      ctx.lineTo(x2, yTop);
+      ctx.closePath();
+      ctx.fillStyle = isPos ? "#6ee7b7" : "#fda4af";
+      ctx.fill();
+
+      // 4. Front Glossy 3D Face
+      const frontGrad = ctx.createLinearGradient(x1, yTop, x1, yBot);
+      if (isPos) {
+        frontGrad.addColorStop(0, "#34d399");
+        frontGrad.addColorStop(0.42, "#00e68a");
+        frontGrad.addColorStop(1, "#047857");
+      } else {
+        frontGrad.addColorStop(0, "#fb7185");
+        frontGrad.addColorStop(0.48, "#f43f5e");
+        frontGrad.addColorStop(1, "#881337");
+      }
+      ctx.fillStyle = frontGrad;
+      ctx.fillRect(x1, yTop, w, h);
+
+      // 5. Crisp 3D Rim Light
+      ctx.strokeStyle = isPos ? "rgba(167,243,208,0.7)" : "rgba(254,205,211,0.7)";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(x1, yBot);
+      ctx.lineTo(x1, yTop);
+      ctx.lineTo(x2, yTop);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+};
 
 const toastMsg = (m, ms = 3500) => { toast.textContent = m; toast.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => toast.style.display = "none", ms); };
 const tvSym = (s, t) => { const u = String(s || "").trim().toUpperCase(); if (TVM[u]) return TVM[u]; if (u.includes("(MCX)") || t === "COMMODITY") return `MCX:${u.replace("(MCX)", "").trim().split(/\s+/)[0]}1!`; return "NSE:" + u.replace(/[&-]/g, "_"); };
@@ -588,13 +692,54 @@ function beep() {
   if (!C?.default_audio_alert) return;
   try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = 880; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(0.14, ctx.currentTime); o.start(); o.stop(ctx.currentTime + 0.18); } catch (e) {}
 }
+
+// Live Market Sentiment for Odometer (ALWAYS reflects true BULLISH / BEARISH / NEUTRAL even when Admin Mode is ALL)
+function getLiveMarketSentiment() {
+  const si = P?.sentiment || {};
+  const liveLtp = Q["NIFTY 50"]?.ltp ? +Q["NIFTY 50"].ltp : (+si.ltp || 0);
+  const ema20 = +si.ema20 || 0;
+  const dayOpen = +si.day_open || 0;
+  if (liveLtp > 0 && ema20 > 0) {
+    if (dayOpen > 0) {
+      if (liveLtp > ema20 && liveLtp >= dayOpen) return "BULLISH";
+      if (liveLtp < ema20 && liveLtp <= dayOpen) return "BEARISH";
+      return "NEUTRAL";
+    }
+    const diffPct = Math.abs((liveLtp - ema20) / ema20) * 100;
+    if (diffPct < 0.05) return "NEUTRAL";
+    return liveLtp > ema20 ? "BULLISH" : "BEARISH";
+  }
+  const raw = String(si.sentiment || "NEUTRAL").toUpperCase();
+  return (raw === "BULLISH" || raw === "BEARISH") ? raw : "NEUTRAL";
+}
+
+function renderSentimentMeter() {
+  if (!P || !C) return;
+  const si = P.sentiment || {};
+  const mktSent = getLiveMarketSentiment();
+  const modeLbl = String(C.sentiment_mode || "ALL").toUpperCase();
+  autoPill.textContent = `MODE: ${modeLbl}`;
+  const angle = mktSent === "BULLISH" ? 58 : (mktSent === "BEARISH" ? -58 : 0);
+  needle.setAttribute("transform", `rotate(${angle})`);
+  gTxt.textContent = mktSent;
+  gTxt.className = "gl " + (mktSent === "BULLISH" ? "up" : (mktSent === "BEARISH" ? "dn" : "nt"));
+  const liveLtp = Q["NIFTY 50"]?.ltp ? +Q["NIFTY 50"].ltp : (+si.ltp || 0);
+  const liveChg = Q["NIFTY 50"]?.chg_pct != null ? +Q["NIFTY 50"].chg_pct : (+si.chg_pct || 0);
+  if (liveLtp) {
+    gSub.innerHTML = `NIFTY 50: <b>${liveLtp.toFixed(2)}</b> (${liveChg >= 0 ? "+" : ""}${liveChg.toFixed(2)}%) • 20 EMA: <b>${si.ema20 || "—"}</b> • ${si.candle_ist || ""}`;
+  }
+}
+
+// Signal Filter Mode (Admin locked ALL keeps all BUY & SELL signals visible)
 function effectiveSent() {
-  if (!C || C.sentiment_mode === "AUTO") {
-    const a = String(P?.sentiment?.sentiment || "ALL").toUpperCase();
-    return (a === "BULLISH" || a === "BEARISH") ? a : "ALL";
+  if (!C || C.sentiment_mode === "ALL") return "ALL";
+  if (C.sentiment_mode === "AUTO") {
+    const m = getLiveMarketSentiment();
+    return (m === "BULLISH" || m === "BEARISH") ? m : "ALL";
   }
   return C.sentiment_mode;
 }
+
 function updBadges() {
   const d = new Date(Date.now() + 5.5 * 3600000), wk = d.getUTCDay() === 0 || d.getUTCDay() === 6;
   const hh = String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
@@ -612,7 +757,7 @@ function updTokPill(ts) {
 }
 function populateAdminConfigForm() {
   if (!C || sess?.role !== "admin") return;
-  gSent.value = C.sentiment_mode || "AUTO"; gTopN.value = String(C.top_sectors || 5); gRvol.value = C.min_rvol ?? 1.5;
+  gSent.value = C.sentiment_mode || "ALL"; gTopN.value = String(C.top_sectors || 5); gRvol.value = C.min_rvol ?? 1.5;
   gRisk.value = C.risk_per_trade ?? 1000; gDataSrc.value = C.data_source_pref || "AUTO";
   gNseO.value = C.nse_open || "09:15"; gNseC.value = C.nse_close || "15:30"; gMcxO.value = C.mcx_open || "09:00"; gMcxC.value = C.mcx_close || "23:55";
   gTvLay.value = C.tv_layout || ""; gLinkSec.checked = Boolean(C.link_sectors); gLive5s.checked = Boolean(C.live_5s_default);
@@ -678,7 +823,7 @@ async function pollQ() {
       for (const [s, q] of Object.entries(j.quotes)) { if (Q[s]) PQ[s] = Q[s].ltp; Q[s] = q; }
       qLoaded = true; lastTickIst = j.tick_ist || "--";
       tickTime.textContent = `Live (${j.source}) • ${lastTickIst}`;
-      renderTk(); renderTopRvol(); renderDrill(); renderActive(); renderSwing(); if (sess.role === "admin") renderJ();
+      renderTk(); renderSentimentMeter(); renderTopRvol(); renderDrill(); renderActive(); renderSwing(); if (sess.role === "admin") renderJ();
     }
   } catch (e) {}
 }
@@ -713,13 +858,10 @@ function resetDrillToSector() { drillMode = "SECTOR"; renderAll(); }
 
 function renderAll() {
   if (!P || !C) return;
-  const eff = effectiveSent(), tn = +C.top_sectors || 5;
-  activeCfgBadges.innerHTML = `<span class="pill">Mode: <b>${C.sentiment_mode === "AUTO" ? "AUTO→" + eff : eff}</b></span><span class="pill">Top Sectors: <b>${tn}</b></span><span class="pill">Min RVOL: <b>&gt;${C.min_rvol}x</b></span><span class="pill">Risk/Trade: <b>₹${C.risk_per_trade}</b></span><span class="pill">Link Sectors: <b>${C.link_sectors ? "ON" : "OFF"}</b></span>`;
+  const eff = effectiveSent(), tn = +C.top_sectors || 5, mktSent = getLiveMarketSentiment();
+  activeCfgBadges.innerHTML = `<span class="pill">Filter: <b>${C.sentiment_mode || "ALL"}</b></span><span class="pill">Market: <b class="${mktSent === "BULLISH" ? "up" : (mktSent === "BEARISH" ? "dn" : "nt")}">${mktSent}</b></span><span class="pill">Top Sectors: <b>${tn}</b></span><span class="pill">Min RVOL: <b>&gt;${C.min_rvol}x</b></span><span class="pill">Risk/Trade: <b>₹${C.risk_per_trade}</b></span><span class="pill">Link Sectors: <b>${C.link_sectors ? "ON" : "OFF"}</b></span>`;
 
-  const si = P.sentiment || {}; autoPill.textContent = `AUTO: ${(si.sentiment || "ALL").toUpperCase()}`;
-  needle.setAttribute("transform", `rotate(${eff === "BULLISH" ? 58 : (eff === "BEARISH" ? -58 : 0)})`);
-  gTxt.textContent = eff; gTxt.className = "gl " + (eff === "BULLISH" ? "up" : (eff === "BEARISH" ? "dn" : "fl"));
-  if (si.ltp) gSub.innerHTML = `NIFTY 50: <b>${si.ltp}</b> (${si.chg_pct >= 0 ? "+" : ""}${si.chg_pct}%) • 20 EMA: <b>${si.ema20}</b> • ${si.candle_ist || ""}`;
+  renderSentimentMeter();
 
   topBullBn.innerHTML = `🟢 <b>Top ${tn} Bullish:</b> ${(P.top_bullish_sectors || []).slice(0, tn).join(", ") || "None"}`;
   topBearBn.innerHTML = `🔴 <b>Top ${tn} Bearish:</b> ${(P.top_bearish_sectors || []).slice(0, tn).join(", ") || "None"}`;
@@ -736,9 +878,50 @@ function renderAll() {
   const mx = Math.max(...secs.map(s => Math.abs(+s.Net_Money_Flow_Cr || 0)), 1);
   heatmap.innerHTML = secs.map(s => { const nf = +s.Net_Money_Flow_Cr || 0, a = Math.min(.88, .28 + (Math.abs(nf) / mx) * .6), bg = nf >= 0 ? `linear-gradient(145deg,rgba(16,185,129,${a.toFixed(2)}),rgba(6,78,59,.85))` : `linear-gradient(145deg,rgba(244,63,94,${a.toFixed(2)}),rgba(136,19,55,.85))`; return `<div class="ht ${drillMode === "SECTOR" && s.Sector === drillSec ? "sel" : ""}" style="background:${bg}" onclick="jumpSec('${s.Sector.replace(/'/g, "\\'")}')"><div style="font-size:.79rem;font-weight:800">${s.Sector}</div><div style="font-size:.93rem;font-weight:800;margin-top:3px">₹${nf >= 0 ? "+" : ""}${nf.toFixed(1)} Cr</div><div style="font-size:.69rem;opacity:.92;margin-top:2px">Avg ${s.Avg_Chg_Pct >= 0 ? "+" : ""}${s.Avg_Chg_Pct}% • RVOL ${(+s.Avg_RVOL || 0).toFixed(1)}x</div><div style="font-size:.69rem;margin-top:2px"><b>★ ${s.Top_Leader || ""}</b></div></div>`; }).join("");
 
-  const lbls = secs.map(s => s.Sector), vals = secs.map(s => +s.Net_Money_Flow_Cr || 0), bgs = vals.map(v => v >= 0 ? "rgba(0,255,157,.82)" : "rgba(255,56,100,.82)"), bcs = vals.map(v => v >= 0 ? "#00ff9d" : "#ff3864");
-  if (secChart) { secChart.data.labels = lbls; secChart.data.datasets[0].data = vals; secChart.data.datasets[0].backgroundColor = bgs; secChart.data.datasets[0].borderColor = bcs; secChart.update("none"); }
-  else secChart = new Chart(document.getElementById("secChart"), { type: "bar", data: { labels: lbls, datasets: [{ data: vals, backgroundColor: bgs, borderColor: bcs, borderWidth: 1, borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, onHover: (e, els) => e.native.target.style.cursor = els.length ? "pointer" : "default", onClick: (e, els) => { if (els.length && curSecs[els[0].index]) jumpSec(curSecs[els[0].index].Sector); }, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(0,240,255,.1)" } } } } });
+  // 3D Extruded Bar Chart for Net Sector Money Flow
+  const lbls = secs.map(s => s.Sector), vals = secs.map(s => +s.Net_Money_Flow_Cr || 0), bgs = vals.map(v => v >= 0 ? "#00ff9d" : "#ff3864");
+  if (secChart) {
+    secChart.data.labels = lbls;
+    secChart.data.datasets[0].data = vals;
+    secChart.data.datasets[0].backgroundColor = bgs;
+    secChart.update("none");
+  } else {
+    secChart = new Chart(document.getElementById("secChart"), {
+      type: "bar",
+      data: {
+        labels: lbls,
+        datasets: [{
+          label: "Net Flow (₹ Cr)",
+          data: vals,
+          backgroundColor: bgs,
+          borderWidth: 0,
+          borderRadius: 0,
+          barPercentage: 0.60,
+          categoryPercentage: 0.78
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { top: 14, right: 16 } },
+        onHover: (e, els) => e.native.target.style.cursor = els.length ? "pointer" : "default",
+        onClick: (e, els) => { if (els.length && curSecs[els[0].index]) jumpSec(curSecs[els[0].index].Sector); },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => `Net Flow: ₹${ctx.parsed.y >= 0 ? "+" : ""}${Number(ctx.parsed.y).toFixed(2)} Cr`
+            }
+          }
+        },
+        scales: {
+          x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } },
+          y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(0,240,255,.1)" } }
+        }
+      },
+      plugins: [bar3DPlugin]
+    });
+  }
 
   renderTk(); renderTopRvol(); renderDrill(); renderActive(); renderSwing(); bind3DTilt();
 }
@@ -859,12 +1042,12 @@ function renderDrill() {
   }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px">No matching stocks found.</td></tr>`;
 }
 
-// --- UNIFIED ACTIVE SIGNAL (SCANNER 5M + TRADINGVIEW WEBHOOK) & SWING SIGNAL ---
+// --- UNIFIED ACTIVE SIGNAL (SCANNER 5M + OPTIONS + TRADINGVIEW WEBHOOK) & SWING SIGNAL ---
 function filtSigs(raw, appSec, chkRv) {
   const tn = +(C?.top_sectors || 5), mr = +(C?.min_rvol || 1.5), eff = effectiveSent();
   const tb = new Set((P?.top_bullish_sectors || []).slice(0, tn)), tr = new Set((P?.top_bearish_sectors || []).slice(0, tn));
   return (raw || []).filter(s => {
-    if (s._isTv) return true;
+    if (s._isTv || s.Type === "OPTION") return true;
     if (chkRv && s.Type === "STOCK" && s.R_Factor != null && !(+s.R_Factor > mr)) return false;
     if (s.Type === "COMMODITY") return true;
     if (eff === "BULLISH") return s.Side === "BUY" && (!appSec || s.Type !== "STOCK" || !tb.size || tb.has(s.Sector));
@@ -939,7 +1122,7 @@ function renderActive() {
       <td>${s.SL !== "" ? s.SL : "—"}${s.Breakeven_SL === "Yes" ? " (BE)" : ""}</td>
       <td>${s.TP1 !== "" ? s.TP1 : "—"}</td>
       <td>${s.TP2 !== "" ? s.TP2 : "—"}</td>
-      <td><span class="tag ${s._isTv ? "tv" : "gb"}">${s.Source}</span></td>
+      <td><span class="tag ${s._isTv ? "tv" : (s.Type === "OPTION" ? "mcx" : "gb")}">${s.Source}</span></td>
     </tr>`;
   }).join("") || `<tr><td colspan="18" style="text-align:center;padding:18px;color:var(--muted)">No Active Signals yet today.</td></tr>`;
 }
