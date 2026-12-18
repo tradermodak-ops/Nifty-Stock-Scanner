@@ -1,6 +1,31 @@
 {
-  "ver": 1797586806783,
+  "ver": 1797586813737,
   "signals": [
+    {
+      "id": "NIFTY|BUY|1797586813737",
+      "ts": 1797586813737,
+      "date_iso": "2026-12-18",
+      "Candle_IST": "18-Dec 15:10",
+      "Timestamp_IST": "18-Dec 03:10 PM IST",
+      "Symbol": "NIFTY",
+      "Raw_Symbol": "NSE:NIFTY",
+      "Type": "INDEX",
+      "Sector": "Major Index",
+      "Side": "BUY",
+      "LTP": 25795.45,
+      "Signal_Price": 25795.45,
+      "Entry_Price_5EMA": 25795.45,
+      "Entry_Status": "INDICATOR",
+      "R_Factor": 2,
+      "Timeframe": "5",
+      "SL": 25772.4,
+      "TP1": 25841.55,
+      "TP2": 25887.7,
+      "Setup_Grade": "TV",
+      "Setup_Score": "",
+      "Source": "TradingView Indicator",
+      "Alert_Note": "MoneyFlow Pro (v16)"
+    },
     {
       "id": "BANKNIFTY|BUY|1797586806783",
       "ts": 1797586806783,
