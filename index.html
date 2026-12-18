@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-  <title>MoneyFlow 3D v16.5 — Cyber Terminal</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+  <meta http-equiv="Pragma" content="no-cache"/>
+  <meta http-equiv="Expires" content="0"/>
+  <title>MoneyFlow 3D v16.6 — Cyber Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -228,7 +231,7 @@
         <div class="ct"><span>🧭 Market Sentiment</span><span id="autoPill" class="pill">MODE: ALL</span></div>
         <div class="gw">
           <div class="gr">
-            <svg width="230" height="132" viewBox="0 0 240 138">
+            <svg width="240" height="138" viewBox="0 0 240 138" style="max-width:100%;height:auto">
               <defs>
                 <linearGradient id="gg" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stop-color="#ff3864"/>
@@ -244,7 +247,7 @@
               <text x="20" y="133" fill="#ff4d79" font-size="9" font-weight="700">BEAR</text>
               <text x="120" y="14" fill="#fbbf24" font-size="9" font-weight="700" text-anchor="middle">NEUTRAL</text>
               <text x="220" y="133" fill="#00ff9d" font-size="9" font-weight="700" text-anchor="end">BULL</text>
-              <g id="needle" filter="url(#glowNeedle)" style="transform-origin:120px 114px;transition:transform .65s cubic-bezier(.22,1,.36,1)">
+              <g id="needle" filter="url(#glowNeedle)" style="transform-origin:120px 114px;transform-box:view-box;transition:transform .65s cubic-bezier(.22,1,.36,1)">
                 <polygon points="116,114 124,114 120,28" fill="#ffffff"/>
                 <circle cx="120" cy="114" r="9.5" fill="#00f0ff" stroke="#030712" stroke-width="3"/>
               </g>
@@ -502,7 +505,7 @@
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Portal v16.5 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
+  <footer class="foot">MoneyFlow Portal v16.6 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
 </div>
 <div id="toast" class="toast"></div>
 
@@ -565,7 +568,7 @@ const bar3DPlugin = {
       ctx.fillRect(x1, yTop, w, h);
       ctx.restore();
 
-      // 2. Right 3D Extruded Side Face (Shaded Depth)
+      // 2. Right 3D Extruded Side Face
       const sideGrad = ctx.createLinearGradient(x2, yTop - dy, x2 + dx, yBot);
       if (isPos) {
         sideGrad.addColorStop(0, "#059669");
@@ -583,7 +586,7 @@ const bar3DPlugin = {
       ctx.fillStyle = sideGrad;
       ctx.fill();
 
-      // 3. Top 3D Bevel Cap Face (Specular Highlight)
+      // 3. Top 3D Bevel Cap Face
       ctx.beginPath();
       ctx.moveTo(x1, yTop);
       ctx.lineTo(x1 + dx, yTop - dy);
@@ -693,21 +696,16 @@ function beep() {
   try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = 880; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(0.14, ctx.currentTime); o.start(); o.stop(ctx.currentTime + 0.18); } catch (e) {}
 }
 
-// Live Market Sentiment for Odometer (ALWAYS reflects true BULLISH / BEARISH / NEUTRAL even when Admin Mode is ALL)
+// Live Market Sentiment for Odometer (Compares NIFTY 50 Live LTP vs 5m 20 EMA; ignores gap-open mismatch)
 function getLiveMarketSentiment() {
   const si = P?.sentiment || {};
   const liveLtp = Q["NIFTY 50"]?.ltp ? +Q["NIFTY 50"].ltp : (+si.ltp || 0);
   const ema20 = +si.ema20 || 0;
-  const dayOpen = +si.day_open || 0;
   if (liveLtp > 0 && ema20 > 0) {
-    if (dayOpen > 0) {
-      if (liveLtp > ema20 && liveLtp >= dayOpen) return "BULLISH";
-      if (liveLtp < ema20 && liveLtp <= dayOpen) return "BEARISH";
-      return "NEUTRAL";
-    }
-    const diffPct = Math.abs((liveLtp - ema20) / ema20) * 100;
-    if (diffPct < 0.05) return "NEUTRAL";
-    return liveLtp > ema20 ? "BULLISH" : "BEARISH";
+    const diffPct = ((liveLtp - ema20) / ema20) * 100;
+    if (diffPct >= 0.03) return "BULLISH";
+    if (diffPct <= -0.03) return "BEARISH";
+    return "NEUTRAL";
   }
   const raw = String(si.sentiment || "NEUTRAL").toUpperCase();
   return (raw === "BULLISH" || raw === "BEARISH") ? raw : "NEUTRAL";
@@ -720,7 +718,7 @@ function renderSentimentMeter() {
   const modeLbl = String(C.sentiment_mode || "ALL").toUpperCase();
   autoPill.textContent = `MODE: ${modeLbl}`;
   const angle = mktSent === "BULLISH" ? 58 : (mktSent === "BEARISH" ? -58 : 0);
-  needle.setAttribute("transform", `rotate(${angle})`);
+  needle.style.transform = `rotate(${angle}deg)`;
   gTxt.textContent = mktSent;
   gTxt.className = "gl " + (mktSent === "BULLISH" ? "up" : (mktSent === "BEARISH" ? "dn" : "nt"));
   const liveLtp = Q["NIFTY 50"]?.ltp ? +Q["NIFTY 50"].ltp : (+si.ltp || 0);
@@ -858,7 +856,7 @@ function resetDrillToSector() { drillMode = "SECTOR"; renderAll(); }
 
 function renderAll() {
   if (!P || !C) return;
-  const eff = effectiveSent(), tn = +C.top_sectors || 5, mktSent = getLiveMarketSentiment();
+  const tn = +C.top_sectors || 5, mktSent = getLiveMarketSentiment();
   activeCfgBadges.innerHTML = `<span class="pill">Filter: <b>${C.sentiment_mode || "ALL"}</b></span><span class="pill">Market: <b class="${mktSent === "BULLISH" ? "up" : (mktSent === "BEARISH" ? "dn" : "nt")}">${mktSent}</b></span><span class="pill">Top Sectors: <b>${tn}</b></span><span class="pill">Min RVOL: <b>&gt;${C.min_rvol}x</b></span><span class="pill">Risk/Trade: <b>₹${C.risk_per_trade}</b></span><span class="pill">Link Sectors: <b>${C.link_sectors ? "ON" : "OFF"}</b></span>`;
 
   renderSentimentMeter();
@@ -1257,7 +1255,16 @@ function swTab(n, btn) {
   bind3DTilt();
 }
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+// Auto-updating Service Worker registration (prevents stale cached UI forever)
+if ("serviceWorker" in navigator) {
+  let swReloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!swReloading) { swReloading = true; location.reload(); }
+  });
+  navigator.serviceWorker.register("/sw.js?v=16.6", { updateViaCache: "none" })
+    .then(reg => { reg.update().catch(() => {}); })
+    .catch(() => {});
+}
 bind3DTilt();
 if (sess?.token) enterApp();
 setInterval(() => { if (sess?.token) updBadges(); }, 30000);
