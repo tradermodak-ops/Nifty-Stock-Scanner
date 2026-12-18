@@ -1,6 +1,31 @@
 {
-  "ver": 1797584706442,
+  "ver": 1797586806783,
   "signals": [
+    {
+      "id": "BANKNIFTY|BUY|1797586806783",
+      "ts": 1797586806783,
+      "date_iso": "2026-12-18",
+      "Candle_IST": "18-Dec 15:10",
+      "Timestamp_IST": "18-Dec 03:10 PM IST",
+      "Symbol": "BANKNIFTY",
+      "Raw_Symbol": "NSE:BANKNIFTY",
+      "Type": "INDEX",
+      "Sector": "Major Index",
+      "Side": "BUY",
+      "LTP": 63986.7,
+      "Signal_Price": 63986.7,
+      "Entry_Price_5EMA": 63986.7,
+      "Entry_Status": "INDICATOR",
+      "R_Factor": 1.44,
+      "Timeframe": "5",
+      "SL": 63904.5,
+      "TP1": 64151.1,
+      "TP2": 64315.45,
+      "Setup_Grade": "TV",
+      "Setup_Score": "",
+      "Source": "TradingView Indicator",
+      "Alert_Note": "MoneyFlow Pro (v16)"
+    },
     {
       "id": "NIFTY|BUY|1797584706442",
       "ts": 1797584706442,
