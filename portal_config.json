@@ -1,8 +1,8 @@
 {
-  "config_version": 1797598238829,
+  "config_version": 1797598247228,
   "sentiment_mode": "ALL",
   "top_sectors": 3,
-  "min_rvol": 1.5,
+  "min_rvol": 0.5,
   "risk_per_trade": 1000,
   "link_sectors": true,
   "nse_open": "09:00",
