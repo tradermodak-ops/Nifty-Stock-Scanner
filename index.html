@@ -3,30 +3,33 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-  <title>MoneyFlow 3D v16 — Cyber Terminal</title>
+  <title>MoneyFlow 3D v16.2 — Cyber Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
-    :root{--bg:#030712;--card:rgba(10,18,36,.85);--border:rgba(0,240,255,.25);--cyan:#00f0ff;--green:#00ff9d;--red:#ff3864;--text:#f8fafc;--muted:#94a3b8}
+    :root{--bg:#030712;--card:rgba(10,18,36,.85);--border:rgba(0,240,255,.25);--cyan:#00f0ff;--green:#00ff9d;--red:#ff3864;--amber:#f59e0b;--text:#f8fafc;--muted:#94a3b8}
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:var(--text);min-height:100vh;padding-bottom:44px;background:#030712;overflow-x:hidden;position:relative}
     body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(circle at 15% 10%,rgba(0,240,255,.14),transparent 36%),radial-gradient(circle at 85% 15%,rgba(168,85,247,.15),transparent 38%),radial-gradient(circle at 50% 95%,rgba(0,255,157,.11),transparent 40%),#030712}
-    body::after{content:"";position:fixed;left:-50%;right:-50%;bottom:-25%;height:72vh;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(0,240,255,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.11) 1px,transparent 1px);background-size:48px 48px;transform:perspective(520px) rotateX(64deg);mask-image:linear-gradient(to top,rgba(0,0,0,.85),transparent 85%);-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.85),transparent 85%);animation:gm 14s linear infinite}
+    body::after{content:"";position:fixed;left:-50%;right:-50%;bottom:-25%;height:72vh;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(0,240,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.22) 1px,transparent 1px);background-size:48px 48px;transform:perspective(520px) rotateX(64deg);mask-image:linear-gradient(to top,rgba(0,0,0,.85),transparent 85%);-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.85),transparent 85%);animation:gm 9s linear infinite}
     @keyframes gm{from{background-position:0 0}to{background-position:0 48px}}
-    .wrap{max-width:1460px;margin:0 auto;padding:12px 14px}
+    .wrap{max-width:1480px;margin:0 auto;padding:12px 14px}
+
     /* LOGIN SCREEN */
     .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
-    .login-card{width:100%;max-width:420px;background:linear-gradient(155deg,rgba(13,22,44,.95),rgba(5,10,24,.96));border:1px solid rgba(0,240,255,.4);border-radius:20px;padding:26px 22px;box-shadow:0 12px 0 #020617,0 0 40px rgba(0,240,255,.18);text-align:center}
+    .login-card{width:100%;max-width:420px;background:linear-gradient(155deg,rgba(13,22,44,.95),rgba(5,10,24,.96));border:1px solid rgba(0,240,255,.4);border-radius:20px;padding:26px 22px;box-shadow:0 12px 0 #020617,0 0 40px rgba(0,240,255,.18);text-align:center;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease}
     .ltabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#020617;padding:4px;border-radius:11px;border:1px solid var(--border);margin:14px 0}
     .ltb{border:none;background:transparent;color:var(--muted);padding:8px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer}
     .ltb.on{background:linear-gradient(180deg,#0ea5e9,#1d4ed8);color:#fff}
-    /* MAIN UI */
+
+    /* HEADER & TICKER */
     .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(145deg,rgba(15,23,42,.92),rgba(6,11,25,.88));backdrop-filter:blur(18px);border:1px solid rgba(0,240,255,.32);border-radius:18px;padding:12px 16px;margin-bottom:12px;box-shadow:0 10px 26px rgba(0,0,0,.65)}
     .brand{display:flex;align-items:center;gap:11px}
-    .brand-logo{width:42px;height:42px;border-radius:11px;box-shadow:0 0 18px rgba(0,240,255,.45)}
+    .brand-logo{width:42px;height:42px;border-radius:11px;box-shadow:0 0 18px rgba(0,240,255,.45);transform:perspective(400px) rotateY(-12deg);transition:transform .35s ease,box-shadow .35s ease}
+    .brand-logo:hover{transform:perspective(400px) rotateY(12deg) scale(1.08);box-shadow:0 0 28px rgba(0,240,255,.7)}
     .brand h1{font-family:'Orbitron',sans-serif;font-size:1.12rem;font-weight:800;background:linear-gradient(90deg,#fff,#00f0ff,#00ff9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
     .brand-sub{font-size:.72rem;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px}
     .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pl 1.6s infinite}
@@ -43,22 +46,28 @@
     .btn-g{background:linear-gradient(180deg,#10b981,#047857);border-color:#34d399;box-shadow:0 4px 0 #064e3b}
     .btn-r{background:linear-gradient(180deg,#f43f5e,#be123c);border-color:#fb7185;box-shadow:0 4px 0 #881337}
     .btn:disabled{opacity:.4;cursor:not-allowed}
+
     .tk-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:.73rem;color:var(--muted);margin:0 4px 7px}
     .tkf{padding:4px 9px;border-radius:8px;border:1px solid var(--border);background:rgba(15,23,42,.85);color:var(--muted);font-size:.71rem;font-weight:700;cursor:pointer}
     .tkf.on{background:rgba(0,240,255,.2);color:var(--cyan);border-color:var(--cyan)}
     .tkf.om{background:rgba(245,158,11,.22);color:#fcd34d;border-color:#f59e0b}
     .tk-vp{width:100%;overflow:hidden;margin-bottom:12px;padding:3px 0 11px;mask-image:linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent)}
-    .tk-tr{display:flex;align-items:stretch;width:max-content;gap:10px;padding-right:10px;animation:ts 90s linear infinite;will-change:transform}
+    .tk-tr{display:flex;align-items:stretch;width:max-content;gap:10px;padding-right:10px;animation:ts 75s linear infinite;will-change:transform}
     .tk-vp:hover .tk-tr,.tk-vp:active .tk-tr{animation-play-state:paused}
     @keyframes ts{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}
-    .tkc{min-width:160px;flex:0 0 auto;background:linear-gradient(145deg,rgba(15,23,42,.92),rgba(7,13,28,.88));border:1px solid rgba(0,240,255,.24);border-radius:13px;padding:8px 11px;cursor:pointer;box-shadow:0 6px 0 #020617}
+    .tkc{min-width:166px;flex:0 0 auto;background:linear-gradient(145deg,rgba(15,23,42,.92),rgba(7,13,28,.88));border:1px solid rgba(0,240,255,.24);border-radius:13px;padding:8px 11px;cursor:pointer;box-shadow:0 6px 0 #020617;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease;will-change:transform}
     .tkc.mcx{border-color:rgba(245,158,11,.36)}.tkc.mcx .tkt{color:#fcd34d}
+    .tkc:hover{border-color:var(--cyan);box-shadow:0 10px 0 #020617,0 0 22px rgba(0,240,255,.35);transform:translateY(-4px) scale(1.03)}
+    .tkc.mcx:hover{border-color:#f59e0b;box-shadow:0 10px 0 #020617,0 0 22px rgba(245,158,11,.38)}
     .fu{animation:fg .7s}.fd{animation:fr .7s}
     @keyframes fg{0%{background:rgba(0,255,157,.32)}100%{background:linear-gradient(145deg,rgba(15,23,42,.92),rgba(7,13,28,.88))}}
     @keyframes fr{0%{background:rgba(255,56,100,.32)}100%{background:linear-gradient(145deg,rgba(15,23,42,.92),rgba(7,13,28,.88))}}
     .tkt{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:.67rem;font-weight:800;color:#7dd3fc}
     .tkp{font-size:1.01rem;font-weight:800;margin-top:3px;white-space:nowrap}
-    .tkch{font-size:.72rem;font-weight:700;margin-top:2px;white-space:nowrap}
+    .tkch{font-size:.71rem;font-weight:700;margin-top:2px;white-space:nowrap}
+    .tkts{font-size:.62rem;color:var(--muted);margin-top:2px;white-space:nowrap}
+
+    /* LAYOUT & CARDS */
     .up{color:#00ff9d}.dn{color:#ff4d79}.fl{color:#cbd5e1}
     .status-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:rgba(10,18,36,.78);border:1px solid var(--border);border-radius:12px;padding:8px 13px;margin-bottom:12px;font-size:.75rem;color:var(--muted)}
     .tabs{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 7px;margin-bottom:11px}
@@ -68,11 +77,22 @@
     .g2{display:grid;grid-template-columns:1.1fr 1.9fr;gap:13px;margin-bottom:13px}
     .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px;margin-bottom:13px}
     .ocg{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px}
-    .card{background:linear-gradient(160deg,rgba(13,22,42,.88),rgba(5,10,22,.92));backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:17px;padding:14px;margin-bottom:13px;box-shadow:0 9px 0 #020617}
+    .oc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:10px;margin-bottom:13px}
+    .card{background:linear-gradient(160deg,rgba(13,22,42,.88),rgba(5,10,22,.92));backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:17px;padding:14px;margin-bottom:13px;box-shadow:0 9px 0 #020617;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease}
     .card.focus{border-color:var(--cyan)!important;box-shadow:0 9px 0 #020617,0 0 30px rgba(0,240,255,.45)!important}
     .ct{font-size:.9rem;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;color:#e0f2fe}
-    .kpi{background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(6,11,24,.92));border:1px solid var(--border);border-radius:14px;padding:11px 13px;box-shadow:0 5px 0 #020617}
-    .kl{font-size:.69rem;color:var(--muted);font-weight:700;text-transform:uppercase}.kv{font-size:1.2rem;font-weight:800;margin-top:3px}
+    .kpi{background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(6,11,24,.92));border:1px solid var(--border);border-radius:14px;padding:11px 13px;box-shadow:0 5px 0 #020617;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease;will-change:transform}
+    .kpi:hover{border-color:var(--cyan);box-shadow:0 9px 0 #020617,0 0 22px rgba(0,240,255,.3)}
+    .kpi.clk{cursor:pointer}
+    .kpi.clk-on{border-color:var(--cyan);box-shadow:0 6px 0 #020617,0 0 22px rgba(0,240,255,.42)}
+    .kl{font-size:.69rem;color:var(--muted);font-weight:700;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+    .kv{font-size:1.22rem;font-weight:800;margin-top:3px}
+    .ks{font-size:.66rem;color:var(--cyan);margin-top:3px;font-weight:600}
+
+    .oc-card{background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(7,13,28,.92));border:1px solid rgba(0,240,255,.28);border-radius:14px;padding:11px 13px;cursor:pointer;box-shadow:0 6px 0 #020617;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease}
+    .oc-card:hover{border-color:var(--cyan);box-shadow:0 9px 0 #020617,0 0 22px rgba(0,240,255,.35)}
+    .oc-card.mcx{border-color:rgba(245,158,11,.36)}
+
     .gw{display:flex;flex-direction:column;align-items:center;padding:6px 0}
     .gr{padding:8px 14px;border-radius:18px;background:radial-gradient(circle,rgba(0,240,255,.08),rgba(2,6,23,.85));border:1px solid var(--border)}
     .gl{font-family:'Orbitron',sans-serif;font-size:.96rem;font-weight:800;margin-top:6px}
@@ -80,29 +100,36 @@
     .bn.bu{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(6,78,59,.35));border:1px solid rgba(0,255,157,.45);color:#a7f3d0}
     .bn.be{background:linear-gradient(135deg,rgba(244,63,94,.22),rgba(136,19,55,.35));border:1px solid rgba(255,56,100,.45);color:#fecdd3}
     .hm{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
-    .ht{border-radius:13px;padding:11px 12px;cursor:pointer;border:1px solid rgba(255,255,255,.2);box-shadow:0 6px 0 rgba(2,6,23,.92)}
+    .ht{border-radius:13px;padding:11px 12px;cursor:pointer;border:1px solid rgba(255,255,255,.2);box-shadow:0 6px 0 rgba(2,6,23,.92);transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease;will-change:transform}
+    .ht:hover{transform:translateY(-5px) scale(1.04);box-shadow:0 10px 0 rgba(2,6,23,.95),0 0 24px rgba(0,240,255,.4)}
     .ht.sel{outline:2px solid var(--cyan)}
+
+    /* TABLES & BADGES */
     .tw{overflow-x:auto;border-radius:12px;border:1px solid rgba(0,240,255,.2);background:rgba(3,7,18,.68)}
     table{width:100%;border-collapse:collapse;font-size:.79rem}
     th{background:rgba(2,6,23,.95);color:#7dd3fc;text-align:left;padding:9px;font-weight:700;font-size:.69rem;text-transform:uppercase;white-space:nowrap;cursor:pointer}
     td{padding:8px 9px;border-top:1px solid rgba(56,189,248,.1);white-space:nowrap}
     tr:hover td{background:rgba(0,240,255,.07)}
+    tr.atm-row td{background:rgba(0,240,255,.14)!important;border-top:1px solid var(--cyan);border-bottom:1px solid var(--cyan);font-weight:700}
     .sl{color:var(--cyan);font-weight:800;cursor:pointer}.sl:hover{text-decoration:underline}
-    .tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.69rem;font-weight:700}
+    .ts-col{color:#94a3b8;font-size:.73rem}
+    .tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.68rem;font-weight:700}
     .tag.buy{background:rgba(0,255,157,.18);color:#00ff9d;border:1px solid rgba(0,255,157,.35)}
     .tag.sell{background:rgba(255,56,100,.18);color:#ff5c8a;border:1px solid rgba(255,56,100,.35)}
     .tag.tp{background:rgba(0,255,157,.26);color:#00ff9d}.tag.slx{background:rgba(255,56,100,.26);color:#ff5c8a}
     .tag.run{background:rgba(245,158,11,.18);color:#fcd34d}.tag.exp{background:rgba(148,163,184,.18);color:#94a3b8}
     .tag.ga{background:rgba(0,255,157,.25);color:#00ff9d;border:1px solid #00ff9d}.tag.gb{background:rgba(56,189,248,.2);color:#7dd3fc}.tag.gc{background:rgba(148,163,184,.2);color:#cbd5e1}
+    .tag.tv{background:rgba(168,85,247,.25);color:#e9d5ff;border:1px solid rgba(168,85,247,.55)}
+    .tag.mcx{background:rgba(245,158,11,.22);color:#fcd34d;border:1px solid rgba(245,158,11,.45)}
     .rvhot{color:#fde047;font-weight:800}
     .ibx,.srch{background:#020617;border:1px solid rgba(0,240,255,.32);color:var(--text);border-radius:9px;padding:8px 10px;font-size:.82rem;font-family:inherit}
-    .ibx{width:100%}
-    .srch{padding:5px 8px;font-size:.76rem;color:var(--cyan);font-weight:700}
+    .ibx{width:100%}.srch{padding:5px 8px;font-size:.76rem;color:var(--cyan);font-weight:700}
     .cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:12px}
     .fld label{display:block;font-size:.7rem;color:#7dd3fc;font-weight:700;margin-bottom:4px;text-transform:uppercase}
     .chk-row{display:flex;flex-wrap:wrap;gap:14px;padding:10px 12px;background:rgba(2,6,23,.65);border-radius:11px;border:1px solid var(--border);margin-bottom:12px;font-size:.79rem}
     .chk-row label{display:flex;align-items:center;gap:6px;cursor:pointer}
     .ag{display:grid;grid-template-columns:1fr 1.5fr;gap:13px;margin-bottom:13px}
+    .code-box{background:#020617;border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-family:monospace;font-size:.75rem;color:#a5f3fc;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
     .toast{position:fixed;bottom:18px;right:18px;z-index:1200;background:#020617;border:1px solid var(--cyan);color:#fff;padding:10px 15px;border-radius:11px;font-size:.8rem;font-weight:600;display:none}
     .foot{text-align:center;color:var(--muted);font-size:.78rem;margin-top:22px}
     @media(max-width:880px){.g2,.ocg,.ag{grid-template-columns:1fr}.tkc{min-width:146px}}
@@ -144,14 +171,14 @@
       <span id="mcxBadge" class="pill">MCX</span>
       <span id="userPill" class="pill api">👤 --</span>
       <span id="tokBadge" class="pill" style="display:none">Token: --</span>
-      <button class="ib" onclick="loadData(true)">🔄</button>
+      <button class="ib" onclick="loadData(true)">🔄 Refresh</button>
       <button class="ib" style="border-color:rgba(255,56,100,.5);color:#fda4af" onclick="logout()">🚪 Logout</button>
     </div>
   </header>
 
   <div class="tk-head">
     <div class="row">
-      <span>⚡ <b>Live Ticker</b> (Hover/Hold to Pause • Click → TradingView)</span>
+      <span>⚡ <b>Live Ticker</b> (Hover/Hold to Pause • Click to Open TradingView)</span>
       <button id="tkAll" class="tkf on" onclick="setTkF('ALL')">All</button>
       <button id="tkIdx" class="tkf" onclick="setTkF('INDEX')">Indices (14)</button>
       <button id="tkMcx" class="tkf" onclick="setTkF('MCX')">MCX <span id="mcxCnt"></span></button>
@@ -160,35 +187,42 @@
   </div>
   <div class="tk-vp"><div id="tickerGrid" class="tk-tr"></div></div>
 
-  <!-- READ-ONLY ACTIVE CONFIG STRIP (SYNCED FROM ADMIN) -->
   <div class="status-strip">
-    <div class="row" id="activeCfgBadges">Loading Admin settings...</div>
-    <span id="syncNote" style="color:var(--cyan);font-weight:700">🔒 Locked by Admin</span>
+    <div class="row" id="activeCfgBadges">Loading global settings...</div>
+    <span style="color:var(--cyan);font-weight:700">🔒 Locked by Admin</span>
   </div>
 
   <nav class="tabs">
     <button class="tb on" onclick="swTab('sector',this)">💰 Smart Money Flow</button>
-    <button class="tb" onclick="swTab('m5',this)">⚡ 5M Alerts &amp; 5 EMA <span id="c5m"></span></button>
-    <button class="tb" onclick="swTab('h1',this)">🚀 1H Scan <span id="c1h"></span></button>
+    <button class="tb" onclick="swTab('active',this)">⚡ Active Signal <span id="cAct"></span></button>
+    <button class="tb" onclick="swTab('swing',this)">🚀 Swing Signal <span id="cSwg"></span></button>
+    <button class="tb" onclick="swTab('oc',this)">📐 Option Chain <span id="cOc"></span></button>
     <button class="tb" id="adminTabBtn" style="display:none" onclick="swTab('admin',this)">⚙️ Admin &amp; Journal</button>
   </nav>
 
-  <!-- TAB 1: SMART MONEY FLOW -->
+  <!-- ==================== TAB 1: SMART MONEY FLOW ==================== -->
   <section id="tab-sector" class="tp on">
     <div class="ocg">
       <div id="topBullBn" class="bn bu">🟢 Top Bullish Sectors: Loading...</div>
       <div id="topBearBn" class="bn be">🔴 Top Bearish Sectors: Loading...</div>
     </div>
+
     <div class="g4">
-      <div class="kpi"><div class="kl">💵 F&amp;O Turnover</div><div id="kTo" class="kv">—</div></div>
-      <div class="kpi"><div class="kl">🟢 Advancing</div><div id="kAdv" class="kv up">—</div></div>
-      <div class="kpi"><div class="kl">🔴 Declining</div><div id="kDec" class="kv dn">—</div></div>
-      <div class="kpi"><div class="kl">⚡ Today's 5M</div><div id="k5m" class="kv" style="color:var(--cyan)">—</div></div>
+      <div class="kpi"><div class="kl">💵 F&amp;O Turnover</div><div id="kTo" class="kv">—</div><div class="ks" style="color:var(--muted)">Total NSE F&amp;O Value</div></div>
+      <div id="advCard" class="kpi clk" onclick="openAdvDec('ADV')"><div class="kl"><span>🟢 Advancing</span><span>↗</span></div><div id="kAdv" class="kv up">—</div><div class="ks">Click to view Advancing + RVOL</div></div>
+      <div id="decCard" class="kpi clk" onclick="openAdvDec('DEC')"><div class="kl"><span>🔴 Declining</span><span>↗</span></div><div id="kDec" class="kv dn">—</div><div class="ks">Click to view Declining + RVOL</div></div>
+      <div class="kpi clk" onclick="swTab('active',document.querySelectorAll('.tb')[1])"><div class="kl"><span>⚡ Active Signals</span><span>↗</span></div><div id="kAct" class="kv" style="color:var(--cyan)">0</div><div class="ks">Stocks • Index • Futures • Options</div></div>
     </div>
-    <div class="ocg" id="ocWrap" style="display:none">
-      <div class="card" style="margin-bottom:0" id="ocNifty"></div>
-      <div class="card" style="margin-bottom:0" id="ocBank"></div>
+
+    <!-- OPTION CHAIN QUICK BIAS STRIP (ATM +/- 5 STRIKES) -->
+    <div id="ocSummaryWrap" style="display:none">
+      <div class="ct" style="margin:2px 4px 8px">
+        <span>📐 Option Chain Bias — ATM ± 5 Strikes &amp; Change in OI (Indices &amp; MCX)</span>
+        <span style="font-size:.72rem;color:var(--muted)">Click any card for full strike-by-strike Change in OI</span>
+      </div>
+      <div id="ocSummaryGrid" class="oc-grid"></div>
     </div>
+
     <div class="g2">
       <div class="card">
         <div class="ct"><span>🧭 Market Sentiment</span><span id="autoPill" class="pill">AUTO</span></div>
@@ -206,93 +240,174 @@
         </div>
       </div>
       <div class="card">
-        <div class="ct"><span>📊 Net Sector Money Flow (₹ Cr)</span><span style="font-size:.71rem;color:var(--cyan)">👆 বারে ক্লিক → স্টক লিস্ট</span></div>
+        <div class="ct"><span>📊 Net Sector Money Flow (₹ Cr)</span></div>
         <div style="height:220px"><canvas id="secChart"></canvas></div>
       </div>
     </div>
 
     <div class="card">
-      <div class="ct"><span>🔥 Top 10 Cross-Sector RVOL Movers</span><input id="qRvol" class="srch" placeholder="Search..." oninput="renderTopRvol()"/></div>
+      <div class="ct"><span>🔥 Top 10 Cross-Sector RVOL Movers</span><input id="qRvol" class="srch" placeholder="Search symbol..." oninput="renderTopRvol()"/></div>
       <div class="tw"><table><thead><tr>
         <th onclick="setSort('rv','Symbol')">Symbol</th><th onclick="setSort('rv','Sector')">Sector</th>
         <th onclick="setSort('rv','LTP')">Live LTP</th><th onclick="setSort('rv','Chg_Pct')">% Chg</th>
         <th onclick="setSort('rv','RVOL')">RVOL 🔥</th><th onclick="setSort('rv','Turnover_Cr')">Turnover</th>
-        <th onclick="setSort('rv','Net_Flow_Cr')">Net Flow</th>
+        <th onclick="setSort('rv','Net_Flow_Cr')">Net Flow</th><th onclick="setSort('rv','Timestamp_IST')">Time Stamp (IST)</th>
       </tr></thead><tbody id="rvBody"></tbody></table></div>
     </div>
 
     <div class="card">
-      <div class="ct"><span>🔥 3D Sector Money Flow Heatmap</span><span style="font-size:.72rem;color:var(--muted)">Tap any block to jump to stocks</span></div>
+      <div class="ct"><span>🔥 3D Sector Money Flow Heatmap</span><span style="font-size:.72rem;color:var(--muted)">Click any sector block to view constituents</span></div>
       <div id="heatmap" class="hm"></div>
     </div>
 
     <div class="card" id="drillCard">
-      <div class="ct"><span id="drillTitle">🔍 Sector Constituents</span><input id="qDrill" class="srch" placeholder="Search..." oninput="renderDrill()"/></div>
+      <div class="ct">
+        <span id="drillTitle">🔍 Sector Constituents</span>
+        <div class="row">
+          <button id="drillBackBtn" class="ib" style="display:none" onclick="resetDrillToSector()">↩ Back to Sector</button>
+          <input id="qDrill" class="srch" placeholder="Search symbol..." oninput="renderDrill()"/>
+        </div>
+      </div>
       <div class="tw"><table><thead><tr>
-        <th onclick="setSort('dr','Symbol')">Symbol</th><th onclick="setSort('dr','LTP')">Live LTP</th>
-        <th onclick="setSort('dr','Chg_Pct')">% Chg</th><th onclick="setSort('dr','RVOL')">RVOL 🔥</th>
-        <th onclick="setSort('dr','Turnover_Cr')">Turnover</th><th onclick="setSort('dr','Net_Flow_Cr')">Net Flow</th>
-        <th onclick="setSort('dr','Volume')">Volume</th>
+        <th onclick="setSort('dr','Symbol')">Symbol</th><th onclick="setSort('dr','Sector')">Sector</th>
+        <th onclick="setSort('dr','LTP')">Live LTP</th><th onclick="setSort('dr','Chg_Pct')">% Chg</th>
+        <th onclick="setSort('dr','RVOL')">RVOL 🔥</th><th onclick="setSort('dr','Turnover_Cr')">Turnover</th>
+        <th onclick="setSort('dr','Net_Flow_Cr')">Net Flow</th><th onclick="setSort('dr','Volume')">Volume</th>
+        <th onclick="setSort('dr','Timestamp_IST')">Time Stamp (IST)</th>
       </tr></thead><tbody id="drillBody"></tbody></table></div>
     </div>
   </section>
 
-  <!-- TAB 2: 5M ALERTS -->
-  <section id="tab-m5" class="tp">
+  <!-- ==================== TAB 2: ACTIVE SIGNAL ==================== -->
+  <section id="tab-active" class="tp">
     <div class="card">
       <div class="ct">
-        <span>⚡ Today's 5M Alerts (5 EMA Entry + Pos Size + Max Move + TP1 Gap)</span>
+        <span>⚡ Active Signal — Sri Krishna AI Renko + Early Bird Confluence (Stocks, Index, Futures &amp; Options)</span>
         <div class="row">
-          <input id="q5m" class="srch" placeholder="Search..." oninput="render5m()"/>
-          <select id="sc5m" class="ib" onchange="render5m()"><option value="eligible">Top Sectors</option><option value="all" selected>All Today</option></select>
-          <button id="btn5m" class="btn btn-g" style="display:none" onclick="sendTg('5M')">📤 Send 5M</button>
-          <button class="btn" onclick="expSigs('5M')">📥 CSV</button>
+          <input id="qAct" class="srch" placeholder="Search symbol..." oninput="renderActive()"/>
+          <select id="actTypeF" class="ib" onchange="renderActive()">
+            <option value="ALL">All Instruments</option>
+            <option value="STOCK">Stocks</option>
+            <option value="INDEX">Indices</option>
+            <option value="COMMODITY">MCX Futures</option>
+            <option value="FUTURE">Futures</option>
+            <option value="OPTION">Options</option>
+          </select>
+          <select id="scAct" class="ib" onchange="renderActive()">
+            <option value="all" selected>All Today</option>
+            <option value="eligible">Top Sectors Only</option>
+            <option value="tv">Webhook Only</option>
+          </select>
+          <button id="btnActTg" class="btn btn-g" style="display:none" onclick="sendTg('Active')">📤 Send Telegram</button>
+          <button id="btnClrTv" class="btn btn-r" style="display:none" onclick="clearTvSignals()">🗑️ Clear Webhook</button>
+          <button class="btn" onclick="expSigs('Active')">📥 CSV</button>
         </div>
       </div>
       <div class="tw"><table><thead><tr>
-        <th onclick="setSort('m5','Symbol')">Symbol</th><th onclick="setSort('m5','Setup_Score')">Grade</th>
-        <th onclick="setSort('m5','Sector')">Sector</th><th>Side</th><th>Signal</th><th>5 EMA</th>
-        <th>Status</th><th>Live LTP</th><th>Move</th><th onclick="setSort('m5','Max_Move_Pts')">Max Move</th>
-        <th>TP1 Gap</th><th>Qty</th><th onclick="setSort('m5','R_Factor')">RVOL</th>
-        <th>SL</th><th>TP1</th><th>TP2</th><th onclick="setSort('m5','Candle_IST')">Candle</th>
-      </tr></thead><tbody id="b5m"></tbody></table></div>
+        <th onclick="setSort('act','Timestamp_IST')">Time Stamp (IST)</th>
+        <th onclick="setSort('act','Symbol')">Symbol</th>
+        <th onclick="setSort('act','Type')">Type</th>
+        <th onclick="setSort('act','Setup_Score')">Grade</th>
+        <th onclick="setSort('act','Sector')">Sector</th>
+        <th>Side</th>
+        <th>Signal Price</th>
+        <th>5 EMA Entry</th>
+        <th>Status</th>
+        <th>Live LTP</th>
+        <th>Live Move</th>
+        <th onclick="setSort('act','Max_Move_Pts')">Max Move</th>
+        <th>Qty</th>
+        <th onclick="setSort('act','R_Factor')">RVOL 🔥</th>
+        <th>SL</th>
+        <th>TP 1</th>
+        <th>TP 2</th>
+        <th>Source</th>
+      </tr></thead><tbody id="bAct"></tbody></table></div>
     </div>
   </section>
 
-  <!-- TAB 3: 1H SCAN -->
-  <section id="tab-h1" class="tp">
+  <!-- ==================== TAB 3: SWING SIGNAL ==================== -->
+  <section id="tab-swing" class="tp">
     <div class="card">
       <div class="ct">
-        <span>🚀 Today's 1H Scan (60m 30 EMA × 30m 200 EMA)</span>
+        <span>🚀 Swing Signal — 1H 30 EMA × 30M 200 EMA Crossover</span>
         <div class="row">
-          <input id="q1h" class="srch" placeholder="Search..." oninput="render1h()"/>
-          <select id="sc1h" class="ib" onchange="render1h()"><option value="eligible">Aligned</option><option value="all">All</option></select>
-          <button id="btn1h" class="btn btn-g" style="display:none" onclick="sendTg('1H')">📤 Send 1H</button>
-          <button class="btn" onclick="expSigs('1H')">📥 CSV</button>
+          <input id="qSwg" class="srch" placeholder="Search symbol..." oninput="renderSwing()"/>
+          <select id="scSwg" class="ib" onchange="renderSwing()"><option value="eligible">Sentiment Aligned</option><option value="all">All Today</option></select>
+          <button id="btnSwgTg" class="btn btn-g" style="display:none" onclick="sendTg('Swing')">📤 Send Telegram</button>
+          <button class="btn" onclick="expSigs('Swing')">📥 CSV</button>
         </div>
       </div>
       <div class="tw"><table><thead><tr>
-        <th onclick="setSort('h1','Symbol')">Symbol</th><th onclick="setSort('h1','Setup_Score')">Grade</th>
-        <th onclick="setSort('h1','Sector')">Sector</th><th>Side</th><th>Signal</th><th>Live LTP</th>
-        <th>Move</th><th>Status</th><th>Qty</th><th>ADX</th><th>SL</th><th>TP1</th><th>TP2</th><th>Candle</th>
-      </tr></thead><tbody id="b1h"></tbody></table></div>
+        <th onclick="setSort('swg','Timestamp_IST')">Time Stamp (IST)</th>
+        <th onclick="setSort('swg','Symbol')">Symbol</th>
+        <th onclick="setSort('swg','Type')">Type</th>
+        <th onclick="setSort('swg','Setup_Score')">Grade</th>
+        <th onclick="setSort('swg','Sector')">Sector</th>
+        <th>Side</th>
+        <th>Signal Price</th>
+        <th>Live LTP</th>
+        <th>Live Move</th>
+        <th>Status</th>
+        <th>Qty</th>
+        <th onclick="setSort('swg','ADX')">ADX</th>
+        <th>SL</th>
+        <th>TP 1</th>
+        <th>TP 2</th>
+      </tr></thead><tbody id="bSwg"></tbody></table></div>
     </div>
   </section>
 
-  <!-- TAB 4: ADMIN CONTROL CENTER & TRADE JOURNAL (ADMIN ONLY) -->
+  <!-- ==================== TAB 4: OPTION CHAIN (ATM +/- 5 STRIKES) ==================== -->
+  <section id="tab-oc" class="tp">
+    <div class="card">
+      <div class="ct">
+        <span>📐 Option Chain Analysis — ATM ± 5 Strikes &amp; Change in OI</span>
+        <div class="row">
+          <select id="ocCatF" class="ib" onchange="renderOcControls()">
+            <option value="ALL">All (Indices + MCX)</option>
+            <option value="INDEX">Major Indices Only</option>
+            <option value="MCX">MCX Commodities Only</option>
+          </select>
+          <select id="ocSymSel" class="ib" onchange="renderOcTable()"></select>
+        </div>
+      </div>
+      <div id="ocQuickPills" class="row" style="margin-bottom:12px"></div>
+      <div id="ocMeta" class="g4"></div>
+      <div class="tw"><table><thead><tr>
+        <th>CE OI</th>
+        <th>CE Change in OI</th>
+        <th>CE LTP</th>
+        <th style="text-align:center">Strike Price</th>
+        <th>PE LTP</th>
+        <th>PE Change in OI</th>
+        <th>PE OI</th>
+        <th>Time Stamp (IST)</th>
+      </tr></thead><tbody id="ocBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: ADMIN & JOURNAL (ADMIN ONLY) ==================== -->
   <section id="tab-admin" class="tp">
-    <!-- 1. GLOBAL LOCKED SETTINGS -->
+    <div class="card">
+      <div class="ct"><span>📡 TradingView Indicator Webhook Setup (Feeds Directly Into Active Signal)</span></div>
+      <div style="font-size:.76rem;color:var(--muted);margin-bottom:6px">Webhook URL (replace YOUR_ADMIN_PIN with your actual Admin PIN):</div>
+      <div id="whUrlBox" class="code-box" style="margin-bottom:8px"></div>
+      <div style="font-size:.76rem;color:var(--muted);margin-bottom:6px">Alert Message Format (Automatic via Pine Script alert() function):</div>
+      <div class="code-box">{"symbol":"{{ticker}}","side":"BUY","price":{{close}},"tf":"{{interval}}","rvol":2.1,"sl":"","tp1":"","tp2":"","note":"Sri Krishna AI Renko + Early Bird V5.3"}</div>
+    </div>
+
     <div class="card">
       <div class="ct">
-        <span>🎛️ Global Locked Settings (সেভ করলেই সব ইউজার ও স্ক্যানারে আপডেট হবে)</span>
+        <span>🎛️ Global Locked Settings (Syncs Automatically Across All Users &amp; Scanner)</span>
         <button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save &amp; Sync Globally</button>
       </div>
       <div class="cfg-grid">
-        <div class="fld"><label>Sentiment Mode</label><select id="gSent" class="ibx"><option value="AUTO">AUTO (Nifty 50)</option><option value="BULLISH">🟢 BULLISH (Locked)</option><option value="BEARISH">🔴 BEARISH (Locked)</option><option value="ALL">🌐 ALL (Locked)</option></select></div>
+        <div class="fld"><label>Sentiment Mode</label><select id="gSent" class="ibx"><option value="AUTO">AUTO (Nifty 50)</option><option value="BULLISH">BULLISH (Locked)</option><option value="BEARISH">BEARISH (Locked)</option><option value="ALL">ALL (Locked)</option></select></div>
         <div class="fld"><label>Top Sectors</label><select id="gTopN" class="ibx"><option value="3">Top 3</option><option value="4">Top 4</option><option value="5">Top 5</option><option value="6">Top 6</option></select></div>
         <div class="fld"><label>Min RVOL (&gt;)</label><input id="gRvol" type="number" step="0.25" min="0.5" max="10" class="ibx"/></div>
         <div class="fld"><label>Risk / Trade (₹)</label><input id="gRisk" type="number" step="100" min="100" class="ibx"/></div>
-        <div class="fld"><label>Data Source</label><select id="gDataSrc" class="ibx"><option value="AUTO">AUTO (Upstox→Yahoo)</option><option value="UPSTOX">UPSTOX ONLY</option><option value="YAHOO">YAHOO ONLY</option></select></div>
+        <div class="fld"><label>Data Source</label><select id="gDataSrc" class="ibx"><option value="AUTO">AUTO (Upstox → Yahoo)</option><option value="UPSTOX">UPSTOX ONLY</option><option value="YAHOO">YAHOO ONLY</option></select></div>
         <div class="fld"><label>NSE Open</label><input id="gNseO" class="ibx" placeholder="09:15"/></div>
         <div class="fld"><label>NSE Close</label><input id="gNseC" class="ibx" placeholder="15:30"/></div>
         <div class="fld"><label>MCX Open</label><input id="gMcxO" class="ibx" placeholder="09:00"/></div>
@@ -301,24 +416,23 @@
       </div>
       <div class="chk-row">
         <label><input id="gLinkSec" type="checkbox"/><span>Link Top Sectors</span></label>
-        <label><input id="gLive5s" type="checkbox"/><span>⚡ 5s Live Quotes Default</span></label>
-        <label><input id="gAudio" type="checkbox"/><span>🔔 Default Browser Audio Alert</span></label>
-        <label><input id="gHeadsUp" type="checkbox"/><span>👀 Telegram Heads-Up (Wait 5 EMA)</span></label>
-        <label><input id="gStAlert" type="checkbox"/><span>📢 Telegram TP/SL/BE Updates</span></label>
-        <label><input id="gEodSum" type="checkbox"/><span>📊 Telegram Daily EOD Summary</span></label>
+        <label><input id="gLive5s" type="checkbox"/><span>5s Live Quotes Default</span></label>
+        <label><input id="gAudio" type="checkbox"/><span>Default Browser Audio Alert</span></label>
+        <label><input id="gHeadsUp" type="checkbox"/><span>Telegram Heads-Up (Wait 5 EMA)</span></label>
+        <label><input id="gStAlert" type="checkbox"/><span>Telegram TP/SL/BE Updates</span></label>
+        <label><input id="gEodSum" type="checkbox"/><span>Telegram Daily EOD Summary</span></label>
       </div>
     </div>
 
-    <!-- 2. TOKEN, DATA SCANNER & JOURNAL ANALYTICS -->
     <div class="ag">
       <div class="card" style="margin-bottom:0">
-        <div class="ct"><span>🔑 Upstox Token &amp; Scanner Trigger</span></div>
+        <div class="ct"><span>🔑 Upstox Token &amp; Manual Scanner Trigger</span></div>
         <div id="tokInfo" style="font-size:.77rem;color:var(--muted);margin-bottom:8px">Checking...</div>
         <textarea id="tokIn" class="ibx" rows="2" placeholder="Paste 30-day Upstox Analytics Token..."></textarea>
         <div class="row" style="margin-top:9px">
           <button class="btn btn-b" onclick="saveTok()">💾 Save Token</button>
-          <button class="btn" onclick="trigScan('scan_5m')">⚡ Force 5M</button>
-          <button class="btn" onclick="trigScan('scan_1h_nse')">🚀 Force 1H</button>
+          <button class="btn" onclick="trigScan('scan_5m')">⚡ Force Active Scan</button>
+          <button class="btn" onclick="trigScan('scan_1h_nse')">🚀 Force Swing Scan</button>
         </div>
       </div>
       <div class="card" style="margin-bottom:0">
@@ -337,22 +451,20 @@
       </div>
     </div>
 
-    <!-- 3. USER ACCESS MANAGER (USERNAME, PASSWORD, EXPIRY, BLOCK/UNBLOCK) -->
     <div class="card">
       <div class="ct"><span>👥 User Access Manager (Viewer Accounts)</span><button class="ib" onclick="loadUsers()">🔄 Refresh Users</button></div>
       <div class="cfg-grid" style="margin-bottom:10px">
-        <div class="fld"><label>New Username</label><input id="nuName" class="ibx" placeholder="e.g. rahul01"/></div>
+        <div class="fld"><label>New Username</label><input id="nuName" class="ibx" placeholder="e.g. trader01"/></div>
         <div class="fld"><label>Password</label><input id="nuPass" type="text" class="ibx" placeholder="Min 4 chars"/></div>
         <div class="fld"><label>Expiry Date (Optional)</label><input id="nuExp" type="date" class="ibx"/></div>
         <div class="fld"><label>Note (Optional)</label><input id="nuNote" class="ibx" placeholder="Client name / phone"/></div>
         <div class="fld" style="display:flex;align-items:flex-end"><button class="btn btn-g" style="width:100%;justify-content:center" onclick="addUser()">➕ Add User</button></div>
       </div>
       <div class="tw"><table><thead><tr>
-        <th>Username</th><th>Status</th><th>Expiry Date</th><th>Note</th><th>Created</th><th>Actions (Block / Expiry / Password / Delete)</th>
+        <th>Username</th><th>Status</th><th>Expiry Date</th><th>Note</th><th>Created</th><th>Actions</th>
       </tr></thead><tbody id="usersBody"></tbody></table></div>
     </div>
 
-    <!-- 4. SECTOR PERFORMANCE & JOURNAL -->
     <div class="card">
       <div class="ct"><span>🏆 Sector-Wise Performance</span></div>
       <div class="tw"><table><thead><tr><th>Sector</th><th>Signals</th><th>Entered</th><th>TP Hit</th><th>SL Hit</th><th>Win %</th><th>Avg Max Move</th></tr></thead><tbody id="secPerfBody"></tbody></table></div>
@@ -362,92 +474,113 @@
       <div class="row" style="margin-bottom:10px">
         <input id="qJ" class="srch" placeholder="Search symbol..." oninput="renderJ()"/>
         <select id="jfDate" class="ib" onchange="renderJ()"><option value="ALL">All Dates</option></select>
-        <select id="jfTf" class="ib" onchange="renderJ()"><option value="ALL">All TF</option><option value="5M">5M</option><option value="1H">1H</option></select>
+        <select id="jfTf" class="ib" onchange="renderJ()"><option value="ALL">All TF</option><option value="5M">Active (5M)</option><option value="1H">Swing (1H)</option></select>
         <select id="jfSec" class="ib" onchange="renderJ()"><option value="ALL">All Sectors</option></select>
         <select id="jfGr" class="ib" onchange="renderJ()"><option value="ALL">All Grades</option><option value="A+">A+</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select>
-        <select id="jfTag" class="ib" onchange="renderJ()"><option value="ALL">All Tags</option><option value="Taken">✅ Taken</option><option value="Paper">📄 Paper</option></select>
+        <select id="jfTag" class="ib" onchange="renderJ()"><option value="ALL">All Tags</option><option value="Taken">Taken</option><option value="Paper">Paper</option></select>
       </div>
       <div class="tw"><table><thead><tr>
-        <th>Date</th><th>Candle</th><th>TF</th><th>Tag</th><th>Grade</th><th>Sector</th><th onclick="setSort('j','Symbol')">Symbol</th>
+        <th>Date</th><th>Time Stamp (IST)</th><th>TF</th><th>Tag</th><th>Grade</th><th>Sector</th><th onclick="setSort('j','Symbol')">Symbol</th>
         <th>Side</th><th>Signal</th><th>5 EMA</th><th>Status</th><th>Live LTP</th><th onclick="setSort('j','Max_Move_Pts')">Max Move</th>
         <th>TP1 Gap</th><th>EOD PnL</th><th>SL</th><th>TP1</th><th>TP2</th><th onclick="setSort('j','R_Factor')">RVOL</th>
       </tr></thead><tbody id="jb"></tbody></table></div>
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Portal v16 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
+  <footer class="foot">MoneyFlow Portal v16.2 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
 </div>
 <div id="toast" class="toast"></div>
 
 <script>
 let sess = JSON.parse(sessionStorage.getItem("mf_sess16") || "null");
-let loginMode = "user", P = null, Q = {}, PQ = {}, C = null, lastCfgVer = 0, drillSec = null, tkF = "ALL", lastTkSig = "", qLoaded = false;
-let J = [], secChart = null, donut = null, curSecs = [], prevEnt = new Set(), firstEntSync = false;
-let sorts = { rv:{k:"RVOL",d:-1}, dr:{k:"Net_Flow_Cr",d:-1}, m5:{k:"Candle_IST",d:-1}, h1:{k:"Candle_IST",d:-1}, j:{k:"Date_IST",d:-1} };
+let loginMode = "user", P = null, Q = {}, PQ = {}, C = null, lastCfgVer = 0, lastTvVer = 0;
+let drillSec = null, drillMode = "SECTOR", tkF = "ALL", lastTkSig = "", qLoaded = false, lastTickIst = "--";
+let J = [], secChart = null, donut = null, curSecs = [], selectedOcSym = "";
+let sorts = { rv:{k:"RVOL",d:-1}, dr:{k:"RVOL",d:-1}, act:{k:"Timestamp_IST",d:-1}, swg:{k:"Timestamp_IST",d:-1}, j:{k:"Date_IST",d:-1} };
 
-const TVM = {"NIFTY 50":"NSE:NIFTY","BANK NIFTY":"NSE:BANKNIFTY","FIN NIFTY":"NSE:CNXFINANCE","MIDCAP NIFTY":"NSE:NIFTY_MID_SELECT","SENSEX":"BSE:SENSEX","INDIA VIX":"NSE:INDIAVIX","NIFTY IT":"NSE:CNXIT","NIFTY PHARMA":"NSE:CNXPHARMA","NIFTY AUTO":"NSE:CNXAUTO","NIFTY METAL":"NSE:CNXMETAL","NIFTY FMCG":"NSE:CNXFMCG","NIFTY ENERGY":"NSE:CNXENERGY","NIFTY PSU BANK":"NSE:CNXPSUBANK","NIFTY REALTY":"NSE:CNXREALTY","GOLD (COMEX)":"COMEX:GC1!","SILVER (COMEX)":"COMEX:SI1!","CRUDEOIL (NYMEX)":"NYMEX:CL1!","NATURALGAS (NYMEX)":"NYMEX:NG1!","COPPER (COMEX)":"COMEX:HG1!"};
-const IDX = [{sym:"NIFTY 50",lbl:"NIFTY 50",t:"INDEX",c:""},{sym:"BANK NIFTY",lbl:"BANK NIFTY",t:"INDEX",c:""},{sym:"FIN NIFTY",lbl:"FIN NIFTY",t:"INDEX",c:""},{sym:"MIDCAP NIFTY",lbl:"MIDCAP NIFTY",t:"INDEX",c:""},{sym:"SENSEX",lbl:"SENSEX",t:"INDEX",c:""},{sym:"INDIA VIX",lbl:"INDIA VIX",t:"INDEX",c:""},{sym:"NIFTY IT",lbl:"NIFTY IT",t:"INDEX",c:""},{sym:"NIFTY PHARMA",lbl:"NIFTY PHARMA",t:"INDEX",c:""},{sym:"NIFTY AUTO",lbl:"NIFTY AUTO",t:"INDEX",c:""},{sym:"NIFTY METAL",lbl:"NIFTY METAL",t:"INDEX",c:""},{sym:"NIFTY FMCG",lbl:"NIFTY FMCG",t:"INDEX",c:""},{sym:"NIFTY ENERGY",lbl:"NIFTY ENERGY",t:"INDEX",c:""},{sym:"NIFTY PSU BANK",lbl:"NIFTY PSU BANK",t:"INDEX",c:""},{sym:"NIFTY REALTY",lbl:"NIFTY REALTY",t:"INDEX",c:""}];
+const ALLOWED_MCX = new Set(["GOLD (MCX)","GOLDM (MCX)","CRUDEOIL (MCX)","CRUDEOILM (MCX)","NATURALGAS (MCX)","NATGASMINI (MCX)"]);
+const TVM = {
+  "NIFTY 50":"NSE:NIFTY","BANK NIFTY":"NSE:BANKNIFTY","FIN NIFTY":"NSE:CNXFINANCE","MIDCAP NIFTY":"NSE:NIFTY_MID_SELECT",
+  "SENSEX":"BSE:SENSEX","INDIA VIX":"NSE:INDIAVIX","NIFTY IT":"NSE:CNXIT","NIFTY PHARMA":"NSE:CNXPHARMA",
+  "NIFTY AUTO":"NSE:CNXAUTO","NIFTY METAL":"NSE:CNXMETAL","NIFTY FMCG":"NSE:CNXFMCG","NIFTY ENERGY":"NSE:CNXENERGY",
+  "NIFTY PSU BANK":"NSE:CNXPSUBANK","NIFTY REALTY":"NSE:CNXREALTY",
+  "GOLD (COMEX)":"COMEX:GC1!","CRUDEOIL (NYMEX)":"NYMEX:CL1!","NATURALGAS (NYMEX)":"NYMEX:NG1!"
+};
+const IDX = [
+  {sym:"NIFTY 50",lbl:"NIFTY 50",t:"INDEX",c:""},{sym:"BANK NIFTY",lbl:"BANK NIFTY",t:"INDEX",c:""},
+  {sym:"FIN NIFTY",lbl:"FIN NIFTY",t:"INDEX",c:""},{sym:"MIDCAP NIFTY",lbl:"MIDCAP NIFTY",t:"INDEX",c:""},
+  {sym:"SENSEX",lbl:"SENSEX",t:"INDEX",c:""},{sym:"INDIA VIX",lbl:"INDIA VIX",t:"INDEX",c:""},
+  {sym:"NIFTY IT",lbl:"NIFTY IT",t:"INDEX",c:""},{sym:"NIFTY PHARMA",lbl:"NIFTY PHARMA",t:"INDEX",c:""},
+  {sym:"NIFTY AUTO",lbl:"NIFTY AUTO",t:"INDEX",c:""},{sym:"NIFTY METAL",lbl:"NIFTY METAL",t:"INDEX",c:""},
+  {sym:"NIFTY FMCG",lbl:"NIFTY FMCG",t:"INDEX",c:""},{sym:"NIFTY ENERGY",lbl:"NIFTY ENERGY",t:"INDEX",c:""},
+  {sym:"NIFTY PSU BANK",lbl:"NIFTY PSU BANK",t:"INDEX",c:""},{sym:"NIFTY REALTY",lbl:"NIFTY REALTY",t:"INDEX",c:""}
+];
 
-const toastMsg = (m, ms = 3200) => { toast.textContent = m; toast.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => toast.style.display = "none", ms); };
+const toastMsg = (m, ms = 3500) => { toast.textContent = m; toast.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => toast.style.display = "none", ms); };
 const tvSym = (s, t) => { const u = String(s || "").trim().toUpperCase(); if (TVM[u]) return TVM[u]; if (u.includes("(MCX)") || t === "COMMODITY") return `MCX:${u.replace("(MCX)", "").trim().split(/\s+/)[0]}1!`; return "NSE:" + u.replace(/[&-]/g, "_"); };
 const openTv = (s, t, iv = "5") => { const l = (C?.tv_layout || "").trim().replace(/^\/|\/$/g, ""); window.open(`${l ? `https://www.tradingview.com/chart/${l}/` : "https://www.tradingview.com/chart/"}?symbol=${encodeURIComponent(tvSym(s, t))}&interval=${iv}`, "_blank", "noopener,noreferrer"); };
-const calcQty = (ep, sl) => { const r = +(C?.risk_per_trade || 1000), d = Math.abs(+ep - +sl); return (r > 0 && d > 0) ? Math.floor(r / d) : "—"; };
-const gradeTag = (g, sc) => { const x = String(g || "").toUpperCase(); return x ? `<span class="tag ${x === "A+" ? "ga" : (x === "A" ? "gb" : "gc")}">${x} ${sc || ""}</span>` : "—"; };
-const stBadge = s => { const u = String(s || "PENDING_5EMA").toUpperCase(); if (u.includes("TP")) return `<span class="tag tp">${u}</span>`; if (u === "SL HIT") return `<span class="tag slx">🛑 SL</span>`; if (u === "BE EXIT") return `<span class="tag gb">⚖️ BE</span>`; if (u === "EOD CLOSED") return `<span class="tag exp">🔔 EOD</span>`; if (u === "ENTERED") return `<span class="tag buy">✅ ENTERED</span>`; if (u === "EXPIRED") return `<span class="tag exp">⌛ EXP</span>`; return `<span class="tag run">⏳ 5 EMA</span>`; };
-const setSort = (tbl, k) => { const o = sorts[tbl]; o.d = o.k === k ? -o.d : -1; o.k = k; ({ rv: renderTopRvol, dr: renderDrill, m5: render5m, h1: render1h, j: renderJ })[tbl](); };
+const calcQty = (ep, sl) => { const r = +(C?.risk_per_trade || 1000), d = Math.abs(+ep - +sl); return (r > 0 && d > 0 && !isNaN(d)) ? Math.floor(r / d) : "—"; };
+const gradeTag = (g, sc) => { const x = String(g || "").toUpperCase(); if (!x) return "—"; if (x === "TV") return `<span class="tag tv">TV LIVE</span>`; return `<span class="tag ${x === "A+" ? "ga" : (x === "A" ? "gb" : "gc")}">${x} ${sc || ""}</span>`; };
+const typeTag = t => { const u = String(t || "STOCK").toUpperCase(); const cls = u === "OPTION" ? "tv" : (u === "COMMODITY" ? "mcx" : (u === "INDEX" ? "gb" : (u === "FUTURE" ? "run" : "gc"))); return `<span class="tag ${cls}">${u}</span>`; };
+const stBadge = s => { const u = String(s || "PENDING_5EMA").toUpperCase(); if (u === "INDICATOR") return `<span class="tag tv">📡 LIVE</span>`; if (u.includes("TP")) return `<span class="tag tp">${u}</span>`; if (u === "SL HIT") return `<span class="tag slx">SL HIT</span>`; if (u === "BE EXIT") return `<span class="tag gb">BE EXIT</span>`; if (u === "EOD CLOSED") return `<span class="tag exp">EOD</span>`; if (u === "ENTERED") return `<span class="tag buy">ENTERED</span>`; if (u === "EXPIRED") return `<span class="tag exp">EXPIRED</span>`; return `<span class="tag run">WAIT 5 EMA</span>`; };
+const fmtOi = v => { const n = Number(v || 0); return (n > 0 ? "+" : "") + n.toLocaleString("en-IN"); };
+const setSort = (tbl, k) => { const o = sorts[tbl]; o.d = o.k === k ? -o.d : -1; o.k = k; ({ rv: renderTopRvol, dr: renderDrill, act: renderActive, swg: renderSwing, j: renderJ })[tbl](); };
 const sortArr = (arr, tbl) => { const { k, d } = sorts[tbl]; return [...arr].sort((a, b) => { const va = a[k], vb = b[k], na = parseFloat(va), nb = parseFloat(vb); if (!isNaN(na) && !isNaN(nb) && va !== "" && vb !== "") return (na - nb) * d; return String(va || "").localeCompare(String(vb || "")) * d; }); };
 
-// --- AUTH & API HELPERS ---
+// --- 3D INTERACTIVE TILT ENGINE ---
+function bind3DTilt() {
+  document.querySelectorAll(".kpi, .ht, .tkc, .login-card, .oc-card").forEach(el => {
+    if (el.dataset.tiltBound) return;
+    el.dataset.tiltBound = "1";
+    el.addEventListener("mousemove", e => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(700px) rotateX(${(-y * 14).toFixed(1)}deg) rotateY(${(x * 14).toFixed(1)}deg) translateY(-4px) scale(1.02)`;
+    });
+    el.addEventListener("mouseleave", () => { el.style.transform = ""; });
+  });
+}
+
+// --- AUTH & API ---
 function setLoginMode(m) {
-  loginMode = m;
-  ltUser.classList.toggle("on", m === "user");
-  ltAdmin.classList.toggle("on", m === "admin");
-  userLoginForm.style.display = m === "user" ? "grid" : "none";
-  adminLoginForm.style.display = m === "admin" ? "grid" : "none";
-  loginErr.textContent = "";
+  loginMode = m; ltUser.classList.toggle("on", m === "user"); ltAdmin.classList.toggle("on", m === "admin");
+  userLoginForm.style.display = m === "user" ? "grid" : "none"; adminLoginForm.style.display = m === "admin" ? "grid" : "none"; loginErr.textContent = "";
 }
 async function doLogin() {
   loginErr.textContent = "Verifying...";
-  const payload = loginMode === "admin"
-    ? { action: "login", login_type: "admin", pin: lPin.value.trim() }
-    : { action: "login", login_type: "user", username: lUser.value.trim(), password: lPass.value };
+  const payload = loginMode === "admin" ? { action: "login", login_type: "admin", pin: lPin.value.trim() } : { action: "login", login_type: "user", username: lUser.value.trim(), password: lPass.value };
   try {
     const r = await fetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     const j = await r.json();
     if (r.ok && j.ok) {
       sess = { token: j.session_token, role: j.role, username: j.username, expiry: j.expiry || "" };
       sessionStorage.setItem("mf_sess16", JSON.stringify(sess));
-      lPass.value = ""; lPin.value = ""; loginErr.textContent = "";
-      enterApp();
+      lPass.value = ""; lPin.value = ""; loginErr.textContent = ""; enterApp();
     } else loginErr.textContent = j.error || "Login failed.";
   } catch (e) { loginErr.textContent = "Network error."; }
 }
 function logout(msg = "") {
-  sess = null; P = null; J = []; Q = {};
-  sessionStorage.removeItem("mf_sess16");
-  appWrap.style.display = "none"; loginScreen.style.display = "flex";
-  if (msg) loginErr.textContent = msg;
+  sess = null; P = null; J = []; Q = {}; sessionStorage.removeItem("mf_sess16");
+  appWrap.style.display = "none"; loginScreen.style.display = "flex"; if (msg) loginErr.textContent = msg;
 }
 async function apiFetch(url, opts = {}) {
   if (!sess?.token) { logout(); throw new Error("No session"); }
-  const headers = { ...(opts.headers || {}), Authorization: `Bearer ${sess.token}` };
-  const r = await fetch(url, { ...opts, headers });
+  const r = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), Authorization: `Bearer ${sess.token}` } });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 || r.status === 403) {
-    if (r.status === 401 || (sess.role === "user" && r.status === 403)) logout(j.error || "Session expired.");
-  }
+  if (r.status === 401 || (sess.role === "user" && r.status === 403)) logout(j.error || "Session expired.");
   return { r, j };
 }
 
 function enterApp() {
-  loginScreen.style.display = "none";
-  appWrap.style.display = "block";
+  loginScreen.style.display = "none"; appWrap.style.display = "block";
   const isAdmin = sess.role === "admin";
   userPill.textContent = isAdmin ? "🔐 Admin" : `👤 ${sess.username}${sess.expiry ? " (Exp: " + sess.expiry + ")" : ""}`;
   adminTabBtn.style.display = isAdmin ? "inline-block" : "none";
   tokBadge.style.display = isAdmin ? "inline-block" : "none";
-  btn5m.style.display = isAdmin ? "inline-flex" : "none";
-  btn1h.style.display = isAdmin ? "inline-flex" : "none";
+  btnActTg.style.display = isAdmin ? "inline-flex" : "none";
+  btnSwgTg.style.display = isAdmin ? "inline-flex" : "none";
+  btnClrTv.style.display = isAdmin ? "inline-flex" : "none";
+  whUrlBox.textContent = `${location.origin}/api/portal?action=tv_webhook&secret=YOUR_ADMIN_PIN`;
   loadData(false);
 }
 
@@ -455,18 +588,6 @@ function beep() {
   if (!C?.default_audio_alert) return;
   try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = 880; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(0.14, ctx.currentTime); o.start(); o.stop(ctx.currentTime + 0.18); } catch (e) {}
 }
-function checkNew5EmaAlerts(sigs) {
-  const cur = new Set(sigs.filter(x => x.Entry_Status === "ENTERED").map(x => `${x.Symbol}|${x.Side}|${x.Candle_IST}`));
-  if (!firstEntSync) { prevEnt = cur; firstEntSync = true; return; }
-  for (const s of sigs) {
-    const id = `${s.Symbol}|${s.Side}|${s.Candle_IST}`;
-    if (s.Entry_Status === "ENTERED" && !prevEnt.has(id)) {
-      beep(); toastMsg(`🎯 5 EMA Entry: ${s.Symbol} (${s.Side}) @ ${s.Entry_Price_5EMA}`, 5000);
-    }
-  }
-  prevEnt = cur;
-}
-
 function effectiveSent() {
   if (!C || C.sentiment_mode === "AUTO") {
     const a = String(P?.sentiment?.sentiment || "ALL").toUpperCase();
@@ -474,7 +595,6 @@ function effectiveSent() {
   }
   return C.sentiment_mode;
 }
-
 function updBadges() {
   const d = new Date(Date.now() + 5.5 * 3600000), wk = d.getUTCDay() === 0 || d.getUTCDay() === 6;
   const hh = String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
@@ -490,25 +610,14 @@ function updTokPill(ts) {
   tokBadge.className = "pill " + (dl == null ? "open" : (dl <= 3 ? "warn" : (dl <= 7 ? "amber" : "open")));
   tokBadge.textContent = dl == null ? "Token: ON" : `Token: ${dl}d left`;
 }
-
 function populateAdminConfigForm() {
   if (!C || sess?.role !== "admin") return;
-  gSent.value = C.sentiment_mode || "AUTO";
-  gTopN.value = String(C.top_sectors || 5);
-  gRvol.value = C.min_rvol ?? 1.5;
-  gRisk.value = C.risk_per_trade ?? 1000;
-  gDataSrc.value = C.data_source_pref || "AUTO";
-  gNseO.value = C.nse_open || "09:15";
-  gNseC.value = C.nse_close || "15:30";
-  gMcxO.value = C.mcx_open || "09:00";
-  gMcxC.value = C.mcx_close || "23:55";
-  gTvLay.value = C.tv_layout || "";
-  gLinkSec.checked = Boolean(C.link_sectors);
-  gLive5s.checked = Boolean(C.live_5s_default);
-  gAudio.checked = Boolean(C.default_audio_alert);
-  gHeadsUp.checked = Boolean(C.send_headsup_alerts);
-  gStAlert.checked = Boolean(C.send_status_alerts);
-  gEodSum.checked = Boolean(C.send_eod_summary);
+  gSent.value = C.sentiment_mode || "AUTO"; gTopN.value = String(C.top_sectors || 5); gRvol.value = C.min_rvol ?? 1.5;
+  gRisk.value = C.risk_per_trade ?? 1000; gDataSrc.value = C.data_source_pref || "AUTO";
+  gNseO.value = C.nse_open || "09:15"; gNseC.value = C.nse_close || "15:30"; gMcxO.value = C.mcx_open || "09:00"; gMcxC.value = C.mcx_close || "23:55";
+  gTvLay.value = C.tv_layout || ""; gLinkSec.checked = Boolean(C.link_sectors); gLive5s.checked = Boolean(C.live_5s_default);
+  gAudio.checked = Boolean(C.default_audio_alert); gHeadsUp.checked = Boolean(C.send_headsup_alerts);
+  gStAlert.checked = Boolean(C.send_status_alerts); gEodSum.checked = Boolean(C.send_eod_summary);
 }
 
 async function loadData(manual = false) {
@@ -517,19 +626,23 @@ async function loadData(manual = false) {
     const { r, j } = await apiFetch(`/api/portal?action=data&t=${Date.now()}`);
     if (!r.ok) return;
     if (j.config) { C = j.config; lastCfgVer = C.config_version || 1; populateAdminConfigForm(); }
-    if (!j.ready) { lastScanTime.textContent = "Waiting for first scan..."; return; }
-    P = j; lastScanTime.textContent = `Last Scan: ${j.updated_at_ist || "--"}`;
+    if (j.tv_ver != null) lastTvVer = j.tv_ver;
+    P = j;
+    lastScanTime.textContent = j.ready ? `Last Scan: ${j.updated_at_ist || "--"}` : "Waiting for first scan...";
     if (sess.role === "admin") updTokPill(j.token_status);
     if (!drillSec && j.sectors?.length) drillSec = j.sectors[0].Sector;
-    updBadges(); checkNew5EmaAlerts(j.signals_5m || []); renderAll(); await pollQ();
-    if (manual) toastMsg("🔄 Synced!");
+    updBadges(); renderAll(); await pollQ();
+    if (manual) toastMsg("Synced successfully!");
   } catch (e) {}
 }
 
+// --- TICKER (STRICTLY ONLY THE 6 ALLOWED MCX COMMODITIES) ---
 function getMcxList() {
-  const a = P?.mcx_ticker_symbols;
-  const raw = (Array.isArray(a) && a.length) ? a.map(s => ({ sym: s, lbl: s.replace(" (MCX)", ""), t: "COMMODITY", c: "₹", mcx: 1 })) : Object.keys(P?.instrument_keys || {}).filter(k => k.includes("(MCX)")).map(s => ({ sym: s, lbl: s.replace(" (MCX)", ""), t: "COMMODITY", c: "₹", mcx: 1 }));
-  return qLoaded ? raw.filter(w => Q[w.sym] && Number(Q[w.sym].ltp) > 0) : raw;
+  const rawNames = (Array.isArray(P?.mcx_ticker_symbols) && P.mcx_ticker_symbols.length)
+    ? P.mcx_ticker_symbols
+    : Object.keys(P?.instrument_keys || {}).filter(k => k.includes("(MCX)"));
+  const allowed = rawNames.filter(s => ALLOWED_MCX.has(s)).map(s => ({ sym: s, lbl: s.replace(" (MCX)", ""), t: "COMMODITY", c: "₹", mcx: 1 }));
+  return qLoaded ? allowed.filter(w => Q[w.sym] && Number(Q[w.sym].ltp) > 0) : allowed;
 }
 function getWL() { const m = getMcxList(); mcxCnt.textContent = `(${m.length})`; return tkF === "INDEX" ? IDX : (tkF === "MCX" ? m : [...IDX, ...m]); }
 function setTkF(f) { tkF = f; tkAll.className = "tkf" + (f === "ALL" ? " on" : ""); tkIdx.className = "tkf" + (f === "INDEX" ? " on" : ""); tkMcx.className = "tkf" + (f === "MCX" ? " om" : ""); renderTk(); }
@@ -537,42 +650,66 @@ function setTkF(f) { tkF = f; tkAll.className = "tkf" + (f === "ALL" ? " on" : "
 async function pollQ() {
   if (!sess?.token || document.hidden) return;
   if (C && !C.live_5s_default && qLoaded) return;
-  const syms = new Set([...IDX, ...(P?.mcx_ticker_symbols || []).map(s => ({ sym: s }))].map(w => w.sym));
-  if (P) { (P.signals_5m || []).forEach(s => syms.add(s.Symbol)); (P.signals_1h || []).forEach(s => syms.add(s.Symbol)); (P.top_rvol_movers || []).forEach(s => syms.add(s.Symbol)); if (drillSec) (P.stock_flows || []).filter(x => x.Sector === drillSec).forEach(x => syms.add(x.Symbol)); }
-  if (sess.role === "admin") J.slice(0, 60).forEach(r => syms.add(r.Symbol));
-  const km = P?.instrument_keys || {}, mp = Array.from(syms).map(s => `${s}::${km[s] || ""}`).join(","); if (!mp) return;
+  const syms = new Set([...IDX.map(w => w.sym), ...Array.from(ALLOWED_MCX)]);
+  if (P) {
+    (P.tv_signals || []).slice(0, 40).forEach(s => syms.add(s.Symbol || s.symbol));
+    (P.signals_5m || []).forEach(s => syms.add(s.Symbol));
+    (P.signals_1h || []).forEach(s => syms.add(s.Symbol));
+    (P.top_rvol_movers || []).forEach(s => syms.add(s.Symbol));
+    const stks = P.stock_flows || [];
+    if (drillMode === "SECTOR" && drillSec) stks.filter(x => x.Sector === drillSec).forEach(x => syms.add(x.Symbol));
+    else if (drillMode === "ADV") stks.filter(x => +x.Chg_Pct > 0).slice(0, 40).forEach(x => syms.add(x.Symbol));
+    else if (drillMode === "DEC") stks.filter(x => +x.Chg_Pct < 0).slice(0, 40).forEach(x => syms.add(x.Symbol));
+  }
+  if (sess.role === "admin") J.slice(0, 50).forEach(r => syms.add(r.Symbol));
+  const km = P?.instrument_keys || {}, mp = Array.from(syms).filter(Boolean).map(s => `${s}::${km[s] || ""}`).join(","); if (!mp) return;
   try {
     const { r, j } = await apiFetch(`/api/portal?action=quotes&map=${encodeURIComponent(mp)}&t=${Date.now()}`);
     if (!r.ok) return;
+    if (j.tv_ver && lastTvVer && j.tv_ver !== lastTvVer) {
+      beep(); toastMsg("New Active Signal received from Indicator!", 5000);
+      await loadData(false); return;
+    }
     if (j.config_version && lastCfgVer && j.config_version !== lastCfgVer) {
-      toastMsg("🔄 Admin updated settings — syncing...");
-      await loadData(false);
-      return;
+      toastMsg("Admin updated global settings — syncing...");
+      await loadData(false); return;
     }
     if (j?.quotes) {
       for (const [s, q] of Object.entries(j.quotes)) { if (Q[s]) PQ[s] = Q[s].ltp; Q[s] = q; }
-      qLoaded = true; tickTime.textContent = `Live (${j.source}) • ${j.tick_ist || ""}`;
-      renderTk(); renderTopRvol(); renderDrill(); render5m(); render1h(); if (sess.role === "admin") renderJ();
+      qLoaded = true; lastTickIst = j.tick_ist || "--";
+      tickTime.textContent = `Live (${j.source}) • ${lastTickIst}`;
+      renderTk(); renderTopRvol(); renderDrill(); renderActive(); renderSwing(); if (sess.role === "admin") renderJ();
     }
   } catch (e) {}
 }
 
 function renderTk() {
   const list = getWL(), sig = tkF + "|" + list.map(w => w.sym).join(",");
+  const shortTick = lastTickIst.includes(" ") ? lastTickIst.split(" ").slice(1).join(" ") : lastTickIst;
   if (lastTkSig !== sig || !tickerGrid.children.length) {
     lastTkSig = sig;
-    const mk = w => { const q = Q[w.sym], ch = q ? +q.chg_pct : 0, cl = !q ? "fl" : (ch > 0 ? "up" : (ch < 0 ? "dn" : "fl")); return `<div class="tkc ${w.mcx ? "mcx" : ""}" data-s="${w.sym.replace(/"/g, "&quot;")}" data-c="${w.c}" onclick="openTv('${w.sym.replace(/'/g, "\\'")}','${w.t}','5')"><div class="tkt"><span>${w.lbl}</span><span>${w.mcx ? "MCX" : "IDX"}↗</span></div><div class="tkp">${q ? w.c + (+q.ltp).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}</div><div class="tkch ${cl}">${q ? (ch > 0 ? "▲ +" : (ch < 0 ? "▼ " : "• ")) + ch.toFixed(2) + "%" : "..."}</div></div>`; };
-    const h = list.map(mk).join(""); tickerGrid.innerHTML = h + h; tickerGrid.style.animationDuration = Math.max(24, list.length * 2.5) + "s"; return;
+    const mk = w => { const q = Q[w.sym], ch = q ? +q.chg_pct : 0, cl = !q ? "fl" : (ch > 0 ? "up" : (ch < 0 ? "dn" : "fl")); return `<div class="tkc ${w.mcx ? "mcx" : ""}" data-s="${w.sym.replace(/"/g, "&quot;")}" data-c="${w.c}" onclick="openTv('${w.sym.replace(/'/g, "\\'")}','${w.t}','5')"><div class="tkt"><span>${w.lbl}</span><span>${w.mcx ? "MCX" : "IDX"}↗</span></div><div class="tkp">${q ? w.c + (+q.ltp).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}</div><div class="tkch ${cl}">${q ? (ch > 0 ? "▲ +" : (ch < 0 ? "▼ " : "• ")) + ch.toFixed(2) + "%" : "..."}</div><div class="tkts">${shortTick}</div></div>`; };
+    const h = list.map(mk).join(""); tickerGrid.innerHTML = h + h; tickerGrid.style.animationDuration = Math.max(24, list.length * 2.5) + "s";
+    bind3DTilt(); return;
   }
   tickerGrid.querySelectorAll(".tkc").forEach(el => {
     const s = el.getAttribute("data-s"), c = el.getAttribute("data-c") || "", q = Q[s], p = PQ[s]; if (!q) return;
     const ch = +q.chg_pct; el.querySelector(".tkp").textContent = c + (+q.ltp).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const ce = el.querySelector(".tkch"); ce.textContent = (ch > 0 ? "▲ +" : (ch < 0 ? "▼ " : "• ")) + ch.toFixed(2) + "%"; ce.className = "tkch " + (ch > 0 ? "up" : (ch < 0 ? "dn" : "fl"));
+    const tsEl = el.querySelector(".tkts"); if (tsEl) tsEl.textContent = shortTick;
     if (p != null && q.ltp !== p) { el.classList.remove("fu", "fd"); void el.offsetWidth; el.classList.add(q.ltp > p ? "fu" : "fd"); }
   });
 }
 
-function jumpSec(name) { drillSec = name; renderAll(); pollQ(); const c = document.getElementById("drillCard"); c.scrollIntoView({ behavior: "smooth", block: "start" }); c.classList.add("focus"); setTimeout(() => c.classList.remove("focus"), 1400); }
+// --- DRILLDOWN (SECTOR / ADVANCING / DECLINING) ---
+function focusDrill() {
+  const c = document.getElementById("drillCard");
+  c.scrollIntoView({ behavior: "smooth", block: "start" });
+  c.classList.add("focus"); setTimeout(() => c.classList.remove("focus"), 1400);
+}
+function jumpSec(name) { drillMode = "SECTOR"; drillSec = name; renderAll(); pollQ(); focusDrill(); }
+function openAdvDec(mode) { drillMode = mode; renderAll(); pollQ(); focusDrill(); }
+function resetDrillToSector() { drillMode = "SECTOR"; renderAll(); }
 
 function renderAll() {
   if (!P || !C) return;
@@ -582,48 +719,152 @@ function renderAll() {
   const si = P.sentiment || {}; autoPill.textContent = `AUTO: ${(si.sentiment || "ALL").toUpperCase()}`;
   needle.setAttribute("transform", `rotate(${eff === "BULLISH" ? 58 : (eff === "BEARISH" ? -58 : 0)})`);
   gTxt.textContent = eff; gTxt.className = "gl " + (eff === "BULLISH" ? "up" : (eff === "BEARISH" ? "dn" : "fl"));
-  if (si.ltp) gSub.innerHTML = `NIFTY 50: <b>${si.ltp}</b> (${si.chg_pct >= 0 ? "+" : ""}${si.chg_pct}%) • 20 EMA: <b>${si.ema20}</b>`;
+  if (si.ltp) gSub.innerHTML = `NIFTY 50: <b>${si.ltp}</b> (${si.chg_pct >= 0 ? "+" : ""}${si.chg_pct}%) • 20 EMA: <b>${si.ema20}</b> • ${si.candle_ist || ""}`;
 
   topBullBn.innerHTML = `🟢 <b>Top ${tn} Bullish:</b> ${(P.top_bullish_sectors || []).slice(0, tn).join(", ") || "None"}`;
   topBearBn.innerHTML = `🔴 <b>Top ${tn} Bearish:</b> ${(P.top_bearish_sectors || []).slice(0, tn).join(", ") || "None"}`;
 
-  const ob = P.option_chain_bias || {};
-  if (ob["NIFTY 50"] || ob["BANK NIFTY"]) {
-    ocWrap.style.display = "grid";
-    const mkOc = (lbl, o) => o ? `<div class="ct" style="margin-bottom:6px"><span>📐 ${lbl} Option Chain (${o.expiry})</span><span class="tag ${o.bias === "BULLISH" ? "buy" : (o.bias === "BEARISH" ? "sell" : "gb")}">${o.bias}</span></div><div style="font-size:.78rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:12px"><span>PCR: <b style="color:#fff">${o.pcr}</b></span><span>Max Pain: <b style="color:var(--cyan)">${o.max_pain}</b></span><span>ATM: <b>${o.atm_strike}</b></span><span>CE ΔOI: <b class="dn">${o.atm_ce_oi_chg.toLocaleString("en-IN")}</b></span><span>PE ΔOI: <b class="up">${o.atm_pe_oi_chg.toLocaleString("en-IN")}</b></span></div>` : `${lbl}: —`;
-    ocNifty.innerHTML = mkOc("NIFTY 50", ob["NIFTY 50"]); ocBank.innerHTML = mkOc("BANK NIFTY", ob["BANK NIFTY"]);
-  } else ocWrap.style.display = "none";
-
   const stks = P.stock_flows || [], secs = P.sectors || []; curSecs = secs;
   kTo.textContent = `₹${Math.round(stks.reduce((a, b) => a + (+b.Turnover_Cr || 0), 0)).toLocaleString("en-IN")} Cr`;
-  kAdv.textContent = stks.filter(x => +x.Chg_Pct > 0).length; kDec.textContent = stks.filter(x => +x.Chg_Pct < 0).length;
+  kAdv.textContent = stks.filter(x => +x.Chg_Pct > 0).length;
+  kDec.textContent = stks.filter(x => +x.Chg_Pct < 0).length;
+  advCard.classList.toggle("clk-on", drillMode === "ADV");
+  decCard.classList.toggle("clk-on", drillMode === "DEC");
+
+  renderOcSummary(); renderOcControls();
 
   const mx = Math.max(...secs.map(s => Math.abs(+s.Net_Money_Flow_Cr || 0)), 1);
-  heatmap.innerHTML = secs.map(s => { const nf = +s.Net_Money_Flow_Cr || 0, a = Math.min(.88, .28 + (Math.abs(nf) / mx) * .6), bg = nf >= 0 ? `linear-gradient(145deg,rgba(16,185,129,${a.toFixed(2)}),rgba(6,78,59,.85))` : `linear-gradient(145deg,rgba(244,63,94,${a.toFixed(2)}),rgba(136,19,55,.85))`; return `<div class="ht ${s.Sector === drillSec ? "sel" : ""}" style="background:${bg}" onclick="jumpSec('${s.Sector.replace(/'/g, "\\'")}')"><div style="font-size:.79rem;font-weight:800">${s.Sector}</div><div style="font-size:.93rem;font-weight:800;margin-top:3px">₹${nf >= 0 ? "+" : ""}${nf.toFixed(1)} Cr</div><div style="font-size:.69rem;opacity:.92;margin-top:2px">Avg ${s.Avg_Chg_Pct >= 0 ? "+" : ""}${s.Avg_Chg_Pct}% • RVOL ${(+s.Avg_RVOL || 0).toFixed(1)}x</div><div style="font-size:.69rem;margin-top:2px"><b>★ ${s.Top_Leader || ""}</b></div></div>`; }).join("");
+  heatmap.innerHTML = secs.map(s => { const nf = +s.Net_Money_Flow_Cr || 0, a = Math.min(.88, .28 + (Math.abs(nf) / mx) * .6), bg = nf >= 0 ? `linear-gradient(145deg,rgba(16,185,129,${a.toFixed(2)}),rgba(6,78,59,.85))` : `linear-gradient(145deg,rgba(244,63,94,${a.toFixed(2)}),rgba(136,19,55,.85))`; return `<div class="ht ${drillMode === "SECTOR" && s.Sector === drillSec ? "sel" : ""}" style="background:${bg}" onclick="jumpSec('${s.Sector.replace(/'/g, "\\'")}')"><div style="font-size:.79rem;font-weight:800">${s.Sector}</div><div style="font-size:.93rem;font-weight:800;margin-top:3px">₹${nf >= 0 ? "+" : ""}${nf.toFixed(1)} Cr</div><div style="font-size:.69rem;opacity:.92;margin-top:2px">Avg ${s.Avg_Chg_Pct >= 0 ? "+" : ""}${s.Avg_Chg_Pct}% • RVOL ${(+s.Avg_RVOL || 0).toFixed(1)}x</div><div style="font-size:.69rem;margin-top:2px"><b>★ ${s.Top_Leader || ""}</b></div></div>`; }).join("");
 
   const lbls = secs.map(s => s.Sector), vals = secs.map(s => +s.Net_Money_Flow_Cr || 0), bgs = vals.map(v => v >= 0 ? "rgba(0,255,157,.82)" : "rgba(255,56,100,.82)"), bcs = vals.map(v => v >= 0 ? "#00ff9d" : "#ff3864");
   if (secChart) { secChart.data.labels = lbls; secChart.data.datasets[0].data = vals; secChart.data.datasets[0].backgroundColor = bgs; secChart.data.datasets[0].borderColor = bcs; secChart.update("none"); }
   else secChart = new Chart(document.getElementById("secChart"), { type: "bar", data: { labels: lbls, datasets: [{ data: vals, backgroundColor: bgs, borderColor: bcs, borderWidth: 1, borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, onHover: (e, els) => e.native.target.style.cursor = els.length ? "pointer" : "default", onClick: (e, els) => { if (els.length && curSecs[els[0].index]) jumpSec(curSecs[els[0].index].Sector); }, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(0,240,255,.1)" } } } } });
 
-  renderTk(); renderTopRvol(); renderDrill(); render5m(); render1h();
+  renderTk(); renderTopRvol(); renderDrill(); renderActive(); renderSwing(); bind3DTilt();
 }
 
+// --- OPTION CHAIN (ALL MAJOR INDICES + 6 MCX COMMODITIES, ATM +/- 5 STRIKES) ---
+function getOcEntries() {
+  const ob = P?.option_chain_bias || {};
+  return Object.entries(ob)
+    .filter(([k, v]) => v && (v.category === "INDEX" || !k.includes("(MCX)") || ALLOWED_MCX.has(k)))
+    .map(([k, v]) => ({ key: k, ...v }));
+}
+function openOcDetail(sym) {
+  selectedOcSym = sym;
+  ocCatF.value = "ALL";
+  swTab("oc", document.querySelectorAll(".tb")[3]);
+  renderOcControls();
+}
+function renderOcSummary() {
+  const entries = getOcEntries();
+  cOc.textContent = `(${entries.length})`;
+  if (!entries.length) { ocSummaryWrap.style.display = "none"; return; }
+  ocSummaryWrap.style.display = "block";
+  ocSummaryGrid.innerHTML = entries.map(o => {
+    const isMcx = o.category === "MCX" || o.key.includes("(MCX)");
+    const ceChg = o.ce_oi_chg_total ?? o.atm_ce_oi_chg ?? 0;
+    const peChg = o.pe_oi_chg_total ?? o.atm_pe_oi_chg ?? 0;
+    return `<div class="oc-card ${isMcx ? "mcx" : ""}" onclick="openOcDetail('${o.key.replace(/'/g, "\\'")}')">
+      <div class="ct" style="margin-bottom:6px;font-size:.82rem"><span>${isMcx ? "🛢️" : "📊"} ${o.key}</span><span class="tag ${o.bias === "BULLISH" ? "buy" : (o.bias === "BEARISH" ? "sell" : "gb")}">${o.bias}</span></div>
+      <div style="font-size:.73rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:9px">
+        <span>PCR (±5): <b style="color:#fff">${o.pcr}</b></span>
+        <span>Max Pain: <b style="color:var(--cyan)">${o.max_pain}</b></span>
+        <span>ATM: <b>${o.atm_strike}</b></span>
+      </div>
+      <div style="font-size:.73rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:9px;margin-top:4px">
+        <span>CE ΔOI: <b class="dn">${fmtOi(ceChg)}</b></span>
+        <span>PE ΔOI: <b class="up">${fmtOi(peChg)}</b></span>
+      </div>
+      <div style="font-size:.65rem;color:#64748b;margin-top:5px">Exp: ${o.expiry || "—"} • ${o.timestamp_ist || P?.updated_at_ist || ""}</div>
+    </div>`;
+  }).join("");
+}
+function renderOcControls() {
+  const cat = ocCatF.value;
+  const entries = getOcEntries().filter(o => cat === "ALL" || (o.category || (o.key.includes("(MCX)") ? "MCX" : "INDEX")) === cat);
+  if (!entries.length) {
+    ocSymSel.innerHTML = `<option value="">No Option Chain Data</option>`;
+    ocQuickPills.innerHTML = ""; ocMeta.innerHTML = "";
+    ocBody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--muted)">No option chain data available yet. Ensure Upstox Token is active and run a scan.</td></tr>`;
+    return;
+  }
+  if (!selectedOcSym || !entries.some(e => e.key === selectedOcSym)) selectedOcSym = entries[0].key;
+  ocSymSel.innerHTML = entries.map(e => `<option value="${e.key}" ${e.key === selectedOcSym ? "selected" : ""}>${e.key} (${e.bias})</option>`).join("");
+  ocQuickPills.innerHTML = entries.map(e => `<button class="tkf ${e.key === selectedOcSym ? "on" : ""}" onclick="selectedOcSym='${e.key.replace(/'/g, "\\'")}';ocSymSel.value=selectedOcSym;renderOcControls()">${e.key} • ${e.bias}</button>`).join("");
+  renderOcTable();
+}
+function renderOcTable() {
+  const sym = ocSymSel.value || selectedOcSym;
+  selectedOcSym = sym;
+  const o = P?.option_chain_bias?.[sym];
+  if (!o) return;
+  const ceChg = o.ce_oi_chg_total ?? o.atm_ce_oi_chg ?? 0;
+  const peChg = o.pe_oi_chg_total ?? o.atm_pe_oi_chg ?? 0;
+  const ts = o.timestamp_ist || P?.updated_at_ist || "—";
+  ocMeta.innerHTML = `
+    <div class="kpi"><div class="kl">Instrument &amp; Bias</div><div class="kv">${sym} <span class="tag ${o.bias === "BULLISH" ? "buy" : (o.bias === "BEARISH" ? "sell" : "gb")}">${o.bias}</span></div><div class="ks">Exp: ${o.expiry || "—"} • Spot: ${o.spot}</div></div>
+    <div class="kpi"><div class="kl">ATM ± 5 PCR &amp; Max Pain</div><div class="kv" style="color:var(--cyan)">${o.pcr} <span style="font-size:.85rem;color:#cbd5e1">/ MP ${o.max_pain}</span></div><div class="ks">ATM Strike: ${o.atm_strike} (${o.strikes_analyzed || 11} strikes)</div></div>
+    <div class="kpi"><div class="kl">Total Call Chg in OI (±5)</div><div class="kv dn">${fmtOi(ceChg)}</div><div class="ks">Total CE OI: ${(o.ce_oi_total || 0).toLocaleString("en-IN")}</div></div>
+    <div class="kpi"><div class="kl">Total Put Chg in OI (±5)</div><div class="kv up">${fmtOi(peChg)}</div><div class="ks">Total PE OI: ${(o.pe_oi_total || 0).toLocaleString("en-IN")} • ${ts}</div></div>`;
+  const rows = Array.isArray(o.strikes) ? o.strikes : [];
+  ocBody.innerHTML = rows.map(r => `
+    <tr class="${r.is_atm ? "atm-row" : ""}">
+      <td>${Number(r.ce_oi || 0).toLocaleString("en-IN")}</td>
+      <td class="${r.ce_chg >= 0 ? "dn" : "up"}"><b>${fmtOi(r.ce_chg)}</b></td>
+      <td>${Number(r.ce_ltp || 0).toFixed(2)}</td>
+      <td style="text-align:center"><b style="color:var(--cyan)">${r.strike}</b> ${r.is_atm ? `<span class="tag ga">ATM</span>` : ""}</td>
+      <td>${Number(r.pe_ltp || 0).toFixed(2)}</td>
+      <td class="${r.pe_chg >= 0 ? "up" : "dn"}"><b>${fmtOi(r.pe_chg)}</b></td>
+      <td>${Number(r.pe_oi || 0).toLocaleString("en-IN")}</td>
+      <td class="ts-col">${ts}</td>
+    </tr>`).join("") || `<tr><td colspan="8" style="text-align:center;padding:16px;color:var(--muted)">Strike-level breakdown will appear after next scan.</td></tr>`;
+  bind3DTilt();
+}
+
+// --- TOP 10 RVOL MOVERS & DRILLDOWN (WITH TIMESTAMPS) ---
 function renderTopRvol() {
   if (!P) return; const q = (qRvol.value || "").toUpperCase();
   const base = (P.top_rvol_movers?.length ? P.top_rvol_movers : [...(P.stock_flows || [])].sort((a, b) => (+b.RVOL || 0) - (+a.RVOL || 0)).slice(0, 10)).filter(x => !q || String(x.Symbol).includes(q));
-  rvBody.innerHTML = sortArr(base, "rv").map(x => { const lq = Q[x.Symbol], ltp = lq ? +lq.ltp : +x.LTP, ch = lq ? +lq.chg_pct : +x.Chg_Pct; return `<tr><td><span class="sl" onclick="openTv('${x.Symbol}','STOCK','5')">${x.Symbol}↗</span></td><td>${x.Sector}</td><td><b>₹${ltp.toFixed(2)}</b></td><td class="${ch >= 0 ? "up" : "dn"}"><b>${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</b></td><td><span class="rvhot">${(+x.RVOL || 0).toFixed(2)}x🔥</span></td><td>₹${(+x.Turnover_Cr).toFixed(1)} Cr</td><td class="${+x.Net_Flow_Cr >= 0 ? "up" : "dn"}">₹${+x.Net_Flow_Cr >= 0 ? "+" : ""}${(+x.Net_Flow_Cr).toFixed(1)} Cr</td></tr>`; }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted)">No RVOL movers.</td></tr>`;
+  rvBody.innerHTML = sortArr(base, "rv").map(x => {
+    const lq = Q[x.Symbol], ltp = lq ? +lq.ltp : +x.LTP, ch = lq ? +lq.chg_pct : +x.Chg_Pct;
+    const ts = x.Timestamp_IST || P?.updated_at_ist || "—";
+    return `<tr><td><span class="sl" onclick="openTv('${x.Symbol}','STOCK','5')">${x.Symbol}↗</span></td><td>${x.Sector}</td><td><b>₹${ltp.toFixed(2)}</b></td><td class="${ch >= 0 ? "up" : "dn"}"><b>${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</b></td><td><span class="rvhot">${(+x.RVOL || 0).toFixed(2)}x🔥</span></td><td>₹${(+x.Turnover_Cr).toFixed(1)} Cr</td><td class="${+x.Net_Flow_Cr >= 0 ? "up" : "dn"}">₹${+x.Net_Flow_Cr >= 0 ? "+" : ""}${(+x.Net_Flow_Cr).toFixed(1)} Cr</td><td class="ts-col">${ts}</td></tr>`;
+  }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted)">No RVOL movers yet.</td></tr>`;
 }
 
 function renderDrill() {
-  if (!P || !drillSec) return; drillTitle.textContent = `🔍 ${drillSec} — Constituents & RVOL`;
-  const q = (qDrill.value || "").toUpperCase(), list = (P.stock_flows || []).filter(x => x.Sector === drillSec && (!q || String(x.Symbol).includes(q)));
-  drillBody.innerHTML = sortArr(list, "dr").map(x => { const lq = Q[x.Symbol], ltp = lq ? +lq.ltp : +x.LTP, ch = lq ? +lq.chg_pct : +x.Chg_Pct, rv = +x.RVOL || 0; return `<tr><td><span class="sl" onclick="openTv('${x.Symbol}','STOCK','5')">${x.Symbol}↗</span></td><td><b>₹${ltp.toFixed(2)}</b></td><td class="${ch >= 0 ? "up" : "dn"}"><b>${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</b></td><td>${rv >= (C?.min_rvol || 1.5) ? `<span class="rvhot">${rv.toFixed(2)}x🔥</span>` : rv.toFixed(2) + "x"}</td><td>₹${(+x.Turnover_Cr).toFixed(1)} Cr</td><td class="${+x.Net_Flow_Cr >= 0 ? "up" : "dn"}">₹${+x.Net_Flow_Cr >= 0 ? "+" : ""}${(+x.Net_Flow_Cr).toFixed(1)} Cr</td><td>${(+x.Volume || 0).toLocaleString("en-IN")}</td></tr>`; }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted)">Empty.</td></tr>`;
+  if (!P) return;
+  const q = (qDrill.value || "").toUpperCase();
+  const stks = P.stock_flows || [];
+  let list = [];
+  if (drillMode === "ADV") {
+    drillTitle.textContent = "🟢 Advancing Stocks — Live LTP, RVOL & Timestamp";
+    drillBackBtn.style.display = "inline-flex";
+    list = stks.filter(x => +x.Chg_Pct > 0);
+  } else if (drillMode === "DEC") {
+    drillTitle.textContent = "🔴 Declining Stocks — Live LTP, RVOL & Timestamp";
+    drillBackBtn.style.display = "inline-flex";
+    list = stks.filter(x => +x.Chg_Pct < 0);
+  } else {
+    drillTitle.textContent = `🔍 ${drillSec || "Sector"} — Constituents & RVOL`;
+    drillBackBtn.style.display = "none";
+    list = stks.filter(x => x.Sector === drillSec);
+  }
+  list = list.filter(x => !q || String(x.Symbol).toUpperCase().includes(q) || String(x.Sector).toUpperCase().includes(q));
+  drillBody.innerHTML = sortArr(list, "dr").map(x => {
+    const lq = Q[x.Symbol], ltp = lq ? +lq.ltp : +x.LTP, ch = lq ? +lq.chg_pct : +x.Chg_Pct, rv = +x.RVOL || 0;
+    const ts = x.Timestamp_IST || P?.updated_at_ist || "—";
+    return `<tr><td><span class="sl" onclick="openTv('${x.Symbol}','STOCK','5')">${x.Symbol}↗</span></td><td>${x.Sector || "—"}</td><td><b>₹${ltp.toFixed(2)}</b></td><td class="${ch >= 0 ? "up" : "dn"}"><b>${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</b></td><td>${rv >= (C?.min_rvol || 1.5) ? `<span class="rvhot">${rv.toFixed(2)}x🔥</span>` : rv.toFixed(2) + "x"}</td><td>₹${(+x.Turnover_Cr).toFixed(1)} Cr</td><td class="${+x.Net_Flow_Cr >= 0 ? "up" : "dn"}">₹${+x.Net_Flow_Cr >= 0 ? "+" : ""}${(+x.Net_Flow_Cr).toFixed(1)} Cr</td><td>${(+x.Volume || 0).toLocaleString("en-IN")}</td><td class="ts-col">${ts}</td></tr>`;
+  }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px">No matching stocks found.</td></tr>`;
 }
 
+// --- UNIFIED ACTIVE SIGNAL (SCANNER 5M + TRADINGVIEW WEBHOOK) & SWING SIGNAL ---
 function filtSigs(raw, appSec, chkRv) {
   const tn = +(C?.top_sectors || 5), mr = +(C?.min_rvol || 1.5), eff = effectiveSent();
   const tb = new Set((P?.top_bullish_sectors || []).slice(0, tn)), tr = new Set((P?.top_bearish_sectors || []).slice(0, tn));
   return (raw || []).filter(s => {
+    if (s._isTv) return true;
     if (chkRv && s.Type === "STOCK" && s.R_Factor != null && !(+s.R_Factor > mr)) return false;
     if (s.Type === "COMMODITY") return true;
     if (eff === "BULLISH") return s.Side === "BUY" && (!appSec || s.Type !== "STOCK" || !tb.size || tb.has(s.Sector));
@@ -634,27 +875,109 @@ function filtSigs(raw, appSec, chkRv) {
 }
 function mvHtml(bp, lp, side, dec = 2) { if (lp == null || isNaN(lp) || !bp) return "—"; const d = side === "BUY" ? (lp - bp) : (bp - lp); return `<span class="${d >= 0 ? "up" : "dn"}"><b>${d >= 0 ? "+" : ""}${d.toFixed(dec)} (${(d / bp * 100).toFixed(2)}%)</b></span>`; }
 
-function render5m() {
-  if (!P || !C) return; const q = (q5m.value || "").toUpperCase(), el = filtSigs(P.signals_5m || [], C.link_sectors, true);
-  const list = sortArr((sc5m.value === "eligible" ? el : (P.signals_5m || [])).filter(x => !q || String(x.Symbol).toUpperCase().includes(q)), "m5");
-  c5m.textContent = `(${el.length})`; k5m.textContent = `${el.length}/${(P.signals_5m || []).length}`;
-  b5m.innerHTML = list.map(s => {
-    const dec = (s.Type === "COMMODITY" && +s.LTP < 15) ? 3 : 2, ep = s.Entry_Price_5EMA ? +s.Entry_Price_5EMA : +(s.Signal_Price || s.LTP), lq = Q[s.Symbol];
-    return `<tr><td><span class="sl" onclick="openTv('${s.Symbol.replace(/'/g, "\\'")}','${s.Type}','5')">${s.Symbol}↗</span></td><td>${gradeTag(s.Setup_Grade, s.Setup_Score)}</td><td>${s.Sector || "-"}</td><td><span class="tag ${s.Side === "BUY" ? "buy" : "sell"}">${s.Side}</span></td><td>${s.Signal_Price || s.LTP}</td><td><b>${s.Entry_Price_5EMA ?? "—"}</b></td><td>${stBadge(s.Entry_Status)}</td><td>${lq ? `<b>${(+lq.ltp).toFixed(dec)}</b>` : "—"}</td><td>${mvHtml(ep, lq ? +lq.ltp : null, s.Side, dec)}</td><td class="up"><b>${s.Max_Move_Pts != null && s.Max_Move_Pts !== "" ? "+" + (+s.Max_Move_Pts).toFixed(dec) : "—"}</b></td><td class="dn">${s.Dist_To_TP1_Before_SL != null && s.Dist_To_TP1_Before_SL !== "" ? (+s.Dist_To_TP1_Before_SL).toFixed(dec) + "p" : "—"}</td><td><b>${calcQty(ep, s.SL)}</b></td><td class="rvhot">${s.R_Factor != null ? (+s.R_Factor).toFixed(2) + "x" : "Idx"}</td><td>${s.SL}${s.Breakeven_SL === "Yes" ? " (BE)" : ""}</td><td>${s.TP1}</td><td>${s.TP2}</td><td>${s.Candle_IST}</td></tr>`;
-  }).join("") || `<tr><td colspan="17" style="text-align:center;padding:16px;color:var(--muted)">No 5M alerts yet today.</td></tr>`;
+function getUnifiedActiveSignals() {
+  const scanner5m = (P?.signals_5m || []).map(s => ({
+    ...s, _isTv: false,
+    Timestamp_IST: s.Timestamp_IST || s.Candle_IST || "—",
+    Source: s.Source || "Scanner 5M"
+  }));
+  const tvSigs = (P?.tv_signals || []).map(s => ({
+    _isTv: true,
+    Symbol: s.Symbol || s.symbol || "",
+    Type: s.Type || "STOCK",
+    Sector: s.Sector || "Indicator",
+    Side: s.Side || s.side || "BUY",
+    Signal_Price: s.Signal_Price ?? s.price ?? 0,
+    LTP: s.LTP ?? s.price ?? 0,
+    Entry_Price_5EMA: s.Entry_Price_5EMA ?? s.price ?? null,
+    Entry_Status: s.Entry_Status || "INDICATOR",
+    Max_Move_Pts: "",
+    R_Factor: s.R_Factor ?? s.rvol ?? null,
+    SL: s.SL ?? s.sl ?? "",
+    TP1: s.TP1 ?? s.tp1 ?? "",
+    TP2: s.TP2 ?? s.tp2 ?? "",
+    Setup_Grade: s.Setup_Grade || "TV",
+    Setup_Score: s.Setup_Score || "",
+    Candle_IST: s.Candle_IST || s.time_ist || "—",
+    Timestamp_IST: s.Timestamp_IST || s.time_ist || "—",
+    Source: s.Source || "TradingView"
+  }));
+  return [...tvSigs, ...scanner5m];
 }
 
-function render1h() {
-  if (!P || !C) return; const q = (q1h.value || "").toUpperCase(), el = filtSigs(P.signals_1h || [], false, false);
-  const list = sortArr((sc1h.value === "eligible" ? el : (P.signals_1h || [])).filter(x => !q || String(x.Symbol).toUpperCase().includes(q)), "h1");
-  c1h.textContent = `(${el.length})`;
-  b1h.innerHTML = list.map(s => {
+function renderActive() {
+  if (!P || !C) return;
+  const q = (qAct.value || "").toUpperCase(), tfType = actTypeF.value, scope = scAct.value;
+  const unified = getUnifiedActiveSignals();
+  const eligible = filtSigs(unified, C.link_sectors, true);
+  let base = scope === "eligible" ? eligible : (scope === "tv" ? unified.filter(x => x._isTv) : unified);
+  base = base.filter(x => (tfType === "ALL" || String(x.Type || "STOCK").toUpperCase() === tfType) && (!q || String(x.Symbol).toUpperCase().includes(q) || String(x.Sector).toUpperCase().includes(q)));
+  const list = sortArr(base, "act");
+
+  cAct.textContent = `(${unified.length})`;
+  kAct.textContent = unified.length;
+
+  bAct.innerHTML = list.map(s => {
+    const dec = (s.Type === "COMMODITY" && +s.LTP < 15) ? 3 : 2;
+    const ep = s.Entry_Price_5EMA ? +s.Entry_Price_5EMA : +(s.Signal_Price || s.LTP);
+    const lq = Q[s.Symbol];
+    return `<tr>
+      <td class="ts-col"><b>${s.Timestamp_IST || s.Candle_IST || "—"}</b></td>
+      <td><span class="sl" onclick="openTv('${String(s.Symbol).replace(/'/g, "\\'")}','${s.Type}','5')">${s.Symbol}↗</span></td>
+      <td>${typeTag(s.Type)}</td>
+      <td>${gradeTag(s.Setup_Grade, s.Setup_Score)}</td>
+      <td>${s.Sector || "—"}</td>
+      <td><span class="tag ${s.Side === "BUY" ? "buy" : "sell"}">${s.Side}</span></td>
+      <td>${s.Signal_Price || s.LTP || "—"}</td>
+      <td><b>${s.Entry_Price_5EMA ?? "—"}</b></td>
+      <td>${stBadge(s.Entry_Status)}</td>
+      <td>${lq ? `<b>${(+lq.ltp).toFixed(dec)}</b>` : "—"}</td>
+      <td>${mvHtml(ep, lq ? +lq.ltp : null, s.Side, dec)}</td>
+      <td class="up"><b>${s.Max_Move_Pts != null && s.Max_Move_Pts !== "" ? "+" + (+s.Max_Move_Pts).toFixed(dec) : "—"}</b></td>
+      <td><b>${s.SL !== "" ? calcQty(ep, s.SL) : "—"}</b></td>
+      <td class="rvhot">${s.R_Factor != null && s.R_Factor !== "" ? (+s.R_Factor).toFixed(2) + "x" : "—"}</td>
+      <td>${s.SL !== "" ? s.SL : "—"}${s.Breakeven_SL === "Yes" ? " (BE)" : ""}</td>
+      <td>${s.TP1 !== "" ? s.TP1 : "—"}</td>
+      <td>${s.TP2 !== "" ? s.TP2 : "—"}</td>
+      <td><span class="tag ${s._isTv ? "tv" : "gb"}">${s.Source}</span></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="18" style="text-align:center;padding:18px;color:var(--muted)">No Active Signals yet today.</td></tr>`;
+}
+
+function renderSwing() {
+  if (!P || !C) return;
+  const q = (qSwg.value || "").toUpperCase();
+  const el = filtSigs(P.signals_1h || [], false, false);
+  const list = sortArr((scSwg.value === "eligible" ? el : (P.signals_1h || [])).filter(x => !q || String(x.Symbol).toUpperCase().includes(q)), "swg");
+  cSwg.textContent = `(${el.length})`;
+  bSwg.innerHTML = list.map(s => {
     const dec = (s.Type === "COMMODITY" && +s.LTP < 15) ? 3 : 2, lq = Q[s.Symbol];
-    return `<tr><td><span class="sl" onclick="openTv('${s.Symbol.replace(/'/g, "\\'")}','${s.Type}','60')">${s.Symbol}↗</span></td><td>${gradeTag(s.Setup_Grade, s.Setup_Score)}</td><td>${s.Sector || "-"}</td><td><span class="tag ${s.Side === "BUY" ? "buy" : "sell"}">${s.Side}</span></td><td>${s.LTP}</td><td>${lq ? `<b>${(+lq.ltp).toFixed(dec)}</b>` : "—"}</td><td>${mvHtml(+s.LTP, lq ? +lq.ltp : null, s.Side, dec)}</td><td>${stBadge(lq ? ((s.Side === "BUY" ? +lq.ltp >= +s.TP1 : +lq.ltp <= +s.TP1) ? "TP 1 HIT" : ((s.Side === "BUY" ? +lq.ltp <= +s.SL : +lq.ltp >= +s.SL) ? "SL HIT" : "ENTERED")) : "ENTERED")}</td><td><b>${calcQty(s.LTP, s.SL)}</b></td><td>${s.ADX}</td><td>${s.SL}</td><td>${s.TP1}</td><td>${s.TP2}</td><td>${s.Candle_IST}</td></tr>`;
-  }).join("") || `<tr><td colspan="14" style="text-align:center;padding:16px;color:var(--muted)">No 1H signals yet today.</td></tr>`;
+    return `<tr>
+      <td class="ts-col"><b>${s.Timestamp_IST || s.Candle_IST || "—"}</b></td>
+      <td><span class="sl" onclick="openTv('${String(s.Symbol).replace(/'/g, "\\'")}','${s.Type}','60')">${s.Symbol}↗</span></td>
+      <td>${typeTag(s.Type)}</td>
+      <td>${gradeTag(s.Setup_Grade, s.Setup_Score)}</td>
+      <td>${s.Sector || "—"}</td>
+      <td><span class="tag ${s.Side === "BUY" ? "buy" : "sell"}">${s.Side}</span></td>
+      <td>${s.LTP}</td>
+      <td>${lq ? `<b>${(+lq.ltp).toFixed(dec)}</b>` : "—"}</td>
+      <td>${mvHtml(+s.LTP, lq ? +lq.ltp : null, s.Side, dec)}</td>
+      <td>${stBadge(lq ? ((s.Side === "BUY" ? +lq.ltp >= +s.TP1 : +lq.ltp <= +s.TP1) ? "TP 1 HIT" : ((s.Side === "BUY" ? +lq.ltp <= +s.SL : +lq.ltp >= +s.SL) ? "SL HIT" : "ENTERED")) : "ENTERED")}</td>
+      <td><b>${calcQty(s.LTP, s.SL)}</b></td>
+      <td>${s.ADX}</td>
+      <td>${s.SL}</td>
+      <td>${s.TP1}</td>
+      <td>${s.TP2}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="15" style="text-align:center;padding:18px;color:var(--muted)">No Swing Signals yet today.</td></tr>`;
 }
 
 // --- ADMIN ACTIONS ---
+async function clearTvSignals() {
+  if (!confirm("Clear all TradingView webhook signals?")) return;
+  const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear_tv_signals" }) });
+  if (r.ok && j.ok) { if (P) P.tv_signals = []; renderActive(); toastMsg("Webhook signals cleared!"); }
+}
 async function saveGlobalConfig() {
   const config = {
     sentiment_mode: gSent.value, top_sectors: +gTopN.value, min_rvol: +gRvol.value, risk_per_trade: +gRisk.value,
@@ -663,62 +986,47 @@ async function saveGlobalConfig() {
     live_5s_default: gLive5s.checked, default_audio_alert: gAudio.checked, send_headsup_alerts: gHeadsUp.checked,
     send_status_alerts: gStAlert.checked, send_eod_summary: gEodSum.checked
   };
-  toastMsg("💾 Saving global settings...");
+  toastMsg("Saving global settings...");
   const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "save_config", config }) });
-  if (r.ok && j.ok) { C = j.config; lastCfgVer = C.config_version; updBadges(); renderAll(); toastMsg("✅ Saved & synced globally!"); }
-  else toastMsg("❌ " + (j.error || "Failed"));
+  if (r.ok && j.ok) { C = j.config; lastCfgVer = C.config_version; updBadges(); renderAll(); toastMsg("Saved & synced globally!"); }
+  else toastMsg("Error: " + (j.error || "Failed"));
 }
-
 async function loadUsers() {
   const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "list_users" }) });
   if (!r.ok || !j.ok) return;
   usersBody.innerHTML = (j.users || []).map(u => {
-    const st = !u.active ? `<span class="tag slx">🚫 Blocked</span>` : (u.expired ? `<span class="tag run">⏳ Expired</span>` : `<span class="tag buy">✅ Active</span>`);
+    const st = !u.active ? `<span class="tag slx">Blocked</span>` : (u.expired ? `<span class="tag run">Expired</span>` : `<span class="tag buy">Active</span>`);
     const un = u.username.replace(/'/g, "\\'");
-    return `<tr><td><b>${u.username}</b></td><td>${st}</td><td><input type="date" class="srch" value="${u.expiry || ""}" onchange="updUser('${un}',{expiry:this.value})"/></td><td>${u.note || "—"}</td><td>${u.created_at || "—"}</td><td class="row"><button class="ib" onclick="updUser('${un}',{active:${!u.active}})">${u.active ? "🚫 Block" : "✅ Unblock"}</button><button class="ib" onclick="resetPw('${un}')">🔑 Reset PW</button><button class="ib" style="color:#fda4af" onclick="delUser('${un}')">🗑️</button></td></tr>`;
+    return `<tr><td><b>${u.username}</b></td><td>${st}</td><td><input type="date" class="srch" value="${u.expiry || ""}" onchange="updUser('${un}',{expiry:this.value})"/></td><td>${u.note || "—"}</td><td class="ts-col">${u.created_at || "—"}</td><td class="row"><button class="ib" onclick="updUser('${un}',{active:${!u.active}})">${u.active ? "Block" : "Unblock"}</button><button class="ib" onclick="resetPw('${un}')">Reset PW</button><button class="ib" style="color:#fda4af" onclick="delUser('${un}')">Delete</button></td></tr>`;
   }).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:14px">No viewer users created yet.</td></tr>`;
 }
 async function addUser() {
-  const username = nuName.value.trim(), password = nuPass.value.trim(), expiry = nuExp.value, note = nuNote.value.trim();
-  const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "add_user", username, password, expiry, note }) });
-  if (r.ok && j.ok) { nuName.value = ""; nuPass.value = ""; nuExp.value = ""; nuNote.value = ""; toastMsg("✅ User added!"); loadUsers(); }
-  else toastMsg("❌ " + (j.error || "Failed"));
+  const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "add_user", username: nuName.value.trim(), password: nuPass.value.trim(), expiry: nuExp.value, note: nuNote.value.trim() }) });
+  if (r.ok && j.ok) { nuName.value = ""; nuPass.value = ""; nuExp.value = ""; nuNote.value = ""; toastMsg("User added!"); loadUsers(); } else toastMsg("Error: " + (j.error || "Failed"));
 }
 async function updUser(username, patch) {
   const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "update_user", username, ...patch }) });
-  if (r.ok && j.ok) { toastMsg("✅ User updated!"); loadUsers(); } else toastMsg("❌ " + j.error);
+  if (r.ok && j.ok) { toastMsg("User updated!"); loadUsers(); } else toastMsg("Error: " + j.error);
 }
-async function resetPw(username) {
-  const np = prompt(`Enter new password for ${username} (min 4 chars):`);
-  if (!np || np.trim().length < 4) return;
-  await updUser(username, { new_password: np.trim() });
-}
-async function delUser(username) {
-  if (!confirm(`Delete user "${username}"?`)) return;
-  const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete_user", username }) });
-  if (r.ok && j.ok) { toastMsg("🗑️ User deleted!"); loadUsers(); } else toastMsg("❌ " + j.error);
-}
-
+async function resetPw(username) { const np = prompt(`New password for ${username} (min 4 chars):`); if (np && np.trim().length >= 4) await updUser(username, { new_password: np.trim() }); }
+async function delUser(username) { if (!confirm(`Delete user "${username}"?`)) return; const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete_user", username }) }); if (r.ok && j.ok) { toastMsg("User deleted!"); loadUsers(); } }
 async function saveTok() {
-  const t = tokIn.value.trim(); if (!t) return; toastMsg("Verifying...");
+  const t = tokIn.value.trim(); if (!t) return; toastMsg("Verifying token...");
   const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "save_upstox", upstox_token: t }) });
-  if (r.ok && j.ok) { tokIn.value = ""; updTokPill({ active: true, days_left: 30 }); toastMsg("✅ " + j.message); } else toastMsg("❌ " + j.error);
+  if (r.ok && j.ok) { tokIn.value = ""; updTokPill({ active: true, days_left: 30 }); toastMsg(j.message); } else toastMsg("Error: " + j.error);
 }
-async function trigScan(ev) {
-  const { j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "trigger_scan", event_type: ev }) });
-  toastMsg(j.ok ? "✅ " + j.message : "❌ " + j.error);
-}
+async function trigScan(ev) { const { j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "trigger_scan", event_type: ev }) }); toastMsg(j.ok ? j.message : "Error: " + j.error); }
 async function sendTg(tf) {
-  const s = tf === "5M" ? filtSigs(P.signals_5m || [], C.link_sectors, true) : filtSigs(P.signals_1h || [], false, false);
+  const s = tf === "Active" ? filtSigs(getUnifiedActiveSignals(), C.link_sectors, true) : filtSigs(P.signals_1h || [], false, false);
   const { j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "send_telegram", timeframe: tf, signals: s }) });
-  toastMsg(j.ok ? `✅ Sent ${j.count}!` : "❌ " + j.error);
+  toastMsg(j.ok ? `Sent ${j.count} signals to Telegram!` : "Error: " + j.error);
 }
 async function loadJ() {
   if (sess?.role !== "admin") return;
   const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "get_journal" }) });
   if (r.ok && j.ok) {
     J = j.rows || [];
-    tokInfo.innerHTML = j.token_active ? `<span class="up">🟢 Upstox Active</span> • ${j.token_meta?.updated_at_ist || ""} (${j.token_meta?.days_left ?? "?"}d left)` : `<span class="dn">🟡 Yahoo Fallback</span>`;
+    tokInfo.innerHTML = j.token_active ? `<span class="up">Upstox Active</span> • ${j.token_meta?.updated_at_ist || ""} (${j.token_meta?.days_left ?? "?"}d left)` : `<span class="dn">Yahoo Fallback</span>`;
     jfDate.innerHTML = `<option value="ALL">All Dates</option>` + [...new Set(J.map(x => x.Date_IST).filter(Boolean))].map(d => `<option>${d}</option>`).join("");
     jfSec.innerHTML = `<option value="ALL">All Sectors</option>` + [...new Set(J.map(x => x.Sector).filter(Boolean))].sort().map(s => `<option>${s}</option>`).join("");
     renderJ(); pollQ();
@@ -727,7 +1035,7 @@ async function loadJ() {
 async function toggleTag(sid, cur) {
   const nxt = cur === "Taken" ? "Paper" : "Taken";
   const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "toggle_trade_tag", signal_id: sid, trade_tag: nxt }) });
-  if (r.ok && j.ok) { for (const row of J) if (row.Signal_ID === sid) row.Trade_Tag = nxt; renderJ(); toastMsg(`Tagged as ${nxt}`); } else toastMsg("❌ " + j.error);
+  if (r.ok && j.ok) { for (const row of J) if (row.Signal_ID === sid) row.Trade_Tag = nxt; renderJ(); toastMsg(`Tagged as ${nxt}`); }
 }
 function filtJ() { const q = (qJ.value || "").toUpperCase(); return J.filter(r => (!q || String(r.Symbol).toUpperCase().includes(q)) && (jfDate.value === "ALL" || r.Date_IST === jfDate.value) && (jfTf.value === "ALL" || r.Timeframe === jfTf.value) && (jfSec.value === "ALL" || r.Sector === jfSec.value) && (jfGr.value === "ALL" || r.Setup_Grade === jfGr.value) && (jfTag.value === "ALL" || (r.Trade_Tag || "Paper") === jfTag.value)); }
 function renderJ() {
@@ -739,8 +1047,8 @@ function renderJ() {
     if (isE && rk > 0 && !isNaN(mv)) { rrSum += mv / rk; rrN++; }
     const sec = r.Sector || "Others"; sp[sec] = sp[sec] || { s: 0, e: 0, tp: 0, sl: 0, mvs: [] }; sp[sec].s++; if (isE) sp[sec].e++; if (st.includes("TP")) sp[sec].tp++; if (st === "SL HIT") sp[sec].sl++; if (!isNaN(mv)) sp[sec].mvs.push(mv);
     const lq = Q[r.Symbol], tg = r.Trade_Tag === "Taken" ? "Taken" : "Paper";
-    return `<tr><td>${r.Date_IST}</td><td>${r.Candle_Time_IST}</td><td><b>${r.Timeframe}</b></td><td><button class="ib" style="padding:3px 7px;font-size:.68rem" onclick="toggleTag('${r.Signal_ID.replace(/'/g, "\\'")}','${tg}')">${tg === "Taken" ? "✅ Taken" : "📄 Paper"}</button></td><td>${gradeTag(r.Setup_Grade, r.Setup_Score)}</td><td>${sec}</td><td><span class="sl" onclick="openTv('${String(r.Symbol).replace(/'/g, "\\'")}','${r.Type}','${r.Timeframe === "1H" ? "60" : "5"}')">${r.Symbol}↗</span></td><td><span class="tag ${r.Side === "BUY" ? "buy" : "sell"}">${r.Side}</span></td><td>${r.Signal_Price}</td><td><b>${r.Entry_Price_5EMA || "—"}</b></td><td>${stBadge(st)}</td><td>${lq ? (+lq.ltp).toFixed(2) : "—"}</td><td class="up">${!isNaN(mv) ? "+" + mv : "—"}</td><td class="dn">${r.Dist_To_TP1_Before_SL || "—"}</td><td>${r.EOD_PnL_Pts || "—"}</td><td>${r.SL}</td><td>${r.TP1}</td><td>${r.TP2}</td><td>${r.R_Factor && r.R_Factor !== "nan" ? (+r.R_Factor).toFixed(2) + "x" : "-"}</td></tr>`;
-  }).join("") || `<tr><td colspan="19" style="text-align:center;padding:14px;color:var(--muted)">No entries.</td></tr>`;
+    return `<tr><td>${r.Date_IST}</td><td class="ts-col">${r.Candle_Time_IST}</td><td><b>${r.Timeframe}</b></td><td><button class="ib" style="padding:3px 7px;font-size:.68rem" onclick="toggleTag('${r.Signal_ID.replace(/'/g, "\\'")}','${tg}')">${tg}</button></td><td>${gradeTag(r.Setup_Grade, r.Setup_Score)}</td><td>${sec}</td><td><span class="sl" onclick="openTv('${String(r.Symbol).replace(/'/g, "\\'")}','${r.Type}','${r.Timeframe === "1H" ? "60" : "5"}')">${r.Symbol}↗</span></td><td><span class="tag ${r.Side === "BUY" ? "buy" : "sell"}">${r.Side}</span></td><td>${r.Signal_Price}</td><td><b>${r.Entry_Price_5EMA || "—"}</b></td><td>${stBadge(st)}</td><td>${lq ? (+lq.ltp).toFixed(2) : "—"}</td><td class="up">${!isNaN(mv) ? "+" + mv : "—"}</td><td class="dn">${r.Dist_To_TP1_Before_SL || "—"}</td><td>${r.EOD_PnL_Pts || "—"}</td><td>${r.SL}</td><td>${r.TP1}</td><td>${r.TP2}</td><td>${r.R_Factor && r.R_Factor !== "nan" ? (+r.R_Factor).toFixed(2) + "x" : "-"}</td></tr>`;
+  }).join("") || `<tr><td colspan="19" style="text-align:center;padding:14px;color:var(--muted)">No journal entries.</td></tr>`;
   jt.textContent = rows.length; jtp.textContent = tp; jsl.textContent = sl;
   jw.textContent = (tp + sl) ? `${(tp / (tp + sl) * 100).toFixed(1)}%` : "0%";
   jf.textContent = rows.length ? `${(ent / rows.length * 100).toFixed(1)}%` : "0%";
@@ -753,18 +1061,21 @@ function renderJ() {
   if (donut) donut.destroy();
   donut = new Chart(document.getElementById("donut"), { type: "doughnut", data: { labels: ["TP", "SL", "Other"], datasets: [{ data: [tp, sl, run || ((tp + sl === 0) ? 1 : 0)], backgroundColor: ["#00ff9d", "#ff3864", "#f59e0b"], borderWidth: 0 }] }, options: { cutout: "65%", plugins: { legend: { display: false } } } });
 }
-async function clrJ() { if (!confirm("Clear journal?")) return; await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear_journal" }) }); J = []; renderJ(); toastMsg("🗑️ Cleared"); }
+async function clrJ() { if (!confirm("Clear entire trade journal?")) return; await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear_journal" }) }); J = []; renderJ(); toastMsg("Journal cleared."); }
 function dlCsv(fn, rows) { if (!rows.length) return; const c = Object.keys(rows[0]), csv = [c.join(","), ...rows.map(r => c.map(k => `"${String(r[k] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n"), a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = fn; a.click(); }
-const expSigs = tf => dlCsv(`mf_${tf}.csv`, tf === "5M" ? (P?.signals_5m || []) : (P?.signals_1h || [])), expJ = () => dlCsv("mf_journal.csv", filtJ());
+const expSigs = tf => dlCsv(`mf_${tf.toLowerCase()}.csv`, tf === "Active" ? getUnifiedActiveSignals() : (P?.signals_1h || [])), expJ = () => dlCsv("mf_journal.csv", filtJ());
 
 function swTab(n, btn) {
   document.querySelectorAll(".tp").forEach(x => x.classList.remove("on"));
   document.querySelectorAll(".tb").forEach(x => x.classList.remove("on"));
-  document.getElementById("tab-" + n).classList.add("on"); btn.classList.add("on");
+  document.getElementById("tab-" + n).classList.add("on"); if (btn) btn.classList.add("on");
   if (n === "admin" && sess?.role === "admin") { populateAdminConfigForm(); loadUsers(); if (!J.length) loadJ(); }
+  if (n === "oc") renderOcControls();
+  bind3DTilt();
 }
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+bind3DTilt();
 if (sess?.token) enterApp();
 setInterval(() => { if (sess?.token) updBadges(); }, 30000);
 setInterval(() => { if (sess?.token) pollQ(); }, 5000);
