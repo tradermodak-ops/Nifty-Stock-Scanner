@@ -1,6 +1,7 @@
-# MoneyFlow Portal Auto Scanner v16.3
+# MoneyFlow Portal Auto Scanner v16.4
 # Indicator: MoneyFlow Pro (v16) / Sri Krishna AI Renko + Early Bird Confluence V5.3 (100% Chart-Matched)
 # Scope: NSE F&O Stocks + 5 Major Indices + 6 MCX Futures (Gold/GoldM, Crude/CrudeM, NatGas/NatGasM)
+#        + Automated Option Scanner (2-Strike ITM BUY & ATM/2-Strike OTM SELL for all 5 Indices & 6 MCX)
 # Features: ATM +/- 5 Option Chain with Change in OI (Indices + MCX), IST Timestamps Everywhere, Pure CSV Journal
 # Created by R.Modak, Chandrakona Town
 
@@ -54,6 +55,7 @@ DEFAULT_CONFIG = {
 BATCH_SIZE, MAX_SIGNAL_AGE_MINUTES = 40, 12.0
 RFACTOR_MA_LEN, MIN_1H_BODY_RATIO  = 20, 0.50
 EMA_FAST_60M_LEN, EMA_SLOW_30M_LEN, CROSS_LOOKBACK_1H = 30, 200, 1
+OPTION_STRIKE_DEPTH = 2  # 2 ITM strikes (BUY) & ATM + 2 OTM strikes (SELL)
 
 ATR_PERIOD        = 5
 SUPERTREND_MULT   = 3.5
@@ -99,6 +101,13 @@ UPSTOX_INDEX_KEYS = {
     "MIDCAP NIFTY": "NSE_INDEX|NIFTY MID SELECT",
     "SENSEX": "BSE_INDEX|SENSEX"
 }
+INDEX_SHORT_NAMES = {
+    "NIFTY 50": "NIFTY",
+    "BANK NIFTY": "BANKNIFTY",
+    "FIN NIFTY": "FINNIFTY",
+    "MIDCAP NIFTY": "MIDCPNIFTY",
+    "SENSEX": "SENSEX"
+}
 ALL_TICKER_INDEX_KEYS = {
     "NIFTY 50": "NSE_INDEX|Nifty 50",
     "BANK NIFTY": "NSE_INDEX|Nifty Bank",
@@ -118,6 +127,7 @@ ALL_TICKER_INDEX_KEYS = {
 
 # === STRICTLY ONLY GOLD/GOLDM, CRUDEOIL/CRUDEOILM, NATURALGAS/NATGASMINI ===
 ALLOWED_MCX_ROOTS = ("GOLD", "GOLDM", "CRUDEOIL", "CRUDEOILM", "NATURALGAS", "NATGASMINI")
+ALLOWED_MCX_LABELS = {f"{r} (MCX)" for r in ALLOWED_MCX_ROOTS}
 COMMODITY_FUTURES_YF = {
     "GOLD (COMEX)": "GC=F",
     "CRUDEOIL (NYMEX)": "CL=F",
@@ -146,10 +156,14 @@ FALLBACK_FNO_STOCKS = sorted(STOCK_SECTOR_MAP.keys())
 def get_stock_sector(sym, asset_type="STOCK"):
     if asset_type == "INDEX": return "Major Index"
     if asset_type == "COMMODITY": return "MCX Commodity"
+    if asset_type == "OPTION": return "MCX Options" if "(MCX)" in str(sym).upper() else "Index Options"
     return STOCK_SECTOR_MAP.get(str(sym).strip().upper(), "Others")
 
 def now_ist_short():
     return datetime.now(IST).strftime("%d-%b %I:%M %p IST")
+
+def _fmt_strike(sp):
+    return str(int(sp)) if float(sp).is_integer() else f"{float(sp):.2f}".rstrip("0").rstrip(".")
 
 def _clean_cell(v):
     if v is None: return ""
@@ -351,16 +365,16 @@ def upstox_fetch_combined(ikey, unit, iv, days, tok):
     df = pd.concat(parts).sort_index()
     return df[~df.index.duplicated(keep="last")].copy()
 
-# === OPTION CHAIN ANALYSIS (ATM +/- 5 STRIKES WITH CHANGE IN OI) ===
+# === OPTION CHAIN ANALYSIS (ATM +/- 5 STRIKES) + ITM/ATM/OTM OPTION CONTRACT BUILDER ===
 # Covers ALL 5 Major Indices + ALL 6 MCX Futures (Gold/GoldM, Crude/CrudeM, NatGas/NatGasM)
 def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist):
-    if not strikes_all: return None
+    if not strikes_all: return None, []
     strikes_all = sorted(strikes_all, key=lambda x: x["strike"])
     atm_idx = min(range(len(strikes_all)), key=lambda i: abs(strikes_all[i]["strike"] - spot)) if spot > 0 else len(strikes_all) // 2
     lo_i = max(0, atm_idx - 5)
     hi_i = min(len(strikes_all), atm_idx + 6)
     window = strikes_all[lo_i:hi_i]
-    if not window: return None
+    if not window: return None, []
 
     atm_strike = strikes_all[atm_idx]["strike"]
     ce_oi_5 = sum(x["ce_oi"] for x in window)
@@ -395,7 +409,64 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist)
             "pe_chg": int(x["pe_chg"])
         })
 
-    return {
+    # Build Option Scanner Targets:
+    # - 2 Strikes ITM -> BUY only (CE below ATM, PE above ATM)
+    # - ATM + 2 Strikes OTM -> SELL only (CE at/above ATM, PE at/below ATM)
+    short_u = INDEX_SHORT_NAMES.get(label, label)
+    is_mcx = (category == "MCX")
+    scan_targets = []
+    scan_lo = max(0, atm_idx - OPTION_STRIKE_DEPTH)
+    scan_hi = min(len(strikes_all), atm_idx + OPTION_STRIKE_DEPTH + 1)
+    for idx in range(scan_lo, scan_hi):
+        row = strikes_all[idx]
+        sp_txt = _fmt_strike(row["strike"])
+        diff = idx - atm_idx  # <0 means strike < ATM, 0 means ATM, >0 means strike > ATM
+
+        # Call Option (CE)
+        ce_ik = row.get("ce_ikey")
+        if ce_ik:
+            if diff < 0:
+                mon, allow_side = "ITM", "BUY"
+            elif diff == 0:
+                mon, allow_side = "ATM", "SELL"
+            else:
+                mon, allow_side = "OTM", "SELL"
+            scan_targets.append({
+                "symbol": f"{short_u} {sp_txt} CE",
+                "ikey": ce_ik,
+                "underlying": label,
+                "category": category,
+                "is_mcx": is_mcx,
+                "expiry": expiry,
+                "strike": row["strike"],
+                "opt_type": "CE",
+                "moneyness": mon,
+                "allowed_side": allow_side
+            })
+
+        # Put Option (PE)
+        pe_ik = row.get("pe_ikey")
+        if pe_ik:
+            if diff > 0:
+                mon, allow_side = "ITM", "BUY"
+            elif diff == 0:
+                mon, allow_side = "ATM", "SELL"
+            else:
+                mon, allow_side = "OTM", "SELL"
+            scan_targets.append({
+                "symbol": f"{short_u} {sp_txt} PE",
+                "ikey": pe_ik,
+                "underlying": label,
+                "category": category,
+                "is_mcx": is_mcx,
+                "expiry": expiry,
+                "strike": row["strike"],
+                "opt_type": "PE",
+                "moneyness": mon,
+                "allowed_side": allow_side
+            })
+
+    summary = {
         "symbol": label,
         "category": category,
         "expiry": expiry,
@@ -412,30 +483,35 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist)
         "timestamp_ist": ts_ist,
         "strikes": clean_rows
     }
+    return summary, scan_targets
 
 def _fetch_upstox_v2_chain(label, category, ikey, tok, today_iso, ts_ist):
     hdr = upstox_headers(tok)
     try:
         rc = requests.get("https://api.upstox.com/v2/option/contract", headers=hdr, params={"instrument_key": ikey}, timeout=10)
-        if rc.status_code != 200: return None
+        if rc.status_code != 200: return None, []
         exps = sorted({str(x.get("expiry", "")) for x in (rc.json().get("data") or []) if str(x.get("expiry", "")) >= today_iso})
-        if not exps: return None
+        if not exps: return None, []
         exp = exps[0]
         ro = requests.get("https://api.upstox.com/v2/option/chain", headers=hdr, params={"instrument_key": ikey, "expiry_date": exp}, timeout=12)
-        if ro.status_code != 200: return None
+        if ro.status_code != 200: return None, []
         rows = ro.json().get("data") or []
-        if not rows: return None
+        if not rows: return None, []
         spot = float(rows[0].get("underlying_spot_price") or 0.0)
         strikes = []
         for rw in rows:
             sp = float(rw.get("strike_price") or 0.0)
             if sp <= 0: continue
-            cm = (rw.get("call_options") or {}).get("market_data") or {}
-            pm = (rw.get("put_options") or {}).get("market_data") or {}
+            co = rw.get("call_options") or {}
+            po = rw.get("put_options") or {}
+            cm = co.get("market_data") or {}
+            pm = po.get("market_data") or {}
             coi, poi = float(cm.get("oi") or 0.0), float(pm.get("oi") or 0.0)
             cpv, ppv = float(cm.get("prev_oi") or coi), float(pm.get("prev_oi") or poi)
             strikes.append({
                 "strike": sp,
+                "ce_ikey": co.get("instrument_key") or "",
+                "pe_ikey": po.get("instrument_key") or "",
                 "ce_ltp": float(cm.get("ltp") or 0.0),
                 "ce_oi": coi,
                 "ce_chg": coi - cpv,
@@ -445,61 +521,74 @@ def _fetch_upstox_v2_chain(label, category, ikey, tok, today_iso, ts_ist):
             })
         return _summarize_option_window(label, category, exp, spot, strikes, ts_ist)
     except Exception:
-        return None
+        return None, []
 
-def fetch_all_option_chains(tok):
-    if not tok: return {}
-    out = {}
+def fetch_all_option_chains(tok, rnse=True, rcomm=True):
+    """Returns (option_chain_bias_dict, option_scan_targets_list) for active markets."""
+    if not tok: return {}, []
+    out, all_targets = {}, []
     today_iso = datetime.now(IST).strftime("%Y-%m-%d")
     ts_ist = now_ist_short()
     _, mcx_fut, _, mcx_opts = load_upstox_instrument_maps()
 
-    for label, ikey in UPSTOX_INDEX_KEYS.items():
-        res = _fetch_upstox_v2_chain(label, "INDEX", ikey, tok, today_iso, ts_ist)
-        if res: out[label] = res
+    if rnse:
+        for label, ikey in UPSTOX_INDEX_KEYS.items():
+            res, targets = _fetch_upstox_v2_chain(label, "INDEX", ikey, tok, today_iso, ts_ist)
+            if res:
+                out[label] = res
+                all_targets.extend(targets)
 
-    oi_cache = _read_json(MCX_OI_CACHE_FILE, {})
-    if not isinstance(oi_cache, dict) or oi_cache.get("date_ist") != today_iso:
-        oi_cache = {"date_ist": today_iso, "base_oi": {}}
-    base_oi = oi_cache.get("base_oi", {})
+    if rcomm:
+        oi_cache = _read_json(MCX_OI_CACHE_FILE, {})
+        if not isinstance(oi_cache, dict) or oi_cache.get("date_ist") != today_iso:
+            oi_cache = {"date_ist": today_iso, "base_oi": {}}
+        base_oi = oi_cache.get("base_oi", {})
 
-    mcx_spot_quotes = upstox_batch_quotes(list(mcx_fut.values()), tok) if mcx_fut else {}
-    for label, fut_ikey in mcx_fut.items():
-        res = _fetch_upstox_v2_chain(label, "MCX", fut_ikey, tok, today_iso, ts_ist)
-        if res:
-            out[label] = res
-            continue
-        opt_list = mcx_opts.get(label, [])
-        if not opt_list: continue
-        sq = mcx_spot_quotes.get(fut_ikey) or {}
-        spot = float(sq.get("last_price") or 0.0)
-        if spot <= 0: continue
-        unique_strikes = sorted({x["strike"] for x in opt_list})
-        if not unique_strikes: continue
-        atm_idx = min(range(len(unique_strikes)), key=lambda i: abs(unique_strikes[i] - spot))
-        sel_strikes = set(unique_strikes[max(0, atm_idx - 5):min(len(unique_strikes), atm_idx + 6)])
-        sel_opts = [x for x in opt_list if x["strike"] in sel_strikes]
-        qmap = upstox_batch_quotes([x["ikey"] for x in sel_opts], tok)
-        by_strike = {}
-        exp_iso = sel_opts[0]["exp_iso"] if sel_opts else ""
-        for x in sel_opts:
-            q = qmap.get(x["ikey"]) or {}
-            oi_val = float(q.get("oi") or 0.0)
-            ltp_val = float(q.get("last_price") or 0.0)
-            if x["ikey"] not in base_oi and oi_val > 0:
-                base_oi[x["ikey"]] = oi_val
-            prev_val = float(base_oi.get(x["ikey"], oi_val))
-            rec = by_strike.setdefault(x["strike"], {"strike": x["strike"], "ce_ltp": 0.0, "ce_oi": 0.0, "ce_chg": 0.0, "pe_ltp": 0.0, "pe_oi": 0.0, "pe_chg": 0.0})
-            if x["opt_type"] == "CE":
-                rec["ce_ltp"], rec["ce_oi"], rec["ce_chg"] = ltp_val, oi_val, oi_val - prev_val
-            else:
-                rec["pe_ltp"], rec["pe_oi"], rec["pe_chg"] = ltp_val, oi_val, oi_val - prev_val
-        res_fb = _summarize_option_window(label, "MCX", exp_iso, spot, list(by_strike.values()), ts_ist)
-        if res_fb: out[label] = res_fb
+        mcx_spot_quotes = upstox_batch_quotes(list(mcx_fut.values()), tok) if mcx_fut else {}
+        for label, fut_ikey in mcx_fut.items():
+            res, targets = _fetch_upstox_v2_chain(label, "MCX", fut_ikey, tok, today_iso, ts_ist)
+            if res:
+                out[label] = res
+                all_targets.extend(targets)
+                continue
+            opt_list = mcx_opts.get(label, [])
+            if not opt_list: continue
+            sq = mcx_spot_quotes.get(fut_ikey) or {}
+            spot = float(sq.get("last_price") or 0.0)
+            if spot <= 0: continue
+            unique_strikes = sorted({x["strike"] for x in opt_list})
+            if not unique_strikes: continue
+            atm_idx = min(range(len(unique_strikes)), key=lambda i: abs(unique_strikes[i] - spot))
+            sel_strikes = set(unique_strikes[max(0, atm_idx - 5):min(len(unique_strikes), atm_idx + 6)])
+            sel_opts = [x for x in opt_list if x["strike"] in sel_strikes]
+            qmap = upstox_batch_quotes([x["ikey"] for x in sel_opts], tok)
+            by_strike = {}
+            exp_iso = sel_opts[0]["exp_iso"] if sel_opts else ""
+            for x in sel_opts:
+                q = qmap.get(x["ikey"]) or {}
+                oi_val = float(q.get("oi") or 0.0)
+                ltp_val = float(q.get("last_price") or 0.0)
+                if x["ikey"] not in base_oi and oi_val > 0:
+                    base_oi[x["ikey"]] = oi_val
+                prev_val = float(base_oi.get(x["ikey"], oi_val))
+                rec = by_strike.setdefault(x["strike"], {
+                    "strike": x["strike"], "ce_ikey": "", "pe_ikey": "",
+                    "ce_ltp": 0.0, "ce_oi": 0.0, "ce_chg": 0.0,
+                    "pe_ltp": 0.0, "pe_oi": 0.0, "pe_chg": 0.0
+                })
+                if x["opt_type"] == "CE":
+                    rec["ce_ikey"], rec["ce_ltp"], rec["ce_oi"], rec["ce_chg"] = x["ikey"], ltp_val, oi_val, oi_val - prev_val
+                else:
+                    rec["pe_ikey"], rec["pe_ltp"], rec["pe_oi"], rec["pe_chg"] = x["ikey"], ltp_val, oi_val, oi_val - prev_val
+            res_fb, targets_fb = _summarize_option_window(label, "MCX", exp_iso, spot, list(by_strike.values()), ts_ist)
+            if res_fb:
+                out[label] = res_fb
+                all_targets.extend(targets_fb)
 
-    oi_cache["base_oi"] = base_oi
-    _write_json(MCX_OI_CACHE_FILE, oi_cache)
-    return out
+        oi_cache["base_oi"] = base_oi
+        _write_json(MCX_OI_CACHE_FILE, oi_cache)
+
+    return out, all_targets
 
 # === DAILY CACHED 20D AVG VOLUME + SECTOR MONEY FLOW ===
 def _get_20d_avg_volumes_cached(fno_symbols):
@@ -614,11 +703,27 @@ def classify_signals_for_telegram(signals, sentiment_mode, top_bull, top_bear, t
     all_t, tg_e = [], []
     for orig in signals:
         s = dict(orig)
-        at, side = s.get("Type", "STOCK"), s.get("Side", "")
-        sec = s.get("Sector") or get_stock_sector(s.get("Symbol", ""), at)
+        at, side, sym = s.get("Type", "STOCK"), s.get("Side", ""), str(s.get("Symbol", ""))
+        sec = s.get("Sector") or get_stock_sector(sym, at)
         s["Sector"] = sec
-        ok, note = False, ""
-        if at == "COMMODITY": ok, note = True, "MCX Commodity Alert"
+        ok, note = False, s.get("Alert_Note", "")
+        if at == "COMMODITY":
+            ok, note = True, "MCX Commodity Alert"
+        elif at == "OPTION":
+            mon = s.get("Option_Moneyness", "")
+            ot = s.get("Option_Type", "CE" if sym.endswith("CE") else "PE")
+            is_mcx_opt = "(MCX)" in sym.upper() or s.get("Option_Category") == "MCX"
+            # Directional view: CE BUY & PE SELL are Bullish; PE BUY & CE SELL are Bearish
+            opt_view = "BULLISH" if ((ot == "CE" and side == "BUY") or (ot == "PE" and side == "SELL")) else "BEARISH"
+            if is_mcx_opt or mode == "ALL":
+                ok = True
+                note = f"{mon} {side} Option ({opt_view})"
+            elif mode == opt_view:
+                ok = True
+                note = f"{mon} {side} Option • {mode} Aligned"
+            else:
+                ok = False
+                note = f"Skipped: {mon} {side} ({opt_view}) vs {mode} Market"
         elif mode == "BULLISH":
             if side != "BUY": note = "Skipped: Market Bullish (SELL)"
             elif at == "INDEX": ok, note = True, "Bullish Index"
@@ -790,18 +895,26 @@ def evaluate_nifty_market_sentiment(tok=None):
     return {"sentiment": sent, "ltp": round(lc, 2), "ema20": round(e20, 2), "day_open": round(do, 2), "chg_pct": round(((lc - pc) / pc * 100.0) if pc else 0.0, 2), "candle_ist": df.index[-1].strftime("%d-%b %I:%M %p"), "source": src}
 
 # === 5M ACTIVE SIGNAL ENGINE (100% EXACT MATCH WITH MONEYFLOW PRO v16 / V5.3) ===
-def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50):
+def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50, is_mcx_asset=False, allowed_side=None, extra_meta=None):
     try:
-        is_nse, is_idx = atype in ("INDEX", "STOCK"), atype == "INDEX"
+        is_idx = (atype == "INDEX")
+        is_opt = (atype == "OPTION")
+        is_nse = (atype in ("INDEX", "STOCK")) or (is_opt and not is_mcx_asset)
         df = drop_unclosed_bar(normalize_ist(df_raw, is_nse), 5)
-        if len(df) < 120 or (enforce_age and not is_candle_fresh(df.index[-1], 5, MAX_SIGNAL_AGE_MINUTES)):
+        min_bars = 45 if is_opt else 120
+        if len(df) < min_bars or (enforce_age and not is_candle_fresh(df.index[-1], 5, MAX_SIGNAL_AGE_MINUTES)):
             return None
+
         vol, rf_now = df["Volume"].fillna(0.0), None
         if not is_idx:
             if vol.tail(25).sum() > 0:
                 rf = vol / vol.rolling(RFACTOR_MA_LEN).mean().replace(0, np.nan)
-                rf_now = float(rf.iloc[-1])
-                if np.isnan(rf_now) or not (rf_now > min_rvol):
+                rv_val = float(rf.iloc[-1])
+                if not np.isnan(rv_val):
+                    rf_now = rv_val
+                if atype == "STOCK" and (rf_now is None or not (rf_now > min_rvol)):
+                    return None
+                if atype == "COMMODITY" and (rf_now is None or not (rf_now > min_rvol)):
                     return None
             elif atype == "STOCK":
                 return None
@@ -954,7 +1067,6 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50)
             core_b = (trend == 1 and cl[i] > ema5s[i] and rdir == 1) or fire_div_b or (b_eb and hull_up_arr[i])
             core_s = (trend == -1 and cl[i] < ema5s[i] and rdir == -1) or fire_div_s or (s_eb and hull_dn_arr[i])
 
-            # Exact V5.3 Master Buy/Sell Confluence (No 30m 200 EMA / Vol15 block here)
             mb = core_b and aok and not nr and vb and ob and not bt and db and not xb
             ms = core_s and aok and not ns and vs and os_ and not brt and ds_ and not xs
 
@@ -1010,6 +1122,8 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50)
 
             if i == n - 1 and not np.isnan(ai) and ((mb and mst == 1 and pst != 1) or (ms and mst == -1 and pst != -1)):
                 side = "BUY" if (mb and mst == 1 and pst != 1) else "SELL"
+                if allowed_side and side != allowed_side:
+                    return None
                 dec = 3 if (atype == "COMMODITY" and cl[i] < 15) else 2
                 risk = TSL_ATR_MULT * ai
                 vw = vwaps[i]
@@ -1021,11 +1135,13 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=1.50)
                     "LTP": round(float(cl[i]), dec), "Signal_Price": round(float(cl[i]), dec),
                     "R_Factor": None if rf_now is None else round(rf_now, 2),
                     "ADX": round(float(adxs[i]), 1), "CPR_Pivot": cpr_piv, "CPR_Width_Pct": cpr_w, "VWAP_Dist_Pct": vd,
-                    "SL": round(float(cl[i] - risk if side == "BUY" else cl[i] + risk), dec),
-                    "TP1": round(float(cl[i] + TP1_RR * risk if side == "BUY" else cl[i] - TP1_RR * risk), dec),
-                    "TP2": round(float(cl[i] + TP2_RR * risk if side == "BUY" else cl[i] - TP2_RR * risk), dec),
+                    "SL": round(float(max(0.05, cl[i] - risk) if side == "BUY" else cl[i] + risk), dec),
+                    "TP1": round(float(cl[i] + TP1_RR * risk if side == "BUY" else max(0.05, cl[i] - TP1_RR * risk)), dec),
+                    "TP2": round(float(cl[i] + TP2_RR * risk if side == "BUY" else max(0.05, cl[i] - TP2_RR * risk)), dec),
                     "Source": "Scanner 5M"
                 }
+                if extra_meta:
+                    out.update(extra_meta)
         return out
     except Exception:
         return None
@@ -1081,29 +1197,64 @@ def _scan_one_up5(sym, ik, at, tok, e_age, min_rvol):
     parts = [d for d in (upstox_fetch_hist(ik, "minutes", 5, 28, tok), di) if d is not None and not d.empty]
     if not parts: return None
     df = pd.concat(parts).sort_index()
-    return evaluate_5m_v14(sym, df[~df.index.duplicated(keep="last")].copy(), at, e_age, min_rvol)
+    return evaluate_5m_v14(sym, df[~df.index.duplicated(keep="last")].copy(), at, e_age, min_rvol, is_mcx_asset=(at == "COMMODITY"))
+
+def _scan_one_option5(opt, tok, e_age, min_rvol):
+    df = upstox_fetch_combined(opt["ikey"], "minutes", 5, 10, tok)
+    if df is None or df.empty: return None
+    mon, side = opt["moneyness"], opt["allowed_side"]
+    meta = {
+        "Sector": f"{opt['underlying']} ({mon})",
+        "Source": f"Option {mon} {side}",
+        "Instrument_Key": opt["ikey"],
+        "Option_Moneyness": mon,
+        "Option_Type": opt["opt_type"],
+        "Option_Category": opt["category"],
+        "Underlying": opt["underlying"],
+        "Expiry": opt["expiry"],
+        "Alert_Note": f"{mon} {side} Option ({opt['expiry']})"
+    }
+    return evaluate_5m_v14(
+        opt["symbol"], df, atype="OPTION", enforce_age=e_age, min_rvol=min_rvol,
+        is_mcx_asset=opt["is_mcx"], allowed_side=side, extra_meta=meta
+    )
 
 def _scan_one_up1h(sym, ik, at, tok, e_age):
     df = upstox_fetch_combined(ik, "minutes", 30, 65, tok)
     return None if (df is None or df.empty) else evaluate_1h_crossover(sym, df, at, e_age)
 
-def scan_5m_engine(fno, rnse, rcomm, e_age, tok=None, min_rvol=1.50):
+def scan_5m_engine(fno, rnse, rcomm, e_age, tok=None, min_rvol=1.50, opt_targets=None):
     res, src = [], ("Upstox API V3" if tok else "Yahoo Finance")
+    opt_ikey_map = {}
     if tok:
         neq, mcx, _, _ = load_upstox_instrument_maps()
         jobs = ([(n, ik, "COMMODITY") for n, ik in mcx.items()] if rcomm else []) + (([(n, ik, "INDEX") for n, ik in UPSTOX_INDEX_KEYS.items()] + [(s, neq[s], "STOCK") for s in fno if s in neq]) if rnse else [])
+
+        # Liquidity pre-filter for Option contracts (1 batch quote call skips zero-volume strikes)
+        liquid_opts = []
+        if opt_targets:
+            oq = upstox_batch_quotes([o["ikey"] for o in opt_targets], tok)
+            for o in opt_targets:
+                opt_ikey_map[o["symbol"]] = o["ikey"]
+                q = oq.get(o["ikey"]) or {}
+                if float(q.get("last_price") or 0.0) > 0 and float(q.get("volume") or 0.0) > 0:
+                    liquid_opts.append(o)
+
         with ThreadPoolExecutor(max_workers=8) as ex:
-            for f in as_completed([ex.submit(_scan_one_up5, s, ik, at, tok, e_age, min_rvol) for s, ik, at in jobs]):
+            futs = [ex.submit(_scan_one_up5, s, ik, at, tok, e_age, min_rvol) for s, ik, at in jobs]
+            futs += [ex.submit(_scan_one_option5, o, tok, e_age, min_rvol) for o in liquid_opts]
+            for f in as_completed(futs):
                 try:
                     r = f.result()
                     if r: res.append(r)
                 except Exception as err: print(f"5M worker error: {err}")
-        return res, src
+        return res, src, opt_ikey_map
+
     if rcomm:
         try:
             cd = yf.download(list(COMMODITY_FUTURES_YF.values()), period="30d", interval="5m", group_by="ticker", auto_adjust=False, threads=True, progress=False)
             for n, tk in COMMODITY_FUTURES_YF.items():
-                r = evaluate_5m_v14(n, extract_ticker_df(cd, tk), "COMMODITY", e_age, min_rvol)
+                r = evaluate_5m_v14(n, extract_ticker_df(cd, tk), "COMMODITY", e_age, min_rvol, is_mcx_asset=True)
                 if r: res.append(r)
         except Exception: pass
     if rnse:
@@ -1121,7 +1272,7 @@ def scan_5m_engine(fno, rnse, rcomm, e_age, tok=None, min_rvol=1.50):
                     r = evaluate_5m_v14(s, extract_ticker_df(bd, f"{s}.NS"), "STOCK", e_age, min_rvol)
                     if r: res.append(r)
             except Exception: pass
-    return res, src
+    return res, src, opt_ikey_map
 
 def scan_1h_engine(fno, rnse, rcomm, e_age, tok=None):
     res, src = [], ("Upstox API V3" if tok else "Yahoo Finance")
@@ -1148,7 +1299,7 @@ def scan_1h_engine(fno, rnse, rcomm, e_age, tok=None):
 
 # === 5 EMA ENTRY, BREAKEVEN TSL & EOD ===
 def _cur_sym(sym, at):
-    return "" if at == "INDEX" else ("₹" if ("(MCX)" in sym or at == "STOCK") else "$")
+    return "" if at == "INDEX" else ("₹" if ("(MCX)" in sym or at in ("STOCK", "OPTION")) else "$")
 
 def send_telegram_text(txt):
     print(txt)
@@ -1170,21 +1321,22 @@ def _check_one_5ema(it, neq, mcx, tok, now_ist):
     try: sig_price = float(_clean_cell(it.get("Signal_Price") if it.get("Signal_Price") not in (None, "") else it.get("LTP")))
     except Exception: return None
     dec = 3 if (at == "COMMODITY" and sig_price < 15) else 2
+    is_mcx_item = (at == "COMMODITY") or ("(MCX)" in sym.upper()) or (it.get("Option_Category") == "MCX")
     df = pd.DataFrame()
     if tok:
-        ik = UPSTOX_INDEX_KEYS.get(sym) if at == "INDEX" else (mcx.get(sym) if at == "COMMODITY" else neq.get(sym))
+        ik = it.get("Instrument_Key") or (UPSTOX_INDEX_KEYS.get(sym) if at == "INDEX" else (mcx.get(sym) if at == "COMMODITY" else neq.get(sym)))
         if ik: df = upstox_fetch_combined(ik, "minutes", 5, 3, tok)
-    if df is None or df.empty:
+    if (df is None or df.empty) and at != "OPTION":
         tk = MAJOR_INDICES.get(sym) if at == "INDEX" else (COMMODITY_FUTURES_YF.get(sym) if at == "COMMODITY" else f"{sym}.NS")
         if tk:
             try: df = extract_ticker_df(yf.download(tk, period="3d", interval="5m", auto_adjust=False, progress=False), tk)
             except Exception: df = pd.DataFrame()
     if df is None or df.empty or len(df) < 10: return None
-    df = normalize_ist(df, at in ("INDEX", "STOCK")); df["ema5"] = pine_ema(df["Close"], 5)
+    df = normalize_ist(df, not is_mcx_item); df["ema5"] = pine_ema(df["Close"], 5)
     lb = df.iloc[-1]; bar_tag = df.index[-1].strftime("%d-%b %H:%M")
     hi, lo, cl, ema5 = float(lb["High"]), float(lb["Low"]), float(lb["Close"]), float(lb["ema5"])
     hhmm = now_ist.strftime("%H:%M")
-    is_eod = now_ist.weekday() < 5 and ((at in ("INDEX", "STOCK") and hhmm >= "15:20") or (at == "COMMODITY" and hhmm >= "23:40"))
+    is_eod = now_ist.weekday() < 5 and ((not is_mcx_item and hhmm >= "15:20") or (is_mcx_item and hhmm >= "23:40"))
 
     if status_now == "PENDING_5EMA":
         if is_eod: it["Entry_Status"], it["Alert_Note"] = "EXPIRED", "EOD before 5 EMA touch"; return None
@@ -1196,8 +1348,8 @@ def _check_one_5ema(it, neq, mcx, tok, now_ist):
             rr, sr = _clean_cell(it.get("Risk")), _clean_cell(it.get("SL"))
             risk = float(rr) if rr != "" else (abs(sig_price - float(sr)) if sr != "" else 0.0)
             if risk <= 0: return None
-            if it.get("Side") == "BUY": sl, t1, t2 = round(ep - risk, dec), round(ep + TP1_RR * risk, dec), round(ep + TP2_RR * risk, dec)
-            else: sl, t1, t2 = round(ep + risk, dec), round(ep - TP1_RR * risk, dec), round(ep - TP2_RR * risk, dec)
+            if it.get("Side") == "BUY": sl, t1, t2 = round(max(0.05, ep - risk), dec), round(ep + TP1_RR * risk, dec), round(ep + TP2_RR * risk, dec)
+            else: sl, t1, t2 = round(ep + risk, dec), round(max(0.05, ep - TP1_RR * risk), dec), round(max(0.05, ep - TP2_RR * risk), dec)
             it.update({"Entry_Status": "ENTERED", "Entry_Price_5EMA": ep, "Entry_Time_IST": now_ist.strftime("%d-%b %I:%M %p"), "SL": sl, "TP1": t1, "TP2": t2, "Breakeven_SL": "No", "Peak_Fav_Price": ep, "Max_Move_Pts": 0.0, "Telegram_Sent": "Yes", "Alert_Note": f"5 EMA Entry ({it['Candles_Checked']}/5 bar)"})
             return ("ENTERED", it)
         elif int(it.get("Candles_Checked") or 0) >= 5:
@@ -1250,7 +1402,11 @@ def process_5ema_entries_and_tracking(new_sigs, tok, now_str, sent_label, active
             "Breakeven_SL": "No", "Peak_Fav_Price": None, "Max_Move_Pts": 0.0,
             "Dist_To_TP1_Before_SL": None, "EOD_PnL_Pts": None,
             "R_Factor": s.get("R_Factor"), "ADX": s.get("ADX"),
-            "Telegram_Sent": "No", "Source": "Scanner 5M",
+            "Telegram_Sent": "No", "Source": s.get("Source", "Scanner 5M"),
+            "Instrument_Key": s.get("Instrument_Key", ""),
+            "Option_Moneyness": s.get("Option_Moneyness", ""),
+            "Option_Type": s.get("Option_Type", ""),
+            "Option_Category": s.get("Option_Category", ""),
             "Alert_Note": s.get("Alert_Note", "Waiting 5 EMA touch")
         }
         items.append(rec)
@@ -1270,7 +1426,8 @@ def process_5ema_entries_and_tracking(new_sigs, tok, now_str, sent_label, active
         hl = ["👀 *MoneyFlow Active Signal Heads-Up (Wait 5 EMA)*", f"🕒 {now_str}", "━━━━━━━━━━━━━━━━━━━━"]
         for x in new_headsup:
             c = _cur_sym(x["Symbol"], x["Type"])
-            hl.append(f"{'🟢' if x['Side']=='BUY' else '🔴'} *{x['Symbol']}* [`{x.get('Setup_Grade','-')} {x.get('Setup_Score','')}`] — *{x['Side']}* @ `{c}{x.get('Signal_Price','')}` | RVOL: `{x.get('R_Factor') or 'Idx'}`")
+            tag_ext = f" ({x['Option_Moneyness']} {x['Side']})" if x.get("Type") == "OPTION" and x.get("Option_Moneyness") else ""
+            hl.append(f"{'🟢' if x['Side']=='BUY' else '🔴'} *{x['Symbol']}*{tag_ext} [`{x.get('Setup_Grade','-')} {x.get('Setup_Score','')}`] — *{x['Side']}* @ `{c}{x.get('Signal_Price','')}` | RVOL: `{x.get('R_Factor') or 'N/A'}`")
         send_telegram_text("\n".join(hl))
     entered = [x for ev, x in events if ev == "ENTERED"]
     updates = [(ev, x) for ev, x in events if ev != "ENTERED"]
@@ -1279,8 +1436,9 @@ def process_5ema_entries_and_tracking(new_sigs, tok, now_str, sent_label, active
         lines = ["🎯 *MoneyFlow Active Signal — 5 EMA Entry Confirmed*", f"🕒 {now_str}", f"🧭 Mode: `{sent_label}` | Top: `{top_txt}`", "━━━━━━━━━━━━━━━━━━━━"]
         for x in entered:
             c = _cur_sym(x["Symbol"], x["Type"])
-            lines.append(f"{'🟢' if x['Side']=='BUY' else '🔴'} *{x['Symbol']}* [`{x.get('Setup_Grade','-')} {x.get('Setup_Score','')}`] — *{x['Side']} ENTERED*\n  Signal: `{c}{x.get('Signal_Price','')}` → *5 EMA Entry:* `{c}{x.get('Entry_Price_5EMA','')}`\n  SL: `{c}{x.get('SL','')}` | TP1: `{c}{x.get('TP1','')}` | TP2: `{c}{x.get('TP2','')}`")
-        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.3 — Created by R.Modak_")
+            tag_ext = f" [{x['Option_Moneyness']}]" if x.get("Type") == "OPTION" and x.get("Option_Moneyness") else ""
+            lines.append(f"{'🟢' if x['Side']=='BUY' else '🔴'} *{x['Symbol']}*{tag_ext} [`{x.get('Setup_Grade','-')} {x.get('Setup_Score','')}`] — *{x['Side']} ENTERED*\n  Signal: `{c}{x.get('Signal_Price','')}` → *5 EMA Entry:* `{c}{x.get('Entry_Price_5EMA','')}`\n  SL: `{c}{x.get('SL','')}` | TP1: `{c}{x.get('TP1','')}` | TP2: `{c}{x.get('TP2','')}`")
+        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.4 — Created by R.Modak_")
         send_telegram_text("\n".join(lines))
     if updates and cfg["send_status_alerts"]:
         ul = ["📢 *MoneyFlow — Trade Status Update*", f"🕒 {now_str}", "━━━━━━━━━━━━━━━━━━━━"]
@@ -1308,7 +1466,8 @@ def maybe_send_eod_summary(market_kind, cfg):
     df = load_local_journal()
     if df.empty: return
     sub = df[df["Date_IST"].astype(str).str.strip() == today_disp]
-    sub = sub[sub["Type"].isin(["INDEX", "STOCK"])] if market_kind == "NSE" else sub[sub["Type"] == "COMMODITY"]
+    is_mcx_row = (sub["Type"] == "COMMODITY") | sub["Symbol"].astype(str).str.contains(r"\(MCX\)", regex=True)
+    sub = sub[~is_mcx_row] if market_kind == "NSE" else sub[is_mcx_row]
     if sub.empty: return
     sub5 = sub[sub["Timeframe"] == "5M"]; tot = len(sub5)
     ent = sub5[sub5["Entry_Status"].isin(["ENTERED", "TP 1 HIT", "TP 2 HIT", "SL HIT", "BE EXIT", "EOD CLOSED"])]
@@ -1327,7 +1486,7 @@ def maybe_send_eod_summary(market_kind, cfg):
         f"• TP1/TP2: `{tp_c}` | SL: `{sl_c}` | BE: `{be_c}` | EOD: `{ec_c}`",
         f"• Win Rate: `{(tp_c/(tp_c+sl_c)*100.0 if (tp_c+sl_c) else 0):.1f}%`",
         f"• Avg Max Move: `+{round(float(mv_v.mean()),2) if len(mv_v) else 0}` | Net PnL: `{round(float(pnl_v.sum()),2) if len(pnl_v) else 0:+.2f}`",
-        f"• Best Sector: `{best_sec}`", "━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.3 — Created by R.Modak_"
+        f"• Best Sector: `{best_sec}`", "━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.4 — Created by R.Modak_"
     ])
     send_telegram_text(msg)
     state["nse_date" if market_kind == "NSE" else "mcx_date"] = today_iso
@@ -1342,15 +1501,20 @@ def _merge_same_day(ex_l, nw_l, tag):
     out = list(m.values()); out.sort(key=lambda x: str(x.get("Candle_IST", "")), reverse=True)
     return out
 
-def export_portal_json(now_str, src, sent_info, sec_df=None, stk_df=None, top_info=None, sigs_5m=None, sigs_1h=None, opt_bias=None, tok_meta=None):
+def export_portal_json(now_str, src, sent_info, sec_df=None, stk_df=None, top_info=None, sigs_5m=None, sigs_1h=None, opt_bias=None, tok_meta=None, opt_ikeys=None):
     ex = _read_json(PORTAL_DATA_FILE, {})
     if not isinstance(ex, dict): ex = {}
     neq, mcx, _, _ = load_upstox_instrument_maps(); tag = datetime.now(IST).strftime("%d-%b")
+
+    merged_sigs_5m = _merge_same_day(ex.get("signals_5m", []), sigs_5m, tag) if sigs_5m is not None else ex.get("signals_5m", [])
+    active_opt_keys = {s["Symbol"]: s["Instrument_Key"] for s in merged_sigs_5m if isinstance(s, dict) and s.get("Instrument_Key")}
+    all_ikeys = {**ALL_TICKER_INDEX_KEYS, **mcx, **neq, **(opt_ikeys or {}), **active_opt_keys}
+
     ex.update({
         "updated_at_ist": now_str,
         "data_source": src,
         "sentiment": sent_info,
-        "instrument_keys": {**ALL_TICKER_INDEX_KEYS, **mcx, **neq},
+        "instrument_keys": all_ikeys,
         "mcx_ticker_symbols": list(mcx.keys())
     })
     if tok_meta is not None:
@@ -1360,8 +1524,12 @@ def export_portal_json(now_str, src, sent_info, sec_df=None, stk_df=None, top_in
     if top_info:
         for k in ("top_bullish_sectors", "top_bearish_sectors", "top_rvol_movers"):
             if top_info.get(k): ex[k] = top_info[k]
-    if opt_bias: ex["option_chain_bias"] = opt_bias
-    if sigs_5m is not None: ex["signals_5m"] = _merge_same_day(ex.get("signals_5m", []), sigs_5m, tag)
+    if opt_bias:
+        prev_oc = ex.get("option_chain_bias", {}) if isinstance(ex.get("option_chain_bias"), dict) else {}
+        cleaned_prev = {k: v for k, v in prev_oc.items() if k in UPSTOX_INDEX_KEYS or k in ALLOWED_MCX_LABELS}
+        cleaned_prev.update(opt_bias)
+        ex["option_chain_bias"] = cleaned_prev
+    if sigs_5m is not None: ex["signals_5m"] = merged_sigs_5m
     if sigs_1h is not None: ex["signals_1h"] = _merge_same_day(ex.get("signals_1h", []), sigs_1h, tag)
     _write_json(PORTAL_DATA_FILE, ex)
 
@@ -1371,20 +1539,22 @@ def run_5m_scan(fno, rnse, rcomm, e_age, tok, tok_meta, cfg):
     eff_sent = sent["sentiment"] if cfg["sentiment_mode"] == "AUTO" else cfg["sentiment_mode"]
     top_n, min_rv, link_sec = cfg["top_sectors"], cfg["min_rvol"], cfg["link_sectors"]
     sec_df, stk_df, top_info = compute_sector_money_flow(fno, tok, top_n) if rnse else (pd.DataFrame(), pd.DataFrame(), {"top_bullish_sectors": [], "top_bearish_sectors": [], "sector_ranks": {}})
-    opt_bias = fetch_all_option_chains(tok) if tok else {}
+    opt_bias, opt_targets = fetch_all_option_chains(tok, rnse=rnse, rcomm=rcomm) if tok else ({}, [])
     ex_p = _read_json(PORTAL_DATA_FILE, {})
     ex_1h = ex_p.get("signals_1h", []) if isinstance(ex_p, dict) else []
     tag = datetime.now(IST).strftime("%d-%b")
     h1_set = {f"{x.get('Symbol')}|{x.get('Side')}" for x in (ex_1h if isinstance(ex_1h, list) else []) if isinstance(x, dict) and str(x.get("Candle_IST", "")).startswith(tag)}
     active_top = top_info["top_bullish_sectors"] if eff_sent == "BULLISH" else (top_info["top_bearish_sectors"] if eff_sent == "BEARISH" else [])
-    raw, src = scan_5m_engine(fno, rnse, rcomm, e_age, tok, min_rv)
+
+    raw, src, opt_ikeys = scan_5m_engine(fno, rnse, rcomm, e_age, tok, min_rv, opt_targets=opt_targets)
     tagged, _ = classify_signals_for_telegram(raw, eff_sent, top_info.get("top_bullish_sectors", []), top_info.get("top_bearish_sectors", []), top_n, link_sec) if raw else ([], [])
     for s in tagged:
         s["Setup_Score"], s["Setup_Grade"] = compute_setup_grade(s, top_info.get("sector_ranks", {}), h1_set)
     tracked = process_5ema_entries_and_tracking(tagged, tok, now_str, eff_sent, active_top, cfg)
-    export_portal_json(now_str, src, sent, sec_df, stk_df, top_info, sigs_5m=tracked, opt_bias=opt_bias, tok_meta=tok_meta)
+    export_portal_json(now_str, src, sent, sec_df, stk_df, top_info, sigs_5m=tracked, opt_bias=opt_bias, tok_meta=tok_meta, opt_ikeys=opt_ikeys)
     maybe_send_eod_summary("NSE", cfg); maybe_send_eod_summary("MCX", cfg)
-    print(f"[{now_str}] v16.3 Active OK | Mode={eff_sent} | TopN={top_n} | RVOL>{min_rv} | Tracked={len(tracked)} | Chains={len(opt_bias)}")
+    n_opt_sig = sum(1 for x in tagged if x.get("Type") == "OPTION")
+    print(f"[{now_str}] v16.4 Active OK | Mode={eff_sent} | Tracked={len(tracked)} | OptTargets={len(opt_targets)} | OptSigs={n_opt_sig} | Chains={len(opt_bias)}")
 
 def run_1h_scan(fno, rnse, rcomm, e_age, tok, tok_meta, cfg):
     now_str = datetime.now(IST).strftime("%d-%b-%Y %I:%M %p IST")
