@@ -4874,7 +4874,7 @@
     "Risk": 16.95,
     "Setup_Score": 38,
     "Setup_Grade": "C",
-    "Entry_Status": "TP 1 HIT",
+    "Entry_Status": "BE EXIT",
     "Entry_Price_5EMA": 388.85,
     "Entry_Time_IST": "18-Dec 07:31 PM",
     "Candles_Checked": 3,
@@ -4886,7 +4886,7 @@
     "Peak_Fav_Price": 428.7,
     "Max_Move_Pts": 39.85,
     "Dist_To_TP1_Before_SL": null,
-    "EOD_PnL_Pts": null,
+    "EOD_PnL_Pts": 0.0,
     "R_Factor": 1.47,
     "ADX": 18.5,
     "Telegram_Sent": "Yes",
@@ -4895,7 +4895,7 @@
     "Option_Moneyness": "ITM",
     "Option_Type": "CE",
     "Option_Category": "MCX",
-    "Alert_Note": "TP1 Hit • SL moved to Cost"
+    "Alert_Note": "Closed at Breakeven"
   },
   {
     "Signal_ID": "5M|CRUDEOILM (MCX) 7450 PE|SELL|18-Dec 19:15",
