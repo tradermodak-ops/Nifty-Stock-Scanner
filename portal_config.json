@@ -1,5 +1,5 @@
 {
-  "config_version": 1797679435451,
+  "config_version": 1797686801001,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_rvol": 3,
@@ -53,6 +53,14 @@
       "market_access": "BOTH",
       "days": 90,
       "price": 12999,
+      "active": true
+    },
+    {
+      "id": "plan_mxugab4l",
+      "name": "NSE 3-Month",
+      "market_access": "NSE",
+      "days": 90,
+      "price": 7999,
       "active": true
     }
   ],
