@@ -1,9 +1,7 @@
-// MoneyFlow Portal v21.0 — Network-First Auto-Purge Service Worker
-const CACHE_NAME = "moneyflow-v21.0";
+// MoneyFlow Portal v22.0 — Network-First Auto-Purge Service Worker
+const CACHE_NAME = "moneyflow-v22.0";
 
-self.addEventListener("install", () => {
-  self.skipWaiting();
-});
+self.addEventListener("install", () => { self.skipWaiting(); });
 
 self.addEventListener("activate", event => {
   event.waitUntil(
