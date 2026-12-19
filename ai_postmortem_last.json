@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "generated_at_ist": "19-Dec-2026 11:21 PM IST",
-  "engine": "Gemini AI (gemini-3.5-flash-lite)",
+  "generated_at_ist": "19-Dec-2026 11:48 PM IST",
+  "engine": "Gemini AI (gemini-3.8-flash)",
   "gemini_connected": true,
   "lookback_days": 7,
   "market_scope": "ALL",
@@ -53,11 +53,11 @@
         "win_rate": 52.9
       },
       {
-        "key": "NATURALGAS (MCX) (ITM)",
-        "total": 8,
-        "tp": 0,
+        "key": "Telecom",
+        "total": 10,
+        "tp": 3,
         "sl": 6,
-        "win_rate": 0
+        "win_rate": 33.3
       },
       {
         "key": "Major Index",
@@ -67,11 +67,11 @@
         "win_rate": 0
       },
       {
-        "key": "Telecom",
-        "total": 10,
-        "tp": 3,
+        "key": "NATURALGAS (MCX) (ITM)",
+        "total": 8,
+        "tp": 0,
         "sl": 6,
-        "win_rate": 33.3
+        "win_rate": 0
       }
     ],
     "by_time": [
@@ -166,126 +166,126 @@
     ],
     "recent_sl_samples": [
       {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 22:40",
-        "sym": "NATURALGAS (MCX) 325 CE",
-        "sector": "NATURALGAS (MCX) (ITM)",
+        "date": "19-Dec-2026",
+        "time": "18-Dec 09:35",
+        "sym": "BANKINDIA",
+        "sector": "PSU Bank",
         "side": "BUY",
-        "adx": "16.4",
-        "rvol": "0.96",
-        "max_move": "0.79"
+        "adx": "23.0",
+        "rvol": "1.61",
+        "max_move": "0.9"
       },
       {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 22:40",
-        "sym": "NATGASMINI (MCX) 325 CE",
-        "sector": "NATGASMINI (MCX) (ITM)",
+        "date": "19-Dec-2026",
+        "time": "18-Dec 09:45",
+        "sym": "PAGEIND",
+        "sector": "Consumer & Retail",
+        "side": "SELL",
+        "adx": "32.6",
+        "rvol": "7.02",
+        "max_move": "80.0"
+      },
+      {
+        "date": "19-Dec-2026",
+        "time": "18-Dec 10:00",
+        "sym": "PAGEIND",
+        "sector": "Consumer & Retail",
+        "side": "SELL",
+        "adx": "37.1",
+        "rvol": "7.02",
+        "max_move": "60.0"
+      },
+      {
+        "date": "19-Dec-2026",
+        "time": "18-Dec 10:00",
+        "sym": "INDIGO",
+        "sector": "Consumer & Retail",
+        "side": "SELL",
+        "adx": "47.2",
+        "rvol": "1.85",
+        "max_move": "16.5"
+      },
+      {
+        "date": "19-Dec-2026",
+        "time": "18-Dec 10:00",
+        "sym": "INDHOTEL",
+        "sector": "Consumer & Retail",
+        "side": "SELL",
+        "adx": "23.7",
+        "rvol": "5.5",
+        "max_move": "0.3"
+      },
+      {
+        "date": "19-Dec-2026",
+        "time": "18-Dec 10:00",
+        "sym": "INDHOTEL",
+        "sector": "Consumer & Retail",
+        "side": "SELL",
+        "adx": "23.7",
+        "rvol": "5.5",
+        "max_move": "0.3"
+      },
+      {
+        "date": "19-Dec-2026",
+        "time": "18-Dec 10:00",
+        "sym": "ETERNAL",
+        "sector": "Consumer & Retail",
+        "side": "SELL",
+        "adx": "33.5",
+        "rvol": "3.9",
+        "max_move": "0.5"
+      },
+      {
+        "date": "19-Dec-2026",
+        "time": "18-Dec 10:00",
+        "sym": "BHARTIARTL",
+        "sector": "Telecom",
+        "side": "SELL",
+        "adx": "16.2",
+        "rvol": "5.53",
+        "max_move": "3.0"
+      },
+      {
+        "date": "19-Dec-2026",
+        "time": "18-Dec 10:00",
+        "sym": "AUBANK",
+        "sector": "Private Bank",
+        "side": "SELL",
+        "adx": "19.8",
+        "rvol": "13.13",
+        "max_move": "1.2"
+      },
+      {
+        "date": "19-Dec-2026",
+        "time": "18-Dec 10:05",
+        "sym": "DIXON",
+        "sector": "Consumer Durables",
         "side": "BUY",
-        "adx": "15.3",
-        "rvol": "0.95",
-        "max_move": "0.79"
+        "adx": "33.4",
+        "rvol": "6.85",
+        "max_move": "60.0"
       },
       {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 21:35",
-        "sym": "CRUDEOIL (MCX) 7500 CE",
-        "sector": "CRUDEOIL (MCX) (ITM)",
+        "date": "19-Dec-2026",
+        "time": "18-Dec 10:05",
+        "sym": "FEDERALBNK",
+        "sector": "Private Bank",
+        "side": "SELL",
+        "adx": "21.6",
+        "rvol": "2.14",
+        "max_move": "0.6"
+      },
+      {
+        "date": "19-Dec-2026",
+        "time": "18-Dec 10:10",
+        "sym": "ICICILIFE",
+        "sector": "Financial Services",
         "side": "BUY",
-        "adx": "29.5",
-        "rvol": "0.68",
-        "max_move": "0.0"
-      },
-      {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 21:35",
-        "sym": "CRUDEOIL (MCX) 7550 PE",
-        "sector": "CRUDEOIL (MCX) (ATM)",
-        "side": "SELL",
-        "adx": "38.7",
-        "rvol": "1.06",
-        "max_move": "0.0"
-      },
-      {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 21:35",
-        "sym": "CRUDEOIL (MCX) 7500 PE",
-        "sector": "CRUDEOIL (MCX) (OTM)",
-        "side": "SELL",
-        "adx": "40.5",
-        "rvol": "1.05",
-        "max_move": "0.0"
-      },
-      {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 21:35",
-        "sym": "CRUDEOILM (MCX) 7450 CE",
-        "sector": "CRUDEOILM (MCX) (ITM)",
-        "side": "BUY",
-        "adx": "26.4",
-        "rvol": "0.52",
-        "max_move": "0.0"
-      },
-      {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 21:35",
-        "sym": "CRUDEOILM (MCX) 7550 PE",
-        "sector": "CRUDEOILM (MCX) (ATM)",
-        "side": "SELL",
-        "adx": "41.1",
-        "rvol": "1.07",
-        "max_move": "0.0"
-      },
-      {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 21:15",
-        "sym": "GOLDM (MCX) 125000 CE",
-        "sector": "GOLDM (MCX) (OTM)",
-        "side": "SELL",
-        "adx": "31.6",
-        "rvol": "0.6",
-        "max_move": "21.66"
-      },
-      {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 21:10",
-        "sym": "NATGASMINI (MCX) 330 PE",
-        "sector": "NATGASMINI (MCX) (OTM)",
-        "side": "SELL",
-        "adx": "16.7",
-        "rvol": "1.78",
-        "max_move": "0.41"
-      },
-      {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 21:05",
-        "sym": "GOLD (MCX) 126000 CE",
-        "sector": "GOLD (MCX) (OTM)",
-        "side": "SELL",
-        "adx": "26.3",
-        "rvol": "0.82",
-        "max_move": "0.0"
-      },
-      {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 21:05",
-        "sym": "GOLD (MCX) 126000 PE",
-        "sector": "GOLD (MCX) (ITM)",
-        "side": "BUY",
-        "adx": "36.6",
-        "rvol": "1.09",
-        "max_move": "0.0"
-      },
-      {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 20:30",
-        "sym": "NATURALGAS (MCX) 330 CE",
-        "sector": "NATURALGAS (MCX) (ITM)",
-        "side": "BUY",
-        "adx": "17.4",
-        "rvol": "1.04",
-        "max_move": "1.41"
+        "adx": "26.2",
+        "rvol": "7.33",
+        "max_move": "1.75"
       }
     ]
   },
-  "report": "### 1. Top SL Causes\n১. **MCX Evening Session:** ১৬:০০-২৩:০০ টার মধ্যে ট্রেডিংয়ে উইন রেট মাত্র ৫.৯%! এই সময়ে ভোলাটিলিটি বেশি থাকায় বারবার SL হিট হচ্ছে।\n২. **উচ্চ ADX (২৮+):** শক্তিশালী ট্রেন্ড ভেবে এন্ট্রি নিলেও উইন রেট মাত্র ১৬.৭%, যা ওভার-এক্সটেন্ডেড মার্কেটের ফাঁদ বোঝাচ্ছে।\n৩. **দুর্বল RVOL (<১):** কম ভলিউমে (যেমন NATURALGAS/CRUDEOIL) ব্রেকআউট ফেল করে দ্রুত SL ছুঁয়ে ফেলছে।\n\n### 2. Near-Miss & TP1 Audit\n১. ১৯টি নিয়ার-মিস SL দেখা গেছে, যেখানে এভরাজ ম্যাক্স মুভ মাত্র ০.৪৭R। \n২. এর অর্থ হলো মার্কেট TP1-এর দিকে যাওয়ার আগেই রিভার্স করছে। \n৩. প্রাইস অ্যাকশন টার্গেটে পৌঁছানোর আগেই முমেন্টিয়াম হারিয়ে ফেলায় আমাদের এক্সিট স্ট্র্যাটেজি রিভিস করতে হবে।\n\n### 3. Parameter Suggestions\n১. **উচ্চ ADX ফিল্টার:** ADX ২৮+ হলে ব্রেকআউট ট্রেড এড়িয়ে চলুন, রেঞ্জ বা পুলব্যাক স্ট্র্যাটেজি ব্যবহার করুন।\n২. **RVOL থ্রেশহোল্ড:** RVOL ১.০-এর নিচে নামলে এন্ট্রি সম্পূর্ণ নিষিদ্ধ করুন।\n৩. **BE ও TP1:** TP1-এর দূরত্ব কিছুটা কমিয়ে ২:১ রেশিও নিশ্চিত করুন এবং দ্রুত BE (Breakeven) ট্রেল করুন।\n\n### 4. Next Session Rules\n১. ১৬:০০ টার পর (MCX Evening) সব ধরনের ট্রেড বন্ধ রাখুন যতক্ষণ না উইন রেট উন্নত হয়।\n২. শুধুমাত্র PSU Bank এবং Consumer Durables সেক্টরে ফোকাস করুন (যেখানে পারফরম্যান্স কিছুটা ভালো)।\n৩. কোনো ট্রেডেই পরিকল্পনার বাইরে গিয়ে SL বড় করবেন না; নিয়মের ভেতরে থেকে রিস্ক ম্যানেজ করুন।"
+  "report": "### 1. Top SL Causes\n* **MCX Evening সেশনের ব্যর্থতা:** 16:00–23:55 সেশনে উইন রেট মাত্র ৫.৯% (৪৮টি SL)। MCX Commodities (Gold, Natural Gas) এবং Major Index-এর উইন রেট ০%।\n* **ADX Exhaustion Trap:** ADX 28+ থাকা অবস্থায় উইন রেট সবচেয়ে কম (১৬.৭%)। ওভার-এক্সটেন্ডেড মুভের শেষ প্রান্তে এন্ট্রি নেওয়ায় রিভার্সাল SL ডেকে আনছে।\n* **Opening Volatility:** 09:15–10:00 সেশনে মাত্র ১০% উইন রেট, মার্কেট সেটল হওয়ার আগেই ফেক ব্রেকআউটে ক্যাপিটাল নষ্ট হচ্ছে।\n\n### 2. Near-Miss & TP1 Audit\n* মোট ১৯টি ট্রেড Near-Miss হয়েছে, যেখানে গড়ে সর্বোচ্চ মুভ ছিল 0.47R।\n* বর্তমান ফিক্সড TP1 টার্গেট বড় হওয়ায় ট্রেডগুলো লাভের দিকে গিয়েও গতি হারিয়ে SL হিট করেছে। \n* ০.৪R–০.৫R মুভমেন্টের পর পজিশন ডিফারেন্ড না করায় উইনিং পজিশন লসে পরিণত হচ্ছে।\n\n### 3. Parameter Suggestions\n* **TP1 অ্যাডজাস্টমেন্ট:** সামগ্রিক উইন রেট (২২.৩%) বাড়াতে TP1 RR কমিয়ে 1.2R–1.5R করুন।\n* **ADX ব্যান্ড ফিল্টার:** ADX 15–25-এর মধ্যে নতুন ট্রেন্ডে ট্রেড সীমাবদ্ধ রাখুন; ADX > 30 হলে চেজিং বন্ধ করুন।\n* **Early BE রুল:** ফেভারে 0.45R মুভ করার পর SL দ্রুত BE-তে নিয়ে আসুন, এটি ১৯টি ব্যর্থ ট্রেডের ঝুঁকি কমাতো।\n* **High RVOL ফোকাস:** RVOL < 1.0x সম্পূর্ণ এড়িয়ে চলুন এবং এন্ট্রির জন্য ন্যূনতম RVOL 1.8x বাধ্যতামূলক করুন।\n\n### 4. Next Session Rules\n1. **Blacklist:** MCX Evening সেশন এবং Major Index-এ নতুন এন্ট্রি নেওয়া সম্পূর্ণ নিষিদ্ধ।\n2. **Golden Hours:** কেবল 10:00–14:00 সেশনে ট্রেড করুন এবং আউটপারফর্মিং সেক্টর (যেমন PSU Bank) অগ্রাধিকার দিন।\n3. **Mandatory BE Rule:** ট্রেড +0.5R স্পর্শ করলেই স্টপ-লস সরাসরি BE-তে ট্রেইল করতে হবে, কোনো ব্যতিক্রম ছাড়া।"
 }
