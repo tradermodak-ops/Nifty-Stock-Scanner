@@ -1,16 +1,16 @@
-# MoneyFlow Portal Auto Scanner v17.0
+# MoneyFlow Portal Auto Scanner v18.0 — Stealth Self-Learning AI Engine
 # Indicator: MoneyFlow Pro (v16) — 100% Exact Match with User Indicator Settings
 #   (ATR 5, ST 3.5, Renko 10 Auto, EMA 5, MTF Macro 30m 10 EMA ON, VWAP ON, ADX 15,
 #    S&R 10/0.5/0.5, TSL 1.5, Pyramid Max 3 ON, Sweep 0.35, Delta ON, Exh 2.2x 72/28,
 #    TP1 2R BE / TP2 4R, Hull 55 EB, Adv Vol 15 & 30m 200 EMA on Div, OBV 10, RVOL=0 Send All)
-# v17.0 Upgrades:
-#   - 3-Layer Option Chain OI State (Market Open OI, Intraday Peak OI, % Fade, Writer Trap / Unwinding)
-#   - Saves Strike Instrument Keys for 1-Minute Live OI Polling via api/portal.js
-#   - 15-Minute Fresh Sector Money Flow Delta (Sector Rotation Detector)
-#   - Intraday Money Flow Bullish/Bearish % History (9:15 AM to Close) for Odometer Trend Line
+# v18.0 Upgrades:
+#   - Level 1 Self-Learning AI Brain (Learns from SL HIT & Near-Miss Trades in trade_journal.csv)
+#   - Hybrid Bayesian + Optional scikit-learn RandomForest Win-Probability Scoring
+#   - 100% Admin-Controlled Stealth Mode (OFF / SHADOW / STEALTH_FILTER — invisible to viewers & Telegram)
+#   - Preserves all v17.0 features: 3-Layer OI, 1m OI Keys, 15m Fresh Sector Flow, Intraday Odometer Trend
 # Created by R.Modak, Chandrakona Town
 
-import os, csv, gzip, json, math, time, base64, hashlib, argparse
+import os, re, csv, gzip, json, math, time, base64, hashlib, argparse
 from urllib.parse import quote
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
@@ -21,6 +21,12 @@ try:
     HAS_CRYPTO = True
 except ImportError:
     HAS_CRYPTO = False
+
+try:
+    from sklearn.ensemble import RandomForestClassifier
+    HAS_SKLEARN = True
+except ImportError:
+    HAS_SKLEARN = False
 
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "YOUR_TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID   = os.getenv("TELEGRAM_CHAT_ID", "YOUR_TELEGRAM_CHAT_ID")
@@ -53,7 +59,13 @@ DEFAULT_CONFIG = {
     "send_headsup_alerts": False,
     "send_status_alerts": True,
     "send_eod_summary": True,
-    "data_source_pref": "AUTO"
+    "data_source_pref": "AUTO",
+    # Admin-Only Stealth AI Settings
+    "ai_ml_enabled": True,
+    "ai_ml_mode": "SHADOW",       # SHADOW | STEALTH_FILTER
+    "ai_min_win_prob": 55,
+    "ai_postmortem_enabled": True,
+    "ai_postmortem_lang": "BN"
 }
 
 # === EXACT MONEYFLOW PRO (v16) USER INDICATOR PARAMETERS ===
@@ -301,6 +313,13 @@ def _clean_cell(v):
     except Exception: pass
     return v
 
+def _fnum(v, default=None):
+    try:
+        cv = _clean_cell(v)
+        return default if cv == "" else float(cv)
+    except Exception:
+        return default
+
 def _fmt_num_safe(v, fmt="+.2f"):
     try:
         cv = _clean_cell(v)
@@ -340,7 +359,284 @@ def load_portal_config():
     cfg["send_headsup_alerts"] = bool(cfg.get("send_headsup_alerts", False))
     cfg["send_status_alerts"] = bool(cfg.get("send_status_alerts", True))
     cfg["send_eod_summary"] = bool(cfg.get("send_eod_summary", True))
+    # Admin-only AI toggles
+    cfg["ai_ml_enabled"] = bool(cfg.get("ai_ml_enabled", True))
+    mode_in = str(cfg.get("ai_ml_mode", "SHADOW")).strip().upper()
+    cfg["ai_ml_mode"] = mode_in if mode_in in ("SHADOW", "STEALTH_FILTER") else "SHADOW"
+    cfg["ai_min_win_prob"] = max(20, min(90, int(float(cfg.get("ai_min_win_prob", 55)))))
+    cfg["ai_postmortem_enabled"] = bool(cfg.get("ai_postmortem_enabled", True))
+    cfg["ai_postmortem_lang"] = str(cfg.get("ai_postmortem_lang", "BN")).strip().upper()
     return cfg
+
+# === LEVEL 1: SELF-LEARNING QUANTITATIVE & ML AI ENGINE ===
+def _ai_time_bucket(candle_str):
+    m = re.search(r"(\d{1,2}):(\d{2})", str(candle_str or ""))
+    if not m: return "Unknown", 11
+    hh = int(m.group(1))
+    if hh < 10: return "09:15-10:00", hh
+    if hh < 12: return "10:00-12:00", hh
+    if hh < 14: return "12:00-14:00", hh
+    if hh < 16: return "14:00-15:30", hh
+    return "16:00-23:55", hh
+
+def _ai_adx_bucket(adx_val):
+    a = _fnum(adx_val)
+    if a is None: return "N/A"
+    if a < 20.0: return "ADX<20"
+    if a < 28.0: return "ADX20-28"
+    return "ADX28+"
+
+def _ai_rvol_bucket(rvol_val):
+    rv = _fnum(rvol_val)
+    if rv is None or rv <= 0: return "N/A"
+    if rv < 1.0: return "RVOL<1x"
+    if rv < 1.8: return "RVOL1-1.8x"
+    return "RVOL1.8x+"
+
+def _ai_type_code(t):
+    return {"STOCK": 0, "INDEX": 1, "COMMODITY": 2, "OPTION": 3, "FUTURE": 4}.get(str(t or "STOCK").upper(), 0)
+
+def train_ai_brain(cfg):
+    """Trains Level-1 Self-Learning Brain from closed SL/TP/Near-Miss trades in trade_journal.csv."""
+    now_str = datetime.now(IST).strftime("%d-%b-%Y %I:%M %p IST")
+    if not cfg.get("ai_ml_enabled", True):
+        return {
+            "summary": {
+                "enabled": False, "mode": cfg.get("ai_ml_mode", "SHADOW"),
+                "min_win_prob": cfg.get("ai_min_win_prob", 55), "engine": "OFF (Disabled by Admin)",
+                "updated_at_ist": now_str, "total_closed": 0, "tp_hits": 0, "sl_hits": 0,
+                "overall_win_rate": 0.0, "near_miss_count": 0, "near_miss_pct": 0.0,
+                "avg_max_r_on_sl": 0.0, "suggested_tp1_rr": TP1_RR,
+                "sl_prone_sectors": [], "sl_prone_times": [], "top_win_sectors": []
+            },
+            "model": None, "buckets": {}, "base_wr": 0.55, "sec_near_miss": {}
+        }
+
+    jdf = load_local_journal()
+    buckets = {k: {} for k in ("sector", "time", "adx", "rvol", "type", "side", "grade")}
+    sec_nm = {}
+    tp_hits = sl_hits = nm_cnt = total_closed = 0
+    sl_r_vals = []
+    train_rows = []
+
+    if not jdf.empty:
+        for _, r in jdf.iterrows():
+            st = str(r.get("Entry_Status", "")).strip().upper()
+            if st not in ("TP 1 HIT", "TP 2 HIT", "SL HIT", "BE EXIT", "EOD CLOSED"):
+                continue
+            total_closed += 1
+            ep = _fnum(r.get("Entry_Price_5EMA")) or _fnum(r.get("Signal_Price")) or 0.0
+            sl = _fnum(r.get("SL"))
+            mv = _fnum(r.get("Max_Move_Pts"))
+            pnl = _fnum(r.get("EOD_PnL_Pts"))
+            risk = abs(ep - sl) if (ep > 0 and sl is not None) else 0.0
+            max_r = (mv / risk) if (risk > 0 and mv is not None) else None
+
+            label = None
+            if st in ("TP 1 HIT", "TP 2 HIT"):
+                tp_hits += 1; label = 1
+            elif st == "SL HIT":
+                sl_hits += 1; label = 0
+                if max_r is not None:
+                    sl_r_vals.append(max_r)
+                    sec_k = str(r.get("Sector") or "Others")
+                    sn = sec_nm.setdefault(sec_k, [0, 0])
+                    sn[1] += 1
+                    if max_r >= 1.0:
+                        nm_cnt += 1
+                        sn[0] += 1
+            elif st == "EOD CLOSED" and pnl is not None and risk > 0:
+                if pnl >= 0.5 * risk: label = 1
+                elif pnl <= -0.5 * risk: label = 0
+
+            if label is None:
+                continue
+
+            sec = str(r.get("Sector") or "Others")
+            tb, hh = _ai_time_bucket(r.get("Candle_Time_IST"))
+            ab = _ai_adx_bucket(r.get("ADX"))
+            rb = _ai_rvol_bucket(r.get("R_Factor"))
+            tp_c = str(r.get("Type") or "STOCK").upper()
+            sd = str(r.get("Side") or "BUY").upper()
+            gr = str(r.get("Setup_Grade") or "B").upper()
+
+            for bk_name, bk_key in (("sector", sec), ("time", tb), ("adx", ab), ("rvol", rb), ("type", tp_c), ("side", sd), ("grade", gr)):
+                rec = buckets[bk_name].setdefault(bk_key, [0, 0])  # [wins, total]
+                rec[0] += label
+                rec[1] += 1
+
+            train_rows.append({
+                "y": label, "sec": sec, "tb": tb, "hh": hh,
+                "adx": _fnum(r.get("ADX"), 20.0),
+                "rvol": _fnum(r.get("R_Factor"), 1.2),
+                "score": _fnum(r.get("Setup_Score"), 60.0),
+                "is_buy": 1 if sd == "BUY" else 0,
+                "tcode": _ai_type_code(tp_c)
+            })
+
+    decided = tp_hits + sl_hits
+    base_wr = (tp_hits + 3.0 * 0.55) / (decided + 3.0) if decided > 0 else 0.55
+    raw_wr = round((tp_hits / decided) * 100.0, 1) if decided > 0 else 0.0
+    avg_max_r = round(float(np.mean(sl_r_vals)), 2) if sl_r_vals else 0.0
+    nm_pct = round((nm_cnt / sl_hits) * 100.0, 1) if sl_hits > 0 else 0.0
+    sug_tp1 = 1.5 if (sl_hits >= 5 and nm_pct >= 40.0) else (1.75 if (sl_hits >= 5 and nm_pct >= 25.0) else TP1_RR)
+
+    def _smoothed(bk_name, bk_key, alpha=3.0):
+        w, n = buckets[bk_name].get(bk_key, [0, 0])
+        return (w + alpha * base_wr) / (n + alpha)
+
+    # Optional scikit-learn RandomForest model once >= 40 labeled trades exist
+    rf_model = None
+    engine_name = "Cold-Start Heuristic" if decided < 5 else "Bayesian Self-Learner"
+    if HAS_SKLEARN and len(train_rows) >= 40:
+        ys = [x["y"] for x in train_rows]
+        if ys.count(1) >= 8 and ys.count(0) >= 8:
+            try:
+                X = np.array([
+                    [x["adx"], x["rvol"], x["score"], x["hh"], x["is_buy"], x["tcode"],
+                     _smoothed("sector", x["sec"]), _smoothed("time", x["tb"])]
+                    for x in train_rows
+                ], dtype=float)
+                rf_model = RandomForestClassifier(
+                    n_estimators=60, max_depth=4, min_samples_leaf=4,
+                    class_weight="balanced", random_state=42
+                )
+                rf_model.fit(X, np.array(ys, dtype=int))
+                engine_name = "RandomForest ML + Bayesian"
+            except Exception as err:
+                print(f"AI RF train warning: {err}")
+                rf_model = None
+
+    # Identify SL-prone sectors, SL-prone sessions & top winning sectors for Admin dashboard
+    def _rank_bk(bk_name, min_n=3):
+        items = []
+        for k, (w, n) in buckets[bk_name].items():
+            if n >= min_n:
+                items.append({"key": k, "wins": w, "losses": n - w, "total": n, "win_rate": round(w / n * 100.0, 1)})
+        return items
+
+    sec_ranked = _rank_bk("sector", 2)
+    time_ranked = _rank_bk("time", 2)
+    sl_prone_sec = [x for x in sorted(sec_ranked, key=lambda d: (d["win_rate"], -d["losses"])) if x["win_rate"] < 48.0][:4]
+    top_win_sec  = [x for x in sorted(sec_ranked, key=lambda d: (-d["win_rate"], -d["wins"])) if x["win_rate"] >= 55.0][:4]
+    sl_prone_tm  = [x for x in sorted(time_ranked, key=lambda d: (d["win_rate"], -d["losses"])) if x["win_rate"] < 48.0][:3]
+
+    summary = {
+        "enabled": True,
+        "mode": cfg.get("ai_ml_mode", "SHADOW"),
+        "min_win_prob": cfg.get("ai_min_win_prob", 55),
+        "engine": engine_name,
+        "sklearn_available": HAS_SKLEARN,
+        "updated_at_ist": now_str,
+        "total_closed": total_closed,
+        "decided_trades": decided,
+        "tp_hits": tp_hits,
+        "sl_hits": sl_hits,
+        "overall_win_rate": raw_wr,
+        "near_miss_count": nm_cnt,
+        "near_miss_pct": nm_pct,
+        "avg_max_r_on_sl": avg_max_r,
+        "suggested_tp1_rr": sug_tp1,
+        "sl_prone_sectors": sl_prone_sec,
+        "sl_prone_times": sl_prone_tm,
+        "top_win_sectors": top_win_sec
+    }
+    return {"summary": summary, "model": rf_model, "buckets": buckets, "base_wr": base_wr, "sec_near_miss": sec_nm}
+
+def score_signal_with_ai(sig, brain, cfg):
+    """Scores a signal using learned SL/TP patterns and attaches Admin-only AI_* fields."""
+    if not cfg.get("ai_ml_enabled", True) or not brain or not brain["summary"].get("enabled"):
+        sig.pop("AI_Win_Prob", None)
+        sig.pop("AI_Risk_Note", None)
+        sig["AI_Stealth_Block"] = False
+        return sig
+
+    buckets = brain["buckets"]
+    base_wr = brain["base_wr"]
+    decided = brain["summary"].get("decided_trades", 0)
+    sec = str(sig.get("Sector") or "Others")
+    tb, hh = _ai_time_bucket(sig.get("Candle_IST"))
+    ab = _ai_adx_bucket(sig.get("ADX"))
+    rb = _ai_rvol_bucket(sig.get("R_Factor"))
+    tp_c = str(sig.get("Type") or "STOCK").upper()
+    sd = str(sig.get("Side") or "BUY").upper()
+    gr = str(sig.get("Setup_Grade") or "B").upper()
+    sc_val = _fnum(sig.get("Setup_Score"), 60.0)
+
+    def _sm(bk_name, bk_key, alpha=3.5):
+        w, n = buckets.get(bk_name, {}).get(bk_key, [0, 0])
+        return (w + alpha * base_wr) / (n + alpha), w, n
+
+    p_sec, w_sec, n_sec = _sm("sector", sec)
+    p_tm,  w_tm,  n_tm  = _sm("time", tb)
+    p_adx, w_adx, n_adx = _sm("adx", ab)
+    p_rv,  w_rv,  n_rv  = _sm("rvol", rb)
+    p_typ, _,     _     = _sm("type", tp_c)
+    p_grd, _,     _     = _sm("grade", gr)
+
+    # Heuristic baseline from Setup_Score (bridges cold-start until journal grows)
+    heur_p = min(0.84, max(0.32, 0.30 + (sc_val / 100.0) * 0.52))
+    bayes_p = (0.28 * p_sec) + (0.22 * p_tm) + (0.18 * p_adx) + (0.16 * p_rv) + (0.08 * p_typ) + (0.08 * p_grd)
+    hist_weight = min(0.82, decided / 35.0)
+    prob = (hist_weight * bayes_p) + ((1.0 - hist_weight) * heur_p)
+
+    # Blend with RandomForest ML when trained
+    if brain.get("model") is not None:
+        try:
+            vec = np.array([[
+                _fnum(sig.get("ADX"), 20.0), _fnum(sig.get("R_Factor"), 1.2), sc_val,
+                hh, (1 if sd == "BUY" else 0), _ai_type_code(tp_c), p_sec, p_tm
+            ]], dtype=float)
+            ml_p = float(brain["model"].predict_proba(vec)[0][1])
+            prob = 0.58 * ml_p + 0.42 * prob
+        except Exception:
+            pass
+
+    # Build concise Admin-only risk/strength reasons
+    reasons = []
+    if n_sec >= 2 and (w_sec / n_sec) < 0.42:
+        reasons.append(f"SL-Prone Sector ({round(w_sec/n_sec*100)}%)")
+    if n_tm >= 2 and (w_tm / n_tm) < 0.42:
+        reasons.append(f"Weak Session {tb}")
+    if n_adx >= 2 and (w_adx / n_adx) < 0.42:
+        reasons.append(f"Weak {ab}")
+    if n_rv >= 2 and (w_rv / n_rv) < 0.42:
+        reasons.append(f"Weak {rb}")
+
+    # Near-Miss sector penalty (trades that stall before TP1 and reverse to SL)
+    nm_pair = brain.get("sec_near_miss", {}).get(sec)
+    if nm_pair and nm_pair[1] >= 3 and (nm_pair[0] / nm_pair[1]) >= 0.45:
+        prob -= 0.04
+        reasons.append(f"Near-Miss SL ({sec}: Book Early)")
+
+    if not reasons:
+        if n_sec >= 2 and (w_sec / n_sec) >= 0.65:
+            reasons.append(f"Hot Sector ({round(w_sec/n_sec*100)}% WR)")
+        elif sc_val >= 75:
+            reasons.append("High Confluence")
+        elif decided < 5:
+            reasons.append("Learning Baseline")
+        else:
+            reasons.append("Balanced Setup")
+
+    win_prob = int(round(max(15.0, min(92.0, prob * 100.0))))
+    min_req = int(cfg.get("ai_min_win_prob", 55))
+    is_block = (cfg.get("ai_ml_mode") == "STEALTH_FILTER") and (win_prob < min_req)
+
+    sig["AI_Win_Prob"] = win_prob
+    sig["AI_Risk_Note"] = " • ".join(reasons[:2])
+    sig["AI_Stealth_Block"] = bool(is_block)
+    sig["AI_Engine"] = brain["summary"].get("engine", "Bayesian")
+    return sig
+
+def is_stealth_blocked(item, cfg):
+    """Dynamically checks if a trade should be silently withheld from Telegram/Viewers."""
+    if not cfg.get("ai_ml_enabled", True) or cfg.get("ai_ml_mode") != "STEALTH_FILTER":
+        return False
+    p = _fnum(item.get("AI_Win_Prob"))
+    if p is not None and p < int(cfg.get("ai_min_win_prob", 55)):
+        return True
+    return bool(item.get("AI_Stealth_Block", False))
 
 # === ENCRYPTED VAULT & UPSTOX API ===
 def _derive_fernet_key(secret):
@@ -490,7 +786,6 @@ def upstox_fetch_combined(ikey, unit, iv, days, tok):
 
 # === 3-LAYER OPTION CHAIN ENGINE (OPEN OI, INTRADAY PEAK OI, % FADE, WRITER TRAP) ===
 def _load_daily_oi_tracker(today_iso):
-    """Loads today's open_oi & peak_oi from both mcx_oi_cache.json and portal_data.json (workflow-safe)."""
     cache = _read_json(MCX_OI_CACHE_FILE, {})
     if not isinstance(cache, dict) or cache.get("date_ist") != today_iso:
         cache = {"date_ist": today_iso, "base_oi": {}, "open_oi": {}, "peak_oi": {}}
@@ -498,7 +793,6 @@ def _load_daily_oi_tracker(today_iso):
     peak_oi = cache.setdefault("peak_oi", {})
     cache.setdefault("base_oi", {})
 
-    # Fallback seed from today's portal_data.json in case mcx_oi_cache.json wasn't persisted by Actions
     pd_ex = _read_json(PORTAL_DATA_FILE, {})
     today_tag = datetime.now(IST).strftime("%d-%b")
     if isinstance(pd_ex, dict) and isinstance(pd_ex.get("option_chain_bias"), dict):
@@ -559,10 +853,8 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist,
         ce_prev_v = float(x.get("ce_prev_oi", ce_oi_v - ce_chg_v))
         pe_prev_v = float(x.get("pe_prev_oi", pe_oi_v - pe_chg_v))
 
-        if k_ce not in open_map and ce_oi_v > 0:
-            open_map[k_ce] = ce_oi_v
-        if k_pe not in open_map and pe_oi_v > 0:
-            open_map[k_pe] = pe_oi_v
+        if k_ce not in open_map and ce_oi_v > 0: open_map[k_ce] = ce_oi_v
+        if k_pe not in open_map and pe_oi_v > 0: open_map[k_pe] = pe_oi_v
         ce_open_v = float(open_map.get(k_ce, ce_oi_v))
         pe_open_v = float(open_map.get(k_pe, pe_oi_v))
 
@@ -575,27 +867,15 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist,
         pe_fade = round(((pe_peak_v - pe_oi_v) / pe_peak_v) * 100.0, 1) if pe_peak_v > 0 else 0.0
 
         clean_rows.append({
-            "strike": x["strike"],
-            "is_atm": x["strike"] == atm_strike,
-            "ce_ikey": x.get("ce_ikey") or "",
-            "ce_ltp": round(x.get("ce_ltp", 0.0), 2),
-            "ce_oi": int(round(ce_oi_v)),
-            "ce_chg": int(round(ce_chg_v)),
-            "ce_prev_oi": int(round(ce_prev_v)),
-            "ce_open_oi": int(round(ce_open_v)),
-            "ce_peak_oi": int(round(ce_peak_v)),
-            "ce_fade_pct": ce_fade,
-            "pe_ikey": x.get("pe_ikey") or "",
-            "pe_ltp": round(x.get("pe_ltp", 0.0), 2),
-            "pe_oi": int(round(pe_oi_v)),
-            "pe_chg": int(round(pe_chg_v)),
-            "pe_prev_oi": int(round(pe_prev_v)),
-            "pe_open_oi": int(round(pe_open_v)),
-            "pe_peak_oi": int(round(pe_peak_v)),
-            "pe_fade_pct": pe_fade
+            "strike": x["strike"], "is_atm": x["strike"] == atm_strike,
+            "ce_ikey": x.get("ce_ikey") or "", "ce_ltp": round(x.get("ce_ltp", 0.0), 2),
+            "ce_oi": int(round(ce_oi_v)), "ce_chg": int(round(ce_chg_v)), "ce_prev_oi": int(round(ce_prev_v)),
+            "ce_open_oi": int(round(ce_open_v)), "ce_peak_oi": int(round(ce_peak_v)), "ce_fade_pct": ce_fade,
+            "pe_ikey": x.get("pe_ikey") or "", "pe_ltp": round(x.get("pe_ltp", 0.0), 2),
+            "pe_oi": int(round(pe_oi_v)), "pe_chg": int(round(pe_chg_v)), "pe_prev_oi": int(round(pe_prev_v)),
+            "pe_open_oi": int(round(pe_open_v)), "pe_peak_oi": int(round(pe_peak_v)), "pe_fade_pct": pe_fade
         })
 
-    # Principal Support (max PE OI), Principal Resistance (max CE OI) & Peak-Fade Writer Traps
     sup_row = max(clean_rows, key=lambda r: r["pe_oi"])
     res_row = max(clean_rows, key=lambda r: r["ce_oi"])
     sup_pk_row = max(clean_rows, key=lambda r: r["pe_peak_oi"])
@@ -611,7 +891,6 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist,
         trap_alert = "PUT_UNWINDING"
         trap_note = f"{_fmt_strike(sup_pk_row['strike'])} PE -{sup_pk_row['pe_fade_pct']}% from Peak"
 
-    # Option Scanner Targets: 2 Strikes ITM -> BUY only | ATM & 2 Strikes OTM -> SELL only
     short_u = INDEX_SHORT_NAMES.get(label, label)
     is_mcx = (category == "MCX")
     scan_targets = []
@@ -628,16 +907,9 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist,
             elif diff == 0: mon, allow_side = "ATM", "SELL"
             else: mon, allow_side = "OTM", "SELL"
             scan_targets.append({
-                "symbol": f"{short_u} {sp_txt} CE",
-                "ikey": ce_ik,
-                "underlying": label,
-                "category": category,
-                "is_mcx": is_mcx,
-                "expiry": expiry,
-                "strike": row["strike"],
-                "opt_type": "CE",
-                "moneyness": mon,
-                "allowed_side": allow_side
+                "symbol": f"{short_u} {sp_txt} CE", "ikey": ce_ik, "underlying": label,
+                "category": category, "is_mcx": is_mcx, "expiry": expiry,
+                "strike": row["strike"], "opt_type": "CE", "moneyness": mon, "allowed_side": allow_side
             })
 
         pe_ik = row.get("pe_ikey")
@@ -646,49 +918,24 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist,
             elif diff == 0: mon, allow_side = "ATM", "SELL"
             else: mon, allow_side = "OTM", "SELL"
             scan_targets.append({
-                "symbol": f"{short_u} {sp_txt} PE",
-                "ikey": pe_ik,
-                "underlying": label,
-                "category": category,
-                "is_mcx": is_mcx,
-                "expiry": expiry,
-                "strike": row["strike"],
-                "opt_type": "PE",
-                "moneyness": mon,
-                "allowed_side": allow_side
+                "symbol": f"{short_u} {sp_txt} PE", "ikey": pe_ik, "underlying": label,
+                "category": category, "is_mcx": is_mcx, "expiry": expiry,
+                "strike": row["strike"], "opt_type": "PE", "moneyness": mon, "allowed_side": allow_side
             })
 
     summary = {
-        "symbol": label,
-        "spot_ikey": spot_ikey,
-        "category": category,
-        "expiry": expiry,
-        "spot": round(spot, 2),
-        "atm_strike": atm_strike,
-        "strikes_analyzed": len(window),
-        "pcr": pcr_5,
-        "max_pain": best_mp,
-        "ce_oi_total": int(ce_oi_5),
-        "pe_oi_total": int(pe_oi_5),
-        "ce_oi_chg_total": int(ce_chg_5),
-        "pe_oi_chg_total": int(pe_chg_5),
-        "bias": bias,
-        "support_strike": sup_row["strike"],
-        "support_oi": sup_row["pe_oi"],
-        "support_open_oi": sup_row["pe_open_oi"],
-        "support_peak_oi": sup_row["pe_peak_oi"],
-        "support_fade_pct": sup_row["pe_fade_pct"],
-        "resistance_strike": res_row["strike"],
-        "resistance_oi": res_row["ce_oi"],
-        "resistance_open_oi": res_row["ce_open_oi"],
-        "resistance_peak_oi": res_row["ce_peak_oi"],
-        "resistance_fade_pct": res_row["ce_fade_pct"],
-        "call_unwinding": call_unwind,
-        "put_unwinding": put_unwind,
-        "trap_alert": trap_alert,
-        "trap_note": trap_note,
-        "timestamp_ist": ts_ist,
-        "strikes": clean_rows
+        "symbol": label, "spot_ikey": spot_ikey, "category": category, "expiry": expiry,
+        "spot": round(spot, 2), "atm_strike": atm_strike, "strikes_analyzed": len(window),
+        "pcr": pcr_5, "max_pain": best_mp,
+        "ce_oi_total": int(ce_oi_5), "pe_oi_total": int(pe_oi_5),
+        "ce_oi_chg_total": int(ce_chg_5), "pe_oi_chg_total": int(pe_chg_5), "bias": bias,
+        "support_strike": sup_row["strike"], "support_oi": sup_row["pe_oi"],
+        "support_open_oi": sup_row["pe_open_oi"], "support_peak_oi": sup_row["pe_peak_oi"], "support_fade_pct": sup_row["pe_fade_pct"],
+        "resistance_strike": res_row["strike"], "resistance_oi": res_row["ce_oi"],
+        "resistance_open_oi": res_row["ce_open_oi"], "resistance_peak_oi": res_row["ce_peak_oi"], "resistance_fade_pct": res_row["ce_fade_pct"],
+        "call_unwinding": call_unwind, "put_unwinding": put_unwind,
+        "trap_alert": trap_alert, "trap_note": trap_note,
+        "timestamp_ist": ts_ist, "strikes": clean_rows
     }
     return summary, scan_targets
 
@@ -716,26 +963,15 @@ def _fetch_upstox_v2_chain(label, category, ikey, tok, today_iso, ts_ist, oi_tra
             coi, poi = float(cm.get("oi") or 0.0), float(pm.get("oi") or 0.0)
             cpv, ppv = float(cm.get("prev_oi") or coi), float(pm.get("prev_oi") or poi)
             strikes.append({
-                "strike": sp,
-                "ce_ikey": co.get("instrument_key") or "",
-                "pe_ikey": po.get("instrument_key") or "",
-                "ce_ltp": float(cm.get("ltp") or 0.0),
-                "ce_oi": coi,
-                "ce_chg": coi - cpv,
-                "ce_prev_oi": cpv,
-                "ce_oi_high": float(cm.get("oi_day_high") or 0.0),
-                "pe_ltp": float(pm.get("ltp") or 0.0),
-                "pe_oi": poi,
-                "pe_chg": poi - ppv,
-                "pe_prev_oi": ppv,
-                "pe_oi_high": float(pm.get("oi_day_high") or 0.0)
+                "strike": sp, "ce_ikey": co.get("instrument_key") or "", "pe_ikey": po.get("instrument_key") or "",
+                "ce_ltp": float(cm.get("ltp") or 0.0), "ce_oi": coi, "ce_chg": coi - cpv, "ce_prev_oi": cpv, "ce_oi_high": float(cm.get("oi_day_high") or 0.0),
+                "pe_ltp": float(pm.get("ltp") or 0.0), "pe_oi": poi, "pe_chg": poi - ppv, "pe_prev_oi": ppv, "pe_oi_high": float(pm.get("oi_day_high") or 0.0)
             })
         return _summarize_option_window(label, category, exp, spot, strikes, ts_ist, spot_ikey=ikey, oi_tracker=oi_tracker)
     except Exception:
         return None, []
 
 def fetch_all_option_chains(tok, rnse=True, rcomm=True):
-    """Returns (option_chain_bias_dict, option_scan_targets_list) for active markets."""
     if not tok: return {}, []
     out, all_targets = {}, []
     today_iso = datetime.now(IST).strftime("%Y-%m-%d")
@@ -774,11 +1010,8 @@ def fetch_all_option_chains(tok, rnse=True, rcomm=True):
             exp_iso = sel_opts[0]["exp_iso"] if sel_opts else ""
             for x in sel_opts:
                 q = qmap.get(x["ikey"]) or {}
-                oi_val = float(q.get("oi") or 0.0)
-                oi_hi = float(q.get("oi_day_high") or 0.0)
-                ltp_val = float(q.get("last_price") or 0.0)
-                if x["ikey"] not in base_oi and oi_val > 0:
-                    base_oi[x["ikey"]] = oi_val
+                oi_val, oi_hi, ltp_val = float(q.get("oi") or 0.0), float(q.get("oi_day_high") or 0.0), float(q.get("last_price") or 0.0)
+                if x["ikey"] not in base_oi and oi_val > 0: base_oi[x["ikey"]] = oi_val
                 prev_val = float(base_oi.get(x["ikey"], oi_val))
                 rec = by_strike.setdefault(x["strike"], {
                     "strike": x["strike"], "ce_ikey": "", "pe_ikey": "",
@@ -866,7 +1099,6 @@ def compute_sector_money_flow(fno_symbols, upstox_token=None, top_n=5):
     if unmapped:
         print(f"Unmapped(Others) [{len(unmapped)}]: {', '.join(unmapped)}")
 
-    # Load previous intraday snapshots from portal_data.json (auto-resets daily, zero extra files needed)
     ex_p = _read_json(PORTAL_DATA_FILE, {})
     prev_snaps = []
     if isinstance(ex_p, dict) and ex_p.get("flow_history_date") == today_iso:
@@ -878,7 +1110,7 @@ def compute_sector_money_flow(fno_symbols, upstox_token=None, top_n=5):
     ref_flows = {}
     if prev_snaps:
         older = [x for x in prev_snaps if (now_ts - int(x["ts"])) >= 600]
-        target_ts = now_ts - 900  # 15 minutes ago
+        target_ts = now_ts - 900
         ref_snap = min(older, key=lambda x: abs(int(x["ts"]) - target_ts)) if older else prev_snaps[0]
         ref_flows = ref_snap.get("flows") or {}
 
@@ -894,20 +1126,16 @@ def compute_sector_money_flow(fno_symbols, upstox_token=None, top_n=5):
             "Adv": int((grp["Chg_Pct"] > 0).sum()), "Dec": int((grp["Chg_Pct"] < 0).sum()),
             "Avg_Chg_Pct": round(ac, 2), "Avg_RVOL": round(float(grp["RVOL"].mean()), 2),
             "Total_Turnover_Cr": round(float(grp["Turnover_Cr"].sum()), 2),
-            "Net_Money_Flow_Cr": round(nf, 2),
-            "Fresh_15m_Cr": fresh_15m,
-            "Top_Leader": f"{lr['Symbol']} ({lr['Chg_Pct']:+.2f}%)",
-            "Timestamp_IST": ts_ist
+            "Net_Money_Flow_Cr": round(nf, 2), "Fresh_15m_Cr": fresh_15m,
+            "Top_Leader": f"{lr['Symbol']} ({lr['Chg_Pct']:+.2f}%)", "Timestamp_IST": ts_ist
         })
 
-    # Update rolling 15m sector snapshots (keep last 12 snapshots ~ 1 hour)
     if not prev_snaps or (now_ts - int(prev_snaps[-1]["ts"])) >= 180:
         prev_snaps.append({"ts": now_ts, "flows": cur_flows_map})
     else:
         prev_snaps[-1] = {"ts": now_ts, "flows": cur_flows_map}
     next_snaps = prev_snaps[-12:]
 
-    # Update intraday Odometer Bullish % vs Bearish % timeline (9:15 AM -> Close)
     inflow_tot = sum(v for v in cur_flows_map.values() if v > 0)
     outflow_tot = sum(abs(v) for v in cur_flows_map.values() if v < 0)
     flow_tot = inflow_tot + outflow_tot
@@ -922,18 +1150,12 @@ def compute_sector_money_flow(fno_symbols, upstox_token=None, top_n=5):
 
     hhmm_lbl = now_ist.strftime("%H:%M")
     pt = {
-        "time": hhmm_lbl,
-        "time_ist": now_ist.strftime("%I:%M %p"),
-        "bull_pct": bull_pct,
-        "bear_pct": bear_pct,
-        "inflow_cr": round(inflow_tot, 1),
-        "outflow_cr": round(outflow_tot, 1),
-        "net_cr": round(inflow_tot - outflow_tot, 1)
+        "time": hhmm_lbl, "time_ist": now_ist.strftime("%I:%M %p"),
+        "bull_pct": bull_pct, "bear_pct": bear_pct,
+        "inflow_cr": round(inflow_tot, 1), "outflow_cr": round(outflow_tot, 1), "net_cr": round(inflow_tot - outflow_tot, 1)
     }
-    if mf_hist and mf_hist[-1].get("time") == hhmm_lbl:
-        mf_hist[-1] = pt
-    else:
-        mf_hist.append(pt)
+    if mf_hist and mf_hist[-1].get("time") == hhmm_lbl: mf_hist[-1] = pt
+    else: mf_hist.append(pt)
     mf_hist = mf_hist[-95:]
 
     sec_df = pd.DataFrame(sec_recs).sort_values(by="Net_Money_Flow_Cr", ascending=False).reset_index(drop=True)
@@ -950,12 +1172,8 @@ def compute_sector_money_flow(fno_symbols, upstox_token=None, top_n=5):
     return sec_df, sdf, {
         "top_bullish_sectors": bull["Sector"].head(top_n).tolist(),
         "top_bearish_sectors": bear["Sector"].head(top_n).tolist(),
-        "sector_ranks": sec_ranks,
-        "top_rvol_movers": top_rvol,
-        "source": source,
-        "flow_history_date": today_iso,
-        "sector_flow_snapshots": next_snaps,
-        "moneyflow_history": mf_hist
+        "sector_ranks": sec_ranks, "top_rvol_movers": top_rvol, "source": source,
+        "flow_history_date": today_iso, "sector_flow_snapshots": next_snaps, "moneyflow_history": mf_hist
     }
 
 def compute_setup_grade(sig, sec_ranks, h1_match_set):
@@ -1001,14 +1219,11 @@ def classify_signals_for_telegram(signals, sentiment_mode, top_bull, top_bear, t
             is_mcx_opt = "(MCX)" in sym.upper() or s.get("Option_Category") == "MCX"
             opt_view = "BULLISH" if ((ot == "CE" and side == "BUY") or (ot == "PE" and side == "SELL")) else "BEARISH"
             if is_mcx_opt or mode == "ALL":
-                ok = True
-                note = base_note or f"{mon} {side} Option ({opt_view})"
+                ok = True; note = base_note or f"{mon} {side} Option ({opt_view})"
             elif mode == opt_view:
-                ok = True
-                note = f"{mon} {side} Option • {mode} Aligned"
+                ok = True; note = f"{mon} {side} Option • {mode} Aligned"
             else:
-                ok = False
-                note = f"Skipped: {mon} {side} ({opt_view}) vs {mode} Market"
+                ok = False; note = f"Skipped: {mon} {side} ({opt_view}) vs {mode} Market"
         elif mode == "BULLISH":
             if side != "BUY": note = "Skipped: Market Bullish (SELL)"
             elif at == "INDEX": ok, note = True, (base_note or "Bullish Index")
@@ -1270,10 +1485,8 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=0.0, 
                 else:
                     lb = max(blo, lb) if prc > lb else blo
                     ub = min(bup, ub) if prc < ub else bup
-                if trend == 1 and rc < lb:
-                    trend = -1
-                elif trend == -1 and rc > ub:
-                    trend = 1
+                if trend == 1 and rc < lb: trend = -1
+                elif trend == -1 and rc > ub: trend = 1
             prc = rc
 
             if i >= PIVOT_BARS * 2:
@@ -1289,8 +1502,7 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=0.0, 
                 f5 = ts = eb_b = eb_s = wdb = wds = False
                 th = tl = adh = adl = np.nan
             else:
-                if not f5:
-                    f5 = True
+                if not f5: f5 = True
                 elif not ts and cl[i - 1] < op[i - 1]:
                     ts, th, tl = True, hi[i - 1], lo[i - 1]
 
@@ -1430,9 +1642,7 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=0.0, 
                     "LTP": round(float(cl[i]), dec), "Signal_Price": round(float(cl[i]), dec),
                     "R_Factor": None if rf_now is None else round(rf_now, 2),
                     "ADX": round(float(adxs[i]), 1), "CPR_Pivot": cpr_piv, "CPR_Width_Pct": cpr_w, "VWAP_Dist_Pct": vd,
-                    "SL": round(float(sl_v), dec),
-                    "TP1": round(float(tp1_v), dec),
-                    "TP2": round(float(tp2_v), dec),
+                    "SL": round(float(sl_v), dec), "TP1": round(float(tp1_v), dec), "TP2": round(float(tp2_v), dec),
                     "Source": f"Scanner 5M{pyr_tag}",
                     "Alert_Note": f"Pyramid Add-on (+{side})" if is_pyr else ""
                 }
@@ -1504,14 +1714,9 @@ def _scan_one_option5(opt, tok, e_age, min_rvol):
     if df is None or df.empty: return None
     mon, side = opt["moneyness"], opt["allowed_side"]
     meta = {
-        "Sector": f"{opt['underlying']} ({mon})",
-        "Source": f"Option {mon} {side}",
-        "Instrument_Key": opt["ikey"],
-        "Option_Moneyness": mon,
-        "Option_Type": opt["opt_type"],
-        "Option_Category": opt["category"],
-        "Underlying": opt["underlying"],
-        "Expiry": opt["expiry"],
+        "Sector": f"{opt['underlying']} ({mon})", "Source": f"Option {mon} {side}",
+        "Instrument_Key": opt["ikey"], "Option_Moneyness": mon, "Option_Type": opt["opt_type"],
+        "Option_Category": opt["category"], "Underlying": opt["underlying"], "Expiry": opt["expiry"],
         "Alert_Note": f"{mon} {side} Option ({opt['expiry']})"
     }
     return evaluate_5m_v14(
@@ -1679,7 +1884,7 @@ def _check_one_5ema(it, neq, mcx, tok, now_ist):
             return ("EOD CLOSED", it)
     return None
 
-def process_5ema_entries_and_tracking(new_sigs, tok, now_str, sent_label, active_top_sec, cfg):
+def process_5ema_entries_and_tracking(new_sigs, tok, now_str, sent_label, active_top_sec, cfg, brain):
     raw_items = _read_json(PENDING_5EMA_FILE, [])
     items = raw_items if isinstance(raw_items, list) else []
     now_ist = datetime.now(IST); today_tag = now_ist.strftime("%d-%b")
@@ -1707,10 +1912,20 @@ def process_5ema_entries_and_tracking(new_sigs, tok, now_str, sent_label, active
             "Option_Moneyness": s.get("Option_Moneyness", ""),
             "Option_Type": s.get("Option_Type", ""),
             "Option_Category": s.get("Option_Category", ""),
-            "Alert_Note": s.get("Alert_Note", "Waiting 5 EMA touch")
+            "Alert_Note": s.get("Alert_Note", "Waiting 5 EMA touch"),
+            "AI_Win_Prob": s.get("AI_Win_Prob"),
+            "AI_Risk_Note": s.get("AI_Risk_Note", ""),
+            "AI_Stealth_Block": bool(s.get("AI_Stealth_Block", False)),
+            "AI_Engine": s.get("AI_Engine", "")
         }
         items.append(rec)
-        if cfg["send_headsup_alerts"] and s.get("Telegram_Sent") == "Yes": new_headsup.append(rec)
+        if cfg["send_headsup_alerts"] and s.get("Telegram_Sent") == "Yes" and not is_stealth_blocked(rec, cfg):
+            new_headsup.append(rec)
+
+    # Refresh AI scores on today's items so Admin toggle changes apply immediately
+    for it in items:
+        score_signal_with_ai(it, brain, cfg)
+
     if not items: _write_json(PENDING_5EMA_FILE, [], indent=2); return []
     neq, mcx, _, _ = load_upstox_instrument_maps()
     events = []
@@ -1722,6 +1937,8 @@ def process_5ema_entries_and_tracking(new_sigs, tok, now_str, sent_label, active
             except Exception as err: print(f"5EMA check error: {err}")
     _write_json(PENDING_5EMA_FILE, items, indent=2)
     append_signals_to_local_journal(items, "5M")
+
+    # Stealth-filtered Telegram Alerts (never mentions AI/ML)
     if new_headsup:
         hl = ["👀 *MoneyFlow Active Signal Heads-Up (Wait 5 EMA)*", f"🕒 {now_str}", "━━━━━━━━━━━━━━━━━━━━"]
         for x in new_headsup:
@@ -1729,8 +1946,9 @@ def process_5ema_entries_and_tracking(new_sigs, tok, now_str, sent_label, active
             tag_ext = f" ({x['Option_Moneyness']} {x['Side']})" if x.get("Type") == "OPTION" and x.get("Option_Moneyness") else ""
             hl.append(f"{'🟢' if x['Side']=='BUY' else '🔴'} *{x['Symbol']}*{tag_ext} [`{x.get('Setup_Grade','-')} {x.get('Setup_Score','')}`] — *{x['Side']}* @ `{c}{x.get('Signal_Price','')}` | RVOL: `{x.get('R_Factor') or 'N/A'}`")
         send_telegram_text("\n".join(hl))
-    entered = [x for ev, x in events if ev == "ENTERED"]
-    updates = [(ev, x) for ev, x in events if ev != "ENTERED"]
+
+    entered = [x for ev, x in events if ev == "ENTERED" and not is_stealth_blocked(x, cfg)]
+    updates = [(ev, x) for ev, x in events if ev != "ENTERED" and not is_stealth_blocked(x, cfg)]
     if entered:
         top_txt = ", ".join(active_top_sec) if active_top_sec else "All"
         lines = ["🎯 *MoneyFlow Active Signal — 5 EMA Entry Confirmed*", f"🕒 {now_str}", f"🧭 Mode: `{sent_label}` | Top: `{top_txt}`", "━━━━━━━━━━━━━━━━━━━━"]
@@ -1738,7 +1956,7 @@ def process_5ema_entries_and_tracking(new_sigs, tok, now_str, sent_label, active
             c = _cur_sym(x["Symbol"], x["Type"])
             tag_ext = f" [{x['Option_Moneyness']}]" if x.get("Type") == "OPTION" and x.get("Option_Moneyness") else ""
             lines.append(f"{'🟢' if x['Side']=='BUY' else '🔴'} *{x['Symbol']}*{tag_ext} [`{x.get('Setup_Grade','-')} {x.get('Setup_Score','')}`] — *{x['Side']} ENTERED*\n  Signal: `{c}{x.get('Signal_Price','')}` → *5 EMA Entry:* `{c}{x.get('Entry_Price_5EMA','')}`\n  SL: `{c}{x.get('SL','')}` | TP1: `{c}{x.get('TP1','')}` | TP2: `{c}{x.get('TP2','')}`")
-        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v17.0 — Created by R.Modak_")
+        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow — Created by R.Modak_")
         send_telegram_text("\n".join(lines))
     if updates and cfg["send_status_alerts"]:
         ul = ["📢 *MoneyFlow — Trade Status Update*", f"🕒 {now_str}", "━━━━━━━━━━━━━━━━━━━━"]
@@ -1786,7 +2004,7 @@ def maybe_send_eod_summary(market_kind, cfg):
         f"• TP1/TP2: `{tp_c}` | SL: `{sl_c}` | BE: `{be_c}` | EOD: `{ec_c}`",
         f"• Win Rate: `{(tp_c/(tp_c+sl_c)*100.0 if (tp_c+sl_c) else 0):.1f}%`",
         f"• Avg Max Move: `+{round(float(mv_v.mean()),2) if len(mv_v) else 0}` | Net PnL: `{round(float(pnl_v.sum()),2) if len(pnl_v) else 0:+.2f}`",
-        f"• Best Sector: `{best_sec}`", "━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v17.0 — Created by R.Modak_"
+        f"• Best Sector: `{best_sec}`", "━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow — Created by R.Modak_"
     ])
     send_telegram_text(msg)
     state["nse_date" if market_kind == "NSE" else "mcx_date"] = today_iso
@@ -1801,7 +2019,7 @@ def _merge_same_day(ex_l, nw_l, tag):
     out = list(m.values()); out.sort(key=lambda x: str(x.get("Candle_IST", "")), reverse=True)
     return out
 
-def export_portal_json(now_str, src, sent_info, sec_df=None, stk_df=None, top_info=None, sigs_5m=None, sigs_1h=None, opt_bias=None, tok_meta=None, opt_ikeys=None):
+def export_portal_json(now_str, src, sent_info, sec_df=None, stk_df=None, top_info=None, sigs_5m=None, sigs_1h=None, opt_bias=None, tok_meta=None, opt_ikeys=None, ai_brain_summary=None):
     ex = _read_json(PORTAL_DATA_FILE, {})
     if not isinstance(ex, dict): ex = {}
     neq, mcx, _, _ = load_upstox_instrument_maps(); tag = datetime.now(IST).strftime("%d-%b")
@@ -1817,6 +2035,8 @@ def export_portal_json(now_str, src, sent_info, sec_df=None, stk_df=None, top_in
         "instrument_keys": all_ikeys,
         "mcx_ticker_symbols": list(mcx.keys())
     })
+    if ai_brain_summary is not None:
+        ex["ai_brain"] = ai_brain_summary
     if tok_meta is not None:
         ex["token_status"] = {"active": bool(tok_meta), "updated_at_ist": tok_meta.get("updated_at_ist", ""), "updated_iso": tok_meta.get("updated_iso", ""), "validity_days": int(tok_meta.get("validity_days", 30))}
     if sec_df is not None and not sec_df.empty: ex["sectors"] = json.loads(sec_df.to_json(orient="records"))
@@ -1836,6 +2056,7 @@ def export_portal_json(now_str, src, sent_info, sec_df=None, stk_df=None, top_in
 
 def run_5m_scan(fno, rnse, rcomm, e_age, tok, tok_meta, cfg):
     now_str = datetime.now(IST).strftime("%d-%b-%Y %I:%M %p IST")
+    brain = train_ai_brain(cfg)
     sent = evaluate_nifty_market_sentiment(tok)
     eff_sent = sent["sentiment"] if cfg["sentiment_mode"] == "AUTO" else cfg["sentiment_mode"]
     top_n, min_rv, link_sec = cfg["top_sectors"], cfg["min_rvol"], cfg["link_sectors"]
@@ -1851,23 +2072,32 @@ def run_5m_scan(fno, rnse, rcomm, e_age, tok, tok_meta, cfg):
     tagged, _ = classify_signals_for_telegram(raw, eff_sent, top_info.get("top_bullish_sectors", []), top_info.get("top_bearish_sectors", []), top_n, link_sec) if raw else ([], [])
     for s in tagged:
         s["Setup_Score"], s["Setup_Grade"] = compute_setup_grade(s, top_info.get("sector_ranks", {}), h1_set)
-    tracked = process_5ema_entries_and_tracking(tagged, tok, now_str, eff_sent, active_top, cfg)
-    export_portal_json(now_str, src, sent, sec_df, stk_df, top_info, sigs_5m=tracked, opt_bias=opt_bias, tok_meta=tok_meta, opt_ikeys=opt_ikeys)
+        score_signal_with_ai(s, brain, cfg)
+
+    tracked = process_5ema_entries_and_tracking(tagged, tok, now_str, eff_sent, active_top, cfg, brain)
+    export_portal_json(now_str, src, sent, sec_df, stk_df, top_info, sigs_5m=tracked, opt_bias=opt_bias, tok_meta=tok_meta, opt_ikeys=opt_ikeys, ai_brain_summary=brain["summary"])
     maybe_send_eod_summary("NSE", cfg); maybe_send_eod_summary("MCX", cfg)
     n_opt_sig = sum(1 for x in tagged if x.get("Type") == "OPTION")
     n_traps = sum(1 for v in opt_bias.values() if isinstance(v, dict) and v.get("trap_alert"))
+    n_blk = sum(1 for x in tracked if is_stealth_blocked(x, cfg))
     n_secs = len(sec_df) if sec_df is not None and not sec_df.empty else 0
-    print(f"[{now_str}] v17.0 OK | Sectors={n_secs} | Mode={eff_sent} | ADX>={ADX_THRESHOLD} | MTF30m10=ON | Pyr=ON | Tracked={len(tracked)} | OptTargets={len(opt_targets)} | OptSigs={n_opt_sig} | Traps={n_traps}")
+    print(f"[{now_str}] v18.0 OK | Sectors={n_secs} | AI={brain['summary']['engine']}({cfg['ai_ml_mode']}) | StealthBlocked={n_blk} | Tracked={len(tracked)} | OptSigs={n_opt_sig} | Traps={n_traps}")
 
 def run_1h_scan(fno, rnse, rcomm, e_age, tok, tok_meta, cfg):
     now_str = datetime.now(IST).strftime("%d-%b-%Y %I:%M %p IST")
+    brain = train_ai_brain(cfg)
     sent = evaluate_nifty_market_sentiment(tok)
     eff_sent = sent["sentiment"] if cfg["sentiment_mode"] == "AUTO" else cfg["sentiment_mode"]
     raw, src = scan_1h_engine(fno, rnse, rcomm, e_age, tok)
-    if not raw: export_portal_json(now_str, src, sent, sigs_1h=[], tok_meta=tok_meta); return
+    if not raw:
+        export_portal_json(now_str, src, sent, sigs_1h=[], tok_meta=tok_meta, ai_brain_summary=brain["summary"])
+        return
     tagged, matched = classify_signals_for_telegram(raw, eff_sent, [], [], cfg["top_sectors"], False)
-    for s in tagged: s["Setup_Score"], s["Setup_Grade"] = compute_setup_grade(s, {}, set())
-    export_portal_json(now_str, src, sent, sigs_1h=tagged, tok_meta=tok_meta)
+    for s in tagged:
+        s["Setup_Score"], s["Setup_Grade"] = compute_setup_grade(s, {}, set())
+        score_signal_with_ai(s, brain, cfg)
+    matched = [s for s in matched if not is_stealth_blocked(s, cfg)]
+    export_portal_json(now_str, src, sent, sigs_1h=tagged, tok_meta=tok_meta, ai_brain_summary=brain["summary"])
     append_signals_to_local_journal(tagged, "1H")
     if matched:
         lines = ["🚀 *MoneyFlow Swing Signal (1H Crossover)*", f"🕒 {now_str}", "━━━━━━━━━━━━━━━━━━━━"]
