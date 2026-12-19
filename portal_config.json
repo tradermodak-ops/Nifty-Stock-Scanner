@@ -1,5 +1,5 @@
 {
-  "config_version": 1797704282936,
+  "config_version": 1797708346365,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_rvol": 2,
@@ -124,6 +124,21 @@
       "days": 90,
       "price": 7999,
       "active": true
+    }
+  ],
+  "trial_enabled": true,
+  "trial_mode": "AUTO",
+  "trial_days": 3,
+  "trial_market_access": "NSE",
+  "coupons": [
+    {
+      "id": "cpn_welcome",
+      "code": "WELCOME100",
+      "type": "FLAT",
+      "value": 100,
+      "min_amount": 400,
+      "expiry": "",
+      "active": false
     }
   ],
   "ai_ml_enabled": true,
