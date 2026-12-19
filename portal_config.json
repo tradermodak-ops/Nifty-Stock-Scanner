@@ -1,5 +1,5 @@
 {
-  "config_version": 1797703780532,
+  "config_version": 1797704075829,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_rvol": 2,
@@ -33,7 +33,6 @@
       "instruments": [
         "STOCK",
         "INDEX",
-        "FUTURE",
         "OPTION",
         "COMMODITY"
       ],
@@ -52,7 +51,6 @@
       "instruments": [
         "STOCK",
         "INDEX",
-        "FUTURE",
         "OPTION"
       ],
       "max_per_symbol": 2,
@@ -69,7 +67,6 @@
       "instruments": [
         "STOCK",
         "INDEX",
-        "FUTURE",
         "OPTION",
         "COMMODITY"
       ],
