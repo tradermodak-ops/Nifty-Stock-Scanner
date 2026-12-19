@@ -1,8 +1,10 @@
-// MoneyFlow Portal v18.0 — Vercel Serverless API (Stealth AI + Admin Controls)
-// Features: Server-Side Stealth AI Stripping & Filtering (100% Invisible to Viewer Users)
-//           Level 2 Admin-Only SL Post-Mortem Coach (Gemini API + Quantitative Fallback)
-//           1-Minute Live Option Chain OI & Writer Trap/Unwinding Engine (50s Server Cache)
-//           Real-Time Indicator Webhook + User Access Manager + Global Locked Admin Config
+// MoneyFlow Portal v19.0 — Vercel Serverless API (Stealth AI + Admin Controls)
+// Upgrades in v19.0:
+//   - Gemini Post-Mortem 4096 Token Output + Thinking-Part Filter (No More Cut-Off Reports)
+//   - Auto-Save Last Post-Mortem Report (ai_postmortem_last.json) + Send to Telegram Action
+//   - Live GitHub Actions Scan Status Checker (action: get_scan_status)
+//   - Admin Dynamic TP1 R:R & Early Breakeven R:R Controls
+//   - Server-Side Stealth Isolation (AI/ML & Unmapped Alerts 100% Hidden from Viewer Users)
 // Created by R.Modak, Chandrakona Town
 
 const crypto = require("crypto");
@@ -22,6 +24,7 @@ const TOKEN_VAULT_FILE = "upstox_token.enc";
 const CONFIG_FILE      = "portal_config.json";
 const USERS_FILE       = "portal_users.json";
 const TV_SIGNALS_FILE  = "tv_signals.json";
+const AI_PM_FILE       = "ai_postmortem_last.json";
 
 const JOURNAL_COLUMNS = [
   "Signal_ID","Date_IST","Candle_Time_IST","Logged_At_IST","Timeframe","Type","Sector","Symbol","Side",
@@ -36,6 +39,8 @@ const DEFAULT_CONFIG = {
   top_sectors: 5,
   min_rvol: 0.0,
   risk_per_trade: 1000,
+  tp1_rr: 2.0,                 // Dynamic TP1 Risk:Reward (1.0 - 4.0)
+  early_be_rr: 0.0,            // 0 = Move SL to Cost at TP1 | >0 = Move SL to Cost early at this R
   link_sectors: true,
   nse_open: "09:15",
   nse_close: "15:30",
@@ -50,10 +55,10 @@ const DEFAULT_CONFIG = {
   data_source_pref: "AUTO",
   // --- ADMIN-ONLY STEALTH AI CONTROLS (NEVER EXPOSED TO VIEWER USERS) ---
   ai_ml_enabled: true,
-  ai_ml_mode: "SHADOW",        // "SHADOW" (Admin sees score only) | "STEALTH_FILTER" (Silently filters weak signals for users/TG)
-  ai_min_win_prob: 55,         // 20 - 90 (%)
-  ai_postmortem_enabled: true, // Master ON/OFF for Level 2 SL Post-Mortem
-  ai_postmortem_lang: "BN"     // "BN" (Bengali) | "EN" (English)
+  ai_ml_mode: "SHADOW",
+  ai_min_win_prob: 55,
+  ai_postmortem_enabled: true,
+  ai_postmortem_lang: "BN"
 };
 
 let cachedToken      = { token: null, meta: {}, ts: 0 };
@@ -61,6 +66,7 @@ let cachedCfg        = { data: null, ts: 0 };
 let cachedUsers      = { data: null, sha: null, ts: 0 };
 let cachedTv         = { data: [], ver: 0, ts: 0 };
 let cachedPortalBase = { data: null, ts: 0 };
+let cachedPm         = { data: null, ts: 0 };
 let cachedLiveOi     = { data: null, ts: 0, date_iso: "", updated_at_ist: "" };
 let liveOiPeaks      = { date_iso: "", peaks: {} };
 
@@ -166,7 +172,7 @@ function fernetDecrypt(tok, secret) {
 
 // --- GITHUB REST HELPERS ---
 function ghHdr() {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v18.0" };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v19.0" };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -191,8 +197,8 @@ async function ghPut(fn, str, msg, sha = null) {
 function istTodayIso() {
   return new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
 }
-function istNow() {
-  const d = new Date(Date.now() + 5.5 * 3600000);
+function formatMsToIst(ms) {
+  const d = new Date(ms + 5.5 * 3600000);
   const mo = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const dd = String(d.getUTCDate()).padStart(2, "0"), yy = d.getUTCFullYear();
   let hr = d.getUTCHours(); const mn = String(d.getUTCMinutes()).padStart(2, "0"), ap = hr >= 12 ? "PM" : "AM"; hr = hr % 12 || 12;
@@ -202,6 +208,11 @@ function istNow() {
     candle: `${dd}-${mo[d.getUTCMonth()]} ${String(d.getUTCHours()).padStart(2, "0")}:${mn}`,
     iso: `${yy}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${dd}T${String(d.getUTCHours()).padStart(2, "0")}:${mn}:${String(d.getUTCSeconds()).padStart(2, "0")}+05:30`
   };
+}
+function istNow() { return formatMsToIst(Date.now()); }
+function formatIsoToIstShort(isoStr) {
+  const ms = Date.parse(isoStr || "");
+  return isNaN(ms) ? "—" : formatMsToIst(ms).short;
 }
 function parseDispDateMs(str) {
   const m = String(str || "").trim().match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
@@ -253,6 +264,13 @@ async function loadPortalBase(fresh = false) {
   const { text } = await ghGet(PORTAL_DATA_FILE);
   const parsed = safeJsonParse(text, null);
   if (parsed) cachedPortalBase = { data: parsed, ts: Date.now() };
+  return parsed;
+}
+async function loadLastPostMortem(fresh = false) {
+  if (!fresh && cachedPm.data && (Date.now() - cachedPm.ts) < 60000) return cachedPm.data;
+  const { text } = await ghGet(AI_PM_FILE);
+  const parsed = safeJsonParse(text, null);
+  if (parsed) cachedPm = { data: parsed, ts: Date.now() };
   return parsed;
 }
 function isUserExpired(u) {
@@ -334,9 +352,7 @@ async function upQuotesFull(keys, tok) {
 
 async function fetchLiveOptionChains1m(tok, force = false) {
   const todayIso = istTodayIso();
-  if (liveOiPeaks.date_iso !== todayIso) {
-    liveOiPeaks = { date_iso: todayIso, peaks: {} };
-  }
+  if (liveOiPeaks.date_iso !== todayIso) liveOiPeaks = { date_iso: todayIso, peaks: {} };
   if (!force && cachedLiveOi.data && cachedLiveOi.date_iso === todayIso && (Date.now() - cachedLiveOi.ts) < 50000) {
     return { ok: true, option_chain_bias: cachedLiveOi.data, updated_at_ist: cachedLiveOi.updated_at_ist, source: "Upstox 1m Cache", cached: true };
   }
@@ -380,8 +396,7 @@ async function fetchLiveOptionChains1m(tok, force = false) {
       const cq = st.ce_ikey ? qmap[st.ce_ikey] : null;
       const pq = st.pe_ikey ? qmap[st.pe_ikey] : null;
 
-      const oldCeOi = Number(st.ce_oi || 0);
-      const oldPeOi = Number(st.pe_oi || 0);
+      const oldCeOi = Number(st.ce_oi || 0), oldPeOi = Number(st.pe_oi || 0);
       const ceOi = (cq && cq.oi >= 0 && (cq.oi > 0 || cq.ltp > 0)) ? cq.oi : oldCeOi;
       const peOi = (pq && pq.oi >= 0 && (pq.oi > 0 || pq.ltp > 0)) ? pq.oi : oldPeOi;
       const ceLtp = (cq && cq.ltp > 0) ? +cq.ltp.toFixed(2) : Number(st.ce_ltp || 0);
@@ -389,14 +404,12 @@ async function fetchLiveOptionChains1m(tok, force = false) {
 
       const cePrev = (st.ce_prev_oi != null) ? Number(st.ce_prev_oi) : (oldCeOi - Number(st.ce_chg || 0));
       const pePrev = (st.pe_prev_oi != null) ? Number(st.pe_prev_oi) : (oldPeOi - Number(st.pe_chg || 0));
-      const ceChg = Math.round(ceOi - cePrev);
-      const peChg = Math.round(peOi - pePrev);
+      const ceChg = Math.round(ceOi - cePrev), peChg = Math.round(peOi - pePrev);
 
       const ceOpen = Number(st.ce_open_oi != null ? st.ce_open_oi : (oldCeOi || ceOi));
       const peOpen = Number(st.pe_open_oi != null ? st.pe_open_oi : (oldPeOi || peOi));
 
-      const cePkKey = `${sym}|${st.strike}|CE`;
-      const pePkKey = `${sym}|${st.strike}|PE`;
+      const cePkKey = `${sym}|${st.strike}|CE`, pePkKey = `${sym}|${st.strike}|PE`;
       const cePeak = Math.max(Number(st.ce_peak_oi || 0), Number(liveOiPeaks.peaks[cePkKey] || 0), ceOi, ceOpen, Number(cq?.oi_day_high || 0));
       const pePeak = Math.max(Number(st.pe_peak_oi || 0), Number(liveOiPeaks.peaks[pePkKey] || 0), peOi, peOpen, Number(pq?.oi_day_high || 0));
       liveOiPeaks.peaks[cePkKey] = cePeak;
@@ -486,7 +499,7 @@ async function yfQuotes(syms) {
   return out;
 }
 
-// --- LEVEL 2: ADMIN-ONLY SL POST-MORTEM & GEMINI COACH ---
+// --- LEVEL 2: ADMIN-ONLY SL POST-MORTEM & GEMINI COACH (4096 TOKENS, NO CUT-OFF) ---
 function summarizeJournalForPostMortem(allRows, lookbackDays = 7) {
   const todayMs = Date.parse(istTodayIso() + "T00:00:00Z");
   const cutoff = todayMs - Math.max(0, lookbackDays - 1) * 86400000;
@@ -542,7 +555,6 @@ function summarizeJournalForPostMortem(allRows, lookbackDays = 7) {
     return "RVOL 1.8x+";
   };
 
-  // Near-miss analysis: trades that moved >= 1.0R towards TP1 before hitting SL
   let nearMissCount = 0, avgMaxR = 0, maxRCount = 0;
   for (const r of slRows) {
     const ep = parseFloat(r.Entry_Price_5EMA || r.Signal_Price);
@@ -571,9 +583,9 @@ function summarizeJournalForPostMortem(allRows, lookbackDays = 7) {
     by_adx: bucketStats(closed, getAdxBucket),
     by_rvol: bucketStats(closed, getRvolBucket),
     by_type: bucketStats(closed, r => r.Type || "STOCK"),
-    recent_sl_samples: slRows.slice(0, 18).map(r => ({
+    recent_sl_samples: slRows.slice(0, 15).map(r => ({
       date: r.Date_IST, time: r.Candle_Time_IST, sym: r.Symbol, type: r.Type, sector: r.Sector, side: r.Side,
-      adx: r.ADX, rvol: r.R_Factor, max_move: r.Max_Move_Pts, tp1_gap: r.Dist_To_TP1_Before_SL, note: r.Alert_Note
+      adx: r.ADX, rvol: r.R_Factor, max_move: r.Max_Move_Pts, tp1_gap: r.Dist_To_TP1_Before_SL
     }))
   };
 }
@@ -587,23 +599,21 @@ function buildFallbackPostMortem(stats, lang) {
     return [
       `### Quantitative SL Post-Mortem (Last ${stats.lookback_days} Days)`,
       `- **Overview:** ${stats.closed_trades} closed trades | **TP Hits:** ${stats.tp_hits} | **SL Hits:** ${stats.sl_hits} | **Win Rate:** ${stats.win_rate_pct}%`,
-      `- **Near-Miss SLs (>=1.0R before reversal):** ${stats.near_miss_sl_count} trades (Avg Max Move on SL trades: ${stats.avg_max_r_on_sl}R). ${stats.near_miss_sl_count >= 3 ? "Consider tightening partial booking or moving SL to cost at 1.2R-1.5R." : "SL hits mostly failed quickly — entry timing/filter tightening helps most."}`,
+      `- **Near-Miss SLs (>=1.0R before reversal):** ${stats.near_miss_sl_count} trades (Avg Max Move on SL trades: ${stats.avg_max_r_on_sl}R). ${stats.near_miss_sl_count >= 3 ? "Consider lowering TP1 to 1.5R or enabling Early Breakeven at 1.0R." : "SL hits mostly failed quickly — tighten weak session/sector filtering."}`,
       worstSec ? `- **Highest SL Sector:** ${worstSec.key} (${worstSec.sl} SL / ${worstSec.tp} TP${worstSec.win_rate != null ? `, ${worstSec.win_rate}% WR` : ""}).` : "",
       worstTime ? `- **Highest SL Session:** ${worstTime.key} (${worstTime.sl} SL / ${worstTime.tp} TP).` : "",
       worstAdx ? `- **Weakest ADX Bucket:** ${worstAdx.key} (${worstAdx.sl} SL / ${worstAdx.tp} TP).` : "",
-      worstRvol ? `- **Weakest RVOL Bucket:** ${worstRvol.key} (${worstRvol.sl} SL / ${worstRvol.tp} TP).` : "",
-      `- **Next Action:** Keep Level-1 ML in SHADOW mode until 40+ closed trades accumulate, then switch to STEALTH_FILTER at 55-60% threshold. *(Add GEMINI_API_KEY in Vercel Environment Variables to enable deep Gemini AI narrative coaching.)*`
+      worstRvol ? `- **Weakest RVOL Bucket:** ${worstRvol.key} (${worstRvol.sl} SL / ${worstRvol.tp} TP).` : ""
     ].filter(Boolean).join("\n");
   }
   return [
     `### কোয়ান্টিটেটিভ SL ও নন-টার্গেট পোস্ট-মর্টেম (গত ${stats.lookback_days} দিন)`,
     `- **সারাংশ:** মোট ক্লোজড ট্রেড **${stats.closed_trades}টি** | TP হিট: **${stats.tp_hits}** | SL হিট: **${stats.sl_hits}** | Win Rate: **${stats.win_rate_pct}%**`,
-    `- **Near-Miss SL (১.০R+ গিয়েও ঘুরে SL হিট):** **${stats.near_miss_sl_count}টি** (SL ট্রেডে গড় ম্যাক্স মুভ: **${stats.avg_max_r_on_sl}R**)। ${stats.near_miss_sl_count >= 3 ? "অনেক ট্রেড ১.২R–১.৫R পর্যন্ত গিয়ে ফিরে এসেছে — TP1 বা ব্রেকইভেন কিছুটা আগে আনলে SL কমবে।" : "বেশিরভাগ SL শুরুতেই ফেইল করেছে — দুর্বল ADX বা লো-RVOL ফিল্টার করা সবচেয়ে কার্যকর হবে।"}`,
+    `- **Near-Miss SL (১.০R+ গিয়েও ঘুরে SL হিট):** **${stats.near_miss_sl_count}টি** (SL ট্রেডে গড় ম্যাক্স মুভ: **${stats.avg_max_r_on_sl}R**)। ${stats.near_miss_sl_count >= 3 ? "অ্যাডমিন প্যানেলে TP1 R:R কমিয়ে 1.5R বা Early Breakeven 1.0R সেট করলে SL অনেক কমবে।" : "বেশিরভাগ SL শুরুতেই ফেইল করেছে — দুর্বল সেশন/সেক্টরে STEALTH FILTER কার্যকর হবে।"}`,
     worstSec ? `- **সর্বাধিক SL হওয়া সেক্টর:** **${worstSec.key}** (${worstSec.sl}টি SL / ${worstSec.tp}টি TP${worstSec.win_rate != null ? `, Win ${worstSec.win_rate}%` : ""})।` : "",
     worstTime ? `- **সর্বাধিক SL হওয়া সময়:** **${worstTime.key}** (${worstTime.sl}টি SL / ${worstTime.tp}টি TP)।` : "",
     worstAdx ? `- **দুর্বল ADX রেঞ্জ:** **${worstAdx.key}** (${worstAdx.sl}টি SL / ${worstAdx.tp}টি TP)।` : "",
-    worstRvol ? `- **দুর্বল RVOL রেঞ্জ:** **${worstRvol.key}** (${worstRvol.sl}টি SL / ${worstRvol.tp}টি TP)।` : "",
-    `- **পরবর্তী পদক্ষেপ:** জার্নালে ৪০+ ক্লোজড ট্রেড হলে Admin প্যানেল থেকে ML Mode **STEALTH_FILTER (55%–60%)** চালু করতে পারেন। *(গভীর Gemini AI বিশ্লেষণের জন্য Vercel Environment Variables-এ \`GEMINI_API_KEY\` যোগ করুন।)*`
+    worstRvol ? `- **দুর্বল RVOL রেঞ্জ:** **${worstRvol.key}** (${worstRvol.sl}টি SL / ${worstRvol.tp}টি TP)।` : ""
   ].filter(Boolean).join("\n");
 }
 
@@ -612,18 +622,18 @@ async function runGeminiPostMortem(stats, aiBrain, lang) {
     return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
   }
   const langRule = lang === "EN"
-    ? "Write the entire report in clear, concise professional English."
-    : "Write the entire report in clear, practical Bengali (বাংলা), keeping trading terms like SL, TP1, ADX, RVOL, Breakout in English.";
+    ? "Write the entire report in clear, concise professional English (max 320 words)."
+    : "Write the entire report in clear, crisp Bengali (বাংলা) within 260-340 words, keeping trading terms like SL, TP1, ADX, RVOL, Breakeven in English.";
 
   const prompt = [
     "You are an institutional quantitative trading risk coach auditing the Admin's automated trade journal for MoneyFlow Portal (NSE F&O, Indices, MCX Commodities & Options).",
     langRule,
-    "Analyze ONLY the actual data below. Do not invent numbers.",
-    "Structure your response into 4 concise bullet sections:",
-    "1. **SL হওয়ার মূল ৩টি কারণ (Top SL Root Causes)** — identify exact weak time windows, ADX/RVOL ranges, or sectors.",
-    "2. **টার্গেট না আসার বিশ্লেষণ (Near-Miss & Target Audit)** — analyze avg_max_r_on_sl and near_miss_sl_count to tell if TP1 (2R) is realistic or needs earlier trailing.",
-    "3. **সঠিক অ্যাডমিন সেটিংস ও ML পরামর্শ (Actionable Parameter Tuning)** — recommend exact Min Win Prob %, RVOL, or session caution.",
-    "4. **আগামী সেশনের ৩টি সুনির্দিষ্ট নিয়ম (Next Session Checklist)**.",
+    "Analyze ONLY the actual JSON data below. Do not invent numbers. Complete all 4 sections concisely without cutting off.",
+    "Format strictly in 4 short markdown sections:",
+    "### 1. SL হওয়ার মূল ৩টি কারণ (Top SL Root Causes)",
+    "### 2. টার্গেট না আসার বিশ্লেষণ (Near-Miss & TP1 Audit)",
+    "### 3. অ্যাডমিন প্যারামিটার ও ML পরামর্শ (TP1 R:R, Early Breakeven, Min Win Prob %)",
+    "### 4. আগামী সেশনের ৩টি অ্যাকশন রুল (Next Session Rules)",
     "",
     "JOURNAL STATS JSON:",
     JSON.stringify(stats),
@@ -642,17 +652,19 @@ async function runGeminiPostMortem(stats, aiBrain, lang) {
         },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 1400 }
+          generationConfig: { maxOutputTokens: 4096 }
         })
       });
       if (r.ok) {
         const j = await r.json();
-        const txt = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+        const parts = j?.candidates?.[0]?.content?.parts || [];
+        const finalParts = parts.filter(p => !p.thought && typeof p.text === "string");
+        const txt = (finalParts.length ? finalParts : parts).map(p => p.text || "").join("").trim();
         if (txt) return { report: txt, engine: `Gemini AI (${model})` };
         lastErr = `${model}: empty response`;
       } else {
         const errBody = await r.text().catch(() => "");
-        lastErr = `${model} HTTP ${r.status}${errBody ? " - " + errBody.slice(0, 120) : ""}`;
+        lastErr = `${model} HTTP ${r.status}${errBody ? " - " + errBody.slice(0, 110) : ""}`;
       }
     } catch (e) {
       lastErr = `${model}: ${e.message}`;
@@ -705,7 +717,7 @@ module.exports = async (req, res) => {
     if (req.method === "POST") {
       const b = typeof req.body === "string" ? safeJsonParse(req.body, {}) : (req.body || {});
 
-      // 1. TRADINGVIEW / INDICATOR WEBHOOK
+      // 1. TRADINGVIEW / INDICATOR WEBHOOK (ALWAYS ACTIVE IN BACKGROUND)
       if (req.query.action === "tv_webhook" || b.action === "tv_webhook") {
         const sec = String(req.query.secret || b.secret || "").trim();
         if (!sec || sec !== WEBHOOK_SECRET) {
@@ -820,14 +832,59 @@ module.exports = async (req, res) => {
         }
         const stats = summarizeJournalForPostMortem(rows, days);
         const aiRes = await runGeminiPostMortem(stats, pBase?.ai_brain || null, lang);
-        return res.status(200).json({
+        const savedObj = {
           ok: true,
           generated_at_ist: istNow().display,
           engine: aiRes.engine,
           gemini_connected: Boolean(GEMINI_API_KEY),
+          lookback_days: days,
+          lang,
           stats,
           report: aiRes.report
-        });
+        };
+        cachedPm = { data: savedObj, ts: Date.now() };
+        await ghPut(AI_PM_FILE, JSON.stringify(savedObj, null, 2), "Save SL Post-Mortem report [skip ci]").catch(() => {});
+        return res.status(200).json(savedObj);
+      }
+
+      if (b.action === "send_postmortem_telegram") {
+        let rep = String(b.report || "").trim();
+        let meta = String(b.meta || "").trim();
+        if (!rep) {
+          const saved = await loadLastPostMortem(true);
+          rep = String(saved?.report || "").trim();
+          meta = saved ? `${saved.engine} • ${saved.generated_at_ist}` : "";
+        }
+        if (!rep) return res.status(400).json({ ok: false, error: "No Post-Mortem report available to send." });
+        const msg = [
+          `🧠 *MoneyFlow Admin SL Post-Mortem*`,
+          meta ? `_${meta}_` : `🕒 ${istNow().display}`,
+          "━━━━━━━━━━━━━━━━━━━━",
+          rep
+        ].join("\n");
+        const sent = await sendTelegramChunks(msg);
+        return res.status(sent.ok ? 200 : 500).json(sent);
+      }
+
+      if (b.action === "get_scan_status") {
+        try {
+          const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/actions/runs?per_page=5&t=${Date.now()}`, { headers: ghHdr() });
+          if (!r.ok) return res.status(200).json({ ok: false, error: `GitHub HTTP ${r.status}`, runs: [] });
+          const j = await r.json();
+          const runs = (j.workflow_runs || []).slice(0, 5).map(run => ({
+            id: run.id,
+            name: run.name || "Scanner",
+            event: run.event || "",
+            status: run.status || "",           // queued | in_progress | completed
+            conclusion: run.conclusion || "",   // success | failure | cancelled | null
+            created_ist: formatIsoToIstShort(run.created_at),
+            updated_ist: formatIsoToIstShort(run.updated_at),
+            url: run.html_url || ""
+          }));
+          return res.status(200).json({ ok: true, runs, checked_ist: istNow().short });
+        } catch (e) {
+          return res.status(200).json({ ok: false, error: e.message, runs: [] });
+        }
       }
 
       if (b.action === "clear_tv_signals") {
@@ -843,12 +900,19 @@ module.exports = async (req, res) => {
         const safeRvol = isNaN(rvolIn) ? 0 : Math.min(10, Math.max(0, rvolIn));
         const probIn = (inc.ai_min_win_prob !== undefined && inc.ai_min_win_prob !== "") ? Number(inc.ai_min_win_prob) : Number(cur.ai_min_win_prob ?? 55);
         const safeProb = isNaN(probIn) ? 55 : Math.min(90, Math.max(20, Math.round(probIn)));
+        const tp1In = (inc.tp1_rr !== undefined && inc.tp1_rr !== "") ? Number(inc.tp1_rr) : Number(cur.tp1_rr ?? 2.0);
+        const safeTp1 = isNaN(tp1In) ? 2.0 : +Math.min(4.0, Math.max(1.0, tp1In)).toFixed(2);
+        const ebeIn = (inc.early_be_rr !== undefined && inc.early_be_rr !== "") ? Number(inc.early_be_rr) : Number(cur.early_be_rr ?? 0.0);
+        const safeEbe = isNaN(ebeIn) ? 0.0 : +Math.min(3.0, Math.max(0.0, ebeIn)).toFixed(2);
+
         const nextCfg = {
           config_version: Date.now(),
           sentiment_mode: ["AUTO", "BULLISH", "BEARISH", "ALL"].includes(String(inc.sentiment_mode).toUpperCase()) ? String(inc.sentiment_mode).toUpperCase() : cur.sentiment_mode,
           top_sectors: Math.min(10, Math.max(1, Number(inc.top_sectors || cur.top_sectors))),
           min_rvol: safeRvol,
           risk_per_trade: Math.max(100, Number(inc.risk_per_trade || cur.risk_per_trade || 1000)),
+          tp1_rr: safeTp1,
+          early_be_rr: safeEbe,
           link_sectors: Boolean(inc.link_sectors),
           nse_open: String(inc.nse_open || cur.nse_open).trim(),
           nse_close: String(inc.nse_close || cur.nse_close).trim(),
@@ -861,7 +925,6 @@ module.exports = async (req, res) => {
           default_audio_alert: Boolean(inc.default_audio_alert),
           live_5s_default: Boolean(inc.live_5s_default),
           data_source_pref: ["AUTO", "UPSTOX", "YAHOO"].includes(String(inc.data_source_pref).toUpperCase()) ? String(inc.data_source_pref).toUpperCase() : cur.data_source_pref,
-          // Admin-only AI toggles
           ai_ml_enabled: inc.ai_ml_enabled !== undefined ? Boolean(inc.ai_ml_enabled) : Boolean(cur.ai_ml_enabled),
           ai_ml_mode: ["SHADOW", "STEALTH_FILTER"].includes(String(inc.ai_ml_mode || "").toUpperCase()) ? String(inc.ai_ml_mode).toUpperCase() : (cur.ai_ml_mode || "SHADOW"),
           ai_min_win_prob: safeProb,
@@ -924,10 +987,11 @@ module.exports = async (req, res) => {
       }
 
       if (b.action === "get_journal") {
-        const [{ text }, tok, cfg] = await Promise.all([ghGet(JOURNAL_FILE), loadToken(true), loadConfig(true)]);
+        const [{ text }, tok, cfg, lastPm] = await Promise.all([ghGet(JOURNAL_FILE), loadToken(true), loadConfig(true), loadLastPostMortem(false)]);
         return res.status(200).json({
           ok: true, rows: text ? parseCsv(text) : [], config: cfg,
           gemini_connected: Boolean(GEMINI_API_KEY),
+          last_postmortem: lastPm || null,
           token_active: Boolean(tok.token), token_meta: { ...tok.meta, days_left: calcDaysLeft(tok.meta) }
         });
       }
@@ -987,8 +1051,11 @@ module.exports = async (req, res) => {
 
       const act = req.query.action || "data";
       if (act === "data") {
-        const [data, cfg, tok, tv] = await Promise.all([loadPortalBase(true), loadConfig(true), loadToken(), loadTvSignals(true)]);
         const isAdmin = auth.role === "admin";
+        const [data, cfg, tok, tv, lastPm] = await Promise.all([
+          loadPortalBase(true), loadConfig(true), loadToken(), loadTvSignals(true),
+          isAdmin ? loadLastPostMortem(false) : Promise.resolve(null)
+        ]);
         const safeCfg = isAdmin ? cfg : stripAiFromConfig(cfg);
         const safeTv  = isAdmin ? tv.data : tv.data.map(stripAiFromSignal);
 
@@ -996,7 +1063,8 @@ module.exports = async (req, res) => {
           return res.status(200).json({
             ready: false, config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
             role: auth.role, username: auth.username,
-            gemini_connected: isAdmin ? Boolean(GEMINI_API_KEY) : undefined
+            gemini_connected: isAdmin ? Boolean(GEMINI_API_KEY) : undefined,
+            last_postmortem: isAdmin ? lastPm : undefined
           });
         }
 
@@ -1005,11 +1073,11 @@ module.exports = async (req, res) => {
           ? cachedLiveOi.data
           : data.option_chain_bias;
 
-        // Build response with strict server-side stealth isolation for viewer users
         const payload = { ...data, option_chain_bias: mergedOc };
         if (!isAdmin) {
           delete payload.ai_brain;
           delete payload.ai_summary;
+          delete payload.unmapped_others;
           delete payload.token_status;
           payload.signals_5m = filterAndSanitizeSignalsForUser(payload.signals_5m, cfg);
           payload.signals_1h = filterAndSanitizeSignalsForUser(payload.signals_1h, cfg);
@@ -1025,6 +1093,7 @@ module.exports = async (req, res) => {
           username: auth.username,
           expiry: auth.expiry || "",
           gemini_connected: isAdmin ? Boolean(GEMINI_API_KEY) : undefined,
+          last_postmortem: isAdmin ? lastPm : undefined,
           token_status: isAdmin
             ? { active: Boolean(tok.token), updated_at_ist: tMeta.updated_at_ist || "", updated_iso: tMeta.updated_iso || "", validity_days: Number(tMeta.validity_days || 30), days_left: calcDaysLeft(tMeta) }
             : undefined
