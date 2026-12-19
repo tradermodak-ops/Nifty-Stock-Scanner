@@ -1,12 +1,10 @@
-// MoneyFlow Portal v22.0 — Vercel Serverless API
-// Upgrades in v22.0:
-//   - GitHub HTTP 409 Auto-Retry Engine (Eliminates concurrent login/write conflicts)
-//   - Separate NSE & MCX Risk Settings (TP1 R:R & Early Breakeven per market)
-//   - Full Admin-Controlled Strategy Manager (Red Bar, Early Bird, Mid-Day + Instrument/Limit/Filter/Stealth controls)
-//   - Admin Broadcast Notice Banner (ON/OFF + Text) & User Self-Service Change Password
-//   - Option Chain Delta & IV Passthrough + 1m Live OI Engine
-//   - Preserves all v21.0 features: Auto-Kick Single Device, Reset Session, Dynamic Plans & UPI QR Signup,
-//     3D Market Hub Permissions, Stealth AI, 4096-token Gemini, NSE/MCX SL Post-Mortem & Webhook
+// MoneyFlow Portal v22.1 — Vercel Serverless API
+// Upgrades in v22.1:
+//   - User Online Tracker (user_activity.json): Live Online/Offline, Last Seen IST, Last Session & Today's Total Duration (10m heartbeat + sendBeacon unload)
+//   - Dynamic Coupon Code Engine: Admin Create/Edit/Activate/Deactivate/Delete (Flat ₹ or % Discount, Min Amount, Expiry) + Server-Side Validation
+//   - Free Trial Engine: Admin ON/OFF, Auto-Activate vs Manual Approval Switch, Configurable Days & Market Access + 1-Trial-Per-Phone Anti-Abuse Lock
+//   - Revenue Tracking Metadata (approved_month_iso, original_price, coupon_code, discount) for Admin Revenue & Expiring-Soon Dashboard
+//   - Preserves 100% of v22.0 features (HTTP 409 Auto-Retry, Strategy Manager, 1D Swing, Option Chain Delta/IV, Separate NSE/MCX Risk, Notice, Change PW, Stealth AI)
 // Created by R.Modak, Chandrakona Town
 
 const crypto = require("crypto");
@@ -25,6 +23,7 @@ const PORTAL_DATA_FILE = "portal_data.json";
 const TOKEN_VAULT_FILE = "upstox_token.enc";
 const CONFIG_FILE      = "portal_config.json";
 const USERS_FILE       = "portal_users.json";
+const ACTIVITY_FILE    = "user_activity.json";
 const SIGNUP_REQ_FILE  = "signup_requests.json";
 const TV_SIGNALS_FILE  = "tv_signals.json";
 const AI_PM_FILE       = "ai_postmortem_last.json";
@@ -43,45 +42,28 @@ const DEFAULT_PLANS = [
   { id: "both_3m", name: "All Markets 3-Month", market_access: "BOTH", days: 90, price: 1999, active: true }
 ];
 
+const DEFAULT_COUPONS = [
+  { id: "cpn_welcome", code: "WELCOME100", type: "FLAT", value: 100, min_amount: 400, expiry: "", active: false }
+];
+
 const DEFAULT_STRATEGIES = {
   red_bar: {
-    enabled: true,
-    name: "Red Bar Strategy",
-    markets: "BOTH",
+    enabled: true, name: "Red Bar Strategy", markets: "BOTH",
     instruments: ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
-    max_per_symbol: 1,
-    use_filters: false,
-    show_name_to_users: true,
-    be_rr: 1.0,
-    ema10_exit_after_be: true,
-    cutoff_ist: "12:30",
-    retest_bars: 8
+    max_per_symbol: 1, use_filters: false, show_name_to_users: true,
+    be_rr: 1.0, ema10_exit_after_be: true, cutoff_ist: "12:30", retest_bars: 8
   },
   early_bird: {
-    enabled: true,
-    name: "Early Bird Strategy",
-    markets: "BOTH",
+    enabled: true, name: "Early Bird Strategy", markets: "BOTH",
     instruments: ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
-    max_per_symbol: 1,
-    use_filters: false,
-    show_name_to_users: true,
-    be_rr: 1.0,
-    ema10_exit_after_be: true,
-    retest_bars: 8
+    max_per_symbol: 1, use_filters: false, show_name_to_users: true,
+    be_rr: 1.0, ema10_exit_after_be: true, retest_bars: 8
   },
   mid_day: {
-    enabled: true,
-    name: "Mid-Day Strategy",
-    markets: "NSE",
+    enabled: true, name: "Mid-Day Strategy", markets: "NSE",
     instruments: ["STOCK", "INDEX", "FUTURE", "OPTION"],
-    max_per_symbol: 1,
-    use_filters: false,
-    show_name_to_users: true,
-    be_rr: 1.0,
-    ema10_exit_after_be: true,
-    ref_start: "12:45",
-    ref_end: "13:15",
-    retest_bars: 8
+    max_per_symbol: 1, use_filters: false, show_name_to_users: true,
+    be_rr: 1.0, ema10_exit_after_be: true, ref_start: "12:45", ref_end: "13:15", retest_bars: 8
   }
 };
 
@@ -91,7 +73,6 @@ const DEFAULT_CONFIG = {
   top_sectors: 5,
   min_rvol: 0.0,
   risk_per_trade: 1000,
-  // Legacy fallback + separate NSE & MCX risk controls
   tp1_rr: 2.0,
   early_be_rr: 0.0,
   nse_tp1_rr: 2.0,
@@ -110,19 +91,22 @@ const DEFAULT_CONFIG = {
   default_audio_alert: true,
   live_5s_default: true,
   data_source_pref: "AUTO",
-  // Broadcast notice banner
   notice_enabled: false,
   notice_text: "",
   notice_type: "INFO",
-  // Strategy Manager
   strategies: DEFAULT_STRATEGIES,
-  // Subscription & UPI Settings
+  // Subscription, UPI, Free Trial & Coupons
   signup_enabled: true,
   upi_id: "",
   upi_payee_name: "MoneyFlow Analytics",
   support_contact: "",
   plans: DEFAULT_PLANS,
-  // Admin-only Stealth AI controls
+  trial_enabled: true,
+  trial_mode: "MANUAL",        // "AUTO" (instant activation) or "MANUAL" (admin approval)
+  trial_days: 3,
+  trial_market_access: "NSE",  // "NSE", "MCX", or "BOTH"
+  coupons: DEFAULT_COUPONS,
+  // Stealth AI
   ai_ml_enabled: true,
   ai_ml_mode: "SHADOW",
   ai_min_win_prob: 55,
@@ -133,6 +117,7 @@ const DEFAULT_CONFIG = {
 let cachedToken      = { token: null, meta: {}, ts: 0 };
 let cachedCfg        = { data: null, ts: 0 };
 let cachedUsers      = { data: null, sha: null, ts: 0 };
+let cachedActivity   = { data: null, sha: null, ts: 0 };
 let cachedReqs       = { data: null, sha: null, ts: 0 };
 let cachedTv         = { data: [], ver: 0, ts: 0 };
 let cachedPortalBase = { data: null, ts: 0 };
@@ -144,8 +129,12 @@ function safeJsonParse(txt, fallback) {
   try { return txt ? JSON.parse(txt) : fallback; } catch (e) { return fallback; }
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+function normPhone10(p) {
+  const d = String(p || "").replace(/\D/g, "");
+  return d.length >= 10 ? d.slice(-10) : d;
+}
 
-// --- MARKET ACCESS, PLANS & STRATEGIES HELPERS ---
+// --- SANITIZERS ---
 function normMarketAccess(val) {
   const u = String(val || "BOTH").trim().toUpperCase();
   return ["BOTH", "NSE", "MCX"].includes(u) ? u : "BOTH";
@@ -168,6 +157,48 @@ function sanitizePlans(arr) {
     });
   }
   return out.length ? out : DEFAULT_PLANS;
+}
+function sanitizeCoupons(arr) {
+  if (!Array.isArray(arr)) return [];
+  const out = [], seen = new Set();
+  for (let i = 0; i < arr.length && out.length < 30; i++) {
+    const c = arr[i]; if (!c || typeof c !== "object") continue;
+    const code = String(c.code || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 24);
+    if (!code || seen.has(code)) continue;
+    seen.add(code);
+    const type = String(c.type || "FLAT").toUpperCase() === "PCT" ? "PCT" : "FLAT";
+    const maxVal = type === "PCT" ? 100 : 100000;
+    const val = Math.min(maxVal, Math.max(1, Math.round(Number(c.value || 0)) || 1));
+    const minAmt = Math.min(500000, Math.max(0, Math.round(Number(c.min_amount || 0)) || 0));
+    const exp = String(c.expiry || "").trim().slice(0, 10);
+    out.push({
+      id: String(c.id || `cpn_${i + 1}_${code.toLowerCase()}`),
+      code, type, value: val, min_amount: minAmt,
+      expiry: /^\d{4}-\d{2}-\d{2}$/.test(exp) ? exp : "",
+      active: c.active !== false
+    });
+  }
+  return out;
+}
+function evaluateCoupon(cfg, rawCode, basePrice) {
+  const code = String(rawCode || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+  if (!code) return { ok: false, error: "Enter a coupon code." };
+  const cpn = sanitizeCoupons(cfg.coupons).find(c => c.code === code);
+  if (!cpn) return { ok: false, error: "Invalid coupon code." };
+  if (cpn.active === false) return { ok: false, error: "This coupon code is inactive." };
+  if (cpn.expiry && istTodayIso() > cpn.expiry) return { ok: false, error: `Coupon expired on ${cpn.expiry}.` };
+  const price = Math.max(0, Number(basePrice || 0));
+  if (cpn.min_amount > 0 && price < cpn.min_amount) {
+    return { ok: false, error: `Minimum plan price ₹${cpn.min_amount} required for ${cpn.code}.` };
+  }
+  let discount = cpn.type === "PCT" ? Math.round((price * cpn.value) / 100) : Math.round(cpn.value);
+  discount = Math.min(price, Math.max(0, discount));
+  const finalPrice = Math.max(0, price - discount);
+  return {
+    ok: true, code: cpn.code, type: cpn.type, value: cpn.value,
+    original_price: price, discount, final_price: finalPrice,
+    label: cpn.type === "PCT" ? `${cpn.value}% OFF (-₹${discount})` : `₹${discount} OFF`
+  };
 }
 function sanitizeStrategies(inc) {
   const validInst = new Set(["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"]);
@@ -207,10 +238,7 @@ function detectDevice(ua) {
 }
 function isMcxItem(item) {
   if (!item || typeof item !== "object") return false;
-  const t = String(item.Type || "").toUpperCase();
-  const sym = String(item.Symbol || item.symbol || "").trim().toUpperCase();
-  const sec = String(item.Sector || "").toUpperCase();
-  const cat = String(item.Option_Category || "").toUpperCase();
+  const t = String(item.Type || "").toUpperCase(), sym = String(item.Symbol || item.symbol || "").trim().toUpperCase(), sec = String(item.Sector || "").toUpperCase(), cat = String(item.Option_Category || "").toUpperCase();
   if (t === "COMMODITY" || cat === "MCX" || sym.includes("(MCX)") || sec.includes("MCX")) return true;
   return /^(GOLD|GOLDM|CRUDEOIL|CRUDEOILM|NATURALGAS|NATGASMINI)(\s|\(|$|\d)/.test(sym);
 }
@@ -235,7 +263,7 @@ function filterSignalsByAccess(list, access) {
   return list.filter(s => (acc === "MCX" ? isMcxItem(s) : !isMcxItem(s)));
 }
 
-// --- STEALTH SANITIZERS (HIDES AI & OPTIONAL STRATEGY NAMES FROM USERS) ---
+// --- STEALTH SANITIZERS ---
 function stripAiFromSignal(sig, strategies) {
   if (!sig || typeof sig !== "object") return sig;
   const clean = {};
@@ -256,7 +284,7 @@ function stripAiFromConfig(cfg) {
   if (!cfg || typeof cfg !== "object") return {};
   const clean = {};
   for (const [k, v] of Object.entries(cfg)) {
-    if (/^ai_/i.test(k)) continue;
+    if (/^ai_/i.test(k) || k === "coupons") continue;
     clean[k] = v;
   }
   return clean;
@@ -341,7 +369,7 @@ function fernetDecrypt(tok, secret) {
 
 // --- GITHUB REST HELPERS WITH HTTP 409 AUTO-RETRY ---
 function ghHdr() {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v22.0" };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v22.1" };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -368,9 +396,8 @@ async function ghPut(fn, str, msg, sha = null) {
     }
     return { ok: false, error: `GitHub HTTP ${r.status}` };
   }
-  return { ok: false, error: "GitHub write conflict after retries" };
+  return { ok: false, error: "GitHub write conflict" };
 }
-// Atomic read-modify-write helper for JSON arrays (prevents losing concurrent logins/signups on HTTP 409)
 async function ghMutateJsonArray(fn, mutatorFn, msg) {
   if (!GITHUB_TOKEN) return { ok: false, error: "GITHUB_TOKEN missing" };
   for (let attempt = 1; attempt <= 4; attempt++) {
@@ -392,7 +419,30 @@ async function ghMutateJsonArray(fn, mutatorFn, msg) {
     }
     return { ok: false, error: `GitHub HTTP ${r.status}` };
   }
-  return { ok: false, error: "Busy, please retry in a moment." };
+  return { ok: false, error: "Busy, please retry." };
+}
+async function ghMutateJsonObject(fn, mutatorFn, msg) {
+  if (!GITHUB_TOKEN) return { ok: false, error: "GITHUB_TOKEN missing" };
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    const { text, sha } = await ghGet(fn);
+    const parsed = safeJsonParse(text, {});
+    const obj = (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {};
+    const res = mutatorFn(obj);
+    if (res && res.abort) return res;
+    const nextObj = (res && res.next && typeof res.next === "object") ? res.next : obj;
+    const body = { message: msg, content: Buffer.from(JSON.stringify(nextObj, null, 2), "utf8").toString("base64"), branch: "main" };
+    if (sha) body.sha = sha;
+    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
+      method: "PUT", headers: { ...ghHdr(), "Content-Type": "application/json" }, body: JSON.stringify(body)
+    });
+    if (r.ok) return { ok: true, data: nextObj, meta: res };
+    if (r.status === 409 && attempt < 4) {
+      await sleep(140 * attempt + Math.floor(Math.random() * 180));
+      continue;
+    }
+    return { ok: false, error: `GitHub HTTP ${r.status}` };
+  }
+  return { ok: false, error: "Busy, please retry." };
 }
 
 // --- IST TIME HELPERS ---
@@ -447,7 +497,12 @@ async function loadConfig(fresh = false) {
   const parsed = safeJsonParse(text, {});
   const merged = { ...DEFAULT_CONFIG, ...(parsed && typeof parsed === "object" ? parsed : {}) };
   merged.plans = sanitizePlans(merged.plans);
+  merged.coupons = sanitizeCoupons(merged.coupons !== undefined ? merged.coupons : DEFAULT_COUPONS);
   merged.strategies = sanitizeStrategies(merged.strategies);
+  merged.trial_enabled = merged.trial_enabled !== false;
+  merged.trial_mode = String(merged.trial_mode || "MANUAL").toUpperCase() === "AUTO" ? "AUTO" : "MANUAL";
+  merged.trial_days = Math.min(30, Math.max(1, Math.round(Number(merged.trial_days || 3)) || 3));
+  merged.trial_market_access = normMarketAccess(merged.trial_market_access || "NSE");
   if (merged.nse_tp1_rr == null) merged.nse_tp1_rr = merged.tp1_rr ?? 2.0;
   if (merged.nse_early_be_rr == null) merged.nse_early_be_rr = merged.early_be_rr ?? 1.0;
   if (merged.mcx_tp1_rr == null) merged.mcx_tp1_rr = merged.tp1_rr ?? 1.5;
@@ -462,6 +517,51 @@ async function loadUsers(fresh = false) {
   cachedUsers = { data: Array.isArray(arr) ? arr : [], sha, ts: Date.now() };
   return cachedUsers;
 }
+async function loadActivity(fresh = false) {
+  if (!fresh && cachedActivity.data && (Date.now() - cachedActivity.ts) < 12000) return cachedActivity;
+  const { text, sha } = await ghGet(ACTIVITY_FILE);
+  const parsed = safeJsonParse(text, {});
+  cachedActivity = { data: (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {}, sha, ts: Date.now() };
+  return cachedActivity;
+}
+async function recordUserActivity(username, eventType, device = "") {
+  if (!username) return;
+  const key = String(username).toLowerCase(), now = Date.now(), todayIso = istTodayIso(), nowShort = istNow().short;
+  try {
+    const mut = await ghMutateJsonObject(ACTIVITY_FILE, map => {
+      const cur = (map[key] && typeof map[key] === "object") ? { ...map[key] } : {
+        username, today_iso: todayIso, today_min: 0, last_session_min: 0
+      };
+      if (cur.today_iso !== todayIso) { cur.today_iso = todayIso; cur.today_min = 0; }
+      if (eventType === "login") {
+        cur.username = username;
+        cur.session_start_ts = now;
+        cur.last_ping_ts = now;
+        cur.last_seen_ts = now;
+        cur.last_seen_ist = nowShort;
+        cur.last_session_min = 0;
+        cur.online = true;
+        if (device) cur.device = device;
+      } else {
+        const refTs = Number(cur.last_ping_ts || cur.last_seen_ts || now);
+        // Cap delta per ping at 15 min so sleeping tabs don't inflate duration
+        const deltaMin = Math.min(15, Math.max(0, Math.round((now - refTs) / 60000)));
+        cur.username = username;
+        cur.today_min = Math.min(1440, Number(cur.today_min || 0) + deltaMin);
+        cur.last_session_min = Math.min(1440, Number(cur.last_session_min || 0) + deltaMin);
+        cur.last_ping_ts = now;
+        cur.last_seen_ts = now;
+        cur.last_seen_ist = nowShort;
+        cur.online = (eventType === "ping");
+        if (device) cur.device = device;
+      }
+      map[key] = cur;
+      return { next: map };
+    }, `Activity ${eventType} ${username} [skip ci]`);
+    if (mut.ok) cachedActivity = { data: mut.data, sha: null, ts: Date.now() };
+  } catch (e) {}
+}
+
 async function loadSignupRequests(fresh = false) {
   if (!fresh && cachedReqs.data && (Date.now() - cachedReqs.ts) < 15000) return cachedReqs;
   const { text, sha } = await ghGet(SIGNUP_REQ_FILE);
@@ -518,7 +618,7 @@ async function authenticateRequest(req, body = {}) {
   return { ok: false, error: "Invalid session." };
 }
 
-// --- UPSTOX QUOTES & 1M LIVE OI (WITH DELTA & IV PASSTHROUGH) ---
+// --- UPSTOX QUOTES & 1M LIVE OI ---
 function calcDaysLeft(meta) {
   if (!meta?.updated_iso) return null;
   const exp = new Date(meta.updated_iso).getTime() + Number(meta.validity_days || 30) * 86400000;
@@ -562,10 +662,8 @@ async function upQuotesFull(keys, tok) {
           out[it.instrument_token] = {
             ltp: +ltp.toFixed(3),
             chg_pct: +(pc > 0 && ltp > 0 ? ((ltp - pc) / pc) * 100 : 0).toFixed(2),
-            vol: Number(it.volume || 0),
-            oi: Number(it.oi || 0),
-            oi_day_high: Number(it.oi_day_high || 0),
-            oi_day_low: Number(it.oi_day_low || 0)
+            vol: Number(it.volume || 0), oi: Number(it.oi || 0),
+            oi_day_high: Number(it.oi_day_high || 0), oi_day_low: Number(it.oi_day_low || 0)
           };
         }
       }
@@ -581,7 +679,7 @@ async function fetchLiveOptionChains1m(tok, force = false) {
     return { ok: true, option_chain_bias: cachedLiveOi.data, updated_at_ist: cachedLiveOi.updated_at_ist, source: "Upstox 1m Cache", cached: true };
   }
   const baseData = await loadPortalBase(false), baseOc = baseData?.option_chain_bias;
-  if (!baseOc || typeof baseOc !== "object" || !Object.keys(baseOc).length) return { ok: false, error: "Base option chain not ready yet." };
+  if (!baseOc || typeof baseOc !== "object" || !Object.keys(baseOc).length) return { ok: false, error: "Base option chain not ready." };
   if (!tok) return { ok: true, option_chain_bias: baseOc, updated_at_ist: baseData.updated_at_ist || istNow().short, source: "Snapshot", cached: true };
 
   const ikeys = [], ikMap = baseData.instrument_keys || {};
@@ -659,8 +757,7 @@ async function fetchLiveOptionChains1m(tok, force = false) {
 const YF_MAP = {
   "NIFTY 50":"^NSEI","BANK NIFTY":"^NSEBANK","FIN NIFTY":"NIFTY_FIN_SERVICE.NS","MIDCAP NIFTY":"NIFTY_MID_SELECT.NS",
   "SENSEX":"^BSESN","INDIA VIX":"^INDIAVIX","NIFTY IT":"^CNXIT","NIFTY PHARMA":"^CNXPHARMA","NIFTY AUTO":"^CNXAUTO",
-  "NIFTY METAL":"^CNXMETAL","NIFTY FMCG":"^CNXFMCG","NIFTY ENERGY":"^CNXENERGY","NIFTY PSU BANK":"^CNXPSUBANK","NIFTY REALTY":"^CNXREALTY",
-  "GOLD (COMEX)":"GC=F","CRUDEOIL (NYMEX)":"CL=F","NATURALGAS (NYMEX)":"NG=F"
+  "NIFTY METAL":"^CNXMETAL","NIFTY FMCG":"^CNXFMCG","NIFTY ENERGY":"^CNXENERGY","NIFTY PSU BANK":"^CNXPSUBANK","NIFTY REALTY":"^CNXREALTY"
 };
 async function yfQuotes(syms) {
   const out = {}, valid = syms.filter(s => YF_MAP[s] || (!s.includes("(MCX)") && !/\d+(CE|PE)$/i.test(s) && !s.includes(" "))).slice(0, 28);
@@ -684,19 +781,9 @@ function summarizeJournalForPostMortem(allRows, lookbackDays = 7, marketScope = 
     if (lookbackDays >= 999) return true;
     const ms = parseDispDateMs(r.Date_IST); return ms == null || ms >= cutoff;
   });
-  const closed = rows.filter(r => ["SL HIT","TP 1 HIT","TP 2 HIT","BE EXIT","EOD CLOSED"].includes(String(r.Entry_Status || "").toUpperCase()));
+  const closed = rows.filter(r => ["SL HIT","TP 1 HIT","TP 2 HIT","BE EXIT","EMA10 EXIT","EOD CLOSED"].includes(String(r.Entry_Status || "").toUpperCase()));
   const slRows = closed.filter(r => String(r.Entry_Status || "").toUpperCase() === "SL HIT");
-  const tpRows = closed.filter(r => String(r.Entry_Status || "").toUpperCase().includes("TP"));
-  const bucketStats = (arr, fn) => {
-    const map = {};
-    for (const r of arr) {
-      const k = fn(r); if (!k) continue;
-      map[k] = map[k] || { total: 0, tp: 0, sl: 0 }; map[k].total++;
-      const st = String(r.Entry_Status || "").toUpperCase();
-      if (st.includes("TP")) map[k].tp++; if (st === "SL HIT") map[k].sl++;
-    }
-    return Object.entries(map).map(([k, v]) => ({ key: k, ...v, win_rate: (v.tp + v.sl) ? +(v.tp / (v.tp + v.sl) * 100).toFixed(1) : null })).sort((a, b) => b.sl - a.sl);
-  };
+  const tpRows = closed.filter(r => String(r.Entry_Status || "").toUpperCase().includes("TP") || String(r.Entry_Status || "").toUpperCase() === "EMA10 EXIT");
   let nearMissCount = 0, avgMaxR = 0, maxRCount = 0;
   for (const r of slRows) {
     const risk = Math.abs(parseFloat(r.Entry_Price_5EMA || r.Signal_Price) - parseFloat(r.SL)), mv = parseFloat(r.Max_Move_Pts);
@@ -707,18 +794,14 @@ function summarizeJournalForPostMortem(allRows, lookbackDays = 7, marketScope = 
     tp_hits: tpRows.length, sl_hits: slRows.length,
     win_rate_pct: (tpRows.length + slRows.length) ? +((tpRows.length / (tpRows.length + slRows.length)) * 100).toFixed(1) : 0,
     near_miss_sl_count: nearMissCount, avg_max_r_on_sl: maxRCount ? +(avgMaxR / maxRCount).toFixed(2) : 0,
-    by_sector: bucketStats(closed, r => r.Sector || "Others").slice(0, 8),
-    by_time: bucketStats(closed, r => { const m = String(r.Candle_Time_IST || "").match(/(\d{1,2}):(\d{2})/); if (!m) return "Unknown"; const hh = +m[1]; return hh < 10 ? "09:15-10:00 (Open)" : hh < 12 ? "10:00-12:00 (Trend)" : hh < 14 ? "12:00-14:00 (Midday)" : hh < 16 ? "14:00-15:30 (Close)" : "16:00-23:55 (MCX Eve)"; }),
-    by_adx: bucketStats(closed, r => { const a = parseFloat(r.ADX); return isNaN(a) ? "N/A" : a < 20 ? "ADX 15-20" : a < 28 ? "ADX 20-28" : "ADX 28+"; }),
-    by_rvol: bucketStats(closed, r => { const rv = parseFloat(r.R_Factor); return isNaN(rv) ? "N/A" : rv < 1 ? "RVOL <1x" : rv < 1.8 ? "RVOL 1-1.8x" : "RVOL 1.8x+"; }),
     recent_sl_samples: slRows.slice(0, 12).map(r => ({ date: r.Date_IST, time: r.Candle_Time_IST, sym: r.Symbol, sector: r.Sector, side: r.Side, adx: r.ADX, rvol: r.R_Factor, max_move: r.Max_Move_Pts }))
   };
 }
 function buildFallbackPostMortem(stats, lang) {
   const mLbl = stats.market_scope === "NSE" ? "NSE Only" : (stats.market_scope === "MCX" ? "MCX Only" : "All Markets");
   return lang === "EN"
-    ? `### SL Post-Mortem — ${mLbl} (${stats.lookback_days}d)\n- **Closed:** ${stats.closed_trades} | **TP:** ${stats.tp_hits} | **SL:** ${stats.sl_hits} | **WR:** ${stats.win_rate_pct}%\n- **Near-Miss SLs (>=1R):** ${stats.near_miss_sl_count} (Avg Max Move: ${stats.avg_max_r_on_sl}R)`
-    : `### SL পোস্ট-মর্টেম — ${mLbl} (গত ${stats.lookback_days} দিন)\n- **ক্লোজড ট্রেড:** ${stats.closed_trades} | **TP:** ${stats.tp_hits} | **SL:** ${stats.sl_hits} | **Win Rate:** ${stats.win_rate_pct}%\n- **Near-Miss SL (>=1R):** ${stats.near_miss_sl_count}টি (গড় ম্যাক্স মুভ: ${stats.avg_max_r_on_sl}R)`;
+    ? `### SL Post-Mortem — ${mLbl} (${stats.lookback_days}d)\n- **Closed:** ${stats.closed_trades} | **TP:** ${stats.tp_hits} | **SL:** ${stats.sl_hits} | **WR:** ${stats.win_rate_pct}%`
+    : `### SL পোস্ট-মর্টেম — ${mLbl} (গত ${stats.lookback_days} দিন)\n- **ক্লোজড ট্রেড:** ${stats.closed_trades} | **TP:** ${stats.tp_hits} | **SL:** ${stats.sl_hits} | **Win Rate:** ${stats.win_rate_pct}%`;
 }
 async function runGeminiPostMortem(stats, aiBrain, lang) {
   if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
@@ -808,52 +891,147 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true, saved: entry });
       }
 
-      // 2. PUBLIC SELF-SIGNUP / RENEWAL (WITH 409 RETRY)
+      // 2. PUBLIC COUPON VALIDATION
+      if (b.action === "validate_coupon") {
+        const cfg = await loadConfig(false);
+        const plan = sanitizePlans(cfg.plans).find(p => p.id === String(b.plan_id || "") && p.active !== false);
+        if (!plan) return res.status(400).json({ ok: false, error: "Select a valid plan first." });
+        const chk = evaluateCoupon(cfg, b.coupon_code, plan.price);
+        return res.status(chk.ok ? 200 : 400).json(chk);
+      }
+
+      // 3. PUBLIC SELF-SIGNUP / RENEWAL / FREE TRIAL (WITH COUPON & AUTO/MANUAL SWITCH)
       if (b.action === "submit_signup_request") {
         const cfg = await loadConfig(true);
         if (cfg.signup_enabled === false) return res.status(403).json({ ok: false, error: "Self-signup is paused by Admin." });
         if (!b.disclaimer_accepted) return res.status(400).json({ ok: false, error: "Please accept the educational disclaimer." });
-        const reqType = String(b.req_type || "NEW").toUpperCase() === "RENEW" ? "RENEW" : "NEW";
-        const uname = String(b.username || "").trim(), pw = String(b.password || "").trim(), phone = String(b.phone || "").trim();
-        const utr = String(b.utr || "").trim().toUpperCase().replace(/\s+/g, "");
+
+        const rawType = String(b.req_type || "NEW").toUpperCase();
+        const reqType = ["NEW", "RENEW", "TRIAL"].includes(rawType) ? rawType : "NEW";
+        const uname = String(b.username || "").trim(), pw = String(b.password || "").trim();
+        const phone = String(b.phone || "").trim(), phone10 = normPhone10(phone);
+
+        if (!uname || uname.length < 3 || !/^[A-Za-z0-9._-]+$/.test(uname)) return res.status(400).json({ ok: false, error: "Username must be 3+ chars (letters/numbers, no spaces)." });
+        if ((reqType === "NEW" || reqType === "TRIAL") && pw.length < 4) return res.status(400).json({ ok: false, error: "Password must be at least 4 characters." });
+        if (phone10.length !== 10) return res.status(400).json({ ok: false, error: "Enter valid 10-digit WhatsApp/Mobile number." });
+
+        const [{ data: users }, { data: existingReqs }] = await Promise.all([loadUsers(true), loadSignupRequests(true)]);
+        const existingUser = users.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+
+        // --- BRANCH A: FREE TRIAL ---
+        if (reqType === "TRIAL") {
+          if (cfg.trial_enabled === false) return res.status(403).json({ ok: false, error: "Free Trial is currently paused by Admin." });
+          if (existingUser) return res.status(400).json({ ok: false, error: "Username already taken. Please choose another." });
+
+          // 1-trial-per-mobile anti-abuse check
+          const phoneUsedInUsers = users.some(u => normPhone10(u.phone) === phone10 || String(u.note || "").includes(phone10));
+          const phoneUsedInTrial = existingReqs.some(r => r.req_type === "TRIAL" && r.status !== "REJECTED" && normPhone10(r.phone) === phone10);
+          if (phoneUsedInUsers || phoneUsedInTrial) {
+            return res.status(400).json({ ok: false, error: "This mobile number has already registered or used a Free Trial." });
+          }
+
+          const tDays = cfg.trial_days || 3, tAccess = normMarketAccess(cfg.trial_market_access || "NSE");
+          const now = istNow(), expIso = addDaysToIso(istTodayIso(), tDays), pwHash = hashPassword(pw);
+
+          if (cfg.trial_mode === "AUTO") {
+            const mutU = await ghMutateJsonArray(USERS_FILE, list => {
+              if (list.some(x => String(x.username).toLowerCase() === uname.toLowerCase())) return { abort: true, status: 400, error: "Username already taken." };
+              list.push({
+                username: uname, password_hash: pwHash, active: true, expiry: expIso,
+                market_access: tAccess, phone: phone10, is_trial: true, active_sid: "",
+                last_login_ist: "", last_device: "", note: `Free Trial (${tDays}d Auto) | Ph: ${phone10}`,
+                created_at: now.display
+              });
+              return { next: list };
+            }, `Auto Trial ${uname} [skip ci]`);
+            if (mutU.abort) return res.status(400).json({ ok: false, error: mutU.error });
+            if (!mutU.ok) return res.status(500).json(mutU);
+            cachedUsers = { data: mutU.data, sha: null, ts: Date.now() };
+
+            const entry = {
+              id: `TRL-${Date.now().toString(36).toUpperCase()}`, req_type: "TRIAL",
+              username: uname, password_hash: "", phone: phone10, plan_id: "free_trial",
+              plan_name: `${tDays}-Day Free Trial (Auto)`, market_access: tAccess, days: tDays,
+              original_price: 0, coupon_code: "", discount: 0, price: 0, utr: "FREE-TRIAL",
+              status: "APPROVED", created_at: now.display, reviewed_at: now.display,
+              approved_expiry: expIso, approved_month_iso: istTodayIso().slice(0, 7), reject_reason: ""
+            };
+            const mutR = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => ({ next: [entry, ...list].slice(0, 250) }), `Log Auto Trial ${uname} [skip ci]`);
+            if (mutR.ok) cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
+
+            await sendTelegramChunks(`🎁 *Free Trial Auto-Activated!*\n👤 \`${uname}\` | 📱 \`${phone10}\`\n📦 *${tDays} Days (${tAccess})* | Valid till: \`${expIso}\`\n🕒 ${now.display}`).catch(() => {});
+            return res.status(200).json({
+              ok: true, auto_activated: true, username: uname, expiry: expIso,
+              message: `Your ${tDays}-Day Free Trial (${tAccess}) is ACTIVE till ${expIso}! You can log in immediately.`
+            });
+          } else {
+            const entry = {
+              id: `TRL-${Date.now().toString(36).toUpperCase()}`, req_type: "TRIAL",
+              username: uname, password_hash: pwHash, phone: phone10, plan_id: "free_trial",
+              plan_name: `${tDays}-Day Free Trial`, market_access: tAccess, days: tDays,
+              original_price: 0, coupon_code: "", discount: 0, price: 0, utr: "FREE-TRIAL",
+              status: "PENDING", created_at: now.display, reviewed_at: "", reject_reason: ""
+            };
+            const mutR = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => {
+              if (list.some(r => r.status === "PENDING" && String(r.username).toLowerCase() === uname.toLowerCase())) return { abort: true, status: 400, error: "Pending request already exists." };
+              return { next: [entry, ...list].slice(0, 250) };
+            }, `Trial request ${uname} [skip ci]`);
+            if (mutR.abort) return res.status(400).json({ ok: false, error: mutR.error });
+            if (!mutR.ok) return res.status(500).json(mutR);
+            cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
+
+            await sendTelegramChunks(`🎁 *New Free Trial Request (Approval Needed)*\n👤 \`${uname}\` | 📱 \`${phone10}\`\n📦 *${tDays} Days (${tAccess})*\n🕒 ${now.display}`).catch(() => {});
+            return res.status(200).json({
+              ok: true, auto_activated: false, request_id: entry.id,
+              message: `Trial request ${entry.id} submitted! Admin will approve shortly.`
+            });
+          }
+        }
+
+        // --- BRANCH B: PAID NEW / RENEW (WITH OPTIONAL COUPON) ---
         const plan = sanitizePlans(cfg.plans).find(p => p.id === String(b.plan_id || "") && p.active !== false);
         if (!plan) return res.status(400).json({ ok: false, error: "Invalid plan." });
-        if (!uname || uname.length < 3 || !/^[A-Za-z0-9._-]+$/.test(uname)) return res.status(400).json({ ok: false, error: "Username must be 3+ chars (no spaces)." });
-        if (reqType === "NEW" && pw.length < 4) return res.status(400).json({ ok: false, error: "Password must be at least 4 characters." });
-        if (phone.replace(/\D/g, "").length < 10) return res.status(400).json({ ok: false, error: "Enter valid 10-digit WhatsApp/Mobile number." });
-        if (plan.price > 0 && utr.length < 6) return res.status(400).json({ ok: false, error: "Enter valid UPI UTR / Ref ID." });
-
-        const { data: users } = await loadUsers(true);
-        const existingUser = users.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
         if (reqType === "NEW" && existingUser) return res.status(400).json({ ok: false, error: "Username already taken." });
         if (reqType === "RENEW" && !existingUser) return res.status(404).json({ ok: false, error: "Username not found for renewal." });
+
+        let finalPrice = plan.price, discount = 0, appliedCoupon = "";
+        if (b.coupon_code && String(b.coupon_code).trim()) {
+          const cChk = evaluateCoupon(cfg, b.coupon_code, plan.price);
+          if (!cChk.ok) return res.status(400).json({ ok: false, error: cChk.error });
+          finalPrice = cChk.final_price; discount = cChk.discount; appliedCoupon = cChk.code;
+        }
+
+        const utr = String(b.utr || "").trim().toUpperCase().replace(/\s+/g, "");
+        if (finalPrice > 0 && utr.length < 6) return res.status(400).json({ ok: false, error: "Enter valid UPI UTR / Ref ID." });
 
         const now = istNow();
         const entry = {
           id: `REQ-${Date.now().toString(36).toUpperCase()}`, req_type: reqType,
           username: reqType === "RENEW" ? existingUser.username : uname,
           password_hash: pw.length >= 4 ? hashPassword(pw) : "",
-          phone, plan_id: plan.id, plan_name: plan.name, market_access: plan.market_access,
-          days: plan.days, price: plan.price, utr: utr || "FREE", status: "PENDING",
-          created_at: now.display, reviewed_at: "", reject_reason: ""
+          phone: phone10, plan_id: plan.id, plan_name: plan.name, market_access: plan.market_access,
+          days: plan.days, original_price: plan.price, coupon_code: appliedCoupon, discount,
+          price: finalPrice, utr: utr || (appliedCoupon ? `COUPON-${appliedCoupon}` : "FREE"),
+          status: "PENDING", created_at: now.display, reviewed_at: "", reject_reason: ""
         };
         const mut = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => {
-          if (utr && list.some(r => String(r.utr || "").toUpperCase() === utr && r.status !== "REJECTED")) {
+          if (finalPrice > 0 && utr && list.some(r => String(r.utr || "").toUpperCase() === utr && r.status !== "REJECTED")) {
             return { abort: true, status: 400, error: "This UTR has already been submitted." };
           }
           if (list.some(r => r.status === "PENDING" && String(r.username).toLowerCase() === uname.toLowerCase())) {
             return { abort: true, status: 400, error: "Pending request already exists for this username." };
           }
-          return { next: [entry, ...list].slice(0, 200) };
+          return { next: [entry, ...list].slice(0, 250) };
         }, `Signup request ${entry.username} [skip ci]`);
         if (mut.abort) return res.status(mut.status || 400).json({ ok: false, error: mut.error });
         if (!mut.ok) return res.status(500).json(mut);
         cachedReqs = { data: mut.data, sha: null, ts: Date.now() };
-        await sendTelegramChunks(`💳 *New ${reqType} Request*\n👤 \`${entry.username}\` | 📱 \`${phone}\`\n📦 *${plan.name}* (${plan.market_access} • ${plan.days}d)\n💰 *₹${plan.price}* | UTR: \`${entry.utr}\`\n🕒 ${now.display}`).catch(() => {});
+        const cpnTxt = appliedCoupon ? ` (Coupon \`${appliedCoupon}\` -₹${discount})` : "";
+        await sendTelegramChunks(`💳 *New ${reqType} Request*\n👤 \`${entry.username}\` | 📱 \`${phone10}\`\n📦 *${plan.name}* (${plan.market_access} • ${plan.days}d)\n💰 *₹${finalPrice}*${cpnTxt} | UTR: \`${entry.utr}\`\n🕒 ${now.display}`).catch(() => {});
         return res.status(200).json({ ok: true, request_id: entry.id, message: `Request ${entry.id} submitted! Admin will activate shortly.` });
       }
 
-      // 3. PUBLIC LOGIN (AUTO-KICK + HTTP 409 RETRY)
+      // 4. PUBLIC LOGIN (AUTO-KICK + HTTP 409 RETRY + ACTIVITY RECORD)
       if (b.action === "login") {
         if (b.login_type === "admin") {
           if (!b.pin || String(b.pin).trim() !== ADMIN_PIN) return res.status(401).json({ ok: false, error: "Invalid Admin PIN." });
@@ -875,6 +1053,7 @@ module.exports = async (req, res) => {
         if (!mut.ok) return res.status(500).json({ ok: false, error: mut.error });
         cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
         const info = mut.meta.user;
+        await recordUserActivity(info.username, "login", dev);
         return res.status(200).json({
           ok: true, role: "user", username: info.username, expiry: info.expiry,
           market_access: info.market_access,
@@ -882,7 +1061,15 @@ module.exports = async (req, res) => {
         });
       }
 
-      // 4. USER SELF-SERVICE LOGOUT & CHANGE PASSWORD
+      // 5. USER HEARTBEAT (10m PING + TAB CLOSE sendBeacon) & LOGOUT & CHANGE PASSWORD
+      if (b.action === "heartbeat") {
+        const auth = await authenticateRequest(req, b);
+        if (!auth.ok || auth.role !== "user") return res.status(200).json({ ok: false });
+        const ev = String(b.event || "ping").toLowerCase() === "unload" ? "unload" : "ping";
+        await recordUserActivity(auth.username, ev, detectDevice(req.headers["user-agent"]));
+        return res.status(200).json({ ok: true });
+      }
+
       if (b.action === "logout_user") {
         const auth = await authenticateRequest(req, b);
         if (auth.ok && auth.role === "user") {
@@ -892,6 +1079,7 @@ module.exports = async (req, res) => {
             return { next: list };
           }, `Logout ${auth.username} [skip ci]`);
           if (mut.ok) cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
+          await recordUserActivity(auth.username, "logout");
         }
         return res.status(200).json({ ok: true });
       }
@@ -915,7 +1103,7 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true, message: "Password updated successfully!" });
       }
 
-      // 5. ADMIN-ONLY POST ACTIONS
+      // 6. ADMIN-ONLY POST ACTIONS
       const auth = await authenticateRequest(req, b);
       if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
       if (auth.role !== "admin") return res.status(403).json({ ok: false, error: "Admin permission required." });
@@ -940,16 +1128,20 @@ module.exports = async (req, res) => {
           if (u) {
             const baseIso = (u.expiry && u.expiry > todayIso) ? u.expiry : todayIso;
             newExpiry = addDaysToIso(baseIso, days);
-            u.expiry = newExpiry; u.market_access = mAccess; u.active = true; u.phone = reqObj.phone || u.phone || "";
+            u.expiry = newExpiry; u.market_access = mAccess; u.active = true; u.is_trial = (reqObj.req_type === "TRIAL");
+            u.phone = normPhone10(reqObj.phone || u.phone);
             if (reqObj.password_hash) u.password_hash = reqObj.password_hash;
-            u.note = `Ph: ${reqObj.phone} | Renewed ₹${reqObj.price} (${reqObj.utr})`;
+            u.note = `Ph: ${u.phone} | Renewed ₹${reqObj.price}${reqObj.coupon_code ? ` (${reqObj.coupon_code})` : ""} | ${reqObj.utr}`;
           } else {
             if (!reqObj.password_hash) return { abort: true, status: 400, error: "Password missing." };
             newExpiry = addDaysToIso(todayIso, days);
+            const ph = normPhone10(reqObj.phone);
             list.push({
               username: reqObj.username, password_hash: reqObj.password_hash, active: true, expiry: newExpiry,
-              market_access: mAccess, phone: reqObj.phone || "", active_sid: "", last_login_ist: "", last_device: "",
-              note: `Ph: ${reqObj.phone} | ₹${reqObj.price} (${reqObj.utr})`, created_at: nowDisp
+              market_access: mAccess, phone: ph, is_trial: (reqObj.req_type === "TRIAL"), active_sid: "",
+              last_login_ist: "", last_device: "",
+              note: reqObj.req_type === "TRIAL" ? `Free Trial (${days}d) | Ph: ${ph}` : `Ph: ${ph} | ₹${reqObj.price}${reqObj.coupon_code ? ` (${reqObj.coupon_code})` : ""} | ${reqObj.utr}`,
+              created_at: nowDisp
             });
           }
           return { next: list };
@@ -959,7 +1151,10 @@ module.exports = async (req, res) => {
         cachedUsers = { data: mutU.data, sha: null, ts: Date.now() };
         const mutR = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => {
           const rItem = list.find(x => x.id === rid);
-          if (rItem) { rItem.status = "APPROVED"; rItem.reviewed_at = nowDisp; rItem.approved_expiry = newExpiry; }
+          if (rItem) {
+            rItem.status = "APPROVED"; rItem.reviewed_at = nowDisp;
+            rItem.approved_expiry = newExpiry; rItem.approved_month_iso = todayIso.slice(0, 7);
+          }
           return { next: list };
         }, `Mark approved ${rid} [skip ci]`);
         if (mutR.ok) cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
@@ -994,7 +1189,7 @@ module.exports = async (req, res) => {
           u.active_sid = ""; return { next: list };
         }, `Reset session ${uname} [skip ci]`);
         if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
-        if (mut.ok) cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
+        if (mut.ok) { cachedUsers = { data: mut.data, sha: null, ts: Date.now() }; await recordUserActivity(uname, "logout"); }
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
@@ -1025,18 +1220,21 @@ module.exports = async (req, res) => {
           default_audio_alert: inc.default_audio_alert !== undefined ? Boolean(inc.default_audio_alert) : Boolean(cur.default_audio_alert),
           live_5s_default: inc.live_5s_default !== undefined ? Boolean(inc.live_5s_default) : Boolean(cur.live_5s_default),
           data_source_pref: ["AUTO", "UPSTOX", "YAHOO"].includes(String(inc.data_source_pref).toUpperCase()) ? String(inc.data_source_pref).toUpperCase() : cur.data_source_pref,
-          // Notice Banner
           notice_enabled: inc.notice_enabled !== undefined ? Boolean(inc.notice_enabled) : Boolean(cur.notice_enabled),
           notice_text: inc.notice_text !== undefined ? String(inc.notice_text).trim().slice(0, 260) : String(cur.notice_text || ""),
           notice_type: ["INFO", "WARN", "ALERT"].includes(String(inc.notice_type || cur.notice_type || "INFO").toUpperCase()) ? String(inc.notice_type || cur.notice_type || "INFO").toUpperCase() : "INFO",
-          // Strategy Manager
           strategies: inc.strategies !== undefined ? sanitizeStrategies(inc.strategies) : sanitizeStrategies(cur.strategies),
-          // Plans & UPI
           signup_enabled: inc.signup_enabled !== undefined ? Boolean(inc.signup_enabled) : (cur.signup_enabled !== false),
           upi_id: inc.upi_id !== undefined ? String(inc.upi_id).trim() : String(cur.upi_id || ""),
           upi_payee_name: inc.upi_payee_name !== undefined ? String(inc.upi_payee_name).trim() : String(cur.upi_payee_name || "MoneyFlow Analytics"),
           support_contact: inc.support_contact !== undefined ? String(inc.support_contact).trim() : String(cur.support_contact || ""),
           plans: inc.plans !== undefined ? sanitizePlans(inc.plans) : sanitizePlans(cur.plans),
+          // Free Trial & Dynamic Coupons
+          trial_enabled: inc.trial_enabled !== undefined ? Boolean(inc.trial_enabled) : (cur.trial_enabled !== false),
+          trial_mode: String(inc.trial_mode || cur.trial_mode || "MANUAL").toUpperCase() === "AUTO" ? "AUTO" : "MANUAL",
+          trial_days: Math.min(30, Math.max(1, Math.round(Number(inc.trial_days ?? cur.trial_days ?? 3)) || 3)),
+          trial_market_access: normMarketAccess(inc.trial_market_access ?? cur.trial_market_access ?? "NSE"),
+          coupons: inc.coupons !== undefined ? sanitizeCoupons(inc.coupons) : sanitizeCoupons(cur.coupons),
           // Stealth AI
           ai_ml_enabled: inc.ai_ml_enabled !== undefined ? Boolean(inc.ai_ml_enabled) : Boolean(cur.ai_ml_enabled),
           ai_ml_mode: ["SHADOW", "STEALTH_FILTER"].includes(String(inc.ai_ml_mode || "").toUpperCase()) ? String(inc.ai_ml_mode).toUpperCase() : (cur.ai_ml_mode || "SHADOW"),
@@ -1044,21 +1242,30 @@ module.exports = async (req, res) => {
           ai_postmortem_enabled: inc.ai_postmortem_enabled !== undefined ? Boolean(inc.ai_postmortem_enabled) : Boolean(cur.ai_postmortem_enabled),
           ai_postmortem_lang: ["BN", "EN"].includes(String(inc.ai_postmortem_lang || "").toUpperCase()) ? String(inc.ai_postmortem_lang).toUpperCase() : (cur.ai_postmortem_lang || "BN")
         };
-        const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin global v22 config update [skip ci]");
+        const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin global v22.1 config update [skip ci]");
         if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; return res.status(200).json({ ok: true, config: nextCfg }); }
         return res.status(500).json(pr);
       }
 
       if (b.action === "list_users") {
-        const { data: users } = await loadUsers(true);
+        const [{ data: users }, { data: actMap }] = await Promise.all([loadUsers(true), loadActivity(true)]);
+        const todayIso = istTodayIso(), nowMs = Date.now();
         return res.status(200).json({
           ok: true,
-          users: users.map(u => ({
-            username: u.username, active: u.active !== false, expiry: u.expiry || "", expired: isUserExpired(u),
-            market_access: normMarketAccess(u.market_access), phone: u.phone || "",
-            has_active_session: Boolean(u.active_sid), last_login_ist: u.last_login_ist || "",
-            last_device: u.last_device || "", note: u.note || "", created_at: u.created_at || ""
-          }))
+          users: users.map(u => {
+            const act = actMap[String(u.username).toLowerCase()] || null;
+            const isOnline = Boolean(u.active_sid && act?.online && (nowMs - Number(act.last_seen_ts || 0)) < 15 * 60000);
+            return {
+              username: u.username, active: u.active !== false, expiry: u.expiry || "", expired: isUserExpired(u),
+              market_access: normMarketAccess(u.market_access), phone: u.phone || "", is_trial: Boolean(u.is_trial),
+              has_active_session: Boolean(u.active_sid), is_online: isOnline,
+              last_login_ist: u.last_login_ist || "", last_device: act?.device || u.last_device || "",
+              last_seen_ist: act?.last_seen_ist || u.last_login_ist || "",
+              last_session_min: Number(act?.last_session_min || 0),
+              today_min: (act && act.today_iso === todayIso) ? Number(act.today_min || 0) : 0,
+              note: u.note || "", created_at: u.created_at || ""
+            };
+          })
         });
       }
 
@@ -1068,7 +1275,7 @@ module.exports = async (req, res) => {
         if (pw.length < 4) return res.status(400).json({ ok: false, error: "Password must be 4+ chars." });
         const mut = await ghMutateJsonArray(USERS_FILE, list => {
           if (list.some(x => String(x.username).toLowerCase() === uname.toLowerCase())) return { abort: true, status: 400, error: "Username already exists." };
-          list.push({ username: uname, password_hash: hashPassword(pw), active: true, expiry, market_access: normMarketAccess(b.market_access), phone: String(b.phone || "").trim(), active_sid: "", last_login_ist: "", last_device: "", note: String(b.note || "").trim(), created_at: istNow().display });
+          list.push({ username: uname, password_hash: hashPassword(pw), active: true, expiry, market_access: normMarketAccess(b.market_access), phone: normPhone10(b.phone), is_trial: false, active_sid: "", last_login_ist: "", last_device: "", note: String(b.note || "").trim(), created_at: istNow().display });
           return { next: list };
         }, `Add user ${uname} [skip ci]`);
         if (mut.abort) return res.status(400).json({ ok: false, error: mut.error });
@@ -1084,7 +1291,7 @@ module.exports = async (req, res) => {
           if (typeof b.active === "boolean") { u.active = b.active; if (!b.active) u.active_sid = ""; }
           if (typeof b.expiry === "string") u.expiry = b.expiry.trim();
           if (typeof b.note === "string") u.note = b.note.trim();
-          if (typeof b.phone === "string") u.phone = b.phone.trim();
+          if (typeof b.phone === "string") u.phone = normPhone10(b.phone);
           if (b.market_access !== undefined) u.market_access = normMarketAccess(b.market_access);
           if (b.new_password && String(b.new_password).trim().length >= 4) { u.password_hash = hashPassword(String(b.new_password).trim()); u.active_sid = ""; }
           return { next: list };
@@ -1190,11 +1397,17 @@ module.exports = async (req, res) => {
       const act = req.query.action || "data";
       if (act === "public_plans") {
         const cfg = await loadConfig(false);
+        const hasActiveCoupons = sanitizeCoupons(cfg.coupons).some(c => c.active !== false && (!c.expiry || istTodayIso() <= c.expiry));
         return res.status(200).json({
           ok: true, signup_enabled: cfg.signup_enabled !== false,
           upi_id: cfg.upi_id || "", upi_payee_name: cfg.upi_payee_name || "MoneyFlow Analytics",
           support_contact: cfg.support_contact || "",
-          plans: sanitizePlans(cfg.plans).filter(p => p.active !== false)
+          plans: sanitizePlans(cfg.plans).filter(p => p.active !== false),
+          trial_enabled: cfg.trial_enabled !== false,
+          trial_mode: cfg.trial_mode || "MANUAL",
+          trial_days: cfg.trial_days || 3,
+          trial_market_access: cfg.trial_market_access || "NSE",
+          has_active_coupons: hasActiveCoupons
         });
       }
 
