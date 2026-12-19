@@ -1,5 +1,5 @@
 {
-  "config_version": 1797700019800,
+  "config_version": 1797700320392,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_rvol": 0,
@@ -23,7 +23,7 @@
   "live_5s_default": true,
   "data_source_pref": "UPSTOX",
   "notice_enabled": true,
-  "notice_text": "",
+  "notice_text": "This portal is now fully operational",
   "notice_type": "INFO",
   "strategies": {
     "red_bar": {
