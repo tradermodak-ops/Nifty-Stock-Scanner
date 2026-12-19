@@ -1,11 +1,13 @@
-# MoneyFlow Portal Auto Scanner v16.7
+# MoneyFlow Portal Auto Scanner v17.0
 # Indicator: MoneyFlow Pro (v16) — 100% Exact Match with User Indicator Settings
 #   (ATR 5, ST 3.5, Renko 10 Auto, EMA 5, MTF Macro 30m 10 EMA ON, VWAP ON, ADX 15,
 #    S&R 10/0.5/0.5, TSL 1.5, Pyramid Max 3 ON, Sweep 0.35, Delta ON, Exh 2.2x 72/28,
 #    TP1 2R BE / TP2 4R, Hull 55 EB, Adv Vol 15 & 30m 200 EMA on Div, OBV 10, RVOL=0 Send All)
-# Sectors: 16 Clean Non-Overlapping NSE F&O Sectors (Cement, Telecom & Consumer Durables Separated)
-# Scope: NSE F&O Stocks + 5 Major Indices + 6 MCX Futures (Gold/GoldM, Crude/CrudeM, NatGas/NatGasM)
-#        + Automated Option Scanner (2-Strike ITM BUY & ATM/2-Strike OTM SELL for all 5 Indices & 6 MCX)
+# v17.0 Upgrades:
+#   - 3-Layer Option Chain OI State (Market Open OI, Intraday Peak OI, % Fade, Writer Trap / Unwinding)
+#   - Saves Strike Instrument Keys for 1-Minute Live OI Polling via api/portal.js
+#   - 15-Minute Fresh Sector Money Flow Delta (Sector Rotation Detector)
+#   - Intraday Money Flow Bullish/Bearish % History (9:15 AM to Close) for Odometer Trend Line
 # Created by R.Modak, Chandrakona Town
 
 import os, csv, gzip, json, math, time, base64, hashlib, argparse
@@ -141,7 +143,7 @@ COMMODITY_FUTURES_YF = {
     "NATURALGAS (NYMEX)": "NG=F"
 }
 
-# === 16 CLEAN, NON-OVERLAPPING NSE SECTORS (COMPLETE F&O COVERAGE + UPDATED TICKERS) ===
+# === CLEAN, NON-OVERLAPPING NSE SECTORS (COMPLETE F&O COVERAGE + UPDATED TICKERS) ===
 SECTOR_STOCKS = {
     "Private Bank": [
         "HDFCBANK","ICICIBANK","KOTAKBANK","AXISBANK","INDUSINDBK","AUBANK",
@@ -168,7 +170,7 @@ SECTOR_STOCKS = {
         "MPHASIS","KPITTECH","OFSS","TATAELXSI","TATATECH","CYIENT","BSOFT",
         "LTTS","SONATSOFTW","ZENSARTECH","FSL","INTELLECT","HAPPSTMNDS","NEWGEN",
         "AFFLE","ROUTE","TANLA","LATENTVIEW","NETWEB","HEXAWARE","SAGILITY",
-        "MASTEK","ECLERX","BIRLASOFT","KFINTECH"
+        "MASTEK","ECLERX","BIRLASOFT"
     ],
     "Auto": [
         "MARUTI","M&M","TATAMOTORS","TMPV","TMCV","BAJAJ-AUTO","EICHERMOT",
@@ -235,7 +237,7 @@ SECTOR_STOCKS = {
         "CENTURYPLY","KAJARIACER","CERA","METROBRAND","RELAXO","TTKPRESTIG",
         "BAJAJELEC","ORIENTELEC","SYMPHONY","EUREKAFORB","SENCO","PNGJL",
         "ASIANPAINT","BERGEPAINT","KANSAINER","AKZOINDIA","INDIGOPNTS",
-        "CROMPTON","CAMPUS","SAFARI","VIPIND","GREENPANEL"
+        "CAMPUS","SAFARI","VIPIND","GREENPANEL"
     ],
     "Telecom": [
         "BHARTIARTL","INDUSTOWER","IDEA","TATACOMM","HFCL","TEJASNET",
@@ -262,11 +264,10 @@ SECTOR_STOCKS = {
         "NETWORK18","TV18BRDCST","DISHTV","TIPSMUSIC","FIRSTCRY","BRAINBEES",
         "VMM","IXIGO","EASEMYTRIP","THOMASCOOK","TBOTEK","KPRMILL","TRIDENT",
         "WELSPUNLIV","ARVIND","SHOPERSTOP","VMART","JUSTDIAL","INDIAMART",
-        "CARTRADE","MAPMYINDIA","ZAGGLE","MEDPLUS","NYKAA"
+        "CARTRADE","MAPMYINDIA","ZAGGLE","MEDPLUS"
     ]
 }
 
-# Build clean non-overlapping symbol -> sector lookup (first sector wins if any accidental repeat)
 STOCK_SECTOR_MAP = {}
 for _sec, _syms in SECTOR_STOCKS.items():
     for _s in _syms:
@@ -487,8 +488,37 @@ def upstox_fetch_combined(ikey, unit, iv, days, tok):
     df = pd.concat(parts).sort_index()
     return df[~df.index.duplicated(keep="last")].copy()
 
-# === OPTION CHAIN ANALYSIS (ATM +/- 5 STRIKES) + ITM/ATM/OTM OPTION CONTRACT BUILDER ===
-def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist):
+# === 3-LAYER OPTION CHAIN ENGINE (OPEN OI, INTRADAY PEAK OI, % FADE, WRITER TRAP) ===
+def _load_daily_oi_tracker(today_iso):
+    """Loads today's open_oi & peak_oi from both mcx_oi_cache.json and portal_data.json (workflow-safe)."""
+    cache = _read_json(MCX_OI_CACHE_FILE, {})
+    if not isinstance(cache, dict) or cache.get("date_ist") != today_iso:
+        cache = {"date_ist": today_iso, "base_oi": {}, "open_oi": {}, "peak_oi": {}}
+    open_oi = cache.setdefault("open_oi", {})
+    peak_oi = cache.setdefault("peak_oi", {})
+    cache.setdefault("base_oi", {})
+
+    # Fallback seed from today's portal_data.json in case mcx_oi_cache.json wasn't persisted by Actions
+    pd_ex = _read_json(PORTAL_DATA_FILE, {})
+    today_tag = datetime.now(IST).strftime("%d-%b")
+    if isinstance(pd_ex, dict) and isinstance(pd_ex.get("option_chain_bias"), dict):
+        for sym, oc in pd_ex["option_chain_bias"].items():
+            if not isinstance(oc, dict) or not str(oc.get("timestamp_ist", "")).startswith(today_tag):
+                continue
+            for st in (oc.get("strikes") or []):
+                sp = _fmt_strike(st.get("strike", 0))
+                k_ce, k_pe = f"{sym}|{sp}|CE", f"{sym}|{sp}|PE"
+                if k_ce not in open_oi and st.get("ce_open_oi") is not None:
+                    open_oi[k_ce] = float(st["ce_open_oi"])
+                if k_pe not in open_oi and st.get("pe_open_oi") is not None:
+                    open_oi[k_pe] = float(st["pe_open_oi"])
+                if st.get("ce_peak_oi") is not None:
+                    peak_oi[k_ce] = max(float(peak_oi.get(k_ce, 0.0)), float(st["ce_peak_oi"]))
+                if st.get("pe_peak_oi") is not None:
+                    peak_oi[k_pe] = max(float(peak_oi.get(k_pe, 0.0)), float(st["pe_peak_oi"]))
+    return cache
+
+def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist, spot_ikey="", oi_tracker=None):
     if not strikes_all: return None, []
     strikes_all = sorted(strikes_all, key=lambda x: x["strike"])
     atm_idx = min(range(len(strikes_all)), key=lambda i: abs(strikes_all[i]["strike"] - spot)) if spot > 0 else len(strikes_all) // 2
@@ -496,6 +526,9 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist)
     hi_i = min(len(strikes_all), atm_idx + 6)
     window = strikes_all[lo_i:hi_i]
     if not window: return None, []
+
+    open_map = oi_tracker.get("open_oi", {}) if isinstance(oi_tracker, dict) else {}
+    peak_map = oi_tracker.get("peak_oi", {}) if isinstance(oi_tracker, dict) else {}
 
     atm_strike = strikes_all[atm_idx]["strike"]
     ce_oi_5 = sum(x["ce_oi"] for x in window)
@@ -519,16 +552,64 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist)
 
     clean_rows = []
     for x in window:
+        sp_txt = _fmt_strike(x["strike"])
+        k_ce, k_pe = f"{label}|{sp_txt}|CE", f"{label}|{sp_txt}|PE"
+        ce_oi_v, pe_oi_v = float(x["ce_oi"]), float(x["pe_oi"])
+        ce_chg_v, pe_chg_v = float(x["ce_chg"]), float(x["pe_chg"])
+        ce_prev_v = float(x.get("ce_prev_oi", ce_oi_v - ce_chg_v))
+        pe_prev_v = float(x.get("pe_prev_oi", pe_oi_v - pe_chg_v))
+
+        if k_ce not in open_map and ce_oi_v > 0:
+            open_map[k_ce] = ce_oi_v
+        if k_pe not in open_map and pe_oi_v > 0:
+            open_map[k_pe] = pe_oi_v
+        ce_open_v = float(open_map.get(k_ce, ce_oi_v))
+        pe_open_v = float(open_map.get(k_pe, pe_oi_v))
+
+        ce_peak_v = max(float(peak_map.get(k_ce, 0.0)), ce_open_v, ce_oi_v, float(x.get("ce_oi_high", 0.0)))
+        pe_peak_v = max(float(peak_map.get(k_pe, 0.0)), pe_open_v, pe_oi_v, float(x.get("pe_oi_high", 0.0)))
+        peak_map[k_ce] = ce_peak_v
+        peak_map[k_pe] = pe_peak_v
+
+        ce_fade = round(((ce_peak_v - ce_oi_v) / ce_peak_v) * 100.0, 1) if ce_peak_v > 0 else 0.0
+        pe_fade = round(((pe_peak_v - pe_oi_v) / pe_peak_v) * 100.0, 1) if pe_peak_v > 0 else 0.0
+
         clean_rows.append({
             "strike": x["strike"],
             "is_atm": x["strike"] == atm_strike,
+            "ce_ikey": x.get("ce_ikey") or "",
             "ce_ltp": round(x.get("ce_ltp", 0.0), 2),
-            "ce_oi": int(x["ce_oi"]),
-            "ce_chg": int(x["ce_chg"]),
+            "ce_oi": int(round(ce_oi_v)),
+            "ce_chg": int(round(ce_chg_v)),
+            "ce_prev_oi": int(round(ce_prev_v)),
+            "ce_open_oi": int(round(ce_open_v)),
+            "ce_peak_oi": int(round(ce_peak_v)),
+            "ce_fade_pct": ce_fade,
+            "pe_ikey": x.get("pe_ikey") or "",
             "pe_ltp": round(x.get("pe_ltp", 0.0), 2),
-            "pe_oi": int(x["pe_oi"]),
-            "pe_chg": int(x["pe_chg"])
+            "pe_oi": int(round(pe_oi_v)),
+            "pe_chg": int(round(pe_chg_v)),
+            "pe_prev_oi": int(round(pe_prev_v)),
+            "pe_open_oi": int(round(pe_open_v)),
+            "pe_peak_oi": int(round(pe_peak_v)),
+            "pe_fade_pct": pe_fade
         })
+
+    # Principal Support (max PE OI), Principal Resistance (max CE OI) & Peak-Fade Writer Traps
+    sup_row = max(clean_rows, key=lambda r: r["pe_oi"])
+    res_row = max(clean_rows, key=lambda r: r["ce_oi"])
+    sup_pk_row = max(clean_rows, key=lambda r: r["pe_peak_oi"])
+    res_pk_row = max(clean_rows, key=lambda r: r["ce_peak_oi"])
+
+    call_unwind = bool(res_pk_row["ce_peak_oi"] > 0 and res_pk_row["ce_fade_pct"] >= 15.0)
+    put_unwind  = bool(sup_pk_row["pe_peak_oi"] > 0 and sup_pk_row["pe_fade_pct"] >= 15.0)
+    trap_alert, trap_note = "", ""
+    if call_unwind and (not put_unwind or res_pk_row["ce_fade_pct"] >= sup_pk_row["pe_fade_pct"]):
+        trap_alert = "CALL_UNWINDING"
+        trap_note = f"{_fmt_strike(res_pk_row['strike'])} CE -{res_pk_row['ce_fade_pct']}% from Peak"
+    elif put_unwind:
+        trap_alert = "PUT_UNWINDING"
+        trap_note = f"{_fmt_strike(sup_pk_row['strike'])} PE -{sup_pk_row['pe_fade_pct']}% from Peak"
 
     # Option Scanner Targets: 2 Strikes ITM -> BUY only | ATM & 2 Strikes OTM -> SELL only
     short_u = INDEX_SHORT_NAMES.get(label, label)
@@ -579,6 +660,7 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist)
 
     summary = {
         "symbol": label,
+        "spot_ikey": spot_ikey,
         "category": category,
         "expiry": expiry,
         "spot": round(spot, 2),
@@ -591,12 +673,26 @@ def _summarize_option_window(label, category, expiry, spot, strikes_all, ts_ist)
         "ce_oi_chg_total": int(ce_chg_5),
         "pe_oi_chg_total": int(pe_chg_5),
         "bias": bias,
+        "support_strike": sup_row["strike"],
+        "support_oi": sup_row["pe_oi"],
+        "support_open_oi": sup_row["pe_open_oi"],
+        "support_peak_oi": sup_row["pe_peak_oi"],
+        "support_fade_pct": sup_row["pe_fade_pct"],
+        "resistance_strike": res_row["strike"],
+        "resistance_oi": res_row["ce_oi"],
+        "resistance_open_oi": res_row["ce_open_oi"],
+        "resistance_peak_oi": res_row["ce_peak_oi"],
+        "resistance_fade_pct": res_row["ce_fade_pct"],
+        "call_unwinding": call_unwind,
+        "put_unwinding": put_unwind,
+        "trap_alert": trap_alert,
+        "trap_note": trap_note,
         "timestamp_ist": ts_ist,
         "strikes": clean_rows
     }
     return summary, scan_targets
 
-def _fetch_upstox_v2_chain(label, category, ikey, tok, today_iso, ts_ist):
+def _fetch_upstox_v2_chain(label, category, ikey, tok, today_iso, ts_ist, oi_tracker):
     hdr = upstox_headers(tok)
     try:
         rc = requests.get("https://api.upstox.com/v2/option/contract", headers=hdr, params={"instrument_key": ikey}, timeout=10)
@@ -626,11 +722,15 @@ def _fetch_upstox_v2_chain(label, category, ikey, tok, today_iso, ts_ist):
                 "ce_ltp": float(cm.get("ltp") or 0.0),
                 "ce_oi": coi,
                 "ce_chg": coi - cpv,
+                "ce_prev_oi": cpv,
+                "ce_oi_high": float(cm.get("oi_day_high") or 0.0),
                 "pe_ltp": float(pm.get("ltp") or 0.0),
                 "pe_oi": poi,
-                "pe_chg": poi - ppv
+                "pe_chg": poi - ppv,
+                "pe_prev_oi": ppv,
+                "pe_oi_high": float(pm.get("oi_day_high") or 0.0)
             })
-        return _summarize_option_window(label, category, exp, spot, strikes, ts_ist)
+        return _summarize_option_window(label, category, exp, spot, strikes, ts_ist, spot_ikey=ikey, oi_tracker=oi_tracker)
     except Exception:
         return None, []
 
@@ -641,23 +741,20 @@ def fetch_all_option_chains(tok, rnse=True, rcomm=True):
     today_iso = datetime.now(IST).strftime("%Y-%m-%d")
     ts_ist = now_ist_short()
     _, mcx_fut, _, mcx_opts = load_upstox_instrument_maps()
+    oi_tracker = _load_daily_oi_tracker(today_iso)
+    base_oi = oi_tracker.setdefault("base_oi", {})
 
     if rnse:
         for label, ikey in UPSTOX_INDEX_KEYS.items():
-            res, targets = _fetch_upstox_v2_chain(label, "INDEX", ikey, tok, today_iso, ts_ist)
+            res, targets = _fetch_upstox_v2_chain(label, "INDEX", ikey, tok, today_iso, ts_ist, oi_tracker)
             if res:
                 out[label] = res
                 all_targets.extend(targets)
 
     if rcomm:
-        oi_cache = _read_json(MCX_OI_CACHE_FILE, {})
-        if not isinstance(oi_cache, dict) or oi_cache.get("date_ist") != today_iso:
-            oi_cache = {"date_ist": today_iso, "base_oi": {}}
-        base_oi = oi_cache.get("base_oi", {})
-
         mcx_spot_quotes = upstox_batch_quotes(list(mcx_fut.values()), tok) if mcx_fut else {}
         for label, fut_ikey in mcx_fut.items():
-            res, targets = _fetch_upstox_v2_chain(label, "MCX", fut_ikey, tok, today_iso, ts_ist)
+            res, targets = _fetch_upstox_v2_chain(label, "MCX", fut_ikey, tok, today_iso, ts_ist, oi_tracker)
             if res:
                 out[label] = res
                 all_targets.extend(targets)
@@ -678,30 +775,29 @@ def fetch_all_option_chains(tok, rnse=True, rcomm=True):
             for x in sel_opts:
                 q = qmap.get(x["ikey"]) or {}
                 oi_val = float(q.get("oi") or 0.0)
+                oi_hi = float(q.get("oi_day_high") or 0.0)
                 ltp_val = float(q.get("last_price") or 0.0)
                 if x["ikey"] not in base_oi and oi_val > 0:
                     base_oi[x["ikey"]] = oi_val
                 prev_val = float(base_oi.get(x["ikey"], oi_val))
                 rec = by_strike.setdefault(x["strike"], {
                     "strike": x["strike"], "ce_ikey": "", "pe_ikey": "",
-                    "ce_ltp": 0.0, "ce_oi": 0.0, "ce_chg": 0.0,
-                    "pe_ltp": 0.0, "pe_oi": 0.0, "pe_chg": 0.0
+                    "ce_ltp": 0.0, "ce_oi": 0.0, "ce_chg": 0.0, "ce_prev_oi": 0.0, "ce_oi_high": 0.0,
+                    "pe_ltp": 0.0, "pe_oi": 0.0, "pe_chg": 0.0, "pe_prev_oi": 0.0, "pe_oi_high": 0.0
                 })
                 if x["opt_type"] == "CE":
-                    rec["ce_ikey"], rec["ce_ltp"], rec["ce_oi"], rec["ce_chg"] = x["ikey"], ltp_val, oi_val, oi_val - prev_val
+                    rec["ce_ikey"], rec["ce_ltp"], rec["ce_oi"], rec["ce_chg"], rec["ce_prev_oi"], rec["ce_oi_high"] = x["ikey"], ltp_val, oi_val, oi_val - prev_val, prev_val, oi_hi
                 else:
-                    rec["pe_ikey"], rec["pe_ltp"], rec["pe_oi"], rec["pe_chg"] = x["ikey"], ltp_val, oi_val, oi_val - prev_val
-            res_fb, targets_fb = _summarize_option_window(label, "MCX", exp_iso, spot, list(by_strike.values()), ts_ist)
+                    rec["pe_ikey"], rec["pe_ltp"], rec["pe_oi"], rec["pe_chg"], rec["pe_prev_oi"], rec["pe_oi_high"] = x["ikey"], ltp_val, oi_val, oi_val - prev_val, prev_val, oi_hi
+            res_fb, targets_fb = _summarize_option_window(label, "MCX", exp_iso, spot, list(by_strike.values()), ts_ist, spot_ikey=fut_ikey, oi_tracker=oi_tracker)
             if res_fb:
                 out[label] = res_fb
                 all_targets.extend(targets_fb)
 
-        oi_cache["base_oi"] = base_oi
-        _write_json(MCX_OI_CACHE_FILE, oi_cache)
-
+    _write_json(MCX_OI_CACHE_FILE, oi_tracker)
     return out, all_targets
 
-# === DAILY CACHED 20D AVG VOLUME + SECTOR MONEY FLOW ===
+# === DAILY CACHED 20D AVG VOLUME + SECTOR MONEY FLOW + 15M FRESH FLOW + INTRADAY HISTORY ===
 def _get_20d_avg_volumes_cached(fno_symbols):
     today = datetime.now(IST).strftime("%Y-%m-%d")
     cache = _read_json(AVG_VOL_CACHE_FILE, {})
@@ -725,6 +821,7 @@ def compute_sector_money_flow(fno_symbols, upstox_token=None, top_n=5):
     stock_rows, source = [], ("Upstox API V3" if upstox_token else "Yahoo Finance")
     avg_vol_map = _get_20d_avg_volumes_cached(fno_symbols)
     now_ist = datetime.now(IST)
+    today_iso = now_ist.strftime("%Y-%m-%d")
     ts_ist = now_ist_short()
     elapsed = (now_ist - now_ist.replace(hour=9, minute=15, second=0, microsecond=0)).total_seconds() / 60.0
     tf = 1.0 if (now_ist.weekday() >= 5 or elapsed <= 0 or elapsed >= 375) else (max(5.0, elapsed) / 375.0)
@@ -769,11 +866,75 @@ def compute_sector_money_flow(fno_symbols, upstox_token=None, top_n=5):
     if unmapped:
         print(f"Unmapped(Others) [{len(unmapped)}]: {', '.join(unmapped)}")
 
+    # Load previous intraday snapshots from portal_data.json (auto-resets daily, zero extra files needed)
+    ex_p = _read_json(PORTAL_DATA_FILE, {})
+    prev_snaps = []
+    if isinstance(ex_p, dict) and ex_p.get("flow_history_date") == today_iso:
+        raw_snaps = ex_p.get("sector_flow_snapshots", [])
+        if isinstance(raw_snaps, list):
+            prev_snaps = [x for x in raw_snaps if isinstance(x, dict) and "ts" in x and "flows" in x]
+
+    now_ts = int(time.time())
+    ref_flows = {}
+    if prev_snaps:
+        older = [x for x in prev_snaps if (now_ts - int(x["ts"])) >= 600]
+        target_ts = now_ts - 900  # 15 minutes ago
+        ref_snap = min(older, key=lambda x: abs(int(x["ts"]) - target_ts)) if older else prev_snaps[0]
+        ref_flows = ref_snap.get("flows") or {}
+
+    cur_flows_map = {}
     sec_recs = []
     for sec, grp in sdf.groupby("Sector"):
         nf, ac = float(grp["Net_Flow_Cr"].sum()), float(grp["Chg_Pct"].mean())
+        cur_flows_map[sec] = round(nf, 2)
+        fresh_15m = round(nf - float(ref_flows.get(sec, nf)), 2) if ref_flows else 0.0
         lr = grp.sort_values(by=["Net_Flow_Cr", "Chg_Pct"], ascending=(nf < 0)).iloc[0]
-        sec_recs.append({"Sector": sec, "Stocks": len(grp), "Adv": int((grp["Chg_Pct"] > 0).sum()), "Dec": int((grp["Chg_Pct"] < 0).sum()), "Avg_Chg_Pct": round(ac, 2), "Avg_RVOL": round(float(grp["RVOL"].mean()), 2), "Total_Turnover_Cr": round(float(grp["Turnover_Cr"].sum()), 2), "Net_Money_Flow_Cr": round(nf, 2), "Top_Leader": f"{lr['Symbol']} ({lr['Chg_Pct']:+.2f}%)", "Timestamp_IST": ts_ist})
+        sec_recs.append({
+            "Sector": sec, "Stocks": len(grp),
+            "Adv": int((grp["Chg_Pct"] > 0).sum()), "Dec": int((grp["Chg_Pct"] < 0).sum()),
+            "Avg_Chg_Pct": round(ac, 2), "Avg_RVOL": round(float(grp["RVOL"].mean()), 2),
+            "Total_Turnover_Cr": round(float(grp["Turnover_Cr"].sum()), 2),
+            "Net_Money_Flow_Cr": round(nf, 2),
+            "Fresh_15m_Cr": fresh_15m,
+            "Top_Leader": f"{lr['Symbol']} ({lr['Chg_Pct']:+.2f}%)",
+            "Timestamp_IST": ts_ist
+        })
+
+    # Update rolling 15m sector snapshots (keep last 12 snapshots ~ 1 hour)
+    if not prev_snaps or (now_ts - int(prev_snaps[-1]["ts"])) >= 180:
+        prev_snaps.append({"ts": now_ts, "flows": cur_flows_map})
+    else:
+        prev_snaps[-1] = {"ts": now_ts, "flows": cur_flows_map}
+    next_snaps = prev_snaps[-12:]
+
+    # Update intraday Odometer Bullish % vs Bearish % timeline (9:15 AM -> Close)
+    inflow_tot = sum(v for v in cur_flows_map.values() if v > 0)
+    outflow_tot = sum(abs(v) for v in cur_flows_map.values() if v < 0)
+    flow_tot = inflow_tot + outflow_tot
+    bull_pct = round((inflow_tot / flow_tot) * 100.0, 1) if flow_tot > 0 else 50.0
+    bear_pct = round(100.0 - bull_pct, 1)
+
+    mf_hist = []
+    if isinstance(ex_p, dict) and ex_p.get("flow_history_date") == today_iso:
+        raw_hist = ex_p.get("moneyflow_history", [])
+        if isinstance(raw_hist, list):
+            mf_hist = [x for x in raw_hist if isinstance(x, dict) and "time" in x]
+
+    hhmm_lbl = now_ist.strftime("%H:%M")
+    pt = {
+        "time": hhmm_lbl,
+        "time_ist": now_ist.strftime("%I:%M %p"),
+        "bull_pct": bull_pct,
+        "bear_pct": bear_pct,
+        "inflow_cr": round(inflow_tot, 1),
+        "outflow_cr": round(outflow_tot, 1),
+        "net_cr": round(inflow_tot - outflow_tot, 1)
+    }
+    if mf_hist and mf_hist[-1].get("time") == hhmm_lbl:
+        mf_hist[-1] = pt
+    else:
+        mf_hist.append(pt)
+    mf_hist = mf_hist[-95:]
 
     sec_df = pd.DataFrame(sec_recs).sort_values(by="Net_Money_Flow_Cr", ascending=False).reset_index(drop=True)
     named = sec_df[sec_df["Sector"] != "Others"]
@@ -786,7 +947,16 @@ def compute_sector_money_flow(fno_symbols, upstox_token=None, top_n=5):
     sec_ranks = {f"BUY|{s}": i + 1 for i, s in enumerate(bull["Sector"].tolist())}
     sec_ranks.update({f"SELL|{s}": i + 1 for i, s in enumerate(bear["Sector"].tolist())})
     top_rvol = json.loads(sdf.sort_values(by=["RVOL", "Turnover_Cr"], ascending=[False, False]).head(10).to_json(orient="records"))
-    return sec_df, sdf, {"top_bullish_sectors": bull["Sector"].head(top_n).tolist(), "top_bearish_sectors": bear["Sector"].head(top_n).tolist(), "sector_ranks": sec_ranks, "top_rvol_movers": top_rvol, "source": source}
+    return sec_df, sdf, {
+        "top_bullish_sectors": bull["Sector"].head(top_n).tolist(),
+        "top_bearish_sectors": bear["Sector"].head(top_n).tolist(),
+        "sector_ranks": sec_ranks,
+        "top_rvol_movers": top_rvol,
+        "source": source,
+        "flow_history_date": today_iso,
+        "sector_flow_snapshots": next_snaps,
+        "moneyflow_history": mf_hist
+    }
 
 def compute_setup_grade(sig, sec_ranks, h1_match_set):
     score, atype, side, sec = 0, sig.get("Type", "STOCK"), sig.get("Side", "BUY"), sig.get("Sector", "")
@@ -1106,7 +1276,6 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=0.0, 
                     trend = 1
             prc = rc
 
-            # Support & Resistance Pivot Zones
             if i >= PIVOT_BARS * 2:
                 pv = i - PIVOT_BARS
                 if not np.isnan(atrs[pv]):
@@ -1115,7 +1284,6 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=0.0, 
                     if lo[pv] == np.min(lo[pv - PIVOT_BARS:pv + PIVOT_BARS + 1]):
                         s_bot, s_top = lo[pv], lo[pv] + atrs[pv] * SR_ZONE_WIDTH
 
-            # Early Bird Session & Red Bar Trigger
             if i == 0 or dates[i] != dates[i - 1]:
                 ds = i
                 f5 = ts = eb_b = eb_s = wdb = wds = False
@@ -1128,12 +1296,9 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=0.0, 
 
             b_eb = ts and not np.isnan(th) and cl[i] > th and not eb_b
             s_eb = ts and not np.isnan(tl) and cl[i] < tl and not eb_s
-            if b_eb:
-                eb_b = True
-            if s_eb:
-                eb_s = True
+            if b_eb: eb_b = True
+            if s_eb: eb_s = True
 
-            # 5M RSI Divergence Pivot & Breakout
             if i >= RSI_PIV_LEFT + RSI_PIV_RIGHT:
                 rp = i - RSI_PIV_RIGHT
                 if lo[rp] == np.min(lo[rp - RSI_PIV_LEFT:rp + RSI_PIV_RIGHT + 1]):
@@ -1145,19 +1310,14 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=0.0, 
                         wds, adl, dsb = True, lo[rp], i
                     php, phr = hi[rp], rsis[rp]
 
-            if wdb and i - dbb > DIV_WAIT_BARS:
-                wdb = False
-            if wds and i - dsb > DIV_WAIT_BARS:
-                wds = False
+            if wdb and i - dbb > DIV_WAIT_BARS: wdb = False
+            if wds and i - dsb > DIV_WAIT_BARS: wds = False
 
             dbk = wdb and not np.isnan(adh) and cl[i] > adh
             dsk = wds and not np.isnan(adl) and cl[i] < adl
-            if dbk:
-                wdb = False
-            if dsk:
-                wds = False
+            if dbk: wdb = False
+            if dsk: wds = False
 
-            # Exact Indicator Filters
             hv = (not is_idx) and (not np.isnan(vma20[i])) and vma20[i] > 0
             aok = (not np.isnan(adxs[i])) and adxs[i] >= ADX_THRESHOLD
             htf_b = (not USE_MTF_MACRO) or np.isnan(e10ms[i]) or cl[i] > e10ms[i]
@@ -1195,7 +1355,6 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=0.0, 
             pyr_b = (mst == 1) and (rdir == 1) and pyr_b_trig and (mpyr < MAX_PYRAMID) and aok and not nr and vb and htf_b and not bt and db and not xb and not mb
             pyr_s = (mst == -1) and (rdir == -1) and pyr_s_trig and (mpyr < MAX_PYRAMID) and aok and not ns and vs and htf_s and not brt and ds_ and not xs and not ms
 
-            # Multi-Stage TP & Trailing SL State Machine
             pst = mst
             if not np.isnan(ai):
                 if mb and mst != 1:
@@ -1267,6 +1426,7 @@ def evaluate_5m_v14(sym, df_raw, atype="STOCK", enforce_age=True, min_rvol=0.0, 
                     "Type": atype, "Sector": get_stock_sector(sym, atype), "Symbol": sym, "Side": side,
                     "Candle_IST": df.index[i].strftime("%d-%b %H:%M"),
                     "Timestamp_IST": df.index[i].strftime("%d-%b %I:%M %p IST"),
+                    "Created_TS": int(time.time() * 1000),
                     "LTP": round(float(cl[i]), dec), "Signal_Price": round(float(cl[i]), dec),
                     "R_Factor": None if rf_now is None else round(rf_now, 2),
                     "ADX": round(float(adxs[i]), 1), "CPR_Pivot": cpr_piv, "CPR_Width_Pct": cpr_w, "VWAP_Dist_Pct": vd,
@@ -1533,6 +1693,7 @@ def process_5ema_entries_and_tracking(new_sigs, tok, now_str, sent_label, active
         rec = {
             "Signal_ID": sid, "Symbol": s["Symbol"], "Type": s["Type"], "Sector": s.get("Sector", ""), "Side": s["Side"],
             "Candle_IST": s["Candle_IST"], "Timestamp_IST": s.get("Timestamp_IST", now_ist_short()),
+            "Created_TS": s.get("Created_TS", int(time.time() * 1000)),
             "LTP": float(s["LTP"]), "Signal_Price": float(s["LTP"]), "Risk": round(abs(float(s["LTP"]) - float(s["SL"])), 3),
             "Setup_Score": s.get("Setup_Score", 0), "Setup_Grade": s.get("Setup_Grade", "B"),
             "Entry_Status": "PENDING_5EMA", "Entry_Price_5EMA": None, "Entry_Time_IST": "",
@@ -1577,7 +1738,7 @@ def process_5ema_entries_and_tracking(new_sigs, tok, now_str, sent_label, active
             c = _cur_sym(x["Symbol"], x["Type"])
             tag_ext = f" [{x['Option_Moneyness']}]" if x.get("Type") == "OPTION" and x.get("Option_Moneyness") else ""
             lines.append(f"{'🟢' if x['Side']=='BUY' else '🔴'} *{x['Symbol']}*{tag_ext} [`{x.get('Setup_Grade','-')} {x.get('Setup_Score','')}`] — *{x['Side']} ENTERED*\n  Signal: `{c}{x.get('Signal_Price','')}` → *5 EMA Entry:* `{c}{x.get('Entry_Price_5EMA','')}`\n  SL: `{c}{x.get('SL','')}` | TP1: `{c}{x.get('TP1','')}` | TP2: `{c}{x.get('TP2','')}`")
-        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.7 — Created by R.Modak_")
+        lines.append("━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v17.0 — Created by R.Modak_")
         send_telegram_text("\n".join(lines))
     if updates and cfg["send_status_alerts"]:
         ul = ["📢 *MoneyFlow — Trade Status Update*", f"🕒 {now_str}", "━━━━━━━━━━━━━━━━━━━━"]
@@ -1625,7 +1786,7 @@ def maybe_send_eod_summary(market_kind, cfg):
         f"• TP1/TP2: `{tp_c}` | SL: `{sl_c}` | BE: `{be_c}` | EOD: `{ec_c}`",
         f"• Win Rate: `{(tp_c/(tp_c+sl_c)*100.0 if (tp_c+sl_c) else 0):.1f}%`",
         f"• Avg Max Move: `+{round(float(mv_v.mean()),2) if len(mv_v) else 0}` | Net PnL: `{round(float(pnl_v.sum()),2) if len(pnl_v) else 0:+.2f}`",
-        f"• Best Sector: `{best_sec}`", "━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v16.7 — Created by R.Modak_"
+        f"• Best Sector: `{best_sec}`", "━━━━━━━━━━━━━━━━━━━━\n_MoneyFlow v17.0 — Created by R.Modak_"
     ])
     send_telegram_text(msg)
     state["nse_date" if market_kind == "NSE" else "mcx_date"] = today_iso
@@ -1661,8 +1822,9 @@ def export_portal_json(now_str, src, sent_info, sec_df=None, stk_df=None, top_in
     if sec_df is not None and not sec_df.empty: ex["sectors"] = json.loads(sec_df.to_json(orient="records"))
     if stk_df is not None and not stk_df.empty: ex["stock_flows"] = json.loads(stk_df.to_json(orient="records"))
     if top_info:
-        for k in ("top_bullish_sectors", "top_bearish_sectors", "top_rvol_movers"):
-            if top_info.get(k): ex[k] = top_info[k]
+        for k in ("top_bullish_sectors", "top_bearish_sectors", "top_rvol_movers", "flow_history_date", "sector_flow_snapshots", "moneyflow_history"):
+            if top_info.get(k) is not None and top_info.get(k) != []:
+                ex[k] = top_info[k]
     if opt_bias:
         prev_oc = ex.get("option_chain_bias", {}) if isinstance(ex.get("option_chain_bias"), dict) else {}
         cleaned_prev = {k: v for k, v in prev_oc.items() if k in UPSTOX_INDEX_KEYS or k in ALLOWED_MCX_LABELS}
@@ -1693,8 +1855,9 @@ def run_5m_scan(fno, rnse, rcomm, e_age, tok, tok_meta, cfg):
     export_portal_json(now_str, src, sent, sec_df, stk_df, top_info, sigs_5m=tracked, opt_bias=opt_bias, tok_meta=tok_meta, opt_ikeys=opt_ikeys)
     maybe_send_eod_summary("NSE", cfg); maybe_send_eod_summary("MCX", cfg)
     n_opt_sig = sum(1 for x in tagged if x.get("Type") == "OPTION")
+    n_traps = sum(1 for v in opt_bias.values() if isinstance(v, dict) and v.get("trap_alert"))
     n_secs = len(sec_df) if sec_df is not None and not sec_df.empty else 0
-    print(f"[{now_str}] v16.7 Exact-Match OK | Sectors={n_secs} | Mode={eff_sent} | ADX>={ADX_THRESHOLD} | MTF30m10=ON | Pyr=ON | Tracked={len(tracked)} | OptTargets={len(opt_targets)} | OptSigs={n_opt_sig}")
+    print(f"[{now_str}] v17.0 OK | Sectors={n_secs} | Mode={eff_sent} | ADX>={ADX_THRESHOLD} | MTF30m10=ON | Pyr=ON | Tracked={len(tracked)} | OptTargets={len(opt_targets)} | OptSigs={n_opt_sig} | Traps={n_traps}")
 
 def run_1h_scan(fno, rnse, rcomm, e_age, tok, tok_meta, cfg):
     now_str = datetime.now(IST).strftime("%d-%b-%Y %I:%M %p IST")
