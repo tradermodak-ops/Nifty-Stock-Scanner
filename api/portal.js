@@ -1,10 +1,9 @@
-// MoneyFlow Portal v19.0 — Vercel Serverless API (Stealth AI + Admin Controls)
-// Upgrades in v19.0:
-//   - Gemini Post-Mortem 4096 Token Output + Thinking-Part Filter (No More Cut-Off Reports)
-//   - Auto-Save Last Post-Mortem Report (ai_postmortem_last.json) + Send to Telegram Action
-//   - Live GitHub Actions Scan Status Checker (action: get_scan_status)
-//   - Admin Dynamic TP1 R:R & Early Breakeven R:R Controls
-//   - Server-Side Stealth Isolation (AI/ML & Unmapped Alerts 100% Hidden from Viewer Users)
+// MoneyFlow Portal v20.0 — Vercel Serverless API
+// Upgrades in v20.0:
+//   - User-Based Market Permissions (BOTH / NSE / MCX) with Strict Server-Side Data Isolation
+//   - Separate NSE / MCX / ALL Market Scope Filter in Admin SL Post-Mortem (Gemini AI + Quant)
+//   - Preserves all v19.0 features: Stealth AI, 4096-token Gemini, Auto-Save PM + TG Send,
+//     Dynamic TP1 R:R & Early Breakeven, 1m Live OI, Live GitHub Scan Status & Indicator Webhook
 // Created by R.Modak, Chandrakona Town
 
 const crypto = require("crypto");
@@ -39,8 +38,8 @@ const DEFAULT_CONFIG = {
   top_sectors: 5,
   min_rvol: 0.0,
   risk_per_trade: 1000,
-  tp1_rr: 2.0,                 // Dynamic TP1 Risk:Reward (1.0 - 4.0)
-  early_be_rr: 0.0,            // 0 = Move SL to Cost at TP1 | >0 = Move SL to Cost early at this R
+  tp1_rr: 2.0,
+  early_be_rr: 0.0,
   link_sectors: true,
   nse_open: "09:15",
   nse_close: "15:30",
@@ -74,6 +73,42 @@ function safeJsonParse(txt, fallback) {
   try { return txt ? JSON.parse(txt) : fallback; } catch (e) { return fallback; }
 }
 
+// --- MARKET ACCESS & NSE/MCX CLASSIFICATION HELPERS ---
+function normMarketAccess(val) {
+  const u = String(val || "BOTH").trim().toUpperCase();
+  return ["BOTH", "NSE", "MCX"].includes(u) ? u : "BOTH";
+}
+function isMcxItem(item) {
+  if (!item || typeof item !== "object") return false;
+  const t = String(item.Type || "").toUpperCase();
+  const sym = String(item.Symbol || item.symbol || "").trim().toUpperCase();
+  const sec = String(item.Sector || "").toUpperCase();
+  const cat = String(item.Option_Category || "").toUpperCase();
+  if (t === "COMMODITY" || cat === "MCX") return true;
+  if (sym.includes("(MCX)") || sec.includes("MCX")) return true;
+  return /^(GOLD|GOLDM|CRUDEOIL|CRUDEOILM|NATURALGAS|NATGASMINI)(\s|\(|$|\d)/.test(sym);
+}
+function isMcxOcEntry(key, val) {
+  return String(val?.category || "").toUpperCase() === "MCX" || String(key || "").toUpperCase().includes("(MCX)");
+}
+function filterOcByAccess(ocMap, access) {
+  if (!ocMap || typeof ocMap !== "object") return {};
+  const acc = normMarketAccess(access);
+  if (acc === "BOTH") return ocMap;
+  const out = {};
+  for (const [k, v] of Object.entries(ocMap)) {
+    const mcx = isMcxOcEntry(k, v);
+    if ((acc === "MCX" && mcx) || (acc === "NSE" && !mcx)) out[k] = v;
+  }
+  return out;
+}
+function filterSignalsByAccess(list, access) {
+  if (!Array.isArray(list)) return [];
+  const acc = normMarketAccess(access);
+  if (acc === "BOTH") return list;
+  return list.filter(s => (acc === "MCX" ? isMcxItem(s) : !isMcxItem(s)));
+}
+
 // --- STEALTH SANITIZERS (COMPLETELY HIDES AI/ML FROM NON-ADMIN USERS) ---
 function stripAiFromSignal(sig) {
   if (!sig || typeof sig !== "object") return sig;
@@ -93,12 +128,13 @@ function stripAiFromConfig(cfg) {
   }
   return clean;
 }
-function filterAndSanitizeSignalsForUser(list, cfg) {
+function filterAndSanitizeSignalsForUser(list, cfg, marketAccess = "BOTH") {
   if (!Array.isArray(list)) return [];
   const shouldStealthFilter = Boolean(cfg?.ai_ml_enabled) && String(cfg?.ai_ml_mode || "").toUpperCase() === "STEALTH_FILTER";
   const minProb = Number(cfg?.ai_min_win_prob ?? 55);
+  const scoped = filterSignalsByAccess(list, marketAccess);
   const out = [];
-  for (const s of list) {
+  for (const s of scoped) {
     if (!s || typeof s !== "object") continue;
     if (shouldStealthFilter) {
       if (s.AI_Stealth_Block === true) continue;
@@ -172,7 +208,7 @@ function fernetDecrypt(tok, secret) {
 
 // --- GITHUB REST HELPERS ---
 function ghHdr() {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v19.0" };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v20.0" };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -281,14 +317,17 @@ async function authenticateRequest(req, body = {}) {
   const tok = hdr.startsWith("Bearer ") ? hdr.slice(7).trim() : String(req.query.token || body.session_token || "").trim();
   const sess = verifySessionToken(tok);
   if (!sess) return { ok: false, error: "Session missing or expired. Please login again." };
-  if (sess.role === "admin") return { ok: true, role: "admin", username: "Admin" };
+  if (sess.role === "admin") return { ok: true, role: "admin", username: "Admin", market_access: "BOTH" };
   if (sess.role === "user") {
     const { data: users } = await loadUsers(false);
     const u = users.find(x => String(x.username).toLowerCase() === String(sess.username).toLowerCase());
     if (!u) return { ok: false, error: "Your account has been removed." };
     if (u.active === false) return { ok: false, error: "Your account is blocked. Please contact Admin." };
     if (isUserExpired(u)) return { ok: false, error: `Your access expired on ${u.expiry}.` };
-    return { ok: true, role: "user", username: u.username, expiry: u.expiry || "" };
+    return {
+      ok: true, role: "user", username: u.username, expiry: u.expiry || "",
+      market_access: normMarketAccess(u.market_access)
+    };
   }
   return { ok: false, error: "Invalid session." };
 }
@@ -499,11 +538,17 @@ async function yfQuotes(syms) {
   return out;
 }
 
-// --- LEVEL 2: ADMIN-ONLY SL POST-MORTEM & GEMINI COACH (4096 TOKENS, NO CUT-OFF) ---
-function summarizeJournalForPostMortem(allRows, lookbackDays = 7) {
+// --- LEVEL 2: ADMIN-ONLY SL POST-MORTEM WITH NSE / MCX / ALL MARKET SCOPE ---
+function summarizeJournalForPostMortem(allRows, lookbackDays = 7, marketScope = "ALL") {
+  const scope = ["ALL", "NSE", "MCX"].includes(String(marketScope || "ALL").toUpperCase())
+    ? String(marketScope || "ALL").toUpperCase()
+    : "ALL";
   const todayMs = Date.parse(istTodayIso() + "T00:00:00Z");
   const cutoff = todayMs - Math.max(0, lookbackDays - 1) * 86400000;
+
   const rows = allRows.filter(r => {
+    if (scope === "MCX" && !isMcxItem(r)) return false;
+    if (scope === "NSE" && isMcxItem(r)) return false;
     if (lookbackDays >= 999) return true;
     const ms = parseDispDateMs(r.Date_IST);
     return ms == null || ms >= cutoff;
@@ -569,6 +614,7 @@ function summarizeJournalForPostMortem(allRows, lookbackDays = 7) {
   avgMaxR = maxRCount ? +(avgMaxR / maxRCount).toFixed(2) : 0;
 
   return {
+    market_scope: scope,
     lookback_days: lookbackDays,
     total_signals: rows.length,
     closed_trades: closed.length,
@@ -591,26 +637,27 @@ function summarizeJournalForPostMortem(allRows, lookbackDays = 7) {
 }
 
 function buildFallbackPostMortem(stats, lang) {
+  const mLbl = stats.market_scope === "NSE" ? "NSE Market Only" : (stats.market_scope === "MCX" ? "MCX Commodity Only" : "All Markets (NSE + MCX)");
   const worstSec = stats.by_sector[0];
   const worstTime = stats.by_time[0];
   const worstAdx = stats.by_adx[0];
   const worstRvol = stats.by_rvol[0];
   if (lang === "EN") {
     return [
-      `### Quantitative SL Post-Mortem (Last ${stats.lookback_days} Days)`,
+      `### Quantitative SL Post-Mortem — ${mLbl} (Last ${stats.lookback_days} Days)`,
       `- **Overview:** ${stats.closed_trades} closed trades | **TP Hits:** ${stats.tp_hits} | **SL Hits:** ${stats.sl_hits} | **Win Rate:** ${stats.win_rate_pct}%`,
       `- **Near-Miss SLs (>=1.0R before reversal):** ${stats.near_miss_sl_count} trades (Avg Max Move on SL trades: ${stats.avg_max_r_on_sl}R). ${stats.near_miss_sl_count >= 3 ? "Consider lowering TP1 to 1.5R or enabling Early Breakeven at 1.0R." : "SL hits mostly failed quickly — tighten weak session/sector filtering."}`,
-      worstSec ? `- **Highest SL Sector:** ${worstSec.key} (${worstSec.sl} SL / ${worstSec.tp} TP${worstSec.win_rate != null ? `, ${worstSec.win_rate}% WR` : ""}).` : "",
+      worstSec ? `- **Highest SL Segment/Sector:** ${worstSec.key} (${worstSec.sl} SL / ${worstSec.tp} TP${worstSec.win_rate != null ? `, ${worstSec.win_rate}% WR` : ""}).` : "",
       worstTime ? `- **Highest SL Session:** ${worstTime.key} (${worstTime.sl} SL / ${worstTime.tp} TP).` : "",
       worstAdx ? `- **Weakest ADX Bucket:** ${worstAdx.key} (${worstAdx.sl} SL / ${worstAdx.tp} TP).` : "",
       worstRvol ? `- **Weakest RVOL Bucket:** ${worstRvol.key} (${worstRvol.sl} SL / ${worstRvol.tp} TP).` : ""
     ].filter(Boolean).join("\n");
   }
   return [
-    `### কোয়ান্টিটেটিভ SL ও নন-টার্গেট পোস্ট-মর্টেম (গত ${stats.lookback_days} দিন)`,
+    `### কোয়ান্টিটেটিভ SL ও নন-টার্গেট পোস্ট-মর্টেম — ${mLbl} (গত ${stats.lookback_days} দিন)`,
     `- **সারাংশ:** মোট ক্লোজড ট্রেড **${stats.closed_trades}টি** | TP হিট: **${stats.tp_hits}** | SL হিট: **${stats.sl_hits}** | Win Rate: **${stats.win_rate_pct}%**`,
     `- **Near-Miss SL (১.০R+ গিয়েও ঘুরে SL হিট):** **${stats.near_miss_sl_count}টি** (SL ট্রেডে গড় ম্যাক্স মুভ: **${stats.avg_max_r_on_sl}R**)। ${stats.near_miss_sl_count >= 3 ? "অ্যাডমিন প্যানেলে TP1 R:R কমিয়ে 1.5R বা Early Breakeven 1.0R সেট করলে SL অনেক কমবে।" : "বেশিরভাগ SL শুরুতেই ফেইল করেছে — দুর্বল সেশন/সেক্টরে STEALTH FILTER কার্যকর হবে।"}`,
-    worstSec ? `- **সর্বাধিক SL হওয়া সেক্টর:** **${worstSec.key}** (${worstSec.sl}টি SL / ${worstSec.tp}টি TP${worstSec.win_rate != null ? `, Win ${worstSec.win_rate}%` : ""})।` : "",
+    worstSec ? `- **সর্বাধিক SL হওয়া সেক্টর/সেগমেন্ট:** **${worstSec.key}** (${worstSec.sl}টি SL / ${worstSec.tp}টি TP${worstSec.win_rate != null ? `, Win ${worstSec.win_rate}%` : ""})।` : "",
     worstTime ? `- **সর্বাধিক SL হওয়া সময়:** **${worstTime.key}** (${worstTime.sl}টি SL / ${worstTime.tp}টি TP)।` : "",
     worstAdx ? `- **দুর্বল ADX রেঞ্জ:** **${worstAdx.key}** (${worstAdx.sl}টি SL / ${worstAdx.tp}টি TP)।` : "",
     worstRvol ? `- **দুর্বল RVOL রেঞ্জ:** **${worstRvol.key}** (${worstRvol.sl}টি SL / ${worstRvol.tp}টি TP)।` : ""
@@ -621,12 +668,13 @@ async function runGeminiPostMortem(stats, aiBrain, lang) {
   if (!GEMINI_API_KEY) {
     return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
   }
+  const mLbl = stats.market_scope === "NSE" ? "NSE Equity, Index & Index Options ONLY" : (stats.market_scope === "MCX" ? "MCX Commodity Futures & Options ONLY" : "Combined NSE & MCX Markets");
   const langRule = lang === "EN"
     ? "Write the entire report in clear, concise professional English (max 320 words)."
     : "Write the entire report in clear, crisp Bengali (বাংলা) within 260-340 words, keeping trading terms like SL, TP1, ADX, RVOL, Breakeven in English.";
 
   const prompt = [
-    "You are an institutional quantitative trading risk coach auditing the Admin's automated trade journal for MoneyFlow Portal (NSE F&O, Indices, MCX Commodities & Options).",
+    `You are an institutional quantitative trading risk coach auditing the Admin's automated trade journal for MoneyFlow Portal. Scope: ${mLbl}.`,
     langRule,
     "Analyze ONLY the actual JSON data below. Do not invent numbers. Complete all 4 sections concisely without cutting off.",
     "Format strictly in 4 short markdown sections:",
@@ -717,7 +765,7 @@ module.exports = async (req, res) => {
     if (req.method === "POST") {
       const b = typeof req.body === "string" ? safeJsonParse(req.body, {}) : (req.body || {});
 
-      // 1. TRADINGVIEW / INDICATOR WEBHOOK (ALWAYS ACTIVE IN BACKGROUND)
+      // 1. TRADINGVIEW / INDICATOR WEBHOOK
       if (req.query.action === "tv_webhook" || b.action === "tv_webhook") {
         const sec = String(req.query.secret || b.secret || "").trim();
         if (!sec || sec !== WEBHOOK_SECRET) {
@@ -781,14 +829,14 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true, saved: entry });
       }
 
-      // 2. PUBLIC LOGIN ENDPOINT
+      // 2. PUBLIC LOGIN ENDPOINT (RETURNS market_access: BOTH | NSE | MCX)
       if (b.action === "login") {
         if (b.login_type === "admin") {
           if (!b.pin || String(b.pin).trim() !== ADMIN_PIN) {
             return res.status(401).json({ ok: false, error: "Invalid Admin PIN." });
           }
           return res.status(200).json({
-            ok: true, role: "admin", username: "Admin",
+            ok: true, role: "admin", username: "Admin", market_access: "BOTH",
             session_token: signSession({ role: "admin", username: "Admin" })
           });
         }
@@ -807,6 +855,7 @@ module.exports = async (req, res) => {
         }
         return res.status(200).json({
           ok: true, role: "user", username: u.username, expiry: u.expiry || "",
+          market_access: normMarketAccess(u.market_access),
           session_token: signSession({ role: "user", username: u.username })
         });
       }
@@ -822,15 +871,27 @@ module.exports = async (req, res) => {
           return res.status(400).json({ ok: false, error: "SL Post-Mortem is currently turned OFF in Admin AI Controls." });
         }
         const days = Math.min(999, Math.max(1, Number(b.lookback_days || 7)));
+        const marketScope = ["ALL", "NSE", "MCX"].includes(String(b.market_scope || "ALL").toUpperCase())
+          ? String(b.market_scope || "ALL").toUpperCase()
+          : "ALL";
         const lang = ["BN", "EN"].includes(String(b.lang || cfg.ai_postmortem_lang || "BN").toUpperCase())
           ? String(b.lang || cfg.ai_postmortem_lang || "BN").toUpperCase()
           : "BN";
         const [{ text }, pBase] = await Promise.all([ghGet(JOURNAL_FILE), loadPortalBase(false)]);
         const rows = text ? parseCsv(text) : [];
         if (!rows.length) {
-          return res.status(200).json({ ok: true, report: lang === "EN" ? "No trades found in trade_journal.csv yet." : "trade_journal.csv-এ এখনো কোনো ট্রেড রেকর্ড জমা হয়নি।", stats: null, engine: "None" });
+          return res.status(200).json({ ok: true, report: lang === "EN" ? "No trades found in trade_journal.csv yet." : "trade_journal.csv-এ এখনো কোনো ট্রেড রেকর্ড জমা হয়নি।", stats: null, market_scope: marketScope, engine: "None" });
         }
-        const stats = summarizeJournalForPostMortem(rows, days);
+        const stats = summarizeJournalForPostMortem(rows, days, marketScope);
+        if (!stats.total_signals) {
+          return res.status(200).json({
+            ok: true, generated_at_ist: istNow().display, engine: "No Matching Trades",
+            gemini_connected: Boolean(GEMINI_API_KEY), market_scope: marketScope, stats,
+            report: lang === "EN"
+              ? `No ${marketScope} trades found in the selected ${days}-day period.`
+              : `নির্বাচিত গত ${days} দিনে ${marketScope} মার্কেটের কোনো ট্রেড জার্নালে পাওয়া যায়নি।`
+          });
+        }
         const aiRes = await runGeminiPostMortem(stats, pBase?.ai_brain || null, lang);
         const savedObj = {
           ok: true,
@@ -838,12 +899,13 @@ module.exports = async (req, res) => {
           engine: aiRes.engine,
           gemini_connected: Boolean(GEMINI_API_KEY),
           lookback_days: days,
+          market_scope: marketScope,
           lang,
           stats,
           report: aiRes.report
         };
         cachedPm = { data: savedObj, ts: Date.now() };
-        await ghPut(AI_PM_FILE, JSON.stringify(savedObj, null, 2), "Save SL Post-Mortem report [skip ci]").catch(() => {});
+        await ghPut(AI_PM_FILE, JSON.stringify(savedObj, null, 2), `Save ${marketScope} SL Post-Mortem [skip ci]`).catch(() => {});
         return res.status(200).json(savedObj);
       }
 
@@ -853,7 +915,7 @@ module.exports = async (req, res) => {
         if (!rep) {
           const saved = await loadLastPostMortem(true);
           rep = String(saved?.report || "").trim();
-          meta = saved ? `${saved.engine} • ${saved.generated_at_ist}` : "";
+          meta = saved ? `${saved.market_scope || "ALL"} • ${saved.engine} • ${saved.generated_at_ist}` : "";
         }
         if (!rep) return res.status(400).json({ ok: false, error: "No Post-Mortem report available to send." });
         const msg = [
@@ -875,8 +937,8 @@ module.exports = async (req, res) => {
             id: run.id,
             name: run.name || "Scanner",
             event: run.event || "",
-            status: run.status || "",           // queued | in_progress | completed
-            conclusion: run.conclusion || "",   // success | failure | cancelled | null
+            status: run.status || "",
+            conclusion: run.conclusion || "",
             created_ist: formatIsoToIstShort(run.created_at),
             updated_ist: formatIsoToIstShort(run.updated_at),
             url: run.html_url || ""
@@ -942,21 +1004,23 @@ module.exports = async (req, res) => {
           ok: true,
           users: users.map(u => ({
             username: u.username, active: u.active !== false, expiry: u.expiry || "",
-            expired: isUserExpired(u), note: u.note || "", created_at: u.created_at || ""
+            expired: isUserExpired(u), market_access: normMarketAccess(u.market_access),
+            note: u.note || "", created_at: u.created_at || ""
           }))
         });
       }
 
       if (b.action === "add_user") {
         const uname = String(b.username || "").trim(), pw = String(b.password || "").trim(), expiry = String(b.expiry || "").trim(), note = String(b.note || "").trim();
+        const market_access = normMarketAccess(b.market_access);
         if (!uname || uname.length < 3) return res.status(400).json({ ok: false, error: "Username must be at least 3 characters." });
         if (!pw || pw.length < 4) return res.status(400).json({ ok: false, error: "Password must be at least 4 characters." });
         const { data: users, sha } = await loadUsers(true);
         if (users.some(x => String(x.username).toLowerCase() === uname.toLowerCase())) {
           return res.status(400).json({ ok: false, error: "Username already exists." });
         }
-        users.push({ username: uname, password_hash: hashPassword(pw), active: true, expiry, note, created_at: istNow().display });
-        const pr = await ghPut(USERS_FILE, JSON.stringify(users, null, 2), `Add user ${uname} [skip ci]`, sha);
+        users.push({ username: uname, password_hash: hashPassword(pw), active: true, expiry, market_access, note, created_at: istNow().display });
+        const pr = await ghPut(USERS_FILE, JSON.stringify(users, null, 2), `Add user ${uname} (${market_access}) [skip ci]`, sha);
         if (pr.ok) { cachedUsers = { data: users, sha: null, ts: Date.now() }; return res.status(200).json({ ok: true }); }
         return res.status(500).json(pr);
       }
@@ -969,6 +1033,7 @@ module.exports = async (req, res) => {
         if (typeof b.active === "boolean") u.active = b.active;
         if (typeof b.expiry === "string") u.expiry = b.expiry.trim();
         if (typeof b.note === "string") u.note = b.note.trim();
+        if (b.market_access !== undefined) u.market_access = normMarketAccess(b.market_access);
         if (b.new_password && String(b.new_password).trim().length >= 4) {
           u.password_hash = hashPassword(String(b.new_password).trim());
         }
@@ -1052,17 +1117,18 @@ module.exports = async (req, res) => {
       const act = req.query.action || "data";
       if (act === "data") {
         const isAdmin = auth.role === "admin";
+        const mAccess = isAdmin ? "BOTH" : normMarketAccess(auth.market_access);
         const [data, cfg, tok, tv, lastPm] = await Promise.all([
           loadPortalBase(true), loadConfig(true), loadToken(), loadTvSignals(true),
           isAdmin ? loadLastPostMortem(false) : Promise.resolve(null)
         ]);
         const safeCfg = isAdmin ? cfg : stripAiFromConfig(cfg);
-        const safeTv  = isAdmin ? tv.data : tv.data.map(stripAiFromSignal);
+        const safeTv  = isAdmin ? tv.data : filterSignalsByAccess(tv.data, mAccess).map(stripAiFromSignal);
 
         if (!data) {
           return res.status(200).json({
             ready: false, config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
-            role: auth.role, username: auth.username,
+            role: auth.role, username: auth.username, market_access: mAccess,
             gemini_connected: isAdmin ? Boolean(GEMINI_API_KEY) : undefined,
             last_postmortem: isAdmin ? lastPm : undefined
           });
@@ -1079,8 +1145,20 @@ module.exports = async (req, res) => {
           delete payload.ai_summary;
           delete payload.unmapped_others;
           delete payload.token_status;
-          payload.signals_5m = filterAndSanitizeSignalsForUser(payload.signals_5m, cfg);
-          payload.signals_1h = filterAndSanitizeSignalsForUser(payload.signals_1h, cfg);
+          payload.signals_5m = filterAndSanitizeSignalsForUser(payload.signals_5m, cfg, mAccess);
+          payload.signals_1h = filterAndSanitizeSignalsForUser(payload.signals_1h, cfg, mAccess);
+          payload.option_chain_bias = filterOcByAccess(payload.option_chain_bias, mAccess);
+          if (mAccess === "NSE") {
+            payload.mcx_ticker_symbols = [];
+          } else if (mAccess === "MCX") {
+            payload.sectors = [];
+            payload.stock_flows = [];
+            payload.top_bullish_sectors = [];
+            payload.top_bearish_sectors = [];
+            payload.top_rvol_movers = [];
+            payload.moneyflow_history = [];
+            payload.sector_flow_snapshots = [];
+          }
         }
 
         return res.status(200).json({
@@ -1092,6 +1170,7 @@ module.exports = async (req, res) => {
           role: auth.role,
           username: auth.username,
           expiry: auth.expiry || "",
+          market_access: mAccess,
           gemini_connected: isAdmin ? Boolean(GEMINI_API_KEY) : undefined,
           last_postmortem: isAdmin ? lastPm : undefined,
           token_status: isAdmin
@@ -1104,6 +1183,9 @@ module.exports = async (req, res) => {
         const [cfg, tokState] = await Promise.all([loadConfig(false), loadToken()]);
         const tok = cfg.data_source_pref === "YAHOO" ? null : tokState.token;
         const result = await fetchLiveOptionChains1m(tok, req.query.force === "1");
+        if (result.ok && auth.role !== "admin") {
+          result.option_chain_bias = filterOcByAccess(result.option_chain_bias, auth.market_access);
+        }
         return res.status(result.ok ? 200 : 500).json(result);
       }
 
