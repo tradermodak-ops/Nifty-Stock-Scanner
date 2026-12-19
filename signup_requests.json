@@ -11,9 +11,9 @@
     "days": 90,
     "price": 12999,
     "utr": "125452145212",
-    "status": "PENDING",
+    "status": "REJECTED",
     "created_at": "19-Dec-2026 04:58 PM IST",
-    "reviewed_at": "",
-    "reject_reason": ""
+    "reviewed_at": "19-Dec-2026 05:10 PM IST",
+    "reject_reason": "UTR not received"
   }
 ]
