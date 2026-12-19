@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>MoneyFlow 3D v16.7 — Cyber Terminal</title>
+  <title>MoneyFlow 3D v17.0 — Cyber Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -45,6 +45,13 @@
     .sn-cnt{font-size:.72rem;padding:2px 8px;border-radius:999px;background:rgba(2,6,23,.82);border:1px solid rgba(0,240,255,.28);color:var(--cyan)}
     .sn-foot{font-size:.69rem;color:var(--muted);text-align:center;padding-top:10px;border-top:1px solid rgba(0,240,255,.15)}
 
+    /* MOBILE FLOATING BOTTOM NAVIGATION BAR */
+    .mob-nav{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:980;background:rgba(6,12,28,.95);backdrop-filter:blur(18px);border:1px solid rgba(0,240,255,.42);border-radius:16px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.85),0 0 22px rgba(0,240,255,.18);gap:5px}
+    .mob-btn{flex:1;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:11px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.66rem;font-weight:700;cursor:pointer;position:relative;transition:all .18s ease}
+    .mob-btn .mi{font-size:1.05rem;line-height:1}
+    .mob-btn .mb{position:absolute;top:2px;right:6px;background:rgba(0,240,255,.2);color:var(--cyan);border:1px solid rgba(0,240,255,.45);border-radius:999px;padding:0 5px;font-size:.58rem;font-weight:800}
+    .mob-btn.on{background:linear-gradient(180deg,rgba(0,240,255,.22),rgba(14,116,144,.32));border-color:var(--cyan);color:#fff;box-shadow:0 0 14px rgba(0,240,255,.28)}
+
     /* HEADER & TICKER */
     .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(145deg,rgba(15,23,42,.92),rgba(6,11,25,.88));backdrop-filter:blur(18px);border:1px solid rgba(0,240,255,.32);border-radius:18px;padding:12px 16px;margin-bottom:12px;box-shadow:0 10px 26px rgba(0,0,0,.65)}
     .brand{display:flex;align-items:center;gap:11px}
@@ -63,6 +70,7 @@
     .ib,.btn{border:1px solid rgba(0,240,255,.32);border-radius:10px;padding:7px 11px;font-weight:700;font-size:.75rem;cursor:pointer;color:var(--text);background:linear-gradient(180deg,rgba(30,41,59,.95),rgba(15,23,42,.98));box-shadow:0 4px 0 #020617;display:inline-flex;align-items:center;gap:5px;transition:border-color .2s ease,box-shadow .2s ease}
     .ib:hover,.btn:hover{border-color:var(--cyan);box-shadow:0 4px 0 #020617,0 0 14px rgba(0,240,255,.28)}
     .ib:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #020617}
+    .ib.von{border-color:rgba(0,255,157,.65);color:#6ee7b7;background:linear-gradient(180deg,rgba(16,185,129,.22),rgba(6,78,59,.35))}
     .menu-btn{background:linear-gradient(180deg,rgba(0,240,255,.2),rgba(14,116,144,.32));border-color:var(--cyan);color:#fff;padding:8px 12px;font-size:.8rem}
     .btn-b{background:linear-gradient(180deg,#0ea5e9,#1d4ed8);border-color:#38bdf8;box-shadow:0 4px 0 #1e3a8a}
     .btn-g{background:linear-gradient(180deg,#10b981,#047857);border-color:#34d399;box-shadow:0 4px 0 #064e3b}
@@ -96,7 +104,7 @@
     .g2{display:grid;grid-template-columns:1.15fr 1.85fr;gap:13px;margin-bottom:13px}
     .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px;margin-bottom:13px}
     .ocg{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px}
-    .oc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:13px}
+    .oc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:13px}
     .card{background:linear-gradient(160deg,rgba(13,22,42,.88),rgba(5,10,22,.92));backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:17px;padding:14px;margin-bottom:13px;box-shadow:0 9px 0 #020617;transform-style:preserve-3d;transition:transform .22s ease,box-shadow .26s ease,border-color .26s ease}
     .card.focus{border-color:var(--cyan)!important;box-shadow:0 9px 0 #020617,0 0 30px rgba(0,240,255,.45)!important}
     .ct{font-size:.9rem;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;color:#e0f2fe}
@@ -108,43 +116,102 @@
     .kv{font-size:1.22rem;font-weight:800;margin-top:3px}
     .ks{font-size:.66rem;color:var(--cyan);margin-top:3px;font-weight:600}
 
+    /* OPTION CHAIN CARDS + 3-LAYER MINI S/R BARS + TRAP BADGE */
     .oc-card{background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(7,13,28,.92));border:1px solid rgba(0,240,255,.28);border-radius:14px;padding:11px 13px;cursor:pointer;box-shadow:0 6px 0 #020617;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease}
     .oc-card:hover{border-color:var(--cyan);box-shadow:0 9px 0 #020617,0 0 22px rgba(0,240,255,.35)}
     .oc-card.mcx{border-color:rgba(245,158,11,.36)}
+    .oc-card.trap-c{border-color:rgba(0,255,157,.72);box-shadow:0 6px 0 #020617,0 0 18px rgba(0,255,157,.24)}
+    .oc-card.trap-p{border-color:rgba(255,56,100,.72);box-shadow:0 6px 0 #020617,0 0 18px rgba(255,56,100,.24)}
+    .sr-mini{margin-top:7px;display:grid;gap:5px}
+    .sr-row{display:grid;grid-template-columns:68px 1fr 48px;align-items:center;gap:6px;font-size:.68rem}
+    .sr-track{position:relative;height:8px;border-radius:999px;background:rgba(148,163,184,.14);overflow:hidden}
+    .sr-peak{position:absolute;top:0;bottom:0;left:0;border-radius:999px}
+    .sr-peak.s{background:rgba(0,255,157,.22);border-right:1px dashed rgba(0,255,157,.85)}
+    .sr-peak.r{background:rgba(255,56,100,.22);border-right:1px dashed rgba(255,56,100,.85)}
+    .sr-cur{position:absolute;top:0;bottom:0;left:0;border-radius:999px;transition:width .5s ease}
+    .sr-cur.s{background:linear-gradient(90deg,#059669,#00ff9d)}
+    .sr-cur.r{background:linear-gradient(90deg,#be123c,#ff3864)}
+    .sr-open{position:absolute;top:-1px;bottom:-1px;width:2px;background:#fde047;box-shadow:0 0 5px #fde047;z-index:3}
+    .trap-pill{margin-top:6px;display:inline-flex;align-items:center;gap:4px;font-size:.67rem;font-weight:800;padding:2px 8px;border-radius:999px}
+    .trap-pill.cu{background:rgba(0,255,157,.18);color:#6ee7b7;border:1px solid rgba(0,255,157,.5)}
+    .trap-pill.pu{background:rgba(255,56,100,.2);color:#fda4af;border:1px solid rgba(255,56,100,.55)}
 
-    /* SENTIMENT ODOMETER & HOVER GLOW */
+    /* FULL 3-LAYER MIRRORED OPTION CHAIN BAR CHART */
+    .oc-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:.71rem;color:var(--muted);margin-bottom:10px;padding:7px 11px;background:rgba(2,6,23,.65);border:1px solid rgba(0,240,255,.18);border-radius:10px}
+    .lg-dot{display:inline-block;width:12px;height:8px;border-radius:3px;vertical-align:middle;margin-right:4px}
+    .oc-bars-box{background:rgba(2,6,23,.72);border:1px solid rgba(0,240,255,.22);border-radius:14px;padding:10px 12px;margin-bottom:13px;overflow-x:auto}
+    .oc-bhead{display:grid;grid-template-columns:1fr 104px 1fr;gap:8px;font-size:.69rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;padding-bottom:7px;border-bottom:1px solid rgba(0,240,255,.18);margin-bottom:6px;min-width:520px}
+    .oc-brow{display:grid;grid-template-columns:1fr 104px 1fr;gap:8px;align-items:center;padding:5px 4px;border-radius:8px;min-width:520px;transition:background .15s ease}
+    .oc-brow:hover{background:rgba(0,240,255,.08)}
+    .oc-brow.atm{background:rgba(0,240,255,.14);border:1px solid rgba(0,240,255,.45)}
+    .oc-bside{display:flex;align-items:center;gap:7px}
+    .oc-bside.left{flex-direction:row}
+    .oc-bside.right{flex-direction:row-reverse}
+    .oc-bval{width:84px;font-size:.71rem;font-weight:700;white-space:nowrap}
+    .oc-bside.left .oc-bval{text-align:right}
+    .oc-bside.right .oc-bval{text-align:left}
+    .oc-btrack{position:relative;flex:1;height:17px;border-radius:5px;background:rgba(148,163,184,.1);overflow:visible}
+    .oc-bpeak{position:absolute;top:1px;bottom:1px;border-radius:4px}
+    .oc-bside.left .oc-bpeak{right:0;background:rgba(0,255,157,.22);border-left:2px dashed rgba(0,255,157,.9)}
+    .oc-bside.right .oc-bpeak{left:0;background:rgba(255,56,100,.22);border-right:2px dashed rgba(255,56,100,.9)}
+    .oc-bcur{position:absolute;top:1px;bottom:1px;border-radius:4px;transition:width .55s cubic-bezier(.22,1,.36,1)}
+    .oc-bside.left .oc-bcur{right:0;background:linear-gradient(270deg,#047857,#00ff9d);box-shadow:0 0 10px rgba(0,255,157,.3)}
+    .oc-bside.right .oc-bcur{left:0;background:linear-gradient(90deg,#be123c,#ff3864);box-shadow:0 0 10px rgba(255,56,100,.3)}
+    .oc-bopen{position:absolute;top:-2px;bottom:-2px;width:2.5px;background:#fde047;box-shadow:0 0 6px #fde047;z-index:4;border-radius:2px}
+    .oc-bstrike{text-align:center;font-size:.79rem;font-weight:800;color:var(--cyan);display:flex;flex-direction:column;align-items:center;gap:2px}
+    .fade-tag{font-size:.61rem;font-weight:800;color:#fde047;display:block}
+
+    /* SENTIMENT ODOMETER + INTRADAY TREND LINE + HOVER GLOW */
     .sent-card{--sglow:rgba(0,240,255,.45);--sborder:rgba(0,240,255,.65)}
     .sent-card:hover{border-color:var(--sborder);box-shadow:0 9px 0 #020617,0 0 34px var(--sglow),inset 0 0 22px rgba(255,255,255,.04)}
     .chart-card:hover{border-color:rgba(0,240,255,.55);box-shadow:0 9px 0 #020617,0 0 30px rgba(0,240,255,.24)}
     .gw{display:flex;flex-direction:column;align-items:center;padding:2px 0}
-    .gr{padding:8px 16px 4px;border-radius:18px;background:radial-gradient(circle at 50% 85%,rgba(0,240,255,.11),rgba(2,6,23,.9));border:1px solid var(--border);box-shadow:inset 0 2px 14px rgba(0,240,255,.08),0 6px 14px rgba(0,0,0,.5);transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease,filter .28s ease;cursor:pointer}
+    .gr{padding:6px 14px 2px;border-radius:18px;background:radial-gradient(circle at 50% 85%,rgba(0,240,255,.11),rgba(2,6,23,.9));border:1px solid var(--border);box-shadow:inset 0 2px 14px rgba(0,240,255,.08),0 6px 14px rgba(0,0,0,.5);transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease,filter .28s ease;cursor:pointer}
     .gr:hover,.sent-card:hover .gr{border-color:var(--sborder);transform:translateY(-2px) scale(1.03);box-shadow:0 0 32px var(--sglow),inset 0 0 22px var(--sglow);filter:drop-shadow(0 0 12px var(--sglow))}
     .gr svg path.gauge-arc{transition:filter .28s ease}
     .gr:hover svg path.gauge-arc,.sent-card:hover .gr svg path.gauge-arc{filter:drop-shadow(0 0 8px var(--sborder))}
-    .gl{font-family:'Orbitron',sans-serif;font-size:.98rem;font-weight:800;margin-top:7px;letter-spacing:.04em;transition:text-shadow .25s ease}
+    .gl{font-family:'Orbitron',sans-serif;font-size:.96rem;font-weight:800;margin-top:6px;letter-spacing:.04em;transition:text-shadow .25s ease}
     .sent-card:hover .gl{text-shadow:0 0 16px var(--sglow)}
-    .mf-bar-wrap{width:100%;max-width:340px;margin-top:8px}
-    .mf-bar{width:100%;height:9px;border-radius:999px;background:rgba(255,56,100,.85);overflow:hidden;border:1px solid rgba(255,255,255,.18);display:flex;box-shadow:0 0 12px rgba(0,0,0,.6)}
+    .mf-bar-wrap{width:100%;max-width:360px;margin-top:6px}
+    .mf-bar{width:100%;height:8px;border-radius:999px;background:rgba(255,56,100,.85);overflow:hidden;border:1px solid rgba(255,255,255,.18);display:flex;box-shadow:0 0 12px rgba(0,0,0,.6)}
     .mf-bar-bull{height:100%;background:linear-gradient(90deg,#059669,#00ff9d);transition:width .65s cubic-bezier(.22,1,.36,1)}
     .mf-bar-bear{height:100%;background:linear-gradient(90deg,#ff3864,#be123c);transition:width .65s cubic-bezier(.22,1,.36,1)}
-    .mf-tally{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.72rem;font-weight:700;margin-top:5px}
-    .mf-net{font-size:.73rem;color:var(--muted);margin-top:4px;text-align:center}
+    .mf-tally{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.7rem;font-weight:700;margin-top:4px}
+    .mf-net{font-size:.71rem;color:var(--muted);margin-top:3px;text-align:center}
+    .mf-trend-box{width:100%;margin-top:8px;padding-top:7px;border-top:1px solid rgba(0,240,255,.16)}
+    .mf-trend-hd{display:flex;justify-content:space-between;font-size:.67rem;color:var(--muted);font-weight:700;margin-bottom:3px}
 
     .bn{padding:11px 13px;border-radius:12px;font-size:.8rem;font-weight:700;box-shadow:0 5px 0 #020617}
     .bn.bu{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(6,78,59,.35));border:1px solid rgba(0,255,157,.45);color:#a7f3d0}
     .bn.be{background:linear-gradient(135deg,rgba(244,63,94,.22),rgba(136,19,55,.35));border:1px solid rgba(255,56,100,.45);color:#fecdd3}
-    .hm{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+    .hm{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
     .ht{border-radius:13px;padding:11px 12px;cursor:pointer;border:1px solid rgba(255,255,255,.2);box-shadow:0 6px 0 rgba(2,6,23,.92);transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease;will-change:transform}
     .ht:hover{transform:translateY(-5px) scale(1.04);box-shadow:0 10px 0 rgba(2,6,23,.95),0 0 24px rgba(0,240,255,.4)}
     .ht.sel{outline:2px solid var(--cyan)}
+    .fresh15{display:inline-block;margin-top:4px;padding:2px 6px;border-radius:6px;font-size:.66rem;font-weight:800;background:rgba(2,6,23,.52);border:1px solid rgba(255,255,255,.16)}
 
-    /* TABLES & BADGES */
-    .tw{overflow-x:auto;border-radius:12px;border:1px solid rgba(0,240,255,.2);background:rgba(3,7,18,.68)}
-    table{width:100%;border-collapse:collapse;font-size:.79rem}
-    th{background:rgba(2,6,23,.95);color:#7dd3fc;text-align:left;padding:9px;font-weight:700;font-size:.69rem;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+    /* ACTIVE SIGNAL SUB-TABS & QUICK FILTER CHIPS */
+    .subtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:8px;scrollbar-width:thin}
+    .stab{flex:0 0 auto;border:1px solid rgba(0,240,255,.26);background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(7,12,26,.96));color:#cbd5e1;padding:8px 13px;border-radius:11px;font-weight:700;font-size:.78rem;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 0 #020617;transition:all .16s ease}
+    .stab:hover{border-color:var(--cyan);color:#fff}
+    .stab.on{background:linear-gradient(135deg,rgba(0,240,255,.24),rgba(14,116,144,.36));border-color:var(--cyan);color:#fff;box-shadow:0 4px 0 #083344,0 0 18px rgba(0,240,255,.35)}
+    .stab .sc{padding:1px 6px;border-radius:999px;font-size:.68rem;background:rgba(2,6,23,.82);color:var(--cyan);border:1px solid rgba(0,240,255,.32)}
+    .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+    .chip{padding:5px 11px;border-radius:999px;border:1px solid rgba(0,240,255,.28);background:rgba(15,23,42,.86);color:#cbd5e1;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .16s ease}
+    .chip:hover{border-color:var(--cyan);color:#fff}
+    .chip.on{background:rgba(0,255,157,.2);border-color:#00ff9d;color:#6ee7b7;box-shadow:0 0 14px rgba(0,255,157,.28)}
+    .chip.clr{border-color:rgba(255,56,100,.45);color:#fda4af}
+
+    /* TABLES, STICKY HEADERS & NEW ROW GLOW */
+    .tw{overflow:auto;max-height:66vh;border-radius:12px;border:1px solid rgba(0,240,255,.2);background:rgba(3,7,18,.68)}
+    table{width:100%;border-collapse:separate;border-spacing:0;font-size:.79rem}
+    thead th{position:sticky;top:0;z-index:5;background:#020617;color:#7dd3fc;text-align:left;padding:9px;font-weight:700;font-size:.69rem;text-transform:uppercase;white-space:nowrap;cursor:pointer;border-bottom:1px solid rgba(0,240,255,.25)}
     td{padding:8px 9px;border-top:1px solid rgba(56,189,248,.1);white-space:nowrap}
     tr:hover td{background:rgba(0,240,255,.07)}
     tr.atm-row td{background:rgba(0,240,255,.14)!important;border-top:1px solid var(--cyan);border-bottom:1px solid var(--cyan);font-weight:700}
+    tr.new-row td{background:rgba(0,255,157,.12)!important;animation:newglow 1.8s ease-in-out infinite alternate}
+    @keyframes newglow{from{box-shadow:inset 0 0 0 rgba(0,255,157,0)}to{box-shadow:inset 0 0 16px rgba(0,255,157,.24)}}
+    .new-badge{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:5px;font-size:.6rem;font-weight:900;background:#00ff9d;color:#020617;letter-spacing:.04em;animation:pl 1.4s infinite}
     .sl{color:var(--cyan);font-weight:800;cursor:pointer}.sl:hover{text-decoration:underline}
     .ts-col{color:#94a3b8;font-size:.73rem}
     .tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.68rem;font-weight:700}
@@ -166,8 +233,17 @@
     .code-box{background:#020617;border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-family:monospace;font-size:.75rem;color:#a5f3fc;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
     .toast{position:fixed;bottom:18px;right:18px;z-index:1200;background:#020617;border:1px solid var(--cyan);color:#fff;padding:10px 15px;border-radius:11px;font-size:.8rem;font-weight:600;display:none}
     .foot{text-align:center;color:var(--muted);font-size:.78rem;margin-top:22px}
-   @media(min-width:1500px){.g2{grid-template-columns:minmax(380px,0.85fr) 2.15fr}}
-@media(max-width:880px){.wrap{padding:8px 10px}.g2,.ocg,.ag{grid-template-columns:1fr}.oc-grid{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}.tkc{min-width:146px}.side-hover-zone,.side-edge-hint{display:none}}
+    @media(min-width:1500px){.g2{grid-template-columns:minmax(390px,0.88fr) 2.12fr}}
+    @media(max-width:880px){
+      body{padding-bottom:84px}
+      .wrap{padding:8px 10px}
+      .g2,.ocg,.ag{grid-template-columns:1fr}
+      .oc-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+      .tkc{min-width:146px}
+      .side-hover-zone,.side-edge-hint{display:none}
+      .mob-nav{display:flex}
+      .toast{bottom:78px;right:12px;left:12px;text-align:center}
+    }
   </style>
 </head>
 <body>
@@ -213,6 +289,15 @@
   <div class="sn-foot">Auto-hides on selection or mouse out</div>
 </aside>
 
+<!-- ==================== MOBILE FLOATING BOTTOM BAR ==================== -->
+<nav id="mobNav" class="mob-nav" style="display:none">
+  <button class="mob-btn on" data-tab="sector" onclick="swTab('sector')"><span class="mi">💰</span><span>Flow</span></button>
+  <button class="mob-btn" data-tab="active" onclick="swTab('active')"><span class="mi">⚡</span><span>Active</span><span id="mcAct" class="mb">0</span></button>
+  <button class="mob-btn" data-tab="swing" onclick="swTab('swing')"><span class="mi">🚀</span><span>Swing</span><span id="mcSwg" class="mb">0</span></button>
+  <button class="mob-btn" data-tab="oc" onclick="swTab('oc')"><span class="mi">📐</span><span>Chain</span><span id="mcOc" class="mb">0</span></button>
+  <button class="mob-btn" id="mobAdminBtn" data-tab="admin" style="display:none" onclick="swTab('admin')"><span class="mi">⚙️</span><span>Admin</span></button>
+</nav>
+
 <!-- ==================== MAIN APP ==================== -->
 <div id="appWrap" class="wrap" style="display:none">
   <header class="topbar">
@@ -227,6 +312,7 @@
       <span id="mcxBadge" class="pill">MCX</span>
       <span id="userPill" class="pill api">👤 --</span>
       <span id="tokBadge" class="pill" style="display:none">Token: --</span>
+      <button id="voiceBtn" class="ib" onclick="toggleVoice()" title="Toggle Smart Voice Alerts">🔇 Voice OFF</button>
       <button class="ib" onclick="loadData(true)">🔄 Refresh</button>
       <button class="ib" style="border-color:rgba(255,56,100,.5);color:#fda4af" onclick="logout()">🚪 Logout</button>
     </div>
@@ -263,11 +349,14 @@
       <div class="kpi clk" onclick="swTab('active')"><div class="kl"><span>⚡ Active Signals</span><span>↗</span></div><div id="kAct" class="kv" style="color:var(--cyan)">0</div><div class="ks">Stocks • Index • Futures • Options</div></div>
     </div>
 
-    <!-- OPTION CHAIN QUICK BIAS STRIP (ATM +/- 5 STRIKES) -->
+    <!-- OPTION CHAIN QUICK BIAS STRIP (3-LAYER S/R MINI BARS + WRITER TRAP + 1M LIVE OI) -->
     <div id="ocSummaryWrap" style="display:none">
       <div class="ct" style="margin:2px 4px 8px">
-        <span>📐 Option Chain Bias — ATM ± 5 Strikes &amp; Change in OI (Indices &amp; MCX)</span>
-        <span style="font-size:.72rem;color:var(--muted)">Click any card for full strike-by-strike Change in OI</span>
+        <span>📐 Option Chain Bias — Support/Resistance &amp; 1m Live OI (Indices &amp; MCX)</span>
+        <div class="row">
+          <span id="oiSyncLbl" style="font-size:.71rem;color:var(--cyan)">1m Live OI Ready</span>
+          <button class="ib" style="padding:4px 9px;font-size:.7rem" onclick="pollLiveOi(true)">⚡ Sync OI</button>
+        </div>
       </div>
       <div id="ocSummaryGrid" class="oc-grid"></div>
     </div>
@@ -277,7 +366,7 @@
         <div class="ct"><span>🧭 Market Sentiment (Money Flow)</span><span id="autoPill" class="pill">MODE: ALL</span></div>
         <div class="gw">
           <div id="gaugeBox" class="gr">
-            <svg width="244" height="138" viewBox="0 0 240 138" style="max-width:100%;height:auto">
+            <svg width="236" height="132" viewBox="0 0 240 138" style="max-width:100%;height:auto">
               <defs>
                 <linearGradient id="gg" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stop-color="#ff3864"/>
@@ -306,16 +395,20 @@
               <div id="mfBearBar" class="mf-bar-bear" style="width:50%"></div>
             </div>
             <div class="mf-tally">
-              <span id="mfBullTxt" class="up">🟢 Bullish: 50.0% (₹0 Cr)</span>
-              <span id="mfBearTxt" class="dn">🔴 Bearish: 50.0% (₹0 Cr)</span>
+              <span id="mfBullTxt" class="up">🟢 Inflow: 50.0%</span>
+              <span id="mfBearTxt" class="dn">🔴 Outflow: 50.0%</span>
             </div>
             <div id="gSub" class="mf-net">Calculating Total Inflow vs Outflow...</div>
+          </div>
+          <div class="mf-trend-box">
+            <div class="mf-trend-hd"><span>📈 Intraday Bullish % Trend (9:15 AM → Now)</span><span id="mfTrendDelta" style="color:var(--cyan)">—</span></div>
+            <div style="height:74px"><canvas id="mfTrendChart"></canvas></div>
           </div>
         </div>
       </div>
       <div class="card chart-card">
         <div class="ct"><span>📊 Net Sector Money Flow (₹ Cr)</span><span style="font-size:.71rem;color:var(--muted)">Hover any 3D bar to glow • Click for stocks</span></div>
-        <div style="height:248px"><canvas id="secChart"></canvas></div>
+        <div style="height:316px"><canvas id="secChart"></canvas></div>
       </div>
     </div>
 
@@ -330,7 +423,7 @@
     </div>
 
     <div class="card">
-      <div class="ct"><span>🔥 3D Sector Money Flow Heatmap</span><span style="font-size:.72rem;color:var(--muted)">Click any sector block to view constituents</span></div>
+      <div class="ct"><span>🔥 3D Sector Money Flow Heatmap (with 15m Fresh Flow)</span><span style="font-size:.72rem;color:var(--muted)">Click any sector block to view constituents</span></div>
       <div id="heatmap" class="hm"></div>
     </div>
 
@@ -356,17 +449,9 @@
   <section id="tab-active" class="tp">
     <div class="card">
       <div class="ct">
-        <span>⚡ Active Signal — MoneyFlow Pro (v16) Confluence (Stocks, Index, Futures &amp; Options)</span>
+        <span>⚡ Active Signal — MoneyFlow Pro (v16) Confluence</span>
         <div class="row">
           <input id="qAct" class="srch" placeholder="Search symbol..." oninput="renderActive()"/>
-          <select id="actTypeF" class="ib" onchange="renderActive()">
-            <option value="ALL">All Instruments</option>
-            <option value="STOCK">Stocks</option>
-            <option value="INDEX">Indices</option>
-            <option value="COMMODITY">MCX Futures</option>
-            <option value="FUTURE">Futures</option>
-            <option value="OPTION">Options</option>
-          </select>
           <select id="scAct" class="ib" onchange="renderActive()">
             <option value="all" selected>All Today</option>
             <option value="eligible">Top Sectors Only</option>
@@ -377,6 +462,19 @@
           <button class="btn" onclick="expSigs('Active')">📥 CSV</button>
         </div>
       </div>
+
+      <!-- 6 INSTRUMENT SUB-TABS (REPLACES DROPDOWN) -->
+      <div id="actSubTabs" class="subtabs"></div>
+
+      <!-- 1-CLICK QUICK FILTER CHIPS -->
+      <div id="actChips" class="chips">
+        <button class="chip" data-chip="topGrade" onclick="toggleChip('topGrade',this)">🔥 A+ / A Only</button>
+        <button class="chip" data-chip="entered" onclick="toggleChip('entered',this)">🎯 Live Entered</button>
+        <button class="chip" data-chip="last15" onclick="toggleChip('last15',this)">⏱️ Last 15 Min</button>
+        <button class="chip" data-chip="itmOtm" onclick="toggleChip('itmOtm',this)">📐 ITM/OTM Options</button>
+        <button class="chip clr" id="clrChipsBtn" style="display:none" onclick="clearAllChips()">✕ Reset Filters</button>
+      </div>
+
       <div class="tw"><table><thead><tr>
         <th onclick="setSort('act','Timestamp_IST')">Time Stamp (IST)</th>
         <th onclick="setSort('act','Symbol')">Symbol</th>
@@ -390,7 +488,6 @@
         <th>Live LTP</th>
         <th>Live Move</th>
         <th onclick="setSort('act','Max_Move_Pts')">Max Move</th>
-        <th>Qty</th>
         <th onclick="setSort('act','R_Factor')">RVOL 🔥</th>
         <th>SL</th>
         <th>TP 1</th>
@@ -423,7 +520,6 @@
         <th>Live LTP</th>
         <th>Live Move</th>
         <th>Status</th>
-        <th>Qty</th>
         <th onclick="setSort('swg','ADX')">ADX</th>
         <th>SL</th>
         <th>TP 1</th>
@@ -432,12 +528,14 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 4: OPTION CHAIN (ATM +/- 5 STRIKES) ==================== -->
+  <!-- ==================== TAB 4: OPTION CHAIN (3-LAYER S/R BARS + 1M LIVE OI) ==================== -->
   <section id="tab-oc" class="tp">
     <div class="card">
       <div class="ct">
-        <span>📐 Option Chain Analysis — ATM ± 5 Strikes &amp; Change in OI</span>
+        <span>📐 Option Chain Analysis — 3-Layer Support/Resistance &amp; 1m Live OI</span>
         <div class="row">
+          <span id="ocLiveStatus" class="pill open">1m OI Ready</span>
+          <button class="ib" onclick="pollLiveOi(true)">⚡ Refresh 1m OI</button>
           <select id="ocCatF" class="ib" onchange="renderOcControls()">
             <option value="ALL">All (Indices + MCX)</option>
             <option value="INDEX">Major Indices Only</option>
@@ -446,16 +544,27 @@
           <select id="ocSymSel" class="ib" onchange="renderOcTable()"></select>
         </div>
       </div>
-      <div id="ocQuickPills" class="row" style="margin-bottom:12px"></div>
+      <div id="ocQuickPills" class="row" style="margin-bottom:10px"></div>
+      <div id="ocTrapBanner" style="display:none;margin-bottom:11px"></div>
       <div id="ocMeta" class="g4"></div>
+
+      <!-- 3-LAYER MIRRORED BAR VISUALIZATION -->
+      <div class="oc-legend">
+        <span><i class="lg-dot" style="background:#00ff9d"></i><b>Green Solid:</b> Current Put OI (Support)</span>
+        <span><i class="lg-dot" style="background:#ff3864"></i><b>Red Solid:</b> Current Call OI (Resistance)</span>
+        <span><i class="lg-dot" style="background:#fde047;width:3px;height:11px"></i><b>Yellow Line:</b> Market Open OI</span>
+        <span><i class="lg-dot" style="background:rgba(148,163,184,.35);border:1px dashed #cbd5e1"></i><b>Faded Shadow:</b> Intraday Peak OI (Unwinding/Fade)</span>
+      </div>
+      <div id="ocBarsWrap" class="oc-bars-box"></div>
+
       <div class="tw"><table><thead><tr>
-        <th>CE OI</th>
+        <th>CE OI (Peak / Fade)</th>
         <th>CE Change in OI</th>
         <th>CE LTP</th>
         <th style="text-align:center">Strike Price</th>
         <th>PE LTP</th>
         <th>PE Change in OI</th>
-        <th>PE OI</th>
+        <th>PE OI (Peak / Fade)</th>
         <th>Time Stamp (IST)</th>
       </tr></thead><tbody id="ocBody"></tbody></table></div>
     </div>
@@ -479,8 +588,7 @@
       <div class="cfg-grid">
         <div class="fld"><label>Signal Filter Mode</label><select id="gSent" class="ibx"><option value="ALL" selected>ALL (All BUY &amp; SELL Signals)</option><option value="AUTO">AUTO (Follow Money Flow)</option><option value="BULLISH">BULLISH Only (Locked)</option><option value="BEARISH">BEARISH Only (Locked)</option></select></div>
         <div class="fld"><label>Top Sectors</label><select id="gTopN" class="ibx"><option value="3">Top 3</option><option value="4">Top 4</option><option value="5">Top 5</option><option value="6">Top 6</option></select></div>
-        <div class="fld"><label>Min RVOL (&gt;)</label><input id="gRvol" type="number" step="0.25" min="0" max="10" class="ibx"/></div>
-        <div class="fld"><label>Risk / Trade (₹)</label><input id="gRisk" type="number" step="100" min="100" class="ibx"/></div>
+        <div class="fld"><label>Min RVOL (0 = All)</label><input id="gRvol" type="number" step="0.25" min="0" max="10" class="ibx"/></div>
         <div class="fld"><label>Data Source</label><select id="gDataSrc" class="ibx"><option value="AUTO">AUTO (Upstox → Yahoo)</option><option value="UPSTOX">UPSTOX ONLY</option><option value="YAHOO">YAHOO ONLY</option></select></div>
         <div class="fld"><label>NSE Open</label><input id="gNseO" class="ibx" placeholder="09:15"/></div>
         <div class="fld"><label>NSE Close</label><input id="gNseC" class="ibx" placeholder="15:30"/></div>
@@ -561,7 +669,7 @@
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Portal v16.7 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
+  <footer class="foot">MoneyFlow Portal v17.0 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
 </div>
 <div id="toast" class="toast"></div>
 
@@ -569,7 +677,12 @@
 let sess = JSON.parse(sessionStorage.getItem("mf_sess16") || "null");
 let loginMode = "user", P = null, Q = {}, PQ = {}, C = null, lastCfgVer = 0, lastTvVer = 0;
 let drillSec = null, drillMode = "SECTOR", tkF = "ALL", lastTkSig = "", qLoaded = false, lastTickIst = "--";
-let J = [], secChart = null, donut = null, curSecs = [], selectedOcSym = "", sideCloseTimer = null;
+let J = [], secChart = null, mfTrendChart = null, donut = null, curSecs = [], selectedOcSym = "", sideCloseTimer = null;
+let actTypeTab = "ALL", actChips = { topGrade: false, entered: false, last15: false, itmOtm: false };
+let voiceEnabled = localStorage.getItem("mf_voice17") === "1";
+let hydratedOnce = false;
+const seenSigStatus = new Map(), newSigUntil = new Map(), seenTraps = new Map();
+
 let sorts = { rv:{k:"RVOL",d:-1}, dr:{k:"RVOL",d:-1}, act:{k:"Timestamp_IST",d:-1}, swg:{k:"Timestamp_IST",d:-1}, j:{k:"Date_IST",d:-1} };
 
 const TAB_LABELS = {
@@ -579,6 +692,14 @@ const TAB_LABELS = {
   oc:     "📐 Option Chain",
   admin:  "⚙️ Admin & Journal"
 };
+const ACT_SUBTABS = [
+  { key: "ALL",       label: "🌐 All Instruments" },
+  { key: "STOCK",     label: "📈 Stocks" },
+  { key: "INDEX",     label: "🏛️ Indices" },
+  { key: "COMMODITY", label: "🛢️ MCX Futures" },
+  { key: "FUTURE",    label: "📊 Futures" },
+  { key: "OPTION",    label: "📐 Options" }
+];
 const ALLOWED_MCX = new Set(["GOLD (MCX)","GOLDM (MCX)","CRUDEOIL (MCX)","CRUDEOILM (MCX)","NATURALGAS (MCX)","NATGASMINI (MCX)"]);
 const TVM = {
   "NIFTY 50":"NSE:NIFTY","BANK NIFTY":"NSE:BANKNIFTY","FIN NIFTY":"NSE:CNXFINANCE","MIDCAP NIFTY":"NSE:NIFTY_MID_SELECT",
@@ -597,29 +718,43 @@ const IDX = [
   {sym:"NIFTY PSU BANK",lbl:"NIFTY PSU BANK",t:"INDEX",c:""},{sym:"NIFTY REALTY",lbl:"NIFTY REALTY",t:"INDEX",c:""}
 ];
 
+// --- SMART VOICE ANNOUNCER ---
+function updateVoiceBtn() {
+  if (!window.voiceBtn) return;
+  voiceBtn.textContent = voiceEnabled ? "🔊 Voice ON" : "🔇 Voice OFF";
+  voiceBtn.classList.toggle("von", voiceEnabled);
+}
+function speakAlert(text) {
+  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+  try {
+    const clean = String(text || "").replace(/\(MCX\)/gi, "MCX").replace(/[_|]/g, " ");
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = "en-IN"; u.rate = 1.04; u.pitch = 1.0;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  localStorage.setItem("mf_voice17", voiceEnabled ? "1" : "0");
+  updateVoiceBtn();
+  if (voiceEnabled) {
+    toastMsg("🔊 Smart Voice Alerts Enabled!");
+    speakAlert("MoneyFlow voice alerts activated.");
+  } else {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    toastMsg("🔇 Voice Alerts Muted.");
+  }
+}
+
 // --- AUTO-HIDE SIDEBAR CONTROLS ---
-function openSideNav() {
-  clearTimeout(sideCloseTimer);
-  sideNav.classList.add("open");
-  sideOverlay.classList.add("open");
-}
-function closeSideNav() {
-  clearTimeout(sideCloseTimer);
-  sideNav.classList.remove("open");
-  sideOverlay.classList.remove("open");
-}
-function toggleSideNav() {
-  if (sideNav.classList.contains("open")) closeSideNav();
-  else openSideNav();
-}
+function openSideNav() { clearTimeout(sideCloseTimer); sideNav.classList.add("open"); sideOverlay.classList.add("open"); }
+function closeSideNav() { clearTimeout(sideCloseTimer); sideNav.classList.remove("open"); sideOverlay.classList.remove("open"); }
+function toggleSideNav() { if (sideNav.classList.contains("open")) closeSideNav(); else openSideNav(); }
 function cancelSideClose() { clearTimeout(sideCloseTimer); }
-function scheduleSideClose() {
-  clearTimeout(sideCloseTimer);
-  sideCloseTimer = setTimeout(() => closeSideNav(), 220);
-}
+function scheduleSideClose() { clearTimeout(sideCloseTimer); sideCloseTimer = setTimeout(() => closeSideNav(), 220); }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSideNav(); });
 
-// --- 3D ISOMETRIC EXTRUDED BAR CHART PLUGIN WITH INDIVIDUAL BAR HOVER GLOW ---
+// --- 3D ISOMETRIC EXTRUDED BAR CHART PLUGIN WITH PER-BAR HOVER GLOW ---
 const bar3DPlugin = {
   id: "bar3D",
   afterDatasetsDraw(chart) {
@@ -634,10 +769,8 @@ const bar3DPlugin = {
       const v = Number(vals[idx] || 0);
       const props = bar.getProps(["x", "y", "base", "width"], true);
       const w = props.width || 16;
-      const x1 = props.x - w / 2;
-      const x2 = props.x + w / 2;
-      const yTop = Math.min(props.y, props.base);
-      const yBot = Math.max(props.y, props.base);
+      const x1 = props.x - w / 2, x2 = props.x + w / 2;
+      const yTop = Math.min(props.y, props.base), yBot = Math.max(props.y, props.base);
       const h = yBot - yTop;
       if (h < 1) return;
 
@@ -646,79 +779,36 @@ const bar3DPlugin = {
       const dy = Math.min(8, Math.max(4, dx * 0.72));
       const isPos = v >= 0;
 
-      // 1. Neon Glow Aura (Intensifies dramatically on hover)
       ctx.save();
-      ctx.shadowColor = isPos
-        ? (isHov ? "rgba(0,255,157,0.98)" : "rgba(0,255,157,0.30)")
-        : (isHov ? "rgba(255,56,100,0.98)" : "rgba(255,56,100,0.30)");
+      ctx.shadowColor = isPos ? (isHov ? "rgba(0,255,157,0.98)" : "rgba(0,255,157,0.30)") : (isHov ? "rgba(255,56,100,0.98)" : "rgba(255,56,100,0.30)");
       ctx.shadowBlur = isHov ? 30 : 12;
-      ctx.shadowOffsetX = isHov ? 0 : 3;
-      ctx.shadowOffsetY = isHov ? 0 : 5;
-      ctx.fillStyle = isPos
-        ? (isHov ? "rgba(0,255,157,0.45)" : "rgba(0,255,157,0.14)")
-        : (isHov ? "rgba(255,56,100,0.45)" : "rgba(255,56,100,0.14)");
+      ctx.shadowOffsetX = isHov ? 0 : 3; ctx.shadowOffsetY = isHov ? 0 : 5;
+      ctx.fillStyle = isPos ? (isHov ? "rgba(0,255,157,0.45)" : "rgba(0,255,157,0.14)") : (isHov ? "rgba(255,56,100,0.45)" : "rgba(255,56,100,0.14)");
       ctx.fillRect(x1, yTop, w, h);
       ctx.restore();
 
-      // 2. Right 3D Extruded Side Face
       const sideGrad = ctx.createLinearGradient(x2, yTop - dy, x2 + dx, yBot);
-      if (isPos) {
-        sideGrad.addColorStop(0, isHov ? "#10b981" : "#059669");
-        sideGrad.addColorStop(1, isHov ? "#065f46" : "#022c22");
-      } else {
-        sideGrad.addColorStop(0, isHov ? "#f43f5e" : "#be123c");
-        sideGrad.addColorStop(1, isHov ? "#881337" : "#4c0519");
-      }
-      ctx.beginPath();
-      ctx.moveTo(x2, yTop);
-      ctx.lineTo(x2 + dx, yTop - dy);
-      ctx.lineTo(x2 + dx, yBot - dy);
-      ctx.lineTo(x2, yBot);
-      ctx.closePath();
-      ctx.fillStyle = sideGrad;
-      ctx.fill();
+      if (isPos) { sideGrad.addColorStop(0, isHov ? "#10b981" : "#059669"); sideGrad.addColorStop(1, isHov ? "#065f46" : "#022c22"); }
+      else { sideGrad.addColorStop(0, isHov ? "#f43f5e" : "#be123c"); sideGrad.addColorStop(1, isHov ? "#881337" : "#4c0519"); }
+      ctx.beginPath(); ctx.moveTo(x2, yTop); ctx.lineTo(x2 + dx, yTop - dy); ctx.lineTo(x2 + dx, yBot - dy); ctx.lineTo(x2, yBot); ctx.closePath();
+      ctx.fillStyle = sideGrad; ctx.fill();
 
-      // 3. Top 3D Bevel Cap Face
-      ctx.beginPath();
-      ctx.moveTo(x1, yTop);
-      ctx.lineTo(x1 + dx, yTop - dy);
-      ctx.lineTo(x2 + dx, yTop - dy);
-      ctx.lineTo(x2, yTop);
-      ctx.closePath();
-      ctx.fillStyle = isPos ? (isHov ? "#d1fae5" : "#6ee7b7") : (isHov ? "#ffe4e6" : "#fda4af");
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x1, yTop); ctx.lineTo(x1 + dx, yTop - dy); ctx.lineTo(x2 + dx, yTop - dy); ctx.lineTo(x2, yTop); ctx.closePath();
+      ctx.fillStyle = isPos ? (isHov ? "#d1fae5" : "#6ee7b7") : (isHov ? "#ffe4e6" : "#fda4af"); ctx.fill();
 
-      // 4. Front Glossy 3D Face
       const frontGrad = ctx.createLinearGradient(x1, yTop, x1, yBot);
-      if (isPos) {
-        frontGrad.addColorStop(0, isHov ? "#a7f3d0" : "#34d399");
-        frontGrad.addColorStop(0.42, isHov ? "#00ff9d" : "#00e68a");
-        frontGrad.addColorStop(1, isHov ? "#059669" : "#047857");
-      } else {
-        frontGrad.addColorStop(0, isHov ? "#fecdd3" : "#fb7185");
-        frontGrad.addColorStop(0.48, isHov ? "#ff4d79" : "#f43f5e");
-        frontGrad.addColorStop(1, isHov ? "#be123c" : "#881337");
-      }
-      ctx.fillStyle = frontGrad;
-      ctx.fillRect(x1, yTop, w, h);
+      if (isPos) { frontGrad.addColorStop(0, isHov ? "#a7f3d0" : "#34d399"); frontGrad.addColorStop(0.42, isHov ? "#00ff9d" : "#00e68a"); frontGrad.addColorStop(1, isHov ? "#059669" : "#047857"); }
+      else { frontGrad.addColorStop(0, isHov ? "#fecdd3" : "#fb7185"); frontGrad.addColorStop(0.48, isHov ? "#ff4d79" : "#f43f5e"); frontGrad.addColorStop(1, isHov ? "#be123c" : "#881337"); }
+      ctx.fillStyle = frontGrad; ctx.fillRect(x1, yTop, w, h);
 
-      // 5. Crisp Luminous Rim Outline (Full glowing outline on hover)
       ctx.save();
       if (isHov) {
-        ctx.shadowColor = isPos ? "#00ff9d" : "#ff4d79";
-        ctx.shadowBlur = 14;
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.6;
+        ctx.shadowColor = isPos ? "#00ff9d" : "#ff4d79"; ctx.shadowBlur = 14; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6;
         ctx.strokeRect(x1, yTop, w, h);
-        ctx.beginPath();
-        ctx.moveTo(x1, yTop); ctx.lineTo(x1 + dx, yTop - dy); ctx.lineTo(x2 + dx, yTop - dy); ctx.lineTo(x2 + dx, yBot - dy); ctx.lineTo(x2, yBot);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x1, yTop); ctx.lineTo(x1 + dx, yTop - dy); ctx.lineTo(x2 + dx, yTop - dy); ctx.lineTo(x2 + dx, yBot - dy); ctx.lineTo(x2, yBot); ctx.stroke();
       } else {
-        ctx.strokeStyle = isPos ? "rgba(167,243,208,0.65)" : "rgba(254,205,211,0.65)";
-        ctx.lineWidth = 0.85;
-        ctx.beginPath();
-        ctx.moveTo(x1, yBot); ctx.lineTo(x1, yTop); ctx.lineTo(x2, yTop);
-        ctx.stroke();
+        ctx.strokeStyle = isPos ? "rgba(167,243,208,0.65)" : "rgba(254,205,211,0.65)"; ctx.lineWidth = 0.85;
+        ctx.beginPath(); ctx.moveTo(x1, yBot); ctx.lineTo(x1, yTop); ctx.lineTo(x2, yTop); ctx.stroke();
       }
       ctx.restore();
     });
@@ -729,14 +819,82 @@ const bar3DPlugin = {
 const toastMsg = (m, ms = 3500) => { toast.textContent = m; toast.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => toast.style.display = "none", ms); };
 const tvSym = (s, t) => { const u = String(s || "").trim().toUpperCase(); if (TVM[u]) return TVM[u]; if (u.includes("(MCX)") || t === "COMMODITY") return `MCX:${u.replace("(MCX)", "").trim().split(/\s+/)[0]}1!`; return "NSE:" + u.replace(/[&-]/g, "_"); };
 const openTv = (s, t, iv = "5") => { const l = (C?.tv_layout || "").trim().replace(/^\/|\/$/g, ""); window.open(`${l ? `https://www.tradingview.com/chart/${l}/` : "https://www.tradingview.com/chart/"}?symbol=${encodeURIComponent(tvSym(s, t))}&interval=${iv}`, "_blank", "noopener,noreferrer"); };
-const calcQty = (ep, sl) => { const r = +(C?.risk_per_trade || 1000), d = Math.abs(+ep - +sl); return (r > 0 && d > 0 && !isNaN(d)) ? Math.floor(r / d) : "—"; };
 const gradeTag = (g, sc) => { const x = String(g || "").toUpperCase(); if (!x) return "—"; if (x === "TV") return `<span class="tag tv">TV LIVE</span>`; return `<span class="tag ${x === "A+" ? "ga" : (x === "A" ? "gb" : "gc")}">${x} ${sc || ""}</span>`; };
 const typeTag = t => { const u = String(t || "STOCK").toUpperCase(); const cls = u === "OPTION" ? "tv" : (u === "COMMODITY" ? "mcx" : (u === "INDEX" ? "gb" : (u === "FUTURE" ? "run" : "gc"))); return `<span class="tag ${cls}">${u}</span>`; };
 const stBadge = s => { const u = String(s || "PENDING_5EMA").toUpperCase(); if (u === "INDICATOR") return `<span class="tag tv">📡 LIVE</span>`; if (u.includes("TP")) return `<span class="tag tp">${u}</span>`; if (u === "SL HIT") return `<span class="tag slx">SL HIT</span>`; if (u === "BE EXIT") return `<span class="tag gb">BE EXIT</span>`; if (u === "EOD CLOSED") return `<span class="tag exp">EOD</span>`; if (u === "ENTERED") return `<span class="tag buy">ENTERED</span>`; if (u === "EXPIRED") return `<span class="tag exp">EXPIRED</span>`; return `<span class="tag run">WAIT 5 EMA</span>`; };
 const fmtOi = v => { const n = Number(v || 0); return (n > 0 ? "+" : "") + n.toLocaleString("en-IN"); };
+const fmtShortOi = v => { const n = Number(v || 0); if (n >= 1e7) return (n / 1e7).toFixed(2) + "Cr"; if (n >= 1e5) return (n / 1e5).toFixed(1) + "L"; if (n >= 1e3) return (n / 1e3).toFixed(1) + "K"; return String(Math.round(n)); };
 const fmtCr = v => Number(v || 0).toLocaleString("en-IN", { maximumFractionDigits: 1 });
 const setSort = (tbl, k) => { const o = sorts[tbl]; o.d = o.k === k ? -o.d : -1; o.k = k; ({ rv: renderTopRvol, dr: renderDrill, act: renderActive, swg: renderSwing, j: renderJ })[tbl](); };
 const sortArr = (arr, tbl) => { const { k, d } = sorts[tbl]; return [...arr].sort((a, b) => { const va = a[k], vb = b[k], na = parseFloat(va), nb = parseFloat(vb); if (!isNaN(na) && !isNaN(nb) && va !== "" && vb !== "") return (na - nb) * d; return String(va || "").localeCompare(String(vb || "")) * d; }); };
+
+function getSigAgeMin(s) {
+  const tsVal = Number(s.Created_TS || s.ts || 0);
+  if (tsVal > 1e11) return Math.max(0, (Date.now() - tsVal) / 60000);
+  const c = String(s.Candle_IST || "");
+  const m = c.match(/^(\d{1,2})-([A-Za-z]{3})\s+(\d{1,2}):(\d{2})$/);
+  if (m) {
+    const mos = { Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11 };
+    const mo = mos[m[2]];
+    if (mo != null) {
+      const nowIst = new Date(Date.now() + 5.5 * 3600000);
+      const dt = Date.UTC(nowIst.getUTCFullYear(), mo, +m[1], +m[3], +m[4]) - 5.5 * 3600000;
+      return Math.max(0, (Date.now() - dt) / 60000);
+    }
+  }
+  return 999;
+}
+
+function getSigUid(s) {
+  return s.Signal_ID || s.id || `${s.Symbol}|${s.Side}|${s.Candle_IST || s.Timestamp_IST}`;
+}
+
+function trackAlertsAndNewSignals(unifiedSigs, ocBiasObj) {
+  const now = Date.now();
+  const toSpeak = [];
+
+  for (const s of (unifiedSigs || [])) {
+    const uid = getSigUid(s);
+    const st = String(s.Entry_Status || "PENDING_5EMA").toUpperCase();
+    const ageMin = getSigAgeMin(s);
+    if (ageMin <= 2.2 && !newSigUntil.has(uid)) {
+      newSigUntil.set(uid, now + Math.max(30000, (2.2 - ageMin) * 60000));
+    }
+    if (!hydratedOnce) {
+      seenSigStatus.set(uid, st);
+    } else if (!seenSigStatus.has(uid)) {
+      seenSigStatus.set(uid, st);
+      newSigUntil.set(uid, now + 120000);
+      const mon = s.Option_Moneyness ? `${s.Option_Moneyness} ` : "";
+      toSpeak.push(`New signal. ${s.Symbol}. ${mon}${s.Side}.`);
+    } else if (seenSigStatus.get(uid) !== st) {
+      seenSigStatus.set(uid, st);
+      if (["ENTERED", "TP 1 HIT", "TP 2 HIT"].includes(st)) {
+        newSigUntil.set(uid, now + 120000);
+        toSpeak.push(`${s.Symbol}, ${st.replace("TP 1", "Target 1").replace("TP 2", "Target 2")}.`);
+      }
+    }
+  }
+
+  for (const [sym, oc] of Object.entries(ocBiasObj || {})) {
+    if (!oc || !oc.trap_alert) continue;
+    const key = `${sym}|${oc.trap_alert}|${oc.trap_note}`;
+    if (!hydratedOnce) {
+      seenTraps.set(sym, key);
+    } else if (seenTraps.get(sym) !== key) {
+      seenTraps.set(sym, key);
+      const lbl = oc.trap_alert === "CALL_UNWINDING" ? "Call unwinding breakout" : "Put unwinding breakdown";
+      toastMsg(`🔥 ${sym}: ${lbl} (${oc.trap_note})`, 6000);
+      toSpeak.push(`${sym} ${lbl}. ${oc.trap_note}`);
+    }
+  }
+
+  hydratedOnce = true;
+  if (toSpeak.length) {
+    beep();
+    speakAlert(toSpeak.slice(0, 2).join(" "));
+  }
+}
 
 // --- 3D INTERACTIVE TILT ENGINE ---
 function bind3DTilt() {
@@ -771,9 +929,9 @@ async function doLogin() {
   } catch (e) { loginErr.textContent = "Network error."; }
 }
 function logout(msg = "") {
-  sess = null; P = null; J = []; Q = {}; sessionStorage.removeItem("mf_sess16");
+  sess = null; P = null; J = []; Q = {}; hydratedOnce = false; sessionStorage.removeItem("mf_sess16");
   closeSideNav();
-  sideHoverZone.style.display = "none"; sideEdgeHint.style.display = "none";
+  sideHoverZone.style.display = "none"; sideEdgeHint.style.display = "none"; mobNav.style.display = "none";
   appWrap.style.display = "none"; loginScreen.style.display = "flex"; if (msg) loginErr.textContent = msg;
 }
 async function apiFetch(url, opts = {}) {
@@ -787,11 +945,13 @@ async function apiFetch(url, opts = {}) {
 function enterApp() {
   loginScreen.style.display = "none"; appWrap.style.display = "block";
   sideHoverZone.style.display = "block"; sideEdgeHint.style.display = "flex";
+  mobNav.style.display = "";
+  updateVoiceBtn();
   const isAdmin = sess.role === "admin";
   userPill.textContent = isAdmin ? "🔐 Admin" : `👤 ${sess.username}${sess.expiry ? " (Exp: " + sess.expiry + ")" : ""}`;
-  // Hide global config status strip completely for regular viewer logins
   statusStrip.style.display = isAdmin ? "flex" : "none";
   adminTabBtn.style.display = isAdmin ? "flex" : "none";
+  mobAdminBtn.style.display = isAdmin ? "flex" : "none";
   tokBadge.style.display = isAdmin ? "inline-block" : "none";
   btnActTg.style.display = isAdmin ? "inline-flex" : "none";
   btnSwgTg.style.display = isAdmin ? "inline-flex" : "none";
@@ -805,72 +965,110 @@ function beep() {
   try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = 880; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(0.14, ctx.currentTime); o.start(); o.stop(ctx.currentTime + 0.18); } catch (e) {}
 }
 
-// --- MONEY FLOW BASED MARKET SENTIMENT (TOTAL INFLOW VS TOTAL OUTFLOW TALLY) ---
+function isAnyMarketOpen() {
+  const d = new Date(Date.now() + 5.5 * 3600000), wk = d.getUTCDay() === 0 || d.getUTCDay() === 6;
+  if (wk) return false;
+  const hh = String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+  const no = hh >= (C?.nse_open || "09:15") && hh <= (C?.nse_close || "15:30");
+  const mo = hh >= (C?.mcx_open || "09:00") && hh <= (C?.mcx_close || "23:55");
+  return no || mo;
+}
+
+// --- MONEY FLOW SENTIMENT + INTRADAY TREND LINE ---
 function getMoneyFlowSentiment() {
   const secs = Array.isArray(P?.sectors) ? P.sectors : [];
   let inflow = 0, outflow = 0;
   if (secs.length) {
-    secs.forEach(s => {
-      const nf = Number(s.Net_Money_Flow_Cr || 0);
-      if (nf > 0) inflow += nf;
-      else if (nf < 0) outflow += Math.abs(nf);
-    });
+    secs.forEach(s => { const nf = Number(s.Net_Money_Flow_Cr || 0); if (nf > 0) inflow += nf; else if (nf < 0) outflow += Math.abs(nf); });
   } else {
-    (P?.stock_flows || []).forEach(s => {
-      const nf = Number(s.Net_Flow_Cr || 0);
-      if (nf > 0) inflow += nf;
-      else if (nf < 0) outflow += Math.abs(nf);
-    });
+    (P?.stock_flows || []).forEach(s => { const nf = Number(s.Net_Flow_Cr || 0); if (nf > 0) inflow += nf; else if (nf < 0) outflow += Math.abs(nf); });
   }
   const total = inflow + outflow;
   const bullPct = total > 0 ? (inflow / total) * 100 : 50;
   const bearPct = total > 0 ? (outflow / total) * 100 : 50;
   const netFlow = inflow - outflow;
   let sentiment = "NEUTRAL";
-  if (total > 0) {
-    if (bullPct >= 55) sentiment = "BULLISH";
-    else if (bearPct >= 55) sentiment = "BEARISH";
-  }
+  if (total > 0) { if (bullPct >= 55) sentiment = "BULLISH"; else if (bearPct >= 55) sentiment = "BEARISH"; }
   return { sentiment, inflow, outflow, total, netFlow, bullPct, bearPct };
 }
 
 function renderSentimentMeter() {
   if (!P || !C) return;
   const mf = getMoneyFlowSentiment();
-  const modeLbl = String(C.sentiment_mode || "ALL").toUpperCase();
-  autoPill.textContent = `MODE: ${modeLbl}`;
+  autoPill.textContent = `MODE: ${String(C.sentiment_mode || "ALL").toUpperCase()}`;
 
-  // Needle rotates proportionally to Bullish vs Bearish Money Flow % (-78deg to +78deg)
-  const rawAngle = ((mf.bullPct - 50) / 50) * 78;
-  const angle = Math.max(-78, Math.min(78, rawAngle));
+  const angle = Math.max(-78, Math.min(78, ((mf.bullPct - 50) / 50) * 78));
   needle.style.transform = `rotate(${angle.toFixed(1)}deg)`;
 
-  // Dynamic hover glow color matching live Money Flow sentiment
   if (mf.sentiment === "BULLISH") {
-    sentCard.style.setProperty("--sglow", "rgba(0,255,157,0.48)");
-    sentCard.style.setProperty("--sborder", "rgba(0,255,157,0.85)");
-    gTxt.textContent = `BULLISH • ${mf.bullPct.toFixed(1)}%`;
-    gTxt.className = "gl up";
+    sentCard.style.setProperty("--sglow", "rgba(0,255,157,0.48)"); sentCard.style.setProperty("--sborder", "rgba(0,255,157,0.85)");
+    gTxt.textContent = `BULLISH • ${mf.bullPct.toFixed(1)}%`; gTxt.className = "gl up";
   } else if (mf.sentiment === "BEARISH") {
-    sentCard.style.setProperty("--sglow", "rgba(255,56,100,0.48)");
-    sentCard.style.setProperty("--sborder", "rgba(255,56,100,0.85)");
-    gTxt.textContent = `BEARISH • ${mf.bearPct.toFixed(1)}%`;
-    gTxt.className = "gl dn";
+    sentCard.style.setProperty("--sglow", "rgba(255,56,100,0.48)"); sentCard.style.setProperty("--sborder", "rgba(255,56,100,0.85)");
+    gTxt.textContent = `BEARISH • ${mf.bearPct.toFixed(1)}%`; gTxt.className = "gl dn";
   } else {
-    sentCard.style.setProperty("--sglow", "rgba(251,191,36,0.48)");
-    sentCard.style.setProperty("--sborder", "rgba(251,191,36,0.85)");
-    gTxt.textContent = `NEUTRAL • ${mf.bullPct.toFixed(1)}%`;
-    gTxt.className = "gl nt";
+    sentCard.style.setProperty("--sglow", "rgba(251,191,36,0.48)"); sentCard.style.setProperty("--sborder", "rgba(251,191,36,0.85)");
+    gTxt.textContent = `NEUTRAL • ${mf.bullPct.toFixed(1)}%`; gTxt.className = "gl nt";
   }
 
   mfBullBar.style.width = `${mf.bullPct.toFixed(1)}%`;
   mfBearBar.style.width = `${mf.bearPct.toFixed(1)}%`;
   mfBullTxt.textContent = `🟢 Inflow: ${mf.bullPct.toFixed(1)}% (₹+${fmtCr(mf.inflow)} Cr)`;
   mfBearTxt.textContent = `🔴 Outflow: ${mf.bearPct.toFixed(1)}% (₹-${fmtCr(mf.outflow)} Cr)`;
-  gSub.innerHTML = `Net Market Flow: <b class="${mf.netFlow >= 0 ? "up" : "dn"}">₹${mf.netFlow >= 0 ? "+" : ""}${fmtCr(mf.netFlow)} Cr</b> • Total Flow: <b>₹${fmtCr(mf.total)} Cr</b>`;
+  gSub.innerHTML = `Net Market Flow: <b class="${mf.netFlow >= 0 ? "up" : "dn"}">₹${mf.netFlow >= 0 ? "+" : ""}${fmtCr(mf.netFlow)} Cr</b> • Total: <b>₹${fmtCr(mf.total)} Cr</b>`;
+
+  renderIntradayTrend(mf);
 }
 
-// Signal Filter Mode (Admin locked ALL keeps all BUY & SELL signals visible)
+function renderIntradayTrend(mf) {
+  let hist = Array.isArray(P?.moneyflow_history) ? P.moneyflow_history.filter(x => x && x.bull_pct != null) : [];
+  if (!hist.length) hist = [{ time: "Now", bull_pct: +mf.bullPct.toFixed(1) }];
+  if (hist.length === 1) hist = [hist[0], { ...hist[0], time: "Now" }];
+
+  const first = Number(hist[0].bull_pct || 50), last = Number(hist[hist.length - 1].bull_pct || 50);
+  const diff = last - first;
+  mfTrendDelta.innerHTML = `<span class="${diff >= 0 ? "up" : "dn"}">${diff >= 0 ? "▲ +" : "▼ "}${diff.toFixed(1)}% vs Open</span>`;
+
+  const lbls = hist.map(x => x.time || "");
+  const vals = hist.map(x => Number(x.bull_pct || 50));
+  const lineCol = last >= 55 ? "#00ff9d" : (last <= 45 ? "#ff3864" : "#fbbf24");
+  const fillCol = last >= 55 ? "rgba(0,255,157,0.16)" : (last <= 45 ? "rgba(255,56,100,0.16)" : "rgba(251,191,36,0.14)");
+
+  if (mfTrendChart) {
+    mfTrendChart.data.labels = lbls;
+    mfTrendChart.data.datasets[0].data = vals;
+    mfTrendChart.data.datasets[0].borderColor = lineCol;
+    mfTrendChart.data.datasets[0].backgroundColor = fillCol;
+    mfTrendChart.data.datasets[1].data = vals.map(() => 50);
+    mfTrendChart.update("none");
+  } else {
+    mfTrendChart = new Chart(document.getElementById("mfTrendChart"), {
+      type: "line",
+      data: {
+        labels: lbls,
+        datasets: [
+          { label: "Bullish %", data: vals, borderColor: lineCol, backgroundColor: fillCol, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.32, fill: true },
+          { label: "50% Neutral", data: vals.map(() => 50), borderColor: "rgba(148,163,184,0.38)", borderDash: [4, 4], borderWidth: 1, pointRadius: 0, fill: false }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            filter: item => item.datasetIndex === 0,
+            callbacks: { label: c => ` Bullish: ${Number(c.parsed.y).toFixed(1)}% | Bearish: ${(100 - Number(c.parsed.y)).toFixed(1)}%` }
+          }
+        },
+        scales: {
+          x: { ticks: { color: "#64748b", font: { size: 9 }, maxTicksLimit: 5 }, grid: { display: false } },
+          y: { min: 0, max: 100, ticks: { color: "#64748b", font: { size: 9 }, stepSize: 50, callback: v => v + "%" }, grid: { color: "rgba(0,240,255,0.06)" } }
+        }
+      }
+    });
+  }
+}
+
 function effectiveSent() {
   if (!C || C.sentiment_mode === "ALL") return "ALL";
   if (C.sentiment_mode === "AUTO") {
@@ -898,7 +1096,7 @@ function updTokPill(ts) {
 function populateAdminConfigForm() {
   if (!C || sess?.role !== "admin") return;
   gSent.value = C.sentiment_mode || "ALL"; gTopN.value = String(C.top_sectors || 5); gRvol.value = C.min_rvol ?? 0;
-  gRisk.value = C.risk_per_trade ?? 1000; gDataSrc.value = C.data_source_pref || "AUTO";
+  gDataSrc.value = C.data_source_pref || "AUTO";
   gNseO.value = C.nse_open || "09:15"; gNseC.value = C.nse_close || "15:30"; gMcxO.value = C.mcx_open || "09:00"; gMcxC.value = C.mcx_close || "23:55";
   gTvLay.value = C.tv_layout || ""; gLinkSec.checked = Boolean(C.link_sectors); gLive5s.checked = Boolean(C.live_5s_default);
   gAudio.checked = Boolean(C.default_audio_alert); gHeadsUp.checked = Boolean(C.send_headsup_alerts);
@@ -916,8 +1114,30 @@ async function loadData(manual = false) {
     lastScanTime.textContent = j.ready ? `Last Scan: ${j.updated_at_ist || "--"}` : "Waiting for first scan...";
     if (sess.role === "admin") updTokPill(j.token_status);
     if (!drillSec && j.sectors?.length) drillSec = j.sectors[0].Sector;
-    updBadges(); renderAll(); await pollQ();
-    if (manual) toastMsg("Synced successfully!");
+    updBadges();
+    trackAlertsAndNewSignals(getUnifiedActiveSignals(), P.option_chain_bias);
+    renderAll();
+    await pollQ();
+    if (manual) { await pollLiveOi(true); toastMsg("Synced successfully!"); }
+  } catch (e) {}
+}
+
+// --- 1-MINUTE LIVE OPTION CHAIN OI POLLER ---
+async function pollLiveOi(force = false) {
+  if (!sess?.token || !P) return;
+  if (!force && (document.hidden || !isAnyMarketOpen())) return;
+  try {
+    const { r, j } = await apiFetch(`/api/portal?action=live_oi${force ? "&force=1" : ""}&t=${Date.now()}`);
+    if (r.ok && j.ok && j.option_chain_bias) {
+      P.option_chain_bias = j.option_chain_bias;
+      const lbl = `⚡ 1m OI (${j.source || "Live"}) • ${j.updated_at_ist || ""}`;
+      oiSyncLbl.textContent = lbl;
+      ocLiveStatus.textContent = lbl;
+      trackAlertsAndNewSignals([], P.option_chain_bias);
+      renderOcSummary();
+      renderOcControls();
+      if (force) toastMsg("1-Minute Live OI refreshed!");
+    }
   } catch (e) {}
 }
 
@@ -952,7 +1172,7 @@ async function pollQ() {
     const { r, j } = await apiFetch(`/api/portal?action=quotes&map=${encodeURIComponent(mp)}&t=${Date.now()}`);
     if (!r.ok) return;
     if (j.tv_ver && lastTvVer && j.tv_ver !== lastTvVer) {
-      beep(); toastMsg("New Active Signal received from Indicator!", 5000);
+      toastMsg("New Active Signal received from Indicator!", 5000);
       await loadData(false); return;
     }
     if (j.config_version && lastCfgVer && j.config_version !== lastCfgVer) {
@@ -986,12 +1206,8 @@ function renderTk() {
   });
 }
 
-// --- DRILLDOWN (SECTOR / ADVANCING / DECLINING) ---
-function focusDrill() {
-  const c = document.getElementById("drillCard");
-  c.scrollIntoView({ behavior: "smooth", block: "start" });
-  c.classList.add("focus"); setTimeout(() => c.classList.remove("focus"), 1400);
-}
+// --- DRILLDOWN ---
+function focusDrill() { const c = document.getElementById("drillCard"); c.scrollIntoView({ behavior: "smooth", block: "start" }); c.classList.add("focus"); setTimeout(() => c.classList.remove("focus"), 1400); }
 function jumpSec(name) { drillMode = "SECTOR"; drillSec = name; renderAll(); pollQ(); focusDrill(); }
 function openAdvDec(mode) { drillMode = mode; renderAll(); pollQ(); focusDrill(); }
 function resetDrillToSector() { drillMode = "SECTOR"; renderAll(); }
@@ -1000,7 +1216,7 @@ function renderAll() {
   if (!P || !C) return;
   const tn = +C.top_sectors || 5, mf = getMoneyFlowSentiment();
   if (sess?.role === "admin") {
-    activeCfgBadges.innerHTML = `<span class="pill">Filter: <b>${C.sentiment_mode || "ALL"}</b></span><span class="pill">Flow: <b class="${mf.sentiment === "BULLISH" ? "up" : (mf.sentiment === "BEARISH" ? "dn" : "nt")}">${mf.sentiment} (${mf.bullPct.toFixed(1)}%)</b></span><span class="pill">Top Sectors: <b>${tn}</b></span><span class="pill">Min RVOL: <b>&gt;${C.min_rvol}x</b></span><span class="pill">Risk/Trade: <b>₹${C.risk_per_trade}</b></span><span class="pill">Link Sectors: <b>${C.link_sectors ? "ON" : "OFF"}</b></span>`;
+    activeCfgBadges.innerHTML = `<span class="pill">Filter: <b>${C.sentiment_mode || "ALL"}</b></span><span class="pill">Flow: <b class="${mf.sentiment === "BULLISH" ? "up" : (mf.sentiment === "BEARISH" ? "dn" : "nt")}">${mf.sentiment} (${mf.bullPct.toFixed(1)}%)</b></span><span class="pill">Top Sectors: <b>${tn}</b></span><span class="pill">Min RVOL: <b>&gt;${C.min_rvol}x</b></span><span class="pill">Link Sectors: <b>${C.link_sectors ? "ON" : "OFF"}</b></span>`;
   }
 
   renderSentimentMeter();
@@ -1017,161 +1233,227 @@ function renderAll() {
 
   renderOcSummary(); renderOcControls();
 
+  // 3D Sector Heatmap with 15-Minute Fresh Flow Delta
   const mx = Math.max(...secs.map(s => Math.abs(+s.Net_Money_Flow_Cr || 0)), 1);
-  heatmap.innerHTML = secs.map(s => { const nf = +s.Net_Money_Flow_Cr || 0, a = Math.min(.88, .28 + (Math.abs(nf) / mx) * .6), bg = nf >= 0 ? `linear-gradient(145deg,rgba(16,185,129,${a.toFixed(2)}),rgba(6,78,59,.85))` : `linear-gradient(145deg,rgba(244,63,94,${a.toFixed(2)}),rgba(136,19,55,.85))`; return `<div class="ht ${drillMode === "SECTOR" && s.Sector === drillSec ? "sel" : ""}" style="background:${bg}" onclick="jumpSec('${s.Sector.replace(/'/g, "\\'")}')"><div style="font-size:.79rem;font-weight:800">${s.Sector}</div><div style="font-size:.93rem;font-weight:800;margin-top:3px">₹${nf >= 0 ? "+" : ""}${nf.toFixed(1)} Cr</div><div style="font-size:.69rem;opacity:.92;margin-top:2px">Avg ${s.Avg_Chg_Pct >= 0 ? "+" : ""}${s.Avg_Chg_Pct}% • RVOL ${(+s.Avg_RVOL || 0).toFixed(1)}x</div><div style="font-size:.69rem;margin-top:2px"><b>★ ${s.Top_Leader || ""}</b></div></div>`; }).join("");
+  heatmap.innerHTML = secs.map(s => {
+    const nf = +s.Net_Money_Flow_Cr || 0;
+    const f15 = s.Fresh_15m_Cr != null ? Number(s.Fresh_15m_Cr) : null;
+    const a = Math.min(.88, .28 + (Math.abs(nf) / mx) * .6);
+    const bg = nf >= 0 ? `linear-gradient(145deg,rgba(16,185,129,${a.toFixed(2)}),rgba(6,78,59,.85))` : `linear-gradient(145deg,rgba(244,63,94,${a.toFixed(2)}),rgba(136,19,55,.85))`;
+    const f15Html = f15 !== null
+      ? `<div class="fresh15 ${f15 > 0 ? "up" : (f15 < 0 ? "dn" : "fl")}">${f15 > 0 ? "▲ +" : (f15 < 0 ? "▼ " : "• ")}₹${Math.abs(f15).toFixed(1)} Cr (15m)</div>`
+      : "";
+    return `<div class="ht ${drillMode === "SECTOR" && s.Sector === drillSec ? "sel" : ""}" style="background:${bg}" onclick="jumpSec('${s.Sector.replace(/'/g, "\\'")}')"><div style="font-size:.79rem;font-weight:800">${s.Sector}</div><div style="font-size:.93rem;font-weight:800;margin-top:3px">₹${nf >= 0 ? "+" : ""}${nf.toFixed(1)} Cr</div><div style="font-size:.69rem;opacity:.92;margin-top:2px">Avg ${s.Avg_Chg_Pct >= 0 ? "+" : ""}${s.Avg_Chg_Pct}% • RVOL ${(+s.Avg_RVOL || 0).toFixed(1)}x</div><div style="font-size:.69rem;margin-top:2px"><b>★ ${s.Top_Leader || ""}</b></div>${f15Html}</div>`;
+  }).join("");
 
   // 3D Extruded Bar Chart with Per-Bar Neon Hover Glow
   const lbls = secs.map(s => s.Sector), vals = secs.map(s => +s.Net_Money_Flow_Cr || 0);
   const ghostBgs = vals.map(v => v >= 0 ? "rgba(0,255,157,0.01)" : "rgba(255,56,100,0.01)");
   if (secChart) {
-    secChart.data.labels = lbls;
-    secChart.data.datasets[0].data = vals;
-    secChart.data.datasets[0].backgroundColor = ghostBgs;
-    secChart.update("none");
+    secChart.data.labels = lbls; secChart.data.datasets[0].data = vals; secChart.data.datasets[0].backgroundColor = ghostBgs; secChart.update("none");
   } else {
     const cv = document.getElementById("secChart");
     secChart = new Chart(cv, {
       type: "bar",
-      data: {
-        labels: lbls,
-        datasets: [{
-          label: "Net Flow (₹ Cr)",
-          data: vals,
-          backgroundColor: ghostBgs,
-          hoverBackgroundColor: ghostBgs,
-          borderWidth: 0,
-          borderRadius: 0,
-          barPercentage: 0.58,
-          categoryPercentage: 0.78
-        }]
-      },
+      data: { labels: lbls, datasets: [{ label: "Net Flow (₹ Cr)", data: vals, backgroundColor: ghostBgs, hoverBackgroundColor: ghostBgs, borderWidth: 0, borderRadius: 0, barPercentage: 0.58, categoryPercentage: 0.78 }] },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        layout: { padding: { top: 16, right: 18 } },
-        onHover: (e, els, chart) => {
-          e.native.target.style.cursor = els.length ? "pointer" : "default";
-          const idx = els.length ? els[0].index : -1;
-          if (chart._hoveredIdx !== idx) {
-            chart._hoveredIdx = idx;
-            chart.draw();
-          }
-        },
+        responsive: true, maintainAspectRatio: false, layout: { padding: { top: 16, right: 18 } },
+        onHover: (e, els, chart) => { e.native.target.style.cursor = els.length ? "pointer" : "default"; const idx = els.length ? els[0].index : -1; if (chart._hoveredIdx !== idx) { chart._hoveredIdx = idx; chart.draw(); } },
         onClick: (e, els) => { if (els.length && curSecs[els[0].index]) jumpSec(curSecs[els[0].index].Sector); },
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: "rgba(2,6,23,0.94)",
-            borderColor: "rgba(0,240,255,0.6)",
-            borderWidth: 1,
+            backgroundColor: "rgba(2,6,23,0.94)", borderColor: "rgba(0,240,255,0.6)", borderWidth: 1,
             callbacks: {
-              labelColor: ctx => {
-                const col = ctx.parsed.y >= 0 ? "#00ff9d" : "#ff3864";
-                return { borderColor: col, backgroundColor: col };
-              },
+              labelColor: ctx => { const col = ctx.parsed.y >= 0 ? "#00ff9d" : "#ff3864"; return { borderColor: col, backgroundColor: col }; },
               label: ctx => ` Net Flow: ₹${ctx.parsed.y >= 0 ? "+" : ""}${Number(ctx.parsed.y).toFixed(2)} Cr`
             }
           }
         },
-        scales: {
-          x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } },
-          y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(0,240,255,.1)" } }
-        }
+        scales: { x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(0,240,255,.1)" } } }
       },
       plugins: [bar3DPlugin]
     });
     secChart._hoveredIdx = -1;
-    cv.addEventListener("mouseleave", () => {
-      if (secChart && secChart._hoveredIdx !== -1) {
-        secChart._hoveredIdx = -1;
-        secChart.draw();
-      }
-    });
+    cv.addEventListener("mouseleave", () => { if (secChart && secChart._hoveredIdx !== -1) { secChart._hoveredIdx = -1; secChart.draw(); } });
   }
 
   renderTk(); renderTopRvol(); renderDrill(); renderActive(); renderSwing(); bind3DTilt();
 }
 
-// --- OPTION CHAIN (ALL MAJOR INDICES + 6 MCX COMMODITIES, ATM +/- 5 STRIKES) ---
+// --- 3-LAYER OPTION CHAIN (DASHBOARD S/R CARDS + MIRRORED BAR CHART + TABLE) ---
 function getOcEntries() {
   const ob = P?.option_chain_bias || {};
   return Object.entries(ob)
     .filter(([k, v]) => v && (v.category === "INDEX" || !k.includes("(MCX)") || ALLOWED_MCX.has(k)))
     .map(([k, v]) => ({ key: k, ...v }));
 }
-function openOcDetail(sym) {
-  selectedOcSym = sym;
-  ocCatF.value = "ALL";
-  swTab("oc");
-  renderOcControls();
+function enrichOcRow(o) {
+  const rows = Array.isArray(o.strikes) ? o.strikes : [];
+  let sup = rows[0], res = rows[0];
+  for (const r of rows) {
+    if ((+r.pe_oi || 0) > (+sup?.pe_oi || -1)) sup = r;
+    if ((+r.ce_oi || 0) > (+res?.ce_oi || -1)) res = r;
+  }
+  return {
+    supStrike: o.support_strike ?? sup?.strike ?? o.atm_strike,
+    supOi: Number(o.support_oi ?? sup?.pe_oi ?? 0),
+    supOpen: Number(o.support_open_oi ?? sup?.pe_open_oi ?? sup?.pe_oi ?? 0),
+    supPeak: Number(o.support_peak_oi ?? sup?.pe_peak_oi ?? sup?.pe_oi ?? 0),
+    supFade: Number(o.support_fade_pct ?? sup?.pe_fade_pct ?? 0),
+    resStrike: o.resistance_strike ?? res?.strike ?? o.atm_strike,
+    resOi: Number(o.resistance_oi ?? res?.ce_oi ?? 0),
+    resOpen: Number(o.resistance_open_oi ?? res?.ce_open_oi ?? res?.ce_oi ?? 0),
+    resPeak: Number(o.resistance_peak_oi ?? res?.ce_peak_oi ?? res?.ce_oi ?? 0),
+    resFade: Number(o.resistance_fade_pct ?? res?.ce_fade_pct ?? 0)
+  };
 }
+function openOcDetail(sym) { selectedOcSym = sym; ocCatF.value = "ALL"; swTab("oc"); renderOcControls(); }
+
 function renderOcSummary() {
   const entries = getOcEntries();
   cOc.textContent = `${entries.length}`;
+  mcOc.textContent = `${entries.length}`;
   if (!entries.length) { ocSummaryWrap.style.display = "none"; return; }
   ocSummaryWrap.style.display = "block";
   ocSummaryGrid.innerHTML = entries.map(o => {
     const isMcx = o.category === "MCX" || o.key.includes("(MCX)");
-    const ceChg = o.ce_oi_chg_total ?? o.atm_ce_oi_chg ?? 0;
-    const peChg = o.pe_oi_chg_total ?? o.atm_pe_oi_chg ?? 0;
-    return `<div class="oc-card ${isMcx ? "mcx" : ""}" onclick="openOcDetail('${o.key.replace(/'/g, "\\'")}')">
-      <div class="ct" style="margin-bottom:6px;font-size:.82rem"><span>${isMcx ? "🛢️" : "📊"} ${o.key}</span><span class="tag ${o.bias === "BULLISH" ? "buy" : (o.bias === "BEARISH" ? "sell" : "gb")}">${o.bias}</span></div>
-      <div style="font-size:.73rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:9px">
-        <span>PCR (±5): <b style="color:#fff">${o.pcr}</b></span>
-        <span>Max Pain: <b style="color:var(--cyan)">${o.max_pain}</b></span>
+    const ceChg = o.ce_oi_chg_total ?? 0, peChg = o.pe_oi_chg_total ?? 0;
+    const sr = enrichOcRow(o);
+    const maxSR = Math.max(1, sr.supOi, sr.supPeak, sr.supOpen, sr.resOi, sr.resPeak, sr.resOpen);
+    const sCurW = Math.min(100, (sr.supOi / maxSR) * 100), sPkW = Math.min(100, (sr.supPeak / maxSR) * 100), sOpL = Math.min(99, (sr.supOpen / maxSR) * 100);
+    const rCurW = Math.min(100, (sr.resOi / maxSR) * 100), rPkW = Math.min(100, (sr.resPeak / maxSR) * 100), rOpL = Math.min(99, (sr.resOpen / maxSR) * 100);
+    const trapCls = o.trap_alert === "CALL_UNWINDING" ? "trap-c" : (o.trap_alert === "PUT_UNWINDING" ? "trap-p" : "");
+    const trapBadge = o.trap_alert === "CALL_UNWINDING"
+      ? `<div class="trap-pill cu">🔥 Call Unwinding • ${o.trap_note || ""}</div>`
+      : (o.trap_alert === "PUT_UNWINDING" ? `<div class="trap-pill pu">⚠️ Put Unwinding • ${o.trap_note || ""}</div>` : "");
+    return `<div class="oc-card ${isMcx ? "mcx" : ""} ${trapCls}" onclick="openOcDetail('${o.key.replace(/'/g, "\\'")}')">
+      <div class="ct" style="margin-bottom:5px;font-size:.82rem"><span>${isMcx ? "🛢️" : "📊"} ${o.key}</span><span class="tag ${o.bias === "BULLISH" ? "buy" : (o.bias === "BEARISH" ? "sell" : "gb")}">${o.bias}</span></div>
+      <div style="font-size:.72rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px">
+        <span>PCR: <b style="color:#fff">${o.pcr}</b></span>
+        <span>MP: <b style="color:var(--cyan)">${o.max_pain}</b></span>
         <span>ATM: <b>${o.atm_strike}</b></span>
       </div>
-      <div style="font-size:.73rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:9px;margin-top:4px">
+      <div class="sr-mini">
+        <div class="sr-row" title="Support ${sr.supStrike} PE | Open: ${sr.supOpen.toLocaleString("en-IN")} | Peak: ${sr.supPeak.toLocaleString("en-IN")} | Now: ${sr.supOi.toLocaleString("en-IN")}">
+          <span class="up"><b>S ${sr.supStrike}</b></span>
+          <div class="sr-track"><div class="sr-peak s" style="width:${sPkW.toFixed(1)}%"></div><div class="sr-cur s" style="width:${sCurW.toFixed(1)}%"></div><div class="sr-open" style="left:${sOpL.toFixed(1)}%"></div></div>
+          <span class="up" style="text-align:right">${sr.supFade >= 5 ? "-" + sr.supFade + "%" : fmtShortOi(sr.supOi)}</span>
+        </div>
+        <div class="sr-row" title="Resistance ${sr.resStrike} CE | Open: ${sr.resOpen.toLocaleString("en-IN")} | Peak: ${sr.resPeak.toLocaleString("en-IN")} | Now: ${sr.resOi.toLocaleString("en-IN")}">
+          <span class="dn"><b>R ${sr.resStrike}</b></span>
+          <div class="sr-track"><div class="sr-peak r" style="width:${rPkW.toFixed(1)}%"></div><div class="sr-cur r" style="width:${rCurW.toFixed(1)}%"></div><div class="sr-open" style="left:${rOpL.toFixed(1)}%"></div></div>
+          <span class="dn" style="text-align:right">${sr.resFade >= 5 ? "-" + sr.resFade + "%" : fmtShortOi(sr.resOi)}</span>
+        </div>
+      </div>
+      <div style="font-size:.7rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:9px;margin-top:5px">
         <span>CE ΔOI: <b class="dn">${fmtOi(ceChg)}</b></span>
         <span>PE ΔOI: <b class="up">${fmtOi(peChg)}</b></span>
       </div>
-      <div style="font-size:.65rem;color:#64748b;margin-top:5px">Exp: ${o.expiry || "—"} • ${o.timestamp_ist || P?.updated_at_ist || ""}</div>
+      ${trapBadge}
+      <div style="font-size:.63rem;color:#64748b;margin-top:4px">Exp: ${o.expiry || "—"} • ${o.timestamp_ist || P?.updated_at_ist || ""}</div>
     </div>`;
   }).join("");
 }
+
 function renderOcControls() {
   const cat = ocCatF.value;
   const entries = getOcEntries().filter(o => cat === "ALL" || (o.category || (o.key.includes("(MCX)") ? "MCX" : "INDEX")) === cat);
   if (!entries.length) {
     ocSymSel.innerHTML = `<option value="">No Option Chain Data</option>`;
-    ocQuickPills.innerHTML = ""; ocMeta.innerHTML = "";
+    ocQuickPills.innerHTML = ""; ocMeta.innerHTML = ""; ocBarsWrap.innerHTML = ""; ocTrapBanner.style.display = "none";
     ocBody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--muted)">No option chain data available yet. Ensure Upstox Token is active and run a scan.</td></tr>`;
     return;
   }
   if (!selectedOcSym || !entries.some(e => e.key === selectedOcSym)) selectedOcSym = entries[0].key;
   ocSymSel.innerHTML = entries.map(e => `<option value="${e.key}" ${e.key === selectedOcSym ? "selected" : ""}>${e.key} (${e.bias})</option>`).join("");
-  ocQuickPills.innerHTML = entries.map(e => `<button class="tkf ${e.key === selectedOcSym ? "on" : ""}" onclick="selectedOcSym='${e.key.replace(/'/g, "\\'")}';ocSymSel.value=selectedOcSym;renderOcControls()">${e.key} • ${e.bias}</button>`).join("");
+  ocQuickPills.innerHTML = entries.map(e => `<button class="tkf ${e.key === selectedOcSym ? "on" : ""}" onclick="selectedOcSym='${e.key.replace(/'/g, "\\'")}';ocSymSel.value=selectedOcSym;renderOcControls()">${e.key} • ${e.bias}${e.trap_alert ? " 🔥" : ""}</button>`).join("");
   renderOcTable();
 }
+
 function renderOcTable() {
   const sym = ocSymSel.value || selectedOcSym;
   selectedOcSym = sym;
   const o = P?.option_chain_bias?.[sym];
   if (!o) return;
-  const ceChg = o.ce_oi_chg_total ?? o.atm_ce_oi_chg ?? 0;
-  const peChg = o.pe_oi_chg_total ?? o.atm_pe_oi_chg ?? 0;
+  const ceChg = o.ce_oi_chg_total ?? 0, peChg = o.pe_oi_chg_total ?? 0;
   const ts = o.timestamp_ist || P?.updated_at_ist || "—";
+  const sr = enrichOcRow(o);
+
+  if (o.trap_alert) {
+    const isCu = o.trap_alert === "CALL_UNWINDING";
+    ocTrapBanner.style.display = "block";
+    ocTrapBanner.innerHTML = `<div class="bn ${isCu ? "bu" : "be"}">${isCu ? "🔥 CALL WRITER TRAP / UNWINDING (BREAKOUT ALERT)" : "⚠️ PUT WRITER TRAP / UNWINDING (BREAKDOWN ALERT)"} — <b>${o.trap_note || ""}</b></div>`;
+  } else {
+    ocTrapBanner.style.display = "none";
+  }
+
   ocMeta.innerHTML = `
     <div class="kpi"><div class="kl">Instrument &amp; Bias</div><div class="kv">${sym} <span class="tag ${o.bias === "BULLISH" ? "buy" : (o.bias === "BEARISH" ? "sell" : "gb")}">${o.bias}</span></div><div class="ks">Exp: ${o.expiry || "—"} • Spot: ${o.spot}</div></div>
-    <div class="kpi"><div class="kl">ATM ± 5 PCR &amp; Max Pain</div><div class="kv" style="color:var(--cyan)">${o.pcr} <span style="font-size:.85rem;color:#cbd5e1">/ MP ${o.max_pain}</span></div><div class="ks">ATM Strike: ${o.atm_strike} (${o.strikes_analyzed || 11} strikes)</div></div>
-    <div class="kpi"><div class="kl">Total Call Chg in OI (±5)</div><div class="kv dn">${fmtOi(ceChg)}</div><div class="ks">Total CE OI: ${(o.ce_oi_total || 0).toLocaleString("en-IN")}</div></div>
-    <div class="kpi"><div class="kl">Total Put Chg in OI (±5)</div><div class="kv up">${fmtOi(peChg)}</div><div class="ks">Total PE OI: ${(o.pe_oi_total || 0).toLocaleString("en-IN")} • ${ts}</div></div>`;
+    <div class="kpi"><div class="kl">🟢 Principal Support</div><div class="kv up">${sr.supStrike} <span style="font-size:.8rem">(${fmtShortOi(sr.supOi)})</span></div><div class="ks">Open: ${fmtShortOi(sr.supOpen)} • Peak: ${fmtShortOi(sr.supPeak)} ${sr.supFade >= 5 ? "• Fade -" + sr.supFade + "%" : ""}</div></div>
+    <div class="kpi"><div class="kl">🔴 Principal Resistance</div><div class="kv dn">${sr.resStrike} <span style="font-size:.8rem">(${fmtShortOi(sr.resOi)})</span></div><div class="ks">Open: ${fmtShortOi(sr.resOpen)} • Peak: ${fmtShortOi(sr.resPeak)} ${sr.resFade >= 5 ? "• Fade -" + sr.resFade + "%" : ""}</div></div>
+    <div class="kpi"><div class="kl">PCR (±5) &amp; Max Pain</div><div class="kv" style="color:var(--cyan)">${o.pcr} <span style="font-size:.85rem;color:#cbd5e1">/ MP ${o.max_pain}</span></div><div class="ks">CE ΔOI: ${fmtOi(ceChg)} • PE ΔOI: ${fmtOi(peChg)}</div></div>`;
+
   const rows = Array.isArray(o.strikes) ? o.strikes : [];
-  ocBody.innerHTML = rows.map(r => `
-    <tr class="${r.is_atm ? "atm-row" : ""}">
-      <td>${Number(r.ce_oi || 0).toLocaleString("en-IN")}</td>
+  if (rows.length) {
+    const maxOi = Math.max(1, ...rows.flatMap(r => [
+      Number(r.pe_oi || 0), Number(r.pe_peak_oi || 0), Number(r.pe_open_oi || 0),
+      Number(r.ce_oi || 0), Number(r.ce_peak_oi || 0), Number(r.ce_open_oi || 0)
+    ]));
+    ocBarsWrap.innerHTML = `<div class="oc-bhead"><span style="text-align:right;color:#00ff9d">🟢 Support — Put OI (Open | Peak | Now)</span><span style="text-align:center">Strike</span><span style="color:#ff4d79">🔴 Resistance — Call OI (Now | Peak | Open)</span></div>` +
+      rows.map(r => {
+        const peCur = Number(r.pe_oi || 0), peOpen = Number(r.pe_open_oi ?? peCur), pePk = Math.max(peCur, peOpen, Number(r.pe_peak_oi || 0)), peFade = Number(r.pe_fade_pct || 0);
+        const ceCur = Number(r.ce_oi || 0), ceOpen = Number(r.ce_open_oi ?? ceCur), cePk = Math.max(ceCur, ceOpen, Number(r.ce_peak_oi || 0)), ceFade = Number(r.ce_fade_pct || 0);
+        const peCurW = (peCur / maxOi) * 100, pePkW = (pePk / maxOi) * 100, peOpR = Math.min(99.2, (peOpen / maxOi) * 100);
+        const ceCurW = (ceCur / maxOi) * 100, cePkW = (cePk / maxOi) * 100, ceOpL = Math.min(99.2, (ceOpen / maxOi) * 100);
+        const isSup = r.strike === sr.supStrike, isRes = r.strike === sr.resStrike;
+        const badges = [
+          r.is_atm ? `<span class="tag ga" style="font-size:.58rem;padding:1px 5px">ATM</span>` : "",
+          isSup ? `<span class="tag buy" style="font-size:.58rem;padding:1px 5px">SUP</span>` : "",
+          isRes ? `<span class="tag sell" style="font-size:.58rem;padding:1px 5px">RES</span>` : ""
+        ].filter(Boolean).join(" ");
+        return `<div class="oc-brow ${r.is_atm ? "atm" : ""}">
+          <div class="oc-bside left" title="Support ${r.strike} PE | Open OI: ${peOpen.toLocaleString("en-IN")} | Day Peak: ${pePk.toLocaleString("en-IN")} | Current: ${peCur.toLocaleString("en-IN")} | Fade: -${peFade}%">
+            <div class="oc-bval up">${fmtShortOi(peCur)}${peFade >= 5 ? `<span class="fade-tag">▼ -${peFade}% pk</span>` : ""}</div>
+            <div class="oc-btrack">
+              <div class="oc-bpeak" style="width:${pePkW.toFixed(1)}%"></div>
+              <div class="oc-bcur" style="width:${peCurW.toFixed(1)}%"></div>
+              <div class="oc-bopen" style="right:${peOpR.toFixed(1)}%"></div>
+            </div>
+          </div>
+          <div class="oc-bstrike"><span>${r.strike}</span><div>${badges}</div></div>
+          <div class="oc-bside right" title="Resistance ${r.strike} CE | Open OI: ${ceOpen.toLocaleString("en-IN")} | Day Peak: ${cePk.toLocaleString("en-IN")} | Current: ${ceCur.toLocaleString("en-IN")} | Fade: -${ceFade}%">
+            <div class="oc-bval dn">${fmtShortOi(ceCur)}${ceFade >= 5 ? `<span class="fade-tag">▼ -${ceFade}% pk</span>` : ""}</div>
+            <div class="oc-btrack">
+              <div class="oc-bpeak" style="width:${cePkW.toFixed(1)}%"></div>
+              <div class="oc-bcur" style="width:${ceCurW.toFixed(1)}%"></div>
+              <div class="oc-bopen" style="left:${ceOpL.toFixed(1)}%"></div>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+  } else {
+    ocBarsWrap.innerHTML = `<div style="text-align:center;color:var(--muted);padding:12px;font-size:.78rem">Bar breakdown will appear after next scan.</div>`;
+  }
+
+  ocBody.innerHTML = rows.map(r => {
+    const cePk = Number(r.ce_peak_oi || r.ce_oi || 0), ceFade = Number(r.ce_fade_pct || 0);
+    const pePk = Number(r.pe_peak_oi || r.pe_oi || 0), peFade = Number(r.pe_fade_pct || 0);
+    return `<tr class="${r.is_atm ? "atm-row" : ""}">
+      <td><b>${Number(r.ce_oi || 0).toLocaleString("en-IN")}</b> <span style="font-size:.66rem;color:var(--muted)">(Pk ${fmtShortOi(cePk)}${ceFade >= 5 ? ` • <b class="nt">-${ceFade}%</b>` : ""})</span></td>
       <td class="${r.ce_chg >= 0 ? "dn" : "up"}"><b>${fmtOi(r.ce_chg)}</b></td>
       <td>${Number(r.ce_ltp || 0).toFixed(2)}</td>
       <td style="text-align:center"><b style="color:var(--cyan)">${r.strike}</b> ${r.is_atm ? `<span class="tag ga">ATM</span>` : ""}</td>
       <td>${Number(r.pe_ltp || 0).toFixed(2)}</td>
       <td class="${r.pe_chg >= 0 ? "up" : "dn"}"><b>${fmtOi(r.pe_chg)}</b></td>
-      <td>${Number(r.pe_oi || 0).toLocaleString("en-IN")}</td>
+      <td><b>${Number(r.pe_oi || 0).toLocaleString("en-IN")}</b> <span style="font-size:.66rem;color:var(--muted)">(Pk ${fmtShortOi(pePk)}${peFade >= 5 ? ` • <b class="nt">-${peFade}%</b>` : ""})</span></td>
       <td class="ts-col">${ts}</td>
-    </tr>`).join("") || `<tr><td colspan="8" style="text-align:center;padding:16px;color:var(--muted)">Strike-level breakdown will appear after next scan.</td></tr>`;
+    </tr>`;
+  }).join("") || `<tr><td colspan="8" style="text-align:center;padding:16px;color:var(--muted)">Strike-level breakdown will appear after next scan.</td></tr>`;
   bind3DTilt();
 }
 
-// --- TOP 10 RVOL MOVERS & DRILLDOWN (WITH TIMESTAMPS) ---
+// --- TOP 10 RVOL MOVERS & DRILLDOWN ---
 function renderTopRvol() {
   if (!P) return; const q = (qRvol.value || "").toUpperCase();
   const base = (P.top_rvol_movers?.length ? P.top_rvol_movers : [...(P.stock_flows || [])].sort((a, b) => (+b.RVOL || 0) - (+a.RVOL || 0)).slice(0, 10)).filter(x => !q || String(x.Symbol).includes(q));
@@ -1184,31 +1466,35 @@ function renderTopRvol() {
 
 function renderDrill() {
   if (!P) return;
-  const q = (qDrill.value || "").toUpperCase();
-  const stks = P.stock_flows || [];
+  const q = (qDrill.value || "").toUpperCase(), stks = P.stock_flows || [];
   let list = [];
-  if (drillMode === "ADV") {
-    drillTitle.textContent = "🟢 Advancing Stocks — Live LTP, RVOL & Timestamp";
-    drillBackBtn.style.display = "inline-flex";
-    list = stks.filter(x => +x.Chg_Pct > 0);
-  } else if (drillMode === "DEC") {
-    drillTitle.textContent = "🔴 Declining Stocks — Live LTP, RVOL & Timestamp";
-    drillBackBtn.style.display = "inline-flex";
-    list = stks.filter(x => +x.Chg_Pct < 0);
-  } else {
-    drillTitle.textContent = `🔍 ${drillSec || "Sector"} — Constituents & RVOL`;
-    drillBackBtn.style.display = "none";
-    list = stks.filter(x => x.Sector === drillSec);
-  }
+  if (drillMode === "ADV") { drillTitle.textContent = "🟢 Advancing Stocks — Live LTP, RVOL & Timestamp"; drillBackBtn.style.display = "inline-flex"; list = stks.filter(x => +x.Chg_Pct > 0); }
+  else if (drillMode === "DEC") { drillTitle.textContent = "🔴 Declining Stocks — Live LTP, RVOL & Timestamp"; drillBackBtn.style.display = "inline-flex"; list = stks.filter(x => +x.Chg_Pct < 0); }
+  else { drillTitle.textContent = `🔍 ${drillSec || "Sector"} — Constituents & RVOL`; drillBackBtn.style.display = "none"; list = stks.filter(x => x.Sector === drillSec); }
   list = list.filter(x => !q || String(x.Symbol).toUpperCase().includes(q) || String(x.Sector).toUpperCase().includes(q));
   drillBody.innerHTML = sortArr(list, "dr").map(x => {
     const lq = Q[x.Symbol], ltp = lq ? +lq.ltp : +x.LTP, ch = lq ? +lq.chg_pct : +x.Chg_Pct, rv = +x.RVOL || 0;
     const ts = x.Timestamp_IST || P?.updated_at_ist || "—";
-    return `<tr><td><span class="sl" onclick="openTv('${x.Symbol}','STOCK','5')">${x.Symbol}↗</span></td><td>${x.Sector || "—"}</td><td><b>₹${ltp.toFixed(2)}</b></td><td class="${ch >= 0 ? "up" : "dn"}"><b>${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</b></td><td>${rv >= (C?.min_rvol || 1.5) ? `<span class="rvhot">${rv.toFixed(2)}x🔥</span>` : rv.toFixed(2) + "x"}</td><td>₹${(+x.Turnover_Cr).toFixed(1)} Cr</td><td class="${+x.Net_Flow_Cr >= 0 ? "up" : "dn"}">₹${+x.Net_Flow_Cr >= 0 ? "+" : ""}${(+x.Net_Flow_Cr).toFixed(1)} Cr</td><td>${(+x.Volume || 0).toLocaleString("en-IN")}</td><td class="ts-col">${ts}</td></tr>`;
+    return `<tr><td><span class="sl" onclick="openTv('${x.Symbol}','STOCK','5')">${x.Symbol}↗</span></td><td>${x.Sector || "—"}</td><td><b>₹${ltp.toFixed(2)}</b></td><td class="${ch >= 0 ? "up" : "dn"}"><b>${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</b></td><td>${rv >= 1.5 ? `<span class="rvhot">${rv.toFixed(2)}x🔥</span>` : rv.toFixed(2) + "x"}</td><td>₹${(+x.Turnover_Cr).toFixed(1)} Cr</td><td class="${+x.Net_Flow_Cr >= 0 ? "up" : "dn"}">₹${+x.Net_Flow_Cr >= 0 ? "+" : ""}${(+x.Net_Flow_Cr).toFixed(1)} Cr</td><td>${(+x.Volume || 0).toLocaleString("en-IN")}</td><td class="ts-col">${ts}</td></tr>`;
   }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px">No matching stocks found.</td></tr>`;
 }
 
-// --- UNIFIED ACTIVE SIGNAL (SCANNER 5M + OPTIONS + TRADINGVIEW WEBHOOK) & SWING SIGNAL ---
+// --- ACTIVE SIGNAL SUB-TABS, QUICK FILTER CHIPS, NEW GLOW & SWING SIGNAL (NO QTY COLUMN) ---
+function setActType(k) { actTypeTab = k; renderActive(); }
+function toggleChip(k, btn) {
+  actChips[k] = !actChips[k];
+  if (btn) btn.classList.toggle("on", actChips[k]);
+  if (k === "itmOtm" && actChips[k]) actTypeTab = "OPTION";
+  clrChipsBtn.style.display = Object.values(actChips).some(Boolean) ? "inline-flex" : "none";
+  renderActive();
+}
+function clearAllChips() {
+  Object.keys(actChips).forEach(k => actChips[k] = false);
+  document.querySelectorAll("#actChips .chip[data-chip]").forEach(el => el.classList.remove("on"));
+  clrChipsBtn.style.display = "none";
+  renderActive();
+}
+
 function filtSigs(raw, appSec, chkRv) {
   const tn = +(C?.top_sectors || 5), mr = +(C?.min_rvol || 0), eff = effectiveSent();
   const tb = new Set((P?.top_bullish_sectors || []).slice(0, tn)), tr = new Set((P?.top_bearish_sectors || []).slice(0, tn));
@@ -1232,6 +1518,7 @@ function getUnifiedActiveSignals() {
   }));
   const tvSigs = (P?.tv_signals || []).map(s => ({
     _isTv: true,
+    id: s.id, ts: s.ts, Created_TS: s.ts,
     Symbol: s.Symbol || s.symbol || "",
     Type: s.Type || "STOCK",
     Sector: s.Sector || "Indicator",
@@ -1256,22 +1543,39 @@ function getUnifiedActiveSignals() {
 
 function renderActive() {
   if (!P || !C) return;
-  const q = (qAct.value || "").toUpperCase(), tfType = actTypeF.value, scope = scAct.value;
+  const q = (qAct.value || "").toUpperCase(), scope = scAct.value;
   const unified = getUnifiedActiveSignals();
   const eligible = filtSigs(unified, C.link_sectors, true);
-  let base = scope === "eligible" ? eligible : (scope === "tv" ? unified.filter(x => x._isTv) : unified);
-  base = base.filter(x => (tfType === "ALL" || String(x.Type || "STOCK").toUpperCase() === tfType) && (!q || String(x.Symbol).toUpperCase().includes(q) || String(x.Sector).toUpperCase().includes(q)));
-  const list = sortArr(base, "act");
+  const scopeBase = scope === "eligible" ? eligible : (scope === "tv" ? unified.filter(x => x._isTv) : unified);
 
+  // Render 6 Sub-Tabs with Live Count Badges
+  const counts = { ALL: scopeBase.length, STOCK: 0, INDEX: 0, COMMODITY: 0, FUTURE: 0, OPTION: 0 };
+  scopeBase.forEach(x => { const t = String(x.Type || "STOCK").toUpperCase(); if (counts[t] != null) counts[t]++; });
+  actSubTabs.innerHTML = ACT_SUBTABS.map(t =>
+    `<button class="stab ${actTypeTab === t.key ? "on" : ""}" onclick="setActType('${t.key}')"><span>${t.label}</span><span class="sc">${counts[t.key] || 0}</span></button>`
+  ).join("");
+
+  let base = scopeBase.filter(x => (actTypeTab === "ALL" || String(x.Type || "STOCK").toUpperCase() === actTypeTab) && (!q || String(x.Symbol).toUpperCase().includes(q) || String(x.Sector).toUpperCase().includes(q)));
+
+  // Apply 1-Click Quick Filter Chips
+  if (actChips.topGrade) base = base.filter(x => ["A+", "A", "TV"].includes(String(x.Setup_Grade || "").toUpperCase()));
+  if (actChips.entered) base = base.filter(x => ["ENTERED", "TP 1 HIT", "TP 2 HIT", "INDICATOR"].includes(String(x.Entry_Status || "").toUpperCase()));
+  if (actChips.last15) base = base.filter(x => getSigAgeMin(x) <= 15);
+  if (actChips.itmOtm) base = base.filter(x => String(x.Type || "").toUpperCase() === "OPTION" && (["ITM", "ATM", "OTM"].includes(String(x.Option_Moneyness || "").toUpperCase()) || /Option/i.test(String(x.Source || ""))));
+
+  const list = sortArr(base, "act");
   cAct.textContent = `${unified.length}`;
+  mcAct.textContent = `${unified.length}`;
   kAct.textContent = unified.length;
 
+  const now = Date.now();
   bAct.innerHTML = list.map(s => {
     const dec = (s.Type === "COMMODITY" && +s.LTP < 15) ? 3 : 2;
     const ep = s.Entry_Price_5EMA ? +s.Entry_Price_5EMA : +(s.Signal_Price || s.LTP);
     const lq = Q[s.Symbol];
-    return `<tr>
-      <td class="ts-col"><b>${s.Timestamp_IST || s.Candle_IST || "—"}</b></td>
+    const isNew = (newSigUntil.get(getSigUid(s)) || 0) > now;
+    return `<tr class="${isNew ? "new-row" : ""}">
+      <td class="ts-col"><b>${s.Timestamp_IST || s.Candle_IST || "—"}</b>${isNew ? `<span class="new-badge">NEW</span>` : ""}</td>
       <td><span class="sl" onclick="openTv('${String(s.Symbol).replace(/'/g, "\\'")}','${s.Type}','5')">${s.Symbol}↗</span></td>
       <td>${typeTag(s.Type)}</td>
       <td>${gradeTag(s.Setup_Grade, s.Setup_Score)}</td>
@@ -1283,14 +1587,13 @@ function renderActive() {
       <td>${lq ? `<b>${(+lq.ltp).toFixed(dec)}</b>` : "—"}</td>
       <td>${mvHtml(ep, lq ? +lq.ltp : null, s.Side, dec)}</td>
       <td class="up"><b>${s.Max_Move_Pts != null && s.Max_Move_Pts !== "" ? "+" + (+s.Max_Move_Pts).toFixed(dec) : "—"}</b></td>
-      <td><b>${s.SL !== "" ? calcQty(ep, s.SL) : "—"}</b></td>
       <td class="rvhot">${s.R_Factor != null && s.R_Factor !== "" ? (+s.R_Factor).toFixed(2) + "x" : "—"}</td>
       <td>${s.SL !== "" ? s.SL : "—"}${s.Breakeven_SL === "Yes" ? " (BE)" : ""}</td>
       <td>${s.TP1 !== "" ? s.TP1 : "—"}</td>
       <td>${s.TP2 !== "" ? s.TP2 : "—"}</td>
       <td><span class="tag ${s._isTv ? "tv" : (s.Type === "OPTION" ? "mcx" : "gb")}">${s.Source}</span></td>
     </tr>`;
-  }).join("") || `<tr><td colspan="18" style="text-align:center;padding:18px;color:var(--muted)">No Active Signals yet today.</td></tr>`;
+  }).join("") || `<tr><td colspan="17" style="text-align:center;padding:18px;color:var(--muted)">No matching Active Signals found.</td></tr>`;
 }
 
 function renderSwing() {
@@ -1299,6 +1602,7 @@ function renderSwing() {
   const el = filtSigs(P.signals_1h || [], false, false);
   const list = sortArr((scSwg.value === "eligible" ? el : (P.signals_1h || [])).filter(x => !q || String(x.Symbol).toUpperCase().includes(q)), "swg");
   cSwg.textContent = `${el.length}`;
+  mcSwg.textContent = `${el.length}`;
   bSwg.innerHTML = list.map(s => {
     const dec = (s.Type === "COMMODITY" && +s.LTP < 15) ? 3 : 2, lq = Q[s.Symbol];
     return `<tr>
@@ -1312,13 +1616,12 @@ function renderSwing() {
       <td>${lq ? `<b>${(+lq.ltp).toFixed(dec)}</b>` : "—"}</td>
       <td>${mvHtml(+s.LTP, lq ? +lq.ltp : null, s.Side, dec)}</td>
       <td>${stBadge(lq ? ((s.Side === "BUY" ? +lq.ltp >= +s.TP1 : +lq.ltp <= +s.TP1) ? "TP 1 HIT" : ((s.Side === "BUY" ? +lq.ltp <= +s.SL : +lq.ltp >= +s.SL) ? "SL HIT" : "ENTERED")) : "ENTERED")}</td>
-      <td><b>${calcQty(s.LTP, s.SL)}</b></td>
       <td>${s.ADX}</td>
       <td>${s.SL}</td>
       <td>${s.TP1}</td>
       <td>${s.TP2}</td>
     </tr>`;
-  }).join("") || `<tr><td colspan="15" style="text-align:center;padding:18px;color:var(--muted)">No Swing Signals yet today.</td></tr>`;
+  }).join("") || `<tr><td colspan="14" style="text-align:center;padding:18px;color:var(--muted)">No Swing Signals yet today.</td></tr>`;
 }
 
 // --- ADMIN ACTIONS ---
@@ -1329,7 +1632,7 @@ async function clearTvSignals() {
 }
 async function saveGlobalConfig() {
   const config = {
-    sentiment_mode: gSent.value, top_sectors: +gTopN.value, min_rvol: +gRvol.value, risk_per_trade: +gRisk.value,
+    sentiment_mode: gSent.value, top_sectors: +gTopN.value, min_rvol: +gRvol.value, risk_per_trade: +(C?.risk_per_trade || 1000),
     data_source_pref: gDataSrc.value, nse_open: gNseO.value, nse_close: gNseC.value, mcx_open: gMcxO.value,
     mcx_close: gMcxC.value, tv_layout: gTvLay.value.trim(), link_sectors: gLinkSec.checked,
     live_5s_default: gLive5s.checked, default_audio_alert: gAudio.checked, send_headsup_alerts: gHeadsUp.checked,
@@ -1417,9 +1720,12 @@ const expSigs = tf => dlCsv(`mf_${tf.toLowerCase()}.csv`, tf === "Active" ? getU
 function swTab(n, btn) {
   document.querySelectorAll(".tp").forEach(x => x.classList.remove("on"));
   document.querySelectorAll(".snav-btn").forEach(x => x.classList.remove("on"));
+  document.querySelectorAll(".mob-btn").forEach(x => x.classList.remove("on"));
   document.getElementById("tab-" + n).classList.add("on");
   const targetBtn = btn || document.querySelector(`.snav-btn[data-tab="${n}"]`);
   if (targetBtn) targetBtn.classList.add("on");
+  const mobBtn = document.querySelector(`.mob-btn[data-tab="${n}"]`);
+  if (mobBtn) mobBtn.classList.add("on");
   curTabBadge.textContent = TAB_LABELS[n] || "💰 Smart Money Flow";
   closeSideNav();
   if (n === "admin" && sess?.role === "admin") { populateAdminConfigForm(); loadUsers(); if (!J.length) loadJ(); }
@@ -1433,7 +1739,7 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!swReloading) { swReloading = true; location.reload(); }
   });
-  navigator.serviceWorker.register("/sw.js?v=16.7", { updateViaCache: "none" })
+  navigator.serviceWorker.register("/sw.js?v=17.0", { updateViaCache: "none" })
     .then(reg => { reg.update().catch(() => {}); })
     .catch(() => {});
 }
@@ -1441,6 +1747,7 @@ bind3DTilt();
 if (sess?.token) enterApp();
 setInterval(() => { if (sess?.token) updBadges(); }, 30000);
 setInterval(() => { if (sess?.token) pollQ(); }, 5000);
+setInterval(() => { if (sess?.token) pollLiveOi(false); }, 60000);
 setInterval(() => { if (sess?.token) loadData(false); }, 60000);
 </script>
 </body>
