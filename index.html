@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>MoneyFlow 3D v17.0 — Cyber Terminal</title>
+  <title>MoneyFlow Pro v18.0 — Cyber Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -75,6 +75,7 @@
     .btn-b{background:linear-gradient(180deg,#0ea5e9,#1d4ed8);border-color:#38bdf8;box-shadow:0 4px 0 #1e3a8a}
     .btn-g{background:linear-gradient(180deg,#10b981,#047857);border-color:#34d399;box-shadow:0 4px 0 #064e3b}
     .btn-r{background:linear-gradient(180deg,#f43f5e,#be123c);border-color:#fb7185;box-shadow:0 4px 0 #881337}
+    .btn-p{background:linear-gradient(180deg,#a855f7,#6d28d9);border-color:#c084fc;box-shadow:0 4px 0 #4c1d95}
     .btn:disabled{opacity:.4;cursor:not-allowed}
 
     .tk-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:.73rem;color:var(--muted);margin:0 4px 7px}
@@ -107,6 +108,7 @@
     .oc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:13px}
     .card{background:linear-gradient(160deg,rgba(13,22,42,.88),rgba(5,10,22,.92));backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:17px;padding:14px;margin-bottom:13px;box-shadow:0 9px 0 #020617;transform-style:preserve-3d;transition:transform .22s ease,box-shadow .26s ease,border-color .26s ease}
     .card.focus{border-color:var(--cyan)!important;box-shadow:0 9px 0 #020617,0 0 30px rgba(0,240,255,.45)!important}
+    .card.ai-card{border-color:rgba(168,85,247,.52);box-shadow:0 9px 0 #020617,0 0 24px rgba(168,85,247,.16)}
     .ct{font-size:.9rem;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;color:#e0f2fe}
     .kpi{background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(6,11,24,.92));border:1px solid var(--border);border-radius:14px;padding:11px 13px;box-shadow:0 5px 0 #020617;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease;will-change:transform}
     .kpi:hover{border-color:var(--cyan);box-shadow:0 9px 0 #020617,0 0 22px rgba(0,240,255,.3)}
@@ -161,7 +163,7 @@
     .oc-bstrike{text-align:center;font-size:.79rem;font-weight:800;color:var(--cyan);display:flex;flex-direction:column;align-items:center;gap:2px}
     .fade-tag{font-size:.61rem;font-weight:800;color:#fde047;display:block}
 
-    /* SENTIMENT ODOMETER + INTRADAY TREND LINE + HOVER GLOW */
+    /* SENTIMENT ODOMETER + INTRADAY TREND LINE */
     .sent-card{--sglow:rgba(0,240,255,.45);--sborder:rgba(0,240,255,.65)}
     .sent-card:hover{border-color:var(--sborder);box-shadow:0 9px 0 #020617,0 0 34px var(--sglow),inset 0 0 22px rgba(255,255,255,.04)}
     .chart-card:hover{border-color:rgba(0,240,255,.55);box-shadow:0 9px 0 #020617,0 0 30px rgba(0,240,255,.24)}
@@ -200,6 +202,8 @@
     .chip{padding:5px 11px;border-radius:999px;border:1px solid rgba(0,240,255,.28);background:rgba(15,23,42,.86);color:#cbd5e1;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .16s ease}
     .chip:hover{border-color:var(--cyan);color:#fff}
     .chip.on{background:rgba(0,255,157,.2);border-color:#00ff9d;color:#6ee7b7;box-shadow:0 0 14px rgba(0,255,157,.28)}
+    .chip.ai-ch{border-color:rgba(168,85,247,.55);color:#e9d5ff}
+    .chip.ai-ch.on{background:rgba(168,85,247,.26);border-color:#c084fc;color:#fff}
     .chip.clr{border-color:rgba(255,56,100,.45);color:#fda4af}
 
     /* TABLES, STICKY HEADERS & NEW ROW GLOW */
@@ -210,6 +214,7 @@
     tr:hover td{background:rgba(0,240,255,.07)}
     tr.atm-row td{background:rgba(0,240,255,.14)!important;border-top:1px solid var(--cyan);border-bottom:1px solid var(--cyan);font-weight:700}
     tr.new-row td{background:rgba(0,255,157,.12)!important;animation:newglow 1.8s ease-in-out infinite alternate}
+    tr.stealth-blk td{opacity:.66}
     @keyframes newglow{from{box-shadow:inset 0 0 0 rgba(0,255,157,0)}to{box-shadow:inset 0 0 16px rgba(0,255,157,.24)}}
     .new-badge{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:5px;font-size:.6rem;font-weight:900;background:#00ff9d;color:#020617;letter-spacing:.04em;animation:pl 1.4s infinite}
     .sl{color:var(--cyan);font-weight:800;cursor:pointer}.sl:hover{text-decoration:underline}
@@ -222,7 +227,17 @@
     .tag.ga{background:rgba(0,255,157,.25);color:#00ff9d;border:1px solid #00ff9d}.tag.gb{background:rgba(56,189,248,.2);color:#7dd3fc}.tag.gc{background:rgba(148,163,184,.2);color:#cbd5e1}
     .tag.tv{background:rgba(168,85,247,.25);color:#e9d5ff;border:1px solid rgba(168,85,247,.55)}
     .tag.mcx{background:rgba(245,158,11,.22);color:#fcd34d;border:1px solid rgba(245,158,11,.45)}
+    .tag.hid{background:rgba(255,56,100,.25);color:#fda4af;border:1px dashed rgba(255,56,100,.7);font-size:.6rem;margin-left:4px}
     .rvhot{color:#fde047;font-weight:800}
+
+    /* ADMIN-ONLY AI POST-MORTEM REPORT BOX */
+    .pm-box{background:rgba(2,6,23,.82);border:1px solid rgba(168,85,247,.42);border-radius:13px;padding:14px 16px;font-size:.82rem;line-height:1.65;color:#e2e8f0;margin-top:10px}
+    .pm-box h3,.pm-box h4{color:#c084fc;margin:8px 0 5px;font-size:.9rem}
+    .pm-box ul{padding-left:18px;margin:4px 0 8px}
+    .pm-box li{margin-bottom:4px}
+    .pm-box code{background:rgba(0,240,255,.12);color:#a5f3fc;padding:1px 5px;border-radius:4px;font-size:.76rem}
+    .ai-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
     .ibx,.srch{background:#020617;border:1px solid rgba(0,240,255,.32);color:var(--text);border-radius:9px;padding:8px 10px;font-size:.82rem;font-family:inherit}
     .ibx{width:100%}.srch{padding:5px 8px;font-size:.76rem;color:var(--cyan);font-weight:700}
     .cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:12px}
@@ -349,7 +364,7 @@
       <div class="kpi clk" onclick="swTab('active')"><div class="kl"><span>⚡ Active Signals</span><span>↗</span></div><div id="kAct" class="kv" style="color:var(--cyan)">0</div><div class="ks">Stocks • Index • Futures • Options</div></div>
     </div>
 
-    <!-- OPTION CHAIN QUICK BIAS STRIP (3-LAYER S/R MINI BARS + WRITER TRAP + 1M LIVE OI) -->
+    <!-- OPTION CHAIN QUICK BIAS STRIP -->
     <div id="ocSummaryWrap" style="display:none">
       <div class="ct" style="margin:2px 4px 8px">
         <span>📐 Option Chain Bias — Support/Resistance &amp; 1m Live OI (Indices &amp; MCX)</span>
@@ -463,7 +478,7 @@
         </div>
       </div>
 
-      <!-- 6 INSTRUMENT SUB-TABS (REPLACES DROPDOWN) -->
+      <!-- 6 INSTRUMENT SUB-TABS -->
       <div id="actSubTabs" class="subtabs"></div>
 
       <!-- 1-CLICK QUICK FILTER CHIPS -->
@@ -472,6 +487,8 @@
         <button class="chip" data-chip="entered" onclick="toggleChip('entered',this)">🎯 Live Entered</button>
         <button class="chip" data-chip="last15" onclick="toggleChip('last15',this)">⏱️ Last 15 Min</button>
         <button class="chip" data-chip="itmOtm" onclick="toggleChip('itmOtm',this)">📐 ITM/OTM Options</button>
+        <button id="chipAiPass" class="chip ai-ch" data-chip="aiPass" style="display:none" onclick="toggleChip('aiPass',this)">🤖 AI High Prob</button>
+        <button id="chipAiBlk" class="chip ai-ch" data-chip="aiBlk" style="display:none" onclick="toggleChip('aiBlk',this)">🚫 Stealth Hidden</button>
         <button class="chip clr" id="clrChipsBtn" style="display:none" onclick="clearAllChips()">✕ Reset Filters</button>
       </div>
 
@@ -480,6 +497,8 @@
         <th onclick="setSort('act','Symbol')">Symbol</th>
         <th onclick="setSort('act','Type')">Type</th>
         <th onclick="setSort('act','Setup_Score')">Grade</th>
+        <th id="thActAi1" style="display:none;color:#d8b4fe" onclick="setSort('act','AI_Win_Prob')">🤖 AI Win %</th>
+        <th id="thActAi2" style="display:none;color:#d8b4fe">SL Risk / Note</th>
         <th onclick="setSort('act','Sector')">Sector</th>
         <th>Side</th>
         <th>Signal Price</th>
@@ -514,6 +533,8 @@
         <th onclick="setSort('swg','Symbol')">Symbol</th>
         <th onclick="setSort('swg','Type')">Type</th>
         <th onclick="setSort('swg','Setup_Score')">Grade</th>
+        <th id="thSwgAi1" style="display:none;color:#d8b4fe" onclick="setSort('swg','AI_Win_Prob')">🤖 AI Win %</th>
+        <th id="thSwgAi2" style="display:none;color:#d8b4fe">SL Risk / Note</th>
         <th onclick="setSort('swg','Sector')">Sector</th>
         <th>Side</th>
         <th>Signal Price</th>
@@ -528,7 +549,7 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 4: OPTION CHAIN (3-LAYER S/R BARS + 1M LIVE OI) ==================== -->
+  <!-- ==================== TAB 4: OPTION CHAIN ==================== -->
   <section id="tab-oc" class="tp">
     <div class="card">
       <div class="ct">
@@ -548,7 +569,6 @@
       <div id="ocTrapBanner" style="display:none;margin-bottom:11px"></div>
       <div id="ocMeta" class="g4"></div>
 
-      <!-- 3-LAYER MIRRORED BAR VISUALIZATION -->
       <div class="oc-legend">
         <span><i class="lg-dot" style="background:#00ff9d"></i><b>Green Solid:</b> Current Put OI (Support)</span>
         <span><i class="lg-dot" style="background:#ff3864"></i><b>Red Solid:</b> Current Call OI (Resistance)</span>
@@ -572,6 +592,74 @@
 
   <!-- ==================== TAB 5: ADMIN & JOURNAL (ADMIN ONLY) ==================== -->
   <section id="tab-admin" class="tp">
+
+    <!-- ADMIN-ONLY STEALTH AI & SL POST-MORTEM CONTROL CENTER -->
+    <div class="card ai-card">
+      <div class="ct">
+        <span>🧠 Stealth AI Control Center &amp; SL Post-Mortem (100% Invisible to Users)</span>
+        <div class="row">
+          <span id="aiGemBadge" class="pill amber">Checking AI Engine...</span>
+          <button class="btn btn-p" onclick="saveGlobalConfig()">💾 Save AI Controls</button>
+        </div>
+      </div>
+
+      <div class="chk-row" style="border-color:rgba(168,85,247,.4)">
+        <label><input id="aMlEn" type="checkbox" onchange="syncAiControlPreview()"/><span><b>Level 1: Self-Learning ML Engine (ON/OFF)</b></span></label>
+        <label><input id="aPmEn" type="checkbox" onchange="syncAiControlPreview()"/><span><b>Level 2: SL Post-Mortem Coach (ON/OFF)</b></span></label>
+      </div>
+
+      <div class="cfg-grid">
+        <div class="fld">
+          <label>Level 1 ML Mode</label>
+          <select id="aMlMode" class="ibx">
+            <option value="SHADOW">SHADOW (Admin Sees Score Only)</option>
+            <option value="STEALTH_FILTER">STEALTH FILTER (Silently Hide Weak Trades)</option>
+          </select>
+        </div>
+        <div class="fld">
+          <label>Min AI Win Prob Threshold (%)</label>
+          <input id="aMinProb" type="number" min="20" max="90" step="1" class="ibx" value="55"/>
+        </div>
+        <div class="fld">
+          <label>Post-Mortem Default Language</label>
+          <select id="aPmLang" class="ibx">
+            <option value="BN">বাংলা (Bengali)</option>
+            <option value="EN">English</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- LEVEL 1 LIVE BRAIN STATUS -->
+      <div id="aiBrainBox" style="margin-bottom:12px"></div>
+
+      <!-- LEVEL 2 SL POST-MORTEM RUNNER -->
+      <div id="pmSection" style="padding-top:10px;border-top:1px solid rgba(168,85,247,.25)">
+        <div class="ct" style="margin-bottom:8px;font-size:.84rem">
+          <span>🔬 Level 2: Automated SL &amp; Near-Miss Post-Mortem Report</span>
+          <div class="row">
+            <select id="pmDays" class="ib">
+              <option value="1">Today (1 Day)</option>
+              <option value="7" selected>Last 7 Days</option>
+              <option value="15">Last 15 Days</option>
+              <option value="30">Last 30 Days</option>
+              <option value="999">All Journal</option>
+            </select>
+            <select id="pmLangRun" class="ib">
+              <option value="BN">বাংলা</option>
+              <option value="EN">English</option>
+            </select>
+            <button id="btnRunPm" class="btn btn-p" onclick="runSlPostMortem()">🧠 Run SL Post-Mortem</button>
+            <button id="btnCopyPm" class="ib" style="display:none" onclick="copyPmReport()">📋 Copy</button>
+          </div>
+        </div>
+        <div id="pmOffHint" style="display:none;font-size:.76rem;color:var(--amber);margin-bottom:6px">SL Post-Mortem is currently turned OFF. Enable Level 2 above and click Save AI Controls to use it.</div>
+        <div id="pmOutWrap" style="display:none">
+          <div id="pmMeta" style="font-size:.72rem;color:#c084fc;font-weight:700"></div>
+          <div id="pmReportBox" class="pm-box"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="ct"><span>📡 TradingView Indicator Webhook Setup (Feeds Directly Into Active Signal)</span></div>
       <div style="font-size:.76rem;color:var(--muted);margin-bottom:6px">Webhook URL (replace YOUR_ADMIN_PIN with your actual Admin PIN):</div>
@@ -669,7 +757,7 @@
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Portal v17.0 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
+  <footer class="foot">MoneyFlow Portal v18.0 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
 </div>
 <div id="toast" class="toast"></div>
 
@@ -678,9 +766,9 @@ let sess = JSON.parse(sessionStorage.getItem("mf_sess16") || "null");
 let loginMode = "user", P = null, Q = {}, PQ = {}, C = null, lastCfgVer = 0, lastTvVer = 0;
 let drillSec = null, drillMode = "SECTOR", tkF = "ALL", lastTkSig = "", qLoaded = false, lastTickIst = "--";
 let J = [], secChart = null, mfTrendChart = null, donut = null, curSecs = [], selectedOcSym = "", sideCloseTimer = null;
-let actTypeTab = "ALL", actChips = { topGrade: false, entered: false, last15: false, itmOtm: false };
+let actTypeTab = "ALL", actChips = { topGrade: false, entered: false, last15: false, itmOtm: false, aiPass: false, aiBlk: false };
 let voiceEnabled = localStorage.getItem("mf_voice17") === "1";
-let hydratedOnce = false;
+let hydratedOnce = false, lastPmRaw = "";
 const seenSigStatus = new Map(), newSigUntil = new Map(), seenTraps = new Map();
 
 let sorts = { rv:{k:"RVOL",d:-1}, dr:{k:"RVOL",d:-1}, act:{k:"Timestamp_IST",d:-1}, swg:{k:"Timestamp_IST",d:-1}, j:{k:"Date_IST",d:-1} };
@@ -718,6 +806,27 @@ const IDX = [
   {sym:"NIFTY PSU BANK",lbl:"NIFTY PSU BANK",t:"INDEX",c:""},{sym:"NIFTY REALTY",lbl:"NIFTY REALTY",t:"INDEX",c:""}
 ];
 
+// --- STEALTH ADMIN AI VISIBILITY HELPER (ALWAYS FALSE FOR VIEWER USERS) ---
+function showAiCols() {
+  return Boolean(sess?.role === "admin" && C?.ai_ml_enabled);
+}
+function isStealthHiddenRow(s) {
+  if (!showAiCols() || String(C?.ai_ml_mode || "").toUpperCase() !== "STEALTH_FILTER") return false;
+  if (s.AI_Stealth_Block === true) return true;
+  if (s.AI_Win_Prob !== undefined && s.AI_Win_Prob !== null && s.AI_Win_Prob !== "") {
+    return Number(s.AI_Win_Prob) < Number(C?.ai_min_win_prob ?? 55);
+  }
+  return false;
+}
+function aiProbBadge(s) {
+  if (s.AI_Win_Prob === undefined || s.AI_Win_Prob === null || s.AI_Win_Prob === "") return "—";
+  const p = Number(s.AI_Win_Prob);
+  const thr = Number(C?.ai_min_win_prob ?? 55);
+  const cls = p >= Math.max(65, thr + 10) ? "ga" : (p >= thr ? "gb" : "slx");
+  const hid = isStealthHiddenRow(s) ? `<span class="tag hid" title="Silently filtered from Viewer Users & Telegram">HIDDEN</span>` : "";
+  return `<span class="tag ${cls}">${p}%</span>${hid}`;
+}
+
 // --- SMART VOICE ANNOUNCER ---
 function updateVoiceBtn() {
   if (!window.voiceBtn) return;
@@ -754,7 +863,7 @@ function cancelSideClose() { clearTimeout(sideCloseTimer); }
 function scheduleSideClose() { clearTimeout(sideCloseTimer); sideCloseTimer = setTimeout(() => closeSideNav(), 220); }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSideNav(); });
 
-// --- 3D ISOMETRIC EXTRUDED BAR CHART PLUGIN WITH PER-BAR HOVER GLOW ---
+// --- 3D ISOMETRIC EXTRUDED BAR CHART PLUGIN ---
 const bar3DPlugin = {
   id: "bar3D",
   afterDatasetsDraw(chart) {
@@ -817,6 +926,7 @@ const bar3DPlugin = {
 };
 
 const toastMsg = (m, ms = 3500) => { toast.textContent = m; toast.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => toast.style.display = "none", ms); };
+const escHtml = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" })[m]);
 const tvSym = (s, t) => { const u = String(s || "").trim().toUpperCase(); if (TVM[u]) return TVM[u]; if (u.includes("(MCX)") || t === "COMMODITY") return `MCX:${u.replace("(MCX)", "").trim().split(/\s+/)[0]}1!`; return "NSE:" + u.replace(/[&-]/g, "_"); };
 const openTv = (s, t, iv = "5") => { const l = (C?.tv_layout || "").trim().replace(/^\/|\/$/g, ""); window.open(`${l ? `https://www.tradingview.com/chart/${l}/` : "https://www.tradingview.com/chart/"}?symbol=${encodeURIComponent(tvSym(s, t))}&interval=${iv}`, "_blank", "noopener,noreferrer"); };
 const gradeTag = (g, sc) => { const x = String(g || "").toUpperCase(); if (!x) return "—"; if (x === "TV") return `<span class="tag tv">TV LIVE</span>`; return `<span class="tag ${x === "A+" ? "ga" : (x === "A" ? "gb" : "gc")}">${x} ${sc || ""}</span>`; };
@@ -827,6 +937,23 @@ const fmtShortOi = v => { const n = Number(v || 0); if (n >= 1e7) return (n / 1e
 const fmtCr = v => Number(v || 0).toLocaleString("en-IN", { maximumFractionDigits: 1 });
 const setSort = (tbl, k) => { const o = sorts[tbl]; o.d = o.k === k ? -o.d : -1; o.k = k; ({ rv: renderTopRvol, dr: renderDrill, act: renderActive, swg: renderSwing, j: renderJ })[tbl](); };
 const sortArr = (arr, tbl) => { const { k, d } = sorts[tbl]; return [...arr].sort((a, b) => { const va = a[k], vb = b[k], na = parseFloat(va), nb = parseFloat(vb); if (!isNaN(na) && !isNaN(nb) && va !== "" && vb !== "") return (na - nb) * d; return String(va || "").localeCompare(String(vb || "")) * d; }); };
+
+function renderMarkdownLite(md) {
+  const lines = escHtml(md || "").split(/\r?\n/);
+  let html = "", inUl = false;
+  for (const raw of lines) {
+    const ln = raw.trim();
+    if (!ln) { if (inUl) { html += "</ul>"; inUl = false; } continue; }
+    const fmt = s => s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+    if (/^###\s+/.test(ln)) { if (inUl) { html += "</ul>"; inUl = false; } html += `<h3>${fmt(ln.replace(/^###\s+/, ""))}</h3>`; }
+    else if (/^##\s+/.test(ln)) { if (inUl) { html += "</ul>"; inUl = false; } html += `<h3>${fmt(ln.replace(/^##\s+/, ""))}</h3>`; }
+    else if (/^[-*•]\s+/.test(ln)) { if (!inUl) { html += "<ul>"; inUl = true; } html += `<li>${fmt(ln.replace(/^[-*•]\s+/, ""))}</li>`; }
+    else if (/^\d+\.\s+/.test(ln)) { if (inUl) { html += "</ul>"; inUl = false; } html += `<div style="margin:6px 0 3px"><b>${fmt(ln)}</b></div>`; }
+    else { if (inUl) { html += "</ul>"; inUl = false; } html += `<p style="margin:4px 0">${fmt(ln)}</p>`; }
+  }
+  if (inUl) html += "</ul>";
+  return html;
+}
 
 function getSigAgeMin(s) {
   const tsVal = Number(s.Created_TS || s.ts || 0);
@@ -844,56 +971,45 @@ function getSigAgeMin(s) {
   }
   return 999;
 }
-
-function getSigUid(s) {
-  return s.Signal_ID || s.id || `${s.Symbol}|${s.Side}|${s.Candle_IST || s.Timestamp_IST}`;
-}
+function getSigUid(s) { return s.Signal_ID || s.id || `${s.Symbol}|${s.Side}|${s.Candle_IST || s.Timestamp_IST}`; }
 
 function trackAlertsAndNewSignals(unifiedSigs, ocBiasObj) {
-  const now = Date.now();
-  const toSpeak = [];
-
+  const now = Date.now(), toSpeak = [];
   for (const s of (unifiedSigs || [])) {
     const uid = getSigUid(s);
     const st = String(s.Entry_Status || "PENDING_5EMA").toUpperCase();
     const ageMin = getSigAgeMin(s);
-    if (ageMin <= 2.2 && !newSigUntil.has(uid)) {
-      newSigUntil.set(uid, now + Math.max(30000, (2.2 - ageMin) * 60000));
-    }
+    if (ageMin <= 2.2 && !newSigUntil.has(uid)) newSigUntil.set(uid, now + Math.max(30000, (2.2 - ageMin) * 60000));
     if (!hydratedOnce) {
       seenSigStatus.set(uid, st);
     } else if (!seenSigStatus.has(uid)) {
       seenSigStatus.set(uid, st);
       newSigUntil.set(uid, now + 120000);
-      const mon = s.Option_Moneyness ? `${s.Option_Moneyness} ` : "";
-      toSpeak.push(`New signal. ${s.Symbol}. ${mon}${s.Side}.`);
+      if (!isStealthHiddenRow(s)) {
+        const mon = s.Option_Moneyness ? `${s.Option_Moneyness} ` : "";
+        toSpeak.push(`New signal. ${s.Symbol}. ${mon}${s.Side}.`);
+      }
     } else if (seenSigStatus.get(uid) !== st) {
       seenSigStatus.set(uid, st);
-      if (["ENTERED", "TP 1 HIT", "TP 2 HIT"].includes(st)) {
+      if (["ENTERED", "TP 1 HIT", "TP 2 HIT"].includes(st) && !isStealthHiddenRow(s)) {
         newSigUntil.set(uid, now + 120000);
         toSpeak.push(`${s.Symbol}, ${st.replace("TP 1", "Target 1").replace("TP 2", "Target 2")}.`);
       }
     }
   }
-
   for (const [sym, oc] of Object.entries(ocBiasObj || {})) {
     if (!oc || !oc.trap_alert) continue;
     const key = `${sym}|${oc.trap_alert}|${oc.trap_note}`;
-    if (!hydratedOnce) {
-      seenTraps.set(sym, key);
-    } else if (seenTraps.get(sym) !== key) {
+    if (!hydratedOnce) seenTraps.set(sym, key);
+    else if (seenTraps.get(sym) !== key) {
       seenTraps.set(sym, key);
       const lbl = oc.trap_alert === "CALL_UNWINDING" ? "Call unwinding breakout" : "Put unwinding breakdown";
       toastMsg(`🔥 ${sym}: ${lbl} (${oc.trap_note})`, 6000);
       toSpeak.push(`${sym} ${lbl}. ${oc.trap_note}`);
     }
   }
-
   hydratedOnce = true;
-  if (toSpeak.length) {
-    beep();
-    speakAlert(toSpeak.slice(0, 2).join(" "));
-  }
+  if (toSpeak.length) { beep(); speakAlert(toSpeak.slice(0, 2).join(" ")); }
 }
 
 // --- 3D INTERACTIVE TILT ENGINE ---
@@ -929,7 +1045,7 @@ async function doLogin() {
   } catch (e) { loginErr.textContent = "Network error."; }
 }
 function logout(msg = "") {
-  sess = null; P = null; J = []; Q = {}; hydratedOnce = false; sessionStorage.removeItem("mf_sess16");
+  sess = null; P = null; J = []; Q = {}; C = null; hydratedOnce = false; sessionStorage.removeItem("mf_sess16");
   closeSideNav();
   sideHoverZone.style.display = "none"; sideEdgeHint.style.display = "none"; mobNav.style.display = "none";
   appWrap.style.display = "none"; loginScreen.style.display = "flex"; if (msg) loginErr.textContent = msg;
@@ -956,6 +1072,12 @@ function enterApp() {
   btnActTg.style.display = isAdmin ? "inline-flex" : "none";
   btnSwgTg.style.display = isAdmin ? "inline-flex" : "none";
   btnClrTv.style.display = isAdmin ? "inline-flex" : "none";
+  if (!isAdmin) {
+    actChips.aiPass = false; actChips.aiBlk = false;
+    chipAiPass.style.display = "none"; chipAiBlk.style.display = "none";
+    thActAi1.style.display = "none"; thActAi2.style.display = "none";
+    thSwgAi1.style.display = "none"; thSwgAi2.style.display = "none";
+  }
   whUrlBox.textContent = `${location.origin}/api/portal?action=tv_webhook&secret=YOUR_ADMIN_PIN`;
   loadData(false);
 }
@@ -1093,6 +1215,75 @@ function updTokPill(ts) {
   tokBadge.className = "pill " + (dl == null ? "open" : (dl <= 3 ? "warn" : (dl <= 7 ? "amber" : "open")));
   tokBadge.textContent = dl == null ? "Token: ON" : `Token: ${dl}d left`;
 }
+
+// --- ADMIN-ONLY AI CONTROL PANEL & BRAIN STATUS ---
+function syncAiControlPreview() {
+  if (sess?.role !== "admin") return;
+  const pmOn = aPmEn.checked;
+  btnRunPm.disabled = !pmOn;
+  pmOffHint.style.display = pmOn ? "none" : "block";
+}
+function renderAiBrainPanel() {
+  if (sess?.role !== "admin") return;
+  const gemOn = Boolean(P?.gemini_connected);
+  aiGemBadge.className = "pill " + (gemOn ? "open" : "amber");
+  aiGemBadge.textContent = gemOn ? "🟢 Gemini AI Connected" : "🟡 Local Quant Engine (Add GEMINI_API_KEY in Vercel)";
+
+  const b = P?.ai_brain;
+  if (!b) {
+    aiBrainBox.innerHTML = `<div style="font-size:.76rem;color:var(--muted);padding:8px 10px;background:rgba(2,6,23,.65);border-radius:10px;border:1px solid var(--border)">Level 1 AI Brain will populate after the next v18.0 scan.</div>`;
+    return;
+  }
+  const slSecs = (b.sl_prone_sectors || []).map(x => `<span class="tag slx">⚠️ ${x.key} (${x.win_rate}% WR • ${x.losses} SL)</span>`).join("");
+  const slTms  = (b.sl_prone_times || []).map(x => `<span class="tag run">⏱️ ${x.key} (${x.win_rate}% WR)</span>`).join("");
+  const winSecs = (b.top_win_sectors || []).map(x => `<span class="tag buy">🏆 ${x.key} (${x.win_rate}% WR)</span>`).join("");
+
+  aiBrainBox.innerHTML = `
+    <div class="g4" style="margin-bottom:8px">
+      <div class="kpi"><div class="kl">ML Engine Status</div><div class="kv" style="font-size:.92rem;color:#d8b4fe">${b.enabled ? b.engine : "OFF"}</div><div class="ks">Mode: ${b.mode || "SHADOW"} • Min: ${b.min_win_prob || 55}%</div></div>
+      <div class="kpi"><div class="kl">Journal Learned</div><div class="kv">${b.total_closed || 0} <span style="font-size:.78rem;color:var(--muted)">(${b.tp_hits || 0}W / ${b.sl_hits || 0}L)</span></div><div class="ks">Overall WR: ${b.overall_win_rate || 0}%</div></div>
+      <div class="kpi"><div class="kl">Near-Miss SLs (≥1R)</div><div class="kv nt">${b.near_miss_count || 0} <span style="font-size:.8rem">(${b.near_miss_pct || 0}%)</span></div><div class="ks">Avg Max Move on SL: ${b.avg_max_r_on_sl || 0}R</div></div>
+      <div class="kpi"><div class="kl">Suggested TP1 R:R</div><div class="kv up">1 : ${b.suggested_tp1_rr || 2}</div><div class="ks">Updated: ${b.updated_at_ist || "—"}</div></div>
+    </div>
+    ${(slSecs || slTms || winSecs) ? `<div class="ai-pills">${slSecs}${slTms}${winSecs}</div>` : ""}`;
+}
+
+async function runSlPostMortem() {
+  if (sess?.role !== "admin") return;
+  if (!C?.ai_postmortem_enabled) {
+    toastMsg("Please enable Level 2 SL Post-Mortem and click Save AI Controls first.");
+    return;
+  }
+  btnRunPm.disabled = true;
+  btnRunPm.textContent = "⏳ Analyzing SL Trades...";
+  try {
+    const { r, j } = await apiFetch("/api/portal", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "ai_postmortem", lookback_days: +pmDays.value, lang: pmLangRun.value })
+    });
+    if (r.ok && j.ok) {
+      lastPmRaw = j.report || "";
+      pmOutWrap.style.display = "block";
+      btnCopyPm.style.display = "inline-flex";
+      pmMeta.textContent = `Engine: ${j.engine || "Quant"} • Generated: ${j.generated_at_ist || ""} ${j.stats ? `• Audited ${j.stats.closed_trades} Closed (${j.stats.sl_hits} SL / ${j.stats.tp_hits} TP)` : ""}`;
+      pmReportBox.innerHTML = renderMarkdownLite(lastPmRaw);
+      toastMsg("SL Post-Mortem analysis complete!");
+    } else {
+      toastMsg("Error: " + (j.error || "Post-mortem failed"));
+    }
+  } catch (e) {
+    toastMsg("Network error running post-mortem.");
+  } finally {
+    btnRunPm.disabled = !aPmEn.checked;
+    btnRunPm.textContent = "🧠 Run SL Post-Mortem";
+  }
+}
+function copyPmReport() {
+  if (!lastPmRaw) return;
+  navigator.clipboard?.writeText(lastPmRaw).then(() => toastMsg("Report copied!")).catch(() => {});
+}
+
 function populateAdminConfigForm() {
   if (!C || sess?.role !== "admin") return;
   gSent.value = C.sentiment_mode || "ALL"; gTopN.value = String(C.top_sectors || 5); gRvol.value = C.min_rvol ?? 0;
@@ -1101,6 +1292,15 @@ function populateAdminConfigForm() {
   gTvLay.value = C.tv_layout || ""; gLinkSec.checked = Boolean(C.link_sectors); gLive5s.checked = Boolean(C.live_5s_default);
   gAudio.checked = Boolean(C.default_audio_alert); gHeadsUp.checked = Boolean(C.send_headsup_alerts);
   gStAlert.checked = Boolean(C.send_status_alerts); gEodSum.checked = Boolean(C.send_eod_summary);
+  // Admin-only AI fields
+  aMlEn.checked = C.ai_ml_enabled !== false;
+  aMlMode.value = C.ai_ml_mode || "SHADOW";
+  aMinProb.value = C.ai_min_win_prob ?? 55;
+  aPmEn.checked = C.ai_postmortem_enabled !== false;
+  aPmLang.value = C.ai_postmortem_lang || "BN";
+  pmLangRun.value = C.ai_postmortem_lang || "BN";
+  syncAiControlPreview();
+  renderAiBrainPanel();
 }
 
 async function loadData(manual = false) {
@@ -1108,11 +1308,11 @@ async function loadData(manual = false) {
   try {
     const { r, j } = await apiFetch(`/api/portal?action=data&t=${Date.now()}`);
     if (!r.ok) return;
+    P = j;
     if (j.config) { C = j.config; lastCfgVer = C.config_version || 1; populateAdminConfigForm(); }
     if (j.tv_ver != null) lastTvVer = j.tv_ver;
-    P = j;
     lastScanTime.textContent = j.ready ? `Last Scan: ${j.updated_at_ist || "--"}` : "Waiting for first scan...";
-    if (sess.role === "admin") updTokPill(j.token_status);
+    if (sess.role === "admin") { updTokPill(j.token_status); renderAiBrainPanel(); }
     if (!drillSec && j.sectors?.length) drillSec = j.sectors[0].Sector;
     updBadges();
     trackAlertsAndNewSignals(getUnifiedActiveSignals(), P.option_chain_bias);
@@ -1141,7 +1341,7 @@ async function pollLiveOi(force = false) {
   } catch (e) {}
 }
 
-// --- TICKER (STRICTLY ONLY THE 6 ALLOWED MCX COMMODITIES) ---
+// --- TICKER ---
 function getMcxList() {
   const rawNames = (Array.isArray(P?.mcx_ticker_symbols) && P.mcx_ticker_symbols.length)
     ? P.mcx_ticker_symbols
@@ -1176,7 +1376,7 @@ async function pollQ() {
       await loadData(false); return;
     }
     if (j.config_version && lastCfgVer && j.config_version !== lastCfgVer) {
-      toastMsg("Admin updated global settings — syncing...");
+      toastMsg("Settings updated — syncing...");
       await loadData(false); return;
     }
     if (j?.quotes) {
@@ -1216,7 +1416,8 @@ function renderAll() {
   if (!P || !C) return;
   const tn = +C.top_sectors || 5, mf = getMoneyFlowSentiment();
   if (sess?.role === "admin") {
-    activeCfgBadges.innerHTML = `<span class="pill">Filter: <b>${C.sentiment_mode || "ALL"}</b></span><span class="pill">Flow: <b class="${mf.sentiment === "BULLISH" ? "up" : (mf.sentiment === "BEARISH" ? "dn" : "nt")}">${mf.sentiment} (${mf.bullPct.toFixed(1)}%)</b></span><span class="pill">Top Sectors: <b>${tn}</b></span><span class="pill">Min RVOL: <b>&gt;${C.min_rvol}x</b></span><span class="pill">Link Sectors: <b>${C.link_sectors ? "ON" : "OFF"}</b></span>`;
+    const mlTag = C.ai_ml_enabled ? `<b>${C.ai_ml_mode} (&ge;${C.ai_min_win_prob}%)</b>` : `<b class="dn">OFF</b>`;
+    activeCfgBadges.innerHTML = `<span class="pill">Filter: <b>${C.sentiment_mode || "ALL"}</b></span><span class="pill">Flow: <b class="${mf.sentiment === "BULLISH" ? "up" : (mf.sentiment === "BEARISH" ? "dn" : "nt")}">${mf.sentiment} (${mf.bullPct.toFixed(1)}%)</b></span><span class="pill">Top Sectors: <b>${tn}</b></span><span class="pill">Min RVOL: <b>&gt;${C.min_rvol}x</b></span><span class="pill api">🧠 ML: ${mlTag}</span>`;
   }
 
   renderSentimentMeter();
@@ -1233,7 +1434,6 @@ function renderAll() {
 
   renderOcSummary(); renderOcControls();
 
-  // 3D Sector Heatmap with 15-Minute Fresh Flow Delta
   const mx = Math.max(...secs.map(s => Math.abs(+s.Net_Money_Flow_Cr || 0)), 1);
   heatmap.innerHTML = secs.map(s => {
     const nf = +s.Net_Money_Flow_Cr || 0;
@@ -1246,7 +1446,6 @@ function renderAll() {
     return `<div class="ht ${drillMode === "SECTOR" && s.Sector === drillSec ? "sel" : ""}" style="background:${bg}" onclick="jumpSec('${s.Sector.replace(/'/g, "\\'")}')"><div style="font-size:.79rem;font-weight:800">${s.Sector}</div><div style="font-size:.93rem;font-weight:800;margin-top:3px">₹${nf >= 0 ? "+" : ""}${nf.toFixed(1)} Cr</div><div style="font-size:.69rem;opacity:.92;margin-top:2px">Avg ${s.Avg_Chg_Pct >= 0 ? "+" : ""}${s.Avg_Chg_Pct}% • RVOL ${(+s.Avg_RVOL || 0).toFixed(1)}x</div><div style="font-size:.69rem;margin-top:2px"><b>★ ${s.Top_Leader || ""}</b></div>${f15Html}</div>`;
   }).join("");
 
-  // 3D Extruded Bar Chart with Per-Bar Neon Hover Glow
   const lbls = secs.map(s => s.Sector), vals = secs.map(s => +s.Net_Money_Flow_Cr || 0);
   const ghostBgs = vals.map(v => v >= 0 ? "rgba(0,255,157,0.01)" : "rgba(255,56,100,0.01)");
   if (secChart) {
@@ -1281,7 +1480,7 @@ function renderAll() {
   renderTk(); renderTopRvol(); renderDrill(); renderActive(); renderSwing(); bind3DTilt();
 }
 
-// --- 3-LAYER OPTION CHAIN (DASHBOARD S/R CARDS + MIRRORED BAR CHART + TABLE) ---
+// --- 3-LAYER OPTION CHAIN ---
 function getOcEntries() {
   const ob = P?.option_chain_bias || {};
   return Object.entries(ob)
@@ -1479,7 +1678,7 @@ function renderDrill() {
   }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px">No matching stocks found.</td></tr>`;
 }
 
-// --- ACTIVE SIGNAL SUB-TABS, QUICK FILTER CHIPS, NEW GLOW & SWING SIGNAL (NO QTY COLUMN) ---
+// --- ACTIVE SIGNAL & SWING SIGNAL (ADMIN-ONLY AI COLUMNS, 100% HIDDEN FOR VIEWERS) ---
 function setActType(k) { actTypeTab = k; renderActive(); }
 function toggleChip(k, btn) {
   actChips[k] = !actChips[k];
@@ -1517,25 +1716,14 @@ function getUnifiedActiveSignals() {
     Source: s.Source || "Scanner 5M"
   }));
   const tvSigs = (P?.tv_signals || []).map(s => ({
-    _isTv: true,
-    id: s.id, ts: s.ts, Created_TS: s.ts,
-    Symbol: s.Symbol || s.symbol || "",
-    Type: s.Type || "STOCK",
-    Sector: s.Sector || "Indicator",
-    Side: s.Side || s.side || "BUY",
-    Signal_Price: s.Signal_Price ?? s.price ?? 0,
-    LTP: s.LTP ?? s.price ?? 0,
-    Entry_Price_5EMA: s.Entry_Price_5EMA ?? s.price ?? null,
-    Entry_Status: s.Entry_Status || "INDICATOR",
-    Max_Move_Pts: "",
-    R_Factor: s.R_Factor ?? s.rvol ?? null,
-    SL: s.SL ?? s.sl ?? "",
-    TP1: s.TP1 ?? s.tp1 ?? "",
-    TP2: s.TP2 ?? s.tp2 ?? "",
-    Setup_Grade: s.Setup_Grade || "TV",
-    Setup_Score: s.Setup_Score || "",
-    Candle_IST: s.Candle_IST || s.time_ist || "—",
-    Timestamp_IST: s.Timestamp_IST || s.time_ist || "—",
+    _isTv: true, id: s.id, ts: s.ts, Created_TS: s.ts,
+    Symbol: s.Symbol || s.symbol || "", Type: s.Type || "STOCK", Sector: s.Sector || "Indicator",
+    Side: s.Side || s.side || "BUY", Signal_Price: s.Signal_Price ?? s.price ?? 0,
+    LTP: s.LTP ?? s.price ?? 0, Entry_Price_5EMA: s.Entry_Price_5EMA ?? s.price ?? null,
+    Entry_Status: s.Entry_Status || "INDICATOR", Max_Move_Pts: "", R_Factor: s.R_Factor ?? s.rvol ?? null,
+    SL: s.SL ?? s.sl ?? "", TP1: s.TP1 ?? s.tp1 ?? "", TP2: s.TP2 ?? s.tp2 ?? "",
+    Setup_Grade: s.Setup_Grade || "TV", Setup_Score: s.Setup_Score || "",
+    Candle_IST: s.Candle_IST || s.time_ist || "—", Timestamp_IST: s.Timestamp_IST || s.time_ist || "—",
     Source: s.Source || "TradingView"
   }));
   return [...tvSigs, ...scanner5m];
@@ -1543,12 +1731,18 @@ function getUnifiedActiveSignals() {
 
 function renderActive() {
   if (!P || !C) return;
+  const aiVis = showAiCols();
+  thActAi1.style.display = aiVis ? "" : "none";
+  thActAi2.style.display = aiVis ? "" : "none";
+  chipAiPass.style.display = aiVis ? "inline-flex" : "none";
+  chipAiBlk.style.display = (aiVis && String(C.ai_ml_mode || "").toUpperCase() === "STEALTH_FILTER") ? "inline-flex" : "none";
+  if (!aiVis) { actChips.aiPass = false; actChips.aiBlk = false; }
+
   const q = (qAct.value || "").toUpperCase(), scope = scAct.value;
   const unified = getUnifiedActiveSignals();
   const eligible = filtSigs(unified, C.link_sectors, true);
   const scopeBase = scope === "eligible" ? eligible : (scope === "tv" ? unified.filter(x => x._isTv) : unified);
 
-  // Render 6 Sub-Tabs with Live Count Badges
   const counts = { ALL: scopeBase.length, STOCK: 0, INDEX: 0, COMMODITY: 0, FUTURE: 0, OPTION: 0 };
   scopeBase.forEach(x => { const t = String(x.Type || "STOCK").toUpperCase(); if (counts[t] != null) counts[t]++; });
   actSubTabs.innerHTML = ACT_SUBTABS.map(t =>
@@ -1557,11 +1751,12 @@ function renderActive() {
 
   let base = scopeBase.filter(x => (actTypeTab === "ALL" || String(x.Type || "STOCK").toUpperCase() === actTypeTab) && (!q || String(x.Symbol).toUpperCase().includes(q) || String(x.Sector).toUpperCase().includes(q)));
 
-  // Apply 1-Click Quick Filter Chips
   if (actChips.topGrade) base = base.filter(x => ["A+", "A", "TV"].includes(String(x.Setup_Grade || "").toUpperCase()));
   if (actChips.entered) base = base.filter(x => ["ENTERED", "TP 1 HIT", "TP 2 HIT", "INDICATOR"].includes(String(x.Entry_Status || "").toUpperCase()));
   if (actChips.last15) base = base.filter(x => getSigAgeMin(x) <= 15);
   if (actChips.itmOtm) base = base.filter(x => String(x.Type || "").toUpperCase() === "OPTION" && (["ITM", "ATM", "OTM"].includes(String(x.Option_Moneyness || "").toUpperCase()) || /Option/i.test(String(x.Source || ""))));
+  if (aiVis && actChips.aiPass) base = base.filter(x => x.AI_Win_Prob != null && Number(x.AI_Win_Prob) >= Number(C.ai_min_win_prob ?? 55));
+  if (aiVis && actChips.aiBlk) base = base.filter(x => isStealthHiddenRow(x));
 
   const list = sortArr(base, "act");
   cAct.textContent = `${unified.length}`;
@@ -1569,16 +1764,20 @@ function renderActive() {
   kAct.textContent = unified.length;
 
   const now = Date.now();
+  const cols = aiVis ? 19 : 17;
   bAct.innerHTML = list.map(s => {
     const dec = (s.Type === "COMMODITY" && +s.LTP < 15) ? 3 : 2;
     const ep = s.Entry_Price_5EMA ? +s.Entry_Price_5EMA : +(s.Signal_Price || s.LTP);
     const lq = Q[s.Symbol];
     const isNew = (newSigUntil.get(getSigUid(s)) || 0) > now;
-    return `<tr class="${isNew ? "new-row" : ""}">
+    const isHid = isStealthHiddenRow(s);
+    const aiColsHtml = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.72rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note || "—")}</td>` : "";
+    return `<tr class="${isNew ? "new-row" : ""} ${isHid ? "stealth-blk" : ""}">
       <td class="ts-col"><b>${s.Timestamp_IST || s.Candle_IST || "—"}</b>${isNew ? `<span class="new-badge">NEW</span>` : ""}</td>
       <td><span class="sl" onclick="openTv('${String(s.Symbol).replace(/'/g, "\\'")}','${s.Type}','5')">${s.Symbol}↗</span></td>
       <td>${typeTag(s.Type)}</td>
       <td>${gradeTag(s.Setup_Grade, s.Setup_Score)}</td>
+      ${aiColsHtml}
       <td>${s.Sector || "—"}</td>
       <td><span class="tag ${s.Side === "BUY" ? "buy" : "sell"}">${s.Side}</span></td>
       <td>${s.Signal_Price || s.LTP || "—"}</td>
@@ -1593,23 +1792,30 @@ function renderActive() {
       <td>${s.TP2 !== "" ? s.TP2 : "—"}</td>
       <td><span class="tag ${s._isTv ? "tv" : (s.Type === "OPTION" ? "mcx" : "gb")}">${s.Source}</span></td>
     </tr>`;
-  }).join("") || `<tr><td colspan="17" style="text-align:center;padding:18px;color:var(--muted)">No matching Active Signals found.</td></tr>`;
+  }).join("") || `<tr><td colspan="${cols}" style="text-align:center;padding:18px;color:var(--muted)">No matching Active Signals found.</td></tr>`;
 }
 
 function renderSwing() {
   if (!P || !C) return;
+  const aiVis = showAiCols();
+  thSwgAi1.style.display = aiVis ? "" : "none";
+  thSwgAi2.style.display = aiVis ? "" : "none";
   const q = (qSwg.value || "").toUpperCase();
   const el = filtSigs(P.signals_1h || [], false, false);
   const list = sortArr((scSwg.value === "eligible" ? el : (P.signals_1h || [])).filter(x => !q || String(x.Symbol).toUpperCase().includes(q)), "swg");
   cSwg.textContent = `${el.length}`;
   mcSwg.textContent = `${el.length}`;
+  const cols = aiVis ? 16 : 14;
   bSwg.innerHTML = list.map(s => {
     const dec = (s.Type === "COMMODITY" && +s.LTP < 15) ? 3 : 2, lq = Q[s.Symbol];
-    return `<tr>
+    const isHid = isStealthHiddenRow(s);
+    const aiColsHtml = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.72rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note || "—")}</td>` : "";
+    return `<tr class="${isHid ? "stealth-blk" : ""}">
       <td class="ts-col"><b>${s.Timestamp_IST || s.Candle_IST || "—"}</b></td>
       <td><span class="sl" onclick="openTv('${String(s.Symbol).replace(/'/g, "\\'")}','${s.Type}','60')">${s.Symbol}↗</span></td>
       <td>${typeTag(s.Type)}</td>
       <td>${gradeTag(s.Setup_Grade, s.Setup_Score)}</td>
+      ${aiColsHtml}
       <td>${s.Sector || "—"}</td>
       <td><span class="tag ${s.Side === "BUY" ? "buy" : "sell"}">${s.Side}</span></td>
       <td>${s.LTP}</td>
@@ -1621,7 +1827,7 @@ function renderSwing() {
       <td>${s.TP1}</td>
       <td>${s.TP2}</td>
     </tr>`;
-  }).join("") || `<tr><td colspan="14" style="text-align:center;padding:18px;color:var(--muted)">No Swing Signals yet today.</td></tr>`;
+  }).join("") || `<tr><td colspan="${cols}" style="text-align:center;padding:18px;color:var(--muted)">No Swing Signals yet today.</td></tr>`;
 }
 
 // --- ADMIN ACTIONS ---
@@ -1636,12 +1842,21 @@ async function saveGlobalConfig() {
     data_source_pref: gDataSrc.value, nse_open: gNseO.value, nse_close: gNseC.value, mcx_open: gMcxO.value,
     mcx_close: gMcxC.value, tv_layout: gTvLay.value.trim(), link_sectors: gLinkSec.checked,
     live_5s_default: gLive5s.checked, default_audio_alert: gAudio.checked, send_headsup_alerts: gHeadsUp.checked,
-    send_status_alerts: gStAlert.checked, send_eod_summary: gEodSum.checked
+    send_status_alerts: gStAlert.checked, send_eod_summary: gEodSum.checked,
+    // Admin-only Stealth AI controls
+    ai_ml_enabled: aMlEn.checked,
+    ai_ml_mode: aMlMode.value,
+    ai_min_win_prob: Math.min(90, Math.max(20, Math.round(+aMinProb.value || 55))),
+    ai_postmortem_enabled: aPmEn.checked,
+    ai_postmortem_lang: aPmLang.value
   };
-  toastMsg("Saving global settings...");
+  toastMsg("Saving global & AI controls...");
   const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "save_config", config }) });
-  if (r.ok && j.ok) { C = j.config; lastCfgVer = C.config_version; updBadges(); renderAll(); toastMsg("Saved & synced globally!"); }
-  else toastMsg("Error: " + (j.error || "Failed"));
+  if (r.ok && j.ok) {
+    C = j.config; lastCfgVer = C.config_version;
+    populateAdminConfigForm(); updBadges(); renderAll();
+    toastMsg("Saved & synced globally!");
+  } else toastMsg("Error: " + (j.error || "Failed"));
 }
 async function loadUsers() {
   const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "list_users" }) });
@@ -1669,7 +1884,8 @@ async function saveTok() {
 }
 async function trigScan(ev) { const { j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "trigger_scan", event_type: ev }) }); toastMsg(j.ok ? j.message : "Error: " + j.error); }
 async function sendTg(tf) {
-  const s = tf === "Active" ? filtSigs(getUnifiedActiveSignals(), C.link_sectors, true) : filtSigs(P.signals_1h || [], false, false);
+  const raw = tf === "Active" ? filtSigs(getUnifiedActiveSignals(), C.link_sectors, true) : filtSigs(P.signals_1h || [], false, false);
+  const s = raw.filter(x => !isStealthHiddenRow(x));
   const { j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "send_telegram", timeframe: tf, signals: s }) });
   toastMsg(j.ok ? `Sent ${j.count} signals to Telegram!` : "Error: " + j.error);
 }
@@ -1678,6 +1894,8 @@ async function loadJ() {
   const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "get_journal" }) });
   if (r.ok && j.ok) {
     J = j.rows || [];
+    if (P) P.gemini_connected = Boolean(j.gemini_connected);
+    renderAiBrainPanel();
     tokInfo.innerHTML = j.token_active ? `<span class="up">Upstox Active</span> • ${j.token_meta?.updated_at_ist || ""} (${j.token_meta?.days_left ?? "?"}d left)` : `<span class="dn">Yahoo Fallback</span>`;
     jfDate.innerHTML = `<option value="ALL">All Dates</option>` + [...new Set(J.map(x => x.Date_IST).filter(Boolean))].map(d => `<option>${d}</option>`).join("");
     jfSec.innerHTML = `<option value="ALL">All Sectors</option>` + [...new Set(J.map(x => x.Sector).filter(Boolean))].sort().map(s => `<option>${s}</option>`).join("");
@@ -1714,10 +1932,16 @@ function renderJ() {
   donut = new Chart(document.getElementById("donut"), { type: "doughnut", data: { labels: ["TP", "SL", "Other"], datasets: [{ data: [tp, sl, run || ((tp + sl === 0) ? 1 : 0)], backgroundColor: ["#00ff9d", "#ff3864", "#f59e0b"], borderWidth: 0 }] }, options: { cutout: "65%", plugins: { legend: { display: false } } } });
 }
 async function clrJ() { if (!confirm("Clear entire trade journal?")) return; await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear_journal" }) }); J = []; renderJ(); toastMsg("Journal cleared."); }
-function dlCsv(fn, rows) { if (!rows.length) return; const c = Object.keys(rows[0]), csv = [c.join(","), ...rows.map(r => c.map(k => `"${String(r[k] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n"), a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = fn; a.click(); }
+function dlCsv(fn, rows) {
+  if (!rows.length) return;
+  const cleaned = sess?.role === "admin" ? rows : rows.map(r => { const o = {}; for (const [k, v] of Object.entries(r)) if (!/^ai_/i.test(k)) o[k] = v; return o; });
+  const c = Object.keys(cleaned[0]), csv = [c.join(","), ...cleaned.map(r => c.map(k => `"${String(r[k] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n"), a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = fn; a.click();
+}
 const expSigs = tf => dlCsv(`mf_${tf.toLowerCase()}.csv`, tf === "Active" ? getUnifiedActiveSignals() : (P?.signals_1h || [])), expJ = () => dlCsv("mf_journal.csv", filtJ());
 
 function swTab(n, btn) {
+  if (n === "admin" && sess?.role !== "admin") return;
   document.querySelectorAll(".tp").forEach(x => x.classList.remove("on"));
   document.querySelectorAll(".snav-btn").forEach(x => x.classList.remove("on"));
   document.querySelectorAll(".mob-btn").forEach(x => x.classList.remove("on"));
@@ -1739,7 +1963,7 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!swReloading) { swReloading = true; location.reload(); }
   });
-  navigator.serviceWorker.register("/sw.js?v=17.0", { updateViaCache: "none" })
+  navigator.serviceWorker.register("/sw.js?v=18.0", { updateViaCache: "none" })
     .then(reg => { reg.update().catch(() => {}); })
     .catch(() => {});
 }
