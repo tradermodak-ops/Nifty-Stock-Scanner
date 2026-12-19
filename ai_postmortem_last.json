@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "generated_at_ist": "19-Dec-2026 03:51 PM IST",
-  "engine": "Gemini AI (gemini-3.8-flash)",
+  "generated_at_ist": "19-Dec-2026 11:21 PM IST",
+  "engine": "Gemini AI (gemini-3.5-flash-lite)",
   "gemini_connected": true,
   "lookback_days": 7,
   "market_scope": "ALL",
@@ -9,21 +9,48 @@
   "stats": {
     "market_scope": "ALL",
     "lookback_days": 7,
-    "total_signals": 218,
-    "closed_trades": 170,
-    "tp_hits": 9,
-    "sl_hits": 88,
-    "no_target_count": 161,
-    "win_rate_pct": 9.3,
-    "near_miss_sl_count": 18,
-    "avg_max_r_on_sl": 0.46,
+    "total_signals": 416,
+    "closed_trades": 360,
+    "tp_hits": 51,
+    "sl_hits": 178,
+    "win_rate_pct": 22.3,
+    "near_miss_sl_count": 19,
+    "avg_max_r_on_sl": 0.47,
     "by_sector": [
       {
         "key": "Financial Services",
-        "total": 11,
-        "tp": 0,
-        "sl": 7,
-        "win_rate": 0
+        "total": 95,
+        "tp": 15,
+        "sl": 43,
+        "win_rate": 25.9
+      },
+      {
+        "key": "Private Bank",
+        "total": 31,
+        "tp": 4,
+        "sl": 20,
+        "win_rate": 16.7
+      },
+      {
+        "key": "Consumer & Retail",
+        "total": 20,
+        "tp": 4,
+        "sl": 12,
+        "win_rate": 25
+      },
+      {
+        "key": "Consumer Durables",
+        "total": 25,
+        "tp": 7,
+        "sl": 11,
+        "win_rate": 38.9
+      },
+      {
+        "key": "PSU Bank",
+        "total": 23,
+        "tp": 9,
+        "sl": 8,
+        "win_rate": 52.9
       },
       {
         "key": "NATURALGAS (MCX) (ITM)",
@@ -40,42 +67,21 @@
         "win_rate": 0
       },
       {
-        "key": "MCX Commodity",
-        "total": 9,
-        "tp": 1,
-        "sl": 5,
-        "win_rate": 16.7
-      },
-      {
-        "key": "NATGASMINI (MCX) (OTM)",
-        "total": 6,
-        "tp": 0,
-        "sl": 5,
-        "win_rate": 0
-      },
-      {
-        "key": "NATURALGAS (MCX) (OTM)",
-        "total": 9,
-        "tp": 0,
-        "sl": 5,
-        "win_rate": 0
-      },
-      {
-        "key": "Pharma & Health",
-        "total": 6,
-        "tp": 0,
-        "sl": 5,
-        "win_rate": 0
-      },
-      {
-        "key": "Others",
+        "key": "Telecom",
         "total": 10,
-        "tp": 1,
-        "sl": 5,
-        "win_rate": 16.7
+        "tp": 3,
+        "sl": 6,
+        "win_rate": 33.3
       }
     ],
     "by_time": [
+      {
+        "key": "10:00-12:00 (Trend)",
+        "total": 118,
+        "tp": 24,
+        "sl": 68,
+        "win_rate": 26.1
+      },
       {
         "key": "16:00-23:55 (MCX Eve)",
         "total": 93,
@@ -84,78 +90,71 @@
         "win_rate": 5.9
       },
       {
-        "key": "10:00-12:00 (Trend)",
-        "total": 22,
-        "tp": 2,
-        "sl": 16,
-        "win_rate": 11.1
-      },
-      {
         "key": "12:00-14:00 (Midday)",
-        "total": 27,
-        "tp": 4,
-        "sl": 13,
-        "win_rate": 23.5
-      },
-      {
-        "key": "09:15-10:00 (Open)",
-        "total": 12,
-        "tp": 0,
-        "sl": 7,
-        "win_rate": 0
+        "total": 74,
+        "tp": 15,
+        "sl": 30,
+        "win_rate": 33.3
       },
       {
         "key": "14:00-15:30 (Close)",
-        "total": 16,
-        "tp": 0,
-        "sl": 4,
-        "win_rate": 0
+        "total": 51,
+        "tp": 8,
+        "sl": 23,
+        "win_rate": 25.8
+      },
+      {
+        "key": "09:15-10:00 (Open)",
+        "total": 24,
+        "tp": 1,
+        "sl": 9,
+        "win_rate": 10
       }
     ],
     "by_adx": [
       {
-        "key": "ADX 20-28 (Mod)",
-        "total": 90,
-        "tp": 7,
-        "sl": 47,
-        "win_rate": 13
+        "key": "ADX 20-28",
+        "total": 149,
+        "tp": 22,
+        "sl": 77,
+        "win_rate": 22.2
       },
       {
-        "key": "ADX 28+ (Strong)",
-        "total": 45,
-        "tp": 1,
-        "sl": 27,
-        "win_rate": 3.6
+        "key": "ADX 28+",
+        "total": 115,
+        "tp": 12,
+        "sl": 60,
+        "win_rate": 16.7
       },
       {
-        "key": "ADX 15-20 (Low)",
-        "total": 35,
-        "tp": 1,
-        "sl": 14,
-        "win_rate": 6.7
+        "key": "ADX 15-20",
+        "total": 96,
+        "tp": 17,
+        "sl": 41,
+        "win_rate": 29.3
       }
     ],
     "by_rvol": [
       {
         "key": "RVOL 1.8x+",
-        "total": 73,
-        "tp": 5,
+        "total": 223,
+        "tp": 34,
+        "sl": 104,
+        "win_rate": 24.6
+      },
+      {
+        "key": "RVOL 1-1.8x",
+        "total": 70,
+        "tp": 9,
+        "sl": 39,
+        "win_rate": 18.8
+      },
+      {
+        "key": "RVOL <1x",
+        "total": 56,
+        "tp": 8,
         "sl": 29,
-        "win_rate": 14.7
-      },
-      {
-        "key": "RVOL 1.0-1.8x",
-        "total": 45,
-        "tp": 2,
-        "sl": 28,
-        "win_rate": 6.7
-      },
-      {
-        "key": "RVOL <1.0x",
-        "total": 41,
-        "tp": 2,
-        "sl": 25,
-        "win_rate": 7.4
+        "win_rate": 21.6
       },
       {
         "key": "N/A",
@@ -165,218 +164,128 @@
         "win_rate": 0
       }
     ],
-    "by_type": [
-      {
-        "key": "OPTION",
-        "total": 84,
-        "tp": 2,
-        "sl": 43,
-        "win_rate": 4.4
-      },
-      {
-        "key": "STOCK",
-        "total": 66,
-        "tp": 6,
-        "sl": 34,
-        "win_rate": 15
-      },
-      {
-        "key": "INDEX",
-        "total": 11,
-        "tp": 0,
-        "sl": 6,
-        "win_rate": 0
-      },
-      {
-        "key": "COMMODITY",
-        "total": 9,
-        "tp": 1,
-        "sl": 5,
-        "win_rate": 16.7
-      }
-    ],
     "recent_sl_samples": [
       {
         "date": "18-Dec-2026",
         "time": "18-Dec 22:40",
         "sym": "NATURALGAS (MCX) 325 CE",
-        "type": "OPTION",
         "sector": "NATURALGAS (MCX) (ITM)",
         "side": "BUY",
         "adx": "16.4",
         "rvol": "0.96",
-        "max_move": "0.79",
-        "tp1_gap": "1.33"
+        "max_move": "0.79"
       },
       {
         "date": "18-Dec-2026",
         "time": "18-Dec 22:40",
         "sym": "NATGASMINI (MCX) 325 CE",
-        "type": "OPTION",
         "sector": "NATGASMINI (MCX) (ITM)",
         "side": "BUY",
         "adx": "15.3",
         "rvol": "0.95",
-        "max_move": "0.79",
-        "tp1_gap": "1.25"
+        "max_move": "0.79"
       },
       {
         "date": "18-Dec-2026",
         "time": "18-Dec 21:35",
         "sym": "CRUDEOIL (MCX) 7500 CE",
-        "type": "OPTION",
         "sector": "CRUDEOIL (MCX) (ITM)",
         "side": "BUY",
         "adx": "29.5",
         "rvol": "0.68",
-        "max_move": "0.0",
-        "tp1_gap": "32.34"
+        "max_move": "0.0"
       },
       {
         "date": "18-Dec-2026",
         "time": "18-Dec 21:35",
         "sym": "CRUDEOIL (MCX) 7550 PE",
-        "type": "OPTION",
         "sector": "CRUDEOIL (MCX) (ATM)",
         "side": "SELL",
         "adx": "38.7",
         "rvol": "1.06",
-        "max_move": "0.0",
-        "tp1_gap": "23.46"
+        "max_move": "0.0"
       },
       {
         "date": "18-Dec-2026",
         "time": "18-Dec 21:35",
         "sym": "CRUDEOIL (MCX) 7500 PE",
-        "type": "OPTION",
         "sector": "CRUDEOIL (MCX) (OTM)",
         "side": "SELL",
         "adx": "40.5",
         "rvol": "1.05",
-        "max_move": "0.0",
-        "tp1_gap": "22.68"
+        "max_move": "0.0"
       },
       {
         "date": "18-Dec-2026",
         "time": "18-Dec 21:35",
         "sym": "CRUDEOILM (MCX) 7450 CE",
-        "type": "OPTION",
         "sector": "CRUDEOILM (MCX) (ITM)",
         "side": "BUY",
         "adx": "26.4",
         "rvol": "0.52",
-        "max_move": "0.0",
-        "tp1_gap": "34.34"
+        "max_move": "0.0"
       },
       {
         "date": "18-Dec-2026",
         "time": "18-Dec 21:35",
         "sym": "CRUDEOILM (MCX) 7550 PE",
-        "type": "OPTION",
         "sector": "CRUDEOILM (MCX) (ATM)",
         "side": "SELL",
         "adx": "41.1",
         "rvol": "1.07",
-        "max_move": "0.0",
-        "tp1_gap": "24.32"
+        "max_move": "0.0"
       },
       {
         "date": "18-Dec-2026",
         "time": "18-Dec 21:15",
         "sym": "GOLDM (MCX) 125000 CE",
-        "type": "OPTION",
         "sector": "GOLDM (MCX) (OTM)",
         "side": "SELL",
         "adx": "31.6",
         "rvol": "0.6",
-        "max_move": "21.66",
-        "tp1_gap": "126.5"
+        "max_move": "21.66"
       },
       {
         "date": "18-Dec-2026",
         "time": "18-Dec 21:10",
         "sym": "NATGASMINI (MCX) 330 PE",
-        "type": "OPTION",
         "sector": "NATGASMINI (MCX) (OTM)",
         "side": "SELL",
         "adx": "16.7",
         "rvol": "1.78",
-        "max_move": "0.41",
-        "tp1_gap": "1.57"
+        "max_move": "0.41"
       },
       {
         "date": "18-Dec-2026",
         "time": "18-Dec 21:05",
         "sym": "GOLD (MCX) 126000 CE",
-        "type": "OPTION",
         "sector": "GOLD (MCX) (OTM)",
         "side": "SELL",
         "adx": "26.3",
         "rvol": "0.82",
-        "max_move": "0.0",
-        "tp1_gap": "117.1"
+        "max_move": "0.0"
       },
       {
         "date": "18-Dec-2026",
         "time": "18-Dec 21:05",
         "sym": "GOLD (MCX) 126000 PE",
-        "type": "OPTION",
         "sector": "GOLD (MCX) (ITM)",
         "side": "BUY",
         "adx": "36.6",
         "rvol": "1.09",
-        "max_move": "0.0",
-        "tp1_gap": "144.72"
+        "max_move": "0.0"
       },
       {
         "date": "18-Dec-2026",
         "time": "18-Dec 20:30",
         "sym": "NATURALGAS (MCX) 330 CE",
-        "type": "OPTION",
         "sector": "NATURALGAS (MCX) (ITM)",
         "side": "BUY",
         "adx": "17.4",
         "rvol": "1.04",
-        "max_move": "1.41",
-        "tp1_gap": "1.29"
-      },
-      {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 20:30",
-        "sym": "NATURALGAS (MCX) 325 CE",
-        "type": "OPTION",
-        "sector": "NATURALGAS (MCX) (ITM)",
-        "side": "BUY",
-        "adx": "19.3",
-        "rvol": "0.61",
-        "max_move": "1.62",
-        "tp1_gap": "1.36"
-      },
-      {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 20:20",
-        "sym": "NATGASMINI (MCX)",
-        "type": "COMMODITY",
-        "sector": "MCX Commodity",
-        "side": "SELL",
-        "adx": "17.2",
-        "rvol": "1.37",
-        "max_move": "0.0",
-        "tp1_gap": "4.92"
-      },
-      {
-        "date": "18-Dec-2026",
-        "time": "18-Dec 20:20",
-        "sym": "NATURALGAS (MCX) 335 CE",
-        "type": "OPTION",
-        "sector": "NATURALGAS (MCX) (OTM)",
-        "side": "SELL",
-        "adx": "18.8",
-        "rvol": "1.23",
-        "max_move": "0.0",
-        "tp1_gap": "2.66"
+        "max_move": "1.41"
       }
     ]
   },
-  "report": "### 1. SL হওয়ার মূল ৩টি কারণ (Top SL Root Causes)\n* **দুর্বল অ্যাসেট ও সেগমেন্ট:** OPTION ট্রেডে Win Rate ছিল মাত্র 4.4% (৪৩টি SL)। বিশেষ করে NATURALGAS ও NATGASMINI-র ITM/OTM এবং Financial Services সেগমেন্টে Win Rate ছিল 0% (মোট ১৮টি SL)।\n* **টাইমিং ও সেশন ট্র্যাপ:** 16:00-23:55 (MCX Eve) সেশনে একাই ৪৮টি SL হিট করেছে (Win Rate 5.9%) এবং ওপেনিং 09:15-10:00 উইন্ডোতে Win Rate ছিল 0% (৭টি SL)।\n* **অকার্যকর মোমেন্টাম ও ভলিউম:** ADX 28+ স্ট্রং ট্রেন্ডে ২৭টি SL হয়েছে (Win Rate মাত্র 3.6%) এবং RVOL <1.8x থাকা অবস্থায় মোট ৫৩টি SL এসেছে।\n\n### 2. টার্গেট না আসার বিশ্লেষণ (Near-Miss & TP1 Audit)\n* মোট ১৭০টি ক্লোজড ট্রেডের মধ্যে ১৬১টিতে কোনো টার্গেট আসেনি (No Target Count: 161), যার ফলে সামগ্রিক Win Rate নেমে এসেছে মাত্র 9.3%-এ।\n* মোট ১৮টি ট্রেড (20.5%) Near-Miss SL হিসেবে চিহ্নিত হয়েছে। SL হিট করা ট্রেডগুলোর অনুকূলে যাওয়ার গড় মাত্রা ছিল Avg Max R on SL: 0.46। \n* ট্রেডগুলো প্রফিটে গেলেও TP1 অনেক দূরে সেট থাকায় এবং দ্রুত প্রফিট প্রটেকশন না থাকায় তা রিভার্স হয়ে ৮৮টি SL-এ রূপান্তরিত হয়েছে।\n\n### 3. অ্যাডমিন প্যারামিটার ও ML পরামর্শ (TP1 R:R, Early Breakeven, Min Win Prob %)\n* **TP1 R:R:** অতিরিক্ত বড় টার্গেটের ঝুঁকি এড়াতে রেশিও কমিয়ে ML ইঞ্জিনের পরামর্শ অনুযায়ী TP1 R:R 1.5-এ লক করুন।\n* **Early Breakeven:** যেহেতু ট্রেডগুলো গড়ে 0.46R পর্যন্ত ফেভারে যায়, তাই ট্রেড 0.40R মুভ করলেই দ্রুত SL সরিয়ে Breakeven-এ নেওয়ার অটোমেশন চালু করুন।\n* **Min Win Prob %:** ফলস সিগন্যাল কমাতে ML Min Win Prob বর্তমান 65% থেকে বৃদ্ধি করে ন্যূনতম 70% নির্ধারণ করুন।\n\n### 4. আগামী সেশনের ৩টি অ্যাকশন রুল (Next Session Rules)\n1. **ট্রেড ব্ল্যাকলিস্ট:** 0% উইন রেটের NATURALGAS/NATGASMINI অপশন এবং Financial Services-এ নতুন এন্ট্রি সম্পূর্ণ ব্লক করুন।\n2. **RVOL ফিল্টার:** কেবল RVOL 1.8x+ সম্পন্ন ট্রেড কার্যকর করুন (যেখানে Win Rate সর্বোচ্চ 14.7%); RVOL <1.8x হলে ট্রেড বাতিল করুন।\n3. **টাইম উইন্ডো নির্বাচন:** ব্যর্থ MCX ইভনিং সেশন নিয়ন্ত্রণ করুন এবং অপেক্ষাকৃত সফল 12:00-14:00 সেশনকে (Win Rate 23.5%) ট্রেডের মূল ফোকাস বানান।"
+  "report": "### 1. Top SL Causes\n১. **MCX Evening Session:** ১৬:০০-২৩:০০ টার মধ্যে ট্রেডিংয়ে উইন রেট মাত্র ৫.৯%! এই সময়ে ভোলাটিলিটি বেশি থাকায় বারবার SL হিট হচ্ছে।\n২. **উচ্চ ADX (২৮+):** শক্তিশালী ট্রেন্ড ভেবে এন্ট্রি নিলেও উইন রেট মাত্র ১৬.৭%, যা ওভার-এক্সটেন্ডেড মার্কেটের ফাঁদ বোঝাচ্ছে।\n৩. **দুর্বল RVOL (<১):** কম ভলিউমে (যেমন NATURALGAS/CRUDEOIL) ব্রেকআউট ফেল করে দ্রুত SL ছুঁয়ে ফেলছে।\n\n### 2. Near-Miss & TP1 Audit\n১. ১৯টি নিয়ার-মিস SL দেখা গেছে, যেখানে এভরাজ ম্যাক্স মুভ মাত্র ০.৪৭R। \n২. এর অর্থ হলো মার্কেট TP1-এর দিকে যাওয়ার আগেই রিভার্স করছে। \n৩. প্রাইস অ্যাকশন টার্গেটে পৌঁছানোর আগেই முমেন্টিয়াম হারিয়ে ফেলায় আমাদের এক্সিট স্ট্র্যাটেজি রিভিস করতে হবে।\n\n### 3. Parameter Suggestions\n১. **উচ্চ ADX ফিল্টার:** ADX ২৮+ হলে ব্রেকআউট ট্রেড এড়িয়ে চলুন, রেঞ্জ বা পুলব্যাক স্ট্র্যাটেজি ব্যবহার করুন।\n২. **RVOL থ্রেশহোল্ড:** RVOL ১.০-এর নিচে নামলে এন্ট্রি সম্পূর্ণ নিষিদ্ধ করুন।\n৩. **BE ও TP1:** TP1-এর দূরত্ব কিছুটা কমিয়ে ২:১ রেশিও নিশ্চিত করুন এবং দ্রুত BE (Breakeven) ট্রেল করুন।\n\n### 4. Next Session Rules\n১. ১৬:০০ টার পর (MCX Evening) সব ধরনের ট্রেড বন্ধ রাখুন যতক্ষণ না উইন রেট উন্নত হয়।\n২. শুধুমাত্র PSU Bank এবং Consumer Durables সেক্টরে ফোকাস করুন (যেখানে পারফরম্যান্স কিছুটা ভালো)।\n৩. কোনো ট্রেডেই পরিকল্পনার বাইরে গিয়ে SL বড় করবেন না; নিয়মের ভেতরে থেকে রিস্ক ম্যানেজ করুন।"
 }
