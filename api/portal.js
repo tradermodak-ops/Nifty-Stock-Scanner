@@ -630,25 +630,35 @@ async function runGeminiPostMortem(stats, aiBrain, lang) {
     aiBrain ? ("\nCURRENT ML BRAIN SUMMARY:\n" + JSON.stringify(aiBrain)) : ""
   ].join("\n");
 
-  const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+  const models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
+  let lastErr = "";
   for (const model of models) {
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": GEMINI_API_KEY
+        },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.35, maxOutputTokens: 1100 }
+          generationConfig: { maxOutputTokens: 1400 }
         })
       });
       if (r.ok) {
         const j = await r.json();
         const txt = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
         if (txt) return { report: txt, engine: `Gemini AI (${model})` };
+        lastErr = `${model}: empty response`;
+      } else {
+        const errBody = await r.text().catch(() => "");
+        lastErr = `${model} HTTP ${r.status}${errBody ? " - " + errBody.slice(0, 120) : ""}`;
       }
-    } catch (e) {}
+    } catch (e) {
+      lastErr = `${model}: ${e.message}`;
+    }
   }
-  return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Fallback (Gemini unavailable)" };
+  return { report: buildFallbackPostMortem(stats, lang), engine: `Quantitative Fallback (${lastErr || "Gemini unavailable"})` };
 }
 
 // --- CSV & TELEGRAM ---
