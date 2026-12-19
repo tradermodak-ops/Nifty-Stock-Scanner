@@ -1,5 +1,5 @@
 {
-  "config_version": 1797708346365,
+  "config_version": 1797711034997,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_rvol": 2,
@@ -127,7 +127,7 @@
     }
   ],
   "trial_enabled": true,
-  "trial_mode": "AUTO",
+  "trial_mode": "MANUAL",
   "trial_days": 3,
   "trial_market_access": "NSE",
   "coupons": [
