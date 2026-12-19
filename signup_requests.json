@@ -1,1 +1,24 @@
-[]
+[
+  {
+    "id": "TRL-MXUT69AS",
+    "req_type": "TRIAL",
+    "username": "Rabi",
+    "password_hash": "",
+    "phone": "9735835756",
+    "plan_id": "free_trial",
+    "plan_name": "3-Day Free Trial (Auto)",
+    "market_access": "NSE",
+    "days": 3,
+    "original_price": 0,
+    "coupon_code": "",
+    "discount": 0,
+    "price": 0,
+    "utr": "FREE-TRIAL",
+    "status": "APPROVED",
+    "created_at": "20-Dec-2026 12:56 AM IST",
+    "reviewed_at": "20-Dec-2026 12:56 AM IST",
+    "approved_expiry": "2026-12-23",
+    "approved_month_iso": "2026-12",
+    "reject_reason": ""
+  }
+]
