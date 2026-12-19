@@ -1,9 +1,12 @@
-// MoneyFlow Portal v20.0 — Vercel Serverless API
-// Upgrades in v20.0:
-//   - User-Based Market Permissions (BOTH / NSE / MCX) with Strict Server-Side Data Isolation
-//   - Separate NSE / MCX / ALL Market Scope Filter in Admin SL Post-Mortem (Gemini AI + Quant)
-//   - Preserves all v19.0 features: Stealth AI, 4096-token Gemini, Auto-Save PM + TG Send,
-//     Dynamic TP1 R:R & Early Breakeven, 1m Live OI, Live GitHub Scan Status & Indicator Webhook
+// MoneyFlow Portal v21.0 — Vercel Serverless API
+// Upgrades in v21.0:
+//   - Auto-Kick Single Device Login for Users (Admin PIN Exempt) + Device/Last-Login Tracking
+//   - Admin 1-Click Reset Session / Force Logout Action
+//   - Admin-Configurable Subscription Plans (Name, Market Access, Days, Price) & UPI ID Settings
+//   - Public Self-Signup & Renewal Flow (Dynamic UPI QR + Duplicate UTR Check + Telegram Alert)
+//   - Admin 1-Click Approve / Reject Requests (Auto-Creates User or Extends Expiry Date)
+//   - Preserves all v20.0 features: Market Hub Permissions, Stealth AI, 4096-token Gemini,
+//     NSE/MCX SL Post-Mortem, Dynamic TP1/Early BE, 1m Live OI, Live Scan Status & Webhook
 // Created by R.Modak, Chandrakona Town
 
 const crypto = require("crypto");
@@ -22,6 +25,7 @@ const PORTAL_DATA_FILE = "portal_data.json";
 const TOKEN_VAULT_FILE = "upstox_token.enc";
 const CONFIG_FILE      = "portal_config.json";
 const USERS_FILE       = "portal_users.json";
+const SIGNUP_REQ_FILE  = "signup_requests.json";
 const TV_SIGNALS_FILE  = "tv_signals.json";
 const AI_PM_FILE       = "ai_postmortem_last.json";
 
@@ -30,6 +34,13 @@ const JOURNAL_COLUMNS = [
   "Setup_Score","Setup_Grade","Signal_Price","Entry_Status","Entry_Price_5EMA","Entry_Time_IST",
   "SL","TP1","TP2","Breakeven_SL","Max_Move_Pts","Dist_To_TP1_Before_SL","EOD_PnL_Pts",
   "R_Factor","ADX","Telegram_Sent","Trade_Tag","Alert_Note"
+];
+
+const DEFAULT_PLANS = [
+  { id: "nse_1m",  name: "NSE Monthly",         market_access: "NSE",  days: 30, price: 499,  active: true },
+  { id: "mcx_1m",  name: "MCX Monthly",         market_access: "MCX",  days: 30, price: 499,  active: true },
+  { id: "both_1m", name: "All Markets Monthly", market_access: "BOTH", days: 30, price: 799,  active: true },
+  { id: "both_3m", name: "All Markets 3-Month", market_access: "BOTH", days: 90, price: 1999, active: true }
 ];
 
 const DEFAULT_CONFIG = {
@@ -52,6 +63,12 @@ const DEFAULT_CONFIG = {
   default_audio_alert: true,
   live_5s_default: true,
   data_source_pref: "AUTO",
+  // --- SUBSCRIPTION & UPI PAYMENT SETTINGS (CONFIGURABLE FROM ADMIN PANEL) ---
+  signup_enabled: true,
+  upi_id: "",
+  upi_payee_name: "MoneyFlow Analytics",
+  support_contact: "",
+  plans: DEFAULT_PLANS,
   // --- ADMIN-ONLY STEALTH AI CONTROLS (NEVER EXPOSED TO VIEWER USERS) ---
   ai_ml_enabled: true,
   ai_ml_mode: "SHADOW",
@@ -63,6 +80,7 @@ const DEFAULT_CONFIG = {
 let cachedToken      = { token: null, meta: {}, ts: 0 };
 let cachedCfg        = { data: null, ts: 0 };
 let cachedUsers      = { data: null, sha: null, ts: 0 };
+let cachedReqs       = { data: null, sha: null, ts: 0 };
 let cachedTv         = { data: [], ver: 0, ts: 0 };
 let cachedPortalBase = { data: null, ts: 0 };
 let cachedPm         = { data: null, ts: 0 };
@@ -73,10 +91,41 @@ function safeJsonParse(txt, fallback) {
   try { return txt ? JSON.parse(txt) : fallback; } catch (e) { return fallback; }
 }
 
-// --- MARKET ACCESS & NSE/MCX CLASSIFICATION HELPERS ---
+// --- MARKET ACCESS & PLAN HELPERS ---
 function normMarketAccess(val) {
   const u = String(val || "BOTH").trim().toUpperCase();
   return ["BOTH", "NSE", "MCX"].includes(u) ? u : "BOTH";
+}
+function sanitizePlans(arr) {
+  if (!Array.isArray(arr) || !arr.length) return DEFAULT_PLANS;
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < arr.length && out.length < 12; i++) {
+    const p = arr[i];
+    if (!p || typeof p !== "object") continue;
+    const name = String(p.name || "").trim().slice(0, 40);
+    if (!name) continue;
+    let id = String(p.id || `plan_${i + 1}`).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    if (!id || seen.has(id)) id = `plan_${Date.now().toString(36)}_${i}`;
+    seen.add(id);
+    const days = Math.min(3650, Math.max(1, Math.round(Number(p.days || 30))));
+    const price = Math.min(500000, Math.max(0, Math.round(Number(p.price ?? 499))));
+    out.push({
+      id,
+      name,
+      market_access: normMarketAccess(p.market_access),
+      days: isNaN(days) ? 30 : days,
+      price: isNaN(price) ? 499 : price,
+      active: p.active !== false
+    });
+  }
+  return out.length ? out : DEFAULT_PLANS;
+}
+function detectDevice(ua) {
+  const s = String(ua || "");
+  if (/android|iphone|ipad|ipod|mobile/i.test(s)) return "Mobile";
+  if (/windows|macintosh|linux|cros/i.test(s)) return "Desktop";
+  return "Web";
 }
 function isMcxItem(item) {
   if (!item || typeof item !== "object") return false;
@@ -109,7 +158,7 @@ function filterSignalsByAccess(list, access) {
   return list.filter(s => (acc === "MCX" ? isMcxItem(s) : !isMcxItem(s)));
 }
 
-// --- STEALTH SANITIZERS (COMPLETELY HIDES AI/ML FROM NON-ADMIN USERS) ---
+// --- STEALTH SANITIZERS ---
 function stripAiFromSignal(sig) {
   if (!sig || typeof sig !== "object") return sig;
   const clean = {};
@@ -208,7 +257,7 @@ function fernetDecrypt(tok, secret) {
 
 // --- GITHUB REST HELPERS ---
 function ghHdr() {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v20.0" };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v21.0" };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -232,6 +281,11 @@ async function ghPut(fn, str, msg, sha = null) {
 // --- IST TIME HELPERS ---
 function istTodayIso() {
   return new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
+}
+function addDaysToIso(baseIso, days) {
+  const baseMs = Date.parse(`${baseIso}T00:00:00Z`);
+  const safeBase = isNaN(baseMs) ? Date.parse(`${istTodayIso()}T00:00:00Z`) : baseMs;
+  return new Date(safeBase + Math.max(1, Number(days || 30)) * 86400000).toISOString().slice(0, 10);
 }
 function formatMsToIst(ms) {
   const d = new Date(ms + 5.5 * 3600000);
@@ -276,15 +330,24 @@ async function loadConfig(fresh = false) {
   const { text } = await ghGet(CONFIG_FILE);
   const parsed = safeJsonParse(text, {});
   const merged = { ...DEFAULT_CONFIG, ...(parsed && typeof parsed === "object" ? parsed : {}) };
+  merged.plans = sanitizePlans(merged.plans);
   cachedCfg = { data: merged, ts: Date.now() };
   return merged;
 }
 async function loadUsers(fresh = false) {
-  if (!fresh && cachedUsers.data && (Date.now() - cachedUsers.ts) < 20000) return cachedUsers;
+  // Short 10s cache so Auto-Kick & Admin Reset Session enforce rapidly
+  if (!fresh && cachedUsers.data && (Date.now() - cachedUsers.ts) < 10000) return cachedUsers;
   const { text, sha } = await ghGet(USERS_FILE);
   const arr = safeJsonParse(text, []);
   cachedUsers = { data: Array.isArray(arr) ? arr : [], sha, ts: Date.now() };
   return cachedUsers;
+}
+async function loadSignupRequests(fresh = false) {
+  if (!fresh && cachedReqs.data && (Date.now() - cachedReqs.ts) < 15000) return cachedReqs;
+  const { text, sha } = await ghGet(SIGNUP_REQ_FILE);
+  const arr = safeJsonParse(text, []);
+  cachedReqs = { data: Array.isArray(arr) ? arr : [], sha, ts: Date.now() };
+  return cachedReqs;
 }
 async function loadTvSignals(fresh = false) {
   if (!fresh && (Date.now() - cachedTv.ts) < 8000) return cachedTv;
@@ -312,6 +375,8 @@ async function loadLastPostMortem(fresh = false) {
 function isUserExpired(u) {
   return Boolean(u?.expiry && String(u.expiry).trim() && istTodayIso() > String(u.expiry).trim());
 }
+
+// --- AUTHENTICATION WITH AUTO-KICK SINGLE DEVICE CHECK (ADMIN EXEMPT) ---
 async function authenticateRequest(req, body = {}) {
   const hdr = String(req.headers.authorization || "");
   const tok = hdr.startsWith("Bearer ") ? hdr.slice(7).trim() : String(req.query.token || body.session_token || "").trim();
@@ -323,10 +388,17 @@ async function authenticateRequest(req, body = {}) {
     const u = users.find(x => String(x.username).toLowerCase() === String(sess.username).toLowerCase());
     if (!u) return { ok: false, error: "Your account has been removed." };
     if (u.active === false) return { ok: false, error: "Your account is blocked. Please contact Admin." };
-    if (isUserExpired(u)) return { ok: false, error: `Your access expired on ${u.expiry}.` };
+    if (isUserExpired(u)) return { ok: false, error: `Your access expired on ${u.expiry}. Please renew from the Sign Up / Renew tab.` };
+    // Auto-Kick / Reset Session enforcement
+    if (!u.active_sid) {
+      return { ok: false, error: "Session reset by Admin. Please login again." };
+    }
+    if (!sess.sid || u.active_sid !== sess.sid) {
+      return { ok: false, error: "Logged out: Your account was logged in on another device." };
+    }
     return {
       ok: true, role: "user", username: u.username, expiry: u.expiry || "",
-      market_access: normMarketAccess(u.market_access)
+      sid: sess.sid, market_access: normMarketAccess(u.market_access)
     };
   }
   return { ok: false, error: "Invalid session." };
@@ -538,7 +610,7 @@ async function yfQuotes(syms) {
   return out;
 }
 
-// --- LEVEL 2: ADMIN-ONLY SL POST-MORTEM WITH NSE / MCX / ALL MARKET SCOPE ---
+// --- LEVEL 2: ADMIN-ONLY SL POST-MORTEM WITH NSE / MCX / ALL SCOPE ---
 function summarizeJournalForPostMortem(allRows, lookbackDays = 7, marketScope = "ALL") {
   const scope = ["ALL", "NSE", "MCX"].includes(String(marketScope || "ALL").toUpperCase())
     ? String(marketScope || "ALL").toUpperCase()
@@ -638,15 +710,12 @@ function summarizeJournalForPostMortem(allRows, lookbackDays = 7, marketScope = 
 
 function buildFallbackPostMortem(stats, lang) {
   const mLbl = stats.market_scope === "NSE" ? "NSE Market Only" : (stats.market_scope === "MCX" ? "MCX Commodity Only" : "All Markets (NSE + MCX)");
-  const worstSec = stats.by_sector[0];
-  const worstTime = stats.by_time[0];
-  const worstAdx = stats.by_adx[0];
-  const worstRvol = stats.by_rvol[0];
+  const worstSec = stats.by_sector[0], worstTime = stats.by_time[0], worstAdx = stats.by_adx[0], worstRvol = stats.by_rvol[0];
   if (lang === "EN") {
     return [
       `### Quantitative SL Post-Mortem — ${mLbl} (Last ${stats.lookback_days} Days)`,
       `- **Overview:** ${stats.closed_trades} closed trades | **TP Hits:** ${stats.tp_hits} | **SL Hits:** ${stats.sl_hits} | **Win Rate:** ${stats.win_rate_pct}%`,
-      `- **Near-Miss SLs (>=1.0R before reversal):** ${stats.near_miss_sl_count} trades (Avg Max Move on SL trades: ${stats.avg_max_r_on_sl}R). ${stats.near_miss_sl_count >= 3 ? "Consider lowering TP1 to 1.5R or enabling Early Breakeven at 1.0R." : "SL hits mostly failed quickly — tighten weak session/sector filtering."}`,
+      `- **Near-Miss SLs (>=1.0R before reversal):** ${stats.near_miss_sl_count} trades (Avg Max Move on SL trades: ${stats.avg_max_r_on_sl}R).`,
       worstSec ? `- **Highest SL Segment/Sector:** ${worstSec.key} (${worstSec.sl} SL / ${worstSec.tp} TP${worstSec.win_rate != null ? `, ${worstSec.win_rate}% WR` : ""}).` : "",
       worstTime ? `- **Highest SL Session:** ${worstTime.key} (${worstTime.sl} SL / ${worstTime.tp} TP).` : "",
       worstAdx ? `- **Weakest ADX Bucket:** ${worstAdx.key} (${worstAdx.sl} SL / ${worstAdx.tp} TP).` : "",
@@ -656,7 +725,7 @@ function buildFallbackPostMortem(stats, lang) {
   return [
     `### কোয়ান্টিটেটিভ SL ও নন-টার্গেট পোস্ট-মর্টেম — ${mLbl} (গত ${stats.lookback_days} দিন)`,
     `- **সারাংশ:** মোট ক্লোজড ট্রেড **${stats.closed_trades}টি** | TP হিট: **${stats.tp_hits}** | SL হিট: **${stats.sl_hits}** | Win Rate: **${stats.win_rate_pct}%**`,
-    `- **Near-Miss SL (১.০R+ গিয়েও ঘুরে SL হিট):** **${stats.near_miss_sl_count}টি** (SL ট্রেডে গড় ম্যাক্স মুভ: **${stats.avg_max_r_on_sl}R**)। ${stats.near_miss_sl_count >= 3 ? "অ্যাডমিন প্যানেলে TP1 R:R কমিয়ে 1.5R বা Early Breakeven 1.0R সেট করলে SL অনেক কমবে।" : "বেশিরভাগ SL শুরুতেই ফেইল করেছে — দুর্বল সেশন/সেক্টরে STEALTH FILTER কার্যকর হবে।"}`,
+    `- **Near-Miss SL (১.০R+ গিয়েও ঘুরে SL হিট):** **${stats.near_miss_sl_count}টি** (SL ট্রেডে গড় ম্যাক্স মুভ: **${stats.avg_max_r_on_sl}R**)।`,
     worstSec ? `- **সর্বাধিক SL হওয়া সেক্টর/সেগমেন্ট:** **${worstSec.key}** (${worstSec.sl}টি SL / ${worstSec.tp}টি TP${worstSec.win_rate != null ? `, Win ${worstSec.win_rate}%` : ""})।` : "",
     worstTime ? `- **সর্বাধিক SL হওয়া সময়:** **${worstTime.key}** (${worstTime.sl}টি SL / ${worstTime.tp}টি TP)।` : "",
     worstAdx ? `- **দুর্বল ADX রেঞ্জ:** **${worstAdx.key}** (${worstAdx.sl}টি SL / ${worstAdx.tp}টি TP)।` : "",
@@ -694,10 +763,7 @@ async function runGeminiPostMortem(stats, aiBrain, lang) {
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": GEMINI_API_KEY
-        },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { maxOutputTokens: 4096 }
@@ -762,15 +828,14 @@ async function sendTelegramChunks(text) {
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
+    // ==================== POST HANDLER ====================
     if (req.method === "POST") {
       const b = typeof req.body === "string" ? safeJsonParse(req.body, {}) : (req.body || {});
 
       // 1. TRADINGVIEW / INDICATOR WEBHOOK
       if (req.query.action === "tv_webhook" || b.action === "tv_webhook") {
         const sec = String(req.query.secret || b.secret || "").trim();
-        if (!sec || sec !== WEBHOOK_SECRET) {
-          return res.status(401).json({ ok: false, error: "Invalid webhook secret" });
-        }
+        if (!sec || sec !== WEBHOOK_SECRET) return res.status(401).json({ ok: false, error: "Invalid webhook secret" });
         const rawSym = String(b.symbol || b.ticker || "").trim().toUpperCase();
         const sym = rawSym.replace(/^[A-Z]+:/, "").replace(/1!$/, "").trim();
         if (!sym) return res.status(400).json({ ok: false, error: "Symbol is required" });
@@ -783,28 +848,16 @@ module.exports = async (req, res) => {
         const now = istNow();
 
         const entry = {
-          id: `${sym}|${side}|${Date.now()}`,
-          ts: Date.now(),
-          date_iso: istTodayIso(),
-          Candle_IST: now.candle,
-          Timestamp_IST: now.short,
-          Symbol: sym,
-          Raw_Symbol: rawSym || sym,
-          Type: assetType,
+          id: `${sym}|${side}|${Date.now()}`, ts: Date.now(), date_iso: istTodayIso(),
+          Candle_IST: now.candle, Timestamp_IST: now.short, Symbol: sym, Raw_Symbol: rawSym || sym, Type: assetType,
           Sector: String(b.sector || (assetType === "OPTION" ? "Options" : assetType === "COMMODITY" ? "MCX Commodity" : assetType === "INDEX" ? "Major Index" : assetType === "FUTURE" ? "Futures" : "Indicator")).trim(),
-          Side: side,
-          LTP: price > 0 ? +price.toFixed(2) : 0,
-          Signal_Price: price > 0 ? +price.toFixed(2) : 0,
-          Entry_Price_5EMA: price > 0 ? +price.toFixed(2) : null,
-          Entry_Status: "INDICATOR",
-          R_Factor: rvol,
+          Side: side, LTP: price > 0 ? +price.toFixed(2) : 0, Signal_Price: price > 0 ? +price.toFixed(2) : 0,
+          Entry_Price_5EMA: price > 0 ? +price.toFixed(2) : null, Entry_Status: "INDICATOR", R_Factor: rvol,
           Timeframe: String(b.tf || b.interval || "5m").trim(),
           SL: b.sl !== undefined && b.sl !== "" && !isNaN(Number(b.sl)) ? +Number(b.sl).toFixed(2) : "",
           TP1: b.tp1 !== undefined && b.tp1 !== "" && !isNaN(Number(b.tp1)) ? +Number(b.tp1).toFixed(2) : "",
           TP2: b.tp2 !== undefined && b.tp2 !== "" && !isNaN(Number(b.tp2)) ? +Number(b.tp2).toFixed(2) : "",
-          Setup_Grade: "TV",
-          Setup_Score: "",
-          Source: "TradingView Indicator",
+          Setup_Grade: "TV", Setup_Score: "", Source: "TradingView Indicator",
           Alert_Note: String(b.note || b.strategy || "MoneyFlow Pro (v16)").trim()
         };
 
@@ -829,7 +882,92 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true, saved: entry });
       }
 
-      // 2. PUBLIC LOGIN ENDPOINT (RETURNS market_access: BOTH | NSE | MCX)
+      // 2. PUBLIC SELF-SIGNUP / RENEWAL REQUEST (UPI QR + UTR + TELEGRAM ALERT)
+      if (b.action === "submit_signup_request") {
+        const cfg = await loadConfig(true);
+        if (cfg.signup_enabled === false) {
+          return res.status(403).json({ ok: false, error: "Self-signup is currently paused by Admin." });
+        }
+        if (!b.disclaimer_accepted) {
+          return res.status(400).json({ ok: false, error: "Please accept the educational tool disclaimer." });
+        }
+        const reqType = String(b.req_type || "NEW").toUpperCase() === "RENEW" ? "RENEW" : "NEW";
+        const uname = String(b.username || "").trim();
+        const pw = String(b.password || "").trim();
+        const phone = String(b.phone || "").trim();
+        const utr = String(b.utr || "").trim().toUpperCase().replace(/\s+/g, "");
+        const plan = sanitizePlans(cfg.plans).find(p => p.id === String(b.plan_id || "") && p.active !== false);
+
+        if (!plan) return res.status(400).json({ ok: false, error: "Selected plan is invalid or inactive." });
+        if (!uname || uname.length < 3 || !/^[A-Za-z0-9._-]+$/.test(uname)) {
+          return res.status(400).json({ ok: false, error: "Username must be 3+ chars (letters, numbers, . _ - only)." });
+        }
+        if (reqType === "NEW" && (!pw || pw.length < 4)) {
+          return res.status(400).json({ ok: false, error: "Password must be at least 4 characters." });
+        }
+        if (!phone || phone.replace(/\D/g, "").length < 10) {
+          return res.status(400).json({ ok: false, error: "Please enter a valid 10-digit WhatsApp/Phone number." });
+        }
+        if (plan.price > 0 && (!utr || utr.length < 6 || utr.length > 36)) {
+          return res.status(400).json({ ok: false, error: "Please enter a valid UPI UTR / Transaction Reference ID." });
+        }
+
+        const [{ data: users }, { data: reqs, sha: reqSha }] = await Promise.all([loadUsers(true), loadSignupRequests(true)]);
+        const existingUser = users.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+        if (reqType === "NEW" && existingUser) {
+          return res.status(400).json({ ok: false, error: "Username already taken. Choose another or switch to Renew." });
+        }
+        if (reqType === "RENEW" && !existingUser) {
+          return res.status(404).json({ ok: false, error: "Username not found for renewal. Please check spelling or use New Sign Up." });
+        }
+        if (utr && reqs.some(r => String(r.utr || "").toUpperCase() === utr && r.status !== "REJECTED")) {
+          return res.status(400).json({ ok: false, error: "This UTR / Transaction Reference ID has already been submitted." });
+        }
+        if (reqs.some(r => r.status === "PENDING" && String(r.username).toLowerCase() === uname.toLowerCase())) {
+          return res.status(400).json({ ok: false, error: "You already have a pending request. Please wait for Admin approval." });
+        }
+
+        const now = istNow();
+        const entry = {
+          id: `REQ-${Date.now().toString(36).toUpperCase()}`,
+          req_type: reqType,
+          username: reqType === "RENEW" ? existingUser.username : uname,
+          password_hash: pw.length >= 4 ? hashPassword(pw) : "",
+          phone,
+          plan_id: plan.id,
+          plan_name: plan.name,
+          market_access: plan.market_access,
+          days: plan.days,
+          price: plan.price,
+          utr: utr || "FREE",
+          status: "PENDING",
+          created_at: now.display,
+          reviewed_at: "",
+          reject_reason: ""
+        };
+        const nextReqs = [entry, ...reqs].slice(0, 200);
+        const pr = await ghPut(SIGNUP_REQ_FILE, JSON.stringify(nextReqs, null, 2), `Signup request ${entry.username} [skip ci]`, reqSha);
+        if (!pr.ok) return res.status(500).json({ ok: false, error: "Could not save request. Please try again." });
+        cachedReqs = { data: nextReqs, sha: null, ts: Date.now() };
+
+        const tgMsg = [
+          `💳 *New ${reqType === "RENEW" ? "Renewal" : "Sign-Up"} Payment Request*`,
+          `👤 User: \`${entry.username}\` | 📱 \`${phone}\``,
+          `📦 Plan: *${plan.name}* (${plan.market_access} • ${plan.days} Days)`,
+          `💰 Amount: *₹${plan.price}* | 🧾 UTR: \`${entry.utr}\``,
+          `🕒 ${now.display}`,
+          `👉 _Open Admin & Journal → Payment Requests to Approve._`
+        ].join("\n");
+        await sendTelegramChunks(tgMsg).catch(() => {});
+
+        return res.status(200).json({
+          ok: true,
+          request_id: entry.id,
+          message: `Request ${entry.id} submitted! Admin will verify your UTR and activate your account shortly.`
+        });
+      }
+
+      // 3. PUBLIC LOGIN ENDPOINT (AUTO-KICK SINGLE DEVICE FOR USERS; ADMIN EXEMPT)
       if (b.action === "login") {
         if (b.login_type === "admin") {
           if (!b.pin || String(b.pin).trim() !== ADMIN_PIN) {
@@ -842,7 +980,7 @@ module.exports = async (req, res) => {
         }
         const uname = String(b.username || "").trim(), pw = String(b.password || "");
         if (!uname || !pw) return res.status(400).json({ ok: false, error: "Please enter username and password." });
-        const { data: users } = await loadUsers(true);
+        const { data: users, sha } = await loadUsers(true);
         const u = users.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
         if (!u || !verifyPassword(pw, u.password_hash)) {
           return res.status(401).json({ ok: false, error: "Invalid username or password." });
@@ -851,19 +989,143 @@ module.exports = async (req, res) => {
           return res.status(403).json({ ok: false, error: "Your account is blocked. Please contact Admin." });
         }
         if (isUserExpired(u)) {
-          return res.status(403).json({ ok: false, error: `Your account expired on ${u.expiry}.` });
+          return res.status(403).json({ ok: false, error: `Your account expired on ${u.expiry}. Use the Sign Up / Renew tab to renew.` });
         }
+
+        // Generate fresh session ID -> automatically kicks any older device on next poll
+        const newSid = crypto.randomBytes(12).toString("hex");
+        u.active_sid = newSid;
+        u.last_login_ist = istNow().short;
+        u.last_device = detectDevice(req.headers["user-agent"]);
+        const pr = await ghPut(USERS_FILE, JSON.stringify(users, null, 2), `Session login ${u.username} [skip ci]`, sha);
+        if (!pr.ok) {
+          return res.status(500).json({ ok: false, error: "Session initialization failed. Please try logging in again." });
+        }
+        cachedUsers = { data: users, sha: null, ts: Date.now() };
+
         return res.status(200).json({
           ok: true, role: "user", username: u.username, expiry: u.expiry || "",
           market_access: normMarketAccess(u.market_access),
-          session_token: signSession({ role: "user", username: u.username })
+          session_token: signSession({ role: "user", username: u.username, sid: newSid })
         });
       }
 
-      // 3. ADMIN-ONLY POST ACTIONS
+      // 4. AUTHENTICATED USER LOGOUT (CLEARS ACTIVE SESSION CLEANLY)
+      if (b.action === "logout_user") {
+        const auth = await authenticateRequest(req, b);
+        if (auth.ok && auth.role === "user") {
+          const { data: users, sha } = await loadUsers(true);
+          const u = users.find(x => String(x.username).toLowerCase() === String(auth.username).toLowerCase());
+          if (u && u.active_sid === auth.sid) {
+            u.active_sid = "";
+            await ghPut(USERS_FILE, JSON.stringify(users, null, 2), `Logout ${u.username} [skip ci]`, sha).catch(() => {});
+            cachedUsers = { data: users, sha: null, ts: Date.now() };
+          }
+        }
+        return res.status(200).json({ ok: true });
+      }
+
+      // 5. ADMIN-ONLY POST ACTIONS
       const auth = await authenticateRequest(req, b);
       if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
       if (auth.role !== "admin") return res.status(403).json({ ok: false, error: "Admin permission required." });
+
+      if (b.action === "list_signup_requests") {
+        const { data: reqs } = await loadSignupRequests(true);
+        return res.status(200).json({
+          ok: true,
+          requests: reqs.map(r => {
+            const { password_hash, ...safe } = r;
+            return safe;
+          })
+        });
+      }
+
+      if (b.action === "approve_signup_request") {
+        const rid = String(b.request_id || "").trim();
+        const [{ data: reqs, sha: reqSha }, { data: users, sha: uSha }] = await Promise.all([loadSignupRequests(true), loadUsers(true)]);
+        const reqObj = reqs.find(x => x.id === rid);
+        if (!reqObj) return res.status(404).json({ ok: false, error: "Request not found." });
+        if (reqObj.status !== "PENDING") return res.status(400).json({ ok: false, error: `Request is already ${reqObj.status}.` });
+
+        const days = Math.min(3650, Math.max(1, Math.round(Number(b.days || reqObj.days || 30))));
+        const mAccess = normMarketAccess(b.market_access || reqObj.market_access);
+        const todayIso = istTodayIso();
+        const nowDisp = istNow().display;
+
+        let u = users.find(x => String(x.username).toLowerCase() === String(reqObj.username).toLowerCase());
+        let newExpiry = "";
+        if (u) {
+          const baseIso = (u.expiry && u.expiry > todayIso) ? u.expiry : todayIso;
+          newExpiry = addDaysToIso(baseIso, days);
+          u.expiry = newExpiry;
+          u.market_access = mAccess;
+          u.active = true;
+          if (reqObj.password_hash) u.password_hash = reqObj.password_hash;
+          u.note = `Ph: ${reqObj.phone} | Renewed ₹${reqObj.price} (${reqObj.utr})`;
+        } else {
+          if (!reqObj.password_hash) return res.status(400).json({ ok: false, error: "Password missing on request." });
+          newExpiry = addDaysToIso(todayIso, days);
+          users.push({
+            username: reqObj.username,
+            password_hash: reqObj.password_hash,
+            active: true,
+            expiry: newExpiry,
+            market_access: mAccess,
+            active_sid: "",
+            last_login_ist: "",
+            last_device: "",
+            note: `Ph: ${reqObj.phone} | ₹${reqObj.price} (${reqObj.utr})`,
+            created_at: nowDisp
+          });
+        }
+
+        const prU = await ghPut(USERS_FILE, JSON.stringify(users, null, 2), `Approve ${reqObj.username} until ${newExpiry} [skip ci]`, uSha);
+        if (!prU.ok) return res.status(500).json(prU);
+        cachedUsers = { data: users, sha: null, ts: Date.now() };
+
+        reqObj.status = "APPROVED";
+        reqObj.reviewed_at = nowDisp;
+        reqObj.approved_expiry = newExpiry;
+        await ghPut(SIGNUP_REQ_FILE, JSON.stringify(reqs, null, 2), `Mark approved ${rid} [skip ci]`, reqSha).catch(() => {});
+        cachedReqs = { data: reqs, sha: null, ts: Date.now() };
+
+        return res.status(200).json({ ok: true, username: reqObj.username, expiry: newExpiry, market_access: mAccess });
+      }
+
+      if (b.action === "reject_signup_request") {
+        const rid = String(b.request_id || "").trim();
+        const reason = String(b.reason || "Payment not verified").trim().slice(0, 120);
+        const { data: reqs, sha: reqSha } = await loadSignupRequests(true);
+        const reqObj = reqs.find(x => x.id === rid);
+        if (!reqObj) return res.status(404).json({ ok: false, error: "Request not found." });
+        reqObj.status = "REJECTED";
+        reqObj.reject_reason = reason;
+        reqObj.reviewed_at = istNow().display;
+        const pr = await ghPut(SIGNUP_REQ_FILE, JSON.stringify(reqs, null, 2), `Reject ${rid} [skip ci]`, reqSha);
+        if (pr.ok) cachedReqs = { data: reqs, sha: null, ts: Date.now() };
+        return res.status(pr.ok ? 200 : 500).json(pr);
+      }
+
+      if (b.action === "delete_signup_request") {
+        const rid = String(b.request_id || "").trim();
+        const { data: reqs, sha: reqSha } = await loadSignupRequests(true);
+        const next = reqs.filter(x => x.id !== rid);
+        const pr = await ghPut(SIGNUP_REQ_FILE, JSON.stringify(next, null, 2), `Delete request ${rid} [skip ci]`, reqSha);
+        if (pr.ok) cachedReqs = { data: next, sha: null, ts: Date.now() };
+        return res.status(pr.ok ? 200 : 500).json(pr);
+      }
+
+      if (b.action === "reset_user_session") {
+        const uname = String(b.username || "").trim();
+        const { data: users, sha } = await loadUsers(true);
+        const u = users.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+        if (!u) return res.status(404).json({ ok: false, error: "User not found." });
+        u.active_sid = "";
+        const pr = await ghPut(USERS_FILE, JSON.stringify(users, null, 2), `Reset session ${uname} [skip ci]`, sha);
+        if (pr.ok) { cachedUsers = { data: users, sha: null, ts: Date.now() }; return res.status(200).json({ ok: true }); }
+        return res.status(500).json(pr);
+      }
 
       if (b.action === "ai_postmortem") {
         const cfg = await loadConfig(true);
@@ -872,11 +1134,9 @@ module.exports = async (req, res) => {
         }
         const days = Math.min(999, Math.max(1, Number(b.lookback_days || 7)));
         const marketScope = ["ALL", "NSE", "MCX"].includes(String(b.market_scope || "ALL").toUpperCase())
-          ? String(b.market_scope || "ALL").toUpperCase()
-          : "ALL";
+          ? String(b.market_scope || "ALL").toUpperCase() : "ALL";
         const lang = ["BN", "EN"].includes(String(b.lang || cfg.ai_postmortem_lang || "BN").toUpperCase())
-          ? String(b.lang || cfg.ai_postmortem_lang || "BN").toUpperCase()
-          : "BN";
+          ? String(b.lang || cfg.ai_postmortem_lang || "BN").toUpperCase() : "BN";
         const [{ text }, pBase] = await Promise.all([ghGet(JOURNAL_FILE), loadPortalBase(false)]);
         const rows = text ? parseCsv(text) : [];
         if (!rows.length) {
@@ -887,22 +1147,13 @@ module.exports = async (req, res) => {
           return res.status(200).json({
             ok: true, generated_at_ist: istNow().display, engine: "No Matching Trades",
             gemini_connected: Boolean(GEMINI_API_KEY), market_scope: marketScope, stats,
-            report: lang === "EN"
-              ? `No ${marketScope} trades found in the selected ${days}-day period.`
-              : `নির্বাচিত গত ${days} দিনে ${marketScope} মার্কেটের কোনো ট্রেড জার্নালে পাওয়া যায়নি।`
+            report: lang === "EN" ? `No ${marketScope} trades found in the selected ${days}-day period.` : `নির্বাচিত গত ${days} দিনে ${marketScope} মার্কেটের কোনো ট্রেড জার্নালে পাওয়া যায়নি।`
           });
         }
         const aiRes = await runGeminiPostMortem(stats, pBase?.ai_brain || null, lang);
         const savedObj = {
-          ok: true,
-          generated_at_ist: istNow().display,
-          engine: aiRes.engine,
-          gemini_connected: Boolean(GEMINI_API_KEY),
-          lookback_days: days,
-          market_scope: marketScope,
-          lang,
-          stats,
-          report: aiRes.report
+          ok: true, generated_at_ist: istNow().display, engine: aiRes.engine,
+          gemini_connected: Boolean(GEMINI_API_KEY), lookback_days: days, market_scope: marketScope, lang, stats, report: aiRes.report
         };
         cachedPm = { data: savedObj, ts: Date.now() };
         await ghPut(AI_PM_FILE, JSON.stringify(savedObj, null, 2), `Save ${marketScope} SL Post-Mortem [skip ci]`).catch(() => {});
@@ -910,20 +1161,14 @@ module.exports = async (req, res) => {
       }
 
       if (b.action === "send_postmortem_telegram") {
-        let rep = String(b.report || "").trim();
-        let meta = String(b.meta || "").trim();
+        let rep = String(b.report || "").trim(), meta = String(b.meta || "").trim();
         if (!rep) {
           const saved = await loadLastPostMortem(true);
           rep = String(saved?.report || "").trim();
           meta = saved ? `${saved.market_scope || "ALL"} • ${saved.engine} • ${saved.generated_at_ist}` : "";
         }
         if (!rep) return res.status(400).json({ ok: false, error: "No Post-Mortem report available to send." });
-        const msg = [
-          `🧠 *MoneyFlow Admin SL Post-Mortem*`,
-          meta ? `_${meta}_` : `🕒 ${istNow().display}`,
-          "━━━━━━━━━━━━━━━━━━━━",
-          rep
-        ].join("\n");
+        const msg = [`🧠 *MoneyFlow Admin SL Post-Mortem*`, meta ? `_${meta}_` : `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━", rep].join("\n");
         const sent = await sendTelegramChunks(msg);
         return res.status(sent.ok ? 200 : 500).json(sent);
       }
@@ -934,14 +1179,9 @@ module.exports = async (req, res) => {
           if (!r.ok) return res.status(200).json({ ok: false, error: `GitHub HTTP ${r.status}`, runs: [] });
           const j = await r.json();
           const runs = (j.workflow_runs || []).slice(0, 5).map(run => ({
-            id: run.id,
-            name: run.name || "Scanner",
-            event: run.event || "",
-            status: run.status || "",
-            conclusion: run.conclusion || "",
-            created_ist: formatIsoToIstShort(run.created_at),
-            updated_ist: formatIsoToIstShort(run.updated_at),
-            url: run.html_url || ""
+            id: run.id, name: run.name || "Scanner", event: run.event || "",
+            status: run.status || "", conclusion: run.conclusion || "",
+            created_ist: formatIsoToIstShort(run.created_at), updated_ist: formatIsoToIstShort(run.updated_at), url: run.html_url || ""
           }));
           return res.status(200).json({ ok: true, runs, checked_ist: istNow().short });
         } catch (e) {
@@ -975,18 +1215,25 @@ module.exports = async (req, res) => {
           risk_per_trade: Math.max(100, Number(inc.risk_per_trade || cur.risk_per_trade || 1000)),
           tp1_rr: safeTp1,
           early_be_rr: safeEbe,
-          link_sectors: Boolean(inc.link_sectors),
+          link_sectors: inc.link_sectors !== undefined ? Boolean(inc.link_sectors) : Boolean(cur.link_sectors),
           nse_open: String(inc.nse_open || cur.nse_open).trim(),
           nse_close: String(inc.nse_close || cur.nse_close).trim(),
           mcx_open: String(inc.mcx_open || cur.mcx_open).trim(),
           mcx_close: String(inc.mcx_close || cur.mcx_close).trim(),
-          tv_layout: String(inc.tv_layout || "").trim(),
-          send_headsup_alerts: Boolean(inc.send_headsup_alerts),
-          send_status_alerts: Boolean(inc.send_status_alerts),
-          send_eod_summary: Boolean(inc.send_eod_summary),
-          default_audio_alert: Boolean(inc.default_audio_alert),
-          live_5s_default: Boolean(inc.live_5s_default),
+          tv_layout: inc.tv_layout !== undefined ? String(inc.tv_layout).trim() : String(cur.tv_layout || ""),
+          send_headsup_alerts: inc.send_headsup_alerts !== undefined ? Boolean(inc.send_headsup_alerts) : Boolean(cur.send_headsup_alerts),
+          send_status_alerts: inc.send_status_alerts !== undefined ? Boolean(inc.send_status_alerts) : Boolean(cur.send_status_alerts),
+          send_eod_summary: inc.send_eod_summary !== undefined ? Boolean(inc.send_eod_summary) : Boolean(cur.send_eod_summary),
+          default_audio_alert: inc.default_audio_alert !== undefined ? Boolean(inc.default_audio_alert) : Boolean(cur.default_audio_alert),
+          live_5s_default: inc.live_5s_default !== undefined ? Boolean(inc.live_5s_default) : Boolean(cur.live_5s_default),
           data_source_pref: ["AUTO", "UPSTOX", "YAHOO"].includes(String(inc.data_source_pref).toUpperCase()) ? String(inc.data_source_pref).toUpperCase() : cur.data_source_pref,
+          // Subscription & Dynamic Plans settings
+          signup_enabled: inc.signup_enabled !== undefined ? Boolean(inc.signup_enabled) : (cur.signup_enabled !== false),
+          upi_id: inc.upi_id !== undefined ? String(inc.upi_id).trim() : String(cur.upi_id || ""),
+          upi_payee_name: inc.upi_payee_name !== undefined ? String(inc.upi_payee_name).trim() : String(cur.upi_payee_name || "MoneyFlow Analytics"),
+          support_contact: inc.support_contact !== undefined ? String(inc.support_contact).trim() : String(cur.support_contact || ""),
+          plans: inc.plans !== undefined ? sanitizePlans(inc.plans) : sanitizePlans(cur.plans),
+          // Admin-only AI settings
           ai_ml_enabled: inc.ai_ml_enabled !== undefined ? Boolean(inc.ai_ml_enabled) : Boolean(cur.ai_ml_enabled),
           ai_ml_mode: ["SHADOW", "STEALTH_FILTER"].includes(String(inc.ai_ml_mode || "").toUpperCase()) ? String(inc.ai_ml_mode).toUpperCase() : (cur.ai_ml_mode || "SHADOW"),
           ai_min_win_prob: safeProb,
@@ -1005,6 +1252,8 @@ module.exports = async (req, res) => {
           users: users.map(u => ({
             username: u.username, active: u.active !== false, expiry: u.expiry || "",
             expired: isUserExpired(u), market_access: normMarketAccess(u.market_access),
+            has_active_session: Boolean(u.active_sid),
+            last_login_ist: u.last_login_ist || "", last_device: u.last_device || "",
             note: u.note || "", created_at: u.created_at || ""
           }))
         });
@@ -1019,7 +1268,10 @@ module.exports = async (req, res) => {
         if (users.some(x => String(x.username).toLowerCase() === uname.toLowerCase())) {
           return res.status(400).json({ ok: false, error: "Username already exists." });
         }
-        users.push({ username: uname, password_hash: hashPassword(pw), active: true, expiry, market_access, note, created_at: istNow().display });
+        users.push({
+          username: uname, password_hash: hashPassword(pw), active: true, expiry, market_access,
+          active_sid: "", last_login_ist: "", last_device: "", note, created_at: istNow().display
+        });
         const pr = await ghPut(USERS_FILE, JSON.stringify(users, null, 2), `Add user ${uname} (${market_access}) [skip ci]`, sha);
         if (pr.ok) { cachedUsers = { data: users, sha: null, ts: Date.now() }; return res.status(200).json({ ok: true }); }
         return res.status(500).json(pr);
@@ -1030,12 +1282,16 @@ module.exports = async (req, res) => {
         const { data: users, sha } = await loadUsers(true);
         const u = users.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
         if (!u) return res.status(404).json({ ok: false, error: "User not found." });
-        if (typeof b.active === "boolean") u.active = b.active;
+        if (typeof b.active === "boolean") {
+          u.active = b.active;
+          if (!b.active) u.active_sid = ""; // Immediately kick if blocked
+        }
         if (typeof b.expiry === "string") u.expiry = b.expiry.trim();
         if (typeof b.note === "string") u.note = b.note.trim();
         if (b.market_access !== undefined) u.market_access = normMarketAccess(b.market_access);
         if (b.new_password && String(b.new_password).trim().length >= 4) {
           u.password_hash = hashPassword(String(b.new_password).trim());
+          u.active_sid = ""; // Force re-login with new password
         }
         const pr = await ghPut(USERS_FILE, JSON.stringify(users, null, 2), `Update user ${uname} [skip ci]`, sha);
         if (pr.ok) { cachedUsers = { data: users, sha: null, ts: Date.now() }; return res.status(200).json({ ok: true }); }
@@ -1055,8 +1311,7 @@ module.exports = async (req, res) => {
         const [{ text }, tok, cfg, lastPm] = await Promise.all([ghGet(JOURNAL_FILE), loadToken(true), loadConfig(true), loadLastPostMortem(false)]);
         return res.status(200).json({
           ok: true, rows: text ? parseCsv(text) : [], config: cfg,
-          gemini_connected: Boolean(GEMINI_API_KEY),
-          last_postmortem: lastPm || null,
+          gemini_connected: Boolean(GEMINI_API_KEY), last_postmortem: lastPm || null,
           token_active: Boolean(tok.token), token_meta: { ...tok.meta, days_left: calcDaysLeft(tok.meta) }
         });
       }
@@ -1109,12 +1364,27 @@ module.exports = async (req, res) => {
       return res.status(400).json({ ok: false, error: "Unknown action." });
     }
 
-    // PROTECTED GET ENDPOINTS
+    // ==================== GET HANDLER ====================
     if (req.method === "GET") {
+      const act = req.query.action || "data";
+
+      // PUBLIC PLANS & UPI ENDPOINT (FOR LOGIN SCREEN SIGN-UP / RENEW TAB)
+      if (act === "public_plans") {
+        const cfg = await loadConfig(false);
+        return res.status(200).json({
+          ok: true,
+          signup_enabled: cfg.signup_enabled !== false,
+          upi_id: cfg.upi_id || "",
+          upi_payee_name: cfg.upi_payee_name || "MoneyFlow Analytics",
+          support_contact: cfg.support_contact || "",
+          plans: sanitizePlans(cfg.plans).filter(p => p.active !== false)
+        });
+      }
+
+      // ALL OTHER GET ENDPOINTS REQUIRE VALID SESSION
       const auth = await authenticateRequest(req);
       if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
 
-      const act = req.query.action || "data";
       if (act === "data") {
         const isAdmin = auth.role === "admin";
         const mAccess = isAdmin ? "BOTH" : normMarketAccess(auth.market_access);
@@ -1136,8 +1406,7 @@ module.exports = async (req, res) => {
 
         const tMeta = tok.meta?.updated_at_ist ? tok.meta : (data.token_status || {});
         const mergedOc = (cachedLiveOi.data && cachedLiveOi.date_iso === istTodayIso() && (Date.now() - cachedLiveOi.ts) < 90000)
-          ? cachedLiveOi.data
-          : data.option_chain_bias;
+          ? cachedLiveOi.data : data.option_chain_bias;
 
         const payload = { ...data, option_chain_bias: mergedOc };
         if (!isAdmin) {
@@ -1162,15 +1431,8 @@ module.exports = async (req, res) => {
         }
 
         return res.status(200).json({
-          ready: true,
-          ...payload,
-          config: safeCfg,
-          tv_signals: safeTv,
-          tv_ver: tv.ver,
-          role: auth.role,
-          username: auth.username,
-          expiry: auth.expiry || "",
-          market_access: mAccess,
+          ready: true, ...payload, config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
+          role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess,
           gemini_connected: isAdmin ? Boolean(GEMINI_API_KEY) : undefined,
           last_postmortem: isAdmin ? lastPm : undefined,
           token_status: isAdmin
