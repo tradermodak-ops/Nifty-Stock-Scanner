@@ -1,5 +1,6 @@
-// MoneyFlow Portal v16.2 — Vercel Serverless API (100% English)
-// Features: Real-Time Indicator Webhook (Stocks/Index/Futures/Options + RVOL + IST Timestamp)
+// MoneyFlow Portal v17.0 — Vercel Serverless API
+// Features: 1-Minute Live Option Chain OI & Writer Trap/Unwinding Engine (50s Server Cache)
+//           Real-Time Indicator Webhook (Stocks/Index/Futures/Options + RVOL + IST Timestamp)
 //           User Access Manager (Username, Password, Expiry, Block/Unblock) + Global Locked Admin Config
 //           Filtered MCX Commodities (Gold/GoldM, Crudeoil/CrudeoilM, NaturalGas/NatGasMini only)
 // Created by R.Modak, Chandrakona Town
@@ -30,9 +31,9 @@ const JOURNAL_COLUMNS = [
 
 const DEFAULT_CONFIG = {
   config_version: 1,
-  sentiment_mode: "AUTO",
+  sentiment_mode: "ALL",
   top_sectors: 5,
-  min_rvol: 1.5,
+  min_rvol: 0.0,
   risk_per_trade: 1000,
   link_sectors: true,
   nse_open: "09:15",
@@ -48,10 +49,13 @@ const DEFAULT_CONFIG = {
   data_source_pref: "AUTO"
 };
 
-let cachedToken = { token: null, meta: {}, ts: 0 };
-let cachedCfg   = { data: null, ts: 0 };
-let cachedUsers = { data: null, sha: null, ts: 0 };
-let cachedTv    = { data: [], ver: 0, ts: 0 };
+let cachedToken      = { token: null, meta: {}, ts: 0 };
+let cachedCfg        = { data: null, ts: 0 };
+let cachedUsers      = { data: null, sha: null, ts: 0 };
+let cachedTv         = { data: [], ver: 0, ts: 0 };
+let cachedPortalBase = { data: null, ts: 0 };
+let cachedLiveOi     = { data: null, ts: 0, date_iso: "", updated_at_ist: "" };
+let liveOiPeaks      = { date_iso: "", peaks: {} };
 
 function safeJsonParse(txt, fallback) {
   try { return txt ? JSON.parse(txt) : fallback; } catch (e) { return fallback; }
@@ -117,7 +121,7 @@ function fernetDecrypt(tok, secret) {
 
 // --- GITHUB REST HELPERS ---
 function ghHdr() {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v16.2" };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v17.0" };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -192,6 +196,13 @@ async function loadTvSignals(fresh = false) {
   cachedTv = { data: arr, ver, ts: Date.now() };
   return cachedTv;
 }
+async function loadPortalBase(fresh = false) {
+  if (!fresh && cachedPortalBase.data && (Date.now() - cachedPortalBase.ts) < 45000) return cachedPortalBase.data;
+  const { text } = await ghGet(PORTAL_DATA_FILE);
+  const parsed = safeJsonParse(text, null);
+  if (parsed) cachedPortalBase = { data: parsed, ts: Date.now() };
+  return parsed;
+}
 function isUserExpired(u) {
   return Boolean(u?.expiry && String(u.expiry).trim() && istTodayIso() > String(u.expiry).trim());
 }
@@ -212,7 +223,7 @@ async function authenticateRequest(req, body = {}) {
   return { ok: false, error: "Invalid session." };
 }
 
-// --- UPSTOX & QUOTES (STRICTLY FILTERED MCX COMMODITIES) ---
+// --- UPSTOX QUOTES & 1-MINUTE LIVE OI ENGINE ---
 function calcDaysLeft(meta) {
   if (!meta?.updated_iso) return null;
   const exp = new Date(meta.updated_iso).getTime() + Number(meta.validity_days || 30) * 86400000;
@@ -240,21 +251,209 @@ async function valUpstox(tok) {
     return (r.ok && (await r.json()).status === "success") ? { ok: true } : { ok: false, error: `HTTP ${r.status}` };
   } catch (e) { return { ok: false, error: e.message }; }
 }
-async function upQuotes(keys, tok) {
+async function upQuotesFull(keys, tok) {
   const out = {};
-  for (let i = 0; i < keys.length; i += 200) {
+  const uniq = [...new Set(keys.filter(Boolean))];
+  for (let i = 0; i < uniq.length; i += 200) {
     try {
-      const r = await fetch(`https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(keys.slice(i, i + 200).join(","))}`, {
+      const r = await fetch(`https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(uniq.slice(i, i + 200).join(","))}`, {
         headers: { Accept: "application/json", Authorization: `Bearer ${tok}` }
       });
-      if (r.ok) for (const it of Object.values((await r.json()).data || {})) {
-        const ltp = Number(it.last_price || 0); if (!it.instrument_token || ltp <= 0) continue;
-        const pc = it.net_change != null ? ltp - Number(it.net_change) : Number((it.ohlc || {}).close || (it.ohlc || {}).open || ltp);
-        out[it.instrument_token] = { ltp: +ltp.toFixed(3), chg_pct: +(pc > 0 ? ((ltp - pc) / pc) * 100 : 0).toFixed(2), vol: Number(it.volume || 0) };
+      if (r.ok) {
+        const body = await r.json();
+        for (const it of Object.values(body.data || {})) {
+          if (!it || !it.instrument_token) continue;
+          const ltp = Number(it.last_price || 0);
+          const pc = it.net_change != null ? ltp - Number(it.net_change) : Number((it.ohlc || {}).close || (it.ohlc || {}).open || ltp);
+          out[it.instrument_token] = {
+            ltp: +ltp.toFixed(3),
+            chg_pct: +(pc > 0 && ltp > 0 ? ((ltp - pc) / pc) * 100 : 0).toFixed(2),
+            vol: Number(it.volume || 0),
+            oi: Number(it.oi || 0),
+            oi_day_high: Number(it.oi_day_high || 0),
+            oi_day_low: Number(it.oi_day_low || 0)
+          };
+        }
       }
     } catch (e) {}
   }
   return out;
+}
+
+// 1-Minute Live Option Chain OI Updater (Updates all 5 Indices + 6 MCX in 2 batch calls with 50s server cache)
+async function fetchLiveOptionChains1m(tok, force = false) {
+  const todayIso = istTodayIso();
+  if (liveOiPeaks.date_iso !== todayIso) {
+    liveOiPeaks = { date_iso: todayIso, peaks: {} };
+  }
+  if (!force && cachedLiveOi.data && cachedLiveOi.date_iso === todayIso && (Date.now() - cachedLiveOi.ts) < 50000) {
+    return { ok: true, option_chain_bias: cachedLiveOi.data, updated_at_ist: cachedLiveOi.updated_at_ist, source: "Upstox 1m Cache", cached: true };
+  }
+
+  const baseData = await loadPortalBase(false);
+  const baseOc = baseData?.option_chain_bias;
+  if (!baseOc || typeof baseOc !== "object" || !Object.keys(baseOc).length) {
+    return { ok: false, error: "Base option chain not ready yet." };
+  }
+  if (!tok) {
+    return { ok: true, option_chain_bias: baseOc, updated_at_ist: baseData.updated_at_ist || istNow().short, source: "Snapshot", cached: true };
+  }
+
+  const ikeys = [];
+  const ikMap = baseData.instrument_keys || {};
+  for (const [sym, oc] of Object.entries(baseOc)) {
+    if (!oc || !Array.isArray(oc.strikes)) continue;
+    const spotKey = oc.spot_ikey || ikMap[sym];
+    if (spotKey) ikeys.push(spotKey);
+    for (const st of oc.strikes) {
+      if (st.ce_ikey) ikeys.push(st.ce_ikey);
+      if (st.pe_ikey) ikeys.push(st.pe_ikey);
+    }
+  }
+  if (!ikeys.length) {
+    return { ok: true, option_chain_bias: baseOc, updated_at_ist: baseData.updated_at_ist || istNow().short, source: "Snapshot (Run v17 Scanner for 1m OI)", cached: true };
+  }
+
+  const qmap = await upQuotesFull(ikeys, tok);
+  const tsIst = istNow().short;
+  const updated = {};
+
+  for (const [sym, oc] of Object.entries(baseOc)) {
+    if (!oc || !Array.isArray(oc.strikes)) continue;
+    const spotKey = oc.spot_ikey || ikMap[sym];
+    const sq = spotKey ? qmap[spotKey] : null;
+    const spot = (sq && sq.ltp > 0) ? +sq.ltp.toFixed(2) : Number(oc.spot || 0);
+
+    let ceOiTot = 0, peOiTot = 0, ceChgTot = 0, peChgTot = 0;
+    const nextStrikes = oc.strikes.map(st => {
+      const cq = st.ce_ikey ? qmap[st.ce_ikey] : null;
+      const pq = st.pe_ikey ? qmap[st.pe_ikey] : null;
+
+      const oldCeOi = Number(st.ce_oi || 0);
+      const oldPeOi = Number(st.pe_oi || 0);
+      const ceOi = (cq && cq.oi >= 0 && (cq.oi > 0 || cq.ltp > 0)) ? cq.oi : oldCeOi;
+      const peOi = (pq && pq.oi >= 0 && (pq.oi > 0 || pq.ltp > 0)) ? pq.oi : oldPeOi;
+      const ceLtp = (cq && cq.ltp > 0) ? +cq.ltp.toFixed(2) : Number(st.ce_ltp || 0);
+      const peLtp = (pq && pq.ltp > 0) ? +pq.ltp.toFixed(2) : Number(st.pe_ltp || 0);
+
+      // Exact Change in OI relative to previous session (preserves prev_oi baseline seamlessly)
+      const cePrev = (st.ce_prev_oi != null) ? Number(st.ce_prev_oi) : (oldCeOi - Number(st.ce_chg || 0));
+      const pePrev = (st.pe_prev_oi != null) ? Number(st.pe_prev_oi) : (oldPeOi - Number(st.pe_chg || 0));
+      const ceChg = Math.round(ceOi - cePrev);
+      const peChg = Math.round(peOi - pePrev);
+
+      // Market Open OI & Intraday Peak OI tracking
+      const ceOpen = Number(st.ce_open_oi != null ? st.ce_open_oi : (oldCeOi || ceOi));
+      const peOpen = Number(st.pe_open_oi != null ? st.pe_open_oi : (oldPeOi || peOi));
+
+      const cePkKey = `${sym}|${st.strike}|CE`;
+      const pePkKey = `${sym}|${st.strike}|PE`;
+      const cePeak = Math.max(
+        Number(st.ce_peak_oi || 0),
+        Number(liveOiPeaks.peaks[cePkKey] || 0),
+        ceOi, ceOpen,
+        Number(cq?.oi_day_high || 0)
+      );
+      const pePeak = Math.max(
+        Number(st.pe_peak_oi || 0),
+        Number(liveOiPeaks.peaks[pePkKey] || 0),
+        peOi, peOpen,
+        Number(pq?.oi_day_high || 0)
+      );
+      liveOiPeaks.peaks[cePkKey] = cePeak;
+      liveOiPeaks.peaks[pePkKey] = pePeak;
+
+      const ceFade = cePeak > 0 ? +(((cePeak - ceOi) / cePeak) * 100).toFixed(1) : 0;
+      const peFade = pePeak > 0 ? +(((pePeak - peOi) / pePeak) * 100).toFixed(1) : 0;
+
+      ceOiTot += ceOi;
+      peOiTot += peOi;
+      ceChgTot += ceChg;
+      peChgTot += peChg;
+
+      return {
+        ...st,
+        ce_ltp: ceLtp,
+        ce_oi: Math.round(ceOi),
+        ce_chg: ceChg,
+        ce_prev_oi: Math.round(cePrev),
+        ce_open_oi: Math.round(ceOpen),
+        ce_peak_oi: Math.round(cePeak),
+        ce_fade_pct: ceFade,
+        pe_ltp: peLtp,
+        pe_oi: Math.round(peOi),
+        pe_chg: peChg,
+        pe_prev_oi: Math.round(pePrev),
+        pe_open_oi: Math.round(peOpen),
+        pe_peak_oi: Math.round(pePeak),
+        pe_fade_pct: peFade
+      };
+    });
+
+    // Identify ATM, Principal Support (max PE OI), Principal Resistance (max CE OI) & Unwinding Traps
+    let atmStrike = oc.atm_strike;
+    if (spot > 0 && nextStrikes.length) {
+      let bestDist = Infinity;
+      for (const s of nextStrikes) {
+        const d = Math.abs(s.strike - spot);
+        if (d < bestDist) { bestDist = d; atmStrike = s.strike; }
+      }
+      nextStrikes.forEach(s => { s.is_atm = (s.strike === atmStrike); });
+    }
+
+    const supRow = nextStrikes.reduce((a, b) => (b.pe_oi > (a?.pe_oi ?? -1) ? b : a), nextStrikes[0]);
+    const resRow = nextStrikes.reduce((a, b) => (b.ce_oi > (a?.ce_oi ?? -1) ? b : a), nextStrikes[0]);
+    // Also detect peak-based trap on the strike that had the highest peak resistance/support today
+    const resPeakRow = nextStrikes.reduce((a, b) => (b.ce_peak_oi > (a?.ce_peak_oi ?? -1) ? b : a), nextStrikes[0]);
+    const supPeakRow = nextStrikes.reduce((a, b) => (b.pe_peak_oi > (a?.pe_peak_oi ?? -1) ? b : a), nextStrikes[0]);
+
+    const callUnwind = Boolean(resPeakRow && resPeakRow.ce_peak_oi > 0 && resPeakRow.ce_fade_pct >= 15);
+    const putUnwind  = Boolean(supPeakRow && supPeakRow.pe_peak_oi > 0 && supPeakRow.pe_fade_pct >= 15);
+    let trapAlert = "", trapNote = "";
+    if (callUnwind && (!putUnwind || resPeakRow.ce_fade_pct >= supPeakRow.pe_fade_pct)) {
+      trapAlert = "CALL_UNWINDING";
+      trapNote = `${resPeakRow.strike} CE -${resPeakRow.ce_fade_pct}% from Peak`;
+    } else if (putUnwind) {
+      trapAlert = "PUT_UNWINDING";
+      trapNote = `${supPeakRow.strike} PE -${supPeakRow.pe_fade_pct}% from Peak`;
+    }
+
+    const pcr = ceOiTot > 0 ? +(peOiTot / ceOiTot).toFixed(2) : 0;
+    let bias = "NEUTRAL";
+    if ((pcr >= 1.15 && peChgTot >= ceChgTot) || (peChgTot > ceChgTot * 1.25 && pcr >= 0.90)) bias = "BULLISH";
+    else if ((pcr <= 0.85 && ceChgTot >= peChgTot) || (ceChgTot > peChgTot * 1.25 && pcr <= 1.10)) bias = "BEARISH";
+
+    updated[sym] = {
+      ...oc,
+      spot,
+      atm_strike: atmStrike,
+      pcr,
+      ce_oi_total: Math.round(ceOiTot),
+      pe_oi_total: Math.round(peOiTot),
+      ce_oi_chg_total: Math.round(ceChgTot),
+      pe_oi_chg_total: Math.round(peChgTot),
+      bias,
+      support_strike: supRow ? supRow.strike : atmStrike,
+      support_oi: supRow ? supRow.pe_oi : 0,
+      support_open_oi: supRow ? supRow.pe_open_oi : 0,
+      support_peak_oi: supRow ? supRow.pe_peak_oi : 0,
+      support_fade_pct: supRow ? supRow.pe_fade_pct : 0,
+      resistance_strike: resRow ? resRow.strike : atmStrike,
+      resistance_oi: resRow ? resRow.ce_oi : 0,
+      resistance_open_oi: resRow ? resRow.ce_open_oi : 0,
+      resistance_peak_oi: resRow ? resRow.ce_peak_oi : 0,
+      resistance_fade_pct: resRow ? resRow.ce_fade_pct : 0,
+      call_unwinding: callUnwind,
+      put_unwinding: putUnwind,
+      trap_alert: trapAlert,
+      trap_note: trapNote,
+      timestamp_ist: tsIst,
+      strikes: nextStrikes
+    };
+  }
+
+  cachedLiveOi = { data: updated, ts: Date.now(), date_iso: todayIso, updated_at_ist: tsIst };
+  return { ok: true, option_chain_bias: updated, updated_at_ist: tsIst, source: "Upstox Live 1m", cached: false };
 }
 
 const YF_MAP = {
@@ -325,7 +524,7 @@ module.exports = async (req, res) => {
     if (req.method === "POST") {
       const b = typeof req.body === "string" ? safeJsonParse(req.body, {}) : (req.body || {});
 
-      // 1. TRADINGVIEW / INDICATOR WEBHOOK (STOCKS, INDEX, FUTURES, OPTIONS + RVOL + TIMESTAMP)
+      // 1. TRADINGVIEW / INDICATOR WEBHOOK
       if (req.query.action === "tv_webhook" || b.action === "tv_webhook") {
         const sec = String(req.query.secret || b.secret || "").trim();
         if (!sec || sec !== WEBHOOK_SECRET) {
@@ -365,7 +564,7 @@ module.exports = async (req, res) => {
           Setup_Grade: "TV",
           Setup_Score: "",
           Source: "TradingView Indicator",
-          Alert_Note: String(b.note || b.strategy || "Sri Krishna AI Renko + Early Bird").trim()
+          Alert_Note: String(b.note || b.strategy || "MoneyFlow Pro (v16)").trim()
         };
 
         const { text, sha } = await ghGet(TV_SIGNALS_FILE);
@@ -433,12 +632,14 @@ module.exports = async (req, res) => {
 
       if (b.action === "save_config") {
         const cur = await loadConfig(true), inc = b.config || {};
+        const rvolIn = (inc.min_rvol !== undefined && inc.min_rvol !== "") ? Number(inc.min_rvol) : Number(cur.min_rvol);
+        const safeRvol = isNaN(rvolIn) ? 0 : Math.min(10, Math.max(0, rvolIn));
         const nextCfg = {
           config_version: Date.now(),
           sentiment_mode: ["AUTO", "BULLISH", "BEARISH", "ALL"].includes(String(inc.sentiment_mode).toUpperCase()) ? String(inc.sentiment_mode).toUpperCase() : cur.sentiment_mode,
           top_sectors: Math.min(10, Math.max(1, Number(inc.top_sectors || cur.top_sectors))),
-          min_rvol: Math.min(10, Math.max(0.5, Number(inc.min_rvol || cur.min_rvol))),
-          risk_per_trade: Math.max(100, Number(inc.risk_per_trade || cur.risk_per_trade)),
+          min_rvol: safeRvol,
+          risk_per_trade: Math.max(100, Number(inc.risk_per_trade || cur.risk_per_trade || 1000)),
           link_sectors: Boolean(inc.link_sectors),
           nse_open: String(inc.nse_open || cur.nse_open).trim(),
           nse_close: String(inc.nse_close || cur.nse_close).trim(),
@@ -570,12 +771,14 @@ module.exports = async (req, res) => {
 
       const act = req.query.action || "data";
       if (act === "data") {
-        const [{ text }, cfg, tok, tv] = await Promise.all([ghGet(PORTAL_DATA_FILE), loadConfig(true), loadToken(), loadTvSignals(true)]);
-        const data = safeJsonParse(text, null);
+        const [data, cfg, tok, tv] = await Promise.all([loadPortalBase(true), loadConfig(true), loadToken(), loadTvSignals(true)]);
         if (!data) return res.status(200).json({ ready: false, config: cfg, tv_signals: tv.data, tv_ver: tv.ver, role: auth.role, username: auth.username });
         const tMeta = tok.meta?.updated_at_ist ? tok.meta : (data.token_status || {});
+        const mergedOc = (cachedLiveOi.data && cachedLiveOi.date_iso === istTodayIso() && (Date.now() - cachedLiveOi.ts) < 90000)
+          ? cachedLiveOi.data
+          : data.option_chain_bias;
         return res.status(200).json({
-          ready: true, ...data, config: cfg,
+          ready: true, ...data, option_chain_bias: mergedOc, config: cfg,
           tv_signals: tv.data, tv_ver: tv.ver,
           role: auth.role, username: auth.username, expiry: auth.expiry || "",
           token_status: auth.role === "admin"
@@ -583,14 +786,22 @@ module.exports = async (req, res) => {
             : undefined
         });
       }
+
+      if (act === "live_oi") {
+        const [cfg, tokState] = await Promise.all([loadConfig(false), loadToken()]);
+        const tok = cfg.data_source_pref === "YAHOO" ? null : tokState.token;
+        const result = await fetchLiveOptionChains1m(tok, req.query.force === "1");
+        return res.status(result.ok ? 200 : 500).json(result);
+      }
+
       if (act === "quotes") {
         const pairs = (req.query.map || "").split(",").filter(Boolean).map(p => { const [sym, key = ""] = p.split("::"); return { sym, key }; });
         const [cfg, tokState, tv] = await Promise.all([loadConfig(false), loadToken(), loadTvSignals(false)]);
         const q = {}; let src = "Yahoo Finance";
         if (cfg.data_source_pref !== "YAHOO" && tokState.token) {
-          const uq = await upQuotes(pairs.filter(x => x.key).map(x => x.key), tokState.token);
+          const uq = await upQuotesFull(pairs.filter(x => x.key).map(x => x.key), tokState.token);
           if (Object.keys(uq).length) src = "Upstox API V3";
-          for (const p of pairs) if (p.key && uq[p.key]) q[p.sym] = uq[p.key];
+          for (const p of pairs) if (p.key && uq[p.key]) q[p.sym] = { ltp: uq[p.key].ltp, chg_pct: uq[p.key].chg_pct, vol: uq[p.key].vol };
         }
         const miss = pairs.filter(x => !q[x.sym]).map(x => x.sym);
         if (miss.length && cfg.data_source_pref !== "UPSTOX") Object.assign(q, await yfQuotes(miss));
