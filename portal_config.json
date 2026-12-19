@@ -1,11 +1,15 @@
 {
-  "config_version": 1797686801001,
+  "config_version": 1797699917874,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_rvol": 3,
   "risk_per_trade": 1000,
   "tp1_rr": 2,
-  "early_be_rr": 0,
+  "early_be_rr": 1,
+  "nse_tp1_rr": 2,
+  "nse_early_be_rr": 1,
+  "mcx_tp1_rr": 1.5,
+  "mcx_early_be_rr": 1,
   "link_sectors": true,
   "nse_open": "09:00",
   "nse_close": "15:50",
@@ -18,6 +22,65 @@
   "default_audio_alert": true,
   "live_5s_default": true,
   "data_source_pref": "UPSTOX",
+  "notice_enabled": true,
+  "notice_text": "",
+  "notice_type": "INFO",
+  "strategies": {
+    "red_bar": {
+      "enabled": true,
+      "name": "Red Bar Strategy",
+      "markets": "BOTH",
+      "instruments": [
+        "STOCK",
+        "INDEX",
+        "FUTURE",
+        "OPTION"
+      ],
+      "max_per_symbol": 1,
+      "use_filters": true,
+      "show_name_to_users": true,
+      "be_rr": 1,
+      "ema10_exit_after_be": true,
+      "cutoff_ist": "12:30",
+      "retest_bars": 8
+    },
+    "early_bird": {
+      "enabled": true,
+      "name": "Early Bird Strategy",
+      "markets": "BOTH",
+      "instruments": [
+        "STOCK",
+        "INDEX",
+        "FUTURE",
+        "OPTION"
+      ],
+      "max_per_symbol": 1,
+      "use_filters": true,
+      "show_name_to_users": true,
+      "be_rr": 1,
+      "ema10_exit_after_be": true,
+      "retest_bars": 8
+    },
+    "mid_day": {
+      "enabled": true,
+      "name": "Mid-Day Strategy",
+      "markets": "NSE",
+      "instruments": [
+        "STOCK",
+        "INDEX",
+        "FUTURE",
+        "OPTION"
+      ],
+      "max_per_symbol": 2,
+      "use_filters": true,
+      "show_name_to_users": true,
+      "be_rr": 1,
+      "ema10_exit_after_be": true,
+      "ref_start": "12:45",
+      "ref_end": "13:15",
+      "retest_bars": 8
+    }
+  },
   "signup_enabled": true,
   "upi_id": "trade.rmodak@okaxis",
   "upi_payee_name": "MoneyFlow Analytics",
