@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>MoneyFlow 3D v22.0 — Cyber Terminal</title>
+  <title>MoneyFlow 3D v22.1 — Cyber Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -21,6 +21,11 @@
     @keyframes gm{from{background-position:0 0}to{background-position:0 48px}}
     .wrap{width:100%;max-width:100%;margin:0 auto;padding:10px 18px 10px 26px}
 
+    /* LIVE IST CLOCK & 5M COUNTDOWN */
+    .clock-pill{font-family:'Orbitron',monospace;font-size:.73rem;font-weight:800;letter-spacing:.04em;color:#e0f2fe;background:rgba(2,6,23,.92);border:1px solid rgba(0,240,255,.45);padding:5px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+    .cd-pill{font-family:'Orbitron',monospace;font-size:.71rem;font-weight:800;color:#fde68a;background:rgba(245,158,11,.15);border:1px solid rgba(251,191,36,.5);padding:5px 9px;border-radius:999px;white-space:nowrap}
+    .cd-pill.hot{color:#00ff9d;border-color:#00ff9d;background:rgba(0,255,157,.18)}
+
     /* BANNERS (BROADCAST NOTICE & 3-DAY EXPIRY REMINDER) */
     .notice-bar{padding:9px 14px;border-radius:12px;margin-bottom:10px;font-size:.81rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
     .notice-bar.INFO{background:rgba(14,165,233,.2);border:1px solid rgba(56,189,248,.55);color:#bae6fd}
@@ -33,11 +38,11 @@
     .modal-bg.open{display:flex}
     .modal-card{width:100%;max-width:380px;background:linear-gradient(155deg,rgba(13,22,44,.98),rgba(5,10,24,.99));border:1px solid rgba(0,240,255,.45);border-radius:18px;padding:20px;box-shadow:0 12px 0 #020617,0 0 36px rgba(0,240,255,.22)}
 
-    /* LOGIN & SELF-SIGNUP SCREEN */
+    /* LOGIN, SELF-SIGNUP, FREE TRIAL & COUPONS */
     .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
     .login-card{width:100%;max-width:460px;background:linear-gradient(155deg,rgba(13,22,44,.95),rgba(5,10,24,.96));border:1px solid rgba(0,240,255,.4);border-radius:20px;padding:24px 20px;box-shadow:0 12px 0 #020617,0 0 40px rgba(0,240,255,.18);text-align:center;transition:max-width .22s ease}
-    .login-card.wide{max-width:620px}
-    .ltabs{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:6px;background:#020617;padding:4px;border-radius:11px;border:1px solid var(--border);margin:14px 0}
+    .login-card.wide{max-width:640px}
+    .ltabs{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;background:#020617;padding:4px;border-radius:11px;border:1px solid var(--border);margin:14px 0}
     .ltb{border:none;background:transparent;color:var(--muted);padding:8px 5px;border-radius:8px;font-weight:700;font-size:.76rem;cursor:pointer}
     .ltb.on{background:linear-gradient(180deg,#0ea5e9,#1d4ed8);color:#fff}
     .plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0;text-align:left}
@@ -45,8 +50,14 @@
     .plan-opt.sel{border-color:#00ff9d;background:linear-gradient(145deg,rgba(16,185,129,.22),rgba(6,78,59,.35));box-shadow:0 0 18px rgba(0,255,157,.22)}
     .qr-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;background:rgba(2,6,23,.82);border:1px solid rgba(0,240,255,.28);border-radius:14px;padding:12px;margin:10px 0;text-align:left}
     .qr-img{width:154px;height:154px;border-radius:10px;background:#fff;padding:6px;border:2px solid var(--cyan)}
-    .su-type{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+    .su-type{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px;margin-bottom:8px}
+    .trial-hero{background:linear-gradient(135deg,rgba(16,185,129,.2),rgba(14,116,144,.28));border:1px solid rgba(0,255,157,.55);border-radius:13px;padding:12px;margin:10px 0;text-align:left;font-size:.79rem;line-height:1.55}
+    .cpn-row{display:flex;gap:7px;align-items:center;margin:8px 0}
     .disc-lbl{display:flex;align-items:flex-start;gap:7px;font-size:.71rem;color:var(--muted);text-align:left;line-height:1.45;margin:8px 0;cursor:pointer}
+
+    /* REVENUE & EXPIRING SOON LIST */
+    .exp-soon-wrap{margin-top:8px;display:flex;flex-wrap:wrap;gap:7px}
+    .exp-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(245,158,11,.13);border:1px solid rgba(251,191,36,.42);border-radius:10px;padding:5px 9px;font-size:.73rem}
 
     /* STRATEGY MANAGER CARDS */
     .strat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
@@ -73,7 +84,7 @@
 
     /* MCX RATE GRID */
     .mcx-rate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px;margin-bottom:14px}
-    .mcx-rcard{background:linear-gradient(145deg,rgba(24,20,10,.92),rgba(10,12,24,.94));border:1px solid rgba(245,158,11,.4);border-radius:14px;padding:13px 14px;cursor:pointer;box-shadow:0 6px 0 #020617;transform-style:preserve-3d;transition:transform .18s ease}
+    .mcx-rcard{background:linear-gradient(145deg,rgba(24,20,10,.92),rgba(10,12,24,.94));border:1px solid rgba(245,158,11,.4);border-radius:14px;padding:13px 14px;cursor:pointer;box-shadow:0 6px 0 #020617}
 
     /* SIDEBAR & MOBILE BAR */
     .side-hover-zone{position:fixed;top:0;left:0;width:16px;height:100vh;z-index:990}
@@ -143,7 +154,6 @@
     .ocg{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px}
     .oc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:13px}
     .card{background:linear-gradient(160deg,rgba(13,22,42,.88),rgba(5,10,22,.92));backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:17px;padding:14px;margin-bottom:13px;box-shadow:0 9px 0 #020617}
-    .card.focus{border-color:var(--cyan)!important;box-shadow:0 9px 0 #020617,0 0 30px rgba(0,240,255,.45)!important}
     .card.ai-card{border-color:rgba(168,85,247,.52)}.card.pay-card{border-color:rgba(0,255,157,.48)}.card.strat-card{border-color:rgba(251,191,36,.52)}
     .ct{font-size:.9rem;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;color:#e0f2fe}
     .kpi{background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(6,11,24,.92));border:1px solid var(--border);border-radius:14px;padding:11px 13px;box-shadow:0 5px 0 #020617}
@@ -153,16 +163,7 @@
 
     /* OPTION CHAIN */
     .oc-card{background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(7,13,28,.92));border:1px solid rgba(0,240,255,.28);border-radius:14px;padding:11px 13px;cursor:pointer;box-shadow:0 6px 0 #020617}
-    .oc-card.mcx{border-color:rgba(245,158,11,.36)}.oc-card.trap-c{border-color:rgba(0,255,157,.72)}.oc-card.trap-p{border-color:rgba(255,56,100,.72)}
-    .sr-mini{margin-top:7px;display:grid;gap:5px}
-    .sr-row{display:grid;grid-template-columns:68px 1fr 48px;align-items:center;gap:6px;font-size:.68rem}
-    .sr-track{position:relative;height:8px;border-radius:999px;background:rgba(148,163,184,.14);overflow:hidden}
-    .sr-peak{position:absolute;top:0;bottom:0;left:0;border-radius:999px}.sr-peak.s{background:rgba(0,255,157,.22)}.sr-peak.r{background:rgba(255,56,100,.22)}
-    .sr-cur{position:absolute;top:0;bottom:0;left:0;border-radius:999px}.sr-cur.s{background:linear-gradient(90deg,#059669,#00ff9d)}.sr-cur.r{background:linear-gradient(90deg,#be123c,#ff3864)}
-    .sr-open{position:absolute;top:-1px;bottom:-1px;width:2px;background:#fde047;z-index:3}
-    .trap-pill{margin-top:6px;display:inline-flex;font-size:.67rem;font-weight:800;padding:2px 8px;border-radius:999px}
-    .trap-pill.cu{background:rgba(0,255,157,.18);color:#6ee7b7;border:1px solid rgba(0,255,157,.5)}.trap-pill.pu{background:rgba(255,56,100,.2);color:#fda4af;border:1px solid rgba(255,56,100,.55)}
-
+    .oc-card.mcx{border-color:rgba(245,158,11,.36)}
     .oc-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:.71rem;color:var(--muted);margin-bottom:10px;padding:7px 11px;background:rgba(2,6,23,.65);border:1px solid rgba(0,240,255,.18);border-radius:10px}
     .lg-dot{display:inline-block;width:12px;height:8px;border-radius:3px;vertical-align:middle;margin-right:4px}
     .oc-bars-box{background:rgba(2,6,23,.72);border:1px solid rgba(0,240,255,.22);border-radius:14px;padding:10px 12px;margin-bottom:13px;overflow-x:auto}
@@ -190,7 +191,6 @@
     .bn{padding:11px 13px;border-radius:12px;font-size:.8rem;font-weight:700}.bn.bu{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(6,78,59,.35));border:1px solid rgba(0,255,157,.45);color:#a7f3d0}.bn.be{background:linear-gradient(135deg,rgba(244,63,94,.22),rgba(136,19,55,.35));border:1px solid rgba(255,56,100,.45);color:#fecdd3}
     .hm{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
     .ht{border-radius:13px;padding:11px 12px;cursor:pointer;border:1px solid rgba(255,255,255,.2);box-shadow:0 6px 0 rgba(2,6,23,.92)}.ht.sel{outline:2px solid var(--cyan)}
-    .fresh15{display:inline-block;margin-top:4px;padding:2px 6px;border-radius:6px;font-size:.66rem;font-weight:800;background:rgba(2,6,23,.52)}
 
     .subtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:8px}
     .stab{flex:0 0 auto;border:1px solid rgba(0,240,255,.26);background:rgba(15,23,42,.92);color:#cbd5e1;padding:8px 13px;border-radius:11px;font-weight:700;font-size:.78rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -253,47 +253,66 @@
   </div>
 </div>
 
-<!-- ==================== LOGIN & SELF-SIGNUP SCREEN ==================== -->
+<!-- ==================== LOGIN, FREE TRIAL & COUPON SIGNUP ==================== -->
 <div id="loginScreen" class="login-wrap">
   <div id="loginCard" class="login-card">
     <img src="/icon.svg" alt="MF" class="brand-logo" style="width:52px;height:52px;margin-bottom:7px"/>
     <h1 style="font-family:'Orbitron',sans-serif;font-size:1.18rem;background:linear-gradient(90deg,#fff,#00f0ff,#00ff9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent">MONEYFLOW 3D</h1>
-    <p style="font-size:.75rem;color:var(--muted);margin-top:3px">v22.0 Strategy Terminal • Created by R.Modak</p>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:3px">v22.1 Strategy Terminal • Created by R.Modak</p>
     <div class="ltabs">
       <button id="ltUser" class="ltb on" onclick="setLoginMode('user')">👤 Login</button>
-      <button id="ltSignup" class="ltb" onclick="setLoginMode('signup')">📝 Sign Up / Renew</button>
+      <button id="ltSignup" class="ltb" onclick="setLoginMode('signup')">📝 Sign Up / Trial</button>
       <button id="ltAdmin" class="ltb" onclick="setLoginMode('admin')">🔐 Admin</button>
     </div>
+
     <div id="userLoginForm" style="display:grid;gap:10px">
       <input id="lUser" class="ibx" placeholder="Username" autocomplete="username"/>
       <input id="lPass" type="password" class="ibx" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()"/>
       <button class="btn btn-b" style="width:100%;justify-content:center;margin-top:4px;padding:10px" onclick="doLogin()">🔓 Login to Portal</button>
     </div>
+
     <div id="adminLoginForm" style="display:none;gap:10px">
       <input id="lPin" type="password" class="ibx" placeholder="Enter Admin PIN" onkeydown="if(event.key==='Enter') doLogin()"/>
       <button class="btn btn-b" style="width:100%;justify-content:center;margin-top:4px;padding:10px" onclick="doLogin()">🔐 Admin Login</button>
     </div>
+
     <div id="signupForm" style="display:none">
       <div id="suPausedMsg" style="display:none;padding:12px;border-radius:11px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.45);color:#fde68a;font-size:.8rem">Self-signup is currently paused.</div>
       <div id="suBody">
         <div class="su-type">
-          <button id="suTypeNew" class="tkf on" style="padding:7px" onclick="setSuType('NEW')">✨ New Account</button>
-          <button id="suTypeRen" class="tkf" style="padding:7px" onclick="setSuType('RENEW')">🔄 Renew Existing</button>
+          <button id="suTypeNew" class="tkf on" style="padding:7px" onclick="setSuType('NEW')">✨ New Plan</button>
+          <button id="suTypeRen" class="tkf" style="padding:7px" onclick="setSuType('RENEW')">🔄 Renew</button>
+          <button id="suTypeTrial" class="tkf" style="padding:7px;display:none;border-color:rgba(0,255,157,.55);color:#6ee7b7" onclick="setSuType('TRIAL')">🎁 Free Trial</button>
         </div>
-        <div style="font-size:.72rem;color:#7dd3fc;font-weight:700;text-align:left;margin-top:4px">1. Choose Your Plan:</div>
-        <div id="suPlanGrid" class="plan-grid"><div style="color:var(--muted);font-size:.78rem">Loading plans...</div></div>
-        <div id="suQrBox" class="qr-box" style="display:none">
-          <img id="suQrImg" class="qr-img" alt="UPI QR"/>
-          <div style="flex:1;min-width:190px;font-size:.76rem;line-height:1.55">
-            <div style="font-size:.86rem;font-weight:800;color:#00ff9d" id="suPayAmt">Pay ₹0 via UPI</div>
-            <div style="color:#cbd5e1;margin-top:2px">UPI ID: <b id="suUpiTxt" style="color:var(--cyan)">—</b></div>
-            <div id="suSupportTxt" style="color:var(--muted);font-size:.7rem;margin-top:2px"></div>
-            <div class="row" style="margin-top:8px">
-              <a id="suUpiLink" class="btn btn-g" style="padding:6px 10px;font-size:.72rem" href="#">📱 Pay in UPI App</a>
-              <button class="ib" style="padding:6px 9px;font-size:.72rem" onclick="copyUpiId()">📋 Copy UPI</button>
+
+        <div id="suTrialBox" class="trial-hero" style="display:none"></div>
+
+        <div id="suPaidWrap">
+          <div style="font-size:.72rem;color:#7dd3fc;font-weight:700;text-align:left;margin-top:4px">1. Choose Your Plan:</div>
+          <div id="suPlanGrid" class="plan-grid"><div style="color:var(--muted);font-size:.78rem">Loading plans...</div></div>
+
+          <div id="suCouponBox" style="display:none;text-align:left">
+            <div class="cpn-row">
+              <input id="suCouponIn" class="ibx" style="text-transform:uppercase;padding:7px 9px;font-size:.78rem" placeholder="Have a Coupon Code? (e.g. WELCOME100)"/>
+              <button id="btnApplyCpn" class="btn btn-p" style="padding:7px 12px;white-space:nowrap" onclick="applyCouponCode()">🏷️ Apply</button>
+            </div>
+            <div id="suCouponMsg" style="font-size:.73rem;min-height:15px;margin-bottom:4px"></div>
+          </div>
+
+          <div id="suQrBox" class="qr-box" style="display:none">
+            <img id="suQrImg" class="qr-img" alt="UPI QR"/>
+            <div style="flex:1;min-width:190px;font-size:.76rem;line-height:1.55">
+              <div style="font-size:.88rem;font-weight:800;color:#00ff9d" id="suPayAmt">Pay ₹0 via UPI</div>
+              <div style="color:#cbd5e1;margin-top:2px">UPI ID: <b id="suUpiTxt" style="color:var(--cyan)">—</b></div>
+              <div id="suSupportTxt" style="color:var(--muted);font-size:.7rem;margin-top:2px"></div>
+              <div class="row" style="margin-top:8px">
+                <a id="suUpiLink" class="btn btn-g" style="padding:6px 10px;font-size:.72rem" href="#">📱 Pay in UPI App</a>
+                <button class="ib" style="padding:6px 9px;font-size:.72rem" onclick="copyUpiId()">📋 Copy UPI</button>
+              </div>
             </div>
           </div>
         </div>
+
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-top:8px">
           <input id="suUser" class="ibx" placeholder="Desired Username (no spaces)"/>
           <input id="suPass" type="password" class="ibx" placeholder="Create Password (min 4 chars)"/>
@@ -350,7 +369,7 @@
   </nav>
   <button id="snChangePw" class="ib" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();openPwModal()">🔑 Change Password</button>
   <button id="snSwitchMkt" class="ib swm" style="display:none;justify-content:center;width:100%" onclick="openMarketHub()">🔄 Switch Market Hub</button>
-  <div class="sn-foot">MoneyFlow v22.0 • Created by R.Modak</div>
+  <div class="sn-foot">MoneyFlow v22.1 • Created by R.Modak</div>
 </aside>
 
 <!-- ==================== MOBILE BOTTOM BAR ==================== -->
@@ -374,16 +393,19 @@
       <div><h1>MONEYFLOW 3D</h1><div class="brand-sub"><span class="pulse"></span><span id="lastScanTime">Syncing...</span></div></div>
     </div>
     <div class="row">
-      <button id="btnSwitchMkt" class="ib swm" style="display:none" onclick="openMarketHub()">🔄 Switch Market</button>
+      <span id="istClockPill" class="clock-pill">🕒 --:--:-- IST</span>
+      <span id="cd5mPill" class="cd-pill" style="display:none" title="Time left in current 5-minute candle">⏳ 5m: --:--</span>
+      <button id="btnSwitchMkt" class="ib swm" style="display:none" onclick="openMarketHub()">🔄 Switch</button>
       <span id="curMktPill" class="pill api">🇮🇳 NSE</span>
       <span id="curTabBadge" class="pill" style="border-color:rgba(0,240,255,.45);color:var(--cyan)">💰 Smart Money Flow</span>
       <span id="mktStatusBadge" class="pill">OPEN</span>
       <span id="userPill" class="pill">👤 --</span>
       <span id="tokBadge" class="pill" style="display:none">Token: --</span>
       <button id="btnChangePw" class="ib" style="display:none" onclick="openPwModal()" title="Change My Password">🔑 PW</button>
-      <button id="voiceBtn" class="ib" onclick="toggleVoice()">🔇 Voice OFF</button>
-      <button class="ib" onclick="loadData(true)">🔄 Refresh</button>
-      <button class="ib" style="border-color:rgba(255,56,100,.5);color:#fda4af" onclick="logout()">🚪 Logout</button>
+      <button id="notifBtn" class="ib" onclick="toggleBrowserNotif()" title="Browser Signal Notifications">🔕 Alerts</button>
+      <button id="voiceBtn" class="ib" onclick="toggleVoice()">🔇 Voice</button>
+      <button class="ib" onclick="loadData(true)">🔄</button>
+      <button class="ib" style="border-color:rgba(255,56,100,.5);color:#fda4af" onclick="logout()">🚪</button>
     </div>
   </header>
 
@@ -437,7 +459,7 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 2: ACTIVE SIGNAL (5M — PURE 3 STRATEGIES) ==================== -->
+  <!-- ==================== TAB 2: ACTIVE SIGNAL (5M) ==================== -->
   <section id="tab-active" class="tp">
     <div class="card">
       <div class="ct">
@@ -454,7 +476,6 @@
       <div id="actChips" class="chips">
         <button class="chip" data-chip="topGrade" onclick="toggleChip('topGrade',this)">🔥 A+ / A Only</button>
         <button class="chip" data-chip="entered" onclick="toggleChip('entered',this)">🎯 Entered / Active</button>
-        <button class="chip" data-chip="last15" onclick="toggleChip('last15',this)">⏱️ Last 15 Min</button>
         <button id="chipAiPass" class="chip ai-ch" data-chip="aiPass" style="display:none" onclick="toggleChip('aiPass',this)">🤖 AI High Prob</button>
         <button id="chipAiBlk" class="chip ai-ch" data-chip="aiBlk" style="display:none" onclick="toggleChip('aiBlk',this)">🚫 Stealth Hidden</button>
         <button class="chip clr" id="clrChipsBtn" style="display:none" onclick="clearAllChips()">✕ Reset</button>
@@ -471,7 +492,7 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 3: SWING SIGNAL (1D MONEYFLOW PRO + 5 EMA + LIVE P&L) ==================== -->
+  <!-- ==================== TAB 3: SWING SIGNAL (1D) ==================== -->
   <section id="tab-swing" class="tp">
     <div class="card">
       <div class="ct">
@@ -484,12 +505,9 @@
         </div>
       </div>
       <div class="tw"><table><thead><tr>
-        <th onclick="setSort('swg','Candle_Date')">Signal Date</th>
-        <th onclick="setSort('swg','Symbol')">Symbol</th>
-        <th onclick="setSort('swg','Type')">Type</th>
-        <th onclick="setSort('swg','Setup_Score')">Grade</th>
-        <th id="thSwgAi1" style="display:none;color:#d8b4fe">🤖 AI %</th>
-        <th id="thSwgAi2" style="display:none;color:#d8b4fe">AI Note</th>
+        <th onclick="setSort('swg','Candle_Date')">Signal Date</th><th onclick="setSort('swg','Symbol')">Symbol</th>
+        <th onclick="setSort('swg','Type')">Type</th><th onclick="setSort('swg','Setup_Score')">Grade</th>
+        <th id="thSwgAi1" style="display:none;color:#d8b4fe">🤖 AI %</th><th id="thSwgAi2" style="display:none;color:#d8b4fe">AI Note</th>
         <th>Sector</th><th>Side</th><th>Signal Close</th><th>5 EMA Entry</th><th>Status</th>
         <th>Live LTP</th><th>Live P&amp;L</th><th onclick="setSort('swg','Max_Move_Pts')">Max Move</th>
         <th>SL</th><th>TP 1</th><th>TP 2</th>
@@ -497,7 +515,7 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 4: OPTION CHAIN (WITH DELTA & IV COLUMNS) ==================== -->
+  <!-- ==================== TAB 4: OPTION CHAIN (DELTA & IV) ==================== -->
   <section id="tab-oc" class="tp">
     <div class="card">
       <div class="ct"><span id="ocCardTitle">📐 Option Chain — 3-Layer OI, Delta &amp; IV</span><div class="row"><span id="ocLiveStatus" class="pill open">1m OI Ready</span><button class="ib" onclick="pollLiveOi(true)">⚡ Refresh 1m OI</button><select id="ocSymSel" class="ib" onchange="renderOcTable()"></select></div></div>
@@ -518,26 +536,102 @@
   <section id="tab-admin" class="tp">
     <div id="unmappedBox" style="display:none"></div>
 
-    <!-- ADMIN STRATEGY MANAGER (RED BAR / EARLY BIRD / MID-DAY) -->
-    <div class="card strat-card">
-      <div class="ct">
-        <span>🎯 Strategy Manager — 5M Exclusive Strategies (Red Bar, Early Bird, Mid-Day)</span>
-        <button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Strategies</button>
+    <!-- REVENUE, ONLINE USERS & EXPIRING-SOON MINI-DASHBOARD -->
+    <div class="card pay-card">
+      <div class="ct"><span>💼 Business &amp; Revenue Overview (Live)</span><button class="ib" onclick="refreshAdminDash()">🔄 Refresh Metrics</button></div>
+      <div class="g4" style="margin-bottom:6px">
+        <div class="kpi"><div class="kl">💰 This Month Revenue</div><div id="revMonthVal" class="kv up">₹0</div><div id="revTotalSub" class="ks">Total All-Time: ₹0</div></div>
+        <div class="kpi"><div class="kl">👥 Active Users</div><div id="revActiveVal" class="kv" style="color:var(--cyan)">0</div><div id="revOnlineSub" class="ks">🟢 0 Online Now</div></div>
+        <div class="kpi"><div class="kl">⏳ Expiring ≤ 7 Days</div><div id="revExpVal" class="kv nt">0</div><div class="ks">Send WA reminders below</div></div>
+        <div class="kpi"><div class="kl">💳 Pending Requests</div><div id="revPendVal" class="kv" style="color:#e9d5ff">0</div><div class="ks">Paid &amp; Trial approvals</div></div>
       </div>
+      <div id="expSoonList" class="exp-soon-wrap"></div>
+    </div>
+
+    <!-- ADMIN STRATEGY MANAGER -->
+    <div class="card strat-card">
+      <div class="ct"><span>🎯 Strategy Manager — 5M Exclusive Strategies (Red Bar, Early Bird, Mid-Day)</span><button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Strategies</button></div>
       <div id="stratManagerGrid" class="strat-grid"></div>
+    </div>
+
+    <!-- FREE TRIAL SWITCH & DYNAMIC COUPON CODE MANAGER -->
+    <div class="card pay-card">
+      <div class="ct">
+        <span>🎁 Free Trial Control &amp; Dynamic Coupon Code Manager</span>
+        <div class="row">
+          <button class="ib" onclick="addCouponRow()">➕ Add Coupon</button>
+          <button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Trial &amp; Coupons</button>
+        </div>
+      </div>
+      <div class="chk-row" style="border-color:rgba(0,255,157,.32)">
+        <label><input id="gTrialEn" type="checkbox"/><span><b>Enable Free Trial on Sign-Up Page (1 Trial / Phone)</b></span></label>
+      </div>
+      <div class="cfg-grid">
+        <div class="fld">
+          <label>Trial Activation Mode</label>
+          <select id="gTrialMode" class="ibx">
+            <option value="MANUAL">🔐 Manual (Admin Approval)</option>
+            <option value="AUTO">⚡ Auto-Activate (Instant)</option>
+          </select>
+        </div>
+        <div class="fld"><label>Trial Validity (Days)</label><input id="gTrialDays" type="number" min="1" max="30" class="ibx" value="3"/></div>
+        <div class="fld">
+          <label>Trial Market Access</label>
+          <select id="gTrialMkt" class="ibx">
+            <option value="NSE">🇮🇳 NSE Only</option>
+            <option value="MCX">🛢️ MCX Only</option>
+            <option value="BOTH">🌐 Both (NSE + MCX)</option>
+          </select>
+        </div>
+      </div>
+      <div style="font-size:.74rem;color:#7dd3fc;font-weight:700;margin:6px 0">🏷️ Discount Coupon Codes (Create, Edit or Toggle Active ON/OFF Anytime):</div>
+      <div class="tw"><table><thead><tr>
+        <th>Coupon Code</th><th>Discount Type</th><th>Value (₹ / %)</th><th>Min Plan ₹</th><th>Expiry (Optional)</th><th>Active</th><th>Del</th>
+      </tr></thead><tbody id="couponsEditorBody"></tbody></table></div>
+    </div>
+
+    <!-- PENDING PAYMENT & TRIAL REQUESTS -->
+    <div class="card pay-card">
+      <div class="ct"><span>💳 Payment &amp; Trial Requests <span id="pendReqBadge" class="pill open">0 Pending</span></span><button class="ib" onclick="loadSignupReqs()">🔄 Refresh</button></div>
+      <div class="tw"><table><thead><tr><th>Status</th><th>Type</th><th>Username</th><th>Phone</th><th>Plan</th><th>Days</th><th>Paid ₹</th><th>Coupon</th><th>UTR</th><th>Time</th><th>Actions</th></tr></thead><tbody id="reqsBody"></tbody></table></div>
+    </div>
+
+    <!-- DYNAMIC PLANS & UPI -->
+    <div class="card pay-card">
+      <div class="ct"><span>📦 Subscription Plans &amp; UPI Settings</span><div class="row"><button class="ib" onclick="addPlanRow()">➕ Add Plan</button><button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Plans</button></div></div>
+      <div class="chk-row"><label><input id="gSignupEn" type="checkbox"/><span><b>Enable Public Sign-Up / Renewal Page</b></span></label></div>
+      <div class="cfg-grid">
+        <div class="fld"><label>UPI ID</label><input id="gUpiId" class="ibx"/></div>
+        <div class="fld"><label>Payee Name</label><input id="gUpiName" class="ibx"/></div>
+        <div class="fld"><label>Support Phone / WA</label><input id="gSupCon" class="ibx"/></div>
+      </div>
+      <div class="tw"><table><thead><tr><th>Plan Name</th><th>Access</th><th>Days</th><th>Price (₹)</th><th>Active</th><th>Del</th></tr></thead><tbody id="plansEditorBody"></tbody></table></div>
+    </div>
+
+    <!-- USER ACCESS MANAGER WITH LIVE ONLINE TRACKER (LAST SEEN + DURATION) -->
+    <div class="card">
+      <div class="ct"><span>👥 User Access Manager (Online Status • Last Seen • Duration • Reset • WA)</span><button class="ib" onclick="loadUsers()">🔄 Refresh</button></div>
+      <div class="cfg-grid" style="margin-bottom:10px">
+        <div class="fld"><label>Username</label><input id="nuName" class="ibx" placeholder="trader01"/></div>
+        <div class="fld"><label>Password</label><input id="nuPass" class="ibx" placeholder="Min 4 chars"/></div>
+        <div class="fld"><label>Phone (WhatsApp)</label><input id="nuPhone" class="ibx" placeholder="10-digit"/></div>
+        <div class="fld"><label>Access</label><select id="nuMkt" class="ibx"><option value="BOTH">🌐 Both</option><option value="NSE">🇮🇳 NSE</option><option value="MCX">🛢️ MCX</option></select></div>
+        <div class="fld"><label>Expiry</label><input id="nuExp" type="date" class="ibx"/></div>
+        <div class="fld" style="display:flex;align-items:flex-end"><button class="btn btn-g" style="width:100%;justify-content:center" onclick="addUser()">➕ Add User</button></div>
+      </div>
+      <div class="tw"><table><thead><tr>
+        <th>Username</th><th>Status</th><th>Online / Last Seen</th><th>Duration (Last / Today)</th><th>Access</th><th>Expiry</th><th>Note</th><th>Actions</th>
+      </tr></thead><tbody id="usersBody"></tbody></table></div>
     </div>
 
     <!-- BROADCAST NOTICE BANNER & SEPARATE NSE/MCX RISK -->
     <div class="card">
-      <div class="ct">
-        <span>📢 Broadcast Notice Banner &amp; Separate NSE / MCX Risk Controls</span>
-        <button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save &amp; Sync Globally</button>
-      </div>
+      <div class="ct"><span>📢 Broadcast Notice &amp; Separate NSE / MCX Risk Controls</span><button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Globally</button></div>
       <div class="chk-row">
         <label><input id="gNotEn" type="checkbox"/><span><b>Show Broadcast Notice Banner to All Users</b></span></label>
         <select id="gNotType" class="srch"><option value="INFO">ℹ️ Info (Blue)</option><option value="WARN">⚠️ Warning (Yellow)</option><option value="ALERT">🚨 Alert (Red)</option></select>
       </div>
-      <input id="gNotTxt" class="ibx" style="margin-bottom:12px" placeholder="Type notice message (e.g. Tomorrow is Market Holiday / Maintenance from 8 PM)..."/>
+      <input id="gNotTxt" class="ibx" style="margin-bottom:12px" placeholder="Notice message (e.g. Holiday alert / Update note)..."/>
       <div class="cfg-grid">
         <div class="fld"><label>🇮🇳 NSE TP1 R:R</label><input id="gNseTp1" type="number" step="0.25" min="1" max="4" class="ibx"/></div>
         <div class="fld"><label>🇮🇳 NSE Early BE (R)</label><input id="gNseBe" type="number" step="0.25" min="0" max="3" class="ibx"/></div>
@@ -559,24 +653,6 @@
         <label><input id="gStAlert" type="checkbox"/><span>TG TP/SL/BE</span></label>
         <label><input id="gEodSum" type="checkbox"/><span>TG EOD Summary</span></label>
       </div>
-    </div>
-
-    <!-- PENDING PAYMENT & SIGNUP REQUESTS (WITH 1-CLICK WHATSAPP) -->
-    <div class="card pay-card">
-      <div class="ct"><span>💳 Pending Payment &amp; Sign-Up Requests <span id="pendReqBadge" class="pill open">0 Pending</span></span><button class="ib" onclick="loadSignupReqs()">🔄 Refresh</button></div>
-      <div class="tw"><table><thead><tr><th>Status</th><th>Type</th><th>Username</th><th>Phone</th><th>Plan</th><th>Days</th><th>Amt</th><th>UTR</th><th>Time</th><th>Actions</th></tr></thead><tbody id="reqsBody"></tbody></table></div>
-    </div>
-
-    <!-- DYNAMIC PLANS & UPI -->
-    <div class="card pay-card">
-      <div class="ct"><span>📦 Subscription Plans &amp; UPI Settings</span><div class="row"><button class="ib" onclick="addPlanRow()">➕ Add Plan</button><button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Plans</button></div></div>
-      <div class="chk-row"><label><input id="gSignupEn" type="checkbox"/><span><b>Enable Public Sign-Up / Renewal Page</b></span></label></div>
-      <div class="cfg-grid">
-        <div class="fld"><label>UPI ID</label><input id="gUpiId" class="ibx"/></div>
-        <div class="fld"><label>Payee Name</label><input id="gUpiName" class="ibx"/></div>
-        <div class="fld"><label>Support Phone / WA</label><input id="gSupCon" class="ibx"/></div>
-      </div>
-      <div class="tw"><table><thead><tr><th>Plan Name</th><th>Access</th><th>Days</th><th>Price (₹)</th><th>Active</th><th>Del</th></tr></thead><tbody id="plansEditorBody"></tbody></table></div>
     </div>
 
     <!-- STEALTH AI & SL POST-MORTEM -->
@@ -623,20 +699,6 @@
       </div>
     </div>
 
-    <!-- USER ACCESS MANAGER (WITH 1-CLICK WHATSAPP & RESET SESSION) -->
-    <div class="card">
-      <div class="ct"><span>👥 User Access Manager (Auto-Kick + Reset + WhatsApp)</span><button class="ib" onclick="loadUsers()">🔄 Refresh</button></div>
-      <div class="cfg-grid" style="margin-bottom:10px">
-        <div class="fld"><label>Username</label><input id="nuName" class="ibx" placeholder="trader01"/></div>
-        <div class="fld"><label>Password</label><input id="nuPass" class="ibx" placeholder="Min 4 chars"/></div>
-        <div class="fld"><label>Phone (WhatsApp)</label><input id="nuPhone" class="ibx" placeholder="10-digit"/></div>
-        <div class="fld"><label>Access</label><select id="nuMkt" class="ibx"><option value="BOTH">🌐 Both</option><option value="NSE">🇮🇳 NSE</option><option value="MCX">🛢️ MCX</option></select></div>
-        <div class="fld"><label>Expiry</label><input id="nuExp" type="date" class="ibx"/></div>
-        <div class="fld" style="display:flex;align-items:flex-end"><button class="btn btn-g" style="width:100%;justify-content:center" onclick="addUser()">➕ Add User</button></div>
-      </div>
-      <div class="tw"><table><thead><tr><th>Username</th><th>Status</th><th>Session / Device</th><th>Access</th><th>Expiry</th><th>Note</th><th>Actions</th></tr></thead><tbody id="usersBody"></tbody></table></div>
-    </div>
-
     <div class="card">
       <div class="row" style="margin-bottom:10px">
         <input id="qJ" class="srch" placeholder="Search symbol..." oninput="renderJ()"/>
@@ -651,18 +713,21 @@
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Portal v22.0 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
+  <footer class="foot">MoneyFlow Portal v22.1 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
 </div>
 <div id="toast" class="toast"></div>
 <script>
 let sess = JSON.parse(sessionStorage.getItem("mf_sess16") || "null");
 let curMarket = sessionStorage.getItem("mf_mkt20") || "";
-let loginMode = "user", suType = "NEW", pubPlans = null, selPlanId = "", adminPlans = [], adminStrats = {};
+let loginMode = "user", suType = "NEW", pubPlans = null, selPlanId = "", appliedCpn = null;
+let adminPlans = [], adminCoupons = [], adminStrats = {}, adminUsersCache = [], adminReqsCache = [];
 let P = null, Q = {}, PQ = {}, C = null, lastCfgVer = 0, lastTvVer = 0;
 let drillSec = null, drillMode = "SECTOR", lastTkSig = "", qLoaded = false, lastTickIst = "--";
 let J = [], secChart = null, mfTrendChart = null, donut = null, curSecs = [], selectedOcSym = "", sideCloseTimer = null;
-let actTypeTab = "ALL", actChips = { topGrade:false, entered:false, last15:false, aiPass:false, aiBlk:false };
-let voiceEnabled = localStorage.getItem("mf_voice17") === "1", hydratedOnce = false, lastPmRaw = "", scanPollTimer = null, scanPollLeft = 0;
+let actTypeTab = "ALL", actChips = { topGrade:false, entered:false, aiPass:false, aiBlk:false };
+let voiceEnabled = localStorage.getItem("mf_voice17") === "1";
+let notifEnabled = localStorage.getItem("mf_notif22") === "1";
+let hydratedOnce = false, lastPmRaw = "";
 const seenSigStatus = new Map(), newSigUntil = new Map();
 let sorts = { rv:{k:"RVOL",d:-1}, dr:{k:"RVOL",d:-1}, act:{k:"Timestamp_IST",d:-1}, swg:{k:"Candle_Date",d:-1}, j:{k:"Date_IST",d:-1} };
 
@@ -685,6 +750,7 @@ function getTabLabel(n) { return n==="sector" ? (curMarket==="MCX"?"🛢️ MCX 
 const toastMsg = (m, ms = 3500) => { toast.textContent = m; toast.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => toast.style.display = "none", ms); };
 const escHtml = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" })[m]);
 const waUrl = (ph, msg) => { let d = String(ph||"").replace(/\D/g,""); if (!d) return ""; if (d.length === 10) d = "91" + d; return `https://wa.me/${d}?text=${encodeURIComponent(msg)}`; };
+const fmtDur = mins => { const m = Math.max(0, Math.round(Number(mins||0))); if (m < 60) return `${m}m`; const h = Math.floor(m/60), r = m%60; return r ? `${h}h ${r}m` : `${h}h`; };
 const tvSym = (s, t) => { const u = String(s||"").trim().toUpperCase(); if (TVM[u]) return TVM[u]; if (u.includes("(MCX)") || t === "COMMODITY") return `MCX:${u.replace("(MCX)","").trim().split(/\s+/)[0]}1!`; return "NSE:" + u.replace(/[&-]/g,"_"); };
 const openTv = (s, t, iv="5") => { const l = (C?.tv_layout||"").trim().replace(/^\/|\/$/g,""); window.open(`${l?`https://www.tradingview.com/chart/${l}/`:"https://www.tradingview.com/chart/"}?symbol=${encodeURIComponent(tvSym(s,t))}&interval=${iv}`,"_blank","noopener,noreferrer"); };
 const gradeTag = (g, sc) => { const x = String(g||"").toUpperCase(); return !x ? "—" : x==="TV" ? `<span class="tag tv">TV</span>` : `<span class="tag ${x==="A+"?"ga":(x==="A"?"gb":"gc")}">${x} ${sc||""}</span>`; };
@@ -701,20 +767,117 @@ const stBadge = s => {
   return `<span class="tag run">${u==="WAIT 5 EMA"?"WAIT 5 EMA":"WAIT ENTRY"}</span>`;
 };
 const fmtOi = v => { const n = Number(v||0); return (n>0?"+":"") + n.toLocaleString("en-IN"); };
-const fmtShortOi = v => { const n = Number(v||0); return n>=1e7?(n/1e7).toFixed(2)+"Cr":n>=1e5?(n/1e5).toFixed(1)+"L":n>=1e3?(n/1e3).toFixed(1)+"K":String(Math.round(n)); };
 const setSort = (tbl, k) => { const o = sorts[tbl]; o.d = o.k===k?-o.d:-1; o.k = k; ({ rv:renderTopRvol, dr:renderDrill, act:renderActive, swg:renderSwing, j:renderJ })[tbl](); };
 const sortArr = (arr, tbl) => { const { k, d } = sorts[tbl]; return [...arr].sort((a,b) => { const va=a[k],vb=b[k],na=parseFloat(va),nb=parseFloat(vb); return (!isNaN(na)&&!isNaN(nb)&&va!==""&&vb!=="") ? (na-nb)*d : String(va||"").localeCompare(String(vb||""))*d; }); };
 function renderMarkdownLite(md) { return escHtml(md||"").split(/\r?\n/).map(ln => ln.startsWith("#") ? `<h3>${ln.replace(/^#+\s*/,"")}</h3>` : ln.startsWith("-") ? `<li>${ln.slice(1).trim()}</li>` : `<p>${ln}</p>`).join(""); }
 
+// --- LIVE IST CLOCK + 5-MINUTE CANDLE COUNTDOWN ---
+function tickLiveIstClock() {
+  if (!window.istClockPill) return;
+  const d = new Date(Date.now() + 5.5 * 3600000);
+  const h24 = d.getUTCHours(), mn = d.getUTCMinutes(), sc = d.getUTCSeconds();
+  const ap = h24 >= 12 ? "PM" : "AM", h12 = h24 % 12 || 12;
+  istClockPill.textContent = `🕒 ${String(h12).padStart(2,"0")}:${String(mn).padStart(2,"0")}:${String(sc).padStart(2,"0")} ${ap} IST`;
+
+  const wk = d.getUTCDay() === 0 || d.getUTCDay() === 6;
+  const hhmm = String(h24).padStart(2,"0") + ":" + String(mn).padStart(2,"0");
+  const nseOpen = !wk && hhmm >= (C?.nse_open || "09:15") && hhmm <= (C?.nse_close || "15:30");
+  const mcxOpen = !wk && hhmm >= (C?.mcx_open || "09:00") && hhmm <= (C?.mcx_close || "23:55");
+  const activeOpen = curMarket === "MCX" ? mcxOpen : nseOpen;
+  if (activeOpen) {
+    const remTotal = (5 - (mn % 5)) * 60 - sc;
+    const remM = Math.floor(remTotal / 60), remS = remTotal % 60;
+    cd5mPill.style.display = "inline-block";
+    cd5mPill.textContent = `⏳ 5m: ${String(remM).padStart(2,"0")}:${String(remS).padStart(2,"0")}`;
+    cd5mPill.classList.toggle("hot", remTotal <= 15);
+  } else {
+    cd5mPill.style.display = "none";
+  }
+}
+
+// --- BROWSER PUSH NOTIFICATIONS & VOICE ALERTS ---
+function updateNotifBtn() {
+  if (!window.notifBtn) return;
+  const ok = notifEnabled && ("Notification" in window) && Notification.permission === "granted";
+  notifBtn.textContent = ok ? "🔔 Alerts ON" : "🔕 Alerts";
+  notifBtn.classList.toggle("von", ok);
+}
+async function toggleBrowserNotif() {
+  if (!("Notification" in window)) { toastMsg("Browser notifications not supported on this device."); return; }
+  if (notifEnabled && Notification.permission === "granted") {
+    notifEnabled = false; localStorage.setItem("mf_notif22", "0"); updateNotifBtn(); toastMsg("🔕 Browser Notifications OFF"); return;
+  }
+  const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+  if (perm === "granted") {
+    notifEnabled = true; localStorage.setItem("mf_notif22", "1"); updateNotifBtn();
+    toastMsg("🔔 Browser Signal Notifications ON!");
+    try { new Notification("MoneyFlow 3D Alerts Active", { body: "You will be notified immediately on new 5M strategy signals.", icon: "/icon.svg" }); } catch (e) {}
+  } else {
+    notifEnabled = false; localStorage.setItem("mf_notif22", "0"); updateNotifBtn();
+    toastMsg("Please allow notification permission in browser settings.");
+  }
+}
+function fireBrowserNotif(title, body) {
+  if (!notifEnabled || !("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    const n = new Notification(title, { body, icon: "/icon.svg", tag: title });
+    n.onclick = () => { window.focus(); swTab("active"); n.close(); };
+  } catch (e) {}
+}
+function beep() {
+  if (!C?.default_audio_alert) return;
+  try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = 880; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(0.14, ctx.currentTime); o.start(); o.stop(ctx.currentTime + 0.18); } catch (e) {}
+}
+function updateVoiceBtn() { if (!window.voiceBtn) return; voiceBtn.textContent = voiceEnabled ? "🔊 Voice" : "🔇 Voice"; voiceBtn.classList.toggle("von", voiceEnabled); }
+function speakAlert(t) { if (!voiceEnabled || !("speechSynthesis" in window)) return; try { const u = new SpeechSynthesisUtterance(String(t||"").replace(/\(MCX\)/gi,"MCX")); u.lang="en-IN"; window.speechSynthesis.speak(u); } catch (e) {} }
+function toggleVoice() { voiceEnabled = !voiceEnabled; localStorage.setItem("mf_voice17", voiceEnabled?"1":"0"); updateVoiceBtn(); toastMsg(voiceEnabled?"🔊 Voice ON":"🔇 Voice OFF"); }
+
+function trackSignalNotifications(sigs) {
+  const now = Date.now(), freshMsgs = [];
+  for (const s of (sigs || [])) {
+    const uid = s.Signal_ID || s.id || `${s.Symbol}|${s.Side}|${s.Candle_IST}`;
+    const st = String(s.Entry_Status || "PENDING_5EMA").toUpperCase();
+    if (!hydratedOnce) { seenSigStatus.set(uid, st); continue; }
+    if (!seenSigStatus.has(uid)) {
+      seenSigStatus.set(uid, st); newSigUntil.set(uid, now + 120000);
+      if (!isStealthHiddenRow(s)) {
+        const title = `${s.Side === "BUY" ? "🟢" : "🔴"} ${s.Symbol} — ${s.Side} (${s.Strategy || "5M"})`;
+        const body = `Entry: ${s.Entry_Price_5EMA || s.Signal_Price} | SL: ${s.SL} | TP1: ${s.TP1}`;
+        fireBrowserNotif(title, body);
+        freshMsgs.push(`New signal. ${s.Symbol}. ${s.Side}.`);
+      }
+    } else if (seenSigStatus.get(uid) !== st) {
+      seenSigStatus.set(uid, st);
+      if (["ENTERED","TP 1 HIT","TP 2 HIT","EMA10 EXIT"].includes(st) && !isStealthHiddenRow(s)) {
+        newSigUntil.set(uid, now + 120000);
+        fireBrowserNotif(`⚡ ${s.Symbol}: ${st}`, `Side: ${s.Side} | Entry: ${s.Entry_Price_5EMA} | SL: ${s.SL}`);
+        freshMsgs.push(`${s.Symbol} ${st}.`);
+      }
+    }
+  }
+  hydratedOnce = true;
+  if (freshMsgs.length) { beep(); speakAlert(freshMsgs.slice(0,2).join(" ")); }
+}
+
+// --- USER HEARTBEAT (ONLINE TRACKER: 10m PING + TAB CLOSE sendBeacon) ---
+function sendUserHeartbeat(ev = "ping") {
+  if (!sess?.token || sess.role !== "user") return;
+  const payload = JSON.stringify({ action: "heartbeat", event: ev, session_token: sess.token });
+  if (ev === "unload" && navigator.sendBeacon) {
+    try { navigator.sendBeacon("/api/portal", new Blob([payload], { type: "application/json" })); return; } catch (e) {}
+  }
+  fetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${sess.token}` }, body: payload, keepalive: true }).catch(() => {});
+}
+window.addEventListener("pagehide", () => sendUserHeartbeat("unload"));
+
+// --- AI HELPERS & BANNERS ---
 function showAiCols() { return Boolean(sess?.role === "admin" && C?.ai_ml_enabled); }
 function isStealthHiddenRow(s) { return showAiCols() && String(C?.ai_ml_mode||"").toUpperCase()==="STEALTH_FILTER" && (s.AI_Stealth_Block===true || (s.AI_Win_Prob!=null && Number(s.AI_Win_Prob)<Number(C?.ai_min_win_prob??55))); }
 function aiProbBadge(s) { if (s.AI_Win_Prob==null || s.AI_Win_Prob==="") return "—"; const p = Number(s.AI_Win_Prob), thr = Number(C?.ai_min_win_prob??55); return `<span class="tag ${p>=thr+10?"ga":p>=thr?"gb":"slx"}">${p}%</span>${isStealthHiddenRow(s)?`<span class="tag hid">HID</span>`:""}`; }
 
-// --- BANNERS (BROADCAST NOTICE & 3-DAY EXPIRY REMINDER) ---
 function renderBanners() {
   if (C?.notice_enabled && C?.notice_text) {
-    noticeBanner.style.display = "flex";
-    noticeBanner.className = "notice-bar " + (C.notice_type || "INFO");
+    noticeBanner.style.display = "flex"; noticeBanner.className = "notice-bar " + (C.notice_type || "INFO");
     noticeBanner.innerHTML = `<span>${C.notice_type==="ALERT"?"🚨":C.notice_type==="WARN"?"⚠️":"📢"} ${escHtml(C.notice_text)}</span><button class="ib" style="padding:2px 7px;font-size:.68rem" onclick="noticeBanner.style.display='none'">✕</button>`;
   } else noticeBanner.style.display = "none";
 
@@ -724,7 +887,7 @@ function renderBanners() {
     const daysLeft = Math.ceil((expMs - todayMs) / 86400000);
     if (!isNaN(daysLeft) && daysLeft <= 3 && daysLeft >= 0) {
       expiryBanner.style.display = "flex";
-      expiryBanner.innerHTML = `<span>⏳ Your subscription expires in <b>${daysLeft === 0 ? "TODAY" : daysLeft + " day(s)"}</b> (${sess.expiry}). Renew early to avoid interruption!</span><button class="btn btn-g" style="padding:4px 10px;font-size:.72rem" onclick="logout('');setLoginMode('signup');setSuType('RENEW');suUser.value='${escHtml(sess.username)}'">🔄 Renew Now</button>`;
+      expiryBanner.innerHTML = `<span>⏳ Access expires in <b>${daysLeft === 0 ? "TODAY" : daysLeft + " day(s)"}</b> (${sess.expiry}). Renew early to stay connected!</span><button class="btn btn-g" style="padding:4px 10px;font-size:.72rem" onclick="logout('');setLoginMode('signup');setSuType('RENEW');suUser.value='${escHtml(sess.username)}'">🔄 Renew Now</button>`;
       return;
     }
   }
@@ -742,7 +905,58 @@ async function submitChangePw() {
   else { cpMsg.style.color="var(--red)"; cpMsg.textContent = j.error || "Failed"; }
 }
 
-// --- ADMIN STRATEGY MANAGER UI ---
+// --- ADMIN REVENUE & EXPIRING-SOON DASHBOARD ---
+function renderRevenueDashboard() {
+  if (sess?.role !== "admin") return;
+  const nowIst = new Date(Date.now() + 5.5*3600000);
+  const todayIso = nowIst.toISOString().slice(0,10), curMonth = todayIso.slice(0,7);
+  const todayMs = Date.parse(todayIso + "T00:00:00Z");
+
+  let monthRev = 0, totalRev = 0, pendCnt = 0;
+  for (const r of (adminReqsCache || [])) {
+    if (r.status === "PENDING") pendCnt++;
+    if (r.status === "APPROVED" && Number(r.price || 0) > 0) {
+      const amt = Number(r.price || 0);
+      totalRev += amt;
+      const mIso = r.approved_month_iso || "";
+      if (mIso === curMonth) monthRev += amt;
+    }
+  }
+
+  let actCnt = 0, trialAct = 0, onlCnt = 0;
+  const expSoon = [];
+  for (const u of (adminUsersCache || [])) {
+    if (u.active && !u.expired) {
+      actCnt++;
+      if (u.is_trial) trialAct++;
+      if (u.is_online) onlCnt++;
+      if (u.expiry) {
+        const dLeft = Math.ceil((Date.parse(u.expiry + "T00:00:00Z") - todayMs) / 86400000);
+        if (!isNaN(dLeft) && dLeft >= 0 && dLeft <= 7) expSoon.push({ ...u, dLeft });
+      }
+    }
+  }
+  expSoon.sort((a,b) => a.dLeft - b.dLeft);
+
+  revMonthVal.textContent = `₹${monthRev.toLocaleString("en-IN")}`;
+  revTotalSub.textContent = `All-Time Approved: ₹${totalRev.toLocaleString("en-IN")}`;
+  revActiveVal.textContent = `${actCnt}`;
+  revOnlineSub.textContent = `🟢 ${onlCnt} Online • ${actCnt - trialAct} Paid / ${trialAct} Trial`;
+  revExpVal.textContent = `${expSoon.length}`;
+  revPendVal.textContent = `${pendCnt}`;
+
+  expSoonList.innerHTML = expSoon.length
+    ? expSoon.map(u => {
+        const ph = u.phone || (String(u.note||"").match(/\b(\d{10})\b/)||[])[1] || "";
+        const msg = `Hi ${u.username}, your MoneyFlow 3D (${u.market_access}) access expires ${u.dLeft===0?"TODAY":"in "+u.dLeft+" day(s)"} (${u.expiry}). Renew on ${location.origin} to continue without interruption.`;
+        const wa = ph ? `<a class="ib wa" style="padding:2px 6px;font-size:.67rem" target="_blank" href="${waUrl(ph,msg)}">💬 Remind</a>` : "";
+        return `<div class="exp-chip"><b>${escHtml(u.username)}</b> <span style="color:#fde68a">${u.dLeft===0?"Today":u.dLeft+"d left"}</span> ${wa}</div>`;
+      }).join("")
+    : `<span style="font-size:.73rem;color:var(--muted)">✅ No active accounts expiring in the next 7 days.</span>`;
+}
+async function refreshAdminDash() { await Promise.all([loadSignupReqs(), loadUsers()]); renderRevenueDashboard(); }
+
+// --- ADMIN STRATEGY MANAGER & COUPONS EDITOR ---
 function renderStratManager() {
   const keys = ["red_bar","early_bird","mid_day"];
   stratManagerGrid.innerHTML = keys.map(k => {
@@ -769,54 +983,143 @@ function renderStratManager() {
     </div>`;
   }).join("");
 }
-function toggleStratInst(k, inst, on) {
-  const arr = new Set(adminStrats[k].instruments || []);
-  if (on) arr.add(inst); else arr.delete(inst);
-  adminStrats[k].instruments = Array.from(arr);
-}
+function toggleStratInst(k, inst, on) { const arr = new Set(adminStrats[k].instruments || []); if (on) arr.add(inst); else arr.delete(inst); adminStrats[k].instruments = Array.from(arr); }
 
-// --- VOICE & SIDEBAR ---
-function updateVoiceBtn() { if (!window.voiceBtn) return; voiceBtn.textContent = voiceEnabled ? "🔊 Voice ON" : "🔇 Voice OFF"; voiceBtn.classList.toggle("von", voiceEnabled); }
-function speakAlert(t) { if (!voiceEnabled || !("speechSynthesis" in window)) return; try { const u = new SpeechSynthesisUtterance(String(t||"").replace(/\(MCX\)/gi,"MCX")); u.lang="en-IN"; window.speechSynthesis.speak(u); } catch (e) {} }
-function toggleVoice() { voiceEnabled = !voiceEnabled; localStorage.setItem("mf_voice17", voiceEnabled?"1":"0"); updateVoiceBtn(); toastMsg(voiceEnabled?"🔊 Voice ON":"🔇 Voice OFF"); }
+function renderCouponsEditor() {
+  couponsEditorBody.innerHTML = adminCoupons.map((c, i) => `<tr>
+    <td><input class="srch" style="width:130px;text-transform:uppercase" value="${escHtml(c.code)}" onchange="adminCoupons[${i}].code=this.value.trim().toUpperCase()"/></td>
+    <td><select class="srch" onchange="adminCoupons[${i}].type=this.value"><option value="FLAT" ${c.type==="FLAT"?"selected":""}>₹ Flat Off</option><option value="PCT" ${c.type==="PCT"?"selected":""}>% Off</option></select></td>
+    <td><input type="number" min="1" class="srch" style="width:76px" value="${c.value}" onchange="adminCoupons[${i}].value=+this.value||1"/></td>
+    <td><input type="number" min="0" class="srch" style="width:82px" value="${c.min_amount||0}" onchange="adminCoupons[${i}].min_amount=+this.value||0"/></td>
+    <td><input type="date" class="srch" value="${c.expiry||""}" onchange="adminCoupons[${i}].expiry=this.value"/></td>
+    <td><input type="checkbox" ${c.active!==false?"checked":""} onchange="adminCoupons[${i}].active=this.checked"/></td>
+    <td><button class="ib" style="color:#fda4af;padding:3px 7px" onclick="adminCoupons.splice(${i},1);renderCouponsEditor()">🗑️</button></td>
+  </tr>`).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:10px">No coupons yet. Click ➕ Add Coupon to create one.</td></tr>`;
+}
+function addCouponRow() { adminCoupons.push({ id:`cpn_${Date.now().toString(36)}`, code:`OFFER${Math.floor(10+Math.random()*89)}`, type:"FLAT", value:100, min_amount:400, expiry:"", active:true }); renderCouponsEditor(); }
+
+// --- SIDEBAR ---
 function openSideNav() { clearTimeout(sideCloseTimer); sideNav.classList.add("open"); sideOverlay.classList.add("open"); }
 function closeSideNav() { clearTimeout(sideCloseTimer); sideNav.classList.remove("open"); sideOverlay.classList.remove("open"); }
 function toggleSideNav() { sideNav.classList.contains("open") ? closeSideNav() : openSideNav(); }
 function cancelSideClose() { clearTimeout(sideCloseTimer); }
 function scheduleSideClose() { sideCloseTimer = setTimeout(closeSideNav, 220); }
 
-// --- PUBLIC SIGNUP ---
+// --- PUBLIC SIGNUP, FREE TRIAL & COUPON APPLICATION ---
 function setLoginMode(m) {
   loginMode = m; ltUser.classList.toggle("on",m==="user"); ltSignup.classList.toggle("on",m==="signup"); ltAdmin.classList.toggle("on",m==="admin");
   loginCard.classList.toggle("wide",m==="signup");
   userLoginForm.style.display=m==="user"?"grid":"none"; signupForm.style.display=m==="signup"?"block":"none"; adminLoginForm.style.display=m==="admin"?"grid":"none";
   loginErr.textContent=""; if (m==="signup") loadPublicPlans();
 }
-function setSuType(t) { suType=t; suTypeNew.classList.toggle("on",t==="NEW"); suTypeRen.classList.toggle("on",t==="RENEW"); suUser.placeholder=t==="RENEW"?"Existing Username":"Desired Username"; }
+function setSuType(t) {
+  suType = t; appliedCpn = null; if (window.suCouponIn) suCouponIn.value = ""; if (window.suCouponMsg) suCouponMsg.textContent = "";
+  suTypeNew.classList.toggle("on", t==="NEW"); suTypeRen.classList.toggle("on", t==="RENEW"); suTypeTrial.classList.toggle("on", t==="TRIAL");
+  suUser.placeholder = t==="RENEW" ? "Your Existing Username" : "Desired Username (no spaces)";
+  suPass.placeholder = t==="RENEW" ? "New Password (Optional)" : "Create Password (min 4 chars)";
+  renderPublicSignupUI();
+}
 async function loadPublicPlans() {
-  const r = await fetch(`/api/portal?action=public_plans&t=${Date.now()}`), j = await r.json();
-  if (!r.ok || !j.ok) return; pubPlans = j;
-  suPausedMsg.style.display = j.signup_enabled?"none":"block"; suBody.style.display = j.signup_enabled?"block":"none";
-  const list = j.plans || []; if (!list.length) return;
-  if (!selPlanId || !list.some(p => p.id === selPlanId)) selPlanId = list[0].id;
-  suPlanGrid.innerHTML = list.map(p => `<div class="plan-opt ${p.id===selPlanId?"sel":""}" onclick="selPlanId='${escHtml(p.id)}';loadPublicPlans()"><div style="display:flex;justify-content:space-between"><b>${escHtml(p.name)}</b><b class="up">₹${p.price}</b></div><div style="font-size:.7rem;color:#7dd3fc;margin-top:3px">${p.market_access} • ${p.days}d</div></div>`).join("");
+  try {
+    const r = await fetch(`/api/portal?action=public_plans&t=${Date.now()}`), j = await r.json();
+    if (!r.ok || !j.ok) return;
+    pubPlans = j;
+    suPausedMsg.style.display = j.signup_enabled ? "none" : "block";
+    suBody.style.display = j.signup_enabled ? "block" : "none";
+    suTypeTrial.style.display = j.trial_enabled ? "" : "none";
+    if (j.trial_enabled) suTypeTrial.textContent = `🎁 ${j.trial_days || 3}-Day Free Trial`;
+    if (suType === "TRIAL" && !j.trial_enabled) suType = "NEW";
+    const list = j.plans || [];
+    if (list.length && (!selPlanId || !list.some(p => p.id === selPlanId))) selPlanId = list[0].id;
+    renderPublicSignupUI();
+  } catch (e) {}
+}
+function selectPubPlan(id) {
+  selPlanId = id; appliedCpn = null; suCouponMsg.textContent = "";
+  renderPublicSignupUI();
+}
+function renderPublicSignupUI() {
+  if (!pubPlans) return;
+  if (suType === "TRIAL") {
+    suPaidWrap.style.display = "none"; suUtr.style.display = "none";
+    suTrialBox.style.display = "block";
+    const mLbl = pubPlans.trial_market_access === "NSE" ? "🇮🇳 NSE Market" : (pubPlans.trial_market_access === "MCX" ? "🛢️ MCX Market" : "🌐 NSE + MCX");
+    const modeNote = pubPlans.trial_mode === "AUTO" ? "⚡ <b>Instant Auto-Activation</b> — Login immediately after submitting!" : "🔐 <b>Quick Admin Approval</b> — Activated shortly after verification.";
+    suTrialBox.innerHTML = `<div style="font-size:.9rem;font-weight:800;color:#00ff9d">🎁 ${pubPlans.trial_days}-Day Free Trial (${mLbl})</div><div style="margin-top:4px;color:#e2e8f0">${modeNote}</div><div style="margin-top:4px;font-size:.71rem;color:#cbd5e1">• Limited to 1 Free Trial per mobile number. No UPI payment required.</div>`;
+    btnSubmitSu.textContent = pubPlans.trial_mode === "AUTO" ? `⚡ Activate ${pubPlans.trial_days}-Day Free Trial Now` : `🎁 Request ${pubPlans.trial_days}-Day Free Trial`;
+    return;
+  }
+
+  suTrialBox.style.display = "none"; suPaidWrap.style.display = "block";
+  const list = pubPlans.plans || [];
+  suPlanGrid.innerHTML = list.map(p => `<div class="plan-opt ${p.id===selPlanId?"sel":""}" onclick="selectPubPlan('${escHtml(p.id)}')"><div style="display:flex;justify-content:space-between"><b>${escHtml(p.name)}</b><b class="up">₹${p.price}</b></div><div style="font-size:.7rem;color:#7dd3fc;margin-top:3px">${p.market_access} • ${p.days}d</div></div>`).join("");
+  suCouponBox.style.display = pubPlans.has_active_coupons ? "block" : "none";
+
   const pl = list.find(p => p.id === selPlanId);
-  if (pl && pl.price > 0 && j.upi_id) {
-    const uri = `upi://pay?pa=${encodeURIComponent(j.upi_id)}&pn=${encodeURIComponent(j.upi_payee_name||"MoneyFlow")}&am=${pl.price}&cu=INR`;
-    suQrBox.style.display="flex"; suQrImg.src=`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(uri)}`;
-    suPayAmt.textContent=`Pay ₹${pl.price} — ${pl.name}`; suUpiTxt.textContent=j.upi_id; suUpiLink.href=uri; suSupportTxt.textContent=j.support_contact?`Help: ${j.support_contact}`:"";
-  } else suQrBox.style.display="none";
+  const origPrice = pl ? Number(pl.price || 0) : 0;
+  const finalPrice = appliedCpn ? Number(appliedCpn.final_price) : origPrice;
+
+  if (pl && finalPrice > 0 && pubPlans.upi_id) {
+    const uri = `upi://pay?pa=${encodeURIComponent(pubPlans.upi_id)}&pn=${encodeURIComponent(pubPlans.upi_payee_name||"MoneyFlow")}&am=${finalPrice}&cu=INR&tn=${encodeURIComponent("MoneyFlow " + pl.name)}`;
+    suQrBox.style.display = "flex"; suUtr.style.display = "";
+    suQrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(uri)}`;
+    suPayAmt.innerHTML = appliedCpn
+      ? `Pay ₹${finalPrice} <span style="text-decoration:line-through;color:var(--muted);font-size:.75rem">₹${origPrice}</span> <span class="tag buy">${escHtml(appliedCpn.code)}</span>`
+      : `Pay ₹${finalPrice} — ${escHtml(pl.name)}`;
+    suUpiTxt.textContent = pubPlans.upi_id; suUpiLink.href = uri;
+    suSupportTxt.textContent = pubPlans.support_contact ? `Help: ${pubPlans.support_contact}` : "";
+  } else {
+    suQrBox.style.display = "none";
+    suUtr.style.display = finalPrice === 0 ? "none" : "";
+  }
+  btnSubmitSu.textContent = finalPrice === 0 ? "✅ Submit Request (₹0)" : `✅ Submit Payment (₹${finalPrice}) & Request Access`;
+}
+async function applyCouponCode() {
+  const code = (suCouponIn.value || "").trim().toUpperCase();
+  if (!code) { appliedCpn = null; suCouponMsg.textContent = ""; renderPublicSignupUI(); return; }
+  btnApplyCpn.disabled = true;
+  try {
+    const r = await fetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"validate_coupon", plan_id:selPlanId, coupon_code:code }) });
+    const j = await r.json();
+    if (r.ok && j.ok) {
+      appliedCpn = j; suCouponMsg.style.color = "#00ff9d";
+      suCouponMsg.textContent = `✅ Coupon ${j.code} applied! Saved ₹${j.discount} (${j.label}). QR updated.`;
+    } else {
+      appliedCpn = null; suCouponMsg.style.color = "var(--red)";
+      suCouponMsg.textContent = `❌ ${j.error || "Invalid coupon"}`;
+    }
+    renderPublicSignupUI();
+  } catch (e) { suCouponMsg.style.color = "var(--red)"; suCouponMsg.textContent = "Network error."; }
+  finally { btnApplyCpn.disabled = false; }
 }
 function copyUpiId() { if (pubPlans?.upi_id) navigator.clipboard?.writeText(pubPlans.upi_id).then(() => toastMsg("UPI copied!")); }
 async function submitSignup() {
-  btnSubmitSu.disabled = true;
-  const r = await fetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"submit_signup_request", req_type:suType, plan_id:selPlanId, username:suUser.value.trim(), password:suPass.value.trim(), phone:suPhone.value.trim(), utr:suUtr.value.trim(), disclaimer_accepted:suDisc.checked }) });
-  const j = await r.json(); btnSubmitSu.disabled = false;
-  loginErr.style.color = (r.ok && j.ok) ? "#00ff9d" : "var(--red)"; loginErr.textContent = j.message || j.error || "Done";
-  if (r.ok && j.ok) { suUser.value=""; suPass.value=""; suPhone.value=""; suUtr.value=""; suDisc.checked=false; }
+  btnSubmitSu.disabled = true; loginErr.textContent = "";
+  try {
+    const r = await fetch("/api/portal", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        action:"submit_signup_request", req_type:suType, plan_id:selPlanId,
+        coupon_code: appliedCpn ? appliedCpn.code : "",
+        username:suUser.value.trim(), password:suPass.value.trim(),
+        phone:suPhone.value.trim(), utr:suUtr.value.trim(), disclaimer_accepted:suDisc.checked
+      })
+    });
+    const j = await r.json();
+    loginErr.style.color = (r.ok && j.ok) ? "#00ff9d" : "var(--red)";
+    loginErr.textContent = j.message || j.error || "Done";
+    if (r.ok && j.ok) {
+      const createdU = suUser.value.trim();
+      suUser.value=""; suPass.value=""; suPhone.value=""; suUtr.value=""; suDisc.checked=false; appliedCpn=null;
+      if (j.auto_activated) {
+        setTimeout(() => { setLoginMode("user"); lUser.value = createdU; loginErr.style.color="#00ff9d"; loginErr.textContent = j.message; }, 1400);
+      }
+    }
+  } catch (e) { loginErr.style.color = "var(--red)"; loginErr.textContent = "Network error."; }
+  finally { btnSubmitSu.disabled = false; }
 }
 
-// --- AUTH & HUB ---
+// --- AUTH & WORKSPACE ---
 async function doLogin() {
   loginErr.style.color="var(--red)"; loginErr.textContent="Verifying...";
   const p = loginMode==="admin" ? { action:"login", login_type:"admin", pin:lPin.value.trim() } : { action:"login", login_type:"user", username:lUser.value.trim(), password:lPass.value };
@@ -829,7 +1132,7 @@ async function doLogin() {
   } else loginErr.textContent = j.error || "Login failed.";
 }
 async function logout(msg="", notify=true) {
-  const pt=sess?.token, pr=sess?.role; sess=null; P=null; J=[]; Q={}; C=null; curMarket="";
+  const pt=sess?.token, pr=sess?.role; sess=null; P=null; J=[]; Q={}; C=null; curMarket=""; hydratedOnce=false;
   sessionStorage.removeItem("mf_sess16"); sessionStorage.removeItem("mf_mkt20"); closeSideNav();
   sideHoverZone.style.display="none"; sideEdgeHint.style.display="none"; mobNav.style.display="none";
   appWrap.style.display="none"; marketHub.style.display="none"; loginScreen.style.display="flex";
@@ -863,6 +1166,7 @@ function selectMarket(m) {
 function openAdminFromHub() { if (sess?.role!=="admin") return; if (!curMarket) curMarket="NSE"; enterWorkspace(); swTab("admin"); }
 function enterWorkspace() {
   marketHub.style.display="none"; appWrap.style.display="block"; sideHoverZone.style.display="block"; sideEdgeHint.style.display="flex"; mobNav.style.display="";
+  updateVoiceBtn(); updateNotifBtn(); tickLiveIstClock();
   const isAdmin = sess.role==="admin", canSw = getMarketAccess()==="BOTH";
   btnSwitchMkt.style.display=canSw?"inline-flex":"none"; snSwitchMkt.style.display=canSw?"flex":"none";
   btnChangePw.style.display=isAdmin?"none":"inline-flex"; snChangePw.style.display=isAdmin?"none":"flex";
@@ -902,7 +1206,9 @@ function populateAdminConfigForm() {
   gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:30"; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; gTvLay.value=C.tv_layout||"";
   gLinkSec.checked=Boolean(C.link_sectors); gLive5s.checked=Boolean(C.live_5s_default); gAudio.checked=Boolean(C.default_audio_alert); gHeadsUp.checked=Boolean(C.send_headsup_alerts); gStAlert.checked=Boolean(C.send_status_alerts); gEodSum.checked=Boolean(C.send_eod_summary);
   gSignupEn.checked=C.signup_enabled!==false; gUpiId.value=C.upi_id||""; gUpiName.value=C.upi_payee_name||"MoneyFlow"; gSupCon.value=C.support_contact||"";
+  gTrialEn.checked=C.trial_enabled!==false; gTrialMode.value=C.trial_mode||"MANUAL"; gTrialDays.value=C.trial_days||3; gTrialMkt.value=C.trial_market_access||"NSE";
   adminPlans = Array.isArray(C.plans)?C.plans.map(p=>({...p})):[]; renderPlansEditor();
+  adminCoupons = Array.isArray(C.coupons)?C.coupons.map(c=>({...c})):[]; renderCouponsEditor();
   adminStrats = C.strategies ? JSON.parse(JSON.stringify(C.strategies)) : {}; renderStratManager();
   aMlEn.checked=C.ai_ml_enabled!==false; aMlMode.value=C.ai_ml_mode||"SHADOW"; aMinProb.value=C.ai_min_win_prob??55; aPmEn.checked=C.ai_postmortem_enabled!==false; aPmLang.value=C.ai_postmortem_lang||"BN";
 }
@@ -923,7 +1229,7 @@ async function loadData(manual=false) {
     if (sess.role==="admin") { updTokPill(j.token_status); if (j.last_postmortem && !lastPmRaw) renderSavedPostMortem(j.last_postmortem); }
     if (!drillSec && j.sectors?.length) drillSec = j.sectors[0].Sector;
     updBadges(); updHubCounts();
-    if (curMarket) { renderAll(); await pollQ(); if (manual) { await pollLiveOi(true); toastMsg("Synced!"); } }
+    if (curMarket) { trackSignalNotifications(getUnifiedActiveSignals()); renderAll(); await pollQ(); if (manual) { await pollLiveOi(true); toastMsg("Synced!"); } }
   } catch (e) {}
 }
 async function pollLiveOi(force=false) {
@@ -971,7 +1277,7 @@ function renderMcxDashboard() {
 
 function renderAll() {
   if (!P || !C || !curMarket) return;
-  if (sess?.role==="admin") activeCfgBadges.innerHTML = `<span class="pill">NSE: <b>${C.nse_tp1_rr}R / BE ${C.nse_early_be_rr}R</b></span><span class="pill amber">MCX: <b>${C.mcx_tp1_rr}R / BE ${C.mcx_early_be_rr}R</b></span>`;
+  if (sess?.role==="admin") activeCfgBadges.innerHTML = `<span class="pill">NSE: <b>${C.nse_tp1_rr}R / BE ${C.nse_early_be_rr}R</b></span><span class="pill amber">MCX: <b>${C.mcx_tp1_rr}R / BE ${C.mcx_early_be_rr}R</b></span><span class="pill open">Trial: <b>${C.trial_enabled?C.trial_mode+" ("+C.trial_days+"d)":"OFF"}</b></span>`;
   if (curMarket==="NSE") {
     const secs = P.sectors||[], stks = P.stock_flows||[]; curSecs = secs;
     let inf=0, out=0; secs.forEach(s => { const n=+s.Net_Money_Flow_Cr||0; if (n>0) inf+=n; else out+=Math.abs(n); });
@@ -1006,7 +1312,7 @@ function renderDrill() {
 function openAdvDec(m) { drillMode=m; renderDrill(); }
 function resetDrillToSector() { drillMode="SECTOR"; renderDrill(); }
 
-// --- OPTION CHAIN WITH DELTA & IV ---
+// --- OPTION CHAIN (DELTA & IV) ---
 function renderOcSummary() {
   const entries = getOcEntries(); cOc.textContent=mcOc.textContent=`${entries.length}`;
   const html = entries.map(o => `<div class="oc-card ${isMcxOc(o.key,o)?"mcx":""}" onclick="selectedOcSym='${o.key}';swTab('oc')"><div class="ct" style="margin-bottom:4px"><span>${o.key}</span><span class="tag ${o.bias==="BULLISH"?"buy":o.bias==="BEARISH"?"sell":"gb"}">${o.bias}</span></div><div style="font-size:.73rem;color:var(--muted)">PCR: <b style="color:#fff">${o.pcr}</b> • MP: <b style="color:var(--cyan)">${o.max_pain}</b> • S: ${o.support_strike} / R: ${o.resistance_strike}</div></div>`).join("");
@@ -1032,7 +1338,7 @@ function renderOcTable() {
   </tr>`).join("");
 }
 
-// --- 5M ACTIVE SIGNAL (PURE 3 STRATEGIES) ---
+// --- 5M ACTIVE & 1D SWING ---
 function setActType(k) { actTypeTab=k; renderActive(); }
 function toggleChip(k, btn) { actChips[k]=!actChips[k]; if (btn) btn.classList.toggle("on",actChips[k]); clrChipsBtn.style.display=Object.values(actChips).some(Boolean)?"inline-flex":"none"; renderActive(); }
 function clearAllChips() { Object.keys(actChips).forEach(k=>actChips[k]=false); document.querySelectorAll("#actChips .chip[data-chip]").forEach(el=>el.classList.remove("on")); clrChipsBtn.style.display="none"; renderActive(); }
@@ -1051,16 +1357,16 @@ function renderActive() {
   if (actChips.entered) base=base.filter(x=>["ENTERED","TP 1 HIT","TP 2 HIT","EMA10 EXIT"].includes(String(x.Entry_Status).toUpperCase()));
   if (aiVis && actChips.aiPass) base=base.filter(x=>x.AI_Win_Prob!=null&&Number(x.AI_Win_Prob)>=Number(C.ai_min_win_prob??55));
   if (aiVis && actChips.aiBlk) base=base.filter(isStealthHiddenRow);
-  const list = sortArr(base,"act");
+  const list = sortArr(base,"act"), now = Date.now();
   cAct.textContent=mcAct.textContent=`${unified.length}`; if (curMarket==="NSE") kAct.textContent=unified.length; else mkAct.textContent=unified.length;
   bAct.innerHTML = list.map(s => {
+    const uid = s.Signal_ID || s.id || `${s.Symbol}|${s.Side}|${s.Candle_IST}`, isNew = (newSigUntil.get(uid)||0) > now;
     const lq=Q[s.Symbol], ep=+(s.Entry_Price_5EMA||s.Signal_Price||s.LTP);
     const aiCols = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.71rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note||"—")}</td>` : "";
-    return `<tr><td class="ts-col">${s.Timestamp_IST||"—"}</td><td><span class="sl" onclick="openTv('${s.Symbol}','${s.Type}','5')">${s.Symbol}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}</td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td>${s.SL||"—"}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1||"—"}</td><td>${s.TP2||"—"}</td><td><span class="tag tv">${escHtml(s.Strategy||s.Source||"Active")}</span></td></tr>`;
+    return `<tr class="${isNew?"new-row":""}"><td class="ts-col">${s.Timestamp_IST||"—"}${isNew?`<span class="new-badge">NEW</span>`:""}</td><td><span class="sl" onclick="openTv('${s.Symbol}','${s.Type}','5')">${s.Symbol}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}</td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td>${s.SL||"—"}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1||"—"}</td><td>${s.TP2||"—"}</td><td><span class="tag tv">${escHtml(s.Strategy||s.Source||"Active")}</span></td></tr>`;
   }).join("") || `<tr><td colspan="${aiVis?19:17}" style="text-align:center;padding:18px;color:var(--muted)">No ${curMarket} strategy signals yet.</td></tr>`;
 }
 
-// --- 1D SWING SIGNAL (MONEYFLOW PRO + 5 EMA + LIVE P&L) ---
 function renderSwing() {
   if (!P || !C || !curMarket) return;
   const aiVis = showAiCols(); thSwgAi1.style.display=thSwgAi2.style.display=aiVis?"":"none";
@@ -1078,7 +1384,7 @@ function renderSwing() {
   }).join("") || `<tr><td colspan="${aiVis?17:15}" style="text-align:center;padding:18px;color:var(--muted)">No 1D Swing signals yet.</td></tr>`;
 }
 
-// --- ADMIN ACTIONS (WITH 1-CLICK WHATSAPP) ---
+// --- ADMIN ACTIONS ---
 async function saveGlobalConfig() {
   const config = {
     sentiment_mode:gSent.value, top_sectors:+gTopN.value, min_rvol:+gRvol.value,
@@ -1087,9 +1393,10 @@ async function saveGlobalConfig() {
     link_sectors:gLinkSec.checked, live_5s_default:gLive5s.checked, default_audio_alert:gAudio.checked, send_headsup_alerts:gHeadsUp.checked, send_status_alerts:gStAlert.checked, send_eod_summary:gEodSum.checked,
     notice_enabled:gNotEn.checked, notice_type:gNotType.value, notice_text:gNotTxt.value.trim(),
     strategies:adminStrats, signup_enabled:gSignupEn.checked, upi_id:gUpiId.value.trim(), upi_payee_name:gUpiName.value.trim(), support_contact:gSupCon.value.trim(), plans:adminPlans,
+    trial_enabled:gTrialEn.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
     ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:aPmLang.value
   };
-  toastMsg("Saving v22.0 config...");
+  toastMsg("Saving v22.1 config...");
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_config", config }) });
   if (r.ok && j.ok) { C=j.config; lastCfgVer=C.config_version; populateAdminConfigForm(); renderBanners(); renderAll(); toastMsg("✅ Saved & synced globally!"); }
   else toastMsg("Error: " + (j.error||"Failed"));
@@ -1098,29 +1405,47 @@ async function saveGlobalConfig() {
 async function loadSignupReqs() {
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"list_signup_requests" }) });
   if (!r.ok || !j.ok) return;
-  const reqs=j.requests||[], pend=reqs.filter(x=>x.status==="PENDING").length;
+  const reqs = j.requests || []; adminReqsCache = reqs;
+  const pend = reqs.filter(x=>x.status==="PENDING").length;
   pendReqBadge.textContent=`${pend} Pending`; cPendReq.textContent=`${pend}`; cPendReq.style.display=pend>0?"inline-block":"none";
   reqsBody.innerHTML = reqs.map(x => {
-    const msg = `Hi ${x.username}, your MoneyFlow 3D (${x.plan_name} - ${x.market_access}) is ready! Portal: ${location.origin} | Valid till: ${x.approved_expiry||x.days+" days"}`;
+    const msg = `Hi ${x.username}, your MoneyFlow 3D (${x.plan_name} - ${x.market_access}) is active! Portal: ${location.origin} | Valid till: ${x.approved_expiry||x.days+" days"}`;
     const wa = x.phone ? `<a class="ib wa" style="padding:4px 7px;font-size:.69rem" target="_blank" href="${waUrl(x.phone,msg)}">💬 WA</a>` : "";
     const acts = x.status==="PENDING" ? `<button class="btn btn-g" style="padding:4px 8px;font-size:.7rem" onclick="approveReq('${x.id}')">✅</button><button class="btn btn-r" style="padding:4px 8px;font-size:.7rem" onclick="rejectReq('${x.id}')">❌</button>${wa}` : `${wa}<button class="ib" style="padding:3px 6px" onclick="delReq('${x.id}')">🗑️</button>`;
-    return `<tr><td><span class="tag ${x.status==="PENDING"?"run":x.status==="APPROVED"?"buy":"slx"}">${x.status}</span></td><td>${x.req_type}</td><td><b>${escHtml(x.username)}</b></td><td>${escHtml(x.phone)}</td><td>${escHtml(x.plan_name)}</td><td>${x.days}d</td><td>₹${x.price}</td><td><code>${escHtml(x.utr)}</code></td><td class="ts-col">${x.created_at}</td><td class="row">${acts}</td></tr>`;
-  }).join("") || `<tr><td colspan="10" style="text-align:center;color:var(--muted)">No requests.</td></tr>`;
+    const cpnCell = x.coupon_code ? `<span class="tag buy">${escHtml(x.coupon_code)} (-₹${x.discount||0})</span>` : "—";
+    return `<tr><td><span class="tag ${x.status==="PENDING"?"run":x.status==="APPROVED"?"buy":"slx"}">${x.status}</span></td><td><span class="tag ${x.req_type==="TRIAL"?"ga":x.req_type==="RENEW"?"gb":"tv"}">${x.req_type}</span></td><td><b>${escHtml(x.username)}</b></td><td>${escHtml(x.phone)}</td><td>${escHtml(x.plan_name)}</td><td>${x.days}d</td><td><b class="up">₹${x.price}</b></td><td>${cpnCell}</td><td><code>${escHtml(x.utr)}</code></td><td class="ts-col">${x.created_at}</td><td class="row">${acts}</td></tr>`;
+  }).join("") || `<tr><td colspan="11" style="text-align:center;color:var(--muted)">No requests.</td></tr>`;
+  renderRevenueDashboard();
 }
-async function approveReq(rid) { if (!confirm("Approve request?")) return; const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"approve_signup_request", request_id:rid }) }); if (r.ok&&j.ok) { toastMsg(`Approved ${j.username} till ${j.expiry}!`); loadSignupReqs(); loadUsers(); } }
+async function approveReq(rid) { if (!confirm("Approve request?")) return; const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"approve_signup_request", request_id:rid }) }); if (r.ok&&j.ok) { toastMsg(`Approved ${j.username} till ${j.expiry}!`); refreshAdminDash(); } }
 async function rejectReq(rid) { const reason=prompt("Reason:","UTR not verified"); if (reason===null) return; await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"reject_signup_request", request_id:rid, reason }) }); loadSignupReqs(); }
 async function delReq(rid) { await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"delete_signup_request", request_id:rid }) }); loadSignupReqs(); }
 
 async function loadUsers() {
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"list_users" }) });
   if (!r.ok || !j.ok) return;
-  usersBody.innerHTML = (j.users||[]).map(u => {
+  adminUsersCache = j.users || [];
+  usersBody.innerHTML = adminUsersCache.map(u => {
     const un = u.username.replace(/'/g,"\\'"), ma = u.market_access||"BOTH";
     const ph = u.phone || (String(u.note||"").match(/\b(\d{10})\b/)||[])[1] || "";
-    const waMsg = `Hi ${u.username}, reminder for your MoneyFlow 3D (${ma}) subscription. Expiry: ${u.expiry||"Active"}. Portal: ${location.origin}`;
+    const waMsg = `Hi ${u.username}, your MoneyFlow 3D (${ma}) subscription expires on ${u.expiry||"Active"}. Portal: ${location.origin}`;
     const waBtn = ph ? `<a class="ib wa" style="padding:4px 7px;font-size:.69rem" target="_blank" href="${waUrl(ph,waMsg)}">💬</a>` : "";
-    return `<tr><td><b>${escHtml(u.username)}</b></td><td><span class="tag ${!u.active?"slx":u.expired?"run":"buy"}">${!u.active?"Blocked":u.expired?"Expired":"Active"}</span></td><td>${u.has_active_session?`<span class="tag buy">🟢 ${u.last_device||"On"}</span><div class="ts-col">${u.last_login_ist||""}</div>`:`<span class="tag exp">Offline</span>`}</td><td><select class="srch" onchange="updUser('${un}',{market_access:this.value})"><option value="BOTH" ${ma==="BOTH"?"selected":""}>Both</option><option value="NSE" ${ma==="NSE"?"selected":""}>NSE</option><option value="MCX" ${ma==="MCX"?"selected":""}>MCX</option></select></td><td><input type="date" class="srch" value="${u.expiry||""}" onchange="updUser('${un}',{expiry:this.value})"/></td><td>${escHtml(u.note||"—")}</td><td class="row">${waBtn}<button class="ib" style="color:#fde68a" onclick="resetUserSess('${un}')">🔓</button><button class="ib" onclick="updUser('${un}',{active:${!u.active}})">${u.active?"Blk":"Unb"}</button><button class="ib" style="color:#fda4af" onclick="delUser('${un}')">Del</button></td></tr>`;
-  }).join("");
+    const onlHtml = u.is_online
+      ? `<span class="tag buy">🟢 Online (${escHtml(u.last_device||"Web")})</span><div class="ts-col">Seen: ${escHtml(u.last_seen_ist||"Now")}</div>`
+      : `<span class="tag exp">⚪ Offline</span><div class="ts-col">${u.last_seen_ist ? "Last: " + escHtml(u.last_seen_ist) : "Never logged in"}</div>`;
+    const durHtml = `<div>Last: <b style="color:var(--cyan)">${fmtDur(u.last_session_min)}</b></div><div class="ts-col">Today: <b>${fmtDur(u.today_min)}</b></div>`;
+    return `<tr>
+      <td><b>${escHtml(u.username)}</b>${u.is_trial?` <span class="tag ga" style="font-size:.58rem">TRIAL</span>`:""}</td>
+      <td><span class="tag ${!u.active?"slx":u.expired?"run":"buy"}">${!u.active?"Blocked":u.expired?"Expired":"Active"}</span></td>
+      <td>${onlHtml}</td>
+      <td>${durHtml}</td>
+      <td><select class="srch" onchange="updUser('${un}',{market_access:this.value})"><option value="BOTH" ${ma==="BOTH"?"selected":""}>Both</option><option value="NSE" ${ma==="NSE"?"selected":""}>NSE</option><option value="MCX" ${ma==="MCX"?"selected":""}>MCX</option></select></td>
+      <td><input type="date" class="srch" value="${u.expiry||""}" onchange="updUser('${un}',{expiry:this.value})"/></td>
+      <td>${escHtml(u.note||"—")}</td>
+      <td class="row">${waBtn}<button class="ib" style="color:#fde68a" onclick="resetUserSess('${un}')" title="Reset Session">🔓</button><button class="ib" onclick="updUser('${un}',{active:${!u.active}})">${u.active?"Blk":"Unb"}</button><button class="ib" style="color:#fda4af" onclick="delUser('${un}')">Del</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted)">No users yet.</td></tr>`;
+  renderRevenueDashboard();
 }
 async function resetUserSess(u) { const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"reset_user_session", username:u }) }); if (r.ok&&j.ok) { toastMsg("Session reset!"); loadUsers(); } }
 async function addUser() { const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"add_user", username:nuName.value.trim(), password:nuPass.value.trim(), phone:nuPhone.value.trim(), market_access:nuMkt.value, expiry:nuExp.value }) }); if (r.ok&&j.ok) { nuName.value=nuPass.value=nuPhone.value=nuExp.value=""; toastMsg("User added!"); loadUsers(); } else toastMsg(j.error); }
@@ -1162,19 +1487,22 @@ function swTab(n, btn) {
   (btn||document.querySelector(`.snav-btn[data-tab="${n}"]`))?.classList.add("on");
   document.querySelector(`.mob-btn[data-tab="${n}"]`)?.classList.add("on");
   curTabBadge.textContent=getTabLabel(n); closeSideNav();
-  if (n==="admin" && sess?.role==="admin") { populateAdminConfigForm(); loadSignupReqs(); loadUsers(); loadScanStatus(); if (!J.length) loadJ(); }
+  if (n==="admin" && sess?.role==="admin") { populateAdminConfigForm(); refreshAdminDash(); loadScanStatus(); if (!J.length) loadJ(); }
   if (n==="oc") renderOcControls();
 }
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=22.0",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=22.1",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 if (sess?.token) afterLoginFlow();
+tickLiveIstClock();
+setInterval(tickLiveIstClock, 1000);
 setInterval(()=>{ if (sess?.token) updBadges(); }, 30000);
 setInterval(()=>{ if (sess?.token && curMarket) pollQ(); }, 5000);
 setInterval(()=>{ if (sess?.token && curMarket) pollLiveOi(false); }, 60000);
 setInterval(()=>{ if (sess?.token) loadData(false); }, 60000);
+setInterval(()=>{ if (sess?.token && sess.role==="user" && !document.hidden) sendUserHeartbeat("ping"); }, 600000);
 </script>
 </body>
 </html>
