@@ -1,5 +1,5 @@
 {
-  "config_version": 1797701641657,
+  "config_version": 1797701664077,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_rvol": 0,
@@ -65,12 +65,13 @@
     "mid_day": {
       "enabled": true,
       "name": "Mid-Day Strategy",
-      "markets": "NSE",
+      "markets": "BOTH",
       "instruments": [
         "STOCK",
         "INDEX",
         "FUTURE",
-        "OPTION"
+        "OPTION",
+        "COMMODITY"
       ],
       "max_per_symbol": 2,
       "use_filters": true,
