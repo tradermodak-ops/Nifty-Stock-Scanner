@@ -1,5 +1,5 @@
 {
-  "config_version": 1797700320392,
+  "config_version": 1797701587633,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_rvol": 0,
@@ -77,7 +77,7 @@
       "be_rr": 1,
       "ema10_exit_after_be": true,
       "ref_start": "12:45",
-      "ref_end": "13:15",
+      "ref_end": "13:14",
       "retest_bars": 8
     }
   },
