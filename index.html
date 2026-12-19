@@ -1,3 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+  <meta http-equiv="Pragma" content="no-cache"/>
+  <meta http-equiv="Expires" content="0"/>
+  <title>MoneyFlow 3D v19.0 — Cyber Terminal</title>
+  <meta name="theme-color" content="#030712"/>
+  <link rel="manifest" href="/manifest.json"/>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root{--bg:#030712;--card:rgba(10,18,36,.85);--border:rgba(0,240,255,.25);--cyan:#00f0ff;--green:#00ff9d;--red:#ff3864;--amber:#fbbf24;--text:#f8fafc;--muted:#94a3b8}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:var(--text);min-height:100vh;padding-bottom:44px;background:#030712;overflow-x:hidden;position:relative}
+    body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(circle at 15% 10%,rgba(0,240,255,.14),transparent 36%),radial-gradient(circle at 85% 15%,rgba(168,85,247,.15),transparent 38%),radial-gradient(circle at 50% 95%,rgba(0,255,157,.11),transparent 40%),#030712}
+    body::after{content:"";position:fixed;left:-50%;right:-50%;bottom:-25%;height:72vh;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(0,240,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.22) 1px,transparent 1px);background-size:48px 48px;transform:perspective(520px) rotateX(64deg);mask-image:linear-gradient(to top,rgba(0,0,0,.85),transparent 85%);-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.85),transparent 85%);animation:gm 9s linear infinite}
+    @keyframes gm{from{background-position:0 0}to{background-position:0 48px}}
+    .wrap{width:100%;max-width:100%;margin:0 auto;padding:10px 18px 10px 26px}
+
+    /* LOGIN SCREEN */
+    .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+    .login-card{width:100%;max-width:420px;background:linear-gradient(155deg,rgba(13,22,44,.95),rgba(5,10,24,.96));border:1px solid rgba(0,240,255,.4);border-radius:20px;padding:26px 22px;box-shadow:0 12px 0 #020617,0 0 40px rgba(0,240,255,.18);text-align:center;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease}
+    .ltabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#020617;padding:4px;border-radius:11px;border:1px solid var(--border);margin:14px 0}
+    .ltb{border:none;background:transparent;color:var(--muted);padding:8px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer}
+    .ltb.on{background:linear-gradient(180deg,#0ea5e9,#1d4ed8);color:#fff}
+
+    /* AUTO-HIDE SIDEBAR MENU */
+    .side-hover-zone{position:fixed;top:0;left:0;width:16px;height:100vh;z-index:990}
+    .side-edge-hint{position:fixed;top:50%;left:0;transform:translateY(-50%);z-index:989;width:18px;height:68px;border-radius:0 12px 12px 0;background:linear-gradient(180deg,rgba(0,240,255,.32),rgba(14,116,144,.42));border:1px solid rgba(0,240,255,.55);border-left:none;display:flex;align-items:center;justify-content:center;color:#e0f2fe;font-size:.75rem;font-weight:800;cursor:pointer;box-shadow:0 0 16px rgba(0,240,255,.32);transition:opacity .25s ease,width .2s ease}
+    .side-edge-hint:hover{width:24px;box-shadow:0 0 24px rgba(0,240,255,.65)}
+    .side-overlay{position:fixed;inset:0;z-index:995;background:rgba(2,6,23,.58);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .25s ease}
+    .side-overlay.open{opacity:1;pointer-events:auto}
+    .sidenav{position:fixed;top:0;left:0;height:100vh;width:274px;max-width:82vw;z-index:1000;background:linear-gradient(170deg,rgba(11,20,40,.97),rgba(3,7,18,.98));backdrop-filter:blur(20px);border-right:1px solid rgba(0,240,255,.42);box-shadow:14px 0 42px rgba(0,0,0,.78),0 0 28px rgba(0,240,255,.14);padding:16px 14px;display:flex;flex-direction:column;gap:10px;transform:translateX(-105%);transition:transform .28s cubic-bezier(.22,1,.36,1)}
+    .sidenav.open{transform:translateX(0)}
+    .sn-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:11px;border-bottom:1px solid rgba(0,240,255,.22)}
+    .sn-title{font-family:'Orbitron',sans-serif;font-size:.86rem;font-weight:800;color:var(--cyan);display:flex;align-items:center;gap:8px}
+    .sn-list{display:flex;flex-direction:column;gap:9px;margin-top:4px;flex:1;overflow-y:auto}
+    .snav-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid rgba(0,240,255,.24);background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(7,12,26,.96));color:#cbd5e1;padding:12px 13px;border-radius:12px;font-weight:700;font-size:.84rem;cursor:pointer;text-align:left;box-shadow:0 4px 0 #020617;transition:transform .16s ease,border-color .18s ease,box-shadow .2s ease,background .2s ease}
+    .snav-btn:hover{border-color:var(--cyan);color:#fff;transform:translateX(4px);box-shadow:0 4px 0 #020617,0 0 18px rgba(0,240,255,.32)}
+    .snav-btn.on{background:linear-gradient(135deg,rgba(0,240,255,.24),rgba(14,116,144,.34));border-color:var(--cyan);color:#fff;box-shadow:0 4px 0 #083344,0 0 22px rgba(0,240,255,.38)}
+    .sn-cnt{font-size:.72rem;padding:2px 8px;border-radius:999px;background:rgba(2,6,23,.82);border:1px solid rgba(0,240,255,.28);color:var(--cyan)}
+    .sn-foot{font-size:.69rem;color:var(--muted);text-align:center;padding-top:10px;border-top:1px solid rgba(0,240,255,.15)}
+
+    /* MOBILE FLOATING BOTTOM NAVIGATION BAR */
+    .mob-nav{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:980;background:rgba(6,12,28,.95);backdrop-filter:blur(18px);border:1px solid rgba(0,240,255,.42);border-radius:16px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.85),0 0 22px rgba(0,240,255,.18);gap:5px}
+    .mob-btn{flex:1;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:11px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.66rem;font-weight:700;cursor:pointer;position:relative;transition:all .18s ease}
+    .mob-btn .mi{font-size:1.05rem;line-height:1}
+    .mob-btn .mb{position:absolute;top:2px;right:6px;background:rgba(0,240,255,.2);color:var(--cyan);border:1px solid rgba(0,240,255,.45);border-radius:999px;padding:0 5px;font-size:.58rem;font-weight:800}
+    .mob-btn.on{background:linear-gradient(180deg,rgba(0,240,255,.22),rgba(14,116,144,.32));border-color:var(--cyan);color:#fff;box-shadow:0 0 14px rgba(0,240,255,.28)}
+
+    /* HEADER & TICKER */
+    .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(145deg,rgba(15,23,42,.92),rgba(6,11,25,.88));backdrop-filter:blur(18px);border:1px solid rgba(0,240,255,.32);border-radius:18px;padding:12px 16px;margin-bottom:12px;box-shadow:0 10px 26px rgba(0,0,0,.65)}
+    .brand{display:flex;align-items:center;gap:11px}
+    .brand-logo{width:42px;height:42px;border-radius:11px;box-shadow:0 0 18px rgba(0,240,255,.45);transform:perspective(400px) rotateY(-12deg);transition:transform .35s ease,box-shadow .35s ease}
+    .brand-logo:hover{transform:perspective(400px) rotateY(12deg) scale(1.08);box-shadow:0 0 28px rgba(0,240,255,.7)}
+    .brand h1{font-family:'Orbitron',sans-serif;font-size:1.12rem;font-weight:800;background:linear-gradient(90deg,#fff,#00f0ff,#00ff9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .brand-sub{font-size:.72rem;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px}
+    .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pl 1.6s infinite}
+    @keyframes pl{0%{box-shadow:0 0 0 0 rgba(0,255,157,.8)}70%{box-shadow:0 0 0 9px rgba(0,255,157,0)}100%{box-shadow:0 0 0 0 rgba(0,255,157,0)}}
+    .row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+    .pill{padding:5px 10px;border-radius:999px;font-size:.71rem;font-weight:700;border:1px solid var(--border);background:rgba(15,23,42,.92);color:#e2e8f0}
+    .pill.open{background:rgba(0,255,157,.14);color:#6ee7b7;border-color:rgba(0,255,157,.45)}
+    .pill.closed,.pill.warn{background:rgba(255,56,100,.16);color:#fda4af;border-color:rgba(255,56,100,.5)}
+    .pill.amber{background:rgba(245,158,11,.18);color:#fde68a;border-color:rgba(245,158,11,.5)}
+    .pill.api{background:rgba(168,85,247,.2);color:#e9d5ff;border-color:rgba(168,85,247,.5)}
+    .ib,.btn{border:1px solid rgba(0,240,255,.32);border-radius:10px;padding:7px 11px;font-weight:700;font-size:.75rem;cursor:pointer;color:var(--text);background:linear-gradient(180deg,rgba(30,41,59,.95),rgba(15,23,42,.98));box-shadow:0 4px 0 #020617;display:inline-flex;align-items:center;gap:5px;transition:border-color .2s ease,box-shadow .2s ease}
+    .ib:hover,.btn:hover{border-color:var(--cyan);box-shadow:0 4px 0 #020617,0 0 14px rgba(0,240,255,.28)}
+    .ib:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #020617}
+    .ib.von{border-color:rgba(0,255,157,.65);color:#6ee7b7;background:linear-gradient(180deg,rgba(16,185,129,.22),rgba(6,78,59,.35))}
+    .menu-btn{background:linear-gradient(180deg,rgba(0,240,255,.2),rgba(14,116,144,.32));border-color:var(--cyan);color:#fff;padding:8px 12px;font-size:.8rem}
+    .btn-b{background:linear-gradient(180deg,#0ea5e9,#1d4ed8);border-color:#38bdf8;box-shadow:0 4px 0 #1e3a8a}
+    .btn-g{background:linear-gradient(180deg,#10b981,#047857);border-color:#34d399;box-shadow:0 4px 0 #064e3b}
+    .btn-r{background:linear-gradient(180deg,#f43f5e,#be123c);border-color:#fb7185;box-shadow:0 4px 0 #881337}
+    .btn-p{background:linear-gradient(180deg,#a855f7,#6d28d9);border-color:#c084fc;box-shadow:0 4px 0 #4c1d95}
+    .btn:disabled{opacity:.4;cursor:not-allowed}
+
+    .tk-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:.73rem;color:var(--muted);margin:0 4px 7px}
+    .tkf{padding:4px 9px;border-radius:8px;border:1px solid var(--border);background:rgba(15,23,42,.85);color:var(--muted);font-size:.71rem;font-weight:700;cursor:pointer}
+    .tkf.on{background:rgba(0,240,255,.2);color:var(--cyan);border-color:var(--cyan)}
+    .tkf.om{background:rgba(245,158,11,.22);color:#fcd34d;border-color:#f59e0b}
+    .tk-vp{width:100%;overflow:hidden;margin-bottom:12px;padding:3px 0 11px;mask-image:linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent)}
+    .tk-tr{display:flex;align-items:stretch;width:max-content;gap:10px;padding-right:10px;animation:ts 75s linear infinite;will-change:transform}
+    .tk-vp:hover .tk-tr,.tk-vp:active .tk-tr{animation-play-state:paused}
+    @keyframes ts{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}
+    .tkc{min-width:166px;flex:0 0 auto;background:linear-gradient(145deg,rgba(15,23,42,.92),rgba(7,13,28,.88));border:1px solid rgba(0,240,255,.24);border-radius:13px;padding:8px 11px;cursor:pointer;box-shadow:0 6px 0 #020617;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease;will-change:transform}
+    .tkc.mcx{border-color:rgba(245,158,11,.36)}.tkc.mcx .tkt{color:#fcd34d}
+    .tkc:hover{border-color:var(--cyan);box-shadow:0 10px 0 #020617,0 0 22px rgba(0,240,255,.35);transform:translateY(-4px) scale(1.03)}
+    .tkc.mcx:hover{border-color:#f59e0b;box-shadow:0 10px 0 #020617,0 0 22px rgba(245,158,11,.38)}
+    .fu{animation:fg .7s}.fd{animation:fr .7s}
+    @keyframes fg{0%{background:rgba(0,255,157,.32)}100%{background:linear-gradient(145deg,rgba(15,23,42,.92),rgba(7,13,28,.88))}}
+    @keyframes fr{0%{background:rgba(255,56,100,.32)}100%{background:linear-gradient(145deg,rgba(15,23,42,.92),rgba(7,13,28,.88))}}
+    .tkt{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:.67rem;font-weight:800;color:#7dd3fc}
+    .tkp{font-size:1.01rem;font-weight:800;margin-top:3px;white-space:nowrap}
+    .tkch{font-size:.71rem;font-weight:700;margin-top:2px;white-space:nowrap}
+    .tkts{font-size:.62rem;color:var(--muted);margin-top:2px;white-space:nowrap}
+
+    /* LAYOUT & CARDS */
+    .up{color:#00ff9d}.dn{color:#ff4d79}.nt{color:#fbbf24}.fl{color:#cbd5e1}
+    .status-strip{display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:rgba(10,18,36,.78);border:1px solid var(--border);border-radius:12px;padding:8px 13px;margin-bottom:12px;font-size:.75rem;color:var(--muted)}
+    .tp{display:none}.tp.on{display:block}
+    .g2{display:grid;grid-template-columns:1.15fr 1.85fr;gap:13px;margin-bottom:13px}
+    .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px;margin-bottom:13px}
+    .ocg{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px}
+    .oc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:13px}
+    .card{background:linear-gradient(160deg,rgba(13,22,42,.88),rgba(5,10,22,.92));backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:17px;padding:14px;margin-bottom:13px;box-shadow:0 9px 0 #020617;transform-style:preserve-3d;transition:transform .22s ease,box-shadow .26s ease,border-color .26s ease}
+    .card.focus{border-color:var(--cyan)!important;box-shadow:0 9px 0 #020617,0 0 30px rgba(0,240,255,.45)!important}
+    .card.ai-card{border-color:rgba(168,85,247,.52);box-shadow:0 9px 0 #020617,0 0 24px rgba(168,85,247,.16)}
+    .ct{font-size:.9rem;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;color:#e0f2fe}
+    .kpi{background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(6,11,24,.92));border:1px solid var(--border);border-radius:14px;padding:11px 13px;box-shadow:0 5px 0 #020617;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease;will-change:transform}
+    .kpi:hover{border-color:var(--cyan);box-shadow:0 9px 0 #020617,0 0 22px rgba(0,240,255,.3)}
+    .kpi.clk{cursor:pointer}
+    .kpi.clk-on{border-color:var(--cyan);box-shadow:0 6px 0 #020617,0 0 22px rgba(0,240,255,.42)}
+    .kl{font-size:.69rem;color:var(--muted);font-weight:700;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+    .kv{font-size:1.22rem;font-weight:800;margin-top:3px}
+    .ks{font-size:.66rem;color:var(--cyan);margin-top:3px;font-weight:600}
+
+    /* OPTION CHAIN CARDS + 3-LAYER MINI S/R BARS + TRAP BADGE */
+    .oc-card{background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(7,13,28,.92));border:1px solid rgba(0,240,255,.28);border-radius:14px;padding:11px 13px;cursor:pointer;box-shadow:0 6px 0 #020617;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease}
+    .oc-card:hover{border-color:var(--cyan);box-shadow:0 9px 0 #020617,0 0 22px rgba(0,240,255,.35)}
+    .oc-card.mcx{border-color:rgba(245,158,11,.36)}
+    .oc-card.trap-c{border-color:rgba(0,255,157,.72);box-shadow:0 6px 0 #020617,0 0 18px rgba(0,255,157,.24)}
+    .oc-card.trap-p{border-color:rgba(255,56,100,.72);box-shadow:0 6px 0 #020617,0 0 18px rgba(255,56,100,.24)}
+    .sr-mini{margin-top:7px;display:grid;gap:5px}
+    .sr-row{display:grid;grid-template-columns:68px 1fr 48px;align-items:center;gap:6px;font-size:.68rem}
+    .sr-track{position:relative;height:8px;border-radius:999px;background:rgba(148,163,184,.14);overflow:hidden}
+    .sr-peak{position:absolute;top:0;bottom:0;left:0;border-radius:999px}
+    .sr-peak.s{background:rgba(0,255,157,.22);border-right:1px dashed rgba(0,255,157,.85)}
+    .sr-peak.r{background:rgba(255,56,100,.22);border-right:1px dashed rgba(255,56,100,.85)}
+    .sr-cur{position:absolute;top:0;bottom:0;left:0;border-radius:999px;transition:width .5s ease}
+    .sr-cur.s{background:linear-gradient(90deg,#059669,#00ff9d)}
+    .sr-cur.r{background:linear-gradient(90deg,#be123c,#ff3864)}
+    .sr-open{position:absolute;top:-1px;bottom:-1px;width:2px;background:#fde047;box-shadow:0 0 5px #fde047;z-index:3}
+    .trap-pill{margin-top:6px;display:inline-flex;align-items:center;gap:4px;font-size:.67rem;font-weight:800;padding:2px 8px;border-radius:999px}
+    .trap-pill.cu{background:rgba(0,255,157,.18);color:#6ee7b7;border:1px solid rgba(0,255,157,.5)}
+    .trap-pill.pu{background:rgba(255,56,100,.2);color:#fda4af;border:1px solid rgba(255,56,100,.55)}
+
+    /* FULL 3-LAYER MIRRORED OPTION CHAIN BAR CHART */
+    .oc-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:.71rem;color:var(--muted);margin-bottom:10px;padding:7px 11px;background:rgba(2,6,23,.65);border:1px solid rgba(0,240,255,.18);border-radius:10px}
+    .lg-dot{display:inline-block;width:12px;height:8px;border-radius:3px;vertical-align:middle;margin-right:4px}
+    .oc-bars-box{background:rgba(2,6,23,.72);border:1px solid rgba(0,240,255,.22);border-radius:14px;padding:10px 12px;margin-bottom:13px;overflow-x:auto}
+    .oc-bhead{display:grid;grid-template-columns:1fr 104px 1fr;gap:8px;font-size:.69rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;padding-bottom:7px;border-bottom:1px solid rgba(0,240,255,.18);margin-bottom:6px;min-width:520px}
+    .oc-brow{display:grid;grid-template-columns:1fr 104px 1fr;gap:8px;align-items:center;padding:5px 4px;border-radius:8px;min-width:520px;transition:background .15s ease}
+    .oc-brow:hover{background:rgba(0,240,255,.08)}
+    .oc-brow.atm{background:rgba(0,240,255,.14);border:1px solid rgba(0,240,255,.45)}
+    .oc-bside{display:flex;align-items:center;gap:7px}
+    .oc-bside.left{flex-direction:row}
+    .oc-bside.right{flex-direction:row-reverse}
+    .oc-bval{width:84px;font-size:.71rem;font-weight:700;white-space:nowrap}
+    .oc-bside.left .oc-bval{text-align:right}
+    .oc-bside.right .oc-bval{text-align:left}
+    .oc-btrack{position:relative;flex:1;height:17px;border-radius:5px;background:rgba(148,163,184,.1);overflow:visible}
+    .oc-bpeak{position:absolute;top:1px;bottom:1px;border-radius:4px}
+    .oc-bside.left .oc-bpeak{right:0;background:rgba(0,255,157,.22);border-left:2px dashed rgba(0,255,157,.9)}
+    .oc-bside.right .oc-bpeak{left:0;background:rgba(255,56,100,.22);border-right:2px dashed rgba(255,56,100,.9)}
+    .oc-bcur{position:absolute;top:1px;bottom:1px;border-radius:4px;transition:width .55s cubic-bezier(.22,1,.36,1)}
+    .oc-bside.left .oc-bcur{right:0;background:linear-gradient(270deg,#047857,#00ff9d);box-shadow:0 0 10px rgba(0,255,157,.3)}
+    .oc-bside.right .oc-bcur{left:0;background:linear-gradient(90deg,#be123c,#ff3864);box-shadow:0 0 10px rgba(255,56,100,.3)}
+    .oc-bopen{position:absolute;top:-2px;bottom:-2px;width:2.5px;background:#fde047;box-shadow:0 0 6px #fde047;z-index:4;border-radius:2px}
+    .oc-bstrike{text-align:center;font-size:.79rem;font-weight:800;color:var(--cyan);display:flex;flex-direction:column;align-items:center;gap:2px}
+    .fade-tag{font-size:.61rem;font-weight:800;color:#fde047;display:block}
+
+    /* SENTIMENT ODOMETER + INTRADAY TREND LINE */
+    .sent-card{--sglow:rgba(0,240,255,.45);--sborder:rgba(0,240,255,.65)}
+    .sent-card:hover{border-color:var(--sborder);box-shadow:0 9px 0 #020617,0 0 34px var(--sglow),inset 0 0 22px rgba(255,255,255,.04)}
+    .chart-card:hover{border-color:rgba(0,240,255,.55);box-shadow:0 9px 0 #020617,0 0 30px rgba(0,240,255,.24)}
+    .gw{display:flex;flex-direction:column;align-items:center;padding:2px 0}
+    .gr{padding:6px 14px 2px;border-radius:18px;background:radial-gradient(circle at 50% 85%,rgba(0,240,255,.11),rgba(2,6,23,.9));border:1px solid var(--border);box-shadow:inset 0 2px 14px rgba(0,240,255,.08),0 6px 14px rgba(0,0,0,.5);transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease,filter .28s ease;cursor:pointer}
+    .gr:hover,.sent-card:hover .gr{border-color:var(--sborder);transform:translateY(-2px) scale(1.03);box-shadow:0 0 32px var(--sglow),inset 0 0 22px var(--sglow);filter:drop-shadow(0 0 12px var(--sglow))}
+    .gr svg path.gauge-arc{transition:filter .28s ease}
+    .gr:hover svg path.gauge-arc,.sent-card:hover .gr svg path.gauge-arc{filter:drop-shadow(0 0 8px var(--sborder))}
+    .gl{font-family:'Orbitron',sans-serif;font-size:.96rem;font-weight:800;margin-top:6px;letter-spacing:.04em;transition:text-shadow .25s ease}
+    .sent-card:hover .gl{text-shadow:0 0 16px var(--sglow)}
+    .mf-bar-wrap{width:100%;max-width:360px;margin-top:6px}
+    .mf-bar{width:100%;height:8px;border-radius:999px;background:rgba(255,56,100,.85);overflow:hidden;border:1px solid rgba(255,255,255,.18);display:flex;box-shadow:0 0 12px rgba(0,0,0,.6)}
+    .mf-bar-bull{height:100%;background:linear-gradient(90deg,#059669,#00ff9d);transition:width .65s cubic-bezier(.22,1,.36,1)}
+    .mf-bar-bear{height:100%;background:linear-gradient(90deg,#ff3864,#be123c);transition:width .65s cubic-bezier(.22,1,.36,1)}
+    .mf-tally{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.7rem;font-weight:700;margin-top:4px}
+    .mf-net{font-size:.71rem;color:var(--muted);margin-top:3px;text-align:center}
+    .mf-trend-box{width:100%;margin-top:8px;padding-top:7px;border-top:1px solid rgba(0,240,255,.16)}
+    .mf-trend-hd{display:flex;justify-content:space-between;font-size:.67rem;color:var(--muted);font-weight:700;margin-bottom:3px}
+
+    .bn{padding:11px 13px;border-radius:12px;font-size:.8rem;font-weight:700;box-shadow:0 5px 0 #020617}
+    .bn.bu{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(6,78,59,.35));border:1px solid rgba(0,255,157,.45);color:#a7f3d0}
+    .bn.be{background:linear-gradient(135deg,rgba(244,63,94,.22),rgba(136,19,55,.35));border:1px solid rgba(255,56,100,.45);color:#fecdd3}
+    .hm{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+    .ht{border-radius:13px;padding:11px 12px;cursor:pointer;border:1px solid rgba(255,255,255,.2);box-shadow:0 6px 0 rgba(2,6,23,.92);transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease;will-change:transform}
+    .ht:hover{transform:translateY(-5px) scale(1.04);box-shadow:0 10px 0 rgba(2,6,23,.95),0 0 24px rgba(0,240,255,.4)}
+    .ht.sel{outline:2px solid var(--cyan)}
+    .fresh15{display:inline-block;margin-top:4px;padding:2px 6px;border-radius:6px;font-size:.66rem;font-weight:800;background:rgba(2,6,23,.52);border:1px solid rgba(255,255,255,.16)}
+
+    /* ACTIVE SIGNAL SUB-TABS & QUICK FILTER CHIPS */
+    .subtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:8px;scrollbar-width:thin}
+    .stab{flex:0 0 auto;border:1px solid rgba(0,240,255,.26);background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(7,12,26,.96));color:#cbd5e1;padding:8px 13px;border-radius:11px;font-weight:700;font-size:.78rem;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 0 #020617;transition:all .16s ease}
+    .stab:hover{border-color:var(--cyan);color:#fff}
+    .stab.on{background:linear-gradient(135deg,rgba(0,240,255,.24),rgba(14,116,144,.36));border-color:var(--cyan);color:#fff;box-shadow:0 4px 0 #083344,0 0 18px rgba(0,240,255,.35)}
+    .stab .sc{padding:1px 6px;border-radius:999px;font-size:.68rem;background:rgba(2,6,23,.82);color:var(--cyan);border:1px solid rgba(0,240,255,.32)}
+    .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+    .chip{padding:5px 11px;border-radius:999px;border:1px solid rgba(0,240,255,.28);background:rgba(15,23,42,.86);color:#cbd5e1;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .16s ease}
+    .chip:hover{border-color:var(--cyan);color:#fff}
+    .chip.on{background:rgba(0,255,157,.2);border-color:#00ff9d;color:#6ee7b7;box-shadow:0 0 14px rgba(0,255,157,.28)}
+    .chip.ai-ch{border-color:rgba(168,85,247,.55);color:#e9d5ff}
+    .chip.ai-ch.on{background:rgba(168,85,247,.26);border-color:#c084fc;color:#fff}
+    .chip.clr{border-color:rgba(255,56,100,.45);color:#fda4af}
+
+    /* TABLES, STICKY HEADERS & NEW ROW GLOW */
+    .tw{overflow:auto;max-height:66vh;border-radius:12px;border:1px solid rgba(0,240,255,.2);background:rgba(3,7,18,.68)}
+    table{width:100%;border-collapse:separate;border-spacing:0;font-size:.79rem}
+    thead th{position:sticky;top:0;z-index:5;background:#020617;color:#7dd3fc;text-align:left;padding:9px;font-weight:700;font-size:.69rem;text-transform:uppercase;white-space:nowrap;cursor:pointer;border-bottom:1px solid rgba(0,240,255,.25)}
+    td{padding:8px 9px;border-top:1px solid rgba(56,189,248,.1);white-space:nowrap}
+    tr:hover td{background:rgba(0,240,255,.07)}
+    tr.atm-row td{background:rgba(0,240,255,.14)!important;border-top:1px solid var(--cyan);border-bottom:1px solid var(--cyan);font-weight:700}
+    tr.new-row td{background:rgba(0,255,157,.12)!important;animation:newglow 1.8s ease-in-out infinite alternate}
+    tr.stealth-blk td{opacity:.66}
+    @keyframes newglow{from{box-shadow:inset 0 0 0 rgba(0,255,157,0)}to{box-shadow:inset 0 0 16px rgba(0,255,157,.24)}}
+    .new-badge{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:5px;font-size:.6rem;font-weight:900;background:#00ff9d;color:#020617;letter-spacing:.04em;animation:pl 1.4s infinite}
+    .sl{color:var(--cyan);font-weight:800;cursor:pointer}.sl:hover{text-decoration:underline}
+    .ts-col{color:#94a3b8;font-size:.73rem}
+    .tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.68rem;font-weight:700}
+    .tag.buy{background:rgba(0,255,157,.18);color:#00ff9d;border:1px solid rgba(0,255,157,.35)}
+    .tag.sell{background:rgba(255,56,100,.18);color:#ff5c8a;border:1px solid rgba(255,56,100,.35)}
+    .tag.tp{background:rgba(0,255,157,.26);color:#00ff9d}.tag.slx{background:rgba(255,56,100,.26);color:#ff5c8a}
+    .tag.run{background:rgba(245,158,11,.18);color:#fcd34d}.tag.exp{background:rgba(148,163,184,.18);color:#94a3b8}
+    .tag.ga{background:rgba(0,255,157,.25);color:#00ff9d;border:1px solid #00ff9d}.tag.gb{background:rgba(56,189,248,.2);color:#7dd3fc}.tag.gc{background:rgba(148,163,184,.2);color:#cbd5e1}
+    .tag.tv{background:rgba(168,85,247,.25);color:#e9d5ff;border:1px solid rgba(168,85,247,.55)}
+    .tag.mcx{background:rgba(245,158,11,.22);color:#fcd34d;border:1px solid rgba(245,158,11,.45)}
+    .tag.hid{background:rgba(255,56,100,.25);color:#fda4af;border:1px dashed rgba(255,56,100,.7);font-size:.6rem;margin-left:4px}
+    .rvhot{color:#fde047;font-weight:800}
+
+    /* ADMIN-ONLY POST-MORTEM, LIVE SCAN STATUS & UNMAPPED BOXES */
+    .pm-box{background:rgba(2,6,23,.86);border:1px solid rgba(168,85,247,.42);border-radius:13px;padding:15px 17px;font-size:.83rem;line-height:1.7;color:#e2e8f0;margin-top:10px;max-height:460px;overflow-y:auto;white-space:normal;word-break:break-word}
+    .pm-box h3,.pm-box h4{color:#c084fc;margin:10px 0 5px;font-size:.92rem}
+    .pm-box h3:first-child{margin-top:0}
+    .pm-box ul{padding-left:18px;margin:4px 0 8px}
+    .pm-box li{margin-bottom:5px}
+    .pm-box code{background:rgba(0,240,255,.12);color:#a5f3fc;padding:1px 5px;border-radius:4px;font-size:.76rem}
+    .ai-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .scan-box{margin-top:10px;padding:9px 11px;border-radius:11px;background:rgba(2,6,23,.72);border:1px solid rgba(0,240,255,.2);font-size:.74rem}
+    .scan-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-top:1px solid rgba(56,189,248,.1)}
+    .scan-row:first-child{border-top:none;padding-top:0}
+    .unmap-bar{margin-bottom:12px;padding:9px 12px;border-radius:11px;font-size:.76rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+    .unmap-bar.ok{background:rgba(0,255,157,.1);border:1px solid rgba(0,255,157,.35);color:#6ee7b7}
+    .unmap-bar.warn{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);color:#fde68a}
+
+    .ibx,.srch{background:#020617;border:1px solid rgba(0,240,255,.32);color:var(--text);border-radius:9px;padding:8px 10px;font-size:.82rem;font-family:inherit}
+    .ibx{width:100%}.srch{padding:5px 8px;font-size:.76rem;color:var(--cyan);font-weight:700}
+    .cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:12px}
+    .fld label{display:block;font-size:.7rem;color:#7dd3fc;font-weight:700;margin-bottom:4px;text-transform:uppercase}
+    .chk-row{display:flex;flex-wrap:wrap;gap:14px;padding:10px 12px;background:rgba(2,6,23,.65);border-radius:11px;border:1px solid var(--border);margin-bottom:12px;font-size:.79rem}
+    .chk-row label{display:flex;align-items:center;gap:6px;cursor:pointer}
+    .ag{display:grid;grid-template-columns:1fr 1.5fr;gap:13px;margin-bottom:13px}
+    .toast{position:fixed;bottom:18px;right:18px;z-index:1200;background:#020617;border:1px solid var(--cyan);color:#fff;padding:10px 15px;border-radius:11px;font-size:.8rem;font-weight:600;display:none}
+    .foot{text-align:center;color:var(--muted);font-size:.78rem;margin-top:22px}
+    @media(min-width:1500px){.g2{grid-template-columns:minmax(390px,0.88fr) 2.12fr}}
+    @media(max-width:880px){
+      body{padding-bottom:84px}
+      .wrap{padding:8px 10px}
+      .g2,.ocg,.ag{grid-template-columns:1fr}
+      .oc-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+      .tkc{min-width:146px}
+      .side-hover-zone,.side-edge-hint{display:none}
+      .mob-nav{display:flex}
+      .toast{bottom:78px;right:12px;left:12px;text-align:center}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== LOGIN SCREEN ==================== -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <img src="/icon.svg" alt="MF" class="brand-logo" style="width:54px;height:54px;margin-bottom:8px"/>
+    <h1 style="font-family:'Orbitron',sans-serif;font-size:1.2rem;background:linear-gradient(90deg,#fff,#00f0ff,#00ff9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent">MONEYFLOW 3D</h1>
+    <p style="font-size:.76rem;color:var(--muted);margin-top:3px">Secure Trading Terminal • Created by R.Modak</p>
+    <div class="ltabs">
+      <button id="ltUser" class="ltb on" onclick="setLoginMode('user')">👤 User Login</button>
+      <button id="ltAdmin" class="ltb" onclick="setLoginMode('admin')">🔐 Admin Login</button>
+    </div>
+    <div id="userLoginForm" style="display:grid;gap:10px">
+      <input id="lUser" class="ibx" placeholder="Username" autocomplete="username"/>
+      <input id="lPass" type="password" class="ibx" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()"/>
+    </div>
+    <div id="adminLoginForm" style="display:none;gap:10px">
+      <input id="lPin" type="password" class="ibx" placeholder="Enter Admin PIN" onkeydown="if(event.key==='Enter') doLogin()"/>
+    </div>
+    <button class="btn btn-b" style="width:100%;justify-content:center;margin-top:13px;padding:10px" onclick="doLogin()">🔓 Login to Portal</button>
+    <div id="loginErr" style="color:var(--red);font-size:.8rem;margin-top:10px;min-height:18px"></div>
+  </div>
+</div>
+
+<!-- ==================== AUTO-HIDE SIDE MENU ==================== -->
+<div id="sideHoverZone" class="side-hover-zone" style="display:none" onmouseenter="openSideNav()"></div>
+<div id="sideEdgeHint" class="side-edge-hint" style="display:none" title="Hover or click to open menu" onmouseenter="openSideNav()" onclick="openSideNav()">❯</div>
+<div id="sideOverlay" class="side-overlay" onclick="closeSideNav()"></div>
+<aside id="sideNav" class="sidenav" onmouseenter="cancelSideClose()" onmouseleave="scheduleSideClose()">
+  <div class="sn-head">
+    <div class="sn-title"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/> NAVIGATION</div>
+    <button class="ib" style="padding:4px 8px" onclick="closeSideNav()">✕</button>
+  </div>
+  <nav class="sn-list">
+    <button class="snav-btn on" data-tab="sector" onclick="swTab('sector',this)"><span>💰 Smart Money Flow</span></button>
+    <button class="snav-btn" data-tab="active" onclick="swTab('active',this)"><span>⚡ Active Signal</span><span id="cAct" class="sn-cnt">0</span></button>
+    <button class="snav-btn" data-tab="swing" onclick="swTab('swing',this)"><span>🚀 Swing Signal</span><span id="cSwg" class="sn-cnt">0</span></button>
+    <button class="snav-btn" data-tab="oc" onclick="swTab('oc',this)"><span>📐 Option Chain</span><span id="cOc" class="sn-cnt">0</span></button>
+    <button class="snav-btn" id="adminTabBtn" data-tab="admin" style="display:none" onclick="swTab('admin',this)"><span>⚙️ Admin &amp; Journal</span></button>
+  </nav>
+  <div class="sn-foot">Auto-hides on selection or mouse out</div>
+</aside>
+
+<!-- ==================== MOBILE FLOATING BOTTOM BAR ==================== -->
+<nav id="mobNav" class="mob-nav" style="display:none">
+  <button class="mob-btn on" data-tab="sector" onclick="swTab('sector')"><span class="mi">💰</span><span>Flow</span></button>
+  <button class="mob-btn" data-tab="active" onclick="swTab('active')"><span class="mi">⚡</span><span>Active</span><span id="mcAct" class="mb">0</span></button>
+  <button class="mob-btn" data-tab="swing" onclick="swTab('swing')"><span class="mi">🚀</span><span>Swing</span><span id="mcSwg" class="mb">0</span></button>
+  <button class="mob-btn" data-tab="oc" onclick="swTab('oc')"><span class="mi">📐</span><span>Chain</span><span id="mcOc" class="mb">0</span></button>
+  <button class="mob-btn" id="mobAdminBtn" data-tab="admin" style="display:none" onclick="swTab('admin')"><span class="mi">⚙️</span><span>Admin</span></button>
+</nav>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="appWrap" class="wrap" style="display:none">
+  <header class="topbar">
+    <div class="brand">
+      <button class="ib menu-btn" onclick="toggleSideNav()" title="Open Navigation Menu">☰ Menu</button>
+      <img src="/icon.svg" alt="MF" class="brand-logo"/>
+      <div><h1>MONEYFLOW 3D</h1><div class="brand-sub"><span class="pulse"></span><span id="lastScanTime">Syncing...</span></div></div>
+    </div>
+    <div class="row">
+      <span id="curTabBadge" class="pill" style="border-color:rgba(0,240,255,.45);color:var(--cyan)">💰 Smart Money Flow</span>
+      <span id="nseBadge" class="pill">NSE</span>
+      <span id="mcxBadge" class="pill">MCX</span>
+      <span id="userPill" class="pill api">👤 --</span>
+      <span id="tokBadge" class="pill" style="display:none">Token: --</span>
+      <button id="voiceBtn" class="ib" onclick="toggleVoice()" title="Toggle Smart Voice Alerts">🔇 Voice OFF</button>
+      <button class="ib" onclick="loadData(true)">🔄 Refresh</button>
+      <button class="ib" style="border-color:rgba(255,56,100,.5);color:#fda4af" onclick="logout()">🚪 Logout</button>
+    </div>
+  </header>
+
+  <div class="tk-head">
+    <div class="row">
+      <span>⚡ <b>Live Ticker</b> (Hover/Hold to Pause • Click to Open TradingView)</span>
+      <button id="tkAll" class="tkf on" onclick="setTkF('ALL')">All</button>
+      <button id="tkIdx" class="tkf" onclick="setTkF('INDEX')">Indices (14)</button>
+      <button id="tkMcx" class="tkf" onclick="setTkF('MCX')">MCX <span id="mcxCnt"></span></button>
+    </div>
+    <span id="tickTime">Syncing...</span>
+  </div>
+  <div class="tk-vp"><div id="tickerGrid" class="tk-tr"></div></div>
+
+  <!-- ADMIN-ONLY GLOBAL CONFIG STATUS BAR (HIDDEN FOR REGULAR USERS) -->
+  <div id="statusStrip" class="status-strip">
+    <div class="row" id="activeCfgBadges">Loading global settings...</div>
+    <span style="color:var(--cyan);font-weight:700">🔒 Locked by Admin</span>
+  </div>
+
+  <!-- ==================== TAB 1: SMART MONEY FLOW ==================== -->
+  <section id="tab-sector" class="tp on">
+    <div class="ocg">
+      <div id="topBullBn" class="bn bu">🟢 Top Bullish Sectors: Loading...</div>
+      <div id="topBearBn" class="bn be">🔴 Top Bearish Sectors: Loading...</div>
+    </div>
+
+    <div class="g4">
+      <div class="kpi"><div class="kl">💵 F&amp;O Turnover</div><div id="kTo" class="kv">—</div><div class="ks" style="color:var(--muted)">Total NSE F&amp;O Value</div></div>
+      <div id="advCard" class="kpi clk" onclick="openAdvDec('ADV')"><div class="kl"><span>🟢 Advancing</span><span>↗</span></div><div id="kAdv" class="kv up">—</div><div class="ks">Click to view Advancing + RVOL</div></div>
+      <div id="decCard" class="kpi clk" onclick="openAdvDec('DEC')"><div class="kl"><span>🔴 Declining</span><span>↗</span></div><div id="kDec" class="kv dn">—</div><div class="ks">Click to view Declining + RVOL</div></div>
+      <div class="kpi clk" onclick="swTab('active')"><div class="kl"><span>⚡ Active Signals</span><span>↗</span></div><div id="kAct" class="kv" style="color:var(--cyan)">0</div><div class="ks">Stocks • Index • Futures • Options</div></div>
+    </div>
+
+    <!-- OPTION CHAIN QUICK BIAS STRIP -->
+    <div id="ocSummaryWrap" style="display:none">
+      <div class="ct" style="margin:2px 4px 8px">
+        <span>📐 Option Chain Bias — Support/Resistance &amp; 1m Live OI (Indices &amp; MCX)</span>
+        <div class="row">
+          <span id="oiSyncLbl" style="font-size:.71rem;color:var(--cyan)">1m Live OI Ready</span>
+          <button class="ib" style="padding:4px 9px;font-size:.7rem" onclick="pollLiveOi(true)">⚡ Sync OI</button>
+        </div>
+      </div>
+      <div id="ocSummaryGrid" class="oc-grid"></div>
+    </div>
+
+    <div class="g2">
+      <div id="sentCard" class="card sent-card">
+        <div class="ct"><span>🧭 Market Sentiment (Money Flow)</span><span id="autoPill" class="pill">MODE: ALL</span></div>
+        <div class="gw">
+          <div id="gaugeBox" class="gr">
+            <svg width="236" height="132" viewBox="0 0 240 138" style="max-width:100%;height:auto">
+              <defs>
+                <linearGradient id="gg" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ff3864"/>
+                  <stop offset="50%" stop-color="#fbbf24"/>
+                  <stop offset="100%" stop-color="#00ff9d"/>
+                </linearGradient>
+                <filter id="glowNeedle" x="-40%" y="-40%" width="180%" height="180%">
+                  <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#00f0ff" flood-opacity="0.85"/>
+                </filter>
+              </defs>
+              <path d="M28 114 A92 92 0 0 1 212 114" fill="none" stroke="rgba(148,163,184,.16)" stroke-width="18" stroke-linecap="round"/>
+              <path class="gauge-arc" d="M28 114 A92 92 0 0 1 212 114" fill="none" stroke="url(#gg)" stroke-width="18" stroke-linecap="round"/>
+              <text x="20" y="133" fill="#ff4d79" font-size="9" font-weight="700">BEAR</text>
+              <text x="120" y="14" fill="#fbbf24" font-size="9" font-weight="700" text-anchor="middle">NEUTRAL</text>
+              <text x="220" y="133" fill="#00ff9d" font-size="9" font-weight="700" text-anchor="end">BULL</text>
+              <g id="needle" filter="url(#glowNeedle)" style="transform-origin:120px 114px;transform-box:view-box;transition:transform .7s cubic-bezier(.22,1,.36,1)">
+                <polygon points="116,114 124,114 120,28" fill="#ffffff"/>
+                <circle cx="120" cy="114" r="9.5" fill="#00f0ff" stroke="#030712" stroke-width="3"/>
+              </g>
+            </svg>
+          </div>
+          <div id="gTxt" class="gl nt">NEUTRAL • 50.0%</div>
+          <div class="mf-bar-wrap">
+            <div class="mf-bar">
+              <div id="mfBullBar" class="mf-bar-bull" style="width:50%"></div>
+              <div id="mfBearBar" class="mf-bar-bear" style="width:50%"></div>
+            </div>
+            <div class="mf-tally">
+              <span id="mfBullTxt" class="up">🟢 Inflow: 50.0%</span>
+              <span id="mfBearTxt" class="dn">🔴 Outflow: 50.0%</span>
+            </div>
+            <div id="gSub" class="mf-net">Calculating Total Inflow vs Outflow...</div>
+          </div>
+          <div class="mf-trend-box">
+            <div class="mf-trend-hd"><span>📈 Intraday Bullish % Trend (9:15 AM → Now)</span><span id="mfTrendDelta" style="color:var(--cyan)">—</span></div>
+            <div style="height:74px"><canvas id="mfTrendChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+      <div class="card chart-card">
+        <div class="ct"><span>📊 Net Sector Money Flow (₹ Cr)</span><span style="font-size:.71rem;color:var(--muted)">Hover any 3D bar to glow • Click for stocks</span></div>
+        <div style="height:316px"><canvas id="secChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ct"><span>🔥 Top 10 Cross-Sector RVOL Movers</span><input id="qRvol" class="srch" placeholder="Search symbol..." oninput="renderTopRvol()"/></div>
+      <div class="tw"><table><thead><tr>
+        <th onclick="setSort('rv','Symbol')">Symbol</th><th onclick="setSort('rv','Sector')">Sector</th>
+        <th onclick="setSort('rv','LTP')">Live LTP</th><th onclick="setSort('rv','Chg_Pct')">% Chg</th>
+        <th onclick="setSort('rv','RVOL')">RVOL 🔥</th><th onclick="setSort('rv','Turnover_Cr')">Turnover</th>
+        <th onclick="setSort('rv','Net_Flow_Cr')">Net Flow</th><th onclick="setSort('rv','Timestamp_IST')">Time Stamp (IST)</th>
+      </tr></thead><tbody id="rvBody"></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <div class="ct"><span>🔥 3D Sector Money Flow Heatmap (with 15m Fresh Flow)</span><span style="font-size:.72rem;color:var(--muted)">Click any sector block to view constituents</span></div>
+      <div id="heatmap" class="hm"></div>
+    </div>
+
+    <div class="card" id="drillCard">
+      <div class="ct">
+        <span id="drillTitle">🔍 Sector Constituents</span>
+        <div class="row">
+          <button id="drillBackBtn" class="ib" style="display:none" onclick="resetDrillToSector()">↩ Back to Sector</button>
+          <input id="qDrill" class="srch" placeholder="Search symbol..." oninput="renderDrill()"/>
+        </div>
+      </div>
+      <div class="tw"><table><thead><tr>
+        <th onclick="setSort('dr','Symbol')">Symbol</th><th onclick="setSort('dr','Sector')">Sector</th>
+        <th onclick="setSort('dr','LTP')">Live LTP</th><th onclick="setSort('dr','Chg_Pct')">% Chg</th>
+        <th onclick="setSort('dr','RVOL')">RVOL 🔥</th><th onclick="setSort('dr','Turnover_Cr')">Turnover</th>
+        <th onclick="setSort('dr','Net_Flow_Cr')">Net Flow</th><th onclick="setSort('dr','Volume')">Volume</th>
+        <th onclick="setSort('dr','Timestamp_IST')">Time Stamp (IST)</th>
+      </tr></thead><tbody id="drillBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: ACTIVE SIGNAL ==================== -->
+  <section id="tab-active" class="tp">
+    <div class="card">
+      <div class="ct">
+        <span>⚡ Active Signal — MoneyFlow Pro (v16) Confluence</span>
+        <div class="row">
+          <input id="qAct" class="srch" placeholder="Search symbol..." oninput="renderActive()"/>
+          <select id="scAct" class="ib" onchange="renderActive()">
+            <option value="all" selected>All Today</option>
+            <option value="eligible">Top Sectors Only</option>
+            <option value="tv">Webhook Only</option>
+          </select>
+          <button id="btnActTg" class="btn btn-g" style="display:none" onclick="sendTg('Active')">📤 Send Telegram</button>
+          <button id="btnClrTv" class="btn btn-r" style="display:none" onclick="clearTvSignals()">🗑️ Clear Webhook</button>
+          <button class="btn" onclick="expSigs('Active')">📥 CSV</button>
+        </div>
+      </div>
+
+      <div id="actSubTabs" class="subtabs"></div>
+
+      <div id="actChips" class="chips">
+        <button class="chip" data-chip="topGrade" onclick="toggleChip('topGrade',this)">🔥 A+ / A Only</button>
+        <button class="chip" data-chip="entered" onclick="toggleChip('entered',this)">🎯 Live Entered</button>
+        <button class="chip" data-chip="last15" onclick="toggleChip('last15',this)">⏱️ Last 15 Min</button>
+        <button class="chip" data-chip="itmOtm" onclick="toggleChip('itmOtm',this)">📐 ITM/OTM Options</button>
+        <button id="chipAiPass" class="chip ai-ch" data-chip="aiPass" style="display:none" onclick="toggleChip('aiPass',this)">🤖 AI High Prob</button>
+        <button id="chipAiBlk" class="chip ai-ch" data-chip="aiBlk" style="display:none" onclick="toggleChip('aiBlk',this)">🚫 Stealth Hidden</button>
+        <button class="chip clr" id="clrChipsBtn" style="display:none" onclick="clearAllChips()">✕ Reset Filters</button>
+      </div>
+
+      <div class="tw"><table><thead><tr>
+        <th onclick="setSort('act','Timestamp_IST')">Time Stamp (IST)</th>
+        <th onclick="setSort('act','Symbol')">Symbol</th>
+        <th onclick="setSort('act','Type')">Type</th>
+        <th onclick="setSort('act','Setup_Score')">Grade</th>
+        <th id="thActAi1" style="display:none;color:#d8b4fe" onclick="setSort('act','AI_Win_Prob')">🤖 AI Win %</th>
+        <th id="thActAi2" style="display:none;color:#d8b4fe">SL Risk / Note</th>
+        <th onclick="setSort('act','Sector')">Sector</th>
+        <th>Side</th>
+        <th>Signal Price</th>
+        <th>5 EMA Entry</th>
+        <th>Status</th>
+        <th>Live LTP</th>
+        <th>Live Move</th>
+        <th onclick="setSort('act','Max_Move_Pts')">Max Move</th>
+        <th onclick="setSort('act','R_Factor')">RVOL 🔥</th>
+        <th>SL</th>
+        <th>TP 1</th>
+        <th>TP 2</th>
+        <th>Source</th>
+      </tr></thead><tbody id="bAct"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: SWING SIGNAL ==================== -->
+  <section id="tab-swing" class="tp">
+    <div class="card">
+      <div class="ct">
+        <span>🚀 Swing Signal — 1H 30 EMA × 30M 200 EMA Crossover</span>
+        <div class="row">
+          <input id="qSwg" class="srch" placeholder="Search symbol..." oninput="renderSwing()"/>
+          <select id="scSwg" class="ib" onchange="renderSwing()"><option value="eligible">Sentiment Aligned</option><option value="all">All Today</option></select>
+          <button id="btnSwgTg" class="btn btn-g" style="display:none" onclick="sendTg('Swing')">📤 Send Telegram</button>
+          <button class="btn" onclick="expSigs('Swing')">📥 CSV</button>
+        </div>
+      </div>
+      <div class="tw"><table><thead><tr>
+        <th onclick="setSort('swg','Timestamp_IST')">Time Stamp (IST)</th>
+        <th onclick="setSort('swg','Symbol')">Symbol</th>
+        <th onclick="setSort('swg','Type')">Type</th>
+        <th onclick="setSort('swg','Setup_Score')">Grade</th>
+        <th id="thSwgAi1" style="display:none;color:#d8b4fe" onclick="setSort('swg','AI_Win_Prob')">🤖 AI Win %</th>
+        <th id="thSwgAi2" style="display:none;color:#d8b4fe">SL Risk / Note</th>
+        <th onclick="setSort('swg','Sector')">Sector</th>
+        <th>Side</th>
+        <th>Signal Price</th>
+        <th>Live LTP</th>
+        <th>Live Move</th>
+        <th>Status</th>
+        <th onclick="setSort('swg','ADX')">ADX</th>
+        <th>SL</th>
+        <th>TP 1</th>
+        <th>TP 2</th>
+      </tr></thead><tbody id="bSwg"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: OPTION CHAIN ==================== -->
+  <section id="tab-oc" class="tp">
+    <div class="card">
+      <div class="ct">
+        <span>📐 Option Chain Analysis — 3-Layer Support/Resistance &amp; 1m Live OI</span>
+        <div class="row">
+          <span id="ocLiveStatus" class="pill open">1m OI Ready</span>
+          <button class="ib" onclick="pollLiveOi(true)">⚡ Refresh 1m OI</button>
+          <select id="ocCatF" class="ib" onchange="renderOcControls()">
+            <option value="ALL">All (Indices + MCX)</option>
+            <option value="INDEX">Major Indices Only</option>
+            <option value="MCX">MCX Commodities Only</option>
+          </select>
+          <select id="ocSymSel" class="ib" onchange="renderOcTable()"></select>
+        </div>
+      </div>
+      <div id="ocQuickPills" class="row" style="margin-bottom:10px"></div>
+      <div id="ocTrapBanner" style="display:none;margin-bottom:11px"></div>
+      <div id="ocMeta" class="g4"></div>
+
+      <div class="oc-legend">
+        <span><i class="lg-dot" style="background:#00ff9d"></i><b>Green Solid:</b> Current Put OI (Support)</span>
+        <span><i class="lg-dot" style="background:#ff3864"></i><b>Red Solid:</b> Current Call OI (Resistance)</span>
+        <span><i class="lg-dot" style="background:#fde047;width:3px;height:11px"></i><b>Yellow Line:</b> Market Open OI</span>
+        <span><i class="lg-dot" style="background:rgba(148,163,184,.35);border:1px dashed #cbd5e1"></i><b>Faded Shadow:</b> Intraday Peak OI (Unwinding/Fade)</span>
+      </div>
+      <div id="ocBarsWrap" class="oc-bars-box"></div>
+
+      <div class="tw"><table><thead><tr>
+        <th>CE OI (Peak / Fade)</th>
+        <th>CE Change in OI</th>
+        <th>CE LTP</th>
+        <th style="text-align:center">Strike Price</th>
+        <th>PE LTP</th>
+        <th>PE Change in OI</th>
+        <th>PE OI (Peak / Fade)</th>
+        <th>Time Stamp (IST)</th>
+      </tr></thead><tbody id="ocBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: ADMIN & JOURNAL (ADMIN ONLY) ==================== -->
+  <section id="tab-admin" class="tp">
+
+    <!-- ADMIN-ONLY UNMAPPED (OTHERS) SECTOR HEALTH ALERT -->
+    <div id="unmappedBox" style="display:none"></div>
+
+    <!-- ADMIN-ONLY STEALTH AI & SL POST-MORTEM CONTROL CENTER -->
+    <div class="card ai-card">
+      <div class="ct">
+        <span>🧠 Stealth AI Control Center &amp; SL Post-Mortem (100% Invisible to Users)</span>
+        <div class="row">
+          <span id="aiGemBadge" class="pill amber">Checking AI Engine...</span>
+          <button class="btn btn-p" onclick="saveGlobalConfig()">💾 Save AI Controls</button>
+        </div>
+      </div>
+
+      <div class="chk-row" style="border-color:rgba(168,85,247,.4)">
+        <label><input id="aMlEn" type="checkbox" onchange="syncAiControlPreview()"/><span><b>Level 1: Self-Learning ML Engine (ON/OFF)</b></span></label>
+        <label><input id="aPmEn" type="checkbox" onchange="syncAiControlPreview()"/><span><b>Level 2: SL Post-Mortem Coach (ON/OFF)</b></span></label>
+      </div>
+
+      <div class="cfg-grid">
+        <div class="fld">
+          <label>Level 1 ML Mode</label>
+          <select id="aMlMode" class="ibx">
+            <option value="SHADOW">SHADOW (Admin Sees Score Only)</option>
+            <option value="STEALTH_FILTER">STEALTH FILTER (Silently Hide Weak Trades)</option>
+          </select>
+        </div>
+        <div class="fld">
+          <label>Min AI Win Prob Threshold (%)</label>
+          <input id="aMinProb" type="number" min="20" max="90" step="1" class="ibx" value="55"/>
+        </div>
+        <div class="fld">
+          <label>Post-Mortem Default Language</label>
+          <select id="aPmLang" class="ibx">
+            <option value="BN">বাংলা (Bengali)</option>
+            <option value="EN">English</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="aiBrainBox" style="margin-bottom:12px"></div>
+
+      <div id="pmSection" style="padding-top:10px;border-top:1px solid rgba(168,85,247,.25)">
+        <div class="ct" style="margin-bottom:8px;font-size:.84rem">
+          <span>🔬 Level 2: Automated SL &amp; Near-Miss Post-Mortem Report</span>
+          <div class="row">
+            <select id="pmDays" class="ib">
+              <option value="1">Today (1 Day)</option>
+              <option value="7" selected>Last 7 Days</option>
+              <option value="15">Last 15 Days</option>
+              <option value="30">Last 30 Days</option>
+              <option value="999">All Journal</option>
+            </select>
+            <select id="pmLangRun" class="ib">
+              <option value="BN">বাংলা</option>
+              <option value="EN">English</option>
+            </select>
+            <button id="btnRunPm" class="btn btn-p" onclick="runSlPostMortem()">🧠 Run SL Post-Mortem</button>
+            <button id="btnTgPm" class="btn btn-g" style="display:none" onclick="sendPmTelegram()">📤 Send Telegram</button>
+            <button id="btnCopyPm" class="ib" style="display:none" onclick="copyPmReport()">📋 Copy</button>
+          </div>
+        </div>
+        <div id="pmOffHint" style="display:none;font-size:.76rem;color:var(--amber);margin-bottom:6px">SL Post-Mortem is currently turned OFF. Enable Level 2 above and click Save AI Controls to use it.</div>
+        <div id="pmOutWrap" style="display:none">
+          <div id="pmMeta" style="font-size:.72rem;color:#c084fc;font-weight:700"></div>
+          <div id="pmReportBox" class="pm-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ct">
+        <span>🎛️ Global Locked Settings &amp; Dynamic Risk (Syncs Across Scanner &amp; Users)</span>
+        <button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save &amp; Sync Globally</button>
+      </div>
+      <div class="cfg-grid">
+        <div class="fld"><label>Signal Filter Mode</label><select id="gSent" class="ibx"><option value="ALL" selected>ALL (All BUY &amp; SELL Signals)</option><option value="AUTO">AUTO (Follow Money Flow)</option><option value="BULLISH">BULLISH Only (Locked)</option><option value="BEARISH">BEARISH Only (Locked)</option></select></div>
+        <div class="fld"><label>Top Sectors</label><select id="gTopN" class="ibx"><option value="3">Top 3</option><option value="4">Top 4</option><option value="5">Top 5</option><option value="6">Top 6</option></select></div>
+        <div class="fld"><label>Min RVOL (0 = All)</label><input id="gRvol" type="number" step="0.25" min="0" max="10" class="ibx"/></div>
+        <div class="fld"><label>Dynamic TP1 R:R (e.g. 1.5 / 2.0)</label><input id="gTp1Rr" type="number" step="0.25" min="1" max="4" class="ibx" value="2"/></div>
+        <div class="fld"><label>Early Breakeven R (0 = At TP1)</label><input id="gEarlyBeRr" type="number" step="0.25" min="0" max="3" class="ibx" value="0"/></div>
+        <div class="fld"><label>Data Source</label><select id="gDataSrc" class="ibx"><option value="AUTO">AUTO (Upstox → Yahoo)</option><option value="UPSTOX">UPSTOX ONLY</option><option value="YAHOO">YAHOO ONLY</option></select></div>
+        <div class="fld"><label>NSE Open</label><input id="gNseO" class="ibx" placeholder="09:15"/></div>
+        <div class="fld"><label>NSE Close</label><input id="gNseC" class="ibx" placeholder="15:30"/></div>
+        <div class="fld"><label>MCX Open</label><input id="gMcxO" class="ibx" placeholder="09:00"/></div>
+        <div class="fld"><label>MCX Close</label><input id="gMcxC" class="ibx" placeholder="23:55"/></div>
+        <div class="fld"><label>TradingView Layout ID</label><input id="gTvLay" class="ibx" placeholder="Optional"/></div>
+      </div>
+      <div class="chk-row">
+        <label><input id="gLinkSec" type="checkbox"/><span>Link Top Sectors</span></label>
+        <label><input id="gLive5s" type="checkbox"/><span>5s Live Quotes Default</span></label>
+        <label><input id="gAudio" type="checkbox"/><span>Default Browser Audio Alert</span></label>
+        <label><input id="gHeadsUp" type="checkbox"/><span>Telegram Heads-Up (Wait 5 EMA)</span></label>
+        <label><input id="gStAlert" type="checkbox"/><span>Telegram TP/SL/BE Updates</span></label>
+        <label><input id="gEodSum" type="checkbox"/><span>Telegram Daily EOD Summary</span></label>
+      </div>
+    </div>
+
+    <div class="ag">
+      <div class="card" style="margin-bottom:0">
+        <div class="ct"><span>🔑 Upstox Token &amp; Live Scanner Trigger</span><button class="ib" style="padding:4px 8px;font-size:.69rem" onclick="loadScanStatus(true)">🔄 Scan Status</button></div>
+        <div id="tokInfo" style="font-size:.77rem;color:var(--muted);margin-bottom:8px">Checking...</div>
+        <textarea id="tokIn" class="ibx" rows="2" placeholder="Paste 30-day Upstox Analytics Token..."></textarea>
+        <div class="row" style="margin-top:9px">
+          <button class="btn btn-b" onclick="saveTok()">💾 Save Token</button>
+          <button class="btn" onclick="trigScan('scan_5m')">⚡ Force Active Scan</button>
+          <button class="btn" onclick="trigScan('scan_1h_nse')">🚀 Force Swing Scan</button>
+        </div>
+        <div id="scanStatusBox" class="scan-box" style="color:var(--muted)">Click 🔄 Scan Status or Force Scan to view live GitHub Actions status.</div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="ct"><span>📊 Journal Analytics</span><div class="row"><button class="btn" onclick="loadJ()">🔄</button><button class="btn" onclick="expJ()">📥 CSV</button><button class="btn btn-r" onclick="clrJ()">🗑️</button></div></div>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <div style="width:112px;height:112px"><canvas id="donut"></canvas></div>
+          <div style="flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:7px">
+            <div class="kpi"><div class="kl">Total</div><div id="jt" class="kv">0</div></div>
+            <div class="kpi"><div class="kl">Win %</div><div id="jw" class="kv up">0%</div></div>
+            <div class="kpi"><div class="kl">5EMA Fill</div><div id="jf" class="kv" style="color:var(--cyan)">0%</div></div>
+            <div class="kpi"><div class="kl">Avg R:R</div><div id="jr" class="kv">—</div></div>
+            <div class="kpi"><div class="kl">TP Hit</div><div id="jtp" class="kv up">0</div></div>
+            <div class="kpi"><div class="kl">SL Hit</div><div id="jsl" class="kv dn">0</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ct"><span>👥 User Access Manager (Viewer Accounts)</span><button class="ib" onclick="loadUsers()">🔄 Refresh Users</button></div>
+      <div class="cfg-grid" style="margin-bottom:10px">
+        <div class="fld"><label>New Username</label><input id="nuName" class="ibx" placeholder="e.g. trader01"/></div>
+        <div class="fld"><label>Password</label><input id="nuPass" type="text" class="ibx" placeholder="Min 4 chars"/></div>
+        <div class="fld"><label>Expiry Date (Optional)</label><input id="nuExp" type="date" class="ibx"/></div>
+        <div class="fld"><label>Note (Optional)</label><input id="nuNote" class="ibx" placeholder="Client name / phone"/></div>
+        <div class="fld" style="display:flex;align-items:flex-end"><button class="btn btn-g" style="width:100%;justify-content:center" onclick="addUser()">➕ Add User</button></div>
+      </div>
+      <div class="tw"><table><thead><tr>
+        <th>Username</th><th>Status</th><th>Expiry Date</th><th>Note</th><th>Created</th><th>Actions</th>
+      </tr></thead><tbody id="usersBody"></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <div class="ct"><span>🏆 Sector-Wise Performance</span></div>
+      <div class="tw"><table><thead><tr><th>Sector</th><th>Signals</th><th>Entered</th><th>TP Hit</th><th>SL Hit</th><th>Win %</th><th>Avg Max Move</th></tr></thead><tbody id="secPerfBody"></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <input id="qJ" class="srch" placeholder="Search symbol..." oninput="renderJ()"/>
+        <select id="jfDate" class="ib" onchange="renderJ()"><option value="ALL">All Dates</option></select>
+        <select id="jfTf" class="ib" onchange="renderJ()"><option value="ALL">All TF</option><option value="5M">Active (5M)</option><option value="1H">Swing (1H)</option></select>
+        <select id="jfSec" class="ib" onchange="renderJ()"><option value="ALL">All Sectors</option></select>
+        <select id="jfGr" class="ib" onchange="renderJ()"><option value="ALL">All Grades</option><option value="A+">A+</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select>
+        <select id="jfTag" class="ib" onchange="renderJ()"><option value="ALL">All Tags</option><option value="Taken">Taken</option><option value="Paper">Paper</option></select>
+      </div>
+      <div class="tw"><table><thead><tr>
+        <th>Date</th><th>Time Stamp (IST)</th><th>TF</th><th>Tag</th><th>Grade</th><th>Sector</th><th onclick="setSort('j','Symbol')">Symbol</th>
+        <th>Side</th><th>Signal</th><th>5 EMA</th><th>Status</th><th>Live LTP</th><th onclick="setSort('j','Max_Move_Pts')">Max Move</th>
+        <th>TP1 Gap</th><th>EOD PnL</th><th>SL</th><th>TP1</th><th>TP2</th><th onclick="setSort('j','R_Factor')">RVOL</th>
+      </tr></thead><tbody id="jb"></tbody></table></div>
+    </div>
+  </section>
+
+  <footer class="foot">MoneyFlow Portal v19.0 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
+</div>
+<div id="toast" class="toast"></div>
 <script>
 let sess = JSON.parse(sessionStorage.getItem("mf_sess16") || "null");
 let loginMode = "user", P = null, Q = {}, PQ = {}, C = null, lastCfgVer = 0, lastTvVer = 0;
