@@ -1,8 +1,8 @@
 {
-  "config_version": 1797699990562,
+  "config_version": 1797700019800,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
-  "min_rvol": 3,
+  "min_rvol": 0,
   "risk_per_trade": 1000,
   "tp1_rr": 2,
   "early_be_rr": 1,
