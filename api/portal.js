@@ -1,22 +1,24 @@
-// MoneyFlow Portal v22.1 — Vercel Serverless API
-// Upgrades in v22.1:
-//   - User Online Tracker (user_activity.json): Live Online/Offline, Last Seen IST, Last Session & Today's Total Duration (10m heartbeat + sendBeacon unload)
-//   - Dynamic Coupon Code Engine: Admin Create/Edit/Activate/Deactivate/Delete (Flat ₹ or % Discount, Min Amount, Expiry) + Server-Side Validation
-//   - Free Trial Engine: Admin ON/OFF, Auto-Activate vs Manual Approval Switch, Configurable Days & Market Access + 1-Trial-Per-Phone Anti-Abuse Lock
-//   - Revenue Tracking Metadata (approved_month_iso, original_price, coupon_code, discount) for Admin Revenue & Expiring-Soon Dashboard
-//   - Preserves 100% of v22.0 features (HTTP 409 Auto-Retry, Strategy Manager, 1D Swing, Option Chain Delta/IV, Separate NSE/MCX Risk, Notice, Change PW, Stealth AI)
+// MoneyFlow Portal v22.2 — Vercel Serverless API
+// Upgrades in v22.2:
+//   - Separate Private Admin Telegram Channel (ADMIN_TELEGRAM_CHAT_ID) for Signups, Trials, Approvals & SL Post-Mortem
+//   - Free Telegram Bot Phone-Verified OTP Engine (Stateless 10m HMAC + Private DM request_contact + Anti-Forward Check)
+//   - IP Hash (7-day) & Device Fingerprint Anti-Abuse Lock for Free Trials
+//   - 1-Click Admin Actions: setup_tg_webhook & test_admin_tg
+//   - Preserves 100% of v22.1 features (Online Tracker, Dynamic Coupons, Free Trial Auto/Manual Switch, Strategy Manager, 1D Swing, OC Delta/IV)
 // Created by R.Modak, Chandrakona Town
 
 const crypto = require("crypto");
 
-const TG_TOKEN       = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
-const TG_CHAT        = (process.env.TELEGRAM_CHAT_ID || "").trim();
-const ADMIN_PIN      = (process.env.ADMIN_PIN || "9990").trim();
-const WEBHOOK_SECRET = (process.env.WEBHOOK_SECRET || ADMIN_PIN).trim();
-const GITHUB_TOKEN   = (process.env.GITHUB_TOKEN || "").trim();
-const GITHUB_REPO    = (process.env.GITHUB_REPO || "tradermodak-ops/Nifty-Stock-Scanner").trim();
-const SESSION_SECRET = (process.env.SESSION_SECRET || `${ADMIN_PIN}|${TG_TOKEN}|mf_v16_secret`).trim();
-const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || "").trim();
+const TG_TOKEN        = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
+const TG_CHAT         = (process.env.TELEGRAM_CHAT_ID || "").trim();
+const ADMIN_TG_CHAT   = (process.env.ADMIN_TELEGRAM_CHAT_ID || TG_CHAT).trim();
+const TG_BOT_USERNAME = (process.env.TELEGRAM_BOT_USERNAME || "").trim().replace(/^@/, "");
+const ADMIN_PIN       = (process.env.ADMIN_PIN || "9990").trim();
+const WEBHOOK_SECRET  = (process.env.WEBHOOK_SECRET || ADMIN_PIN).trim();
+const GITHUB_TOKEN    = (process.env.GITHUB_TOKEN || "").trim();
+const GITHUB_REPO     = (process.env.GITHUB_REPO || "tradermodak-ops/Nifty-Stock-Scanner").trim();
+const SESSION_SECRET  = (process.env.SESSION_SECRET || `${ADMIN_PIN}|${TG_TOKEN}|mf_v16_secret`).trim();
+const GEMINI_API_KEY  = (process.env.GEMINI_API_KEY || "").trim();
 
 const JOURNAL_FILE     = "trade_journal.csv";
 const PORTAL_DATA_FILE = "portal_data.json";
@@ -102,9 +104,10 @@ const DEFAULT_CONFIG = {
   support_contact: "",
   plans: DEFAULT_PLANS,
   trial_enabled: true,
-  trial_mode: "MANUAL",        // "AUTO" (instant activation) or "MANUAL" (admin approval)
+  trial_mode: "MANUAL",          // "AUTO" or "MANUAL"
   trial_days: 3,
-  trial_market_access: "NSE",  // "NSE", "MCX", or "BOTH"
+  trial_market_access: "NSE",
+  trial_require_tg_otp: true,    // Requires Telegram Verified Phone OTP for Free Trial
   coupons: DEFAULT_COUPONS,
   // Stealth AI
   ai_ml_enabled: true,
@@ -132,6 +135,28 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function normPhone10(p) {
   const d = String(p || "").replace(/\D/g, "");
   return d.length >= 10 ? d.slice(-10) : d;
+}
+function getClientIpHash(req) {
+  const raw = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || req.socket?.remoteAddress || "").split(",")[0].trim();
+  if (!raw) return "";
+  return crypto.createHash("sha256").update(`${SESSION_SECRET}|ip|${raw}`).digest("hex").slice(0, 16);
+}
+
+// --- STATELESS 10-MINUTE HMAC PHONE OTP (ZERO GITHUB WRITES) ---
+function generatePhoneOtp(phone10, windowOffset = 0) {
+  const bucket = Math.floor(Date.now() / 600000) + windowOffset;
+  const mac = crypto.createHmac("sha256", SESSION_SECRET).update(`mf_tg_otp|${phone10}|${bucket}`).digest();
+  const num = (mac.readUInt32BE(0) % 900000) + 100000;
+  return String(num);
+}
+function verifyPhoneOtp(phone10, rawOtp) {
+  const code = String(rawOtp || "").replace(/\D/g, "");
+  if (code.length !== 6 || phone10.length !== 10) return false;
+  for (const offset of [0, -1]) {
+    const expected = generatePhoneOtp(phone10, offset);
+    if (crypto.timingSafeEqual(Buffer.from(code), Buffer.from(expected))) return true;
+  }
+  return false;
 }
 
 // --- SANITIZERS ---
@@ -369,7 +394,7 @@ function fernetDecrypt(tok, secret) {
 
 // --- GITHUB REST HELPERS WITH HTTP 409 AUTO-RETRY ---
 function ghHdr() {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v22.1" };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v22.2" };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -446,9 +471,7 @@ async function ghMutateJsonObject(fn, mutatorFn, msg) {
 }
 
 // --- IST TIME HELPERS ---
-function istTodayIso() {
-  return new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
-}
+function istTodayIso() { return new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10); }
 function addDaysToIso(baseIso, days) {
   const baseMs = Date.parse(`${baseIso}T00:00:00Z`);
   const safeBase = isNaN(baseMs) ? Date.parse(`${istTodayIso()}T00:00:00Z`) : baseMs;
@@ -467,10 +490,7 @@ function formatMsToIst(ms) {
   };
 }
 function istNow() { return formatMsToIst(Date.now()); }
-function formatIsoToIstShort(isoStr) {
-  const ms = Date.parse(isoStr || "");
-  return isNaN(ms) ? "—" : formatMsToIst(ms).short;
-}
+function formatIsoToIstShort(isoStr) { const ms = Date.parse(isoStr || ""); return isNaN(ms) ? "—" : formatMsToIst(ms).short; }
 function parseDispDateMs(str) {
   const m = String(str || "").trim().match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
   if (!m) return null;
@@ -478,7 +498,6 @@ function parseDispDateMs(str) {
   const mo = mos[m[2].toLowerCase()];
   return mo == null ? null : Date.UTC(+m[3], mo, +m[1]);
 }
-
 function detectAssetType(rawSym, explicitType = "") {
   const et = String(explicitType || "").trim().toUpperCase();
   if (["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"].includes(et)) return et;
@@ -488,6 +507,37 @@ function detectAssetType(rawSym, explicitType = "") {
   if (/FUT$|1!$|2!$/.test(u)) return "FUTURE";
   if (/^(NSE:)?(NIFTY|BANKNIFTY|FINNIFTY|MIDCPNIFTY|CNXFINANCE|NIFTY_MID_SELECT|SENSEX|INDIAVIX|NIFTY 50|BANK NIFTY|FIN NIFTY|MIDCAP NIFTY)$/.test(u)) return "INDEX";
   return "STOCK";
+}
+
+// --- TELEGRAM HELPERS (SEPARATE SIGNAL CHANNEL vs PRIVATE ADMIN CHANNEL vs USER DM) ---
+async function sendTelegramMsg(chatId, text, extra = {}) {
+  if (!TG_TOKEN || !chatId) return { ok: false, error: "Telegram credentials missing" };
+  let r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "Markdown", ...extra })
+  });
+  if (r.status === 400 && !extra.reply_markup) {
+    r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text, ...extra })
+    });
+  }
+  if (!r.ok) {
+    const errTxt = await r.text().catch(() => "");
+    return { ok: false, error: `TG HTTP ${r.status}${errTxt ? ": " + errTxt.slice(0, 120) : ""}` };
+  }
+  return { ok: true };
+}
+async function sendTelegramChunks(text, targetChatId = TG_CHAT) {
+  if (!TG_TOKEN || !targetChatId) return { ok: false, error: "Telegram credentials missing" };
+  for (let i = 0; i < text.length; i += 3800) {
+    const res = await sendTelegramMsg(targetChatId, text.slice(i, i + 3800));
+    if (!res.ok) return res;
+  }
+  return { ok: true };
+}
+async function sendAdminTelegram(text) {
+  return sendTelegramChunks(text, ADMIN_TG_CHAT || TG_CHAT);
 }
 
 // --- LOADERS ---
@@ -503,6 +553,7 @@ async function loadConfig(fresh = false) {
   merged.trial_mode = String(merged.trial_mode || "MANUAL").toUpperCase() === "AUTO" ? "AUTO" : "MANUAL";
   merged.trial_days = Math.min(30, Math.max(1, Math.round(Number(merged.trial_days || 3)) || 3));
   merged.trial_market_access = normMarketAccess(merged.trial_market_access || "NSE");
+  merged.trial_require_tg_otp = merged.trial_require_tg_otp !== false;
   if (merged.nse_tp1_rr == null) merged.nse_tp1_rr = merged.tp1_rr ?? 2.0;
   if (merged.nse_early_be_rr == null) merged.nse_early_be_rr = merged.early_be_rr ?? 1.0;
   if (merged.mcx_tp1_rr == null) merged.mcx_tp1_rr = merged.tp1_rr ?? 1.5;
@@ -534,24 +585,16 @@ async function recordUserActivity(username, eventType, device = "") {
       };
       if (cur.today_iso !== todayIso) { cur.today_iso = todayIso; cur.today_min = 0; }
       if (eventType === "login") {
-        cur.username = username;
-        cur.session_start_ts = now;
-        cur.last_ping_ts = now;
-        cur.last_seen_ts = now;
-        cur.last_seen_ist = nowShort;
-        cur.last_session_min = 0;
-        cur.online = true;
+        cur.username = username; cur.session_start_ts = now; cur.last_ping_ts = now;
+        cur.last_seen_ts = now; cur.last_seen_ist = nowShort; cur.last_session_min = 0; cur.online = true;
         if (device) cur.device = device;
       } else {
         const refTs = Number(cur.last_ping_ts || cur.last_seen_ts || now);
-        // Cap delta per ping at 15 min so sleeping tabs don't inflate duration
         const deltaMin = Math.min(15, Math.max(0, Math.round((now - refTs) / 60000)));
         cur.username = username;
         cur.today_min = Math.min(1440, Number(cur.today_min || 0) + deltaMin);
         cur.last_session_min = Math.min(1440, Number(cur.last_session_min || 0) + deltaMin);
-        cur.last_ping_ts = now;
-        cur.last_seen_ts = now;
-        cur.last_seen_ist = nowShort;
+        cur.last_ping_ts = now; cur.last_seen_ts = now; cur.last_seen_ist = nowShort;
         cur.online = (eventType === "ping");
         if (device) cur.device = device;
       }
@@ -561,7 +604,6 @@ async function recordUserActivity(username, eventType, device = "") {
     if (mut.ok) cachedActivity = { data: mut.data, sha: null, ts: Date.now() };
   } catch (e) {}
 }
-
 async function loadSignupRequests(fresh = false) {
   if (!fresh && cachedReqs.data && (Date.now() - cachedReqs.ts) < 15000) return cachedReqs;
   const { text, sha } = await ghGet(SIGNUP_REQ_FILE);
@@ -592,9 +634,7 @@ async function loadLastPostMortem(fresh = false) {
   if (parsed) cachedPm = { data: parsed, ts: Date.now() };
   return parsed;
 }
-function isUserExpired(u) {
-  return Boolean(u?.expiry && String(u.expiry).trim() && istTodayIso() > String(u.expiry).trim());
-}
+function isUserExpired(u) { return Boolean(u?.expiry && String(u.expiry).trim() && istTodayIso() > String(u.expiry).trim()); }
 
 async function authenticateRequest(req, body = {}) {
   const hdr = String(req.headers.authorization || "");
@@ -607,7 +647,7 @@ async function authenticateRequest(req, body = {}) {
     const u = users.find(x => String(x.username).toLowerCase() === String(sess.username).toLowerCase());
     if (!u) return { ok: false, error: "Your account has been removed." };
     if (u.active === false) return { ok: false, error: "Your account is blocked. Please contact Admin." };
-    if (isUserExpired(u)) return { ok: false, error: `Your access expired on ${u.expiry}. Please renew from the Sign Up / Renew tab.` };
+    if (isUserExpired(u)) return { ok: false, error: `Your access expired on ${u.expiry}. Please renew.` };
     if (!u.active_sid) return { ok: false, error: "Session reset by Admin. Please login again." };
     if (!sess.sid || u.active_sid !== sess.sid) return { ok: false, error: "Logged out: Your account was logged in on another device." };
     return {
@@ -671,7 +711,6 @@ async function upQuotesFull(keys, tok) {
   }
   return out;
 }
-
 async function fetchLiveOptionChains1m(tok, force = false) {
   const todayIso = istTodayIso();
   if (liveOiPeaks.date_iso !== todayIso) liveOiPeaks = { date_iso: todayIso, peaks: {} };
@@ -844,17 +883,6 @@ function parseCsv(txt) {
 const escCsv = v => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const toCsv = rows => [JOURNAL_COLUMNS.join(","), ...rows.map(r => JOURNAL_COLUMNS.map(c => escCsv(r[c] ?? "")).join(","))].join("\n") + "\n";
 
-async function sendTelegramChunks(text) {
-  if (!TG_TOKEN || !TG_CHAT) return { ok: false, error: "Telegram credentials missing" };
-  for (let i = 0; i < text.length; i += 3800) {
-    const chunk = text.slice(i, i + 3800);
-    let r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: TG_CHAT, text: chunk, parse_mode: "Markdown" }) });
-    if (r.status === 400) r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: TG_CHAT, text: chunk }) });
-    if (!r.ok) return { ok: false, error: `TG HTTP ${r.status}` };
-  }
-  return { ok: true };
-}
-
 // --- MAIN HANDLER ---
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
@@ -862,7 +890,63 @@ module.exports = async (req, res) => {
     if (req.method === "POST") {
       const b = typeof req.body === "string" ? safeJsonParse(req.body, {}) : (req.body || {});
 
-      // 1. WEBHOOK
+      // 0. TELEGRAM BOT PRIVATE DM OTP WEBHOOK (100% PRIVATE — NEVER POSTS TO CHANNEL)
+      if (req.query.action === "tg_bot_webhook") {
+        const sec = String(req.query.secret || "").trim();
+        if (!sec || sec !== WEBHOOK_SECRET) return res.status(401).json({ ok: false });
+        const msg = b.message;
+        if (!msg || msg.chat?.type !== "private") return res.status(200).json({ ok: true });
+        const chatId = msg.chat.id;
+
+        if (msg.contact) {
+          // Anti-forward ownership check: user MUST share their own Telegram-verified SIM number
+          if (!msg.contact.user_id || !msg.from?.id || String(msg.contact.user_id) !== String(msg.from.id)) {
+            await sendTelegramMsg(chatId, "❌ অন্য কারো কন্ট্যাক্ট ফরওয়ার্ড করা যাবে না। নিচের বাটনে ট্যাপ করে নিজের আসল নম্বর শেয়ার করুন।").catch(() => {});
+            return res.status(200).json({ ok: true });
+          }
+          const ph10 = normPhone10(msg.contact.phone_number);
+          if (ph10.length !== 10) {
+            await sendTelegramMsg(chatId, "❌ সঠিক ১০-ডিজিট ভারতীয় মোবাইল নম্বর পাওয়া যায়নি।").catch(() => {});
+            return res.status(200).json({ ok: true });
+          }
+          const [{ data: users }, { data: reqs }] = await Promise.all([loadUsers(false), loadSignupRequests(false)]);
+          const used = users.some(u => normPhone10(u.phone) === ph10 || String(u.note || "").includes(ph10))
+            || reqs.some(r => r.req_type === "TRIAL" && r.status !== "REJECTED" && normPhone10(r.phone) === ph10);
+          if (used) {
+            await sendTelegramMsg(
+              chatId,
+              `⚠️ *${ph10}* নম্বরটি ইতিমধ্যেই রেজিস্টার্ড বা একবার ফ্রি ট্রায়াল ব্যবহার করেছে।\nনতুন প্ল্যান নিতে পোর্টালের *Sign Up / Renew* ট্যাব ব্যবহার করুন।`,
+              { reply_markup: { remove_keyboard: true } }
+            ).catch(() => {});
+            return res.status(200).json({ ok: true });
+          }
+          const otp = generatePhoneOtp(ph10, 0);
+          await sendTelegramMsg(
+            chatId,
+            `✅ *Verified Mobile:* \`${ph10}\`\n\n🔐 *আপনার ৬-ডিজিট OTP:* \`${otp}\`\n⏳ মেয়াদ: ১০ মিনিট\n\nএবার MoneyFlow 3D পোর্টালে ফিরে গিয়ে *${ph10}* নম্বর ও এই OTP বসিয়ে Free Trial অ্যাক্টিভ করুন।`,
+            { reply_markup: { remove_keyboard: true } }
+          ).catch(() => {});
+          return res.status(200).json({ ok: true });
+        }
+
+        const txt = String(msg.text || "").trim();
+        if (txt.startsWith("/start") || txt.toLowerCase().includes("otp") || txt.toLowerCase().includes("verify")) {
+          await sendTelegramMsg(
+            chatId,
+            "👋 *MoneyFlow 3D — Free Trial Verification*\n\nআপনার ৬-ডিজিট ফ্রি OTP পেতে নিচের *📱 Share My Verified Phone Number* বাটনে ট্যাপ করুন।\n_(আপনার নম্বর কোনো চ্যানেলে শেয়ার হবে না, এটি শুধুমাত্র প্রাইভেট ভেরিফিকেশনের জন্য।)_",
+            {
+              reply_markup: {
+                keyboard: [[{ text: "📱 Share My Verified Phone Number", request_contact: true }]],
+                one_time_keyboard: true,
+                resize_keyboard: true
+              }
+            }
+          ).catch(() => {});
+        }
+        return res.status(200).json({ ok: true });
+      }
+
+      // 1. TRADINGVIEW WEBHOOK
       if (req.query.action === "tv_webhook" || b.action === "tv_webhook") {
         const sec = String(req.query.secret || b.secret || "").trim();
         if (!sec || sec !== WEBHOOK_SECRET) return res.status(401).json({ ok: false, error: "Invalid webhook secret" });
@@ -900,7 +984,7 @@ module.exports = async (req, res) => {
         return res.status(chk.ok ? 200 : 400).json(chk);
       }
 
-      // 3. PUBLIC SELF-SIGNUP / RENEWAL / FREE TRIAL (WITH COUPON & AUTO/MANUAL SWITCH)
+      // 3. PUBLIC SELF-SIGNUP / RENEWAL / FREE TRIAL (WITH TELEGRAM OTP + IP/DEVICE LOCK + PRIVATE ADMIN ALERT)
       if (b.action === "submit_signup_request") {
         const cfg = await loadConfig(true);
         if (cfg.signup_enabled === false) return res.status(403).json({ ok: false, error: "Self-signup is paused by Admin." });
@@ -923,15 +1007,35 @@ module.exports = async (req, res) => {
           if (cfg.trial_enabled === false) return res.status(403).json({ ok: false, error: "Free Trial is currently paused by Admin." });
           if (existingUser) return res.status(400).json({ ok: false, error: "Username already taken. Please choose another." });
 
-          // 1-trial-per-mobile anti-abuse check
-          const phoneUsedInUsers = users.some(u => normPhone10(u.phone) === phone10 || String(u.note || "").includes(phone10));
-          const phoneUsedInTrial = existingReqs.some(r => r.req_type === "TRIAL" && r.status !== "REJECTED" && normPhone10(r.phone) === phone10);
-          if (phoneUsedInUsers || phoneUsedInTrial) {
+          // 1. Telegram Verified Phone OTP check (when enabled & bot username configured)
+          const requireOtp = Boolean(cfg.trial_require_tg_otp && TG_BOT_USERNAME);
+          if (requireOtp) {
+            if (!verifyPhoneOtp(phone10, b.tg_otp)) {
+              return res.status(400).json({ ok: false, error: "Invalid or expired Telegram OTP. Tap 'Get Free OTP on Telegram' and enter the 6-digit code for this number." });
+            }
+          }
+
+          // 2. Phone + Device Fingerprint + 7-Day IP Anti-Abuse Lock
+          const ipHash = getClientIpHash(req);
+          const devId = String(b.device_id || "").trim().replace(/[^A-Za-z0-9_-]/g, "").slice(0, 48);
+          const phoneUsed = users.some(u => normPhone10(u.phone) === phone10 || String(u.note || "").includes(phone10))
+            || existingReqs.some(r => r.req_type === "TRIAL" && r.status !== "REJECTED" && normPhone10(r.phone) === phone10);
+          if (phoneUsed) {
             return res.status(400).json({ ok: false, error: "This mobile number has already registered or used a Free Trial." });
+          }
+          const deviceOrIpUsed = existingReqs.some(r => {
+            if (r.req_type !== "TRIAL" || r.status === "REJECTED") return false;
+            if (devId && r.device_id && r.device_id === devId) return true;
+            if (ipHash && r.ip_hash && r.ip_hash === ipHash && (Date.now() - Number(r.created_ts || 0)) < 7 * 86400000) return true;
+            return false;
+          });
+          if (deviceOrIpUsed) {
+            return res.status(400).json({ ok: false, error: "A Free Trial has already been claimed from this device/network. Please choose a paid plan." });
           }
 
           const tDays = cfg.trial_days || 3, tAccess = normMarketAccess(cfg.trial_market_access || "NSE");
           const now = istNow(), expIso = addDaysToIso(istTodayIso(), tDays), pwHash = hashPassword(pw);
+          const otpTag = requireOtp ? " [TG OTP Verified]" : "";
 
           if (cfg.trial_mode === "AUTO") {
             const mutU = await ghMutateJsonArray(USERS_FILE, list => {
@@ -939,7 +1043,7 @@ module.exports = async (req, res) => {
               list.push({
                 username: uname, password_hash: pwHash, active: true, expiry: expIso,
                 market_access: tAccess, phone: phone10, is_trial: true, active_sid: "",
-                last_login_ist: "", last_device: "", note: `Free Trial (${tDays}d Auto) | Ph: ${phone10}`,
+                last_login_ist: "", last_device: "", note: `Free Trial (${tDays}d Auto${otpTag}) | Ph: ${phone10}`,
                 created_at: now.display
               });
               return { next: list };
@@ -952,14 +1056,15 @@ module.exports = async (req, res) => {
               id: `TRL-${Date.now().toString(36).toUpperCase()}`, req_type: "TRIAL",
               username: uname, password_hash: "", phone: phone10, plan_id: "free_trial",
               plan_name: `${tDays}-Day Free Trial (Auto)`, market_access: tAccess, days: tDays,
-              original_price: 0, coupon_code: "", discount: 0, price: 0, utr: "FREE-TRIAL",
+              original_price: 0, coupon_code: "", discount: 0, price: 0, utr: requireOtp ? "TG-OTP-VERIFIED" : "FREE-TRIAL",
+              ip_hash: ipHash, device_id: devId, created_ts: Date.now(),
               status: "APPROVED", created_at: now.display, reviewed_at: now.display,
               approved_expiry: expIso, approved_month_iso: istTodayIso().slice(0, 7), reject_reason: ""
             };
             const mutR = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => ({ next: [entry, ...list].slice(0, 250) }), `Log Auto Trial ${uname} [skip ci]`);
             if (mutR.ok) cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
 
-            await sendTelegramChunks(`🎁 *Free Trial Auto-Activated!*\n👤 \`${uname}\` | 📱 \`${phone10}\`\n📦 *${tDays} Days (${tAccess})* | Valid till: \`${expIso}\`\n🕒 ${now.display}`).catch(() => {});
+            await sendAdminTelegram(`🎁 *Free Trial Auto-Activated${otpTag}*\n👤 \`${uname}\` | 📱 \`${phone10}\`\n📦 *${tDays} Days (${tAccess})* | Valid till: \`${expIso}\`\n🕒 ${now.display}`).catch(() => {});
             return res.status(200).json({
               ok: true, auto_activated: true, username: uname, expiry: expIso,
               message: `Your ${tDays}-Day Free Trial (${tAccess}) is ACTIVE till ${expIso}! You can log in immediately.`
@@ -969,7 +1074,8 @@ module.exports = async (req, res) => {
               id: `TRL-${Date.now().toString(36).toUpperCase()}`, req_type: "TRIAL",
               username: uname, password_hash: pwHash, phone: phone10, plan_id: "free_trial",
               plan_name: `${tDays}-Day Free Trial`, market_access: tAccess, days: tDays,
-              original_price: 0, coupon_code: "", discount: 0, price: 0, utr: "FREE-TRIAL",
+              original_price: 0, coupon_code: "", discount: 0, price: 0, utr: requireOtp ? "TG-OTP-VERIFIED" : "FREE-TRIAL",
+              ip_hash: ipHash, device_id: devId, created_ts: Date.now(),
               status: "PENDING", created_at: now.display, reviewed_at: "", reject_reason: ""
             };
             const mutR = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => {
@@ -980,7 +1086,7 @@ module.exports = async (req, res) => {
             if (!mutR.ok) return res.status(500).json(mutR);
             cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
 
-            await sendTelegramChunks(`🎁 *New Free Trial Request (Approval Needed)*\n👤 \`${uname}\` | 📱 \`${phone10}\`\n📦 *${tDays} Days (${tAccess})*\n🕒 ${now.display}`).catch(() => {});
+            await sendAdminTelegram(`🎁 *New Free Trial Request${otpTag}*\n👤 \`${uname}\` | 📱 \`${phone10}\`\n📦 *${tDays} Days (${tAccess})*\n🕒 ${now.display}`).catch(() => {});
             return res.status(200).json({
               ok: true, auto_activated: false, request_id: entry.id,
               message: `Trial request ${entry.id} submitted! Admin will approve shortly.`
@@ -1012,7 +1118,7 @@ module.exports = async (req, res) => {
           phone: phone10, plan_id: plan.id, plan_name: plan.name, market_access: plan.market_access,
           days: plan.days, original_price: plan.price, coupon_code: appliedCoupon, discount,
           price: finalPrice, utr: utr || (appliedCoupon ? `COUPON-${appliedCoupon}` : "FREE"),
-          status: "PENDING", created_at: now.display, reviewed_at: "", reject_reason: ""
+          created_ts: Date.now(), status: "PENDING", created_at: now.display, reviewed_at: "", reject_reason: ""
         };
         const mut = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => {
           if (finalPrice > 0 && utr && list.some(r => String(r.utr || "").toUpperCase() === utr && r.status !== "REJECTED")) {
@@ -1027,11 +1133,11 @@ module.exports = async (req, res) => {
         if (!mut.ok) return res.status(500).json(mut);
         cachedReqs = { data: mut.data, sha: null, ts: Date.now() };
         const cpnTxt = appliedCoupon ? ` (Coupon \`${appliedCoupon}\` -₹${discount})` : "";
-        await sendTelegramChunks(`💳 *New ${reqType} Request*\n👤 \`${entry.username}\` | 📱 \`${phone10}\`\n📦 *${plan.name}* (${plan.market_access} • ${plan.days}d)\n💰 *₹${finalPrice}*${cpnTxt} | UTR: \`${entry.utr}\`\n🕒 ${now.display}`).catch(() => {});
+        await sendAdminTelegram(`💳 *New ${reqType} Request*\n👤 \`${entry.username}\` | 📱 \`${phone10}\`\n📦 *${plan.name}* (${plan.market_access} • ${plan.days}d)\n💰 *₹${finalPrice}*${cpnTxt} | UTR: \`${entry.utr}\`\n🕒 ${now.display}`).catch(() => {});
         return res.status(200).json({ ok: true, request_id: entry.id, message: `Request ${entry.id} submitted! Admin will activate shortly.` });
       }
 
-      // 4. PUBLIC LOGIN (AUTO-KICK + HTTP 409 RETRY + ACTIVITY RECORD)
+      // 4. PUBLIC LOGIN
       if (b.action === "login") {
         if (b.login_type === "admin") {
           if (!b.pin || String(b.pin).trim() !== ADMIN_PIN) return res.status(401).json({ ok: false, error: "Invalid Admin PIN." });
@@ -1061,7 +1167,7 @@ module.exports = async (req, res) => {
         });
       }
 
-      // 5. USER HEARTBEAT (10m PING + TAB CLOSE sendBeacon) & LOGOUT & CHANGE PASSWORD
+      // 5. USER HEARTBEAT, LOGOUT & CHANGE PASSWORD
       if (b.action === "heartbeat") {
         const auth = await authenticateRequest(req, b);
         if (!auth.ok || auth.role !== "user") return res.status(200).json({ ok: false });
@@ -1069,7 +1175,6 @@ module.exports = async (req, res) => {
         await recordUserActivity(auth.username, ev, detectDevice(req.headers["user-agent"]));
         return res.status(200).json({ ok: true });
       }
-
       if (b.action === "logout_user") {
         const auth = await authenticateRequest(req, b);
         if (auth.ok && auth.role === "user") {
@@ -1083,7 +1188,6 @@ module.exports = async (req, res) => {
         }
         return res.status(200).json({ ok: true });
       }
-
       if (b.action === "change_password") {
         const auth = await authenticateRequest(req, b);
         if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
@@ -1107,6 +1211,26 @@ module.exports = async (req, res) => {
       const auth = await authenticateRequest(req, b);
       if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
       if (auth.role !== "admin") return res.status(403).json({ ok: false, error: "Admin permission required." });
+
+      if (b.action === "test_admin_tg") {
+        const sent = await sendAdminTelegram(`✅ *MoneyFlow 3D Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nএখন থেকে নতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
+        return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` } : sent);
+      }
+
+      if (b.action === "setup_tg_webhook") {
+        if (!TG_TOKEN) return res.status(400).json({ ok: false, error: "TELEGRAM_BOT_TOKEN missing in Vercel." });
+        const host = String(b.origin || `https://${req.headers.host}`).replace(/\/$/, "");
+        const hookUrl = `${host}/api/portal?action=tg_bot_webhook&secret=${encodeURIComponent(WEBHOOK_SECRET)}`;
+        const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/setWebhook`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: hookUrl, allowed_updates: ["message"] })
+        });
+        const j = await r.json().catch(() => ({}));
+        return res.status(r.ok && j.ok ? 200 : 500).json({
+          ok: Boolean(r.ok && j.ok),
+          message: j.ok ? `✅ Telegram OTP Webhook Activated! (${TG_BOT_USERNAME ? "@" + TG_BOT_USERNAME : "Add TELEGRAM_BOT_USERNAME in Vercel"})` : (j.description || "Webhook failed")
+        });
+      }
 
       if (b.action === "list_signup_requests") {
         const { data: reqs } = await loadSignupRequests(true);
@@ -1151,13 +1275,11 @@ module.exports = async (req, res) => {
         cachedUsers = { data: mutU.data, sha: null, ts: Date.now() };
         const mutR = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => {
           const rItem = list.find(x => x.id === rid);
-          if (rItem) {
-            rItem.status = "APPROVED"; rItem.reviewed_at = nowDisp;
-            rItem.approved_expiry = newExpiry; rItem.approved_month_iso = todayIso.slice(0, 7);
-          }
+          if (rItem) { rItem.status = "APPROVED"; rItem.reviewed_at = nowDisp; rItem.approved_expiry = newExpiry; rItem.approved_month_iso = todayIso.slice(0, 7); }
           return { next: list };
         }, `Mark approved ${rid} [skip ci]`);
         if (mutR.ok) cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
+        await sendAdminTelegram(`✅ *Approved:* \`${reqObj.username}\` (${mAccess}) | Valid till: \`${newExpiry}\` | ₹${reqObj.price}`).catch(() => {});
         return res.status(200).json({ ok: true, username: reqObj.username, phone: reqObj.phone || "", expiry: newExpiry, market_access: mAccess });
       }
 
@@ -1229,20 +1351,19 @@ module.exports = async (req, res) => {
           upi_payee_name: inc.upi_payee_name !== undefined ? String(inc.upi_payee_name).trim() : String(cur.upi_payee_name || "MoneyFlow Analytics"),
           support_contact: inc.support_contact !== undefined ? String(inc.support_contact).trim() : String(cur.support_contact || ""),
           plans: inc.plans !== undefined ? sanitizePlans(inc.plans) : sanitizePlans(cur.plans),
-          // Free Trial & Dynamic Coupons
           trial_enabled: inc.trial_enabled !== undefined ? Boolean(inc.trial_enabled) : (cur.trial_enabled !== false),
           trial_mode: String(inc.trial_mode || cur.trial_mode || "MANUAL").toUpperCase() === "AUTO" ? "AUTO" : "MANUAL",
           trial_days: Math.min(30, Math.max(1, Math.round(Number(inc.trial_days ?? cur.trial_days ?? 3)) || 3)),
           trial_market_access: normMarketAccess(inc.trial_market_access ?? cur.trial_market_access ?? "NSE"),
+          trial_require_tg_otp: inc.trial_require_tg_otp !== undefined ? Boolean(inc.trial_require_tg_otp) : (cur.trial_require_tg_otp !== false),
           coupons: inc.coupons !== undefined ? sanitizeCoupons(inc.coupons) : sanitizeCoupons(cur.coupons),
-          // Stealth AI
           ai_ml_enabled: inc.ai_ml_enabled !== undefined ? Boolean(inc.ai_ml_enabled) : Boolean(cur.ai_ml_enabled),
           ai_ml_mode: ["SHADOW", "STEALTH_FILTER"].includes(String(inc.ai_ml_mode || "").toUpperCase()) ? String(inc.ai_ml_mode).toUpperCase() : (cur.ai_ml_mode || "SHADOW"),
           ai_min_win_prob: Math.min(90, Math.max(20, Math.round(Number(inc.ai_min_win_prob ?? cur.ai_min_win_prob ?? 55)))),
           ai_postmortem_enabled: inc.ai_postmortem_enabled !== undefined ? Boolean(inc.ai_postmortem_enabled) : Boolean(cur.ai_postmortem_enabled),
           ai_postmortem_lang: ["BN", "EN"].includes(String(inc.ai_postmortem_lang || "").toUpperCase()) ? String(inc.ai_postmortem_lang).toUpperCase() : (cur.ai_postmortem_lang || "BN")
         };
-        const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin global v22.1 config update [skip ci]");
+        const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin global v22.2 config update [skip ci]");
         if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; return res.status(200).json({ ok: true, config: nextCfg }); }
         return res.status(500).json(pr);
       }
@@ -1273,13 +1394,17 @@ module.exports = async (req, res) => {
         const uname = String(b.username || "").trim(), pw = String(b.password || "").trim(), expiry = String(b.expiry || "").trim();
         if (uname.length < 3) return res.status(400).json({ ok: false, error: "Username must be 3+ chars." });
         if (pw.length < 4) return res.status(400).json({ ok: false, error: "Password must be 4+ chars." });
+        const ph = normPhone10(b.phone), ma = normMarketAccess(b.market_access);
         const mut = await ghMutateJsonArray(USERS_FILE, list => {
           if (list.some(x => String(x.username).toLowerCase() === uname.toLowerCase())) return { abort: true, status: 400, error: "Username already exists." };
-          list.push({ username: uname, password_hash: hashPassword(pw), active: true, expiry, market_access: normMarketAccess(b.market_access), phone: normPhone10(b.phone), is_trial: false, active_sid: "", last_login_ist: "", last_device: "", note: String(b.note || "").trim(), created_at: istNow().display });
+          list.push({ username: uname, password_hash: hashPassword(pw), active: true, expiry, market_access: ma, phone: ph, is_trial: false, active_sid: "", last_login_ist: "", last_device: "", note: String(b.note || "").trim(), created_at: istNow().display });
           return { next: list };
         }, `Add user ${uname} [skip ci]`);
         if (mut.abort) return res.status(400).json({ ok: false, error: mut.error });
-        if (mut.ok) cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
+        if (mut.ok) {
+          cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
+          await sendAdminTelegram(`👤 *New User Added by Admin*\nUser: \`${uname}\` | 📱 \`${ph || "N/A"}\`\nAccess: *${ma}* | Expiry: \`${expiry || "Unlimited"}\``).catch(() => {});
+        }
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
@@ -1328,7 +1453,7 @@ module.exports = async (req, res) => {
       if (b.action === "send_postmortem_telegram") {
         const rep = String(b.report || "").trim();
         if (!rep) return res.status(400).json({ ok: false, error: "No report." });
-        const sent = await sendTelegramChunks(`🧠 *MoneyFlow SL Post-Mortem*\n${rep}`);
+        const sent = await sendAdminTelegram(`🧠 *MoneyFlow SL Post-Mortem*\n${rep}`);
         return res.status(sent.ok ? 200 : 500).json(sent);
       }
 
@@ -1380,7 +1505,7 @@ module.exports = async (req, res) => {
         if (!sigs.length) return res.status(400).json({ ok: false, error: "No signals." });
         const lines = [`📤 *MoneyFlow Manual ${b.timeframe || "Active"} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
         for (const s of sigs) lines.push(`${s.Side === "BUY" ? "🟢" : "🔴"} *${s.Symbol}* — *${s.Side}* @ \`${s.Entry_Price_5EMA || s.Signal_Price || s.LTP}\` | SL: \`${s.SL}\` | TP1: \`${s.TP1}\``);
-        const sent = await sendTelegramChunks(lines.join("\n"));
+        const sent = await sendTelegramChunks(lines.join("\n"), TG_CHAT);
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, count: sigs.length } : sent);
       }
 
@@ -1407,6 +1532,8 @@ module.exports = async (req, res) => {
           trial_mode: cfg.trial_mode || "MANUAL",
           trial_days: cfg.trial_days || 3,
           trial_market_access: cfg.trial_market_access || "NSE",
+          trial_require_tg_otp: Boolean(cfg.trial_require_tg_otp && TG_BOT_USERNAME),
+          tg_bot_username: TG_BOT_USERNAME,
           has_active_coupons: hasActiveCoupons
         });
       }
@@ -1423,7 +1550,7 @@ module.exports = async (req, res) => {
         const safeCfg = isAdmin ? cfg : stripAiFromConfig(cfg);
         const safeTv = isAdmin ? tv.data : filterSignalsByAccess(tv.data, mAccess).map(s => stripAiFromSignal(s, cfg.strategies));
         if (!data) {
-          return res.status(200).json({ ready: false, config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver, role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess });
+          return res.status(200).json({ ready: false, config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver, role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess, tg_bot_username: isAdmin ? TG_BOT_USERNAME : undefined, admin_tg_separate: isAdmin ? (ADMIN_TG_CHAT !== TG_CHAT) : undefined });
         }
         const tMeta = tok.meta?.updated_at_ist ? tok.meta : (data.token_status || {});
         const mergedOc = (cachedLiveOi.data && cachedLiveOi.date_iso === istTodayIso() && (Date.now() - cachedLiveOi.ts) < 90000) ? cachedLiveOi.data : data.option_chain_bias;
@@ -1443,6 +1570,8 @@ module.exports = async (req, res) => {
           ready: true, ...payload, config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
           role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess,
           gemini_connected: isAdmin ? Boolean(GEMINI_API_KEY) : undefined,
+          tg_bot_username: isAdmin ? TG_BOT_USERNAME : undefined,
+          admin_tg_separate: isAdmin ? (ADMIN_TG_CHAT !== TG_CHAT) : undefined,
           last_postmortem: isAdmin ? lastPm : undefined,
           token_status: isAdmin ? { active: Boolean(tok.token), updated_at_ist: tMeta.updated_at_ist || "", updated_iso: tMeta.updated_iso || "", validity_days: Number(tMeta.validity_days || 30), days_left: calcDaysLeft(tMeta) } : undefined
         });
