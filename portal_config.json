@@ -1,5 +1,5 @@
 {
-  "config_version": 1797745631667,
+  "config_version": 1797747065584,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_rvol": 2,
@@ -131,17 +131,7 @@
   "trial_days": 3,
   "trial_market_access": "NSE",
   "trial_require_tg_otp": true,
-  "coupons": [
-    {
-      "id": "cpn_welcome",
-      "code": "WELCOME100",
-      "type": "FLAT",
-      "value": 100,
-      "min_amount": 400,
-      "expiry": "2026-12-31",
-      "active": true
-    }
-  ],
+  "coupons": [],
   "ai_ml_enabled": true,
   "ai_ml_mode": "SHADOW",
   "ai_min_win_prob": 65,
