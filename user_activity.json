@@ -14,13 +14,13 @@
   "uday": {
     "username": "Uday",
     "today_iso": "2026-12-20",
-    "today_min": 0,
-    "last_session_min": 0,
+    "today_min": 1,
+    "last_session_min": 1,
     "session_start_ts": 1797766795692,
-    "last_ping_ts": 1797766795692,
-    "last_seen_ts": 1797766795692,
-    "last_seen_ist": "20-Dec 05:09 PM IST",
-    "online": true,
+    "last_ping_ts": 1797766833332,
+    "last_seen_ts": 1797766833332,
+    "last_seen_ist": "20-Dec 05:10 PM IST",
+    "online": false,
     "device": "Mobile"
   },
   "anupam": {
