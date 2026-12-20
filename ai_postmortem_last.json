@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "generated_at_ist": "19-Dec-2026 11:48 PM IST",
-  "engine": "Gemini AI (gemini-3.8-flash)",
+  "generated_at_ist": "20-Dec-2026 01:53 PM IST",
+  "engine": "Gemini AI (gemini-3.6-flash)",
   "gemini_connected": true,
   "lookback_days": 7,
   "market_scope": "ALL",
@@ -9,201 +9,53 @@
   "stats": {
     "market_scope": "ALL",
     "lookback_days": 7,
-    "total_signals": 416,
-    "closed_trades": 360,
-    "tp_hits": 51,
-    "sl_hits": 178,
-    "win_rate_pct": 22.3,
-    "near_miss_sl_count": 19,
-    "avg_max_r_on_sl": 0.47,
-    "by_sector": [
-      {
-        "key": "Financial Services",
-        "total": 95,
-        "tp": 15,
-        "sl": 43,
-        "win_rate": 25.9
-      },
-      {
-        "key": "Private Bank",
-        "total": 31,
-        "tp": 4,
-        "sl": 20,
-        "win_rate": 16.7
-      },
-      {
-        "key": "Consumer & Retail",
-        "total": 20,
-        "tp": 4,
-        "sl": 12,
-        "win_rate": 25
-      },
-      {
-        "key": "Consumer Durables",
-        "total": 25,
-        "tp": 7,
-        "sl": 11,
-        "win_rate": 38.9
-      },
-      {
-        "key": "PSU Bank",
-        "total": 23,
-        "tp": 9,
-        "sl": 8,
-        "win_rate": 52.9
-      },
-      {
-        "key": "Telecom",
-        "total": 10,
-        "tp": 3,
-        "sl": 6,
-        "win_rate": 33.3
-      },
-      {
-        "key": "Major Index",
-        "total": 11,
-        "tp": 0,
-        "sl": 6,
-        "win_rate": 0
-      },
-      {
-        "key": "NATURALGAS (MCX) (ITM)",
-        "total": 8,
-        "tp": 0,
-        "sl": 6,
-        "win_rate": 0
-      }
-    ],
-    "by_time": [
-      {
-        "key": "10:00-12:00 (Trend)",
-        "total": 118,
-        "tp": 24,
-        "sl": 68,
-        "win_rate": 26.1
-      },
-      {
-        "key": "16:00-23:55 (MCX Eve)",
-        "total": 93,
-        "tp": 3,
-        "sl": 48,
-        "win_rate": 5.9
-      },
-      {
-        "key": "12:00-14:00 (Midday)",
-        "total": 74,
-        "tp": 15,
-        "sl": 30,
-        "win_rate": 33.3
-      },
-      {
-        "key": "14:00-15:30 (Close)",
-        "total": 51,
-        "tp": 8,
-        "sl": 23,
-        "win_rate": 25.8
-      },
-      {
-        "key": "09:15-10:00 (Open)",
-        "total": 24,
-        "tp": 1,
-        "sl": 9,
-        "win_rate": 10
-      }
-    ],
-    "by_adx": [
-      {
-        "key": "ADX 20-28",
-        "total": 149,
-        "tp": 22,
-        "sl": 77,
-        "win_rate": 22.2
-      },
-      {
-        "key": "ADX 28+",
-        "total": 115,
-        "tp": 12,
-        "sl": 60,
-        "win_rate": 16.7
-      },
-      {
-        "key": "ADX 15-20",
-        "total": 96,
-        "tp": 17,
-        "sl": 41,
-        "win_rate": 29.3
-      }
-    ],
-    "by_rvol": [
-      {
-        "key": "RVOL 1.8x+",
-        "total": 223,
-        "tp": 34,
-        "sl": 104,
-        "win_rate": 24.6
-      },
-      {
-        "key": "RVOL 1-1.8x",
-        "total": 70,
-        "tp": 9,
-        "sl": 39,
-        "win_rate": 18.8
-      },
-      {
-        "key": "RVOL <1x",
-        "total": 56,
-        "tp": 8,
-        "sl": 29,
-        "win_rate": 21.6
-      },
-      {
-        "key": "N/A",
-        "total": 11,
-        "tp": 0,
-        "sl": 6,
-        "win_rate": 0
-      }
-    ],
+    "total_signals": 137,
+    "closed_trades": 133,
+    "tp_hits": 32,
+    "sl_hits": 63,
+    "win_rate_pct": 33.7,
+    "near_miss_sl_count": 1,
+    "avg_max_r_on_sl": 0.46,
     "recent_sl_samples": [
       {
-        "date": "19-Dec-2026",
-        "time": "18-Dec 09:35",
-        "sym": "BANKINDIA",
-        "sector": "PSU Bank",
+        "date": "20-Dec-2026",
+        "time": "18-Dec 15:05",
+        "sym": "PAYTM",
+        "sector": "Financial Services",
         "side": "BUY",
-        "adx": "23.0",
-        "rvol": "1.61",
-        "max_move": "0.9"
+        "adx": "22.3",
+        "rvol": "13.04",
+        "max_move": "1.5"
       },
       {
-        "date": "19-Dec-2026",
-        "time": "18-Dec 09:45",
-        "sym": "PAGEIND",
-        "sector": "Consumer & Retail",
-        "side": "SELL",
-        "adx": "32.6",
-        "rvol": "7.02",
-        "max_move": "80.0"
+        "date": "20-Dec-2026",
+        "time": "18-Dec 14:30",
+        "sym": "PAYTM",
+        "sector": "Financial Services",
+        "side": "BUY",
+        "adx": "26.2",
+        "rvol": "13.04",
+        "max_move": "1.2"
       },
       {
-        "date": "19-Dec-2026",
-        "time": "18-Dec 10:00",
-        "sym": "PAGEIND",
-        "sector": "Consumer & Retail",
-        "side": "SELL",
-        "adx": "37.1",
-        "rvol": "7.02",
-        "max_move": "60.0"
+        "date": "20-Dec-2026",
+        "time": "18-Dec 14:20",
+        "sym": "PFC",
+        "sector": "Financial Services",
+        "side": "BUY",
+        "adx": "17.0",
+        "rvol": "5.28",
+        "max_move": "0.05"
       },
       {
-        "date": "19-Dec-2026",
-        "time": "18-Dec 10:00",
-        "sym": "INDIGO",
-        "sector": "Consumer & Retail",
-        "side": "SELL",
-        "adx": "47.2",
-        "rvol": "1.85",
-        "max_move": "16.5"
+        "date": "20-Dec-2026",
+        "time": "18-Dec 10:50",
+        "sym": "PAYTM",
+        "sector": "Financial Services",
+        "side": "BUY",
+        "adx": "20.3",
+        "rvol": "13.04",
+        "max_move": "1.2"
       },
       {
         "date": "19-Dec-2026",
@@ -258,22 +110,22 @@
       {
         "date": "19-Dec-2026",
         "time": "18-Dec 10:05",
-        "sym": "DIXON",
-        "sector": "Consumer Durables",
-        "side": "BUY",
-        "adx": "33.4",
-        "rvol": "6.85",
-        "max_move": "60.0"
-      },
-      {
-        "date": "19-Dec-2026",
-        "time": "18-Dec 10:05",
         "sym": "FEDERALBNK",
         "sector": "Private Bank",
         "side": "SELL",
         "adx": "21.6",
         "rvol": "2.14",
         "max_move": "0.6"
+      },
+      {
+        "date": "19-Dec-2026",
+        "time": "18-Dec 10:05",
+        "sym": "DIXON",
+        "sector": "Consumer Durables",
+        "side": "BUY",
+        "adx": "33.4",
+        "rvol": "6.85",
+        "max_move": "60.0"
       },
       {
         "date": "19-Dec-2026",
@@ -287,5 +139,5 @@
       }
     ]
   },
-  "report": "### 1. Top SL Causes\n* **MCX Evening সেশনের ব্যর্থতা:** 16:00–23:55 সেশনে উইন রেট মাত্র ৫.৯% (৪৮টি SL)। MCX Commodities (Gold, Natural Gas) এবং Major Index-এর উইন রেট ০%।\n* **ADX Exhaustion Trap:** ADX 28+ থাকা অবস্থায় উইন রেট সবচেয়ে কম (১৬.৭%)। ওভার-এক্সটেন্ডেড মুভের শেষ প্রান্তে এন্ট্রি নেওয়ায় রিভার্সাল SL ডেকে আনছে।\n* **Opening Volatility:** 09:15–10:00 সেশনে মাত্র ১০% উইন রেট, মার্কেট সেটল হওয়ার আগেই ফেক ব্রেকআউটে ক্যাপিটাল নষ্ট হচ্ছে।\n\n### 2. Near-Miss & TP1 Audit\n* মোট ১৯টি ট্রেড Near-Miss হয়েছে, যেখানে গড়ে সর্বোচ্চ মুভ ছিল 0.47R।\n* বর্তমান ফিক্সড TP1 টার্গেট বড় হওয়ায় ট্রেডগুলো লাভের দিকে গিয়েও গতি হারিয়ে SL হিট করেছে। \n* ০.৪R–০.৫R মুভমেন্টের পর পজিশন ডিফারেন্ড না করায় উইনিং পজিশন লসে পরিণত হচ্ছে।\n\n### 3. Parameter Suggestions\n* **TP1 অ্যাডজাস্টমেন্ট:** সামগ্রিক উইন রেট (২২.৩%) বাড়াতে TP1 RR কমিয়ে 1.2R–1.5R করুন।\n* **ADX ব্যান্ড ফিল্টার:** ADX 15–25-এর মধ্যে নতুন ট্রেন্ডে ট্রেড সীমাবদ্ধ রাখুন; ADX > 30 হলে চেজিং বন্ধ করুন।\n* **Early BE রুল:** ফেভারে 0.45R মুভ করার পর SL দ্রুত BE-তে নিয়ে আসুন, এটি ১৯টি ব্যর্থ ট্রেডের ঝুঁকি কমাতো।\n* **High RVOL ফোকাস:** RVOL < 1.0x সম্পূর্ণ এড়িয়ে চলুন এবং এন্ট্রির জন্য ন্যূনতম RVOL 1.8x বাধ্যতামূলক করুন।\n\n### 4. Next Session Rules\n1. **Blacklist:** MCX Evening সেশন এবং Major Index-এ নতুন এন্ট্রি নেওয়া সম্পূর্ণ নিষিদ্ধ।\n2. **Golden Hours:** কেবল 10:00–14:00 সেশনে ট্রেড করুন এবং আউটপারফর্মিং সেক্টর (যেমন PSU Bank) অগ্রাধিকার দিন।\n3. **Mandatory BE Rule:** ট্রেড +0.5R স্পর্শ করলেই স্টপ-লস সরাসরি BE-তে ট্রেইল করতে হবে, কোনো ব্যতিক্রম ছাড়া।"
+  "report": "### 1. Top SL Causes\n\n* **দুর্বল ADX ফিল্টার:** দুর্বল ট্রেন্ডে (ADX < ২৫, যেমন PFC ১৭.০, BHARTIARTL ১৬.২) এন্ট্রি নেওয়ায় ফেকআউট ও রিভার্সালে SL হিট হচ্ছে।\n* **সেক্টর নির্দিষ্ট ব্যর্থতা:** Private Bank (Win Rate ৫.৩%) এবং Financial Services (Win Rate ২৪%) সেক্টরে সবচেয়ে বেশি ক্ষতি হয়েছে।\n* **ওভার-ট্রেডিং:** একই স্টকে (যেমন PAYTM, INDHOTEL) পরপর একাধিকবার কাউন্টার-ট্রেন্ড এন্ট্রি নেওয়া।\n\n### 2. Near-Miss & TP1 Audit\n\n* **অর্ধপথ থেকে রিভার্সাল:** SL খাওয়া ট্রেডগুলো গড়ে +0.46R পর্যন্ত ইতিবাচক মুভমেন্ট দিলেও পরবর্তীতে রিভার্স করে SL হিট করেছে।\n* **TP1 ও BE ট্রেইলিংয়ের অভাব:** বর্তমানে প্রস্তাবিত TP1 RR হলো ২.০, কিন্তু মুভমেন্ট দ্রুত রিভার্স করায় প্রফিট প্রটেক্ট করা যাচ্ছে না। ট্রেড +০.৫R এ গেলেই BE-তে ট্রেইল না করায় লোকসান বাড়ছে।\n\n### 3. Parameter Suggestions\n\n* **ADX ও RVOL ফিল্টার কঠোর করা:** এন্ট্রির জন্য ন্যূনতম ADX ২৫ এবং দুর্বল সেক্টরগুলোতে RVOL > ৫.০ নির্ধারণ করুন।\n* **TP1 পুনর্বিন্যাস:** প্রফিট সিকিউর করতে TP1 কমিয়ে ১.২৫R থেকে ১.৫R করুন। \n* **পজিশন সাইজিং:** উচ্চ ঝুঁকিযুক্ত সেক্টরে রিস্ক ৫০% কমিয়ে আনুন।\n\n### 4. Next Session Rules\n\n* **ব্ল্যাকলিস্টেড সেক্টর:** Private Bank সেক্টরে ট্রেডিং সম্পূর্ণ বন্ধ রাখুন; শুধুমাত্র PSU Bank (Win Rate ৭০%) সেক্টরে ফোকাস করুন।\n* **এক স্টকে ট্রেড সীমা:** একই স্টকে দিনে সর্বোচ্চ ১টির বেশি ট্রেড নেওয়া যাবে না।\n* **BE ট্রেইল রুল:** পজিশন +০.৫R প্রফিটে পৌঁছানোর সাথে সাথে SL সড়িয়ে বাধ্যতামূলকভাবে BE-তে আনুন।"
 }
