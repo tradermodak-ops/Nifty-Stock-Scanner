@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MoneyFlow 3D Portal v22.0 — Automated Scanner Engine
-- 5M Active Signals: EXCLUSIVELY Red Bar, Early Bird & Mid-Day (Admin Controlled)
-- 1D Swing Signals: MoneyFlow Pro on Daily Candles with 5 EMA Entry & Multi-Day Live P&L Tracking
-- Option Chain: 3-Layer Open/Peak/Fade OI + Live Delta & IV (NSE Indices + 6 MCX Commodities)
-- Separate NSE & MCX Risk Settings (TP1 R:R & Early Breakeven) + Stealth Level 1 ML Brain
+MoneyFlow 3D Portal v22.4 — Final Audited Scanner Engine
+Fixes in v22.4:
+- Implemented AUTO Sentiment Mode (bull_pct >= 55% BUY only, <= 45% SELL only)
+- Implemented Automated 3:30 PM IST Telegram EOD Summary (strictly once per trading day)
+- Fixed 1D Swing same-day false fill bug (now evaluates 5 EMA entry & TP/SL strictly on trading days AFTER signal date)
+- Fixed trade_journal.csv order flipping bug (always newest-first, never reverses existing history)
+- Implemented real Near-Miss & Avg Max R computation in Level 1 AI Brain
 Created by R.Modak, Chandrakona Town
 """
 
@@ -43,7 +45,6 @@ JOURNAL_COLUMNS = [
     "R_Factor","ADX","Telegram_Sent","Trade_Tag","Alert_Note"
 ]
 
-# 100% Clean NSE F&O Sector Mapping (Includes ACUTAAS, ADANIPOWER, ANANDRATHI, ICICILIFE, LTM, UJJIVANSFB)
 SECTOR_STOCKS = {
     "Private Bank": [
         "HDFCBANK","ICICIBANK","KOTAKBANK","AXISBANK","INDUSINDBK","AUBANK",
@@ -218,7 +219,7 @@ DEFAULT_STRATEGIES = {
 }
 
 SESSION = requests.Session()
-SESSION.headers.update({"User-Agent": "MoneyFlow-v22.0-Scanner"})
+SESSION.headers.update({"User-Agent": "MoneyFlow-v22.4-Scanner"})
 
 # ==================== TIME & FILE HELPERS ====================
 def now_ist():
@@ -312,7 +313,6 @@ def send_telegram(text):
 
 # ==================== UPSTOX MASTER & CANDLE FETCHERS ====================
 def load_upstox_instruments(token):
-    """Loads NSE F&O equity keys, Index/Stock Futures, and 6 MCX Active Futures + Option Expiries."""
     nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries = {}, {}, {}, set(), {}
     if not token:
         return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries
@@ -332,9 +332,7 @@ def load_upstox_instruments(token):
     bse_list = fetch_gz_json("https://assets.upstox.com/market-quote/instruments/exchange/BSE.json.gz")
     mcx_list = fetch_gz_json("https://assets.upstox.com/market-quote/instruments/exchange/MCX.json.gz")
 
-    eq_map = {}
-    fut_candidates = {}
-    idx_exp = {}
+    eq_map, fut_candidates, idx_exp = {}, {}, {}
 
     for row in nse_list:
         seg = row.get("segment", "")
@@ -367,14 +365,12 @@ def load_upstox_instruments(token):
         if sym in eq_map:
             nse_eq[sym] = eq_map[sym]
 
-    # Nearest Index Futures
     idx_fut_map = {"NIFTY": "NIFTY FUT", "BANKNIFTY": "BANKNIFTY FUT", "FINNIFTY": "FINNIFTY FUT"}
     for usym, label in idx_fut_map.items():
         cands = sorted(fut_candidates.get(usym, []), key=lambda x: x[0])
         if cands:
             nse_fut[label] = cands[0][1]
 
-    # Nearest NSE/BSE Index Option Chain Expiries
     idx_name_map = {
         "NIFTY": "NIFTY 50", "BANKNIFTY": "BANK NIFTY",
         "FINNIFTY": "FIN NIFTY", "MIDCPNIFTY": "MIDCAP NIFTY", "SENSEX": "SENSEX"
@@ -384,7 +380,6 @@ def load_upstox_instruments(token):
         if exps:
             oc_expiries[disp] = datetime.fromtimestamp(exps[0] / 1000, IST).strftime("%Y-%m-%d")
 
-    # 6 MCX Contracts (Nearest Active Future + Option Expiry)
     mcx_cands, mcx_opt_exp = {}, {}
     target_roots = {root for _, root in MCX_TARGETS}
     for row in mcx_list:
@@ -532,7 +527,7 @@ def calc_supertrend(df, period=10, mult=3.0):
         else:
             trend[i] = trend[i-1]
     return pd.Series(trend, index=df.index)
-# ==================== TRADE LIFECYCLE SIMULATOR (1:1 BE + POST-BE 10 EMA EXIT) ====================
+    # ==================== TRADE LIFECYCLE SIMULATOR (1:1 BE + POST-BE 10 EMA EXIT) ====================
 def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr, ema10_exit_after_be):
     risk = abs(entry_price - sl_price)
     if risk <= 0:
@@ -557,7 +552,6 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
         if fav > max_move:
             max_move = fav
 
-        # 1. Check SL or Cost-to-Cost BE Hit
         if (is_buy and lo <= active_sl) or ((not is_buy) and hi >= active_sl):
             if be_active:
                 status = "TP 2 HIT" if tp2_hit else ("TP 1 HIT" if tp1_hit else "BE EXIT")
@@ -570,13 +564,11 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
                 eod_pnl = round(-risk, 2)
             break
 
-        # 2. Check 1:1 Cost-to-Cost Breakeven Activation
         if not be_active:
             if (is_buy and hi >= be_trigger) or ((not is_buy) and lo <= be_trigger):
                 be_active = True
-                active_sl = entry_price  # Cost-to-Cost
+                active_sl = entry_price
 
-        # 3. Check TP1 / TP2 Milestones
         if (is_buy and hi >= tp1) or ((not is_buy) and lo <= tp1):
             tp1_hit = True
             status = "TP 1 HIT"
@@ -584,9 +576,7 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
             tp2_hit = True
             status = "TP 2 HIT"
 
-        # 4. Post-BE 10 EMA Close Exit & Trail (Rule 3-ক)
         if be_active:
-            # Trail SL favorably along 10 EMA without ever going worse than Cost-to-Cost
             if is_buy and e10 > active_sl:
                 active_sl = max(entry_price, round(e10, 2))
             elif (not is_buy) and e10 < active_sl:
@@ -617,11 +607,6 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
 
 # ==================== PURE 3-STRATEGY ENGINE (5-MINUTE) ====================
 def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid_lvl, strat_cfg, is_mcx, cfg, require_mid_hold=True):
-    """
-    Generic state machine for Red Bar, Early Bird & Mid-Day:
-    Breakout (> upper_lvl) -> Retest (upper_lvl OR 5 EMA OR 10 EMA) forming Green Candle -> Break Green High = BUY, SL = Green Low.
-    Breakdown (< lower_lvl) -> Retest (lower_lvl OR 5 EMA OR 10 EMA) forming Red Candle -> Break Red Low = SELL, SL = Red High.
-    """
     results = []
     max_sigs = int(strat_cfg.get("max_per_symbol", 1))
     retest_bars = int(strat_cfg.get("retest_bars", 8))
@@ -643,7 +628,6 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
             i += 1
             continue
 
-        # Search for retest confirmation candle within next 1..retest_bars
         retest_idx = None
         for j in range(i + 1, min(n, i + 1 + retest_bars)):
             rj = today_df.iloc[j]
@@ -656,7 +640,7 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
                     retest_idx = j
                     break
                 if jc < lower_lvl:
-                    break  # structure invalidated
+                    break
             else:
                 touched = (jh >= lower_lvl * 0.9985) or (jh >= je5 * 0.999) or (jh >= je10 * 0.999)
                 valid_hold = (jc <= mid_lvl) if require_mid_hold else (jc <= upper_lvl)
@@ -678,14 +662,13 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
             i = retest_idx + 1
             continue
 
-        # Search for trigger candle breaking retest High (BUY) or Low (SELL) within next 4 bars
         trig_idx = None
         for k in range(retest_idx + 1, min(n, retest_idx + 5)):
             rk = today_df.iloc[k]
             kh, kl = float(rk["High"]), float(rk["Low"])
             if side == "BUY":
                 if kl <= sl_lvl:
-                    break  # SL broken before trigger
+                    break
                 if kh > entry_lvl:
                     trig_idx = k
                     break
@@ -711,7 +694,6 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
                 })
             i = trig_idx + 2
         else:
-            # If retest candle is the latest candle, show heads-up WAIT BREAKOUT only if within last 2 bars
             if retest_idx >= n - 2:
                 r_ts = today_df.index[retest_idx]
                 tp1 = entry_lvl + tp1_rr * risk if side == "BUY" else entry_lvl - tp1_rr * risk
@@ -736,7 +718,6 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
     return results
 
 def _build_30m_blocks(today_df, start_hhmm="09:15"):
-    """Groups today's 5m bars into exact 30-min completed blocks starting at start_hhmm."""
     if today_df.empty:
         return []
     sh, sm = map(int, start_hhmm.split(":"))
@@ -747,7 +728,6 @@ def _build_30m_blocks(today_df, start_hhmm="09:15"):
     while cur <= end_limit:
         nxt = cur + timedelta(minutes=30)
         sub = today_df[(today_df.index >= cur) & (today_df.index < nxt)]
-        # Consider block complete if we have bars after nxt OR at least 6 bars in the bucket
         if len(sub) >= 4 and (today_df.index[-1] >= nxt or len(sub) >= 6):
             blocks.append({
                 "start": cur, "end": nxt,
@@ -759,8 +739,8 @@ def _build_30m_blocks(today_df, start_hhmm="09:15"):
         cur = nxt
     return blocks
 
-def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_val, cfg, top_bull, top_bear):
-    """Runs ONLY Red Bar, Early Bird & Mid-Day per Admin Strategy Manager configuration."""
+def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_val, cfg, top_bull, top_bear, bull_pct=50.0):
+    """Runs ONLY Red Bar, Early Bird & Mid-Day per Admin Strategy Manager configuration (including AUTO Sentiment Mode)."""
     if df_5m.empty or len(df_5m) < 20:
         return []
 
@@ -772,7 +752,6 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
     today_date = now_ist().date()
     today_df = df[df.index.date == today_date]
     if today_df.empty:
-        # Weekend/After-hours fallback: evaluate the most recent trading session
         last_date = df.index[-1].date()
         today_df = df[df.index.date == last_date]
     if len(today_df) < 4:
@@ -801,9 +780,14 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
         if min_rv > 0 and asset_type == "STOCK" and rvol_val is not None and rvol_val < min_rv:
             return False
         smode = str(cfg.get("sentiment_mode", "ALL")).upper()
-        if smode == "BULLISH" and side != "BUY":
+        if smode == "AUTO" and not is_mcx:
+            if bull_pct >= 55.0 and side != "BUY":
+                return False
+            if bull_pct <= 45.0 and side != "SELL":
+                return False
+        elif smode == "BULLISH" and side != "BUY":
             return False
-        if smode == "BEARISH" and side != "SELL":
+        elif smode == "BEARISH" and side != "SELL":
             return False
         if cfg.get("link_sectors", True) and asset_type == "STOCK" and not is_mcx:
             if side == "BUY" and top_bull and sector not in top_bull:
@@ -854,16 +838,12 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
                 "Alert_Note": f"{scfg.get('name')} {note_extra}".strip()
             })
 
-    # 1. RED BAR STRATEGY (First 30m Red Candle up to cutoff_ist, Fib 0.44 / 0.50 / 0.56)
+    # 1. RED BAR STRATEGY
     rb_cfg = strats["red_bar"]
     if strat_allowed(rb_cfg):
         cutoff_str = str(rb_cfg.get("cutoff_ist", "12:30"))
         blocks = _build_30m_blocks(today_df, start_hhmm=("09:00" if is_mcx else "09:15"))
-        red_blk = None
-        for b in blocks:
-            if b["start"].strftime("%H:%M") <= cutoff_str and b["Close"] < b["Open"]:
-                red_blk = b
-                break
+        red_blk = next((b for b in blocks if b["start"].strftime("%H:%M") <= cutoff_str and b["Close"] < b["Open"]), None)
         if red_blk and red_blk["High"] > red_blk["Low"]:
             rng = red_blk["High"] - red_blk["Low"]
             fib56 = red_blk["Low"] + 0.56 * rng
@@ -874,14 +854,10 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
                 hits = _scan_breakout_retest_entries(today_df, after_pos, fib56, fib44, fib50, rb_cfg, is_mcx, cfg, require_mid_hold=True)
                 emit("red_bar", rb_cfg, hits, f"(30m Red {red_blk['start'].strftime('%H:%M')} Fib {fib44:.1f}/{fib56:.1f})")
 
-    # 2. EARLY BIRD STRATEGY (Skip 1st 5m candle -> First 5m Red Candle High/Low Breakout + Retest)
+    # 2. EARLY BIRD STRATEGY
     eb_cfg = strats["early_bird"]
     if strat_allowed(eb_cfg) and len(today_df) >= 5:
-        eb_idx = None
-        for idx in range(1, min(len(today_df) - 2, 24)):
-            if float(today_df.iloc[idx]["Close"]) < float(today_df.iloc[idx]["Open"]):
-                eb_idx = idx
-                break
+        eb_idx = next((idx for idx in range(1, min(len(today_df) - 2, 24)) if float(today_df.iloc[idx]["Close"]) < float(today_df.iloc[idx]["Open"])), None)
         if eb_idx is not None:
             eb_row = today_df.iloc[eb_idx]
             eb_hi, eb_lo = float(eb_row["High"]), float(eb_row["Low"])
@@ -889,11 +865,10 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
                 hits = _scan_breakout_retest_entries(today_df, eb_idx + 1, eb_hi, eb_lo, (eb_hi + eb_lo) / 2.0, eb_cfg, is_mcx, cfg, require_mid_hold=False)
                 emit("early_bird", eb_cfg, hits, f"(5m Red {today_df.index[eb_idx].strftime('%H:%M')} {eb_lo:.1f}-{eb_hi:.1f})")
 
-    # 3. MID-DAY STRATEGY (12:45 - 13:15 30m Candle, Green or Red, Fib 0.44 / 0.50 / 0.56)
+    # 3. MID-DAY STRATEGY
     md_cfg = strats["mid_day"]
     if strat_allowed(md_cfg):
-        rs = str(md_cfg.get("ref_start", "12:45"))
-        re = str(md_cfg.get("ref_end", "13:15"))
+        rs, re = str(md_cfg.get("ref_start", "12:45")), str(md_cfg.get("ref_end", "13:15"))
         sh, sm = map(int, rs.split(":"))
         eh, em = map(int, re.split(":"))
         t0 = today_df.index[0].replace(hour=sh, minute=sm, second=0, microsecond=0)
@@ -903,9 +878,7 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
             m_hi, m_lo = float(mid_sub["High"].max()), float(mid_sub["Low"].min())
             if m_hi > m_lo:
                 rng = m_hi - m_lo
-                fib56 = m_lo + 0.56 * rng
-                fib50 = m_lo + 0.50 * rng
-                fib44 = m_lo + 0.44 * rng
+                fib56, fib50, fib44 = m_lo + 0.56 * rng, m_lo + 0.50 * rng, m_lo + 0.44 * rng
                 after_pos = int(today_df.index.searchsorted(t1))
                 if after_pos < len(today_df):
                     hits = _scan_breakout_retest_entries(today_df, after_pos, fib56, fib44, fib50, md_cfg, is_mcx, cfg, require_mid_hold=True)
@@ -915,7 +888,6 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
 
 # ==================== 1D DAILY SWING ENGINE (MONEYFLOW PRO + 5 EMA ENTRY) ====================
 def evaluate_daily_moneyflow_pro(df_1d):
-    """Evaluates MoneyFlow Pro trend confluence on Daily (1D) candles."""
     if df_1d.empty or len(df_1d) < 55:
         return None
     df = df_1d.copy()
@@ -934,11 +906,7 @@ def evaluate_daily_moneyflow_pro(df_1d):
     bear_now  = (cur["ST"] == -1) and (cur["Close"] < cur["EMA20"]) and (cur["EMA5"] < cur["EMA10"]) and (cur["ADX"] >= 15) and (cur["RSI"] <= 48)
     bear_prev = (prev["ST"] == -1) and (prev["Close"] < prev["EMA20"]) and (prev["EMA5"] < prev["EMA10"])
 
-    side = None
-    if bull_now and not bull_prev:
-        side = "BUY"
-    elif bear_now and not bear_prev:
-        side = "SELL"
+    side = "BUY" if (bull_now and not bull_prev) else ("SELL" if (bear_now and not bear_prev) else None)
     if not side:
         return None
 
@@ -958,29 +926,15 @@ def evaluate_daily_moneyflow_pro(df_1d):
 
     score = min(98, int(74 + (8 if cur["ADX"] >= 22 else 0) + (8 if (side == "BUY" and cur["Close"] > cur["EMA50"]) or (side == "SELL" and cur["Close"] < cur["EMA50"]) else 0) + (6 if abs(cur["RSI"] - 50) >= 8 else 0)))
     return {
-        "Side": side,
-        "Signal_Price": round(sig_price, 2),
-        "Entry_Price_5EMA": round(ema5, 2),
-        "SL": round(sl, 2),
-        "Risk": risk,
-        "ADX": round(float(cur["ADX"]), 1),
-        "RSI": round(float(cur["RSI"]), 1),
-        "Setup_Score": score,
-        "Setup_Grade": "A+" if score >= 88 else ("A" if score >= 78 else "B"),
-        "Candle_Date": df.index[-1].strftime("%Y-%m-%d"),
-        "Candle_IST": df.index[-1].strftime("%d-%b 1D"),
-        "Timestamp_IST": fmt_ist_short(df.index[-1]),
-        "Latest_High": float(cur["High"]),
-        "Latest_Low": float(cur["Low"]),
-        "Latest_Close": sig_price,
+        "Side": side, "Signal_Price": round(sig_price, 2), "Entry_Price_5EMA": round(ema5, 2),
+        "SL": round(sl, 2), "Risk": risk, "ADX": round(float(cur["ADX"]), 1), "RSI": round(float(cur["RSI"]), 1),
+        "Setup_Score": score, "Setup_Grade": "A+" if score >= 88 else ("A" if score >= 78 else "B"),
+        "Candle_Date": df.index[-1].strftime("%Y-%m-%d"), "Candle_IST": df.index[-1].strftime("%d-%b 1D"),
+        "Timestamp_IST": fmt_ist_short(df.index[-1]), "Latest_Close": sig_price,
     }
 
 def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
-    """
-    Maintains persistent multi-day 1D Swing trades in swing_active_trades.json:
-    - Checks 5 EMA entry fill (expires after 3 trading days if untouched)
-    - Tracks live P&L (pts & %), Max Move, TP1/TP2/BE/SL across days
-    """
+    """Evaluates 5 EMA entry & TP/SL strictly on trading days AFTER the signal candle date."""
     state = safe_load_json(SWING_STATE_FILE, [])
     if not isinstance(state, list):
         state = []
@@ -988,15 +942,12 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
     pref = cfg.get("data_source_pref", "AUTO")
     open_syms = {(x["Symbol"], x["Side"]) for x in state if x.get("Entry_Status") in ("WAIT 5 EMA", "ENTERED", "TP 1 HIT")}
 
-    # 1. Scan for new 1D signals when requested or if state is empty
     if run_new_scan or not state:
         def _worker(item):
             sym, ikey, atype, sec, is_mcx = item
             df_1d = get_candles(sym, ikey, token, pref=pref, interval="1d", days_back=180)
             res = evaluate_daily_moneyflow_pro(df_1d)
-            if not res:
-                return None
-            return (sym, atype, sec, is_mcx, res)
+            return (sym, atype, sec, is_mcx, res) if res else None
 
         with ThreadPoolExecutor(max_workers=10) as ex:
             for fut in as_completed([ex.submit(_worker, it) for it in universe]):
@@ -1030,13 +981,11 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                 except Exception:
                     pass
 
-    # 2. Update every active 1D swing trade using fresh live price / daily candle
     ikey_lookup = {it[0]: it[1] for it in universe}
     kept = []
     for tr in state:
-        st = str(tr.get("Entry_Status", "WAIT 5 EMA")).upper()
-        # Keep closed trades visible for 3 days so users can verify TP/SL outcomes
-        if st in ("SL HIT", "TP 2 HIT", "BE EXIT", "EXPIRED"):
+        st_prev = str(tr.get("Entry_Status", "WAIT 5 EMA")).upper()
+        if st_prev in ("SL HIT", "TP 2 HIT", "BE EXIT", "EXPIRED"):
             cd = tr.get("Closed_Date") or today_iso
             try:
                 if (datetime.strptime(today_iso, "%Y-%m-%d") - datetime.strptime(cd, "%Y-%m-%d")).days <= 3:
@@ -1045,50 +994,85 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                 kept.append(tr)
             continue
 
-        df_1d = get_candles(tr["Symbol"], ikey_lookup.get(tr["Symbol"], ""), token, pref=pref, interval="1d", days_back=12)
+        df_1d = get_candles(tr["Symbol"], ikey_lookup.get(tr["Symbol"], ""), token, pref=pref, interval="1d", days_back=45)
         if not df_1d.empty:
-            last = df_1d.iloc[-1]
-            hi, lo, cl = float(last["High"]), float(last["Low"]), float(last["Close"])
-            tr["LTP"] = round(cl, 2)
-            is_buy = (tr["Side"] == "BUY")
-            ep = float(tr["Entry_Price_5EMA"])
-            sl = float(tr["SL"])
-            tp1, tp2 = float(tr["TP1"]), float(tr["TP2"])
+            tr["LTP"] = round(float(df_1d.iloc[-1]["Close"]), 2)
+            sig_dt = tr.get("Candle_Date", today_iso)
+            bars_after = df_1d[df_1d.index.strftime("%Y-%m-%d") > sig_dt]
 
-            if st == "WAIT 5 EMA":
-                # Count trading days since signal candle
-                sig_dt = tr.get("Candle_Date", today_iso)
-                bars_after = df_1d[df_1d.index.strftime("%Y-%m-%d") > sig_dt]
-                tr["Days_Waiting"] = len(bars_after)
-                filled = (lo <= ep <= hi) or (is_buy and lo <= ep) or ((not is_buy) and hi >= ep)
-                if filled:
-                    tr["Entry_Status"] = "ENTERED"
-                    tr["Entry_Time_IST"] = fmt_ist_short()
-                    st = "ENTERED"
-                elif len(bars_after) >= 3:
-                    tr["Entry_Status"] = "EXPIRED"
-                    tr["Closed_Date"] = today_iso
-                    kept.append(tr)
-                    continue
+            # Strictly wait if no new trading day has started after the signal candle
+            if not bars_after.empty:
+                is_buy = (tr["Side"] == "BUY")
+                ep = float(tr["Entry_Price_5EMA"])
+                init_sl = float(tr.get("Initial_SL") or tr["SL"])
+                tp1, tp2 = float(tr["TP1"]), float(tr["TP2"])
 
-            if st in ("ENTERED", "TP 1 HIT"):
-                fav = (hi - ep) if is_buy else (ep - lo)
-                tr["Max_Move_Pts"] = round(max(float(tr.get("Max_Move_Pts") or 0), max(0.0, fav)), 2)
-                pnl = (cl - ep) if is_buy else (ep - cl)
-                tr["Live_PnL_Pts"] = round(pnl, 2)
-                tr["Live_PnL_Pct"] = round((pnl / ep) * 100.0, 2) if ep > 0 else 0.0
+                cur_st = "WAIT 5 EMA"
+                active_sl = init_sl
+                be_flag = False
+                max_mv = 0.0
+                wait_days = 0
+                entry_dt_lbl = tr.get("Entry_Time_IST", "")
+                closed_dt = ""
+                last_pnl = 0.0
 
-                if (is_buy and lo <= sl) or ((not is_buy) and hi >= sl):
-                    tr["Entry_Status"] = "BE EXIT" if tr.get("Breakeven_SL") == "Yes" else "SL HIT"
-                    tr["Closed_Date"] = today_iso
-                elif (is_buy and hi >= tp2) or ((not is_buy) and lo <= tp2):
-                    tr["Entry_Status"] = "TP 2 HIT"
-                    tr["Breakeven_SL"] = "Yes"
-                    tr["Closed_Date"] = today_iso
-                elif (is_buy and hi >= tp1) or ((not is_buy) and lo <= tp1):
-                    tr["Entry_Status"] = "TP 1 HIT"
-                    tr["Breakeven_SL"] = "Yes"
-                    tr["SL"] = ep  # Move SL to Cost-to-Cost at TP1
+                for bar_ts, bar in bars_after.iterrows():
+                    hi, lo, cl = float(bar["High"]), float(bar["Low"]), float(bar["Close"])
+                    b_iso = bar_ts.strftime("%Y-%m-%d")
+
+                    if cur_st == "WAIT 5 EMA":
+                        wait_days += 1
+                        filled = (lo <= ep <= hi) or (is_buy and lo <= ep) or ((not is_buy) and hi >= ep)
+                        if filled:
+                            cur_st = "ENTERED"
+                            if not entry_dt_lbl:
+                                entry_dt_lbl = bar_ts.strftime("%d-%b 1D")
+                            fav = (hi - ep) if is_buy else (ep - lo)
+                            max_mv = max(max_mv, max(0.0, fav))
+                            last_pnl = (cl - ep) if is_buy else (ep - cl)
+                            if (is_buy and cl <= active_sl) or ((not is_buy) and cl >= active_sl):
+                                cur_st = "SL HIT"
+                                closed_dt = b_iso
+                                last_pnl = -abs(ep - init_sl)
+                                break
+                        elif wait_days >= 3:
+                            cur_st = "EXPIRED"
+                            closed_dt = b_iso
+                            break
+                        continue
+
+                    if cur_st in ("ENTERED", "TP 1 HIT"):
+                        fav = (hi - ep) if is_buy else (ep - lo)
+                        max_mv = max(max_mv, max(0.0, fav))
+                        last_pnl = (cl - ep) if is_buy else (ep - cl)
+
+                        if (is_buy and lo <= active_sl) or ((not is_buy) and hi >= active_sl):
+                            cur_st = "BE EXIT" if be_flag else "SL HIT"
+                            closed_dt = b_iso
+                            last_pnl = 0.0 if be_flag else -abs(ep - init_sl)
+                            break
+                        if (is_buy and hi >= tp2) or ((not is_buy) and lo <= tp2):
+                            cur_st = "TP 2 HIT"
+                            be_flag = True
+                            active_sl = ep
+                            closed_dt = b_iso
+                            last_pnl = abs(tp2 - ep)
+                            break
+                        if (is_buy and hi >= tp1) or ((not is_buy) and lo <= tp1):
+                            cur_st = "TP 1 HIT"
+                            be_flag = True
+                            active_sl = ep
+
+                tr["Entry_Status"] = cur_st
+                tr["SL"] = round(active_sl, 2)
+                tr["Breakeven_SL"] = "Yes" if be_flag else "No"
+                tr["Days_Waiting"] = wait_days
+                tr["Entry_Time_IST"] = entry_dt_lbl
+                tr["Max_Move_Pts"] = round(max_mv, 2)
+                tr["Live_PnL_Pts"] = round(last_pnl, 2)
+                tr["Live_PnL_Pct"] = round((last_pnl / ep) * 100.0, 2) if ep > 0 else 0.0
+                if closed_dt:
+                    tr["Closed_Date"] = closed_dt
 
         kept.append(tr)
 
@@ -1160,12 +1144,9 @@ def fetch_all_option_chains(token, oc_expiries, mcx_fut):
                 pe_fade = round(((pe_peak - pe_oi) / pe_peak) * 100.0, 1) if pe_peak > 0 else 0.0
 
                 strikes.append({
-                    "strike": st_num,
-                    "is_atm": (st_p == float(rows[atm_idx]["strike_price"])),
-                    "ce_ikey": co.get("instrument_key", ""),
-                    "pe_ikey": po.get("instrument_key", ""),
-                    "ce_ltp": round(float(cmd.get("ltp") or 0), 2),
-                    "pe_ltp": round(float(pmd.get("ltp") or 0), 2),
+                    "strike": st_num, "is_atm": (st_p == float(rows[atm_idx]["strike_price"])),
+                    "ce_ikey": co.get("instrument_key", ""), "pe_ikey": po.get("instrument_key", ""),
+                    "ce_ltp": round(float(cmd.get("ltp") or 0), 2), "pe_ltp": round(float(pmd.get("ltp") or 0), 2),
                     "ce_oi": ce_oi, "ce_prev_oi": ce_prev, "ce_chg": ce_chg,
                     "ce_open_oi": ce_open, "ce_peak_oi": ce_peak, "ce_fade_pct": ce_fade,
                     "ce_delta": round(float(cgr.get("delta")), 2) if cgr.get("delta") is not None else None,
@@ -1179,7 +1160,6 @@ def fetch_all_option_chains(token, oc_expiries, mcx_fut):
             if not strikes:
                 continue
 
-            # Max Pain calculation across window strikes
             mp_strike = strikes[len(strikes)//2]["strike"]
             best_pain = float("inf")
             for cand in strikes:
@@ -1231,7 +1211,7 @@ def fetch_all_option_chains(token, oc_expiries, mcx_fut):
     safe_save_json(OI_STATE_FILE, oi_state)
     return oc_map, opt_ikeys
 
-# ==================== LEVEL 1 STEALTH AI BRAIN & JOURNAL ====================
+# ==================== LEVEL 1 STEALTH AI BRAIN, JOURNAL & EOD SUMMARY ====================
 def train_ai_brain(cfg):
     rows = []
     if os.path.exists(JOURNAL_FILE):
@@ -1244,6 +1224,24 @@ def train_ai_brain(cfg):
     tp = [r for r in closed if "TP" in str(r.get("Entry_Status", "")).upper() or str(r.get("Entry_Status", "")).upper() == "EMA10 EXIT"]
     sl = [r for r in closed if str(r.get("Entry_Status", "")).upper() == "SL HIT"]
     base_wr = round((len(tp) / (len(tp) + len(sl))) * 100.0, 1) if (len(tp) + len(sl)) > 0 else 58.0
+
+    # Compute real Near-Miss & Avg Max R on SL trades
+    nm_cnt, sum_r, r_cnt = 0, 0.0, 0
+    for r in sl:
+        try:
+            ep = float(r.get("Entry_Price_5EMA") or r.get("Signal_Price") or 0)
+            sl_p = float(r.get("SL") or 0)
+            mv = float(r.get("Max_Move_Pts") or 0)
+            risk = abs(ep - sl_p)
+            if risk > 0:
+                ra = mv / risk
+                sum_r += ra; r_cnt += 1
+                if ra >= 1.0:
+                    nm_cnt += 1
+        except Exception:
+            pass
+    nm_pct = round((nm_cnt / len(sl)) * 100.0, 1) if sl else 0.0
+    avg_max_r = round(sum_r / r_cnt, 2) if r_cnt else 0.0
 
     sec_map = {}
     for r in closed:
@@ -1261,12 +1259,12 @@ def train_ai_brain(cfg):
     ]
     brain = {
         "enabled": bool(cfg.get("ai_ml_enabled", True)),
-        "engine": "Empirical Bayesian v22",
+        "engine": "Empirical Bayesian v22.4",
         "mode": cfg.get("ai_ml_mode", "SHADOW"),
         "min_win_prob": int(cfg.get("ai_min_win_prob", 55)),
         "total_closed": len(closed), "tp_hits": len(tp), "sl_hits": len(sl),
-        "overall_win_rate": base_wr, "near_miss_count": 0, "near_miss_pct": 0.0,
-        "avg_max_r_on_sl": 0.0, "suggested_tp1_rr": cfg.get("nse_tp1_rr", 2.0),
+        "overall_win_rate": base_wr, "near_miss_count": nm_cnt, "near_miss_pct": nm_pct,
+        "avg_max_r_on_sl": avg_max_r, "suggested_tp1_rr": cfg.get("nse_tp1_rr", 2.0),
         "sl_prone_sectors": sorted([x for x in sec_stats if x["win_rate"] < 45], key=lambda x: x["win_rate"])[:4],
         "top_win_sectors": sorted([x for x in sec_stats if x["win_rate"] >= 60], key=lambda x: -x["win_rate"])[:4],
         "sl_prone_times": [], "updated_at_ist": fmt_ist_short()
@@ -1293,6 +1291,7 @@ def score_signals_ai(signals, brain, sec_map, cfg):
         s["AI_Stealth_Block"] = bool(cfg.get("ai_ml_enabled") and mode == "STEALTH_FILTER" and prob < min_p)
 
 def sync_journal_csv(signals_5m, signals_1d, cfg):
+    """Preserves newest-first order without flipping the CSV on every scan."""
     existing = {}
     if os.path.exists(JOURNAL_FILE):
         try:
@@ -1306,6 +1305,7 @@ def sync_journal_csv(signals_5m, signals_1d, cfg):
     today_disp = now_ist().strftime("%d-%b-%Y")
     now_disp = fmt_ist_short()
     new_tg_alerts = []
+    brand_new_rows = []
 
     for s in (signals_5m + signals_1d):
         sid = s["Signal_ID"]
@@ -1324,7 +1324,7 @@ def sync_journal_csv(signals_5m, signals_1d, cfg):
             elif cfg.get("send_status_alerts") and prev_st and prev_st != cur_st and cur_st in ("TP 1 HIT", "TP 2 HIT", "SL HIT", "BE EXIT", "EMA10 EXIT"):
                 new_tg_alerts.append(s)
 
-        existing[sid] = {
+        row_obj = {
             "Signal_ID": sid,
             "Date_IST": prev["Date_IST"] if prev and prev.get("Date_IST") else today_disp,
             "Candle_Time_IST": s.get("Candle_IST", ""),
@@ -1353,15 +1353,20 @@ def sync_journal_csv(signals_5m, signals_1d, cfg):
             "Trade_Tag": prev.get("Trade_Tag", "Paper") if prev else "Paper",
             "Alert_Note": s.get("Alert_Note", "")
         }
+        if prev is None:
+            brand_new_rows.append(row_obj)
+        else:
+            existing[sid] = row_obj
 
+    final_rows = (brand_new_rows + list(existing.values()))[:1500]
     with open(JOURNAL_FILE, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=JOURNAL_COLUMNS)
         w.writeheader()
-        for row in reversed(list(existing.values())[-1500:]):
+        for row in final_rows:
             w.writerow({k: row.get(k, "") for k in JOURNAL_COLUMNS})
 
     if new_tg_alerts:
-        lines = [f"⚡ *MoneyFlow v22.0 Signal Update*", f"🕒 {fmt_ist_full()}", "━━━━━━━━━━━━━━━━━━━━"]
+        lines = [f"⚡ *MoneyFlow v22.4 Signal Update*", f"🕒 {fmt_ist_full()}", "━━━━━━━━━━━━━━━━━━━━"]
         for s in new_tg_alerts[:15]:
             emo = "🟢" if s["Side"] == "BUY" else "🔴"
             lines.append(
@@ -1370,6 +1375,57 @@ def sync_journal_csv(signals_5m, signals_1d, cfg):
                 f"  SL: `{s['SL']}` | TP1: `{s['TP1']}` | TP2: `{s['TP2']}`"
             )
         send_telegram("\n".join(lines))
+    return final_rows
+
+def maybe_send_eod_summary(journal_rows, cfg, prev_sent_date):
+    """Sends a clean EOD performance summary to Telegram strictly once per weekday after 15:30 IST."""
+    now = now_ist()
+    today_iso = now.strftime("%Y-%m-%d")
+    if not cfg.get("send_eod_summary", True):
+        return prev_sent_date
+    if prev_sent_date == today_iso or now.weekday() >= 5:
+        return prev_sent_date
+    if now.hour < 15 or (now.hour == 15 and now.minute < 30):
+        return prev_sent_date
+
+    today_disp = now.strftime("%d-%b-%Y")
+    today_rows = [r for r in journal_rows if r.get("Date_IST") == today_disp and r.get("Timeframe") == "5M"]
+    if not today_rows:
+        return today_iso
+
+    tp_cnt = sl_cnt = be_cnt = ent_cnt = 0
+    best_sym, best_pnl = "", -1e9
+    for r in today_rows:
+        st = str(r.get("Entry_Status", "")).upper()
+        if st in ("ENTERED", "TP 1 HIT", "TP 2 HIT", "SL HIT", "BE EXIT", "EMA10 EXIT"):
+            ent_cnt += 1
+        if "TP" in st or st == "EMA10 EXIT":
+            tp_cnt += 1
+        elif st == "SL HIT":
+            sl_cnt += 1
+        elif st == "BE EXIT":
+            be_cnt += 1
+        try:
+            pnl = float(r.get("EOD_PnL_Pts") or 0)
+            if pnl > best_pnl:
+                best_pnl = pnl; best_sym = f"{r.get('Symbol')} ({r.get('Side')})"
+        except Exception:
+            pass
+
+    wr = round((tp_cnt / (tp_cnt + sl_cnt)) * 100.0, 1) if (tp_cnt + sl_cnt) > 0 else 0.0
+    lines = [
+        f"📊 *MoneyFlow v22.4 — EOD Performance Summary*",
+        f"📅 {today_disp} | 🕒 {fmt_ist_short(now)}",
+        "━━━━━━━━━━━━━━━━━━━━",
+        f"• Total 5M Setups: *{len(today_rows)}* | Entered: *{ent_cnt}*",
+        f"• 🟢 TP / 10EMA Wins: *{tp_cnt}* | 🔴 SL Hits: *{sl_cnt}* | ⚖️ Cost-to-Cost BE: *{be_cnt}*",
+        f"• 🎯 Accuracy (Win Rate): *{wr}%*"
+    ]
+    if best_sym and best_pnl > 0:
+        lines.append(f"• 🏆 Top Performer: *{best_sym}* (`+{best_pnl:.2f}` pts)")
+    if send_telegram("\n".join(lines)):
+        return today_iso
+    return prev_sent_date
 
 # ==================== MAIN ORCHESTRATOR ====================
 def main():
@@ -1385,23 +1441,21 @@ def main():
     pref = cfg.get("data_source_pref", "AUTO")
     today_iso = now_ist().strftime("%Y-%m-%d")
 
-    print(f"[MoneyFlow v22.0] Starting scan (mode={mode}, token={'YES' if token else 'NO'})...")
+    print(f"[MoneyFlow v22.4] Starting scan (mode={mode}, token={'YES' if token else 'NO'})...")
     nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries = load_upstox_instruments(token)
 
-    # Fallback stock list if no Upstox token
     if not nse_eq:
         nse_eq = {sym: "" for sym in list(STOCK_TO_SECTOR.keys())[:90]}
         fno_symbols = set(nse_eq.keys())
 
     unmapped_others = sorted([s for s in fno_symbols if s not in STOCK_TO_SECTOR])
 
-    # 1. Fetch 5m candles for NSE F&O Stocks -> Compute Smart Money Flow & RVOL
+    # 1. Fetch 5m candles for NSE F&O Stocks -> Smart Money Flow & RVOL
     stock_flows, sec_agg, stock_dfs = [], {}, {}
     ts_short = fmt_ist_short()
 
     def _fetch_stock(sym):
-        df = get_candles(sym, nse_eq.get(sym, ""), token, pref=pref, interval="5m", days_back=6)
-        return sym, df
+        return sym, get_candles(sym, nse_eq.get(sym, ""), token, pref=pref, interval="5m", days_back=6)
 
     with ThreadPoolExecutor(max_workers=14) as ex:
         for fut in as_completed([ex.submit(_fetch_stock, s) for s in sorted(nse_eq.keys())]):
@@ -1422,7 +1476,6 @@ def main():
                 turnover_cr = (ltp * vol_today) / 1e7
                 signed_flow = turnover_cr * (1.0 if chg_pct >= 0 else -1.0) * min(2.0, abs(chg_pct) / 1.5 + 0.25)
 
-                # RVOL = latest 3 bars avg volume vs prior bars avg volume
                 avg_v = float(df["Volume"].tail(80).mean()) or 1.0
                 rvol = float(tdf["Volume"].tail(3).mean()) / avg_v
                 sec = STOCK_TO_SECTOR.get(sym, "Others")
@@ -1437,12 +1490,10 @@ def main():
             except Exception:
                 pass
 
-    # Sector summaries + 15m Fresh Flow delta
     prev_snaps = prev_portal.get("sector_flow_snapshots") if prev_portal.get("date_iso") == today_iso else []
     if not isinstance(prev_snaps, list):
         prev_snaps = []
-    cur_sec_map = {}
-    sectors = []
+    cur_sec_map, sectors = {}, []
     for sec, vals in sec_agg.items():
         net_f = round(sum(v[0] for v in vals), 2)
         avg_c = round(sum(v[1] for v in vals) / len(vals), 2)
@@ -1468,7 +1519,6 @@ def main():
     top_bear = [s["Sector"] for s in reversed(sectors) if s["Net_Money_Flow_Cr"] < 0][:top_n]
     top_rvol_movers = sorted(stock_flows, key=lambda x: x["RVOL"], reverse=True)[:10]
 
-    # Intraday Bullish % History
     mf_hist = prev_portal.get("moneyflow_history") if prev_portal.get("date_iso") == today_iso else []
     if not isinstance(mf_hist, list):
         mf_hist = []
@@ -1485,13 +1535,11 @@ def main():
     rvol_lookup = {x["Symbol"]: x["RVOL"] for x in stock_flows}
     signals_5m = []
 
-    # 3a. NSE Stocks
     for sym, df in stock_dfs.items():
         signals_5m.extend(run_three_strategies_on_df(
-            df, sym, "STOCK", STOCK_TO_SECTOR.get(sym, "Others"), False, rvol_lookup.get(sym), cfg, set(top_bull), set(top_bear)
+            df, sym, "STOCK", STOCK_TO_SECTOR.get(sym, "Others"), False, rvol_lookup.get(sym), cfg, set(top_bull), set(top_bear), bull_pct=bull_pct
         ))
 
-    # 3b. Major Indices, Index Futures, MCX Futures & ATM Options
     extra_targets = []
     for name, info in MAJOR_INDICES.items():
         if info["oc"]:
@@ -1509,7 +1557,7 @@ def main():
         if df.empty:
             return []
         rv = round(float(df["Volume"].tail(3).mean()) / (float(df["Volume"].tail(60).mean()) or 1.0), 2) if df["Volume"].sum() > 0 else None
-        return run_three_strategies_on_df(df, sym, atype, sec, is_mcx, rv, cfg, set(top_bull), set(top_bear))
+        return run_three_strategies_on_df(df, sym, atype, sec, is_mcx, rv, cfg, set(top_bull), set(top_bear), bull_pct=bull_pct)
 
     with ThreadPoolExecutor(max_workers=10) as ex:
         for fut in as_completed([ex.submit(_run_extra, it) for it in extra_targets]):
@@ -1520,7 +1568,7 @@ def main():
 
     signals_5m.sort(key=lambda x: x.get("Created_TS", 0), reverse=True)
 
-    # 4. Daily (1D) Swing Signal — MoneyFlow Pro with 5 EMA Entry & Multi-Day Live P&L
+    # 4. Daily (1D) Swing Signal
     swing_universe = [(s, nse_eq.get(s, ""), "STOCK", STOCK_TO_SECTOR.get(s, "Others"), False) for s in sorted(nse_eq.keys())]
     for name, info in MAJOR_INDICES.items():
         if info["oc"]:
@@ -1530,16 +1578,15 @@ def main():
 
     signals_1d = update_and_scan_daily_swing(swing_universe, token, cfg, run_new_scan=run_swing_scan)
 
-    # 5. Stealth AI Scoring & Trade Journal + Telegram Sync
+    # 5. Stealth AI Scoring, Trade Journal Sync & Automated EOD Summary
     ai_brain, sec_map = train_ai_brain(cfg)
     score_signals_ai(signals_5m, ai_brain, sec_map, cfg)
     score_signals_ai(signals_1d, ai_brain, sec_map, cfg)
-    sync_journal_csv(signals_5m, signals_1d, cfg)
+    journal_rows = sync_journal_csv(signals_5m, signals_1d, cfg)
+    eod_sent_date = maybe_send_eod_summary(journal_rows, cfg, prev_portal.get("eod_summary_sent_date", ""))
 
-    # 6. Instrument Keys Map for 5s Live Quotes
-    instrument_keys = {}
-    for name, info in MAJOR_INDICES.items():
-        instrument_keys[name] = info["ikey"]
+    # 6. Instrument Keys Map
+    instrument_keys = {name: info["ikey"] for name, info in MAJOR_INDICES.items()}
     instrument_keys.update(nse_eq)
     instrument_keys.update(nse_fut)
     instrument_keys.update(mcx_fut)
@@ -1547,9 +1594,10 @@ def main():
         instrument_keys[osym] = oikey
 
     portal_payload = {
-        "version": "22.0",
+        "version": "22.4",
         "date_iso": today_iso,
         "updated_at_ist": fmt_ist_full(),
+        "eod_summary_sent_date": eod_sent_date,
         "sectors": sectors,
         "stock_flows": stock_flows,
         "top_bullish_sectors": top_bull,
@@ -1560,7 +1608,7 @@ def main():
         "mcx_ticker_symbols": list(mcx_fut.keys()),
         "option_chain_bias": oc_map,
         "signals_5m": signals_5m,
-        "signals_1h": signals_1d,  # Daily (1D) MoneyFlow Pro 5 EMA Swing Signals
+        "signals_1h": signals_1d,
         "instrument_keys": instrument_keys,
         "unmapped_others": unmapped_others,
         "ai_brain": ai_brain,
@@ -1572,7 +1620,7 @@ def main():
         }
     }
     safe_save_json(PORTAL_DATA_FILE, portal_payload)
-    print(f"[MoneyFlow v22.0] Done! Sectors={len(sectors)} | 5M Signals={len(signals_5m)} | 1D Swing={len(signals_1d)} | OC={len(oc_map)} | Unmapped={len(unmapped_others)}")
+    print(f"[MoneyFlow v22.4] Done! Sectors={len(sectors)} | 5M={len(signals_5m)} | 1D={len(signals_1d)} | OC={len(oc_map)} | Bull%={bull_pct}")
 
 if __name__ == "__main__":
     main()
