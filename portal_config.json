@@ -1,5 +1,5 @@
 {
-  "config_version": 1797755183521,
+  "config_version": 1797755877791,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_rvol": 2,
@@ -49,11 +49,9 @@
       "name": "Early Bird Strategy",
       "markets": "NSE",
       "instruments": [
-        "STOCK",
-        "INDEX",
-        "OPTION"
+        "INDEX"
       ],
-      "max_per_symbol": 2,
+      "max_per_symbol": 5,
       "use_filters": true,
       "show_name_to_users": true,
       "be_rr": 1,
@@ -70,7 +68,7 @@
         "OPTION",
         "COMMODITY"
       ],
-      "max_per_symbol": 2,
+      "max_per_symbol": 10,
       "use_filters": true,
       "show_name_to_users": true,
       "be_rr": 1,
