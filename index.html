@@ -352,6 +352,129 @@
       .oc-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.tkc{min-width:146px}.wtab-bar{display:none}
       .side-hover-zone,.side-edge-hint{display:none}.mob-nav{display:flex}.toast{bottom:78px;right:12px;left:12px;text-align:center}
     }
+        /* === CYBER-HUD CORNER BRACKETS, GLASS GLOW & MOBILE FIX (v22.5 Polish) === */
+    .card,.kpi,.oc-card,.mcx-rcard{position:relative}
+    .card::before,.card::after{
+      content:"";position:absolute;width:16px;height:16px;pointer-events:none;z-index:2;
+    }
+    .card::before{
+      top:-1px;left:-1px;border-top:2.5px solid #00f0ff;border-left:2.5px solid #00f0ff;
+      border-radius:14px 0 0 0;filter:drop-shadow(0 0 6px #00f0ff);
+    }
+    .card::after{
+      bottom:-1px;right:-1px;border-bottom:2.5px solid #00ff9d;border-right:2.5px solid #00ff9d;
+      border-radius:0 0 14px 0;filter:drop-shadow(0 0 6px #00ff9d);
+    }
+    .card.ai-card::before{border-color:#c084fc;filter:drop-shadow(0 0 6px #c084fc)}
+    .card.strat-card::before{border-color:#fbbf24;filter:drop-shadow(0 0 6px #fbbf24)}
+    .gr{
+      padding:10px 14px 6px;border-radius:18px;
+      border:1.5px solid rgba(0,240,255,.45);
+      background:radial-gradient(circle at 50% 90%,rgba(0,240,255,.18),rgba(2,6,23,.96) 72%);
+    }
+    @media(max-width:880px){
+      .side-edge-hint,.side-hover-zone{display:none!important}
+    }
+// === CYBER-HUD SEGMENTED ODOMETER + NEON GLASS 3D BARS + CLIPPED LABEL FIX ===
+(function applyCyberHudUpgrade() {
+  // 1. Upgrade Odometer to 5-Segment Neon Glass Gauge (fixes NEUTRAL overlap)
+  const gr = document.querySelector("#sentCard .gr");
+  if (gr) {
+    gr.innerHTML = `<svg width="248" height="148" viewBox="0 0 240 146" style="max-width:100%;height:auto">
+      <defs>
+        <filter id="ng" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <path d="M36 118 A84 84 0 0 1 204 118" fill="none" stroke="rgba(148,163,184,.14)" stroke-width="24" stroke-linecap="butt"/>
+      <path d="M36 118 A84 84 0 0 1 49.5 72.3" fill="none" stroke="#ff3864" stroke-width="20" opacity=".92" filter="url(#ng)"/>
+      <path d="M52.9 67.4 A84 84 0 0 1 91.3 39.1" fill="none" stroke="#f97316" stroke-width="20" opacity=".9" filter="url(#ng)"/>
+      <path d="M96.8 37.3 A84 84 0 0 1 143.2 37.3" fill="none" stroke="#fbbf24" stroke-width="20" opacity=".92" filter="url(#ng)"/>
+      <path d="M148.7 39.1 A84 84 0 0 1 187.1 67.4" fill="none" stroke="#34d399" stroke-width="20" opacity=".92" filter="url(#ng)"/>
+      <path d="M190.5 72.3 A84 84 0 0 1 204 118" fill="none" stroke="#00ff9d" stroke-width="20" opacity=".95" filter="url(#ng)"/>
+      <path d="M58 118 A62 62 0 0 1 182 118" fill="none" stroke="rgba(0,240,255,.35)" stroke-width="2" stroke-dasharray="3 7"/>
+      <text x="20" y="139" fill="#ff4d79" font-size="9.5" font-weight="800" letter-spacing="0.8">BEAR</text>
+      <text x="120" y="13" fill="#fbbf24" font-size="9.5" font-weight="800" text-anchor="middle" letter-spacing="0.8">NEUTRAL</text>
+      <text x="220" y="139" fill="#00ff9d" font-size="9.5" font-weight="800" text-anchor="end" letter-spacing="0.8">BULL</text>
+      <g id="needle" style="transform-origin:120px 118px;transform-box:view-box;transition:transform .7s cubic-bezier(.22,1,.36,1)">
+        <polygon points="116,118 124,118 120,30" fill="#ffffff"/>
+        <circle cx="120" cy="118" r="10" fill="#030712" stroke="#00f0ff" stroke-width="3.5"/>
+        <circle cx="120" cy="118" r="3.5" fill="#00ff9d"/>
+      </g>
+    </svg>`;
+  }
+
+  // 2. Upgrade 3D Isometric Bars to Translucent Neon Glass + Value Labels
+  const shortSec = s => String(s || "")
+    .replace("Financial Services", "Fin Serv")
+    .replace("Consumer Durables", "Durables")
+    .replace("Infra & Capital Goods", "Infra/Cap")
+    .replace("Consumer & Retail", "Retail")
+    .replace("Pharma & Health", "Pharma")
+    .replace("Metal & Mining", "Metals")
+    .replace("Energy & Power", "Energy")
+    .replace("Private Bank", "Pvt Bank");
+
+  const fmtBarVal = v => {
+    const a = Math.abs(v), sg = v >= 0 ? "+" : "-";
+    return a >= 1000 ? `${sg}${(a / 1000).toFixed(1)}K` : `${sg}${Math.round(a)}`;
+  };
+
+  bar3DPlugin.afterDatasetsDraw = function(chart) {
+    const { ctx } = chart, meta = chart.getDatasetMeta(0);
+    if (!meta?.data?.length) return;
+    const vals = chart.data.datasets[0].data || [], hovIdx = chart._hoveredIdx ?? -1;
+    ctx.save();
+    meta.data.forEach((bar, idx) => {
+      const v = Number(vals[idx] || 0), props = bar.getProps(["x","y","base","width"], true), w = props.width || 14;
+      const x1 = props.x - w / 2, x2 = props.x + w / 2, yTop = Math.min(props.y, props.base), yBot = Math.max(props.y, props.base), h = yBot - yTop;
+      if (h < 1.5) return;
+      const isHov = idx === hovIdx, dx = Math.min(9, Math.max(4, w * 0.30)), dy = Math.min(7, Math.max(3, dx * 0.72)), isPos = v >= 0;
+      const neon = isPos ? "#00ff9d" : "#ff3864";
+
+      // 3D Glass Side Face
+      ctx.beginPath(); ctx.moveTo(x2, yTop); ctx.lineTo(x2 + dx, yTop - dy); ctx.lineTo(x2 + dx, yBot - dy); ctx.lineTo(x2, yBot); ctx.closePath();
+      ctx.fillStyle = isPos ? (isHov ? "rgba(0,255,157,.55)" : "rgba(5,150,105,.45)") : (isHov ? "rgba(255,56,100,.55)" : "rgba(190,18,60,.45)");
+      ctx.fill();
+
+      // 3D Glass Top Face
+      ctx.beginPath(); ctx.moveTo(x1, yTop); ctx.lineTo(x1 + dx, yTop - dy); ctx.lineTo(x2 + dx, yTop - dy); ctx.lineTo(x2, yTop); ctx.closePath();
+      ctx.fillStyle = isPos ? "rgba(167,243,208,.78)" : "rgba(254,205,211,.78)";
+      ctx.fill();
+
+      // Front Glowing Neon-Glass Face
+      const fg = ctx.createLinearGradient(x1, yTop, x1, yBot);
+      fg.addColorStop(0, isPos ? "rgba(0,255,157,.72)" : "rgba(255,56,100,.36)");
+      fg.addColorStop(1, isPos ? "rgba(0,240,255,.22)" : "rgba(255,56,100,.76)");
+      ctx.save();
+      ctx.shadowColor = neon; ctx.shadowBlur = isHov ? 18 : 10;
+      ctx.fillStyle = fg; ctx.fillRect(x1, yTop, w, h);
+      ctx.strokeStyle = neon; ctx.lineWidth = isHov ? 1.8 : 1.1;
+      ctx.strokeRect(x1 + 0.5, yTop + 0.5, w - 1, Math.max(1, h - 1));
+      ctx.restore();
+
+      // Crisp Value Label above/below top bars
+      if (idx < 6 || idx >= vals.length - 3 || isHov) {
+        ctx.fillStyle = isPos ? "#a7f3d0" : "#fecdd3";
+        ctx.font = "700 9px -apple-system,sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(fmtBarVal(v), props.x + dx * 0.4, isPos ? (yTop - dy - 4) : (yBot + 11));
+      }
+    });
+    ctx.restore();
+  };
+
+  // 3. Patch renderAll to keep short non-clipping X-axis labels & breathing room
+  const _origRenderAll225 = renderAll;
+  renderAll = function() {
+    _origRenderAll225();
+    if (secChart && curMarket === "NSE") {
+      secChart.data.labels = (P?.sectors || []).map(s => shortSec(s.Sector));
+      secChart.options.layout.padding = { top: 26, right: 16, bottom: 10, left: 4 };
+      secChart.options.scales.x.ticks = { color: "#cbd5e1", font: { size: 10, weight: "600" }, maxRotation: 42, minRotation: 30, autoSkip: false };
+      secChart.update("none");
+    }
+  };
+  if (P && curMarket === "NSE") renderAll();
+})();
   </style>
 </head>
 <body>
