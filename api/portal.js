@@ -301,6 +301,8 @@ function stripAiFromSignal(sig, strategies) {
     if (sk && strategies[sk] && strategies[sk].show_name_to_users === false) {
       clean.Strategy = "Active Signal";
       clean.Source = "Scanner 5M";
+      clean.Alert_Note = "5M Setup";
+      delete clean.Strategy_Key;
     }
   }
   return clean;
