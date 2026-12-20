@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>MoneyFlow 3D v22.1 — Cyber Terminal</title>
+  <title>MoneyFlow 3D v22.2 — Cyber Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -26,19 +26,19 @@
     .cd-pill{font-family:'Orbitron',monospace;font-size:.71rem;font-weight:800;color:#fde68a;background:rgba(245,158,11,.15);border:1px solid rgba(251,191,36,.5);padding:5px 9px;border-radius:999px;white-space:nowrap}
     .cd-pill.hot{color:#00ff9d;border-color:#00ff9d;background:rgba(0,255,157,.18)}
 
-    /* BANNERS (BROADCAST NOTICE & 3-DAY EXPIRY REMINDER) */
+    /* BANNERS */
     .notice-bar{padding:9px 14px;border-radius:12px;margin-bottom:10px;font-size:.81rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
     .notice-bar.INFO{background:rgba(14,165,233,.2);border:1px solid rgba(56,189,248,.55);color:#bae6fd}
     .notice-bar.WARN{background:rgba(245,158,11,.2);border:1px solid rgba(251,191,36,.6);color:#fde68a}
     .notice-bar.ALERT{background:rgba(244,63,94,.22);border:1px solid rgba(255,56,100,.65);color:#fecdd3}
     .exp-bar{padding:9px 14px;border-radius:12px;margin-bottom:10px;background:linear-gradient(90deg,rgba(245,158,11,.24),rgba(244,63,94,.22));border:1px solid rgba(251,191,36,.65);color:#fde68a;font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 
-    /* MODAL (CHANGE PASSWORD) */
+    /* MODAL */
     .modal-bg{position:fixed;inset:0;z-index:1150;background:rgba(2,6,23,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
     .modal-bg.open{display:flex}
     .modal-card{width:100%;max-width:380px;background:linear-gradient(155deg,rgba(13,22,44,.98),rgba(5,10,24,.99));border:1px solid rgba(0,240,255,.45);border-radius:18px;padding:20px;box-shadow:0 12px 0 #020617,0 0 36px rgba(0,240,255,.22)}
 
-    /* LOGIN, SELF-SIGNUP, FREE TRIAL & COUPONS */
+    /* LOGIN, FREE TRIAL, TELEGRAM OTP & COUPONS */
     .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
     .login-card{width:100%;max-width:460px;background:linear-gradient(155deg,rgba(13,22,44,.95),rgba(5,10,24,.96));border:1px solid rgba(0,240,255,.4);border-radius:20px;padding:24px 20px;box-shadow:0 12px 0 #020617,0 0 40px rgba(0,240,255,.18);text-align:center;transition:max-width .22s ease}
     .login-card.wide{max-width:640px}
@@ -52,12 +52,15 @@
     .qr-img{width:154px;height:154px;border-radius:10px;background:#fff;padding:6px;border:2px solid var(--cyan)}
     .su-type{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px;margin-bottom:8px}
     .trial-hero{background:linear-gradient(135deg,rgba(16,185,129,.2),rgba(14,116,144,.28));border:1px solid rgba(0,255,157,.55);border-radius:13px;padding:12px;margin:10px 0;text-align:left;font-size:.79rem;line-height:1.55}
+    .tg-otp-box{background:rgba(14,165,233,.13);border:1px solid rgba(56,189,248,.55);border-radius:13px;padding:11px 12px;margin:8px 0;text-align:left;font-size:.76rem;line-height:1.5}
+    .tg-otp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
     .cpn-row{display:flex;gap:7px;align-items:center;margin:8px 0}
     .disc-lbl{display:flex;align-items:flex-start;gap:7px;font-size:.71rem;color:var(--muted);text-align:left;line-height:1.45;margin:8px 0;cursor:pointer}
 
     /* REVENUE & EXPIRING SOON LIST */
     .exp-soon-wrap{margin-top:8px;display:flex;flex-wrap:wrap;gap:7px}
     .exp-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(245,158,11,.13);border:1px solid rgba(251,191,36,.42);border-radius:10px;padding:5px 9px;font-size:.73rem}
+    .tg-admin-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:11px;background:rgba(14,165,233,.1);border:1px solid rgba(56,189,248,.38);margin-bottom:10px;font-size:.75rem}
 
     /* STRATEGY MANAGER CARDS */
     .strat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
@@ -167,17 +170,6 @@
     .oc-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:.71rem;color:var(--muted);margin-bottom:10px;padding:7px 11px;background:rgba(2,6,23,.65);border:1px solid rgba(0,240,255,.18);border-radius:10px}
     .lg-dot{display:inline-block;width:12px;height:8px;border-radius:3px;vertical-align:middle;margin-right:4px}
     .oc-bars-box{background:rgba(2,6,23,.72);border:1px solid rgba(0,240,255,.22);border-radius:14px;padding:10px 12px;margin-bottom:13px;overflow-x:auto}
-    .oc-bhead,.oc-brow{display:grid;grid-template-columns:1fr 104px 1fr;gap:8px;align-items:center;min-width:520px}
-    .oc-bhead{font-size:.69rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;padding-bottom:7px;border-bottom:1px solid rgba(0,240,255,.18);margin-bottom:6px}
-    .oc-brow{padding:5px 4px;border-radius:8px}.oc-brow.atm{background:rgba(0,240,255,.14);border:1px solid rgba(0,240,255,.45)}
-    .oc-bside{display:flex;align-items:center;gap:7px}.oc-bside.right{flex-direction:row-reverse}
-    .oc-bval{width:84px;font-size:.71rem;font-weight:700;white-space:nowrap}.oc-bside.left .oc-bval{text-align:right}
-    .oc-btrack{position:relative;flex:1;height:17px;border-radius:5px;background:rgba(148,163,184,.1)}
-    .oc-bpeak{position:absolute;top:1px;bottom:1px;border-radius:4px}.oc-bside.left .oc-bpeak{right:0;background:rgba(0,255,157,.22)}.oc-bside.right .oc-bpeak{left:0;background:rgba(255,56,100,.22)}
-    .oc-bcur{position:absolute;top:1px;bottom:1px;border-radius:4px}.oc-bside.left .oc-bcur{right:0;background:linear-gradient(270deg,#047857,#00ff9d)}.oc-bside.right .oc-bcur{left:0;background:linear-gradient(90deg,#be123c,#ff3864)}
-    .oc-bopen{position:absolute;top:-2px;bottom:-2px;width:2.5px;background:#fde047;z-index:4}
-    .oc-bstrike{text-align:center;font-size:.79rem;font-weight:800;color:var(--cyan);display:flex;flex-direction:column;align-items:center;gap:2px}
-    .fade-tag{font-size:.61rem;font-weight:800;color:#fde047;display:block}
 
     /* SENTIMENT, HEATMAP & TABLES */
     .gw{display:flex;flex-direction:column;align-items:center;padding:2px 0}
@@ -222,8 +214,6 @@
     .pm-box h3{color:#c084fc;margin:8px 0 4px;font-size:.9rem}.pm-box ul{padding-left:18px}
     .scan-box{margin-top:10px;padding:9px 11px;border-radius:11px;background:rgba(2,6,23,.72);border:1px solid rgba(0,240,255,.2);font-size:.74rem}
     .scan-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-top:1px solid rgba(56,189,248,.1)}.scan-row:first-child{border-top:none}
-    .unmap-bar{margin-bottom:12px;padding:9px 12px;border-radius:11px;font-size:.76rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-    .unmap-bar.ok{background:rgba(0,255,157,.1);border:1px solid rgba(0,255,157,.35);color:#6ee7b7}.unmap-bar.warn{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);color:#fde68a}
     .ibx,.srch{background:#020617;border:1px solid rgba(0,240,255,.32);color:var(--text);border-radius:9px;padding:8px 10px;font-size:.82rem;font-family:inherit}
     .ibx{width:100%}.srch{padding:5px 8px;font-size:.75rem;color:var(--cyan);font-weight:700}
     .cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
@@ -253,12 +243,12 @@
   </div>
 </div>
 
-<!-- ==================== LOGIN, FREE TRIAL & COUPON SIGNUP ==================== -->
+<!-- ==================== LOGIN, FREE TRIAL (TELEGRAM OTP) & COUPON SIGNUP ==================== -->
 <div id="loginScreen" class="login-wrap">
   <div id="loginCard" class="login-card">
     <img src="/icon.svg" alt="MF" class="brand-logo" style="width:52px;height:52px;margin-bottom:7px"/>
     <h1 style="font-family:'Orbitron',sans-serif;font-size:1.18rem;background:linear-gradient(90deg,#fff,#00f0ff,#00ff9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent">MONEYFLOW 3D</h1>
-    <p style="font-size:.75rem;color:var(--muted);margin-top:3px">v22.1 Strategy Terminal • Created by R.Modak</p>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:3px">v22.2 Strategy Terminal • Created by R.Modak</p>
     <div class="ltabs">
       <button id="ltUser" class="ltb on" onclick="setLoginMode('user')">👤 Login</button>
       <button id="ltSignup" class="ltb" onclick="setLoginMode('signup')">📝 Sign Up / Trial</button>
@@ -286,6 +276,16 @@
         </div>
 
         <div id="suTrialBox" class="trial-hero" style="display:none"></div>
+
+        <!-- TELEGRAM BOT VERIFIED PHONE OTP BOX -->
+        <div id="suTgOtpBox" class="tg-otp-box" style="display:none">
+          <div style="font-weight:800;color:#7dd3fc">🔐 Step 1: Verify Your Real Mobile Number (100% Free via Telegram)</div>
+          <div style="color:#cbd5e1;font-size:.72rem;margin-top:3px">Tap the button below → press <b>Start</b> → tap <b>📱 Share My Verified Phone Number</b> in private bot chat → paste the 6-digit OTP here. <i>(Your number stays private &amp; is never posted to any channel.)</i></div>
+          <div class="tg-otp-row">
+            <a id="suTgBotLink" class="btn btn-b" target="_blank" rel="noopener noreferrer" href="#" style="padding:8px 12px;font-size:.75rem">📲 Get Free OTP on Telegram</a>
+            <input id="suTgOtp" class="ibx" style="flex:1;min-width:160px;font-family:'Orbitron',monospace;letter-spacing:.16em;text-align:center;font-weight:800" maxlength="6" inputmode="numeric" placeholder="6-Digit OTP"/>
+          </div>
+        </div>
 
         <div id="suPaidWrap">
           <div style="font-size:.72rem;color:#7dd3fc;font-weight:700;text-align:left;margin-top:4px">1. Choose Your Plan:</div>
@@ -369,7 +369,7 @@
   </nav>
   <button id="snChangePw" class="ib" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();openPwModal()">🔑 Change Password</button>
   <button id="snSwitchMkt" class="ib swm" style="display:none;justify-content:center;width:100%" onclick="openMarketHub()">🔄 Switch Market Hub</button>
-  <div class="sn-foot">MoneyFlow v22.1 • Created by R.Modak</div>
+  <div class="sn-foot">MoneyFlow v22.2 • Created by R.Modak</div>
 </aside>
 
 <!-- ==================== MOBILE BOTTOM BAR ==================== -->
@@ -523,7 +523,6 @@
       <div id="ocTrapBanner" style="display:none;margin-bottom:11px"></div>
       <div id="ocMeta" class="g4"></div>
       <div class="oc-legend"><span><i class="lg-dot" style="background:#00ff9d"></i>Put OI (Support)</span><span><i class="lg-dot" style="background:#ff3864"></i>Call OI (Resistance)</span><span><i class="lg-dot" style="background:#fde047;width:3px;height:11px"></i>Open OI</span><span><i class="lg-dot" style="background:rgba(148,163,184,.35);border:1px dashed #cbd5e1"></i>Peak OI</span></div>
-      <div id="ocBarsWrap" class="oc-bars-box"></div>
       <div class="tw"><table><thead><tr>
         <th>CE OI</th><th>CE ΔOI</th><th>CE IV %</th><th>CE Delta</th><th>CE LTP</th>
         <th style="text-align:center">Strike</th>
@@ -534,7 +533,6 @@
 
   <!-- ==================== TAB 5: ADMIN & JOURNAL ==================== -->
   <section id="tab-admin" class="tp">
-    <div id="unmappedBox" style="display:none"></div>
 
     <!-- REVENUE, ONLINE USERS & EXPIRING-SOON MINI-DASHBOARD -->
     <div class="card pay-card">
@@ -554,17 +552,31 @@
       <div id="stratManagerGrid" class="strat-grid"></div>
     </div>
 
-    <!-- FREE TRIAL SWITCH & DYNAMIC COUPON CODE MANAGER -->
+    <!-- FREE TRIAL, TELEGRAM OTP WEBHOOK & DYNAMIC COUPON MANAGER -->
     <div class="card pay-card">
       <div class="ct">
-        <span>🎁 Free Trial Control &amp; Dynamic Coupon Code Manager</span>
+        <span>🎁 Free Trial, Telegram OTP &amp; Dynamic Coupon Manager</span>
         <div class="row">
           <button class="ib" onclick="addCouponRow()">➕ Add Coupon</button>
           <button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Trial &amp; Coupons</button>
         </div>
       </div>
+
+      <!-- 1-CLICK TELEGRAM OTP WEBHOOK & PRIVATE ADMIN CHANNEL BAR -->
+      <div class="tg-admin-bar">
+        <div id="tgSetupStatus" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+          <span class="pill">Checking Telegram Bot &amp; Private Channel...</span>
+        </div>
+        <div class="row">
+          <button id="btnSetupHook" class="btn btn-b" style="padding:6px 10px;font-size:.73rem" onclick="setupTgWebhook()">🔗 Activate OTP Webhook</button>
+          <button id="btnTestAdmTg" class="btn btn-p" style="padding:6px 10px;font-size:.73rem" onclick="testAdminTg()">🧪 Test Private Channel</button>
+        </div>
+      </div>
+      <div id="tgActionMsg" style="font-size:.74rem;color:#6ee7b7;margin-bottom:8px;min-height:14px"></div>
+
       <div class="chk-row" style="border-color:rgba(0,255,157,.32)">
-        <label><input id="gTrialEn" type="checkbox"/><span><b>Enable Free Trial on Sign-Up Page (1 Trial / Phone)</b></span></label>
+        <label><input id="gTrialEn" type="checkbox"/><span><b>Enable Free Trial (1 Trial / Phone + Device/IP Lock)</b></span></label>
+        <label><input id="gTrialOtp" type="checkbox"/><span><b>🔐 Require Telegram Verified Phone OTP for Free Trial</b></span></label>
       </div>
       <div class="cfg-grid">
         <div class="fld">
@@ -593,7 +605,7 @@
     <!-- PENDING PAYMENT & TRIAL REQUESTS -->
     <div class="card pay-card">
       <div class="ct"><span>💳 Payment &amp; Trial Requests <span id="pendReqBadge" class="pill open">0 Pending</span></span><button class="ib" onclick="loadSignupReqs()">🔄 Refresh</button></div>
-      <div class="tw"><table><thead><tr><th>Status</th><th>Type</th><th>Username</th><th>Phone</th><th>Plan</th><th>Days</th><th>Paid ₹</th><th>Coupon</th><th>UTR</th><th>Time</th><th>Actions</th></tr></thead><tbody id="reqsBody"></tbody></table></div>
+      <div class="tw"><table><thead><tr><th>Status</th><th>Type</th><th>Username</th><th>Phone</th><th>Plan</th><th>Days</th><th>Paid ₹</th><th>Coupon</th><th>UTR / Verify</th><th>Time</th><th>Actions</th></tr></thead><tbody id="reqsBody"></tbody></table></div>
     </div>
 
     <!-- DYNAMIC PLANS & UPI -->
@@ -608,7 +620,7 @@
       <div class="tw"><table><thead><tr><th>Plan Name</th><th>Access</th><th>Days</th><th>Price (₹)</th><th>Active</th><th>Del</th></tr></thead><tbody id="plansEditorBody"></tbody></table></div>
     </div>
 
-    <!-- USER ACCESS MANAGER WITH LIVE ONLINE TRACKER (LAST SEEN + DURATION) -->
+    <!-- USER ACCESS MANAGER WITH LIVE ONLINE TRACKER -->
     <div class="card">
       <div class="ct"><span>👥 User Access Manager (Online Status • Last Seen • Duration • Reset • WA)</span><button class="ib" onclick="loadUsers()">🔄 Refresh</button></div>
       <div class="cfg-grid" style="margin-bottom:10px">
@@ -624,7 +636,7 @@
       </tr></thead><tbody id="usersBody"></tbody></table></div>
     </div>
 
-    <!-- BROADCAST NOTICE BANNER & SEPARATE NSE/MCX RISK -->
+    <!-- BROADCAST NOTICE & SEPARATE NSE/MCX RISK -->
     <div class="card">
       <div class="ct"><span>📢 Broadcast Notice &amp; Separate NSE / MCX Risk Controls</span><button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Globally</button></div>
       <div class="chk-row">
@@ -664,13 +676,12 @@
         <div class="fld"><label>Min Win Prob %</label><input id="aMinProb" type="number" min="20" max="90" class="ibx"/></div>
         <div class="fld"><label>PM Language</label><select id="aPmLang" class="ibx"><option value="BN">বাংলা</option><option value="EN">English</option></select></div>
       </div>
-      <div id="aiBrainBox" style="margin-bottom:10px"></div>
       <div class="row">
         <select id="pmMarket" class="ib"><option value="ALL">🌐 All</option><option value="NSE">🇮🇳 NSE</option><option value="MCX">🛢️ MCX</option></select>
         <select id="pmDays" class="ib"><option value="1">Today</option><option value="7" selected>7 Days</option><option value="30">30 Days</option><option value="999">All</option></select>
         <select id="pmLangRun" class="ib"><option value="BN">বাংলা</option><option value="EN">English</option></select>
         <button id="btnRunPm" class="btn btn-p" onclick="runSlPostMortem()">🧠 Run Post-Mortem</button>
-        <button id="btnTgPm" class="btn btn-g" style="display:none" onclick="sendPmTelegram()">📤 TG</button>
+        <button id="btnTgPm" class="btn btn-g" style="display:none" onclick="sendPmTelegram()">📤 Send to Private TG</button>
         <button id="btnCopyPm" class="ib" style="display:none" onclick="copyPmReport()">📋 Copy</button>
       </div>
       <div id="pmOutWrap" style="display:none"><div id="pmMeta" style="font-size:.72rem;color:#c084fc;margin-top:8px"></div><div id="pmReportBox" class="pm-box"></div></div>
@@ -713,7 +724,7 @@
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Portal v22.1 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
+  <footer class="foot">MoneyFlow Portal v22.2 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
 </div>
 <div id="toast" class="toast"></div>
 <script>
@@ -737,6 +748,18 @@ const ALLOWED_MCX = new Set(["GOLD (MCX)","GOLDM (MCX)","CRUDEOIL (MCX)","CRUDEO
 const ALL_INSTS = ["STOCK","INDEX","FUTURE","OPTION","COMMODITY"];
 const TVM = { "NIFTY 50":"NSE:NIFTY","BANK NIFTY":"NSE:BANKNIFTY","FIN NIFTY":"NSE:CNXFINANCE","MIDCAP NIFTY":"NSE:NIFTY_MID_SELECT","SENSEX":"BSE:SENSEX","INDIA VIX":"NSE:INDIAVIX","NIFTY IT":"NSE:CNXIT","NIFTY PHARMA":"NSE:CNXPHARMA","NIFTY AUTO":"NSE:CNXAUTO","NIFTY METAL":"NSE:CNXMETAL","NIFTY FMCG":"NSE:CNXFMCG","NIFTY ENERGY":"NSE:CNXENERGY","NIFTY PSU BANK":"NSE:CNXPSUBANK","NIFTY REALTY":"NSE:CNXREALTY" };
 const IDX = ["NIFTY 50","BANK NIFTY","FIN NIFTY","MIDCAP NIFTY","SENSEX","INDIA VIX","NIFTY IT","NIFTY PHARMA","NIFTY AUTO","NIFTY METAL","NIFTY FMCG","NIFTY ENERGY","NIFTY PSU BANK","NIFTY REALTY"].map(s => ({ sym:s, lbl:s, t:"INDEX", c:"" }));
+
+// --- PERSISTENT DEVICE ID (ANTI-ABUSE FREE TRIAL LOCK) ---
+function getOrCreateDeviceId() {
+  let id = localStorage.getItem("mf_dev_id22");
+  if (!id) {
+    const arr = new Uint8Array(12);
+    (window.crypto || window.msCrypto)?.getRandomValues?.(arr);
+    id = "DEV_" + Array.from(arr, b => b.toString(16).padStart(2, "0")).join("") + "_" + Date.now().toString(36);
+    try { localStorage.setItem("mf_dev_id22", id); } catch (e) {}
+  }
+  return id;
+}
 
 function isMcxItem(it) {
   if (!it || typeof it !== "object") return false;
@@ -790,9 +813,7 @@ function tickLiveIstClock() {
     cd5mPill.style.display = "inline-block";
     cd5mPill.textContent = `⏳ 5m: ${String(remM).padStart(2,"0")}:${String(remS).padStart(2,"0")}`;
     cd5mPill.classList.toggle("hot", remTotal <= 15);
-  } else {
-    cd5mPill.style.display = "none";
-  }
+  } else cd5mPill.style.display = "none";
 }
 
 // --- BROWSER PUSH NOTIFICATIONS & VOICE ALERTS ---
@@ -841,9 +862,7 @@ function trackSignalNotifications(sigs) {
     if (!seenSigStatus.has(uid)) {
       seenSigStatus.set(uid, st); newSigUntil.set(uid, now + 120000);
       if (!isStealthHiddenRow(s)) {
-        const title = `${s.Side === "BUY" ? "🟢" : "🔴"} ${s.Symbol} — ${s.Side} (${s.Strategy || "5M"})`;
-        const body = `Entry: ${s.Entry_Price_5EMA || s.Signal_Price} | SL: ${s.SL} | TP1: ${s.TP1}`;
-        fireBrowserNotif(title, body);
+        fireBrowserNotif(`${s.Side==="BUY"?"🟢":"🔴"} ${s.Symbol} — ${s.Side} (${s.Strategy||"5M"})`, `Entry: ${s.Entry_Price_5EMA||s.Signal_Price} | SL: ${s.SL} | TP1: ${s.TP1}`);
         freshMsgs.push(`New signal. ${s.Symbol}. ${s.Side}.`);
       }
     } else if (seenSigStatus.get(uid) !== st) {
@@ -859,7 +878,7 @@ function trackSignalNotifications(sigs) {
   if (freshMsgs.length) { beep(); speakAlert(freshMsgs.slice(0,2).join(" ")); }
 }
 
-// --- USER HEARTBEAT (ONLINE TRACKER: 10m PING + TAB CLOSE sendBeacon) ---
+// --- USER HEARTBEAT ---
 function sendUserHeartbeat(ev = "ping") {
   if (!sess?.token || sess.role !== "user") return;
   const payload = JSON.stringify({ action: "heartbeat", event: ev, session_token: sess.token });
@@ -905,6 +924,35 @@ async function submitChangePw() {
   else { cpMsg.style.color="var(--red)"; cpMsg.textContent = j.error || "Failed"; }
 }
 
+// --- ADMIN TELEGRAM WEBHOOK & PRIVATE CHANNEL CONTROLS ---
+function renderTgAdminStatus() {
+  if (sess?.role !== "admin" || !window.tgSetupStatus) return;
+  const bot = P?.tg_bot_username || "";
+  const sep = P?.admin_tg_separate;
+  tgSetupStatus.innerHTML = `
+    <span class="pill ${bot?"open":"amber"}">${bot ? "🤖 Bot: @" + escHtml(bot) : "⚠️ TELEGRAM_BOT_USERNAME Missing"}</span>
+    <span class="pill ${sep?"open":"amber"}">${sep ? "🔒 Private Admin Channel Active" : "⚠️ Using Signal Channel"}</span>
+  `;
+}
+async function setupTgWebhook() {
+  btnSetupHook.disabled = true; tgActionMsg.textContent = "Activating Telegram OTP Webhook...";
+  try {
+    const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"setup_tg_webhook", origin:location.origin }) });
+    tgActionMsg.style.color = (r.ok && j.ok) ? "#00ff9d" : "var(--red)";
+    tgActionMsg.textContent = j.message || j.error || "Done";
+    toastMsg(j.message || j.error || "Done");
+  } finally { btnSetupHook.disabled = false; }
+}
+async function testAdminTg() {
+  btnTestAdmTg.disabled = true; tgActionMsg.textContent = "Sending test to Private Admin Channel...";
+  try {
+    const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"test_admin_tg" }) });
+    tgActionMsg.style.color = (r.ok && j.ok) ? "#00ff9d" : "var(--red)";
+    tgActionMsg.textContent = j.message || j.error || "Done";
+    toastMsg(j.message || j.error || "Done");
+  } finally { btnTestAdmTg.disabled = false; }
+}
+
 // --- ADMIN REVENUE & EXPIRING-SOON DASHBOARD ---
 function renderRevenueDashboard() {
   if (sess?.role !== "admin") return;
@@ -918,11 +966,9 @@ function renderRevenueDashboard() {
     if (r.status === "APPROVED" && Number(r.price || 0) > 0) {
       const amt = Number(r.price || 0);
       totalRev += amt;
-      const mIso = r.approved_month_iso || "";
-      if (mIso === curMonth) monthRev += amt;
+      if ((r.approved_month_iso || "") === curMonth) monthRev += amt;
     }
   }
-
   let actCnt = 0, trialAct = 0, onlCnt = 0;
   const expSoon = [];
   for (const u of (adminUsersCache || [])) {
@@ -1005,7 +1051,7 @@ function toggleSideNav() { sideNav.classList.contains("open") ? closeSideNav() :
 function cancelSideClose() { clearTimeout(sideCloseTimer); }
 function scheduleSideClose() { sideCloseTimer = setTimeout(closeSideNav, 220); }
 
-// --- PUBLIC SIGNUP, FREE TRIAL & COUPON APPLICATION ---
+// --- PUBLIC SIGNUP, FREE TRIAL (TELEGRAM OTP) & COUPONS ---
 function setLoginMode(m) {
   loginMode = m; ltUser.classList.toggle("on",m==="user"); ltSignup.classList.toggle("on",m==="signup"); ltAdmin.classList.toggle("on",m==="admin");
   loginCard.classList.toggle("wide",m==="signup");
@@ -1014,9 +1060,11 @@ function setLoginMode(m) {
 }
 function setSuType(t) {
   suType = t; appliedCpn = null; if (window.suCouponIn) suCouponIn.value = ""; if (window.suCouponMsg) suCouponMsg.textContent = "";
+  if (window.suTgOtp) suTgOtp.value = "";
   suTypeNew.classList.toggle("on", t==="NEW"); suTypeRen.classList.toggle("on", t==="RENEW"); suTypeTrial.classList.toggle("on", t==="TRIAL");
   suUser.placeholder = t==="RENEW" ? "Your Existing Username" : "Desired Username (no spaces)";
   suPass.placeholder = t==="RENEW" ? "New Password (Optional)" : "Create Password (min 4 chars)";
+  suPhone.placeholder = t==="TRIAL" ? "Same 10-Digit Telegram Mobile" : "WhatsApp / Mobile (10 digits)";
   renderPublicSignupUI();
 }
 async function loadPublicPlans() {
@@ -1034,23 +1082,27 @@ async function loadPublicPlans() {
     renderPublicSignupUI();
   } catch (e) {}
 }
-function selectPubPlan(id) {
-  selPlanId = id; appliedCpn = null; suCouponMsg.textContent = "";
-  renderPublicSignupUI();
-}
+function selectPubPlan(id) { selPlanId = id; appliedCpn = null; suCouponMsg.textContent = ""; renderPublicSignupUI(); }
 function renderPublicSignupUI() {
   if (!pubPlans) return;
   if (suType === "TRIAL") {
     suPaidWrap.style.display = "none"; suUtr.style.display = "none";
     suTrialBox.style.display = "block";
     const mLbl = pubPlans.trial_market_access === "NSE" ? "🇮🇳 NSE Market" : (pubPlans.trial_market_access === "MCX" ? "🛢️ MCX Market" : "🌐 NSE + MCX");
-    const modeNote = pubPlans.trial_mode === "AUTO" ? "⚡ <b>Instant Auto-Activation</b> — Login immediately after submitting!" : "🔐 <b>Quick Admin Approval</b> — Activated shortly after verification.";
-    suTrialBox.innerHTML = `<div style="font-size:.9rem;font-weight:800;color:#00ff9d">🎁 ${pubPlans.trial_days}-Day Free Trial (${mLbl})</div><div style="margin-top:4px;color:#e2e8f0">${modeNote}</div><div style="margin-top:4px;font-size:.71rem;color:#cbd5e1">• Limited to 1 Free Trial per mobile number. No UPI payment required.</div>`;
-    btnSubmitSu.textContent = pubPlans.trial_mode === "AUTO" ? `⚡ Activate ${pubPlans.trial_days}-Day Free Trial Now` : `🎁 Request ${pubPlans.trial_days}-Day Free Trial`;
+    const modeNote = pubPlans.trial_mode === "AUTO" ? "⚡ <b>Instant Auto-Activation</b> — Login immediately after verification!" : "🔐 <b>Quick Admin Approval</b> — Activated shortly after verification.";
+    suTrialBox.innerHTML = `<div style="font-size:.9rem;font-weight:800;color:#00ff9d">🎁 ${pubPlans.trial_days}-Day Free Trial (${mLbl})</div><div style="margin-top:4px;color:#e2e8f0">${modeNote}</div><div style="margin-top:4px;font-size:.71rem;color:#cbd5e1">• Limited to 1 Free Trial per mobile number &amp; device. No UPI payment required.</div>`;
+
+    if (pubPlans.trial_require_tg_otp && pubPlans.tg_bot_username) {
+      suTgOtpBox.style.display = "block";
+      suTgBotLink.href = `https://t.me/${encodeURIComponent(pubPlans.tg_bot_username)}?start=trial_otp`;
+    } else {
+      suTgOtpBox.style.display = "none";
+    }
+    btnSubmitSu.textContent = pubPlans.trial_mode === "AUTO" ? `⚡ Verify & Activate ${pubPlans.trial_days}-Day Free Trial` : `🎁 Verify & Request ${pubPlans.trial_days}-Day Free Trial`;
     return;
   }
 
-  suTrialBox.style.display = "none"; suPaidWrap.style.display = "block";
+  suTrialBox.style.display = "none"; suTgOtpBox.style.display = "none"; suPaidWrap.style.display = "block";
   const list = pubPlans.plans || [];
   suPlanGrid.innerHTML = list.map(p => `<div class="plan-opt ${p.id===selPlanId?"sel":""}" onclick="selectPubPlan('${escHtml(p.id)}')"><div style="display:flex;justify-content:space-between"><b>${escHtml(p.name)}</b><b class="up">₹${p.price}</b></div><div style="font-size:.7rem;color:#7dd3fc;margin-top:3px">${p.market_access} • ${p.days}d</div></div>`).join("");
   suCouponBox.style.display = pubPlans.has_active_coupons ? "block" : "none";
@@ -1069,8 +1121,7 @@ function renderPublicSignupUI() {
     suUpiTxt.textContent = pubPlans.upi_id; suUpiLink.href = uri;
     suSupportTxt.textContent = pubPlans.support_contact ? `Help: ${pubPlans.support_contact}` : "";
   } else {
-    suQrBox.style.display = "none";
-    suUtr.style.display = finalPrice === 0 ? "none" : "";
+    suQrBox.style.display = "none"; suUtr.style.display = finalPrice === 0 ? "none" : "";
   }
   btnSubmitSu.textContent = finalPrice === 0 ? "✅ Submit Request (₹0)" : `✅ Submit Payment (₹${finalPrice}) & Request Access`;
 }
@@ -1081,13 +1132,8 @@ async function applyCouponCode() {
   try {
     const r = await fetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"validate_coupon", plan_id:selPlanId, coupon_code:code }) });
     const j = await r.json();
-    if (r.ok && j.ok) {
-      appliedCpn = j; suCouponMsg.style.color = "#00ff9d";
-      suCouponMsg.textContent = `✅ Coupon ${j.code} applied! Saved ₹${j.discount} (${j.label}). QR updated.`;
-    } else {
-      appliedCpn = null; suCouponMsg.style.color = "var(--red)";
-      suCouponMsg.textContent = `❌ ${j.error || "Invalid coupon"}`;
-    }
+    if (r.ok && j.ok) { appliedCpn = j; suCouponMsg.style.color = "#00ff9d"; suCouponMsg.textContent = `✅ Coupon ${j.code} applied! Saved ₹${j.discount} (${j.label}). QR updated.`; }
+    else { appliedCpn = null; suCouponMsg.style.color = "var(--red)"; suCouponMsg.textContent = `❌ ${j.error || "Invalid coupon"}`; }
     renderPublicSignupUI();
   } catch (e) { suCouponMsg.style.color = "var(--red)"; suCouponMsg.textContent = "Network error."; }
   finally { btnApplyCpn.disabled = false; }
@@ -1101,6 +1147,8 @@ async function submitSignup() {
       body:JSON.stringify({
         action:"submit_signup_request", req_type:suType, plan_id:selPlanId,
         coupon_code: appliedCpn ? appliedCpn.code : "",
+        tg_otp: (suTgOtp.value || "").trim(),
+        device_id: getOrCreateDeviceId(),
         username:suUser.value.trim(), password:suPass.value.trim(),
         phone:suPhone.value.trim(), utr:suUtr.value.trim(), disclaimer_accepted:suDisc.checked
       })
@@ -1110,7 +1158,7 @@ async function submitSignup() {
     loginErr.textContent = j.message || j.error || "Done";
     if (r.ok && j.ok) {
       const createdU = suUser.value.trim();
-      suUser.value=""; suPass.value=""; suPhone.value=""; suUtr.value=""; suDisc.checked=false; appliedCpn=null;
+      suUser.value=""; suPass.value=""; suPhone.value=""; suUtr.value=""; suTgOtp.value=""; suDisc.checked=false; appliedCpn=null;
       if (j.auto_activated) {
         setTimeout(() => { setLoginMode("user"); lUser.value = createdU; loginErr.style.color="#00ff9d"; loginErr.textContent = j.message; }, 1400);
       }
@@ -1206,11 +1254,13 @@ function populateAdminConfigForm() {
   gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:30"; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; gTvLay.value=C.tv_layout||"";
   gLinkSec.checked=Boolean(C.link_sectors); gLive5s.checked=Boolean(C.live_5s_default); gAudio.checked=Boolean(C.default_audio_alert); gHeadsUp.checked=Boolean(C.send_headsup_alerts); gStAlert.checked=Boolean(C.send_status_alerts); gEodSum.checked=Boolean(C.send_eod_summary);
   gSignupEn.checked=C.signup_enabled!==false; gUpiId.value=C.upi_id||""; gUpiName.value=C.upi_payee_name||"MoneyFlow"; gSupCon.value=C.support_contact||"";
-  gTrialEn.checked=C.trial_enabled!==false; gTrialMode.value=C.trial_mode||"MANUAL"; gTrialDays.value=C.trial_days||3; gTrialMkt.value=C.trial_market_access||"NSE";
+  gTrialEn.checked=C.trial_enabled!==false; gTrialOtp.checked=C.trial_require_tg_otp!==false;
+  gTrialMode.value=C.trial_mode||"MANUAL"; gTrialDays.value=C.trial_days||3; gTrialMkt.value=C.trial_market_access||"NSE";
   adminPlans = Array.isArray(C.plans)?C.plans.map(p=>({...p})):[]; renderPlansEditor();
   adminCoupons = Array.isArray(C.coupons)?C.coupons.map(c=>({...c})):[]; renderCouponsEditor();
   adminStrats = C.strategies ? JSON.parse(JSON.stringify(C.strategies)) : {}; renderStratManager();
   aMlEn.checked=C.ai_ml_enabled!==false; aMlMode.value=C.ai_ml_mode||"SHADOW"; aMinProb.value=C.ai_min_win_prob??55; aPmEn.checked=C.ai_postmortem_enabled!==false; aPmLang.value=C.ai_postmortem_lang||"BN";
+  renderTgAdminStatus();
 }
 function renderPlansEditor() {
   plansEditorBody.innerHTML = adminPlans.map((p,i) => `<tr><td><input class="srch" value="${escHtml(p.name)}" onchange="adminPlans[${i}].name=this.value"/></td><td><select class="srch" onchange="adminPlans[${i}].market_access=this.value"><option value="BOTH" ${p.market_access==="BOTH"?"selected":""}>Both</option><option value="NSE" ${p.market_access==="NSE"?"selected":""}>NSE</option><option value="MCX" ${p.market_access==="MCX"?"selected":""}>MCX</option></select></td><td><input type="number" class="srch" style="width:70px" value="${p.days}" onchange="adminPlans[${i}].days=+this.value||30"/></td><td><input type="number" class="srch" style="width:80px" value="${p.price}" onchange="adminPlans[${i}].price=+this.value||0"/></td><td><input type="checkbox" ${p.active!==false?"checked":""} onchange="adminPlans[${i}].active=this.checked"/></td><td><button class="ib" onclick="adminPlans.splice(${i},1);renderPlansEditor()">🗑️</button></td></tr>`).join("");
@@ -1226,7 +1276,12 @@ async function loadData(manual=false) {
     if (j.config) { C = j.config; lastCfgVer = C.config_version||1; populateAdminConfigForm(); renderBanners(); }
     if (j.tv_ver != null) lastTvVer = j.tv_ver;
     lastScanTime.textContent = j.ready ? `Last Scan: ${j.updated_at_ist||"--"}` : "Waiting for scan...";
-    if (sess.role==="admin") { updTokPill(j.token_status); if (j.last_postmortem && !lastPmRaw) renderSavedPostMortem(j.last_postmortem); }
+    if (sess.role==="admin") {
+      updTokPill(j.token_status); renderTgAdminStatus();
+      aiGemBadge.textContent = j.gemini_connected ? "🤖 Gemini Connected" : "📊 Local Quant";
+      aiGemBadge.className = "pill " + (j.gemini_connected ? "open" : "amber");
+      if (j.last_postmortem && !lastPmRaw) renderSavedPostMortem(j.last_postmortem);
+    }
     if (!drillSec && j.sectors?.length) drillSec = j.sectors[0].Sector;
     updBadges(); updHubCounts();
     if (curMarket) { trackSignalNotifications(getUnifiedActiveSignals()); renderAll(); await pollQ(); if (manual) { await pollLiveOi(true); toastMsg("Synced!"); } }
@@ -1277,7 +1332,7 @@ function renderMcxDashboard() {
 
 function renderAll() {
   if (!P || !C || !curMarket) return;
-  if (sess?.role==="admin") activeCfgBadges.innerHTML = `<span class="pill">NSE: <b>${C.nse_tp1_rr}R / BE ${C.nse_early_be_rr}R</b></span><span class="pill amber">MCX: <b>${C.mcx_tp1_rr}R / BE ${C.mcx_early_be_rr}R</b></span><span class="pill open">Trial: <b>${C.trial_enabled?C.trial_mode+" ("+C.trial_days+"d)":"OFF"}</b></span>`;
+  if (sess?.role==="admin") activeCfgBadges.innerHTML = `<span class="pill">NSE: <b>${C.nse_tp1_rr}R / BE ${C.nse_early_be_rr}R</b></span><span class="pill amber">MCX: <b>${C.mcx_tp1_rr}R / BE ${C.mcx_early_be_rr}R</b></span><span class="pill open">Trial: <b>${C.trial_enabled?C.trial_mode+" ("+C.trial_days+"d"+(C.trial_require_tg_otp?" + OTP":"")+")":"OFF"}</b></span>`;
   if (curMarket==="NSE") {
     const secs = P.sectors||[], stks = P.stock_flows||[]; curSecs = secs;
     let inf=0, out=0; secs.forEach(s => { const n=+s.Net_Money_Flow_Cr||0; if (n>0) inf+=n; else out+=Math.abs(n); });
@@ -1393,10 +1448,10 @@ async function saveGlobalConfig() {
     link_sectors:gLinkSec.checked, live_5s_default:gLive5s.checked, default_audio_alert:gAudio.checked, send_headsup_alerts:gHeadsUp.checked, send_status_alerts:gStAlert.checked, send_eod_summary:gEodSum.checked,
     notice_enabled:gNotEn.checked, notice_type:gNotType.value, notice_text:gNotTxt.value.trim(),
     strategies:adminStrats, signup_enabled:gSignupEn.checked, upi_id:gUpiId.value.trim(), upi_payee_name:gUpiName.value.trim(), support_contact:gSupCon.value.trim(), plans:adminPlans,
-    trial_enabled:gTrialEn.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
+    trial_enabled:gTrialEn.checked, trial_require_tg_otp:gTrialOtp.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
     ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:aPmLang.value
   };
-  toastMsg("Saving v22.1 config...");
+  toastMsg("Saving v22.2 config...");
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_config", config }) });
   if (r.ok && j.ok) { C=j.config; lastCfgVer=C.config_version; populateAdminConfigForm(); renderBanners(); renderAll(); toastMsg("✅ Saved & synced globally!"); }
   else toastMsg("Error: " + (j.error||"Failed"));
@@ -1413,12 +1468,13 @@ async function loadSignupReqs() {
     const wa = x.phone ? `<a class="ib wa" style="padding:4px 7px;font-size:.69rem" target="_blank" href="${waUrl(x.phone,msg)}">💬 WA</a>` : "";
     const acts = x.status==="PENDING" ? `<button class="btn btn-g" style="padding:4px 8px;font-size:.7rem" onclick="approveReq('${x.id}')">✅</button><button class="btn btn-r" style="padding:4px 8px;font-size:.7rem" onclick="rejectReq('${x.id}')">❌</button>${wa}` : `${wa}<button class="ib" style="padding:3px 6px" onclick="delReq('${x.id}')">🗑️</button>`;
     const cpnCell = x.coupon_code ? `<span class="tag buy">${escHtml(x.coupon_code)} (-₹${x.discount||0})</span>` : "—";
-    return `<tr><td><span class="tag ${x.status==="PENDING"?"run":x.status==="APPROVED"?"buy":"slx"}">${x.status}</span></td><td><span class="tag ${x.req_type==="TRIAL"?"ga":x.req_type==="RENEW"?"gb":"tv"}">${x.req_type}</span></td><td><b>${escHtml(x.username)}</b></td><td>${escHtml(x.phone)}</td><td>${escHtml(x.plan_name)}</td><td>${x.days}d</td><td><b class="up">₹${x.price}</b></td><td>${cpnCell}</td><td><code>${escHtml(x.utr)}</code></td><td class="ts-col">${x.created_at}</td><td class="row">${acts}</td></tr>`;
+    const utrCell = x.utr === "TG-OTP-VERIFIED" ? `<span class="tag ga">✅ TG OTP</span>` : `<code>${escHtml(x.utr)}</code>`;
+    return `<tr><td><span class="tag ${x.status==="PENDING"?"run":x.status==="APPROVED"?"buy":"slx"}">${x.status}</span></td><td><span class="tag ${x.req_type==="TRIAL"?"ga":x.req_type==="RENEW"?"gb":"tv"}">${x.req_type}</span></td><td><b>${escHtml(x.username)}</b></td><td>${escHtml(x.phone)}</td><td>${escHtml(x.plan_name)}</td><td>${x.days}d</td><td><b class="up">₹${x.price}</b></td><td>${cpnCell}</td><td>${utrCell}</td><td class="ts-col">${x.created_at}</td><td class="row">${acts}</td></tr>`;
   }).join("") || `<tr><td colspan="11" style="text-align:center;color:var(--muted)">No requests.</td></tr>`;
   renderRevenueDashboard();
 }
 async function approveReq(rid) { if (!confirm("Approve request?")) return; const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"approve_signup_request", request_id:rid }) }); if (r.ok&&j.ok) { toastMsg(`Approved ${j.username} till ${j.expiry}!`); refreshAdminDash(); } }
-async function rejectReq(rid) { const reason=prompt("Reason:","UTR not verified"); if (reason===null) return; await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"reject_signup_request", request_id:rid, reason }) }); loadSignupReqs(); }
+async function rejectReq(rid) { const reason=prompt("Reason:","Payment/Verification failed"); if (reason===null) return; await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"reject_signup_request", request_id:rid, reason }) }); loadSignupReqs(); }
 async function delReq(rid) { await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"delete_signup_request", request_id:rid }) }); loadSignupReqs(); }
 
 async function loadUsers() {
@@ -1458,7 +1514,7 @@ async function sendTg(tf) { const s=tf==="Active"?getUnifiedActiveSignals():getM
 async function runSlPostMortem() { btnRunPm.disabled=true; const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"ai_postmortem", market_scope:pmMarket.value, lookback_days:+pmDays.value, lang:pmLangRun.value }) }); btnRunPm.disabled=false; if (r.ok&&j.ok) renderSavedPostMortem(j); }
 function renderSavedPostMortem(pm) { lastPmRaw=pm.report; pmOutWrap.style.display="block"; btnTgPm.style.display=btnCopyPm.style.display="inline-flex"; pmMeta.textContent=`${pm.market_scope} • ${pm.engine} • ${pm.generated_at_ist}`; pmReportBox.innerHTML=renderMarkdownLite(lastPmRaw); }
 function copyPmReport() { navigator.clipboard?.writeText(lastPmRaw).then(()=>toastMsg("Copied!")); }
-async function sendPmTelegram() { await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"send_postmortem_telegram", report:lastPmRaw }) }); toastMsg("Sent to TG!"); }
+async function sendPmTelegram() { await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"send_postmortem_telegram", report:lastPmRaw }) }); toastMsg("Sent to Private Admin TG!"); }
 async function loadScanStatus() { const { j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"get_scan_status" }) }); scanStatusBox.innerHTML=(j.runs||[]).slice(0,3).map(r=>`<div class="scan-row"><b>${r.name}</b><span>${r.conclusion||r.status} • ${r.updated_ist}</span></div>`).join("")||"No runs."; }
 
 async function loadJ() {
@@ -1493,7 +1549,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=22.1",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=22.2",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 if (sess?.token) afterLoginFlow();
 tickLiveIstClock();
