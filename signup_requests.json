@@ -1,1 +1,25 @@
-[]
+[
+  {
+    "id": "TRL-MXVFBFY5",
+    "req_type": "TRIAL",
+    "username": "Rabi",
+    "password_hash": "ab68b2e4890acc3b38436a65e4af974d:a9d3ba7f7e3401b4df7ee9e4433991ab29f18fabdb051cf38fb51e5e27cda163",
+    "phone": "9732959990",
+    "plan_id": "free_trial",
+    "plan_name": "3-Day Free Trial",
+    "market_access": "NSE",
+    "days": 3,
+    "original_price": 0,
+    "coupon_code": "",
+    "discount": 0,
+    "price": 0,
+    "utr": "TG-OTP-VERIFIED",
+    "ip_hash": "22773c6ac3fd438b",
+    "device_id": "DEV_62e70148bd6d42a9f13f3cb3_mxvfbf7m",
+    "created_ts": 1797745606781,
+    "status": "PENDING",
+    "created_at": "20-Dec-2026 11:16 AM IST",
+    "reviewed_at": "",
+    "reject_reason": ""
+  }
+]
