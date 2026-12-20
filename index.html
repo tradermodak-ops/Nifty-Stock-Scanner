@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>MoneyFlow 3D v22.2 — Cyber Terminal</title>
+  <title>MoneyFlow 3D v22.3 — Cyber Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -21,24 +21,33 @@
     @keyframes gm{from{background-position:0 0}to{background-position:0 48px}}
     .wrap{width:100%;max-width:100%;margin:0 auto;padding:10px 18px 10px 26px}
 
+    /* 3D NEON HOVER, TILT & GLOW TRANSITIONS */
+    .card,.kpi,.ht,.oc-card,.mcx-rcard,.tkc,.hub-card,.strat-box,.ib,.btn{transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease,border-color .22s ease;will-change:transform}
+    .card:hover{border-color:rgba(0,240,255,.52);box-shadow:0 11px 0 #020617,0 0 28px rgba(0,240,255,.22)}
+    .kpi:hover,.oc-card:hover,.strat-box:hover{transform:translateY(-4px);border-color:var(--cyan);box-shadow:0 9px 0 #020617,0 0 24px rgba(0,240,255,.38)}
+    .mcx-rcard:hover,.hub-card.mcx-hub:not(.locked):hover{transform:translateY(-5px);border-color:#fbbf24;box-shadow:0 10px 0 #020617,0 0 28px rgba(251,191,36,.4)}
+    .hub-card:not(.locked):hover{transform:translateY(-6px);border-color:var(--cyan);box-shadow:0 15px 0 #020617,0 0 42px rgba(0,240,255,.4)}
+    .ht:hover{transform:translateY(-5px) scale(1.03);border-color:rgba(255,255,255,.75);box-shadow:0 10px 0 rgba(2,6,23,.95),0 0 26px rgba(0,240,255,.45);position:relative;z-index:3}
+    .tkc:hover{transform:translateY(-4px);border-color:var(--cyan);box-shadow:0 9px 0 #020617,0 0 20px rgba(0,240,255,.38)}
+    .ib:hover,.btn:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 6px 0 #020617,0 0 16px rgba(0,240,255,.35)}
+    .ib:active,.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #020617}
+
     /* LIVE IST CLOCK & 5M COUNTDOWN */
     .clock-pill{font-family:'Orbitron',monospace;font-size:.73rem;font-weight:800;letter-spacing:.04em;color:#e0f2fe;background:rgba(2,6,23,.92);border:1px solid rgba(0,240,255,.45);padding:5px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
     .cd-pill{font-family:'Orbitron',monospace;font-size:.71rem;font-weight:800;color:#fde68a;background:rgba(245,158,11,.15);border:1px solid rgba(251,191,36,.5);padding:5px 9px;border-radius:999px;white-space:nowrap}
-    .cd-pill.hot{color:#00ff9d;border-color:#00ff9d;background:rgba(0,255,157,.18)}
+    .cd-pill.hot{color:#00ff9d;border-color:#00ff9d;background:rgba(0,255,157,.18);box-shadow:0 0 14px rgba(0,255,157,.45)}
 
-    /* BANNERS */
+    /* BANNERS & MODAL */
     .notice-bar{padding:9px 14px;border-radius:12px;margin-bottom:10px;font-size:.81rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
     .notice-bar.INFO{background:rgba(14,165,233,.2);border:1px solid rgba(56,189,248,.55);color:#bae6fd}
     .notice-bar.WARN{background:rgba(245,158,11,.2);border:1px solid rgba(251,191,36,.6);color:#fde68a}
     .notice-bar.ALERT{background:rgba(244,63,94,.22);border:1px solid rgba(255,56,100,.65);color:#fecdd3}
     .exp-bar{padding:9px 14px;border-radius:12px;margin-bottom:10px;background:linear-gradient(90deg,rgba(245,158,11,.24),rgba(244,63,94,.22));border:1px solid rgba(251,191,36,.65);color:#fde68a;font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-
-    /* MODAL */
     .modal-bg{position:fixed;inset:0;z-index:1150;background:rgba(2,6,23,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
     .modal-bg.open{display:flex}
     .modal-card{width:100%;max-width:380px;background:linear-gradient(155deg,rgba(13,22,44,.98),rgba(5,10,24,.99));border:1px solid rgba(0,240,255,.45);border-radius:18px;padding:20px;box-shadow:0 12px 0 #020617,0 0 36px rgba(0,240,255,.22)}
 
-    /* LOGIN, FREE TRIAL, TELEGRAM OTP & COUPONS */
+    /* LOGIN, TRIAL, OTP & COUPONS */
     .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
     .login-card{width:100%;max-width:460px;background:linear-gradient(155deg,rgba(13,22,44,.95),rgba(5,10,24,.96));border:1px solid rgba(0,240,255,.4);border-radius:20px;padding:24px 20px;box-shadow:0 12px 0 #020617,0 0 40px rgba(0,240,255,.18);text-align:center;transition:max-width .22s ease}
     .login-card.wide{max-width:640px}
@@ -57,12 +66,16 @@
     .cpn-row{display:flex;gap:7px;align-items:center;margin:8px 0}
     .disc-lbl{display:flex;align-items:flex-start;gap:7px;font-size:.71rem;color:var(--muted);text-align:left;line-height:1.45;margin:8px 0;cursor:pointer}
 
-    /* REVENUE & EXPIRING SOON LIST */
+    /* ADMIN DIAGNOSTICS & STRATEGY MANAGER */
     .exp-soon-wrap{margin-top:8px;display:flex;flex-wrap:wrap;gap:7px}
     .exp-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(245,158,11,.13);border:1px solid rgba(251,191,36,.42);border-radius:10px;padding:5px 9px;font-size:.73rem}
     .tg-admin-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:11px;background:rgba(14,165,233,.1);border:1px solid rgba(56,189,248,.38);margin-bottom:10px;font-size:.75rem}
-
-    /* STRATEGY MANAGER CARDS */
+    .unmap-bar{margin-bottom:12px;padding:9px 12px;border-radius:11px;font-size:.76rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+    .unmap-bar.ok{background:rgba(0,255,157,.1);border:1px solid rgba(0,255,157,.35);color:#6ee7b7}
+    .unmap-bar.warn{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);color:#fde68a}
+    .ai-brain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin:8px 0 10px}
+    .ai-mini{background:rgba(2,6,23,.78);border:1px solid rgba(168,85,247,.38);border-radius:11px;padding:9px 11px;font-size:.74rem}
+    .wh-code{background:#020617;border:1px solid rgba(0,240,255,.28);border-radius:10px;padding:8px 10px;font-family:monospace;font-size:.73rem;color:#7dd3fc;word-break:break-all;margin-top:5px}
     .strat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
     .strat-box{background:rgba(2,6,23,.78);border:1px solid rgba(0,240,255,.32);border-radius:14px;padding:12px}
     .strat-box.off{opacity:.58;border-color:rgba(148,163,184,.28)}
@@ -70,22 +83,19 @@
     .inst-chks{display:flex;flex-wrap:wrap;gap:8px;font-size:.71rem;margin-top:6px;color:#cbd5e1}
     .inst-chks label{display:flex;align-items:center;gap:4px;cursor:pointer;background:rgba(15,23,42,.9);padding:3px 7px;border-radius:7px;border:1px solid rgba(0,240,255,.2)}
 
-    /* POST-LOGIN 3D MARKET HUB */
+    /* POST-LOGIN 3D MARKET HUB & MCX RATE GRID */
     .hub-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
     .hub-head{margin-bottom:26px;display:flex;flex-direction:column;align-items:center;gap:8px}
     .hub-head h2{font-family:'Orbitron',sans-serif;font-size:1.35rem;letter-spacing:.06em;background:linear-gradient(90deg,#fff,#00f0ff,#00ff9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
     .hub-head p{font-size:.84rem;color:var(--muted)}
     .hub-grid{display:grid;grid-template-columns:repeat(2,minmax(270px,420px));gap:20px;width:100%;max-width:880px;justify-content:center}
-    .hub-card{background:linear-gradient(155deg,rgba(13,22,44,.95),rgba(5,10,24,.96));border:1px solid rgba(0,240,255,.42);border-radius:20px;padding:24px 22px;text-align:left;cursor:pointer;box-shadow:0 11px 0 #020617,0 0 32px rgba(0,240,255,.16);transform-style:preserve-3d;transition:transform .2s ease,border-color .2s ease;display:flex;flex-direction:column;gap:12px}
-    .hub-card:hover{border-color:var(--cyan)}
+    .hub-card{background:linear-gradient(155deg,rgba(13,22,44,.95),rgba(5,10,24,.96));border:1px solid rgba(0,240,255,.42);border-radius:20px;padding:24px 22px;text-align:left;cursor:pointer;box-shadow:0 11px 0 #020617,0 0 32px rgba(0,240,255,.16);transform-style:preserve-3d;display:flex;flex-direction:column;gap:12px}
     .hub-card.mcx-hub{border-color:rgba(245,158,11,.46)}
     .hub-card.locked{opacity:.48;cursor:not-allowed;filter:grayscale(.55)}
     .hub-ico{display:flex;align-items:center;justify-content:space-between;font-size:2rem}
     .hub-title{font-family:'Orbitron',sans-serif;font-size:1.08rem;font-weight:800;color:#fff}
     .hub-desc{font-size:.8rem;color:var(--muted);line-height:1.55;flex:1}
     .hub-meta{display:flex;align-items:center;justify-content:space-between;padding-top:11px;border-top:1px solid rgba(0,240,255,.18);font-size:.78rem;font-weight:800}
-
-    /* MCX RATE GRID */
     .mcx-rate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px;margin-bottom:14px}
     .mcx-rcard{background:linear-gradient(145deg,rgba(24,20,10,.92),rgba(10,12,24,.94));border:1px solid rgba(245,158,11,.4);border-radius:14px;padding:13px 14px;cursor:pointer;box-shadow:0 6px 0 #020617}
 
@@ -103,14 +113,13 @@
     .snav-btn.on{background:linear-gradient(135deg,rgba(0,240,255,.24),rgba(14,116,144,.34));border-color:var(--cyan);color:#fff}
     .sn-cnt{font-size:.72rem;padding:2px 8px;border-radius:999px;background:rgba(2,6,23,.82);border:1px solid rgba(0,240,255,.28);color:var(--cyan)}
     .sn-foot{font-size:.69rem;color:var(--muted);text-align:center;padding-top:10px;border-top:1px solid rgba(0,240,255,.15)}
-
     .mob-nav{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:980;background:rgba(6,12,28,.95);backdrop-filter:blur(18px);border:1px solid rgba(0,240,255,.42);border-radius:16px;padding:6px;gap:5px}
     .mob-btn{flex:1;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:11px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.66rem;font-weight:700;cursor:pointer;position:relative}
     .mob-btn .mi{font-size:1.05rem;line-height:1}
     .mob-btn .mb{position:absolute;top:2px;right:6px;background:rgba(0,240,255,.2);color:var(--cyan);border:1px solid rgba(0,240,255,.45);border-radius:999px;padding:0 5px;font-size:.58rem;font-weight:800}
     .mob-btn.on{background:linear-gradient(180deg,rgba(0,240,255,.22),rgba(14,116,144,.32));border-color:var(--cyan);color:#fff}
 
-    /* HEADER & TICKER */
+    /* HEADER & TICKER (WITH PRICE FLASH) */
     .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(145deg,rgba(15,23,42,.92),rgba(6,11,25,.88));backdrop-filter:blur(18px);border:1px solid rgba(0,240,255,.32);border-radius:18px;padding:12px 16px;margin-bottom:12px;box-shadow:0 10px 26px rgba(0,0,0,.65)}
     .brand{display:flex;align-items:center;gap:11px}
     .brand-logo{width:42px;height:42px;border-radius:11px;box-shadow:0 0 18px rgba(0,240,255,.45)}
@@ -125,7 +134,6 @@
     .pill.amber{background:rgba(245,158,11,.18);color:#fde68a;border-color:rgba(245,158,11,.5)}
     .pill.api{background:rgba(168,85,247,.2);color:#e9d5ff;border-color:rgba(168,85,247,.5)}
     .ib,.btn{border:1px solid rgba(0,240,255,.32);border-radius:10px;padding:7px 11px;font-weight:700;font-size:.75rem;cursor:pointer;color:var(--text);background:linear-gradient(180deg,rgba(30,41,59,.95),rgba(15,23,42,.98));box-shadow:0 4px 0 #020617;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
-    .ib:hover,.btn:hover{border-color:var(--cyan)}
     .ib.von{border-color:rgba(0,255,157,.65);color:#6ee7b7;background:linear-gradient(180deg,rgba(16,185,129,.22),rgba(6,78,59,.35))}
     .ib.swm{border-color:rgba(245,158,11,.6);color:#fde68a;background:linear-gradient(180deg,rgba(245,158,11,.2),rgba(120,53,15,.35))}
     .ib.wa{border-color:rgba(37,211,102,.65);color:#86efac;background:rgba(20,83,45,.45)}
@@ -139,16 +147,19 @@
     .tk-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:.73rem;color:var(--muted);margin:0 4px 7px}
     .tkf{padding:4px 9px;border-radius:8px;border:1px solid var(--border);background:rgba(15,23,42,.85);color:var(--muted);font-size:.71rem;font-weight:700;cursor:pointer}
     .tkf.on{background:rgba(0,240,255,.2);color:var(--cyan);border-color:var(--cyan)}
-    .tk-vp{width:100%;overflow:hidden;margin-bottom:12px;padding:3px 0 11px;mask-image:linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent)}
+    .tk-vp{width:100%;overflow:hidden;margin-bottom:12px;padding:4px 0 12px;mask-image:linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent)}
     .tk-tr{display:flex;align-items:stretch;width:max-content;gap:10px;padding-right:10px;animation:ts 75s linear infinite}
     .tk-vp:hover .tk-tr{animation-play-state:paused}
     @keyframes ts{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}
     .tkc{min-width:166px;flex:0 0 auto;background:linear-gradient(145deg,rgba(15,23,42,.92),rgba(7,13,28,.88));border:1px solid rgba(0,240,255,.24);border-radius:13px;padding:8px 11px;cursor:pointer;box-shadow:0 6px 0 #020617}
     .tkc.mcx{border-color:rgba(245,158,11,.36)}.tkc.mcx .tkt{color:#fcd34d}
+    .tkc.f-up{animation:fUp .85s ease}.tkc.f-dn{animation:fDn .85s ease}
+    @keyframes fUp{0%{box-shadow:0 6px 0 #020617,0 0 22px rgba(0,255,157,.85);border-color:#00ff9d}100%{box-shadow:0 6px 0 #020617}}
+    @keyframes fDn{0%{box-shadow:0 6px 0 #020617,0 0 22px rgba(255,56,100,.85);border-color:#ff3864}100%{box-shadow:0 6px 0 #020617}}
     .tkt{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:.67rem;font-weight:800;color:#7dd3fc}
     .tkp{font-size:1.01rem;font-weight:800;margin-top:3px}.tkch{font-size:.71rem;font-weight:700;margin-top:2px}.tkts{font-size:.62rem;color:var(--muted);margin-top:2px}
 
-    /* CARDS & LAYOUT */
+    /* CARDS, LAYOUT, ODOMETER PULSE & SHIMMER */
     .up{color:#00ff9d}.dn{color:#ff4d79}.nt{color:#fbbf24}.fl{color:#cbd5e1}
     .status-strip{display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:rgba(10,18,36,.78);border:1px solid var(--border);border-radius:12px;padding:8px 13px;margin-bottom:12px;font-size:.75rem;color:var(--muted)}
     .tp{display:none}.tp.on{display:block}
@@ -160,29 +171,55 @@
     .card.ai-card{border-color:rgba(168,85,247,.52)}.card.pay-card{border-color:rgba(0,255,157,.48)}.card.strat-card{border-color:rgba(251,191,36,.52)}
     .ct{font-size:.9rem;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;color:#e0f2fe}
     .kpi{background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(6,11,24,.92));border:1px solid var(--border);border-radius:14px;padding:11px 13px;box-shadow:0 5px 0 #020617}
-    .kpi.clk{cursor:pointer}.kpi.clk-on{border-color:var(--cyan)}
+    .kpi.clk{cursor:pointer}.kpi.clk-on{border-color:var(--cyan);box-shadow:0 5px 0 #020617,0 0 22px rgba(0,240,255,.38)}
     .kl{font-size:.69rem;color:var(--muted);font-weight:700;text-transform:uppercase;display:flex;justify-content:space-between}
     .kv{font-size:1.22rem;font-weight:800;margin-top:3px}.ks{font-size:.66rem;color:var(--cyan);margin-top:3px;font-weight:600}
 
-    /* OPTION CHAIN */
+    /* OPTION CHAIN 3-LAYER VISUALS & MINI S/R BARS */
     .oc-card{background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(7,13,28,.92));border:1px solid rgba(0,240,255,.28);border-radius:14px;padding:11px 13px;cursor:pointer;box-shadow:0 6px 0 #020617}
-    .oc-card.mcx{border-color:rgba(245,158,11,.36)}
+    .oc-card.mcx{border-color:rgba(245,158,11,.36)}.oc-card.trap-c{border-color:rgba(0,255,157,.72);box-shadow:0 6px 0 #020617,0 0 18px rgba(0,255,157,.28)}.oc-card.trap-p{border-color:rgba(255,56,100,.72);box-shadow:0 6px 0 #020617,0 0 18px rgba(255,56,100,.28)}
+    .sr-mini{margin-top:7px;display:grid;gap:5px}
+    .sr-row{display:grid;grid-template-columns:66px 1fr 48px;align-items:center;gap:6px;font-size:.68rem}
+    .sr-track{position:relative;height:8px;border-radius:999px;background:rgba(148,163,184,.14);overflow:hidden}
+    .sr-peak{position:absolute;top:0;bottom:0;left:0;border-radius:999px}.sr-peak.s{background:rgba(0,255,157,.22)}.sr-peak.r{background:rgba(255,56,100,.22)}
+    .sr-cur{position:absolute;top:0;bottom:0;left:0;border-radius:999px}.sr-cur.s{background:linear-gradient(90deg,#059669,#00ff9d)}.sr-cur.r{background:linear-gradient(90deg,#be123c,#ff3864)}
+    .sr-open{position:absolute;top:-1px;bottom:-1px;width:2px;background:#fde047;z-index:3}
+    .trap-pill{margin-top:6px;display:inline-flex;font-size:.67rem;font-weight:800;padding:2px 8px;border-radius:999px}
+    .trap-pill.cu{background:rgba(0,255,157,.18);color:#6ee7b7;border:1px solid rgba(0,255,157,.5)}.trap-pill.pu{background:rgba(255,56,100,.2);color:#fda4af;border:1px solid rgba(255,56,100,.55)}
     .oc-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:.71rem;color:var(--muted);margin-bottom:10px;padding:7px 11px;background:rgba(2,6,23,.65);border:1px solid rgba(0,240,255,.18);border-radius:10px}
     .lg-dot{display:inline-block;width:12px;height:8px;border-radius:3px;vertical-align:middle;margin-right:4px}
     .oc-bars-box{background:rgba(2,6,23,.72);border:1px solid rgba(0,240,255,.22);border-radius:14px;padding:10px 12px;margin-bottom:13px;overflow-x:auto}
+    .oc-bhead,.oc-brow{display:grid;grid-template-columns:1fr 104px 1fr;gap:8px;align-items:center;min-width:520px}
+    .oc-bhead{font-size:.69rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;padding-bottom:7px;border-bottom:1px solid rgba(0,240,255,.18);margin-bottom:6px}
+    .oc-brow{padding:5px 4px;border-radius:8px}.oc-brow.atm{background:rgba(0,240,255,.14);border:1px solid rgba(0,240,255,.45)}
+    .oc-bside{display:flex;align-items:center;gap:7px}.oc-bside.right{flex-direction:row-reverse}
+    .oc-bval{width:84px;font-size:.71rem;font-weight:700;white-space:nowrap}.oc-bside.left .oc-bval{text-align:right}
+    .oc-btrack{position:relative;flex:1;height:17px;border-radius:5px;background:rgba(148,163,184,.1)}
+    .oc-bpeak{position:absolute;top:1px;bottom:1px;border-radius:4px}.oc-bside.left .oc-bpeak{right:0;background:rgba(0,255,157,.22)}.oc-bside.right .oc-bpeak{left:0;background:rgba(255,56,100,.22)}
+    .oc-bcur{position:absolute;top:1px;bottom:1px;border-radius:4px}.oc-bside.left .oc-bcur{right:0;background:linear-gradient(270deg,#047857,#00ff9d)}.oc-bside.right .oc-bcur{left:0;background:linear-gradient(90deg,#be123c,#ff3864)}
+    .oc-bopen{position:absolute;top:-2px;bottom:-2px;width:2.5px;background:#fde047;z-index:4}
+    .oc-bstrike{text-align:center;font-size:.79rem;font-weight:800;color:var(--cyan);display:flex;flex-direction:column;align-items:center;gap:2px}
+    .fade-tag{font-size:.61rem;font-weight:800;color:#fde047;display:block}
 
-    /* SENTIMENT, HEATMAP & TABLES */
+    /* SENTIMENT ODOMETER, HEATMAP & TABLES */
     .gw{display:flex;flex-direction:column;align-items:center;padding:2px 0}
-    .gr{padding:6px 14px 2px;border-radius:18px;background:radial-gradient(circle at 50% 85%,rgba(0,240,255,.11),rgba(2,6,23,.9));border:1px solid var(--border)}
-    .gl{font-family:'Orbitron',sans-serif;font-size:.96rem;font-weight:800;margin-top:6px}
+    .gr{padding:6px 14px 2px;border-radius:18px;background:radial-gradient(circle at 50% 85%,rgba(0,240,255,.11),rgba(2,6,23,.9));border:1px solid var(--border);box-shadow:inset 0 0 24px rgba(0,240,255,.16),0 0 26px rgba(0,240,255,.25);animation:odoPulse 3.2s ease-in-out infinite}
+    @keyframes odoPulse{0%,100%{box-shadow:inset 0 0 20px rgba(0,240,255,.14),0 0 22px rgba(0,240,255,.22)}50%{box-shadow:inset 0 0 34px rgba(0,255,157,.24),0 0 38px rgba(0,240,255,.48)}}
+    .gr svg{overflow:visible;filter:drop-shadow(0 0 11px rgba(0,240,255,.5))}
+    #needle{filter:drop-shadow(0 0 9px rgba(0,240,255,.95))}
+    .gl{font-family:'Orbitron',sans-serif;font-size:.96rem;font-weight:800;margin-top:6px;text-shadow:0 0 16px currentColor}
     .mf-bar-wrap{width:100%;max-width:360px;margin-top:6px}
-    .mf-bar{width:100%;height:8px;border-radius:999px;background:rgba(255,56,100,.85);overflow:hidden;display:flex}
-    .mf-bar-bull{height:100%;background:linear-gradient(90deg,#059669,#00ff9d)}.mf-bar-bear{height:100%;background:linear-gradient(90deg,#ff3864,#be123c)}
-    .mf-tally{display:flex;justify-content:space-between;font-size:.7rem;font-weight:700;margin-top:4px}.mf-net{font-size:.71rem;color:var(--muted);margin-top:3px;text-align:center}
+    .mf-bar{width:100%;height:10px;border-radius:999px;background:rgba(255,56,100,.85);border:1px solid rgba(255,255,255,.15);box-shadow:0 0 14px rgba(0,240,255,.28);overflow:hidden;display:flex}
+    .mf-bar-bull{height:100%;background:linear-gradient(90deg,#059669,#00ff9d);transition:width .7s cubic-bezier(.22,1,.36,1);box-shadow:0 0 14px rgba(0,255,157,.85);position:relative;overflow:hidden}
+    .mf-bar-bull::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:mfShine 2.4s linear infinite}
+    @keyframes mfShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+    .mf-bar-bear{height:100%;background:linear-gradient(90deg,#ff3864,#be123c);transition:width .7s cubic-bezier(.22,1,.36,1);box-shadow:0 0 14px rgba(255,56,100,.78)}
+    .mf-tally{display:flex;justify-content:space-between;font-size:.7rem;font-weight:700;margin-top:4px}.mf-net{font-size:.73rem;color:var(--muted);margin-top:3px;text-align:center}
     .mf-trend-box{width:100%;margin-top:8px;padding-top:7px;border-top:1px solid rgba(0,240,255,.16)}.mf-trend-hd{display:flex;justify-content:space-between;font-size:.67rem;color:var(--muted);font-weight:700;margin-bottom:3px}
     .bn{padding:11px 13px;border-radius:12px;font-size:.8rem;font-weight:700}.bn.bu{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(6,78,59,.35));border:1px solid rgba(0,255,157,.45);color:#a7f3d0}.bn.be{background:linear-gradient(135deg,rgba(244,63,94,.22),rgba(136,19,55,.35));border:1px solid rgba(255,56,100,.45);color:#fecdd3}
     .hm{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
-    .ht{border-radius:13px;padding:11px 12px;cursor:pointer;border:1px solid rgba(255,255,255,.2);box-shadow:0 6px 0 rgba(2,6,23,.92)}.ht.sel{outline:2px solid var(--cyan)}
+    .ht{border-radius:13px;padding:11px 12px;cursor:pointer;border:1px solid rgba(255,255,255,.2);box-shadow:0 6px 0 rgba(2,6,23,.92)}.ht.sel{outline:2px solid var(--cyan);box-shadow:0 6px 0 rgba(2,6,23,.95),0 0 22px rgba(0,240,255,.55)}
+    .fresh15{display:inline-block;margin-top:4px;padding:2px 6px;border-radius:6px;font-size:.66rem;font-weight:800;background:rgba(2,6,23,.55)}
 
     .subtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:8px}
     .stab{flex:0 0 auto;border:1px solid rgba(0,240,255,.26);background:rgba(15,23,42,.92);color:#cbd5e1;padding:8px 13px;border-radius:11px;font-weight:700;font-size:.78rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -198,11 +235,12 @@
     td{padding:8px 9px;border-top:1px solid rgba(56,189,248,.1);white-space:nowrap}
     tr:hover td{background:rgba(0,240,255,.07)}
     tr.atm-row td{background:rgba(0,240,255,.14)!important;border-top:1px solid var(--cyan);border-bottom:1px solid var(--cyan);font-weight:700}
-    tr.new-row td{background:rgba(0,255,157,.12)!important}tr.stealth-blk td{opacity:.66}
+    tr.new-row td{background:rgba(0,255,157,.12)!important}tr.stealth-blk td{opacity:.58}
     .new-badge{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:5px;font-size:.6rem;font-weight:900;background:#00ff9d;color:#020617}
     .sl{color:var(--cyan);font-weight:800;cursor:pointer}.sl:hover{text-decoration:underline}
     .ts-col{color:#94a3b8;font-size:.72rem}.delta-col{color:#fde68a;font-size:.73rem;font-weight:700}.iv-col{color:#c4b5fd;font-size:.73rem}
     .tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.67rem;font-weight:700}
+    .tag-btn{cursor:pointer;border:1px solid rgba(0,240,255,.35);background:transparent}
     .tag.buy{background:rgba(0,255,157,.18);color:#00ff9d;border:1px solid rgba(0,255,157,.35)}.tag.sell{background:rgba(255,56,100,.18);color:#ff5c8a;border:1px solid rgba(255,56,100,.35)}
     .tag.tp{background:rgba(0,255,157,.26);color:#00ff9d}.tag.slx{background:rgba(255,56,100,.26);color:#ff5c8a}
     .tag.run{background:rgba(245,158,11,.18);color:#fcd34d}.tag.exp{background:rgba(148,163,184,.18);color:#94a3b8}
@@ -248,7 +286,7 @@
   <div id="loginCard" class="login-card">
     <img src="/icon.svg" alt="MF" class="brand-logo" style="width:52px;height:52px;margin-bottom:7px"/>
     <h1 style="font-family:'Orbitron',sans-serif;font-size:1.18rem;background:linear-gradient(90deg,#fff,#00f0ff,#00ff9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent">MONEYFLOW 3D</h1>
-    <p style="font-size:.75rem;color:var(--muted);margin-top:3px">v22.2 Strategy Terminal • Created by R.Modak</p>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:3px">v22.3 Cyber 3D Terminal • Created by R.Modak</p>
     <div class="ltabs">
       <button id="ltUser" class="ltb on" onclick="setLoginMode('user')">👤 Login</button>
       <button id="ltSignup" class="ltb" onclick="setLoginMode('signup')">📝 Sign Up / Trial</button>
@@ -277,10 +315,9 @@
 
         <div id="suTrialBox" class="trial-hero" style="display:none"></div>
 
-        <!-- TELEGRAM BOT VERIFIED PHONE OTP BOX -->
         <div id="suTgOtpBox" class="tg-otp-box" style="display:none">
           <div style="font-weight:800;color:#7dd3fc">🔐 Step 1: Verify Your Real Mobile Number (100% Free via Telegram)</div>
-          <div style="color:#cbd5e1;font-size:.72rem;margin-top:3px">Tap the button below → press <b>Start</b> → tap <b>📱 Share My Verified Phone Number</b> in private bot chat → paste the 6-digit OTP here. <i>(Your number stays private &amp; is never posted to any channel.)</i></div>
+          <div style="color:#cbd5e1;font-size:.72rem;margin-top:3px">Tap below → press <b>Start</b> → tap <b>📱 Share My Verified Phone Number</b> in private bot chat → paste the 6-digit OTP here. <i>(Your number stays private &amp; is never posted to any channel.)</i></div>
           <div class="tg-otp-row">
             <a id="suTgBotLink" class="btn btn-b" target="_blank" rel="noopener noreferrer" href="#" style="padding:8px 12px;font-size:.75rem">📲 Get Free OTP on Telegram</a>
             <input id="suTgOtp" class="ibx" style="flex:1;min-width:160px;font-family:'Orbitron',monospace;letter-spacing:.16em;text-align:center;font-weight:800" maxlength="6" inputmode="numeric" placeholder="6-Digit OTP"/>
@@ -338,13 +375,13 @@
     <div id="hubNseCard" class="hub-card" onclick="selectMarket('NSE')">
       <div class="hub-ico"><span>🇮🇳</span><span id="hubNseBadge" class="pill">NSE</span></div>
       <div class="hub-title">NSE Market</div>
-      <div class="hub-desc">Money Flow Odometer, 3D Sector Heatmap, 14 Indices, 5M Strategy Signals (Red Bar / Early Bird / Mid-Day), 1D Swing &amp; Option Chain (Delta/IV).</div>
+      <div class="hub-desc">Money Flow Odometer, 3D Sector Heatmap, 14 Indices, 5M Strategy Signals (Red Bar / Early Bird / Mid-Day), 1D Swing &amp; Option Chain (3-Layer OI + Delta/IV).</div>
       <div class="hub-meta"><span id="hubNseCnt" style="color:var(--cyan)">Active Signals: —</span><span id="hubNseAct" class="up">Enter NSE →</span></div>
     </div>
     <div id="hubMcxCard" class="hub-card mcx-hub" onclick="selectMarket('MCX')">
       <div class="hub-ico"><span>🛢️</span><span id="hubMcxBadge" class="pill">MCX</span></div>
       <div class="hub-title">Commodity Market (MCX)</div>
-      <div class="hub-desc">Dedicated workspace for GOLD, GOLDM, CRUDEOIL, CRUDEOILM, NATURALGAS &amp; NATGASMINI — Live Futures, Strategy Signals, 1D Swing &amp; MCX OI/IV.</div>
+      <div class="hub-desc">Dedicated workspace for GOLD, GOLDM, CRUDEOIL, CRUDEOILM, NATURALGAS &amp; NATGASMINI — Live Futures, Strategy Signals, 1D Swing &amp; MCX 3-Layer OI/IV.</div>
       <div class="hub-meta"><span id="hubMcxCnt" style="color:#fcd34d">Active Signals: —</span><span id="hubMcxAct" style="color:#fcd34d">Enter MCX →</span></div>
     </div>
   </div>
@@ -369,7 +406,7 @@
   </nav>
   <button id="snChangePw" class="ib" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();openPwModal()">🔑 Change Password</button>
   <button id="snSwitchMkt" class="ib swm" style="display:none;justify-content:center;width:100%" onclick="openMarketHub()">🔄 Switch Market Hub</button>
-  <div class="sn-foot">MoneyFlow v22.2 • Created by R.Modak</div>
+  <div class="sn-foot">MoneyFlow v22.3 • Created by R.Modak</div>
 </aside>
 
 <!-- ==================== MOBILE BOTTOM BAR ==================== -->
@@ -425,7 +462,7 @@
         <div class="kpi clk" onclick="swTab('active')"><div class="kl"><span>⚡ 5M Strategy Signals</span><span>↗</span></div><div id="kAct" class="kv" style="color:var(--cyan)">0</div><div class="ks">Red Bar • Early Bird • Mid-Day</div></div>
       </div>
       <div id="ocSummaryWrap" style="display:none">
-        <div class="ct" style="margin:2px 4px 8px"><span>📐 Index Option Chain Bias (1m Live OI)</span><div class="row"><span id="oiSyncLbl" style="font-size:.71rem;color:var(--cyan)">Ready</span><button class="ib" style="padding:4px 9px;font-size:.7rem" onclick="pollLiveOi(true)">⚡ Sync OI</button></div></div>
+        <div class="ct" style="margin:2px 4px 8px"><span>📐 Index Option Chain Bias (1m Live OI + 3-Layer S/R)</span><div class="row"><span id="oiSyncLbl" style="font-size:.71rem;color:var(--cyan)">Ready</span><button class="ib" style="padding:4px 9px;font-size:.7rem" onclick="pollLiveOi(true)">⚡ Sync OI</button></div></div>
         <div id="ocSummaryGrid" class="oc-grid"></div>
       </div>
       <div class="g2">
@@ -450,11 +487,11 @@
         <div class="kpi"><div class="kl">🛢️ MCX Contracts</div><div id="mkCnt" class="kv" style="color:#fcd34d">6</div><div class="ks">Gold • Crude • NatGas</div></div>
         <div class="kpi clk" onclick="swTab('active')"><div class="kl">⚡ MCX 5M Signals</div><div id="mkAct" class="kv" style="color:var(--cyan)">0</div><div class="ks">Strategy Engine</div></div>
         <div class="kpi clk" onclick="swTab('swing')"><div class="kl">🚀 MCX 1D Swing</div><div id="mkSwg" class="kv up">0</div><div class="ks">MoneyFlow Pro 1D</div></div>
-        <div class="kpi clk" onclick="swTab('oc')"><div class="kl">📐 MCX Chains</div><div id="mkOc" class="kv" style="color:#fcd34d">0</div><div class="ks">OI • Delta • IV</div></div>
+        <div class="kpi clk" onclick="swTab('oc')"><div class="kl">📐 MCX Chains</div><div id="mkOc" class="kv" style="color:#fcd34d">0</div><div class="ks">3-Layer OI • Delta • IV</div></div>
       </div>
       <div class="ct" style="margin:2px 4px 8px"><span>⚡ Live MCX Rates</span><span id="mcxDashTick" style="font-size:.71rem;color:var(--muted)">Syncing...</span></div>
       <div id="mcxRateGrid" class="mcx-rate-grid"></div>
-      <div class="ct" style="margin:6px 4px 8px"><span>📐 MCX Option Chain Bias</span><div class="row"><span id="mcxOiSyncLbl" style="font-size:.71rem;color:var(--cyan)">Ready</span><button class="ib" style="padding:4px 9px;font-size:.7rem" onclick="pollLiveOi(true)">⚡ Sync OI</button></div></div>
+      <div class="ct" style="margin:6px 4px 8px"><span>📐 MCX Option Chain Bias (3-Layer S/R)</span><div class="row"><span id="mcxOiSyncLbl" style="font-size:.71rem;color:var(--cyan)">Ready</span><button class="ib" style="padding:4px 9px;font-size:.7rem" onclick="pollLiveOi(true)">⚡ Sync OI</button></div></div>
       <div id="mcxOcSummaryGrid" class="oc-grid"></div>
     </div>
   </section>
@@ -476,6 +513,7 @@
       <div id="actChips" class="chips">
         <button class="chip" data-chip="topGrade" onclick="toggleChip('topGrade',this)">🔥 A+ / A Only</button>
         <button class="chip" data-chip="entered" onclick="toggleChip('entered',this)">🎯 Entered / Active</button>
+        <button class="chip" data-chip="last15" onclick="toggleChip('last15',this)">⏱️ Last 15 Min</button>
         <button id="chipAiPass" class="chip ai-ch" data-chip="aiPass" style="display:none" onclick="toggleChip('aiPass',this)">🤖 AI High Prob</button>
         <button id="chipAiBlk" class="chip ai-ch" data-chip="aiBlk" style="display:none" onclick="toggleChip('aiBlk',this)">🚫 Stealth Hidden</button>
         <button class="chip clr" id="clrChipsBtn" style="display:none" onclick="clearAllChips()">✕ Reset</button>
@@ -515,14 +553,15 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 4: OPTION CHAIN (DELTA & IV) ==================== -->
+  <!-- ==================== TAB 4: OPTION CHAIN (3-LAYER OI + TRAP + DELTA & IV) ==================== -->
   <section id="tab-oc" class="tp">
     <div class="card">
-      <div class="ct"><span id="ocCardTitle">📐 Option Chain — 3-Layer OI, Delta &amp; IV</span><div class="row"><span id="ocLiveStatus" class="pill open">1m OI Ready</span><button class="ib" onclick="pollLiveOi(true)">⚡ Refresh 1m OI</button><select id="ocSymSel" class="ib" onchange="renderOcTable()"></select></div></div>
+      <div class="ct"><span id="ocCardTitle">📐 Option Chain — 3-Layer OI, Trap Alert, Delta &amp; IV</span><div class="row"><span id="ocLiveStatus" class="pill open">1m OI Ready</span><button class="ib" onclick="pollLiveOi(true)">⚡ Refresh 1m OI</button><select id="ocSymSel" class="ib" onchange="renderOcTable()"></select></div></div>
       <div id="ocQuickPills" class="row" style="margin-bottom:10px"></div>
       <div id="ocTrapBanner" style="display:none;margin-bottom:11px"></div>
       <div id="ocMeta" class="g4"></div>
-      <div class="oc-legend"><span><i class="lg-dot" style="background:#00ff9d"></i>Put OI (Support)</span><span><i class="lg-dot" style="background:#ff3864"></i>Call OI (Resistance)</span><span><i class="lg-dot" style="background:#fde047;width:3px;height:11px"></i>Open OI</span><span><i class="lg-dot" style="background:rgba(148,163,184,.35);border:1px dashed #cbd5e1"></i>Peak OI</span></div>
+      <div class="oc-legend"><span><i class="lg-dot" style="background:#00ff9d"></i>Put OI (Support)</span><span><i class="lg-dot" style="background:#ff3864"></i>Call OI (Resistance)</span><span><i class="lg-dot" style="background:#fde047;width:3px;height:11px"></i>Open OI</span><span><i class="lg-dot" style="background:rgba(148,163,184,.35);border:1px dashed #cbd5e1"></i>Peak OI (Shadow)</span></div>
+      <div id="ocBarsWrap" class="oc-bars-box"></div>
       <div class="tw"><table><thead><tr>
         <th>CE OI</th><th>CE ΔOI</th><th>CE IV %</th><th>CE Delta</th><th>CE LTP</th>
         <th style="text-align:center">Strike</th>
@@ -533,8 +572,8 @@
 
   <!-- ==================== TAB 5: ADMIN & JOURNAL ==================== -->
   <section id="tab-admin" class="tp">
+    <div id="unmappedBox" style="display:none"></div>
 
-    <!-- REVENUE, ONLINE USERS & EXPIRING-SOON MINI-DASHBOARD -->
     <div class="card pay-card">
       <div class="ct"><span>💼 Business &amp; Revenue Overview (Live)</span><button class="ib" onclick="refreshAdminDash()">🔄 Refresh Metrics</button></div>
       <div class="g4" style="margin-bottom:6px">
@@ -546,13 +585,11 @@
       <div id="expSoonList" class="exp-soon-wrap"></div>
     </div>
 
-    <!-- ADMIN STRATEGY MANAGER -->
     <div class="card strat-card">
       <div class="ct"><span>🎯 Strategy Manager — 5M Exclusive Strategies (Red Bar, Early Bird, Mid-Day)</span><button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Strategies</button></div>
       <div id="stratManagerGrid" class="strat-grid"></div>
     </div>
 
-    <!-- FREE TRIAL, TELEGRAM OTP WEBHOOK & DYNAMIC COUPON MANAGER -->
     <div class="card pay-card">
       <div class="ct">
         <span>🎁 Free Trial, Telegram OTP &amp; Dynamic Coupon Manager</span>
@@ -561,40 +598,22 @@
           <button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Trial &amp; Coupons</button>
         </div>
       </div>
-
-      <!-- 1-CLICK TELEGRAM OTP WEBHOOK & PRIVATE ADMIN CHANNEL BAR -->
       <div class="tg-admin-bar">
-        <div id="tgSetupStatus" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
-          <span class="pill">Checking Telegram Bot &amp; Private Channel...</span>
-        </div>
+        <div id="tgSetupStatus" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span class="pill">Checking Telegram Bot &amp; Private Channel...</span></div>
         <div class="row">
           <button id="btnSetupHook" class="btn btn-b" style="padding:6px 10px;font-size:.73rem" onclick="setupTgWebhook()">🔗 Activate OTP Webhook</button>
           <button id="btnTestAdmTg" class="btn btn-p" style="padding:6px 10px;font-size:.73rem" onclick="testAdminTg()">🧪 Test Private Channel</button>
         </div>
       </div>
       <div id="tgActionMsg" style="font-size:.74rem;color:#6ee7b7;margin-bottom:8px;min-height:14px"></div>
-
       <div class="chk-row" style="border-color:rgba(0,255,157,.32)">
         <label><input id="gTrialEn" type="checkbox"/><span><b>Enable Free Trial (1 Trial / Phone + Device/IP Lock)</b></span></label>
         <label><input id="gTrialOtp" type="checkbox"/><span><b>🔐 Require Telegram Verified Phone OTP for Free Trial</b></span></label>
       </div>
       <div class="cfg-grid">
-        <div class="fld">
-          <label>Trial Activation Mode</label>
-          <select id="gTrialMode" class="ibx">
-            <option value="MANUAL">🔐 Manual (Admin Approval)</option>
-            <option value="AUTO">⚡ Auto-Activate (Instant)</option>
-          </select>
-        </div>
+        <div class="fld"><label>Trial Activation Mode</label><select id="gTrialMode" class="ibx"><option value="MANUAL">🔐 Manual (Admin Approval)</option><option value="AUTO">⚡ Auto-Activate (Instant)</option></select></div>
         <div class="fld"><label>Trial Validity (Days)</label><input id="gTrialDays" type="number" min="1" max="30" class="ibx" value="3"/></div>
-        <div class="fld">
-          <label>Trial Market Access</label>
-          <select id="gTrialMkt" class="ibx">
-            <option value="NSE">🇮🇳 NSE Only</option>
-            <option value="MCX">🛢️ MCX Only</option>
-            <option value="BOTH">🌐 Both (NSE + MCX)</option>
-          </select>
-        </div>
+        <div class="fld"><label>Trial Market Access</label><select id="gTrialMkt" class="ibx"><option value="NSE">🇮🇳 NSE Only</option><option value="MCX">🛢️ MCX Only</option><option value="BOTH">🌐 Both (NSE + MCX)</option></select></div>
       </div>
       <div style="font-size:.74rem;color:#7dd3fc;font-weight:700;margin:6px 0">🏷️ Discount Coupon Codes (Create, Edit or Toggle Active ON/OFF Anytime):</div>
       <div class="tw"><table><thead><tr>
@@ -602,13 +621,11 @@
       </tr></thead><tbody id="couponsEditorBody"></tbody></table></div>
     </div>
 
-    <!-- PENDING PAYMENT & TRIAL REQUESTS -->
     <div class="card pay-card">
       <div class="ct"><span>💳 Payment &amp; Trial Requests <span id="pendReqBadge" class="pill open">0 Pending</span></span><button class="ib" onclick="loadSignupReqs()">🔄 Refresh</button></div>
       <div class="tw"><table><thead><tr><th>Status</th><th>Type</th><th>Username</th><th>Phone</th><th>Plan</th><th>Days</th><th>Paid ₹</th><th>Coupon</th><th>UTR / Verify</th><th>Time</th><th>Actions</th></tr></thead><tbody id="reqsBody"></tbody></table></div>
     </div>
 
-    <!-- DYNAMIC PLANS & UPI -->
     <div class="card pay-card">
       <div class="ct"><span>📦 Subscription Plans &amp; UPI Settings</span><div class="row"><button class="ib" onclick="addPlanRow()">➕ Add Plan</button><button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Plans</button></div></div>
       <div class="chk-row"><label><input id="gSignupEn" type="checkbox"/><span><b>Enable Public Sign-Up / Renewal Page</b></span></label></div>
@@ -620,9 +637,8 @@
       <div class="tw"><table><thead><tr><th>Plan Name</th><th>Access</th><th>Days</th><th>Price (₹)</th><th>Active</th><th>Del</th></tr></thead><tbody id="plansEditorBody"></tbody></table></div>
     </div>
 
-    <!-- USER ACCESS MANAGER WITH LIVE ONLINE TRACKER -->
     <div class="card">
-      <div class="ct"><span>👥 User Access Manager (Online Status • Last Seen • Duration • Reset • WA)</span><button class="ib" onclick="loadUsers()">🔄 Refresh</button></div>
+      <div class="ct"><span>👥 User Access Manager (Online • Last Seen • Duration • Reset PW • WA)</span><button class="ib" onclick="loadUsers()">🔄 Refresh</button></div>
       <div class="cfg-grid" style="margin-bottom:10px">
         <div class="fld"><label>Username</label><input id="nuName" class="ibx" placeholder="trader01"/></div>
         <div class="fld"><label>Password</label><input id="nuPass" class="ibx" placeholder="Min 4 chars"/></div>
@@ -636,7 +652,6 @@
       </tr></thead><tbody id="usersBody"></tbody></table></div>
     </div>
 
-    <!-- BROADCAST NOTICE & SEPARATE NSE/MCX RISK -->
     <div class="card">
       <div class="ct"><span>📢 Broadcast Notice &amp; Separate NSE / MCX Risk Controls</span><button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Globally</button></div>
       <div class="chk-row">
@@ -665,18 +680,23 @@
         <label><input id="gStAlert" type="checkbox"/><span>TG TP/SL/BE</span></label>
         <label><input id="gEodSum" type="checkbox"/><span>TG EOD Summary</span></label>
       </div>
+      <div style="padding-top:8px;border-top:1px solid rgba(0,240,255,.16)">
+        <div class="ct" style="margin-bottom:4px;font-size:.8rem"><span>📡 TradingView Webhook Endpoint &amp; JSON Template</span><div class="row"><button class="ib" style="padding:4px 8px;font-size:.7rem" onclick="copyTextEl('whUrlBox','Webhook URL copied!')">📋 Copy URL</button><button class="ib" style="padding:4px 8px;font-size:.7rem" onclick="copyTextEl('whPayloadBox','JSON Payload copied!')">📋 Copy JSON</button></div></div>
+        <div id="whUrlBox" class="wh-code"></div>
+        <div id="whPayloadBox" class="wh-code" style="color:#bae6fd">{"secret":"YOUR_ADMIN_PIN","symbol":"{{ticker}}","side":"BUY","price":"{{close}}","tf":"5m","note":"TV Alert"}</div>
+      </div>
     </div>
 
-    <!-- STEALTH AI & SL POST-MORTEM -->
     <div class="card ai-card">
-      <div class="ct"><span>🧠 Stealth AI &amp; SL Post-Mortem</span><div class="row"><span id="aiGemBadge" class="pill amber">Checking...</span><button class="btn btn-p" onclick="saveGlobalConfig()">💾 Save AI</button></div></div>
+      <div class="ct"><span>🧠 Stealth AI Brain &amp; SL Post-Mortem</span><div class="row"><span id="aiGemBadge" class="pill amber">Checking...</span><button class="btn btn-p" onclick="saveGlobalConfig()">💾 Save AI</button></div></div>
       <div class="chk-row"><label><input id="aMlEn" type="checkbox"/><span>Level 1 ML Engine</span></label><label><input id="aPmEn" type="checkbox"/><span>Level 2 SL Post-Mortem</span></label></div>
       <div class="cfg-grid">
         <div class="fld"><label>ML Mode</label><select id="aMlMode" class="ibx"><option value="SHADOW">SHADOW</option><option value="STEALTH_FILTER">STEALTH FILTER</option></select></div>
         <div class="fld"><label>Min Win Prob %</label><input id="aMinProb" type="number" min="20" max="90" class="ibx"/></div>
         <div class="fld"><label>PM Language</label><select id="aPmLang" class="ibx"><option value="BN">বাংলা</option><option value="EN">English</option></select></div>
       </div>
-      <div class="row">
+      <div id="aiBrainBox"></div>
+      <div class="row" style="margin-top:8px">
         <select id="pmMarket" class="ib"><option value="ALL">🌐 All</option><option value="NSE">🇮🇳 NSE</option><option value="MCX">🛢️ MCX</option></select>
         <select id="pmDays" class="ib"><option value="1">Today</option><option value="7" selected>7 Days</option><option value="30">30 Days</option><option value="999">All</option></select>
         <select id="pmLangRun" class="ib"><option value="BN">বাংলা</option><option value="EN">English</option></select>
@@ -720,11 +740,14 @@
         <select id="jfGr" class="ib" onchange="renderJ()"><option value="ALL">All Grades</option><option value="A+">A+</option><option value="A">A</option><option value="B">B</option></select>
         <select id="jfTag" class="ib" onchange="renderJ()"><option value="ALL">All Tags</option><option value="Taken">Taken</option><option value="Paper">Paper</option></select>
       </div>
-      <div class="tw"><table><thead><tr><th>Date</th><th>Time</th><th>TF</th><th>Tag</th><th>Grade</th><th>Sector</th><th>Symbol</th><th>Side</th><th>Signal</th><th>Entry</th><th>Status</th><th>SL</th><th>TP1</th><th>TP2</th></tr></thead><tbody id="jb"></tbody></table></div>
+      <div class="tw"><table><thead><tr>
+        <th>Date</th><th>Time</th><th>TF</th><th>Tag</th><th>Grade</th><th>Sector</th><th>Symbol</th><th>Side</th>
+        <th>Signal</th><th>Entry</th><th>Status</th><th>BE</th><th>Max Move</th><th>EOD P&amp;L</th><th>RVOL</th><th>ADX</th><th>SL</th><th>TP1</th><th>TP2</th>
+      </tr></thead><tbody id="jb"></tbody></table></div>
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Portal v22.2 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
+  <footer class="foot">MoneyFlow Portal v22.3 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
 </div>
 <div id="toast" class="toast"></div>
 <script>
@@ -735,10 +758,10 @@ let adminPlans = [], adminCoupons = [], adminStrats = {}, adminUsersCache = [], 
 let P = null, Q = {}, PQ = {}, C = null, lastCfgVer = 0, lastTvVer = 0;
 let drillSec = null, drillMode = "SECTOR", lastTkSig = "", qLoaded = false, lastTickIst = "--";
 let J = [], secChart = null, mfTrendChart = null, donut = null, curSecs = [], selectedOcSym = "", sideCloseTimer = null;
-let actTypeTab = "ALL", actChips = { topGrade:false, entered:false, aiPass:false, aiBlk:false };
+let actTypeTab = "ALL", actChips = { topGrade:false, entered:false, last15:false, aiPass:false, aiBlk:false };
 let voiceEnabled = localStorage.getItem("mf_voice17") === "1";
 let notifEnabled = localStorage.getItem("mf_notif22") === "1";
-let hydratedOnce = false, lastPmRaw = "";
+let hydratedOnce = false, lastPmRaw = "", scanPollTimer = null, scanPollLeft = 0;
 const seenSigStatus = new Map(), newSigUntil = new Map();
 let sorts = { rv:{k:"RVOL",d:-1}, dr:{k:"RVOL",d:-1}, act:{k:"Timestamp_IST",d:-1}, swg:{k:"Candle_Date",d:-1}, j:{k:"Date_IST",d:-1} };
 
@@ -749,7 +772,26 @@ const ALL_INSTS = ["STOCK","INDEX","FUTURE","OPTION","COMMODITY"];
 const TVM = { "NIFTY 50":"NSE:NIFTY","BANK NIFTY":"NSE:BANKNIFTY","FIN NIFTY":"NSE:CNXFINANCE","MIDCAP NIFTY":"NSE:NIFTY_MID_SELECT","SENSEX":"BSE:SENSEX","INDIA VIX":"NSE:INDIAVIX","NIFTY IT":"NSE:CNXIT","NIFTY PHARMA":"NSE:CNXPHARMA","NIFTY AUTO":"NSE:CNXAUTO","NIFTY METAL":"NSE:CNXMETAL","NIFTY FMCG":"NSE:CNXFMCG","NIFTY ENERGY":"NSE:CNXENERGY","NIFTY PSU BANK":"NSE:CNXPSUBANK","NIFTY REALTY":"NSE:CNXREALTY" };
 const IDX = ["NIFTY 50","BANK NIFTY","FIN NIFTY","MIDCAP NIFTY","SENSEX","INDIA VIX","NIFTY IT","NIFTY PHARMA","NIFTY AUTO","NIFTY METAL","NIFTY FMCG","NIFTY ENERGY","NIFTY PSU BANK","NIFTY REALTY"].map(s => ({ sym:s, lbl:s, t:"INDEX", c:"" }));
 
-// --- PERSISTENT DEVICE ID (ANTI-ABUSE FREE TRIAL LOCK) ---
+// --- 3D MOUSE-TILT ENGINE (DESKTOP POINTERS) ---
+if (window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
+  const TILT_SEL = ".hub-card:not(.locked),.ht,.kpi,.oc-card,.mcx-rcard";
+  let activeTiltEl = null;
+  document.addEventListener("mousemove", e => {
+    const el = e.target.closest(TILT_SEL);
+    if (activeTiltEl && activeTiltEl !== el) { activeTiltEl.style.transform = ""; activeTiltEl = null; }
+    if (!el) return;
+    activeTiltEl = el;
+    const r = el.getBoundingClientRect();
+    const rx = (((e.clientY - r.top) / r.height) - 0.5) * -11;
+    const ry = (((e.clientX - r.left) / r.width) - 0.5) * 11;
+    el.style.transform = `perspective(780px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px) scale3d(1.02,1.02,1.02)`;
+  });
+  document.addEventListener("mouseout", e => {
+    if (activeTiltEl && !activeTiltEl.contains(e.relatedTarget)) { activeTiltEl.style.transform = ""; activeTiltEl = null; }
+  });
+}
+
+// --- PERSISTENT DEVICE ID ---
 function getOrCreateDeviceId() {
   let id = localStorage.getItem("mf_dev_id22");
   if (!id) {
@@ -774,6 +816,7 @@ const toastMsg = (m, ms = 3500) => { toast.textContent = m; toast.style.display 
 const escHtml = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" })[m]);
 const waUrl = (ph, msg) => { let d = String(ph||"").replace(/\D/g,""); if (!d) return ""; if (d.length === 10) d = "91" + d; return `https://wa.me/${d}?text=${encodeURIComponent(msg)}`; };
 const fmtDur = mins => { const m = Math.max(0, Math.round(Number(mins||0))); if (m < 60) return `${m}m`; const h = Math.floor(m/60), r = m%60; return r ? `${h}h ${r}m` : `${h}h`; };
+const fmtShortOi = v => { const n = Math.abs(Number(v||0)); return n>=1e7?(n/1e7).toFixed(2)+"Cr":n>=1e5?(n/1e5).toFixed(1)+"L":n>=1e3?(n/1e3).toFixed(1)+"K":String(Math.round(n)); };
 const tvSym = (s, t) => { const u = String(s||"").trim().toUpperCase(); if (TVM[u]) return TVM[u]; if (u.includes("(MCX)") || t === "COMMODITY") return `MCX:${u.replace("(MCX)","").trim().split(/\s+/)[0]}1!`; return "NSE:" + u.replace(/[&-]/g,"_"); };
 const openTv = (s, t, iv="5") => { const l = (C?.tv_layout||"").trim().replace(/^\/|\/$/g,""); window.open(`${l?`https://www.tradingview.com/chart/${l}/`:"https://www.tradingview.com/chart/"}?symbol=${encodeURIComponent(tvSym(s,t))}&interval=${iv}`,"_blank","noopener,noreferrer"); };
 const gradeTag = (g, sc) => { const x = String(g||"").toUpperCase(); return !x ? "—" : x==="TV" ? `<span class="tag tv">TV</span>` : `<span class="tag ${x==="A+"?"ga":(x==="A"?"gb":"gc")}">${x} ${sc||""}</span>`; };
@@ -793,6 +836,7 @@ const fmtOi = v => { const n = Number(v||0); return (n>0?"+":"") + n.toLocaleStr
 const setSort = (tbl, k) => { const o = sorts[tbl]; o.d = o.k===k?-o.d:-1; o.k = k; ({ rv:renderTopRvol, dr:renderDrill, act:renderActive, swg:renderSwing, j:renderJ })[tbl](); };
 const sortArr = (arr, tbl) => { const { k, d } = sorts[tbl]; return [...arr].sort((a,b) => { const va=a[k],vb=b[k],na=parseFloat(va),nb=parseFloat(vb); return (!isNaN(na)&&!isNaN(nb)&&va!==""&&vb!=="") ? (na-nb)*d : String(va||"").localeCompare(String(vb||""))*d; }); };
 function renderMarkdownLite(md) { return escHtml(md||"").split(/\r?\n/).map(ln => ln.startsWith("#") ? `<h3>${ln.replace(/^#+\s*/,"")}</h3>` : ln.startsWith("-") ? `<li>${ln.slice(1).trim()}</li>` : `<p>${ln}</p>`).join(""); }
+function copyTextEl(id, msg) { const el = document.getElementById(id); if (el) navigator.clipboard?.writeText(el.textContent.trim()).then(() => toastMsg(msg)); }
 
 // --- LIVE IST CLOCK + 5-MINUTE CANDLE COUNTDOWN ---
 function tickLiveIstClock() {
@@ -801,17 +845,14 @@ function tickLiveIstClock() {
   const h24 = d.getUTCHours(), mn = d.getUTCMinutes(), sc = d.getUTCSeconds();
   const ap = h24 >= 12 ? "PM" : "AM", h12 = h24 % 12 || 12;
   istClockPill.textContent = `🕒 ${String(h12).padStart(2,"0")}:${String(mn).padStart(2,"0")}:${String(sc).padStart(2,"0")} ${ap} IST`;
-
   const wk = d.getUTCDay() === 0 || d.getUTCDay() === 6;
   const hhmm = String(h24).padStart(2,"0") + ":" + String(mn).padStart(2,"0");
   const nseOpen = !wk && hhmm >= (C?.nse_open || "09:15") && hhmm <= (C?.nse_close || "15:30");
   const mcxOpen = !wk && hhmm >= (C?.mcx_open || "09:00") && hhmm <= (C?.mcx_close || "23:55");
-  const activeOpen = curMarket === "MCX" ? mcxOpen : nseOpen;
-  if (activeOpen) {
+  if (curMarket === "MCX" ? mcxOpen : nseOpen) {
     const remTotal = (5 - (mn % 5)) * 60 - sc;
-    const remM = Math.floor(remTotal / 60), remS = remTotal % 60;
     cd5mPill.style.display = "inline-block";
-    cd5mPill.textContent = `⏳ 5m: ${String(remM).padStart(2,"0")}:${String(remS).padStart(2,"0")}`;
+    cd5mPill.textContent = `⏳ 5m: ${String(Math.floor(remTotal / 60)).padStart(2,"0")}:${String(remTotal % 60).padStart(2,"0")}`;
     cd5mPill.classList.toggle("hot", remTotal <= 15);
   } else cd5mPill.style.display = "none";
 }
@@ -830,20 +871,13 @@ async function toggleBrowserNotif() {
   }
   const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
   if (perm === "granted") {
-    notifEnabled = true; localStorage.setItem("mf_notif22", "1"); updateNotifBtn();
-    toastMsg("🔔 Browser Signal Notifications ON!");
+    notifEnabled = true; localStorage.setItem("mf_notif22", "1"); updateNotifBtn(); toastMsg("🔔 Browser Signal Notifications ON!");
     try { new Notification("MoneyFlow 3D Alerts Active", { body: "You will be notified immediately on new 5M strategy signals.", icon: "/icon.svg" }); } catch (e) {}
-  } else {
-    notifEnabled = false; localStorage.setItem("mf_notif22", "0"); updateNotifBtn();
-    toastMsg("Please allow notification permission in browser settings.");
-  }
+  } else { notifEnabled = false; localStorage.setItem("mf_notif22", "0"); updateNotifBtn(); toastMsg("Please allow notification permission in browser settings."); }
 }
 function fireBrowserNotif(title, body) {
   if (!notifEnabled || !("Notification" in window) || Notification.permission !== "granted") return;
-  try {
-    const n = new Notification(title, { body, icon: "/icon.svg", tag: title });
-    n.onclick = () => { window.focus(); swTab("active"); n.close(); };
-  } catch (e) {}
+  try { const n = new Notification(title, { body, icon: "/icon.svg", tag: title }); n.onclick = () => { window.focus(); swTab("active"); n.close(); }; } catch (e) {}
 }
 function beep() {
   if (!C?.default_audio_alert) return;
@@ -889,7 +923,7 @@ function sendUserHeartbeat(ev = "ping") {
 }
 window.addEventListener("pagehide", () => sendUserHeartbeat("unload"));
 
-// --- AI HELPERS & BANNERS ---
+// --- AI HELPERS, BANNERS & ADMIN DIAGNOSTICS ---
 function showAiCols() { return Boolean(sess?.role === "admin" && C?.ai_ml_enabled); }
 function isStealthHiddenRow(s) { return showAiCols() && String(C?.ai_ml_mode||"").toUpperCase()==="STEALTH_FILTER" && (s.AI_Stealth_Block===true || (s.AI_Win_Prob!=null && Number(s.AI_Win_Prob)<Number(C?.ai_min_win_prob??55))); }
 function aiProbBadge(s) { if (s.AI_Win_Prob==null || s.AI_Win_Prob==="") return "—"; const p = Number(s.AI_Win_Prob), thr = Number(C?.ai_min_win_prob??55); return `<span class="tag ${p>=thr+10?"ga":p>=thr?"gb":"slx"}">${p}%</span>${isStealthHiddenRow(s)?`<span class="tag hid">HID</span>`:""}`; }
@@ -902,8 +936,7 @@ function renderBanners() {
 
   if (sess?.role === "user" && sess?.expiry) {
     const todayMs = Date.parse(new Date(Date.now() + 5.5*3600000).toISOString().slice(0,10) + "T00:00:00Z");
-    const expMs = Date.parse(sess.expiry + "T00:00:00Z");
-    const daysLeft = Math.ceil((expMs - todayMs) / 86400000);
+    const daysLeft = Math.ceil((Date.parse(sess.expiry + "T00:00:00Z") - todayMs) / 86400000);
     if (!isNaN(daysLeft) && daysLeft <= 3 && daysLeft >= 0) {
       expiryBanner.style.display = "flex";
       expiryBanner.innerHTML = `<span>⏳ Access expires in <b>${daysLeft === 0 ? "TODAY" : daysLeft + " day(s)"}</b> (${sess.expiry}). Renew early to stay connected!</span><button class="btn btn-g" style="padding:4px 10px;font-size:.72rem" onclick="logout('');setLoginMode('signup');setSuType('RENEW');suUser.value='${escHtml(sess.username)}'">🔄 Renew Now</button>`;
@@ -911,6 +944,30 @@ function renderBanners() {
     }
   }
   expiryBanner.style.display = "none";
+}
+
+function renderAdminDiagnostics() {
+  if (sess?.role !== "admin") return;
+  const unm = Array.isArray(P?.unmapped_others) ? P.unmapped_others : [];
+  unmappedBox.style.display = "flex";
+  if (unm.length) {
+    unmappedBox.className = "unmap-bar warn";
+    unmappedBox.innerHTML = `<span>⚠️ <b>${unm.length} Unmapped F&amp;O Stock(s)</b> in Others: <code>${escHtml(unm.join(", "))}</code></span><span style="font-size:.7rem">Map in SECTOR_STOCKS</span>`;
+  } else {
+    unmappedBox.className = "unmap-bar ok";
+    unmappedBox.innerHTML = `<span>✅ All NSE F&amp;O Stocks are 100% cleanly mapped to Sectors (0 Unmapped)</span>`;
+  }
+  if (window.whUrlBox) whUrlBox.textContent = `${location.origin}/api/portal?action=tv_webhook&secret=YOUR_ADMIN_PIN`;
+  const ab = P?.ai_brain;
+  if (ab && window.aiBrainBox) {
+    const topW = (ab.top_win_sectors||[]).map(x => `<span class="tag ga">${escHtml(x.key)} ${x.win_rate}%</span>`).join(" ") || "Collecting data...";
+    const slP  = (ab.sl_prone_sectors||[]).map(x => `<span class="tag slx">${escHtml(x.key)} ${x.win_rate}%</span>`).join(" ") || "None detected";
+    aiBrainBox.innerHTML = `<div class="ai-brain-grid">
+      <div class="ai-mini"><div class="kl">🤖 Level 1 Brain</div><div style="font-size:1rem;font-weight:800;color:#c084fc;margin-top:3px">${ab.overall_win_rate ?? "—"}% WR</div><div class="ts-col">${ab.total_closed||0} Closed (${ab.tp_hits||0} TP / ${ab.sl_hits||0} SL)</div></div>
+      <div class="ai-mini"><div class="kl">🟢 Top Winning Sectors</div><div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px">${topW}</div></div>
+      <div class="ai-mini"><div class="kl">🔴 SL-Prone Sectors</div><div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px">${slP}</div></div>
+    </div>`;
+  } else if (window.aiBrainBox) aiBrainBox.innerHTML = `<div style="font-size:.74rem;color:var(--muted);margin-bottom:6px">AI Brain initializes after first closed journal trades.</div>`;
 }
 
 // --- CHANGE PASSWORD MODAL ---
@@ -924,23 +981,18 @@ async function submitChangePw() {
   else { cpMsg.style.color="var(--red)"; cpMsg.textContent = j.error || "Failed"; }
 }
 
-// --- ADMIN TELEGRAM WEBHOOK & PRIVATE CHANNEL CONTROLS ---
+// --- ADMIN TELEGRAM WEBHOOK & PRIVATE CHANNEL ---
 function renderTgAdminStatus() {
   if (sess?.role !== "admin" || !window.tgSetupStatus) return;
-  const bot = P?.tg_bot_username || "";
-  const sep = P?.admin_tg_separate;
-  tgSetupStatus.innerHTML = `
-    <span class="pill ${bot?"open":"amber"}">${bot ? "🤖 Bot: @" + escHtml(bot) : "⚠️ TELEGRAM_BOT_USERNAME Missing"}</span>
-    <span class="pill ${sep?"open":"amber"}">${sep ? "🔒 Private Admin Channel Active" : "⚠️ Using Signal Channel"}</span>
-  `;
+  const bot = P?.tg_bot_username || "", sep = P?.admin_tg_separate;
+  tgSetupStatus.innerHTML = `<span class="pill ${bot?"open":"amber"}">${bot ? "🤖 Bot: @" + escHtml(bot) : "⚠️ TELEGRAM_BOT_USERNAME Missing"}</span><span class="pill ${sep?"open":"amber"}">${sep ? "🔒 Private Admin Channel Active" : "⚠️ Using Signal Channel"}</span>`;
 }
 async function setupTgWebhook() {
   btnSetupHook.disabled = true; tgActionMsg.textContent = "Activating Telegram OTP Webhook...";
   try {
     const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"setup_tg_webhook", origin:location.origin }) });
     tgActionMsg.style.color = (r.ok && j.ok) ? "#00ff9d" : "var(--red)";
-    tgActionMsg.textContent = j.message || j.error || "Done";
-    toastMsg(j.message || j.error || "Done");
+    tgActionMsg.textContent = j.message || j.error || "Done"; toastMsg(j.message || j.error || "Done");
   } finally { btnSetupHook.disabled = false; }
 }
 async function testAdminTg() {
@@ -948,53 +1000,40 @@ async function testAdminTg() {
   try {
     const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"test_admin_tg" }) });
     tgActionMsg.style.color = (r.ok && j.ok) ? "#00ff9d" : "var(--red)";
-    tgActionMsg.textContent = j.message || j.error || "Done";
-    toastMsg(j.message || j.error || "Done");
+    tgActionMsg.textContent = j.message || j.error || "Done"; toastMsg(j.message || j.error || "Done");
   } finally { btnTestAdmTg.disabled = false; }
 }
 
-// --- ADMIN REVENUE & EXPIRING-SOON DASHBOARD ---
+// --- REVENUE DASHBOARD ---
 function renderRevenueDashboard() {
   if (sess?.role !== "admin") return;
-  const nowIst = new Date(Date.now() + 5.5*3600000);
-  const todayIso = nowIst.toISOString().slice(0,10), curMonth = todayIso.slice(0,7);
+  const todayIso = new Date(Date.now() + 5.5*3600000).toISOString().slice(0,10), curMonth = todayIso.slice(0,7);
   const todayMs = Date.parse(todayIso + "T00:00:00Z");
-
   let monthRev = 0, totalRev = 0, pendCnt = 0;
   for (const r of (adminReqsCache || [])) {
     if (r.status === "PENDING") pendCnt++;
     if (r.status === "APPROVED" && Number(r.price || 0) > 0) {
-      const amt = Number(r.price || 0);
-      totalRev += amt;
+      const amt = Number(r.price || 0); totalRev += amt;
       if ((r.approved_month_iso || "") === curMonth) monthRev += amt;
     }
   }
-  let actCnt = 0, trialAct = 0, onlCnt = 0;
-  const expSoon = [];
+  let actCnt = 0, trialAct = 0, onlCnt = 0; const expSoon = [];
   for (const u of (adminUsersCache || [])) {
     if (u.active && !u.expired) {
-      actCnt++;
-      if (u.is_trial) trialAct++;
-      if (u.is_online) onlCnt++;
-      if (u.expiry) {
-        const dLeft = Math.ceil((Date.parse(u.expiry + "T00:00:00Z") - todayMs) / 86400000);
-        if (!isNaN(dLeft) && dLeft >= 0 && dLeft <= 7) expSoon.push({ ...u, dLeft });
-      }
+      actCnt++; if (u.is_trial) trialAct++; if (u.is_online) onlCnt++;
+      if (u.expiry) { const dLeft = Math.ceil((Date.parse(u.expiry + "T00:00:00Z") - todayMs) / 86400000); if (!isNaN(dLeft) && dLeft >= 0 && dLeft <= 7) expSoon.push({ ...u, dLeft }); }
     }
   }
   expSoon.sort((a,b) => a.dLeft - b.dLeft);
-
   revMonthVal.textContent = `₹${monthRev.toLocaleString("en-IN")}`;
   revTotalSub.textContent = `All-Time Approved: ₹${totalRev.toLocaleString("en-IN")}`;
   revActiveVal.textContent = `${actCnt}`;
   revOnlineSub.textContent = `🟢 ${onlCnt} Online • ${actCnt - trialAct} Paid / ${trialAct} Trial`;
-  revExpVal.textContent = `${expSoon.length}`;
-  revPendVal.textContent = `${pendCnt}`;
-
+  revExpVal.textContent = `${expSoon.length}`; revPendVal.textContent = `${pendCnt}`;
   expSoonList.innerHTML = expSoon.length
     ? expSoon.map(u => {
         const ph = u.phone || (String(u.note||"").match(/\b(\d{10})\b/)||[])[1] || "";
-        const msg = `Hi ${u.username}, your MoneyFlow 3D (${u.market_access}) access expires ${u.dLeft===0?"TODAY":"in "+u.dLeft+" day(s)"} (${u.expiry}). Renew on ${location.origin} to continue without interruption.`;
+        const msg = `Hi ${u.username}, your MoneyFlow 3D (${u.market_access}) access expires ${u.dLeft===0?"TODAY":"in "+u.dLeft+" day(s)"} (${u.expiry}). Renew on ${location.origin}.`;
         const wa = ph ? `<a class="ib wa" style="padding:2px 6px;font-size:.67rem" target="_blank" href="${waUrl(ph,msg)}">💬 Remind</a>` : "";
         return `<div class="exp-chip"><b>${escHtml(u.username)}</b> <span style="color:#fde68a">${u.dLeft===0?"Today":u.dLeft+"d left"}</span> ${wa}</div>`;
       }).join("")
@@ -1002,7 +1041,7 @@ function renderRevenueDashboard() {
 }
 async function refreshAdminDash() { await Promise.all([loadSignupReqs(), loadUsers()]); renderRevenueDashboard(); }
 
-// --- ADMIN STRATEGY MANAGER & COUPONS EDITOR ---
+// --- STRATEGY MANAGER & COUPONS ---
 function renderStratManager() {
   const keys = ["red_bar","early_bird","mid_day"];
   stratManagerGrid.innerHTML = keys.map(k => {
@@ -1086,43 +1125,31 @@ function selectPubPlan(id) { selPlanId = id; appliedCpn = null; suCouponMsg.text
 function renderPublicSignupUI() {
   if (!pubPlans) return;
   if (suType === "TRIAL") {
-    suPaidWrap.style.display = "none"; suUtr.style.display = "none";
-    suTrialBox.style.display = "block";
+    suPaidWrap.style.display = "none"; suUtr.style.display = "none"; suTrialBox.style.display = "block";
     const mLbl = pubPlans.trial_market_access === "NSE" ? "🇮🇳 NSE Market" : (pubPlans.trial_market_access === "MCX" ? "🛢️ MCX Market" : "🌐 NSE + MCX");
     const modeNote = pubPlans.trial_mode === "AUTO" ? "⚡ <b>Instant Auto-Activation</b> — Login immediately after verification!" : "🔐 <b>Quick Admin Approval</b> — Activated shortly after verification.";
     suTrialBox.innerHTML = `<div style="font-size:.9rem;font-weight:800;color:#00ff9d">🎁 ${pubPlans.trial_days}-Day Free Trial (${mLbl})</div><div style="margin-top:4px;color:#e2e8f0">${modeNote}</div><div style="margin-top:4px;font-size:.71rem;color:#cbd5e1">• Limited to 1 Free Trial per mobile number &amp; device. No UPI payment required.</div>`;
-
     if (pubPlans.trial_require_tg_otp && pubPlans.tg_bot_username) {
       suTgOtpBox.style.display = "block";
       suTgBotLink.href = `https://t.me/${encodeURIComponent(pubPlans.tg_bot_username)}?start=trial_otp`;
-    } else {
-      suTgOtpBox.style.display = "none";
-    }
+    } else suTgOtpBox.style.display = "none";
     btnSubmitSu.textContent = pubPlans.trial_mode === "AUTO" ? `⚡ Verify & Activate ${pubPlans.trial_days}-Day Free Trial` : `🎁 Verify & Request ${pubPlans.trial_days}-Day Free Trial`;
     return;
   }
-
   suTrialBox.style.display = "none"; suTgOtpBox.style.display = "none"; suPaidWrap.style.display = "block";
   const list = pubPlans.plans || [];
   suPlanGrid.innerHTML = list.map(p => `<div class="plan-opt ${p.id===selPlanId?"sel":""}" onclick="selectPubPlan('${escHtml(p.id)}')"><div style="display:flex;justify-content:space-between"><b>${escHtml(p.name)}</b><b class="up">₹${p.price}</b></div><div style="font-size:.7rem;color:#7dd3fc;margin-top:3px">${p.market_access} • ${p.days}d</div></div>`).join("");
   suCouponBox.style.display = pubPlans.has_active_coupons ? "block" : "none";
-
   const pl = list.find(p => p.id === selPlanId);
-  const origPrice = pl ? Number(pl.price || 0) : 0;
-  const finalPrice = appliedCpn ? Number(appliedCpn.final_price) : origPrice;
-
+  const origPrice = pl ? Number(pl.price || 0) : 0, finalPrice = appliedCpn ? Number(appliedCpn.final_price) : origPrice;
   if (pl && finalPrice > 0 && pubPlans.upi_id) {
     const uri = `upi://pay?pa=${encodeURIComponent(pubPlans.upi_id)}&pn=${encodeURIComponent(pubPlans.upi_payee_name||"MoneyFlow")}&am=${finalPrice}&cu=INR&tn=${encodeURIComponent("MoneyFlow " + pl.name)}`;
     suQrBox.style.display = "flex"; suUtr.style.display = "";
     suQrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(uri)}`;
-    suPayAmt.innerHTML = appliedCpn
-      ? `Pay ₹${finalPrice} <span style="text-decoration:line-through;color:var(--muted);font-size:.75rem">₹${origPrice}</span> <span class="tag buy">${escHtml(appliedCpn.code)}</span>`
-      : `Pay ₹${finalPrice} — ${escHtml(pl.name)}`;
+    suPayAmt.innerHTML = appliedCpn ? `Pay ₹${finalPrice} <span style="text-decoration:line-through;color:var(--muted);font-size:.75rem">₹${origPrice}</span> <span class="tag buy">${escHtml(appliedCpn.code)}</span>` : `Pay ₹${finalPrice} — ${escHtml(pl.name)}`;
     suUpiTxt.textContent = pubPlans.upi_id; suUpiLink.href = uri;
     suSupportTxt.textContent = pubPlans.support_contact ? `Help: ${pubPlans.support_contact}` : "";
-  } else {
-    suQrBox.style.display = "none"; suUtr.style.display = finalPrice === 0 ? "none" : "";
-  }
+  } else { suQrBox.style.display = "none"; suUtr.style.display = finalPrice === 0 ? "none" : ""; }
   btnSubmitSu.textContent = finalPrice === 0 ? "✅ Submit Request (₹0)" : `✅ Submit Payment (₹${finalPrice}) & Request Access`;
 }
 async function applyCouponCode() {
@@ -1146,22 +1173,16 @@ async function submitSignup() {
       method:"POST", headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
         action:"submit_signup_request", req_type:suType, plan_id:selPlanId,
-        coupon_code: appliedCpn ? appliedCpn.code : "",
-        tg_otp: (suTgOtp.value || "").trim(),
-        device_id: getOrCreateDeviceId(),
-        username:suUser.value.trim(), password:suPass.value.trim(),
-        phone:suPhone.value.trim(), utr:suUtr.value.trim(), disclaimer_accepted:suDisc.checked
+        coupon_code: appliedCpn ? appliedCpn.code : "", tg_otp: (suTgOtp.value || "").trim(), device_id: getOrCreateDeviceId(),
+        username:suUser.value.trim(), password:suPass.value.trim(), phone:suPhone.value.trim(), utr:suUtr.value.trim(), disclaimer_accepted:suDisc.checked
       })
     });
     const j = await r.json();
-    loginErr.style.color = (r.ok && j.ok) ? "#00ff9d" : "var(--red)";
-    loginErr.textContent = j.message || j.error || "Done";
+    loginErr.style.color = (r.ok && j.ok) ? "#00ff9d" : "var(--red)"; loginErr.textContent = j.message || j.error || "Done";
     if (r.ok && j.ok) {
       const createdU = suUser.value.trim();
       suUser.value=""; suPass.value=""; suPhone.value=""; suUtr.value=""; suTgOtp.value=""; suDisc.checked=false; appliedCpn=null;
-      if (j.auto_activated) {
-        setTimeout(() => { setLoginMode("user"); lUser.value = createdU; loginErr.style.color="#00ff9d"; loginErr.textContent = j.message; }, 1400);
-      }
+      if (j.auto_activated) setTimeout(() => { setLoginMode("user"); lUser.value = createdU; loginErr.style.color="#00ff9d"; loginErr.textContent = j.message; }, 1400);
     }
   } catch (e) { loginErr.style.color = "var(--red)"; loginErr.textContent = "Network error."; }
   finally { btnSubmitSu.disabled = false; }
@@ -1181,6 +1202,7 @@ async function doLogin() {
 }
 async function logout(msg="", notify=true) {
   const pt=sess?.token, pr=sess?.role; sess=null; P=null; J=[]; Q={}; C=null; curMarket=""; hydratedOnce=false;
+  clearInterval(scanPollTimer); scanPollTimer=null;
   sessionStorage.removeItem("mf_sess16"); sessionStorage.removeItem("mf_mkt20"); closeSideNav();
   sideHoverZone.style.display="none"; sideEdgeHint.style.display="none"; mobNav.style.display="none";
   appWrap.style.display="none"; marketHub.style.display="none"; loginScreen.style.display="flex";
@@ -1219,6 +1241,8 @@ function enterWorkspace() {
   btnSwitchMkt.style.display=canSw?"inline-flex":"none"; snSwitchMkt.style.display=canSw?"flex":"none";
   btnChangePw.style.display=isAdmin?"none":"inline-flex"; snChangePw.style.display=isAdmin?"none":"flex";
   curMktPill.textContent=curMarket==="MCX"?"🛢️ MCX":"🇮🇳 NSE"; curMktPill.className="pill "+(curMarket==="MCX"?"amber":"api");
+  snOverviewLbl.textContent=curMarket==="MCX"?"🛢️ MCX Dashboard":"💰 Smart Money Flow";
+  mobOvIco.textContent=curMarket==="MCX"?"🛢️":"💰"; mobOvLbl.textContent=curMarket==="MCX"?"MCX":"Flow";
   nseOverview.style.display=curMarket==="NSE"?"block":"none"; mcxOverview.style.display=curMarket==="MCX"?"block":"none";
   adminTabBtn.style.display=isAdmin?"flex":"none"; mobAdminBtn.style.display=isAdmin?"flex":"none"; statusStrip.style.display=isAdmin?"flex":"none";
   tokBadge.style.display=isAdmin?"inline-block":"none"; btnActTg.style.display=isAdmin?"inline-flex":"none"; btnSwgTg.style.display=isAdmin?"inline-flex":"none"; btnClrTv.style.display=isAdmin?"inline-flex":"none";
@@ -1260,7 +1284,7 @@ function populateAdminConfigForm() {
   adminCoupons = Array.isArray(C.coupons)?C.coupons.map(c=>({...c})):[]; renderCouponsEditor();
   adminStrats = C.strategies ? JSON.parse(JSON.stringify(C.strategies)) : {}; renderStratManager();
   aMlEn.checked=C.ai_ml_enabled!==false; aMlMode.value=C.ai_ml_mode||"SHADOW"; aMinProb.value=C.ai_min_win_prob??55; aPmEn.checked=C.ai_postmortem_enabled!==false; aPmLang.value=C.ai_postmortem_lang||"BN";
-  renderTgAdminStatus();
+  renderTgAdminStatus(); renderAdminDiagnostics();
 }
 function renderPlansEditor() {
   plansEditorBody.innerHTML = adminPlans.map((p,i) => `<tr><td><input class="srch" value="${escHtml(p.name)}" onchange="adminPlans[${i}].name=this.value"/></td><td><select class="srch" onchange="adminPlans[${i}].market_access=this.value"><option value="BOTH" ${p.market_access==="BOTH"?"selected":""}>Both</option><option value="NSE" ${p.market_access==="NSE"?"selected":""}>NSE</option><option value="MCX" ${p.market_access==="MCX"?"selected":""}>MCX</option></select></td><td><input type="number" class="srch" style="width:70px" value="${p.days}" onchange="adminPlans[${i}].days=+this.value||30"/></td><td><input type="number" class="srch" style="width:80px" value="${p.price}" onchange="adminPlans[${i}].price=+this.value||0"/></td><td><input type="checkbox" ${p.active!==false?"checked":""} onchange="adminPlans[${i}].active=this.checked"/></td><td><button class="ib" onclick="adminPlans.splice(${i},1);renderPlansEditor()">🗑️</button></td></tr>`).join("");
@@ -1277,7 +1301,7 @@ async function loadData(manual=false) {
     if (j.tv_ver != null) lastTvVer = j.tv_ver;
     lastScanTime.textContent = j.ready ? `Last Scan: ${j.updated_at_ist||"--"}` : "Waiting for scan...";
     if (sess.role==="admin") {
-      updTokPill(j.token_status); renderTgAdminStatus();
+      updTokPill(j.token_status); renderTgAdminStatus(); renderAdminDiagnostics();
       aiGemBadge.textContent = j.gemini_connected ? "🤖 Gemini Connected" : "📊 Local Quant";
       aiGemBadge.className = "pill " + (j.gemini_connected ? "open" : "amber");
       if (j.last_postmortem && !lastPmRaw) renderSavedPostMortem(j.last_postmortem);
@@ -1305,7 +1329,7 @@ async function pollQ() {
   try {
     const { r, j } = await apiFetch(`/api/portal?action=quotes&map=${encodeURIComponent(mp)}&t=${Date.now()}`);
     if (!r.ok) return;
-    if (j.config_version && lastCfgVer && j.config_version !== lastCfgVer) { await loadData(false); return; }
+    if ((j.config_version && lastCfgVer && j.config_version !== lastCfgVer) || (j.tv_ver && lastTvVer && j.tv_ver !== lastTvVer)) { await loadData(false); return; }
     if (j.quotes) { for (const [s,q] of Object.entries(j.quotes)) { PQ[s]=Q[s]?.ltp; Q[s]=q; } qLoaded=true; lastTickIst=j.tick_ist||"--"; tickTime.textContent=mcxDashTick.textContent=`Live (${j.source}) • ${lastTickIst}`; renderTk(); if (curMarket==="MCX") renderMcxDashboard(); else { renderTopRvol(); renderDrill(); } renderActive(); renderSwing(); }
   } catch (e) {}
 }
@@ -1319,9 +1343,14 @@ function renderTk() {
     tickerGrid.innerHTML = h + h; return;
   }
   tickerGrid.querySelectorAll(".tkc").forEach(el => {
-    const q=Q[el.getAttribute("data-s")], c=el.getAttribute("data-c")||""; if (!q) return;
-    el.querySelector(".tkp").textContent = c+(+q.ltp).toLocaleString("en-IN",{minimumFractionDigits:2});
-    const ce=el.querySelector(".tkch"); ce.textContent=(+q.chg_pct>=0?"▲ +":"▼ ")+(+q.chg_pct).toFixed(2)+"%"; ce.className="tkch "+(+q.chg_pct>=0?"up":"dn");
+    const s = el.getAttribute("data-s"), q = Q[s], prev = PQ[s], c = el.getAttribute("data-c") || ""; if (!q) return;
+    el.querySelector(".tkp").textContent = c + (+q.ltp).toLocaleString("en-IN", { minimumFractionDigits:2 });
+    const ce = el.querySelector(".tkch"); ce.textContent = (+q.chg_pct>=0?"▲ +":"▼ ") + (+q.chg_pct).toFixed(2) + "%"; ce.className = "tkch " + (+q.chg_pct>=0?"up":"dn");
+    const te = el.querySelector(".tkts"); if (te) te.textContent = st;
+    if (prev != null && +q.ltp !== +prev) {
+      el.classList.remove("f-up","f-dn"); void el.offsetWidth;
+      el.classList.add(+q.ltp > +prev ? "f-up" : "f-dn");
+    }
   });
 }
 
@@ -1335,19 +1364,46 @@ function renderAll() {
   if (sess?.role==="admin") activeCfgBadges.innerHTML = `<span class="pill">NSE: <b>${C.nse_tp1_rr}R / BE ${C.nse_early_be_rr}R</b></span><span class="pill amber">MCX: <b>${C.mcx_tp1_rr}R / BE ${C.mcx_early_be_rr}R</b></span><span class="pill open">Trial: <b>${C.trial_enabled?C.trial_mode+" ("+C.trial_days+"d"+(C.trial_require_tg_otp?" + OTP":"")+")":"OFF"}</b></span>`;
   if (curMarket==="NSE") {
     const secs = P.sectors||[], stks = P.stock_flows||[]; curSecs = secs;
+    autoPill.textContent = `MODE: ${C.sentiment_mode || "ALL"}`;
     let inf=0, out=0; secs.forEach(s => { const n=+s.Net_Money_Flow_Cr||0; if (n>0) inf+=n; else out+=Math.abs(n); });
-    const tot=inf+out, bp=tot>0?inf/tot*100:50;
+    const tot=inf+out, bp=tot>0?inf/tot*100:50, net=inf-out;
     needle.style.transform=`rotate(${Math.max(-78,Math.min(78,(bp-50)/50*78)).toFixed(1)}deg)`;
-    gTxt.textContent=`${bp>=55?"BULLISH":bp<=45?"BEARISH":"NEUTRAL"} • ${bp.toFixed(1)}%`; mfBullBar.style.width=bp.toFixed(1)+"%"; mfBearBar.style.width=(100-bp).toFixed(1)+"%";
+    gTxt.className = "gl " + (bp>=55?"up":bp<=45?"dn":"nt");
+    gTxt.textContent=`${bp>=55?"BULLISH":bp<=45?"BEARISH":"NEUTRAL"} • ${bp.toFixed(1)}%`;
+    mfBullBar.style.width=bp.toFixed(1)+"%"; mfBearBar.style.width=(100-bp).toFixed(1)+"%";
     mfBullTxt.textContent=`Inflow: ${bp.toFixed(1)}%`; mfBearTxt.textContent=`Outflow: ${(100-bp).toFixed(1)}%`;
+    gSub.innerHTML=`Net Flow: <b class="${net>=0?"up":"dn"}">₹${net>=0?"+":""}${net.toFixed(1)} Cr</b>`;
+
+    const hist = Array.isArray(P.moneyflow_history) ? P.moneyflow_history : [];
+    const tcv = document.getElementById("mfTrendChart");
+    if (tcv && hist.length) {
+      const lbls = hist.map(h => h.time || ""), pts = hist.map(h => +h.bull_pct || 50);
+      const dlt = pts.length > 1 ? +(pts[pts.length - 1] - pts[0]).toFixed(1) : 0;
+      mfTrendDelta.innerHTML = `<span class="${dlt>=0?"up":"dn"}">${dlt>=0?"▲ +":"▼ "}${dlt}%</span>`;
+      const tctx = tcv.getContext("2d"), grad = tctx.createLinearGradient(0, 0, 0, 74);
+      grad.addColorStop(0, "rgba(0,240,255,0.4)"); grad.addColorStop(1, "rgba(0,240,255,0.0)");
+      if (mfTrendChart) { mfTrendChart.data.labels=lbls; mfTrendChart.data.datasets[0].data=pts; mfTrendChart.update("none"); }
+      else mfTrendChart = new Chart(tctx, { type:"line", data:{ labels:lbls, datasets:[{ data:pts, borderColor:"#00f0ff", backgroundColor:grad, borderWidth:2, pointRadius:0, fill:true, tension:0.35 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ display:false }, y:{ min:0, max:100, ticks:{ display:false }, grid:{ color:"rgba(0,240,255,0.08)" } } } } });
+    }
+
     topBullBn.innerHTML=`🟢 Top Bullish: ${(P.top_bullish_sectors||[]).join(", ")||"None"}`; topBearBn.innerHTML=`🔴 Top Bearish: ${(P.top_bearish_sectors||[]).join(", ")||"None"}`;
     kTo.textContent=`₹${Math.round(stks.reduce((a,b)=>a+(+b.Turnover_Cr||0),0)).toLocaleString("en-IN")} Cr`;
     kAdv.textContent=stks.filter(x=>+x.Chg_Pct>0).length; kDec.textContent=stks.filter(x=>+x.Chg_Pct<0).length;
+
     const mx=Math.max(...secs.map(s=>Math.abs(+s.Net_Money_Flow_Cr||0)),1);
-    heatmap.innerHTML=secs.map(s=>{const nf=+s.Net_Money_Flow_Cr||0,a=Math.min(.88,.28+Math.abs(nf)/mx*.6),bg=nf>=0?`rgba(16,185,129,${a.toFixed(2)})`:`rgba(244,63,94,${a.toFixed(2)})`;return `<div class="ht" style="background:${bg}" onclick="drillMode='SECTOR';drillSec='${s.Sector}';renderDrill()"><b>${s.Sector}</b><div>₹${nf>=0?"+":""}${nf.toFixed(1)} Cr</div><div style="font-size:.69rem">${s.Top_Leader||""}</div></div>`;}).join("");
-    const cv=document.getElementById("secChart"), lbls=secs.map(s=>s.Sector), vals=secs.map(s=>+s.Net_Money_Flow_Cr||0);
-    if (secChart) { secChart.data.labels=lbls; secChart.data.datasets[0].data=vals; secChart.update("none"); }
-    else secChart = new Chart(cv, { type:"bar", data:{ labels:lbls, datasets:[{ data:vals, backgroundColor:vals.map(v=>v>=0?"#00ff9d":"#ff3864") }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:"#94a3b8", font:{ size:10 } } }, y:{ ticks:{ color:"#94a3b8", font:{ size:10 } } } } } });
+    heatmap.innerHTML=secs.map(s=>{
+      const nf=+s.Net_Money_Flow_Cr||0, a=Math.min(.88,.28+Math.abs(nf)/mx*.6), bg=nf>=0?`rgba(16,185,129,${a.toFixed(2)})`:`rgba(244,63,94,${a.toFixed(2)})`;
+      const f15 = s.Fresh_15m_Cr != null ? `<span class="fresh15 ${+s.Fresh_15m_Cr>=0?"up":"dn"}">15m: ${+s.Fresh_15m_Cr>=0?"+":""}${(+s.Fresh_15m_Cr).toFixed(1)} Cr</span>` : "";
+      const isSel = drillMode==="SECTOR" && drillSec===s.Sector;
+      return `<div class="ht ${isSel?"sel":""}" style="background:${bg}" onclick="drillMode='SECTOR';drillSec='${escHtml(s.Sector)}';renderAll()"><b>${escHtml(s.Sector)}</b><div>₹${nf>=0?"+":""}${nf.toFixed(1)} Cr <span style="font-size:.7rem">(${(+s.Avg_Chg_Pct||0)>=0?"+":""}${(+s.Avg_Chg_Pct||0).toFixed(2)}%)</span></div><div style="font-size:.69rem">${escHtml(s.Top_Leader||"")}</div>${f15}</div>`;
+    }).join("");
+
+    const cv=document.getElementById("secChart"), ctx=cv.getContext("2d"), lbls=secs.map(s=>s.Sector), vals=secs.map(s=>+s.Net_Money_Flow_Cr||0);
+    const gPos=ctx.createLinearGradient(0,0,0,290); gPos.addColorStop(0,"rgba(0,255,157,0.95)"); gPos.addColorStop(1,"rgba(0,240,255,0.35)");
+    const gNeg=ctx.createLinearGradient(0,0,0,290); gNeg.addColorStop(0,"rgba(255,56,100,0.42)"); gNeg.addColorStop(1,"rgba(255,56,100,0.95)");
+    const bgArr = vals.map(v=>v>=0?gPos:gNeg), bdArr = vals.map(v=>v>=0?"#00ff9d":"#ff3864");
+    if (secChart) { secChart.data.labels=lbls; secChart.data.datasets[0].data=vals; secChart.data.datasets[0].backgroundColor=bgArr; secChart.data.datasets[0].borderColor=bdArr; secChart.update("none"); }
+    else secChart = new Chart(cv, { type:"bar", data:{ labels:lbls, datasets:[{ data:vals, backgroundColor:bgArr, borderColor:bdArr, borderWidth:1.5, borderRadius:6, hoverBackgroundColor:bdArr }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:"#94a3b8", font:{ size:10 } }, grid:{ color:"rgba(0,240,255,0.06)" } }, y:{ ticks:{ color:"#94a3b8", font:{ size:10 } }, grid:{ color:"rgba(0,240,255,0.08)" } } } } });
     renderTopRvol(); renderDrill();
   } else renderMcxDashboard();
   renderOcSummary(); renderOcControls(); renderTk(); renderActive(); renderSwing();
@@ -1360,31 +1416,70 @@ function renderTopRvol() {
 }
 function renderDrill() {
   if (!P || curMarket!=="NSE") return; const q=(qDrill.value||"").toUpperCase(), stks=P.stock_flows||[];
+  advCard.classList.toggle("clk-on", drillMode==="ADV"); decCard.classList.toggle("clk-on", drillMode==="DEC");
   const list=(drillMode==="ADV"?stks.filter(x=>+x.Chg_Pct>0):drillMode==="DEC"?stks.filter(x=>+x.Chg_Pct<0):stks.filter(x=>x.Sector===drillSec)).filter(x=>!q||String(x.Symbol).includes(q));
   drillTitle.textContent = drillMode==="ADV"?"🟢 Advancing Stocks":drillMode==="DEC"?"🔴 Declining Stocks":`🔍 ${drillSec||"Sector"}`; drillBackBtn.style.display=drillMode==="SECTOR"?"none":"inline-flex";
   drillBody.innerHTML=sortArr(list,"dr").map(x=>`<tr><td><span class="sl" onclick="openTv('${x.Symbol}','STOCK','5')">${x.Symbol}↗</span></td><td>${x.Sector}</td><td>₹${(+x.LTP).toFixed(2)}</td><td class="${+x.Chg_Pct>=0?"up":"dn"}">${(+x.Chg_Pct).toFixed(2)}%</td><td>${(+x.RVOL).toFixed(2)}x</td><td>₹${(+x.Turnover_Cr).toFixed(1)}</td><td>₹${(+x.Net_Flow_Cr).toFixed(1)}</td><td>${(+x.Volume).toLocaleString("en-IN")}</td><td class="ts-col">${x.Timestamp_IST||"—"}</td></tr>`).join("");
 }
-function openAdvDec(m) { drillMode=m; renderDrill(); }
+function openAdvDec(m) { drillMode=m; renderDrill(); drillCard.scrollIntoView({ behavior:"smooth", block:"nearest" }); }
 function resetDrillToSector() { drillMode="SECTOR"; renderDrill(); }
 
-// --- OPTION CHAIN (DELTA & IV) ---
+// --- OPTION CHAIN (MINI 3-LAYER S/R + FULL 3-LAYER OI BARS + TRAP BANNER + DELTA/IV) ---
 function renderOcSummary() {
   const entries = getOcEntries(); cOc.textContent=mcOc.textContent=`${entries.length}`;
-  const html = entries.map(o => `<div class="oc-card ${isMcxOc(o.key,o)?"mcx":""}" onclick="selectedOcSym='${o.key}';swTab('oc')"><div class="ct" style="margin-bottom:4px"><span>${o.key}</span><span class="tag ${o.bias==="BULLISH"?"buy":o.bias==="BEARISH"?"sell":"gb"}">${o.bias}</span></div><div style="font-size:.73rem;color:var(--muted)">PCR: <b style="color:#fff">${o.pcr}</b> • MP: <b style="color:var(--cyan)">${o.max_pain}</b> • S: ${o.support_strike} / R: ${o.resistance_strike}</div></div>`).join("");
+  const html = entries.map(o => {
+    const sMax = Math.max(o.support_peak_oi||0, o.support_oi||0, o.support_open_oi||0, 1);
+    const rMax = Math.max(o.resistance_peak_oi||0, o.resistance_oi||0, o.resistance_open_oi||0, 1);
+    const sCurW = Math.min(100, (o.support_oi||0)/sMax*100).toFixed(1), sOpL = Math.min(98, (o.support_open_oi||0)/sMax*100).toFixed(1);
+    const rCurW = Math.min(100, (o.resistance_oi||0)/rMax*100).toFixed(1), rOpL = Math.min(98, (o.resistance_open_oi||0)/rMax*100).toFixed(1);
+    const trapCls = o.trap_alert==="CALL_UNWINDING"?"trap-c":o.trap_alert==="PUT_UNWINDING"?"trap-p":"";
+    const trapHtml = o.trap_alert ? `<div class="trap-pill ${o.trap_alert==="CALL_UNWINDING"?"cu":"pu"}">${o.trap_alert==="CALL_UNWINDING"?"🚀 Call Unwinding":"🔻 Put Unwinding"}: ${escHtml(o.trap_note||"")}</div>` : "";
+    return `<div class="oc-card ${isMcxOc(o.key,o)?"mcx":""} ${trapCls}" onclick="selectedOcSym='${escHtml(o.key)}';swTab('oc')">
+      <div class="ct" style="margin-bottom:4px"><span>${escHtml(o.key)}</span><span class="tag ${o.bias==="BULLISH"?"buy":o.bias==="BEARISH"?"sell":"gb"}">${o.bias}</span></div>
+      <div style="font-size:.72rem;color:var(--muted)">Spot: <b style="color:#fff">${o.spot}</b> • PCR: <b style="color:#fff">${o.pcr}</b> • MP: <b style="color:var(--cyan)">${o.max_pain}</b></div>
+      <div class="sr-mini">
+        <div class="sr-row"><span class="up">S ${o.support_strike}</span><div class="sr-track"><div class="sr-peak s" style="width:100%"></div><div class="sr-cur s" style="width:${sCurW}%"></div><div class="sr-open" style="left:${sOpL}%"></div></div><span style="text-align:right;color:#94a3b8">${fmtShortOi(o.support_oi)}</span></div>
+        <div class="sr-row"><span class="dn">R ${o.resistance_strike}</span><div class="sr-track"><div class="sr-peak r" style="width:100%"></div><div class="sr-cur r" style="width:${rCurW}%"></div><div class="sr-open" style="left:${rOpL}%"></div></div><span style="text-align:right;color:#94a3b8">${fmtShortOi(o.resistance_oi)}</span></div>
+      </div>${trapHtml}
+    </div>`;
+  }).join("");
   if (curMarket==="MCX") mcxOcSummaryGrid.innerHTML=html||`<div style="color:var(--muted);padding:10px">No MCX OI data.</div>`;
   else { ocSummaryWrap.style.display=entries.length?"block":"none"; ocSummaryGrid.innerHTML=html; }
 }
 function renderOcControls() {
-  const entries = getOcEntries(); if (!entries.length) { ocBody.innerHTML=`<tr><td colspan="12" style="text-align:center;padding:16px;color:var(--muted)">No option chain data.</td></tr>`; return; }
+  const entries = getOcEntries();
+  if (!entries.length) { ocBarsWrap.innerHTML=""; ocTrapBanner.style.display="none"; ocBody.innerHTML=`<tr><td colspan="12" style="text-align:center;padding:16px;color:var(--muted)">No option chain data.</td></tr>`; return; }
   if (!selectedOcSym || !entries.some(e=>e.key===selectedOcSym)) selectedOcSym = entries[0].key;
-  ocSymSel.innerHTML = entries.map(e => `<option value="${e.key}" ${e.key===selectedOcSym?"selected":""}>${e.key}</option>`).join("");
-  ocQuickPills.innerHTML = entries.map(e => `<button class="tkf ${e.key===selectedOcSym?"on":""}" onclick="selectedOcSym='${e.key}';renderOcControls()">${e.key}</button>`).join("");
+  ocSymSel.innerHTML = entries.map(e => `<option value="${escHtml(e.key)}" ${e.key===selectedOcSym?"selected":""}>${escHtml(e.key)}</option>`).join("");
+  ocQuickPills.innerHTML = entries.map(e => `<button class="tkf ${e.key===selectedOcSym?"on":""}" onclick="selectedOcSym='${escHtml(e.key)}';renderOcControls()">${escHtml(e.key)}</button>`).join("");
   renderOcTable();
 }
 function renderOcTable() {
-  const o = P?.option_chain_bias?.[ocSymSel.value||selectedOcSym]; if (!o) return;
-  ocMeta.innerHTML = `<div class="kpi"><div class="kl">Instrument</div><div class="kv">${selectedOcSym}</div><div class="ks">Spot: ${o.spot} • Exp: ${o.expiry}</div></div><div class="kpi"><div class="kl">Support</div><div class="kv up">${o.support_strike}</div></div><div class="kpi"><div class="kl">Resistance</div><div class="kv dn">${o.resistance_strike}</div></div><div class="kpi"><div class="kl">PCR / MP</div><div class="kv" style="color:var(--cyan)">${o.pcr} / ${o.max_pain}</div></div>`;
-  ocBody.innerHTML = (o.strikes||[]).map(r => `<tr class="${r.is_atm?"atm-row":""}">
+  const sym = ocSymSel.value || selectedOcSym, o = P?.option_chain_bias?.[sym]; if (!o) return;
+  selectedOcSym = sym;
+  if (o.trap_alert) {
+    const isCu = o.trap_alert === "CALL_UNWINDING";
+    ocTrapBanner.style.display = "block"; ocTrapBanner.className = "bn " + (isCu ? "bu" : "be");
+    ocTrapBanner.innerHTML = `${isCu ? "🚀 BULLISH TRAP / SHORT COVERING ALERT" : "🔻 BEARISH TRAP / LONG UNWINDING ALERT"} — <b>${escHtml(o.trap_note || o.trap_alert)}</b> (OI faded 15%+ from intraday peak)`;
+  } else ocTrapBanner.style.display = "none";
+
+  ocMeta.innerHTML = `<div class="kpi"><div class="kl">Instrument</div><div class="kv">${escHtml(sym)}</div><div class="ks">Spot: ${o.spot} • Exp: ${o.expiry}</div></div><div class="kpi"><div class="kl">Support (PE OI)</div><div class="kv up">${o.support_strike}</div><div class="ks">${fmtShortOi(o.support_oi)} (Fade ${o.support_fade_pct||0}%)</div></div><div class="kpi"><div class="kl">Resistance (CE OI)</div><div class="kv dn">${o.resistance_strike}</div><div class="ks">${fmtShortOi(o.resistance_oi)} (Fade ${o.resistance_fade_pct||0}%)</div></div><div class="kpi"><div class="kl">PCR / Max Pain</div><div class="kv" style="color:var(--cyan)">${o.pcr} / ${o.max_pain}</div><div class="ks">Bias: ${o.bias}</div></div>`;
+
+  const strikes = o.strikes || [];
+  const maxOi = Math.max(...strikes.map(r => Math.max(r.ce_peak_oi||r.ce_oi||0, r.pe_peak_oi||r.pe_oi||0, r.ce_open_oi||0, r.pe_open_oi||0)), 1);
+  ocBarsWrap.innerHTML = `<div class="oc-bhead"><div style="text-align:right">🟢 PUT OI (Support)</div><div style="text-align:center">Strike</div><div>🔴 CALL OI (Resistance)</div></div>` + strikes.map(r => {
+    const pePk = Math.min(100, (r.pe_peak_oi||r.pe_oi||0)/maxOi*100).toFixed(1), peCu = Math.min(100, (r.pe_oi||0)/maxOi*100).toFixed(1), peOp = Math.min(98, (r.pe_open_oi||r.pe_oi||0)/maxOi*100).toFixed(1);
+    const cePk = Math.min(100, (r.ce_peak_oi||r.ce_oi||0)/maxOi*100).toFixed(1), ceCu = Math.min(100, (r.ce_oi||0)/maxOi*100).toFixed(1), ceOp = Math.min(98, (r.ce_open_oi||r.ce_oi||0)/maxOi*100).toFixed(1);
+    const peFade = (r.pe_fade_pct||0) >= 15 ? `<span class="fade-tag">-${r.pe_fade_pct}%</span>` : "";
+    const ceFade = (r.ce_fade_pct||0) >= 15 ? `<span class="fade-tag">-${r.ce_fade_pct}%</span>` : "";
+    return `<div class="oc-brow ${r.is_atm?"atm":""}">
+      <div class="oc-bside left"><div class="oc-bval up">${fmtShortOi(r.pe_oi)}${peFade}</div><div class="oc-btrack"><div class="oc-bpeak" style="width:${pePk}%"></div><div class="oc-bcur" style="width:${peCu}%"></div><div class="oc-bopen" style="right:${peOp}%"></div></div></div>
+      <div class="oc-bstrike"><span>${r.strike}</span>${r.is_atm?`<span class="tag ga" style="font-size:.58rem">ATM</span>`:""}</div>
+      <div class="oc-bside right"><div class="oc-bval dn">${fmtShortOi(r.ce_oi)}${ceFade}</div><div class="oc-btrack"><div class="oc-bpeak" style="width:${cePk}%"></div><div class="oc-bcur" style="width:${ceCu}%"></div><div class="oc-bopen" style="left:${ceOp}%"></div></div></div>
+    </div>`;
+  }).join("");
+
+  ocBody.innerHTML = strikes.map(r => `<tr class="${r.is_atm?"atm-row":""}">
     <td>${Number(r.ce_oi||0).toLocaleString("en-IN")}</td><td class="${r.ce_chg>=0?"dn":"up"}">${fmtOi(r.ce_chg)}</td>
     <td class="iv-col">${r.ce_iv!=null?r.ce_iv+"%":"—"}</td><td class="delta-col">${r.ce_delta!=null?r.ce_delta:"—"}</td><td>${Number(r.ce_ltp||0).toFixed(2)}</td>
     <td style="text-align:center"><b style="color:var(--cyan)">${r.strike}</b> ${r.is_atm?`<span class="tag ga">ATM</span>`:""}</td>
@@ -1407,19 +1502,21 @@ function renderActive() {
   const subDefs = curMarket==="MCX"?MCX_SUBTABS:NSE_SUBTABS; if (!subDefs.some(t=>t.key===actTypeTab)) actTypeTab="ALL";
   const cnt={ ALL:scopeBase.length, STOCK:0, INDEX:0, FUTURE:0, OPTION:0, COMMODITY:0 }; scopeBase.forEach(x=>{ const t=String(x.Type||"STOCK").toUpperCase(); if (cnt[t]!=null) cnt[t]++; });
   actSubTabs.innerHTML = subDefs.map(t=>`<button class="stab ${actTypeTab===t.key?"on":""}" onclick="setActType('${t.key}')">${t.label} <span class="sc">${cnt[t.key]||0}</span></button>`).join("");
+  const now = Date.now();
   let base = scopeBase.filter(x => (actTypeTab==="ALL"||String(x.Type).toUpperCase()===actTypeTab) && (!q||String(x.Symbol).toUpperCase().includes(q)));
   if (actChips.topGrade) base=base.filter(x=>["A+","A","TV"].includes(String(x.Setup_Grade).toUpperCase()));
   if (actChips.entered) base=base.filter(x=>["ENTERED","TP 1 HIT","TP 2 HIT","EMA10 EXIT"].includes(String(x.Entry_Status).toUpperCase()));
+  if (actChips.last15) base=base.filter(x=>Number(x.Created_TS||x.ts||0) >= (now - 15 * 60000));
   if (aiVis && actChips.aiPass) base=base.filter(x=>x.AI_Win_Prob!=null&&Number(x.AI_Win_Prob)>=Number(C.ai_min_win_prob??55));
   if (aiVis && actChips.aiBlk) base=base.filter(isStealthHiddenRow);
-  const list = sortArr(base,"act"), now = Date.now();
+  const list = sortArr(base,"act");
   cAct.textContent=mcAct.textContent=`${unified.length}`; if (curMarket==="NSE") kAct.textContent=unified.length; else mkAct.textContent=unified.length;
   bAct.innerHTML = list.map(s => {
-    const uid = s.Signal_ID || s.id || `${s.Symbol}|${s.Side}|${s.Candle_IST}`, isNew = (newSigUntil.get(uid)||0) > now;
+    const uid = s.Signal_ID || s.id || `${s.Symbol}|${s.Side}|${s.Candle_IST}`, isNew = (newSigUntil.get(uid)||0) > now, isBlk = isStealthHiddenRow(s);
     const lq=Q[s.Symbol], ep=+(s.Entry_Price_5EMA||s.Signal_Price||s.LTP);
     const aiCols = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.71rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note||"—")}</td>` : "";
-    return `<tr class="${isNew?"new-row":""}"><td class="ts-col">${s.Timestamp_IST||"—"}${isNew?`<span class="new-badge">NEW</span>`:""}</td><td><span class="sl" onclick="openTv('${s.Symbol}','${s.Type}','5')">${s.Symbol}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}</td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td>${s.SL||"—"}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1||"—"}</td><td>${s.TP2||"—"}</td><td><span class="tag tv">${escHtml(s.Strategy||s.Source||"Active")}</span></td></tr>`;
-  }).join("") || `<tr><td colspan="${aiVis?19:17}" style="text-align:center;padding:18px;color:var(--muted)">No ${curMarket} strategy signals yet.</td></tr>`;
+    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td class="ts-col">${s.Timestamp_IST||"—"}${isNew?`<span class="new-badge">NEW</span>`:""}</td><td><span class="sl" onclick="openTv('${s.Symbol}','${s.Type}','5')">${s.Symbol}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}</td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td>${s.SL||"—"}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1||"—"}</td><td>${s.TP2||"—"}</td><td><span class="tag tv">${escHtml(s.Strategy||s.Source||"Active")}</span></td></tr>`;
+  }).join("") || `<tr><td colspan="${aiVis?19:17}" style="text-align:center;padding:18px;color:var(--muted)">No ${curMarket} strategy signals match filters.</td></tr>`;
 }
 
 function renderSwing() {
@@ -1435,7 +1532,7 @@ function renderSwing() {
     const lq=Q[s.Symbol], ltp=lq?+lq.ltp:+s.LTP, ep=+s.Entry_Price_5EMA;
     const isEntered = ["ENTERED","TP 1 HIT","TP 2 HIT","BE EXIT","SL HIT"].includes(String(s.Entry_Status).toUpperCase());
     const aiCols = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.71rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note||"—")}</td>` : "";
-    return `<tr><td class="ts-col"><b>${s.Candle_Date||s.Timestamp_IST||"—"}</b></td><td><span class="sl" onclick="openTv('${s.Symbol}','${s.Type}','D')">${s.Symbol}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${ep}</b></td><td>${stBadge(s.Entry_Status)}</td><td><b>${ltp?ltp.toFixed(2):"—"}</b></td><td>${isEntered?mvHtml(ep,ltp,s.Side):`<span class="ts-col">Wait ${ep}</span>`}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td>${s.SL}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1}</td><td>${s.TP2}</td></tr>`;
+    return `<tr class="${isStealthHiddenRow(s)?"stealth-blk":""}"><td class="ts-col"><b>${s.Candle_Date||s.Timestamp_IST||"—"}</b></td><td><span class="sl" onclick="openTv('${s.Symbol}','${s.Type}','D')">${s.Symbol}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${ep}</b></td><td>${stBadge(s.Entry_Status)}</td><td><b>${ltp?ltp.toFixed(2):"—"}</b></td><td>${isEntered?mvHtml(ep,ltp,s.Side):`<span class="ts-col">Wait ${ep}</span>`}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td>${s.SL}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1}</td><td>${s.TP2}</td></tr>`;
   }).join("") || `<tr><td colspan="${aiVis?17:15}" style="text-align:center;padding:18px;color:var(--muted)">No 1D Swing signals yet.</td></tr>`;
 }
 
@@ -1451,7 +1548,7 @@ async function saveGlobalConfig() {
     trial_enabled:gTrialEn.checked, trial_require_tg_otp:gTrialOtp.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
     ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:aPmLang.value
   };
-  toastMsg("Saving v22.2 config...");
+  toastMsg("Saving v22.3 config...");
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_config", config }) });
   if (r.ok && j.ok) { C=j.config; lastCfgVer=C.config_version; populateAdminConfigForm(); renderBanners(); renderAll(); toastMsg("✅ Saved & synced globally!"); }
   else toastMsg("Error: " + (j.error||"Failed"));
@@ -1485,7 +1582,7 @@ async function loadUsers() {
     const un = u.username.replace(/'/g,"\\'"), ma = u.market_access||"BOTH";
     const ph = u.phone || (String(u.note||"").match(/\b(\d{10})\b/)||[])[1] || "";
     const waMsg = `Hi ${u.username}, your MoneyFlow 3D (${ma}) subscription expires on ${u.expiry||"Active"}. Portal: ${location.origin}`;
-    const waBtn = ph ? `<a class="ib wa" style="padding:4px 7px;font-size:.69rem" target="_blank" href="${waUrl(ph,waMsg)}">💬</a>` : "";
+    const waBtn = ph ? `<a class="ib wa" style="padding:4px 7px;font-size:.69rem" target="_blank" href="${waUrl(ph,waMsg)}" title="WhatsApp">💬</a>` : "";
     const onlHtml = u.is_online
       ? `<span class="tag buy">🟢 Online (${escHtml(u.last_device||"Web")})</span><div class="ts-col">Seen: ${escHtml(u.last_seen_ist||"Now")}</div>`
       : `<span class="tag exp">⚪ Offline</span><div class="ts-col">${u.last_seen_ist ? "Last: " + escHtml(u.last_seen_ist) : "Never logged in"}</div>`;
@@ -1493,29 +1590,56 @@ async function loadUsers() {
     return `<tr>
       <td><b>${escHtml(u.username)}</b>${u.is_trial?` <span class="tag ga" style="font-size:.58rem">TRIAL</span>`:""}</td>
       <td><span class="tag ${!u.active?"slx":u.expired?"run":"buy"}">${!u.active?"Blocked":u.expired?"Expired":"Active"}</span></td>
-      <td>${onlHtml}</td>
-      <td>${durHtml}</td>
+      <td>${onlHtml}</td><td>${durHtml}</td>
       <td><select class="srch" onchange="updUser('${un}',{market_access:this.value})"><option value="BOTH" ${ma==="BOTH"?"selected":""}>Both</option><option value="NSE" ${ma==="NSE"?"selected":""}>NSE</option><option value="MCX" ${ma==="MCX"?"selected":""}>MCX</option></select></td>
       <td><input type="date" class="srch" value="${u.expiry||""}" onchange="updUser('${un}',{expiry:this.value})"/></td>
       <td>${escHtml(u.note||"—")}</td>
-      <td class="row">${waBtn}<button class="ib" style="color:#fde68a" onclick="resetUserSess('${un}')" title="Reset Session">🔓</button><button class="ib" onclick="updUser('${un}',{active:${!u.active}})">${u.active?"Blk":"Unb"}</button><button class="ib" style="color:#fda4af" onclick="delUser('${un}')">Del</button></td>
+      <td class="row">${waBtn}<button class="ib" style="color:#7dd3fc" onclick="resetUserPw('${un}')" title="Reset Password">🔑</button><button class="ib" style="color:#fde68a" onclick="resetUserSess('${un}')" title="Reset Session">🔓</button><button class="ib" onclick="updUser('${un}',{active:${!u.active}})">${u.active?"Blk":"Unb"}</button><button class="ib" style="color:#fda4af" onclick="delUser('${un}')">Del</button></td>
     </tr>`;
   }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted)">No users yet.</td></tr>`;
   renderRevenueDashboard();
+}
+async function resetUserPw(u) {
+  const np = prompt(`Set new password for ${u} (min 4 chars):`);
+  if (!np) return;
+  if (np.trim().length < 4) { toastMsg("Min 4 characters required."); return; }
+  await updUser(u, { new_password: np.trim() }); toastMsg(`Password updated for ${u}!`);
 }
 async function resetUserSess(u) { const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"reset_user_session", username:u }) }); if (r.ok&&j.ok) { toastMsg("Session reset!"); loadUsers(); } }
 async function addUser() { const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"add_user", username:nuName.value.trim(), password:nuPass.value.trim(), phone:nuPhone.value.trim(), market_access:nuMkt.value, expiry:nuExp.value }) }); if (r.ok&&j.ok) { nuName.value=nuPass.value=nuPhone.value=nuExp.value=""; toastMsg("User added!"); loadUsers(); } else toastMsg(j.error); }
 async function updUser(u, patch) { await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"update_user", username:u, ...patch }) }); loadUsers(); }
 async function delUser(u) { if (!confirm(`Delete ${u}?`)) return; await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"delete_user", username:u }) }); loadUsers(); }
 async function saveTok() { const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_upstox", upstox_token:tokIn.value.trim() }) }); if (r.ok&&j.ok) { tokIn.value=""; toastMsg(j.message); } else toastMsg(j.error); }
-async function trigScan(ev) { const { j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"trigger_scan", event_type:ev }) }); toastMsg(j.message||j.error); loadScanStatus(true); }
+
+async function trigScan(ev) {
+  const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"trigger_scan", event_type:ev }) });
+  toastMsg(j.message||j.error);
+  if (r.ok && j.ok) startScanPoll();
+}
+function startScanPoll() {
+  clearInterval(scanPollTimer); scanPollLeft = 18; loadScanStatus(true);
+  scanPollTimer = setInterval(async () => {
+    scanPollLeft--;
+    const done = await loadScanStatus(true);
+    if (done || scanPollLeft <= 0) {
+      clearInterval(scanPollTimer); scanPollTimer = null;
+      if (done) { toastMsg("✅ Scan completed! Refreshing portal data..."); loadData(true); }
+    }
+  }, 10000);
+}
+async function loadScanStatus(retDone = false) {
+  const { j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"get_scan_status" }) });
+  const runs = j.runs || [];
+  scanStatusBox.innerHTML = runs.slice(0,4).map(r => `<div class="scan-row"><b>${escHtml(r.name)}</b><span><span class="tag ${r.status==="completed"?(r.conclusion==="success"?"buy":"slx"):"run"}">${escHtml(r.conclusion||r.status)}</span> ${escHtml(r.updated_ist)}</span></div>`).join("") || "No runs.";
+  return retDone ? Boolean(runs.length && runs[0].status === "completed") : false;
+}
+
 async function clearTvSignals() { await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"clear_tv_signals" }) }); if (P) P.tv_signals=[]; renderActive(); }
 async function sendTg(tf) { const s=tf==="Active"?getUnifiedActiveSignals():getMarketSwingSignals(); const { j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"send_telegram", timeframe:tf, signals:s }) }); toastMsg(j.ok?`Sent ${j.count}!`:j.error); }
 async function runSlPostMortem() { btnRunPm.disabled=true; const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"ai_postmortem", market_scope:pmMarket.value, lookback_days:+pmDays.value, lang:pmLangRun.value }) }); btnRunPm.disabled=false; if (r.ok&&j.ok) renderSavedPostMortem(j); }
 function renderSavedPostMortem(pm) { lastPmRaw=pm.report; pmOutWrap.style.display="block"; btnTgPm.style.display=btnCopyPm.style.display="inline-flex"; pmMeta.textContent=`${pm.market_scope} • ${pm.engine} • ${pm.generated_at_ist}`; pmReportBox.innerHTML=renderMarkdownLite(lastPmRaw); }
 function copyPmReport() { navigator.clipboard?.writeText(lastPmRaw).then(()=>toastMsg("Copied!")); }
 async function sendPmTelegram() { await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"send_postmortem_telegram", report:lastPmRaw }) }); toastMsg("Sent to Private Admin TG!"); }
-async function loadScanStatus() { const { j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"get_scan_status" }) }); scanStatusBox.innerHTML=(j.runs||[]).slice(0,3).map(r=>`<div class="scan-row"><b>${r.name}</b><span>${r.conclusion||r.status} • ${r.updated_ist}</span></div>`).join("")||"No runs."; }
 
 async function loadJ() {
   const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"get_journal" }) });
@@ -1524,10 +1648,34 @@ async function loadJ() {
   jfSec.innerHTML=`<option value="ALL">All Sectors</option>`+[...new Set(J.map(x=>x.Sector).filter(Boolean))].sort().map(s=>`<option>${s}</option>`).join("");
   renderJ();
 }
+async function toggleTradeTag(sid, curTag) {
+  const next = curTag === "Taken" ? "Paper" : "Taken";
+  const row = J.find(x => x.Signal_ID === sid); if (row) row.Trade_Tag = next;
+  renderJ();
+  const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"toggle_trade_tag", signal_id:sid, trade_tag:next }) });
+  if (r.ok && j.ok) toastMsg(`Tagged as ${next}`); else toastMsg(j.error || "Tag update failed");
+}
 function filtJ() { const q=(qJ.value||"").toUpperCase(), mk=jfMkt.value; return J.filter(r=>(mk==="ALL"||(mk==="MCX"?isMcxItem(r):!isMcxItem(r)))&&(!q||String(r.Symbol).toUpperCase().includes(q))&&(jfDate.value==="ALL"||r.Date_IST===jfDate.value)&&(jfTf.value==="ALL"||r.Timeframe===jfTf.value)&&(jfSec.value==="ALL"||r.Sector===jfSec.value)&&(jfGr.value==="ALL"||r.Setup_Grade===jfGr.value)&&(jfTag.value==="ALL"||(r.Trade_Tag||"Paper")===jfTag.value)); }
 function renderJ() {
   const rows=filtJ(); let tp=0, sl=0, ent=0;
-  jb.innerHTML=rows.map(r=>{const st=String(r.Entry_Status||"");if(st.includes("TP")||st==="EMA10 EXIT")tp++;if(st==="SL HIT")sl++;if(["ENTERED","TP 1 HIT","TP 2 HIT","SL HIT","BE EXIT","EMA10 EXIT"].includes(st))ent++;return `<tr><td>${r.Date_IST}</td><td class="ts-col">${r.Candle_Time_IST}</td><td><b>${r.Timeframe}</b></td><td>${r.Trade_Tag||"Paper"}</td><td>${gradeTag(r.Setup_Grade,r.Setup_Score)}</td><td>${r.Sector}</td><td><b>${r.Symbol}</b></td><td><span class="tag ${r.Side==="BUY"?"buy":"sell"}">${r.Side}</span></td><td>${r.Signal_Price}</td><td>${r.Entry_Price_5EMA}</td><td>${stBadge(st)}</td><td>${r.SL}</td><td>${r.TP1}</td><td>${r.TP2}</td></tr>`;}).join("");
+  jb.innerHTML=rows.map(r=>{
+    const st=String(r.Entry_Status||""), tg=r.Trade_Tag||"Paper", sid=String(r.Signal_ID||"").replace(/'/g,"\\'");
+    const pnl = r.EOD_PnL_Pts!=="" && r.EOD_PnL_Pts!=null ? Number(r.EOD_PnL_Pts) : null;
+    if(st.includes("TP")||st==="EMA10 EXIT")tp++; if(st==="SL HIT")sl++;
+    if(["ENTERED","TP 1 HIT","TP 2 HIT","SL HIT","BE EXIT","EMA10 EXIT"].includes(st))ent++;
+    return `<tr>
+      <td>${r.Date_IST}</td><td class="ts-col">${r.Candle_Time_IST}</td><td><b>${r.Timeframe}</b></td>
+      <td><button class="tag tag-btn ${tg==="Taken"?"ga":"gc"}" onclick="toggleTradeTag('${sid}','${tg}')">${tg}</button></td>
+      <td>${gradeTag(r.Setup_Grade,r.Setup_Score)}</td><td>${r.Sector}</td><td><b>${r.Symbol}</b></td>
+      <td><span class="tag ${r.Side==="BUY"?"buy":"sell"}">${r.Side}</span></td>
+      <td>${r.Signal_Price}</td><td>${r.Entry_Price_5EMA}</td><td>${stBadge(st)}</td>
+      <td>${r.Breakeven_SL==="Yes"?`<span class="tag gb">BE</span>`:"—"}</td>
+      <td class="up">${r.Max_Move_Pts?"+"+r.Max_Move_Pts:"—"}</td>
+      <td class="${pnl==null?"":pnl>=0?"up":"dn"}">${pnl==null?"—":(pnl>=0?"+":"")+pnl}</td>
+      <td class="rvhot">${r.R_Factor?r.R_Factor+"x":"—"}</td><td>${r.ADX||"—"}</td>
+      <td>${r.SL}</td><td>${r.TP1}</td><td>${r.TP2}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="19" style="text-align:center;padding:16px;color:var(--muted)">No journal rows match filters.</td></tr>`;
   jt.textContent=rows.length; jtp.textContent=tp; jsl.textContent=sl; jw.textContent=(tp+sl)?`${(tp/(tp+sl)*100).toFixed(1)}%`:"0%"; jf.textContent=rows.length?`${(ent/rows.length*100).toFixed(1)}%`:"0%";
   if (donut) donut.destroy(); donut=new Chart(document.getElementById("donut"),{type:"doughnut",data:{labels:["TP","SL","Open"],datasets:[{data:[tp,sl,Math.max(0,rows.length-tp-sl)],backgroundColor:["#00ff9d","#ff3864","#f59e0b"],borderWidth:0}]},options:{cutout:"65%",plugins:{legend:{display:false}}}});
 }
@@ -1549,7 +1697,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=22.2",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=22.3",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 if (sess?.token) afterLoginFlow();
 tickLiveIstClock();
