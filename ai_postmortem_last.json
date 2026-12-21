@@ -1,22 +1,143 @@
 {
   "ok": true,
-  "generated_at_ist": "22-Dec-2026 12:15 AM IST",
-  "engine": "Quantitative Fallback",
+  "generated_at_ist": "22-Dec-2026 12:17 AM IST",
+  "engine": "Gemini AI (gemini-3.8-flash)",
   "gemini_connected": true,
-  "lookback_days": 1,
+  "lookback_days": 7,
   "market_scope": "NSE",
   "lang": "BN",
   "stats": {
     "market_scope": "NSE",
-    "lookback_days": 1,
-    "total_signals": 0,
-    "closed_trades": 0,
-    "tp_hits": 0,
-    "sl_hits": 0,
-    "win_rate_pct": 0,
-    "near_miss_sl_count": 0,
-    "avg_max_r_on_sl": 0,
-    "recent_sl_samples": []
+    "lookback_days": 7,
+    "total_signals": 304,
+    "closed_trades": 271,
+    "tp_hits": 69,
+    "sl_hits": 113,
+    "win_rate_pct": 37.9,
+    "near_miss_sl_count": 19,
+    "avg_max_r_on_sl": 0.44,
+    "recent_sl_samples": [
+      {
+        "date": "21-Dec-2026",
+        "time": "21-Dec 14:40",
+        "sym": "MAZDOCK",
+        "sector": "Infra & Capital Goods",
+        "side": "SELL",
+        "adx": "20.1",
+        "rvol": "4.03",
+        "max_move": "1.0"
+      },
+      {
+        "date": "21-Dec-2026",
+        "time": "21-Dec 13:35",
+        "sym": "MAZDOCK",
+        "sector": "Infra & Capital Goods",
+        "side": "SELL",
+        "adx": "19.7",
+        "rvol": "4.03",
+        "max_move": "1.5"
+      },
+      {
+        "date": "21-Dec-2026",
+        "time": "21-Dec 15:15",
+        "sym": "ASHOKLEY",
+        "sector": "Auto",
+        "side": "SELL",
+        "adx": "30.7",
+        "rvol": "2.0",
+        "max_move": "0.01"
+      },
+      {
+        "date": "21-Dec-2026",
+        "time": "21-Dec 14:45",
+        "sym": "ASHOKLEY",
+        "sector": "Auto",
+        "side": "SELL",
+        "adx": "24.6",
+        "rvol": "2.0",
+        "max_move": "0.12"
+      },
+      {
+        "date": "21-Dec-2026",
+        "time": "21-Dec 10:25",
+        "sym": "ASHOKLEY",
+        "sector": "Auto",
+        "side": "SELL",
+        "adx": "36.1",
+        "rvol": "2.0",
+        "max_move": "0.27"
+      },
+      {
+        "date": "21-Dec-2026",
+        "time": "21-Dec 14:20",
+        "sym": "BDL",
+        "sector": "Infra & Capital Goods",
+        "side": "SELL",
+        "adx": "15.4",
+        "rvol": "2.55",
+        "max_move": "1.9"
+      },
+      {
+        "date": "21-Dec-2026",
+        "time": "21-Dec 11:30",
+        "sym": "BDL",
+        "sector": "Infra & Capital Goods",
+        "side": "SELL",
+        "adx": "27.5",
+        "rvol": "2.55",
+        "max_move": "1.1"
+      },
+      {
+        "date": "21-Dec-2026",
+        "time": "21-Dec 10:45",
+        "sym": "HAL",
+        "sector": "Infra & Capital Goods",
+        "side": "SELL",
+        "adx": "43.6",
+        "rvol": "6.95",
+        "max_move": "16.0"
+      },
+      {
+        "date": "21-Dec-2026",
+        "time": "21-Dec 15:20",
+        "sym": "BANDHANBNK",
+        "sector": "Private Bank",
+        "side": "SELL",
+        "adx": "26.6",
+        "rvol": "2.03",
+        "max_move": "0.06"
+      },
+      {
+        "date": "21-Dec-2026",
+        "time": "21-Dec 15:15",
+        "sym": "JIOFIN",
+        "sector": "Financial Services",
+        "side": "SELL",
+        "adx": "61.6",
+        "rvol": "2.19",
+        "max_move": "0.3"
+      },
+      {
+        "date": "21-Dec-2026",
+        "time": "21-Dec 15:15",
+        "sym": "MOTILALOFS",
+        "sector": "Financial Services",
+        "side": "SELL",
+        "adx": "22.7",
+        "rvol": "2.45",
+        "max_move": "1.5"
+      },
+      {
+        "date": "21-Dec-2026",
+        "time": "21-Dec 15:15",
+        "sym": "NAM-INDIA",
+        "sector": "Financial Services",
+        "side": "SELL",
+        "adx": "14.7",
+        "rvol": "2.3",
+        "max_move": "0.2"
+      }
+    ]
   },
-  "report": "### SL পোস্ট-মর্টেম — NSE Only (গত 1 দিন)\n- **ক্লোজড ট্রেড:** 0 | **TP:** 0 | **SL:** 0 | **Win Rate:** 0%\n- **Near-Miss SL (>=0.75R):** 0 | **SL-এ Avg Max R:** 0R"
+  "report": "### 1. Top SL Causes\n* **দুর্বল মোমেন্টাম ও লো ADX:** অধিকাংশ ব্যর্থ SELL ট্রেডে ADX ২০-এর নিচে ছিল (যেমন: BDL ১৫.৪, NAM-INDIA ১৪.৭, MAZDOCK ১৯.৭), যা ট্রেন্ডহীন ও ফেক মুভ নির্দেশ করে।\n* **খারাপ টাইমিং ও শেষ মুহূর্তের এন্ট্রি:** সেশনের শুরুতে (০৯:১৫–১০:৩০, WR ২৫%) এবং শেষের দিকে (১৩:৩০–১৫:৩০, বিশেষত ১৫:০০-এর পর) জোরপূর্বক নেওয়া এন্ট্রিগুলোতে রিভার্সাল হয়েছে।\n* **ঝুঁকিপূর্ণ সেক্টর:** Private Bank (WR ২১.৪%) এবং Financial Services (WR ২৯.৭%)-এ ধারাবাহিক ক্যাপিটাল ইরোশন ঘটেছে।\n\n### 2. Near-Miss & TP1 Audit\n* মোট ১৯টি ট্রেড (১৬.৮%) Near-Miss SL খেয়েছে, অর্থাৎ টার্গেটের কাছাকাছি গিয়ে স্টপ-আউট হয়েছে।\n* SL হিট করার আগে ট্রেডগুলো গড়ে **০.৪৪R** লাভজনক অবস্থানে গিয়েছিল। \n* উচ্চাকাঙ্ক্ষী TP1-এর কারণে দ্রুত লাভ লক বা রানার পজিশন সুরক্ষিত না করায় ভালো মুভগুলোও লোকসানে পরিণত হয়েছে।\n\n### 3. Parameter Suggestions\n* **ADX ও RVOL ফিল্টার:** মোমেন্টাম নিশ্চিত করতে ট্রেন্ডিং এন্ট্রির জন্য ADX নূন্যতম ২৫ এবং RVOL > ২.৫ বাধ্যতামূলক করুন।\n* **BE প্রটেকশন রুল:** কোনো পজিশন +০.৪R স্পর্শ করলেই SL স্বয়ংক্রিয়ভাবে এন্ট্রি পয়েন্টে (BE) স্থানান্তর করুন।\n* **টাইম-বেসড ব্লক:** ০9:১৫–১০:৩০ উইন্ডোতে নতুন ট্রেড এক্সিকিউশন সম্পূর্ণ ব্লক রাখুন।\n\n### 4. Next Session Rules\n* Private Bank এবং Financial Services-এ যেকোনো নতুন SELL সিগন্যাল সম্পূর্ণ নিষিদ্ধ।\n* কেবল হাই-উইনরেট সেক্টরে (যেমন: PSU Bank, WR ৮৩.৩%) নজর রাখুন।\n* ১৫:০০-এর পর নতুন কোনো ট্রেড নেওয়া যাবে না; রানিং ট্রেডে দ্রুত প্রফিট নিয়ে এক্সিট নিশ্চিত করুন।"
 }
