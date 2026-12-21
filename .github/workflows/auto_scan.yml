@@ -1,4 +1,4 @@
-name: MoneyFlow Portal v22.7 - Real-Time Auto Scanner
+name: MoneyFlow Portal v22.7 - Real-Time Auto Scanner (Data Branch)
 
 permissions:
   contents: write
@@ -29,21 +29,38 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code (main)
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: main
+          path: app
 
-      - uses: actions/setup-python@v5
+      - name: Checkout data branch
+        uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data_dir
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Install Dependencies
-        run: pip install --quiet -r requirements.txt
+        run: pip install --quiet -r app/requirements.txt
+
+      - name: Copy state files into workspace
+        run: |
+          for f in trade_journal.csv portal_data.json portal_config.json upstox_token.enc swing_active_trades.json oi_intraday_state.json avg_vol_20d.json eod_state.json; do
+            [ -f "data_dir/$f" ] && cp "data_dir/$f" "app/$f" || true
+          done
 
       - name: Run 5M Live Scanner, Sector Money Flow, Option Chain & EOD
         if: >
           (github.event_name == 'repository_dispatch' && github.event.action == 'scan_5m') ||
           (github.event_name == 'workflow_dispatch' && (github.event.inputs.scan_mode == '5m' || github.event.inputs.scan_mode == 'both'))
+        working-directory: app
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -51,7 +68,7 @@ jobs:
           ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.force_run }}" = "true" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event_name == 'workflow_dispatch' && github.event.inputs.force_run || 'false' }}" = "true" ]; then
             python nifty200_v14_auto_scanner.py --mode scan_5m --force
           else
             python nifty200_v14_auto_scanner.py --mode scan_5m
@@ -61,6 +78,7 @@ jobs:
         if: >
           (github.event_name == 'repository_dispatch' && (github.event.action == 'scan_1h_nse' || github.event.action == 'scan_1h_comm')) ||
           (github.event_name == 'workflow_dispatch' && (github.event.inputs.scan_mode == '1d_swing' || github.event.inputs.scan_mode == 'both'))
+        working-directory: app
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -74,17 +92,18 @@ jobs:
             python nifty200_v14_auto_scanner.py --mode scan_1h_nse
           fi
 
-      - name: Commit State Files
+      - name: Commit State Files to data branch
+        working-directory: data_dir
         run: |
+          for f in trade_journal.csv portal_data.json swing_active_trades.json oi_intraday_state.json avg_vol_20d.json eod_state.json; do
+            [ -f "../app/$f" ] && cp "../app/$f" "./$f" && git add "$f"
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in trade_journal.csv portal_data.json swing_active_trades.json oi_intraday_state.json avg_vol_20d.json eod_state.json; do
-            [ -f "$f" ] && git add "$f"
-          done
           if ! git diff --staged --quiet; then
             git commit -m "Auto-update MoneyFlow v22.7 state [skip ci]"
             for attempt in 1 2 3; do
-              if git pull --rebase -X theirs origin main && git push; then
+              if git pull --rebase -X theirs origin data && git push origin data; then
                 break
               fi
               sleep 3
