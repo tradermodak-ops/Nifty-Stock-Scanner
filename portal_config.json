@@ -1,8 +1,8 @@
 {
-  "config_version": 1797755877791,
-  "sentiment_mode": "AUTO",
-  "top_sectors": 3,
-  "min_rvol": 2,
+  "config_version": 1797878077723,
+  "sentiment_mode": "ALL",
+  "top_sectors": 5,
+  "min_rvol": 0,
   "risk_per_trade": 1000,
   "tp1_rr": 2,
   "early_be_rr": 1,
@@ -11,19 +11,19 @@
   "mcx_tp1_rr": 1.5,
   "mcx_early_be_rr": 1,
   "link_sectors": true,
-  "nse_open": "09:00",
-  "nse_close": "15:50",
+  "nse_open": "09:15",
+  "nse_close": "15:30",
   "mcx_open": "09:00",
-  "mcx_close": "23:59",
-  "tv_layout": "I2BIgPX3",
+  "mcx_close": "23:55",
+  "tv_layout": "",
   "send_headsup_alerts": false,
   "send_status_alerts": true,
   "send_eod_summary": true,
   "default_audio_alert": true,
   "live_5s_default": true,
-  "data_source_pref": "UPSTOX",
-  "notice_enabled": true,
-  "notice_text": "This portal is now fully operational",
+  "data_source_pref": "AUTO",
+  "notice_enabled": false,
+  "notice_text": "",
   "notice_type": "INFO",
   "strategies": {
     "red_bar": {
@@ -33,11 +33,12 @@
       "instruments": [
         "STOCK",
         "INDEX",
+        "FUTURE",
         "OPTION",
         "COMMODITY"
       ],
-      "max_per_symbol": 2,
-      "use_filters": true,
+      "max_per_symbol": 1,
+      "use_filters": false,
       "show_name_to_users": true,
       "be_rr": 1,
       "ema10_exit_after_be": true,
@@ -47,12 +48,16 @@
     "early_bird": {
       "enabled": true,
       "name": "Early Bird Strategy",
-      "markets": "NSE",
+      "markets": "BOTH",
       "instruments": [
-        "INDEX"
+        "STOCK",
+        "INDEX",
+        "FUTURE",
+        "OPTION",
+        "COMMODITY"
       ],
-      "max_per_symbol": 5,
-      "use_filters": true,
+      "max_per_symbol": 1,
+      "use_filters": false,
       "show_name_to_users": true,
       "be_rr": 1,
       "ema10_exit_after_be": true,
@@ -61,34 +66,34 @@
     "mid_day": {
       "enabled": true,
       "name": "Mid-Day Strategy",
-      "markets": "BOTH",
+      "markets": "NSE",
       "instruments": [
         "STOCK",
         "INDEX",
-        "OPTION",
-        "COMMODITY"
+        "FUTURE",
+        "OPTION"
       ],
-      "max_per_symbol": 10,
-      "use_filters": true,
+      "max_per_symbol": 1,
+      "use_filters": false,
       "show_name_to_users": true,
       "be_rr": 1,
       "ema10_exit_after_be": true,
       "ref_start": "12:45",
-      "ref_end": "13:14",
+      "ref_end": "13:15",
       "retest_bars": 8
     }
   },
   "signup_enabled": true,
-  "upi_id": "trade.rmodak@okaxis",
+  "upi_id": "",
   "upi_payee_name": "MoneyFlow Analytics",
-  "support_contact": "9735356661",
+  "support_contact": "",
   "plans": [
     {
       "id": "nse_1m",
       "name": "NSE Monthly",
       "market_access": "NSE",
       "days": 30,
-      "price": 2999,
+      "price": 499,
       "active": true
     },
     {
@@ -96,7 +101,7 @@
       "name": "MCX Monthly",
       "market_access": "MCX",
       "days": 30,
-      "price": 2999,
+      "price": 499,
       "active": true
     },
     {
@@ -104,7 +109,7 @@
       "name": "All Markets Monthly",
       "market_access": "BOTH",
       "days": 30,
-      "price": 4999,
+      "price": 799,
       "active": true
     },
     {
@@ -112,15 +117,7 @@
       "name": "All Markets 3-Month",
       "market_access": "BOTH",
       "days": 90,
-      "price": 12999,
-      "active": true
-    },
-    {
-      "id": "plan_mxugab4l",
-      "name": "NSE 3-Month",
-      "market_access": "NSE",
-      "days": 90,
-      "price": 7999,
+      "price": 1999,
       "active": true
     }
   ],
@@ -129,10 +126,20 @@
   "trial_days": 3,
   "trial_market_access": "NSE",
   "trial_require_tg_otp": true,
-  "coupons": [],
+  "coupons": [
+    {
+      "id": "cpn_welcome",
+      "code": "WELCOME100",
+      "type": "FLAT",
+      "value": 100,
+      "min_amount": 400,
+      "expiry": "",
+      "active": false
+    }
+  ],
   "ai_ml_enabled": true,
   "ai_ml_mode": "SHADOW",
-  "ai_min_win_prob": 65,
+  "ai_min_win_prob": 55,
   "ai_postmortem_enabled": true,
   "ai_postmortem_lang": "BN"
 }
