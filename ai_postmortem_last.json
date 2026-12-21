@@ -1,143 +1,22 @@
 {
   "ok": true,
-  "generated_at_ist": "20-Dec-2026 01:59 PM IST",
-  "engine": "Gemini AI (gemini-3.8-flash)",
+  "generated_at_ist": "22-Dec-2026 12:15 AM IST",
+  "engine": "Quantitative Fallback",
   "gemini_connected": true,
-  "lookback_days": 7,
+  "lookback_days": 1,
   "market_scope": "NSE",
   "lang": "BN",
   "stats": {
     "market_scope": "NSE",
-    "lookback_days": 7,
-    "total_signals": 137,
-    "closed_trades": 133,
-    "tp_hits": 32,
-    "sl_hits": 63,
-    "win_rate_pct": 33.7,
-    "near_miss_sl_count": 1,
-    "avg_max_r_on_sl": 0.46,
-    "recent_sl_samples": [
-      {
-        "date": "20-Dec-2026",
-        "time": "18-Dec 15:05",
-        "sym": "PAYTM",
-        "sector": "Financial Services",
-        "side": "BUY",
-        "adx": "22.3",
-        "rvol": "13.04",
-        "max_move": "1.5"
-      },
-      {
-        "date": "20-Dec-2026",
-        "time": "18-Dec 14:30",
-        "sym": "PAYTM",
-        "sector": "Financial Services",
-        "side": "BUY",
-        "adx": "26.2",
-        "rvol": "13.04",
-        "max_move": "1.2"
-      },
-      {
-        "date": "20-Dec-2026",
-        "time": "18-Dec 14:20",
-        "sym": "PFC",
-        "sector": "Financial Services",
-        "side": "BUY",
-        "adx": "17.0",
-        "rvol": "5.28",
-        "max_move": "0.05"
-      },
-      {
-        "date": "20-Dec-2026",
-        "time": "18-Dec 10:50",
-        "sym": "PAYTM",
-        "sector": "Financial Services",
-        "side": "BUY",
-        "adx": "20.3",
-        "rvol": "13.04",
-        "max_move": "1.2"
-      },
-      {
-        "date": "19-Dec-2026",
-        "time": "18-Dec 10:00",
-        "sym": "INDHOTEL",
-        "sector": "Consumer & Retail",
-        "side": "SELL",
-        "adx": "23.7",
-        "rvol": "5.5",
-        "max_move": "0.3"
-      },
-      {
-        "date": "19-Dec-2026",
-        "time": "18-Dec 10:00",
-        "sym": "INDHOTEL",
-        "sector": "Consumer & Retail",
-        "side": "SELL",
-        "adx": "23.7",
-        "rvol": "5.5",
-        "max_move": "0.3"
-      },
-      {
-        "date": "19-Dec-2026",
-        "time": "18-Dec 10:00",
-        "sym": "ETERNAL",
-        "sector": "Consumer & Retail",
-        "side": "SELL",
-        "adx": "33.5",
-        "rvol": "3.9",
-        "max_move": "0.5"
-      },
-      {
-        "date": "19-Dec-2026",
-        "time": "18-Dec 10:00",
-        "sym": "BHARTIARTL",
-        "sector": "Telecom",
-        "side": "SELL",
-        "adx": "16.2",
-        "rvol": "5.53",
-        "max_move": "3.0"
-      },
-      {
-        "date": "19-Dec-2026",
-        "time": "18-Dec 10:00",
-        "sym": "AUBANK",
-        "sector": "Private Bank",
-        "side": "SELL",
-        "adx": "19.8",
-        "rvol": "13.13",
-        "max_move": "1.2"
-      },
-      {
-        "date": "19-Dec-2026",
-        "time": "18-Dec 10:05",
-        "sym": "FEDERALBNK",
-        "sector": "Private Bank",
-        "side": "SELL",
-        "adx": "21.6",
-        "rvol": "2.14",
-        "max_move": "0.6"
-      },
-      {
-        "date": "19-Dec-2026",
-        "time": "18-Dec 10:05",
-        "sym": "DIXON",
-        "sector": "Consumer Durables",
-        "side": "BUY",
-        "adx": "33.4",
-        "rvol": "6.85",
-        "max_move": "60.0"
-      },
-      {
-        "date": "19-Dec-2026",
-        "time": "18-Dec 10:10",
-        "sym": "ICICILIFE",
-        "sector": "Financial Services",
-        "side": "BUY",
-        "adx": "26.2",
-        "rvol": "7.33",
-        "max_move": "1.75"
-      }
-    ]
+    "lookback_days": 1,
+    "total_signals": 0,
+    "closed_trades": 0,
+    "tp_hits": 0,
+    "sl_hits": 0,
+    "win_rate_pct": 0,
+    "near_miss_sl_count": 0,
+    "avg_max_r_on_sl": 0,
+    "recent_sl_samples": []
   },
-  "report": "### 1. Top SL Causes\n* **দুর্বল ট্রেন্ড ও ফলস ব্রেকআউট:** ADX < ২৫ থাকা সত্ত্বেও লো-মোমেন্টাম কাউন্টারে এন্ট্রি নেওয়া হয়েছে (যেমন PFC ADX ১৭.০, BHARTIARTL ১৬.২)।\n* **টক্সিক সেক্টর ড্রডাউন:** Private Bank সেক্টরে পারফরম্যান্স অত্যন্ত বাজে (উইন রেট মাত্র ৫.৩%, ১৮টি SL) এবং Financial Services-এ ১৯টি SL হিট করেছে।\n* **একই স্টকে ওভার-ট্রেডিং:** PAYTM-এর মতো একই সিম্বলে বারবার লেট সেশনে এন্ট্রি নেওয়ায় ক্ষতি বেড়েছে।\n\n### 2. Near-Miss & TP1 Audit\n* **Near-Miss ডেটা:** মাত্র ১টি ট্রেড (১.৭%) Near-Miss ছিল। এর অর্থ SL প্লেসমেন্ট খুব আঁটসাঁট ছিল না, মূল ঘাটতি ছিল মোমেন্টাম ও ফলো-থ্রু ভলিউমে।\n* **Avg Max R অন SL:** SL হওয়া ট্রেডগুলোর গড় অনুকূল মুভ ছিল মাত্র ০.৪৬R। ট্রেডগুলো লাভজনক জোনে প্রবেশই করতে পারেনি, ফলে BE ব্যবহারের সুযোগ তৈরি হয়নি।\n* **TP1 অ্যাসেসমেন্ট:** মডেলের ২.০R টার্গেট তাত্ত্বিকভাবে সঠিক হলেও দুর্বল সেক্টরে প্রাইস TP1 পর্যন্ত পৌঁছানোর আগেই রিভার্স করছে।\n\n### 3. Parameter Suggestions\n* **কঠোর ADX ফিল্টার:** মিনিমাম ADX থ্রেশহোল্ড ২৫ নির্ধারণ করুন; ADX < ২২ হলে ট্রেড বাতিল করুন।\n* **ভলিউম কনফার্মেশন:** শুধু উচ্চ RVOL (যেমন ১৩+) দেখলেই হবে না; ক্যান্ডেল ক্লোজের সাথে স্ট্রাকচারাল ব্রেকআউট মিলিয়ে নিন।\n* **ডাইনামিক BE রুল:** প্রাইস অন্তত ১.০R মুভ করার পর স্টপ BE-তে ট্রেইল করুন; ০.৫R-এর নিচে কোনো ট্রেইলিং নয়।\n\n### 4. Next Session Rules\n* **সেক্টর ফিল্টারিং:** Private Bank সম্পূর্ণ ট্রেড-ব্যান তালিকায় রাখুন। উইনিং সেক্টর PSU Bank (৭০% উইন রেট)-এ ক্যাপিটাল বরাদ্দ বাড়ান।\n* **ম্যাক্সিমাম রি-এন্ট্রি ক্যাপ:** একটি সিম্বলে একবার SL হিট হলে সেটিতে ওই সেশনে আর কোনো ট্রেড নয় (PAYTM রিভেঞ্জ ট্রেডিং বন্ধ)।\n* **টাইমিং উইন্ডো:** দুপুর ১৪:১৫-এর পর ফ্রেশ ব্রেকআউট এন্ট্রি নেওয়া কঠোরভাবে নিষিদ্ধ।"
+  "report": "### SL পোস্ট-মর্টেম — NSE Only (গত 1 দিন)\n- **ক্লোজড ট্রেড:** 0 | **TP:** 0 | **SL:** 0 | **Win Rate:** 0%\n- **Near-Miss SL (>=0.75R):** 0 | **SL-এ Avg Max R:** 0R"
 }
