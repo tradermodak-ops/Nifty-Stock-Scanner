@@ -1149,6 +1149,108 @@ const TVM = { "NIFTY 50":"NSE:NIFTY","BANK NIFTY":"NSE:BANKNIFTY","FIN NIFTY":"N
 const IDX = ["NIFTY 50","BANK NIFTY","FIN NIFTY","MIDCAP NIFTY","SENSEX","INDIA VIX","NIFTY IT","NIFTY PHARMA","NIFTY AUTO","NIFTY METAL","NIFTY FMCG","NIFTY ENERGY","NIFTY PSU BANK","NIFTY REALTY"].map(s => ({ sym:s, lbl:s, t:"INDEX", c:"" }));
 const MON_MAP = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11 };
 
+const safeJsArg = v => escHtml(String(v ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
+
+function getMarketOpenState() {
+  const d = new Date(Date.now() + 5.5 * 3600000);
+  const wk = d.getUTCDay() === 0 || d.getUTCDay() === 6;
+  const hh = String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+  const nseOpen = !wk && hh >= (C?.nse_open || "09:15") && hh <= (C?.nse_close || "15:30");
+  const mcxOpen = !wk && hh >= (C?.mcx_open || "09:00") && hh <= (C?.mcx_close || "23:55");
+  return { nseOpen, mcxOpen };
+}
+function isMarketOpenNow(mkt = curMarket) {
+  const { nseOpen, mcxOpen } = getMarketOpenState();
+  return mkt === "MCX" ? mcxOpen : nseOpen;
+}
+
+function setBarMode(m) {
+  barMode = m;
+  [["bmFlow", "flow"], ["bmChg", "chg"], ["bmPer", "per"]].forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("on", m === key);
+  });
+  if (P && curMarket === "NSE") renderAll();
+}
+function getBarMetric(s) {
+  if (barMode === "chg") return Number(s.Avg_Chg_Pct || 0);
+  if (barMode === "per") return Number(s.Avg_Flow_Per_Stock_Cr ?? ((+s.Net_Money_Flow_Cr || 0) / Math.max(1, +s.Stock_Count || 1)));
+  return Number(s.Net_Money_Flow_Cr || 0);
+}
+function renderScanHealth() {
+  const el = document.getElementById("scanHealthBox");
+  if (!el || sess?.role !== "admin" || !P?.health) return;
+  const h = P.health;
+  const errs = Array.isArray(h.errors_sample) ? h.errors_sample.filter(Boolean) : [];
+  const errHtml = errs.length
+    ? `<div style="margin-top:7px;padding:6px 8px;border-radius:8px;background:rgba(244,63,94,.14);border:1px solid rgba(255,56,100,.4);color:#fecdd3;font-size:.69rem;word-break:break-word"><b>⚠️ Errors (${errs.length}):</b> ${errs.map(escHtml).join(" • ")}</div>`
+    : `<div style="margin-top:6px;font-size:.69rem;color:#6ee7b7">✅ Zero scanner errors in last run</div>`;
+  el.style.display = "block";
+  el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v${escHtml(h.version || "22.7")})</div>
+    <div class="health-grid">
+      <div class="health-box">NSE Fetched<b>${Number(h.nse_eq_fetched || 0)}</b></div>
+      <div class="health-box">Failed<b>${Number(h.nse_eq_failed || 0)}</b></div>
+      <div class="health-box">Upstox / Yahoo<b>${Number(h.upstox_hits || 0)} / ${Number(h.yahoo_hits || 0)}</b></div>
+      <div class="health-box">OC (MCX)<b>${Number(h.oc_count || 0)} (${Number(h.mcx_oc_count || 0)})</b></div>
+      <div class="health-box">Runtime<b>${Number(h.duration_sec || 0)}s</b></div>
+    </div>${errHtml}`;
+}
+async function loadSignalHistory(force = false) {
+  if (!sess?.token) return;
+  const tb = document.getElementById("histBody");
+  if (tb && !H.length) tb.innerHTML = `<tr><td colspan="16" style="text-align:center;color:var(--muted);padding:16px">Loading signal history...</td></tr>`;
+  try {
+    const tf = document.getElementById("hfTf")?.value || "ALL";
+    const days = document.getElementById("hfDays")?.value || "30";
+    const mkt = curMarket || "ALL";
+    const { r, j } = await apiFetch(`/api/portal?action=signal_history&market=${encodeURIComponent(mkt)}&tf=${encodeURIComponent(tf)}&days=${encodeURIComponent(days)}${force ? "&force=1" : ""}&t=${Date.now()}`);
+    if (!r.ok || !j.ok) {
+      if (tb) tb.innerHTML = `<tr><td colspan="16" style="text-align:center;color:var(--red);padding:16px">${escHtml(j.error || "Failed to load signal history.")}</td></tr>`;
+      return;
+    }
+    H = Array.isArray(j.rows) ? j.rows : [];
+    if (window.cHist) cHist.textContent = `${j.total ?? H.length}`;
+    if (window.wcHist) wcHist.textContent = `${j.total ?? H.length}`;
+    renderHistory();
+  } catch (e) {
+    if (tb) tb.innerHTML = `<tr><td colspan="16" style="text-align:center;color:var(--red);padding:16px">Network error loading history.</td></tr>`;
+  }
+}
+function renderHistory() {
+  const tb = document.getElementById("histBody");
+  if (!tb) return;
+  const q = (document.getElementById("qHist")?.value || "").toUpperCase();
+  const rows = H.filter(r => !q || String(r.Symbol || "").toUpperCase().includes(q) || String(r.Sector || "").toUpperCase().includes(q));
+  let tp = 0, sl = 0;
+  rows.forEach(r => {
+    const st = String(r.Entry_Status || "").toUpperCase();
+    if (st.includes("TP") || st === "EMA10 EXIT") tp++;
+    else if (st === "SL HIT") sl++;
+  });
+  if (window.hTot) hTot.textContent = rows.length;
+  if (window.hTp) hTp.textContent = tp;
+  if (window.hSl) hSl.textContent = sl;
+  if (window.hWr) hWr.textContent = (tp + sl) ? `${((tp / (tp + sl)) * 100).toFixed(1)}%` : "0%";
+  tb.innerHTML = rows.map(r => {
+    const pnl = r.EOD_PnL_Pts !== "" && r.EOD_PnL_Pts != null ? Number(r.EOD_PnL_Pts) : null;
+    const pnlValid = pnl !== null && !isNaN(pnl);
+    return `<tr>
+      <td>${escHtml(r.Date_IST || "—")}</td><td class="ts-col">${escHtml(r.Candle_Time_IST || "—")}</td><td><b>${escHtml(r.Timeframe || "5M")}</b></td>
+      <td><span class="sl" onclick="openTv('${safeJsArg(r.Symbol)}','${safeJsArg(r.Type)}','${r.Timeframe === "1D" ? "D" : "5"}')">${escHtml(r.Symbol)}↗</span></td>
+      <td><span class="tag ${r.Side === "BUY" ? "buy" : "sell"}">${escHtml(r.Side)}</span></td>
+      <td>${gradeTag(r.Setup_Grade, r.Setup_Score)}</td><td>${escHtml(r.Sector || "—")}</td>
+      <td><b>${escHtml(r.Entry_Price_5EMA || r.Signal_Price || "—")}</b></td>
+      <td>${escHtml(r.SL || "—")}${r.Initial_SL && r.Initial_SL !== r.SL ? ` <span class="ts-col">(${escHtml(r.Initial_SL)})</span>` : ""}</td>
+      <td>${escHtml(r.TP1 || "—")}</td><td>${escHtml(r.TP2 || "—")}</td>
+      <td>${stBadge(r.Entry_Status)}</td>
+      <td class="up">${r.Max_Move_Pts ? "+" + escHtml(r.Max_Move_Pts) : "—"}</td>
+      <td class="${!pnlValid ? "" : pnl >= 0 ? "up" : "dn"}">${!pnlValid ? "—" : (pnl >= 0 ? "+" : "") + pnl}</td>
+      <td class="rvhot">${r.R_Factor ? escHtml(r.R_Factor) + "x" : "—"}</td>
+      <td><span class="tag tv">${escHtml(r.Strategy || "Active")}</span></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="16" style="text-align:center;color:var(--muted);padding:16px">No signal history yet.</td></tr>`;
+}
+
 const shortSec = s => String(s || "")
   .replace("Financial Services", "Fin Serv")
   .replace("Consumer Durables", "Durables")
@@ -1161,6 +1263,8 @@ const shortSec = s => String(s || "")
 
 const fmtBarVal = v => {
   const a = Math.abs(v), sg = v >= 0 ? "+" : "-";
+  if (barMode === "chg") return `${sg}${a.toFixed(2)}%`;
+  if (barMode === "per") return a >= 1000 ? `${sg}${(a / 1000).toFixed(1)}K` : `${sg}${a.toFixed(1)}`;
   return a >= 1000 ? `${sg}${(a / 1000).toFixed(1)}K` : `${sg}${Math.round(a)}`;
 };
 
@@ -1317,11 +1421,7 @@ function tickLiveIstClock() {
   if (window.hubClock) hubClock.textContent = clkTxt;
 
   if (!window.cd5mPill) return;
-  const wk = d.getUTCDay() === 0 || d.getUTCDay() === 6;
-  const hhmm = String(h24).padStart(2,"0") + ":" + String(mn).padStart(2,"0");
-  const nseOpen = !wk && hhmm >= (C?.nse_open || "09:15") && hhmm <= (C?.nse_close || "15:30");
-  const mcxOpen = !wk && hhmm >= (C?.mcx_open || "09:00") && hhmm <= (C?.mcx_close || "23:55");
-  if (curMarket === "MCX" ? mcxOpen : nseOpen) {
+  if (isMarketOpenNow(curMarket)) {
     const remTotal = (5 - (mn % 5)) * 60 - sc;
     cd5mPill.style.display = "inline-block";
     cd5mPill.textContent = `⏳ 5m: ${String(Math.floor(remTotal / 60)).padStart(2,"0")}:${String(remTotal % 60).padStart(2,"0")}`;
@@ -1446,7 +1546,7 @@ function swAdm(pane, btn) {
   const target = document.getElementById("adm-" + pane);
   if (target) target.classList.add("on");
   (btn || document.querySelector(`.adm-tab[data-adm="${pane}"]`))?.classList.add("on");
-  if (pane === "overview") { refreshAdminDash(); loadScanStatus(false); if (!J.length) loadJ(); }
+  if (pane === "overview") { refreshAdminDash(); loadScanStatus(false); renderScanHealth(); if (!J.length) loadJ(); }
   else if (pane === "users") loadUsers();
   else if (pane === "journal") { if (!J.length) loadJ(); else renderJ(); }
   else if (pane === "ai") renderAiBrainPanel();
@@ -1607,7 +1707,9 @@ function openMarketHub() {
 function selectMarket(m) {
   const acc = getMarketAccess(); if ((m==="NSE"&&acc==="MCX")||(m==="MCX"&&acc==="NSE")) { toastMsg(`No ${m} permission.`); return; }
   curMarket=m; actTypeTab="ALL"; selectedOcSym=""; lastTkSig=""; sessionStorage.setItem("mf_mkt20",m); enterWorkspace(); swTab("sector");
+  H = []; if (window.cHist) cHist.textContent = "0"; if (window.wcHist) wcHist.textContent = "0";
   if (P) { renderAll(); pollQ(); } else loadData(false);
+  if (document.getElementById("tab-hist")?.classList.contains("on")) loadSignalHistory(false);
 }
 function openAdminFromHub() { if (sess?.role!=="admin") return; if (!curMarket) curMarket="NSE"; enterWorkspace(); swTab("admin"); }
 function enterWorkspace() {
@@ -1650,8 +1752,7 @@ function updHubCounts() {
   if (gd || cr) hubMcxLive.innerHTML = `${gd?`GOLD: <b>₹${(+gd.ltp).toLocaleString("en-IN")}</b>`:""}${cr?` • CRUDEOIL: <b>₹${(+cr.ltp).toLocaleString("en-IN")}</b>`:""}`;
 }
 function updBadges() {
-  const d=new Date(Date.now()+5.5*3600000), wk=d.getUTCDay()===0||d.getUTCDay()===6, hh=String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0");
-  const no=!wk&&hh>=(C?.nse_open||"09:15")&&hh<=(C?.nse_close||"15:30"), mo=!wk&&hh>=(C?.mcx_open||"09:00")&&hh<=(C?.mcx_close||"23:55");
+  const { nseOpen: no, mcxOpen: mo } = getMarketOpenState();
   hubNseBadge.className="pill "+(no?"open":"closed"); hubNseBadge.textContent=`● NSE ${no?"OPEN":"CLOSED"}`;
   hubMcxBadge.className="pill "+(mo?"amber":"closed"); hubMcxBadge.textContent=`● MCX ${mo?"OPEN":"CLOSED"}`;
   const ao=curMarket==="MCX"?mo:no; mktStatusBadge.className="pill "+(ao?"open":"closed"); mktStatusBadge.textContent=`${curMarket||"NSE"} ${ao?"OPEN":"CLOSED"}`;
@@ -1758,7 +1859,7 @@ function addCouponRow() { adminCoupons.push({ id:`cpn_${Date.now().toString(36)}
 async function loadData(manual = false) {
   if (!sess?.token) return;
   try {
-    const { r, j } = await apiFetch(`/api/portal?action=data&t=${Date.now()}`);
+    const { r, j } = await apiFetch(`/api/portal?action=data${manual ? "&force=1" : ""}&t=${Date.now()}`);
     if (!r.ok) return; P = j;
     if (j.expiry && sess.role==="user") sess.expiry = j.expiry;
     if (j.config) { C = j.config; lastCfgVer = C.config_version||1; populateAdminConfigForm(manual); renderBanners(); }
@@ -1929,7 +2030,7 @@ function renderAll() {
       const a = Math.min(.88, .30 + (Math.abs(nf) / mx) * .58);
       const bg = isBu ? `linear-gradient(145deg,rgba(16,185,129,${a.toFixed(2)}),rgba(6,78,59,.88))` : `linear-gradient(145deg,rgba(244,63,94,${a.toFixed(2)}),rgba(136,19,55,.88))`;
       const isSel = drillMode==="SECTOR" && s.Sector===drillSec;
-      return `<div class="ht ${isSel?"sel":""}" style="background:${bg}" onclick="jumpSec('${s.Sector.replace(/'/g,"\\'")}')">
+      return `<div class="ht ${isSel?"sel":""}" style="background:${bg}" onclick="jumpSec('${safeJsArg(s.Sector)}')">
         <div class="ht-head"><b style="font-size:.79rem">${escHtml(s.Sector)}</b><span class="ht-bias ${isBu?"bu":"be"}">${isBu?"▲ BULLISH":"▼ BEARISH"}</span></div>
         <div style="font-size:.96rem;font-weight:800;margin-top:4px">₹${isBu?"+":""}${nf.toFixed(1)} Cr</div>
         <div style="font-size:.69rem;opacity:.92;margin-top:2px">Avg ${(+s.Avg_Chg_Pct||0)>=0?"+":""}${(+s.Avg_Chg_Pct||0).toFixed(2)}% • RVOL ${(+s.Avg_RVOL||0).toFixed(1)}x</div>
@@ -2079,7 +2180,7 @@ function renderActive() {
     actCardsEl.innerHTML = list.map(s => {
       const lq = Q[s.Symbol], isBuy = s.Side === "BUY";
       return `<div class="sig-card ${isBuy?"buy":"sell"}">
-        <div class="sig-card-hd"><span class="sl" onclick="openTv('${String(s.Symbol).replace(/'/g,"\'")}','${s.Type}','5')"><b>${escHtml(s.Symbol)}↗</b></span><span><span class="tag ${isBuy?"buy":"sell"}">${s.Side}</span> ${gradeTag(s.Setup_Grade,s.Setup_Score)}</span></div>
+        <div class="sig-card-hd"><span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')"><b>${escHtml(s.Symbol)}↗</b></span><span><span class="tag ${isBuy?"buy":"sell"}">${s.Side}</span> ${gradeTag(s.Setup_Grade,s.Setup_Score)}</span></div>
         <div class="sig-card-grid">
           <div><span>Entry</span><b>${s.Entry_Price_5EMA||"—"}</b></div>
           <div><span>SL</span><b>${s.SL||"—"}</b></div>
@@ -2099,7 +2200,7 @@ function renderActive() {
     const uid = s.Signal_ID || s.id || `${s.Symbol}|${s.Side}|${s.Candle_IST}`, isNew = (newSigUntil.get(uid)||0) > now, isBlk = isStealthHiddenRow(s);
     const lq=Q[s.Symbol], ep=+(s.Entry_Price_5EMA||s.Signal_Price||s.LTP);
     const aiCols = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.71rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note||"—")}</td>` : "";
-    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td class="ts-col">${s.Timestamp_IST||"—"}${isNew?`<span class="new-badge">NEW</span>`:""}</td><td><span class="sl" onclick="openTv('${String(s.Symbol).replace(/'/g,"\\'")}','${s.Type}','5')">${s.Symbol}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}</td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td>${s.SL||"—"}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1||"—"}</td><td>${s.TP2||"—"}</td><td><span class="tag tv">${escHtml(s.Strategy||s.Source||"Active")}</span></td></tr>`;
+    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td class="ts-col">${s.Timestamp_IST||"—"}${isNew?`<span class="new-badge">NEW</span>`:""}</td><td><span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}</td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td>${s.SL||"—"}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1||"—"}</td><td>${s.TP2||"—"}</td><td><span class="tag tv">${escHtml(s.Strategy||s.Source||"Active")}</span></td></tr>`;
   }).join("") || `<tr><td colspan="${aiVis?19:17}" style="text-align:center;padding:18px;color:var(--muted)">No ${curMarket} strategy signals match filters.</td></tr>`;
 }
 
@@ -2117,7 +2218,7 @@ function renderSwing() {
     const lq=Q[s.Symbol], ltp=lq?+lq.ltp:+s.LTP, ep=+s.Entry_Price_5EMA;
     const isEntered = ["ENTERED","TP 1 HIT","TP 2 HIT","BE EXIT","SL HIT"].includes(String(s.Entry_Status).toUpperCase());
     const aiCols = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.71rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note||"—")}</td>` : "";
-    return `<tr class="${isStealthHiddenRow(s)?"stealth-blk":""}"><td class="ts-col"><b>${s.Candle_Date||s.Timestamp_IST||"—"}</b></td><td><span class="sl" onclick="openTv('${String(s.Symbol).replace(/'/g,"\\'")}','${s.Type}','D')">${s.Symbol}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${ep}</b></td><td>${stBadge(s.Entry_Status)}</td><td><b>${ltp?ltp.toFixed(2):"—"}</b></td><td>${isEntered?mvHtml(ep,ltp,s.Side):`<span class="ts-col">Wait ${ep}</span>`}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td>${s.SL}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1}</td><td>${s.TP2}</td></tr>`;
+    return `<tr class="${isStealthHiddenRow(s)?"stealth-blk":""}"><td class="ts-col"><b>${s.Candle_Date||s.Timestamp_IST||"—"}</b></td><td><span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','D')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${ep}</b></td><td>${stBadge(s.Entry_Status)}</td><td><b>${ltp?ltp.toFixed(2):"—"}</b></td><td>${isEntered?mvHtml(ep,ltp,s.Side):`<span class="ts-col">Wait ${ep}</span>`}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td>${s.SL}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1}</td><td>${s.TP2}</td></tr>`;
   }).join("") || `<tr><td colspan="${aiVis?17:15}" style="text-align:center;padding:18px;color:var(--muted)">No 1D Swing signals yet.</td></tr>`;
 }
 
@@ -2253,22 +2354,40 @@ async function saveTok() {
   } else toastMsg(j.error || "Invalid token");
 }
 async function trigScan(ev) {
-  const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"trigger_scan", event_type:ev }) });
-  toastMsg(j.message||j.error);
-  if (r.ok && j.ok) startScanPoll();
+  try {
+    const prevRun = await loadScanStatus(true);
+    prevScanRunId = prevRun ? prevRun.id : null;
+  } catch (e) { prevScanRunId = null; }
+  const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"trigger_scan", event_type:ev }) });
+  toastMsg(j.message || j.error);
+  if (r.ok && j.ok) startScanPoll(prevScanRunId);
 }
-function startScanPoll() {
-  clearInterval(scanPollTimer); scanPollLeft = 18; loadScanStatus(true);
+function startScanPoll(baselineId = prevScanRunId) {
+  clearInterval(scanPollTimer);
+  prevScanRunId = baselineId ?? null;
+  scanPollLeft = 24;
+  if (window.scanStatusBox) scanStatusBox.innerHTML = `<div class="scan-row"><b>⏳ Dispatching ${escHtml("auto_scan.yml")}...</b><span class="tag run">waiting</span></div>`;
   scanPollTimer = setInterval(async () => {
-    scanPollLeft--; const done = await loadScanStatus(true);
-    if (done || scanPollLeft <= 0) { clearInterval(scanPollTimer); scanPollTimer = null; if (done) { toastMsg("✅ Scan completed! Refreshing..."); loadData(true); } }
+    scanPollLeft--;
+    const latest = await loadScanStatus(true);
+    const isNewRun = Boolean(latest && latest.id && latest.id !== prevScanRunId);
+    const finished = Boolean(isNewRun && latest.status === "completed");
+    if (finished || scanPollLeft <= 0) {
+      clearInterval(scanPollTimer); scanPollTimer = null;
+      if (finished) {
+        if (latest.conclusion === "success") { toastMsg("✅ Scan completed! Refreshing..."); loadData(true); }
+        else { toastMsg(`⚠️ Scan ended: ${latest.conclusion || "failed"}`, 5000); }
+      } else {
+        toastMsg("Scan still running — click Scan Status shortly.");
+      }
+    }
   }, 10000);
 }
-async function loadScanStatus(retDone = false) {
-  const { j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"get_scan_status" }) });
+async function loadScanStatus(retLatest = false) {
+  const { j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"get_scan_status" }) });
   const runs = j.runs || [];
-  scanStatusBox.innerHTML = runs.slice(0,4).map(r => `<div class="scan-row"><b>${escHtml(r.name)}</b><span><span class="tag ${r.status==="completed"?(r.conclusion==="success"?"buy":"slx"):"run"}">${escHtml(r.conclusion||r.status)}</span> ${escHtml(r.updated_ist)}</span></div>`).join("") || "No runs.";
-  return retDone ? Boolean(runs.length && runs[0].status === "completed") : false;
+  scanStatusBox.innerHTML = runs.slice(0, 4).map(r => `<div class="scan-row"><b>${escHtml(r.name)}</b><span><span class="tag ${r.status === "completed" ? (r.conclusion === "success" ? "buy" : "slx") : "run"}">${escHtml(r.conclusion || r.status)}</span> ${escHtml(r.updated_ist)}</span></div>`).join("") || "No runs.";
+  return retLatest ? (runs[0] || null) : false;
 }
 
 async function clearTvSignals() { await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"clear_tv_signals" }) }); if (P) P.tv_signals=[]; renderActive(); }
@@ -2309,7 +2428,7 @@ function renderJ() {
       <td>${r.Date_IST}</td><td class="ts-col">${r.Candle_Time_IST}</td><td><b>${r.Timeframe}</b></td>
       <td><button class="tag tag-btn ${tg==="Taken"?"ga":"gc"}" onclick="toggleTradeTag('${sid}','${tg}')">${tg}</button></td>
       <td>${gradeTag(r.Setup_Grade,r.Setup_Score)}</td><td>${sec}</td>
-      <td><span class="sl" onclick="openTv('${String(r.Symbol).replace(/'/g,"\\'")}','${r.Type}','${r.Timeframe==="1D"?"D":"5"}')">${r.Symbol}↗</span></td>
+      <td><span class="sl" onclick="openTv('${safeJsArg(r.Symbol)}','${safeJsArg(r.Type)}','${r.Timeframe==="1D"?"D":"5"}')">${escHtml(r.Symbol)}↗</span></td>
       <td><span class="tag ${r.Side==="BUY"?"buy":"sell"}">${r.Side}</span></td>
       <td>${r.Signal_Price}</td><td><b>${r.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(st)}</td>
       <td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:"—"}</td>
@@ -2354,7 +2473,7 @@ tickLiveIstClock();
 setInterval(tickLiveIstClock, 1000);
 setInterval(()=>{ if (sess?.token) updBadges(); }, 30000);
 setInterval(()=>{ if (sess?.token && curMarket && (C?.live_5s_default !== false)) pollQ(); }, 5000);
-setInterval(()=>{ if (sess?.token && curMarket && !document.hidden) pollLiveOi(false); }, 60000);
+setInterval(()=>{ if (sess?.token && curMarket && !document.hidden && isMarketOpenNow(curMarket)) pollLiveOi(false); }, 60000);
 setInterval(()=>{ if (sess?.token) loadData(false); }, 60000);
 setInterval(()=>{ if (sess?.token && sess.role==="user" && !document.hidden) sendUserHeartbeat("ping"); }, 180000);
 </script>
