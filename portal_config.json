@@ -1,5 +1,5 @@
 {
-  "config_version": 1797879149487,
+  "config_version": 1797879233280,
   "sentiment_mode": "AUTO",
   "top_sectors": 5,
   "min_rvol": 3,
@@ -38,7 +38,7 @@
         "COMMODITY"
       ],
       "max_per_symbol": 1,
-      "use_filters": false,
+      "use_filters": true,
       "show_name_to_users": true,
       "be_rr": 1,
       "ema10_exit_after_be": true,
@@ -50,14 +50,11 @@
       "name": "Early Bird Strategy",
       "markets": "BOTH",
       "instruments": [
-        "STOCK",
         "INDEX",
-        "FUTURE",
-        "OPTION",
-        "COMMODITY"
+        "OPTION"
       ],
       "max_per_symbol": 1,
-      "use_filters": false,
+      "use_filters": true,
       "show_name_to_users": true,
       "be_rr": 1,
       "ema10_exit_after_be": true,
@@ -71,10 +68,11 @@
         "STOCK",
         "INDEX",
         "FUTURE",
-        "OPTION"
+        "OPTION",
+        "COMMODITY"
       ],
       "max_per_symbol": 1,
-      "use_filters": false,
+      "use_filters": true,
       "show_name_to_users": true,
       "be_rr": 1,
       "ema10_exit_after_be": true,
