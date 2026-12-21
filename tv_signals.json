@@ -1,4 +1,30 @@
 {
-  "ver": 1797821362947,
-  "signals": []
+  "ver": 1797825307566,
+  "signals": [
+    {
+      "id": "NIFTY|SELL|1797825307566",
+      "ts": 1797825307566,
+      "date_iso": "2026-12-21",
+      "Candle_IST": "21-Dec 09:25",
+      "Timestamp_IST": "21-Dec 09:25 AM IST",
+      "Symbol": "NIFTY",
+      "Raw_Symbol": "NSE:NIFTY",
+      "Type": "INDEX",
+      "Sector": "Indicator",
+      "Side": "SELL",
+      "LTP": 25607.2,
+      "Signal_Price": 25607.2,
+      "Entry_Price_5EMA": 25607.2,
+      "Entry_Status": "INDICATOR",
+      "R_Factor": 1.01,
+      "Timeframe": "5",
+      "SL": 25685.85,
+      "TP1": 25449.9,
+      "TP2": 25292.55,
+      "Setup_Grade": "TV",
+      "Setup_Score": "",
+      "Source": "TradingView Indicator",
+      "Alert_Note": "MoneyFlow Pro (v16)"
+    }
+  ]
 }
