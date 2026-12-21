@@ -925,7 +925,7 @@
         <div class="card" style="margin-bottom:0">
           <div class="ct"><span>🔑 Upstox Token &amp; Live Scanner</span><button class="ib" style="padding:4px 8px;font-size:.69rem" onclick="loadScanStatus(true)">🔄 Scan Status</button></div>
           <div id="tokInfo" style="font-size:.77rem;color:var(--muted);margin-bottom:8px">Checking...</div>
-          <textarea id="tokIn" class="ibx" rows="2" placeholder="Paste 30-day Upstox Analytics Token..."></textarea>
+          <textarea id="tokIn" class="ibx" rows="2" placeholder="Paste 1-year Upstox Analytics Token..."></textarea>
           <div class="row" style="margin-top:9px">
             <button class="btn btn-b" onclick="saveTok()">💾 Save Token</button>
             <button class="btn" onclick="trigScan('scan_5m')">⚡ Force 5M Scan</button>
@@ -1179,7 +1179,12 @@ function getBarMetric(s) {
 }
 function renderScanHealth() {
   const el = document.getElementById("scanHealthBox");
-  if (!el || sess?.role !== "admin" || !P?.health) return;
+  if (!el || sess?.role !== "admin") return;
+  if (!P?.health) {
+    el.style.display = "block";
+    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v22.7)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
+    return;
+  }
   const h = P.health;
   const errs = Array.isArray(h.errors_sample) ? h.errors_sample.filter(Boolean) : [];
   const errHtml = errs.length
@@ -1279,41 +1284,37 @@ const bar3DPlugin = {
     meta.data.forEach((bar, idx) => {
       const v = Number(vals[idx] || 0), props = bar.getProps(["x","y","base","width"], true), w = props.width || 14;
       const x1 = props.x - w / 2, x2 = props.x + w / 2, yTop = Math.min(props.y, props.base), yBot = Math.max(props.y, props.base), h = yBot - yTop;
-      const isPos = v >= 0;
-      if (v === 0) return;
-      const drawH = Math.max(h, 4);
-      const drawTop = isPos ? (yBot - drawH) : yTop;
-      const drawBot = isPos ? yBot : (yTop + drawH);
-      const isHov = idx === hovIdx, dx = Math.min(9, Math.max(4, w * 0.30)), dy = Math.min(7, Math.max(3, dx * 0.72));
+      if (h < 1.5) return;
+      const isHov = idx === hovIdx, dx = Math.min(9, Math.max(4, w * 0.30)), dy = Math.min(7, Math.max(3, dx * 0.72)), isPos = v >= 0;
       const neon = isPos ? "#00ff9d" : "#ff3864";
 
       // 3D Glass Side Face
-      ctx.beginPath(); ctx.moveTo(x2, drawTop); ctx.lineTo(x2 + dx, drawTop - dy); ctx.lineTo(x2 + dx, drawBot - dy); ctx.lineTo(x2, drawBot); ctx.closePath();
+      ctx.beginPath(); ctx.moveTo(x2, yTop); ctx.lineTo(x2 + dx, yTop - dy); ctx.lineTo(x2 + dx, yBot - dy); ctx.lineTo(x2, yBot); ctx.closePath();
       ctx.fillStyle = isPos ? (isHov ? "rgba(0,255,157,.58)" : "rgba(5,150,105,.46)") : (isHov ? "rgba(255,56,100,.58)" : "rgba(190,18,60,.46)");
       ctx.fill();
 
       // 3D Glass Top Face
-      ctx.beginPath(); ctx.moveTo(x1, drawTop); ctx.lineTo(x1 + dx, drawTop - dy); ctx.lineTo(x2 + dx, drawTop - dy); ctx.lineTo(x2, drawTop); ctx.closePath();
+      ctx.beginPath(); ctx.moveTo(x1, yTop); ctx.lineTo(x1 + dx, yTop - dy); ctx.lineTo(x2 + dx, yTop - dy); ctx.lineTo(x2, yTop); ctx.closePath();
       ctx.fillStyle = isPos ? "rgba(167,243,208,.8)" : "rgba(254,205,211,.8)";
       ctx.fill();
 
       // Front Glowing Neon-Glass Face
-      const fg = ctx.createLinearGradient(x1, drawTop, x1, drawBot);
+      const fg = ctx.createLinearGradient(x1, yTop, x1, yBot);
       fg.addColorStop(0, isPos ? "rgba(0,255,157,.74)" : "rgba(255,56,100,.38)");
       fg.addColorStop(1, isPos ? "rgba(0,240,255,.22)" : "rgba(255,56,100,.78)");
       ctx.save();
       ctx.shadowColor = neon; ctx.shadowBlur = isHov ? 18 : 10;
-      ctx.fillStyle = fg; ctx.fillRect(x1, drawTop, w, drawH);
+      ctx.fillStyle = fg; ctx.fillRect(x1, yTop, w, h);
       ctx.strokeStyle = neon; ctx.lineWidth = isHov ? 1.8 : 1.1;
-      ctx.strokeRect(x1 + 0.5, drawTop + 0.5, w - 1, Math.max(1, drawH - 1));
+      ctx.strokeRect(x1 + 0.5, yTop + 0.5, w - 1, Math.max(1, h - 1));
       ctx.restore();
 
-      // Crisp Value Label above/below top bars (and on hover)
+      // Crisp Value Label above/below top bars
       if (idx < 6 || idx >= vals.length - 3 || isHov) {
         ctx.fillStyle = isPos ? "#a7f3d0" : "#fecdd3";
         ctx.font = "700 9px -apple-system,sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(fmtBarVal(v), props.x + dx * 0.4, isPos ? (drawTop - dy - 4) : (drawBot + 11));
+        ctx.fillText(fmtBarVal(v), props.x + dx * 0.4, isPos ? (yTop - dy - 4) : (yBot + 11));
       }
     });
     ctx.restore();
@@ -2353,7 +2354,7 @@ async function saveTok() {
   if (r.ok && j.ok) {
     tokIn.value = ""; const meta = j.token_meta || { days_left: 30 };
     updTokPill({ active:true, ...meta });
-    tokInfo.innerHTML = `<span class="up">Upstox Active</span> • ${meta.updated_at_ist || "Now"} (${meta.days_left ?? 30}d left)`;
+    tokInfo.innerHTML = `<span class="up">Upstox Active</span> • ${meta.updated_at_ist || "Now"} (${meta.days_left ?? 365}d left)`;
     toastMsg(j.message || "Token saved!");
   } else toastMsg(j.error || "Invalid token");
 }
