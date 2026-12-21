@@ -811,9 +811,22 @@ async function authenticateRequest(req, body = {}) {
 }
 
 // ==================== UPSTOX QUOTES & FIXED 1M LIVE OI ====================
-function calcDaysLeft(meta) {
+function jwtExpDaysLeft(tok) {
+  try {
+    const parts = String(tok || "").split(".");
+    if (parts.length !== 3) return null;
+    const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const pad = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+    const payload = JSON.parse(Buffer.from(pad, "base64").toString("utf8"));
+    if (!payload || typeof payload.exp !== "number") return null;
+    return Math.max(0, Math.ceil((payload.exp * 1000 - Date.now()) / 86400000));
+  } catch (e) { return null; }
+}
+function calcDaysLeft(meta, rawToken = "") {
+  const jwtDays = jwtExpDaysLeft(rawToken || cachedToken?.token || "");
+  if (jwtDays !== null) return jwtDays;
   if (!meta?.updated_iso) return null;
-  const exp = new Date(meta.updated_iso).getTime() + Number(meta.validity_days || 30) * 86400000;
+  const exp = new Date(meta.updated_iso).getTime() + Number(meta.validity_days || 365) * 86400000;
   return Math.max(0, Math.ceil((exp - Date.now()) / 86400000));
 }
 async function loadToken(fresh = false) {
@@ -829,7 +842,7 @@ async function loadToken(fresh = false) {
     }
   } catch (e) {}
   const envT = (process.env.UPSTOX_ACCESS_TOKEN || "").trim();
-  if (envT) { cachedToken = { token: envT, meta: { updated_at_ist: "Vercel Env", validity_days: 30 }, ts: Date.now() }; return cachedToken; }
+  if (envT) { cachedToken = { token: envT, meta: { updated_at_ist: "Vercel Env", validity_days: 365 }, ts: Date.now() }; return cachedToken; }
   return { token: null, meta: {}, ts: Date.now() };
 }
 async function valUpstox(tok) {
@@ -1681,7 +1694,7 @@ module.exports = async (req, res) => {
 
       if (b.action === "get_journal") {
         const [rows, tok, cfg, lastPm] = await Promise.all([loadJournalCached(true), loadToken(true), loadConfig(true), loadLastPostMortem(false)]);
-        return res.status(200).json({ ok: true, rows, config: cfg, gemini_connected: Boolean(GEMINI_API_KEY), last_postmortem: lastPm || null, token_active: Boolean(tok.token), token_meta: { ...tok.meta, days_left: calcDaysLeft(tok.meta) } });
+        return res.status(200).json({ ok: true, rows, config: cfg, gemini_connected: Boolean(GEMINI_API_KEY), last_postmortem: lastPm || null, token_active: Boolean(tok.token), token_meta: { ...tok.meta, days_left: calcDaysLeft(tok.meta, tok.token) } });
       }
 
       if (b.action === "toggle_trade_tag") {
@@ -1706,9 +1719,9 @@ module.exports = async (req, res) => {
         if (!encSecret) return res.status(500).json({ ok: false, error: "ENCRYPTION_KEY or TELEGRAM_BOT_TOKEN missing in Vercel Env." });
         const nt = String(b.upstox_token || "").trim(), chk = await valUpstox(nt);
         if (!chk.ok) return res.status(400).json({ ok: false, error: chk.error });
-        const now = istNow(), v = { enc: fernetEncrypt(nt, encSecret), updated_at_ist: now.display, updated_iso: now.iso, validity_days: 30 };
+        const now = istNow(), v = { enc: fernetEncrypt(nt, encSecret), updated_at_ist: now.display, updated_iso: now.iso, validity_days: 365 };
         const pr = await ghPut(TOKEN_VAULT_FILE, JSON.stringify(v, null, 2), "Update Upstox token [skip ci]");
-        if (pr.ok) { cachedToken = { token: nt, meta: v, ts: Date.now() }; return res.status(200).json({ ok: true, message: "Token saved!", token_meta: { ...v, days_left: 30 } }); }
+        if (pr.ok) { cachedToken = { token: nt, meta: v, ts: Date.now() }; return res.status(200).json({ ok: true, message: "Token saved!", token_meta: { ...v, days_left: calcDaysLeft(v, nt) ?? 365 } }); }
         return res.status(500).json(pr);
       }
 
@@ -1804,7 +1817,7 @@ module.exports = async (req, res) => {
           admin_tg_configured: isAdmin ? Boolean(ADMIN_TG_CHAT) : undefined,
           webhook_secret_set: isAdmin ? Boolean(WEBHOOK_SECRET) : undefined,
           last_postmortem: isAdmin ? lastPm : undefined,
-          token_status: isAdmin ? { active: Boolean(tok.token), updated_at_ist: tMeta.updated_at_ist || "", updated_iso: tMeta.updated_iso || "", validity_days: Number(tMeta.validity_days || 30), days_left: calcDaysLeft(tMeta) } : undefined
+          token_status: isAdmin ? { active: Boolean(tok.token), updated_at_ist: tMeta.updated_at_ist || "", updated_iso: tMeta.updated_iso || "", validity_days: Number(tMeta.validity_days || 365), days_left: calcDaysLeft(tMeta, tok.token) } : undefined
         });
       }
 
