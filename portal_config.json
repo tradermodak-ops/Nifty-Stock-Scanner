@@ -1,5 +1,5 @@
 {
-  "config_version": 1797879099707,
+  "config_version": 1797879149487,
   "sentiment_mode": "AUTO",
   "top_sectors": 5,
   "min_rvol": 3,
@@ -15,7 +15,7 @@
   "nse_close": "15:30",
   "mcx_open": "09:00",
   "mcx_close": "23:55",
-  "tv_layout": "",
+  "tv_layout": "I2BIgPX3",
   "send_headsup_alerts": false,
   "send_status_alerts": true,
   "send_eod_summary": true,
