@@ -1,5 +1,5 @@
 {
-  "config_version": 1797878939702,
+  "config_version": 1797878977623,
   "sentiment_mode": "ALL",
   "top_sectors": 5,
   "min_rvol": 0,
@@ -93,7 +93,7 @@
       "name": "NSE Monthly",
       "market_access": "NSE",
       "days": 30,
-      "price": 499,
+      "price": 2999,
       "active": true
     },
     {
@@ -101,7 +101,7 @@
       "name": "MCX Monthly",
       "market_access": "MCX",
       "days": 30,
-      "price": 499,
+      "price": 2999,
       "active": true
     },
     {
@@ -109,7 +109,7 @@
       "name": "All Markets Monthly",
       "market_access": "BOTH",
       "days": 30,
-      "price": 799,
+      "price": 4999,
       "active": true
     },
     {
@@ -117,7 +117,7 @@
       "name": "All Markets 3-Month",
       "market_access": "BOTH",
       "days": 90,
-      "price": 1999,
+      "price": 12999,
       "active": true
     }
   ],
