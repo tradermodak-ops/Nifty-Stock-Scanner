@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "data": false
+    }
+  },
   "headers": [
     {
       "source": "/(index\\.html|sw\\.js)?",
