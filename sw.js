@@ -1,5 +1,5 @@
-// MoneyFlow Portal v22.6 — Network-First Auto-Purge Service Worker
-const CACHE_NAME = "moneyflow-v22.6";
+// MoneyFlow Portal v22.7 — Network-First Auto-Purge Service Worker
+const CACHE_NAME = "moneyflow-v22.7";
 
 self.addEventListener("install", () => { self.skipWaiting(); });
 
@@ -16,17 +16,17 @@ self.addEventListener("fetch", event => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
-  if (req.mode === "navigate" || url.pathname === "/" || url.pathname.endsWith(".html") || url.pathname.endsWith("sw.js")) {
-    event.respondWith(
-      fetch(req, { cache: "no-store" })
-        .then(res => { const c = res.clone(); caches.open(CACHE_NAME).then(ca => ca.put(req, c)).catch(() => {}); return res; })
-        .catch(() => caches.match(req))
-    );
-    return;
-  }
+
+  const isDoc = req.mode === "navigate" || url.pathname === "/" || url.pathname.endsWith(".html") || url.pathname.endsWith("sw.js");
   event.respondWith(
-    fetch(req)
-      .then(res => { const c = res.clone(); caches.open(CACHE_NAME).then(ca => ca.put(req, c)).catch(() => {}); return res; })
+    fetch(req, isDoc ? { cache: "no-store" } : undefined)
+      .then(res => {
+        if (res && res.ok && res.type === "basic") {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(ca => ca.put(req, clone)).catch(() => {});
+        }
+        return res;
+      })
       .catch(() => caches.match(req))
   );
 });
