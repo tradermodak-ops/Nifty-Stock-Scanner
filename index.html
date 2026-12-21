@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>MoneyFlow 3D v22.6 — Cyber Terminal</title>
+  <title>MoneyFlow 3D v22.7 — Cyber Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -357,6 +357,26 @@
       .oc-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.tkc{min-width:146px}.wtab-bar{display:none}
       .side-hover-zone,.side-edge-hint{display:none!important}.mob-nav{display:flex}.toast{bottom:78px;right:12px;left:12px;text-align:center}
     }
+
+    /* v22.7 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
+    .kv,.tkp,.oc-bstrike,td{font-variant-numeric:tabular-nums}
+    .bar-toggle{display:inline-flex;gap:4px;background:rgba(2,6,23,.85);padding:3px;border-radius:9px;border:1px solid rgba(0,240,255,.28)}
+    .bt-btn{border:none;background:transparent;color:#94a3b8;padding:4px 8px;border-radius:6px;font-size:.69rem;font-weight:800;cursor:pointer}
+    .bt-btn.on{background:linear-gradient(180deg,rgba(0,240,255,.28),rgba(14,116,144,.42));color:#fff;box-shadow:0 0 10px rgba(0,240,255,.35)}
+    .sig-cards{display:none;gap:10px}
+    .sig-card{background:linear-gradient(155deg,rgba(14,24,48,.94),rgba(5,10,24,.97));border:1px solid rgba(0,240,255,.32);border-radius:14px;padding:12px;box-shadow:0 6px 0 #020617}
+    .sig-card.buy{border-left:3px solid #00ff9d}
+    .sig-card.sell{border-left:3px solid #ff3864}
+    .sig-card-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+    .sig-card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:.73rem}
+    .sig-card-grid div span{display:block;font-size:.62rem;color:#94a3b8;text-transform:uppercase}
+    .health-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
+    .health-box{background:rgba(2,6,23,.82);border:1px solid rgba(0,240,255,.22);border-radius:10px;padding:8px 10px;font-size:.72rem}
+    .health-box b{display:block;font-size:.95rem;color:var(--cyan);margin-top:2px}
+    @media(max-width:760px){
+      .act-tbl-wrap.card-mode{display:none}
+      .sig-cards.card-mode{display:grid}
+    }
   </style>
 </head>
 <body>
@@ -380,7 +400,7 @@
     <img src="/icon.svg" alt="MF" class="brand-logo" style="width:52px;height:52px;margin-bottom:6px"/>
     <h1>MONEYFLOW 3D</h1>
     <div class="login-subbar">
-      <span class="pill">v22.6 Cyber 3D</span>
+      <span class="pill">v22.7 Cyber 3D</span>
       <span>Market Analytics Terminal • Created by R.Modak</span>
       <span class="pill open">🔒 SECURE SSL TERMINAL</span>
     </div>
@@ -471,7 +491,7 @@
 <!-- ==================== POST-LOGIN 3D MARKET HUB ==================== -->
 <div id="marketHub" class="hub-wrap" style="display:none">
   <div class="hub-topstrip">
-    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PORTAL v22.6 CYBER 3D</b></div>
+    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PORTAL v22.7 CYBER 3D</b></div>
     <div class="row"><span class="pill open">● LIVE 5s</span><span id="hubClock" class="clock-pill">🕒 --:--:-- IST</span><span class="pill">🔒 SESSION SECURE</span></div>
   </div>
 
@@ -540,7 +560,7 @@
     </div>
   </div>
 
-  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Portal v22.6 Cyber 3D • All Systems Operational • Created by R.Modak, Chandrakona Town</div>
+  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Portal v22.7 Cyber 3D • All Systems Operational • Created by R.Modak, Chandrakona Town</div>
 </div>
 
 <!-- ==================== AUTO-HIDE SIDE MENU ==================== -->
@@ -554,11 +574,12 @@
     <button class="snav-btn" data-tab="active" onclick="swTab('active',this)"><span>⚡ Active Signal (5M)</span><span id="cAct" class="sn-cnt">0</span></button>
     <button class="snav-btn" data-tab="swing" onclick="swTab('swing',this)"><span>🚀 Swing Signal (1D)</span><span id="cSwg" class="sn-cnt">0</span></button>
     <button class="snav-btn" data-tab="oc" onclick="swTab('oc',this)"><span>📐 Option Chain</span><span id="cOc" class="sn-cnt">0</span></button>
+    <button class="snav-btn" data-tab="hist" onclick="swTab('hist',this)"><span>📜 Signal History</span><span id="cHist" class="sn-cnt">0</span></button>
     <button class="snav-btn" id="adminTabBtn" data-tab="admin" style="display:none" onclick="swTab('admin',this)"><span>⚙️ Admin &amp; Journal</span><span id="cPendReq" class="sn-cnt" style="display:none;color:#00ff9d;border-color:#00ff9d">0</span></button>
   </nav>
   <button id="snChangePw" class="ib" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();openPwModal()">🔑 Change Password</button>
   <button id="snSwitchMkt" class="ib swm" style="display:none;justify-content:center;width:100%" onclick="openMarketHub()">🔄 Switch Market Hub</button>
-  <div class="sn-foot">MoneyFlow v22.6 • Created by R.Modak</div>
+  <div class="sn-foot">MoneyFlow v22.7 • Created by R.Modak</div>
 </aside>
 
 <!-- ==================== MOBILE BOTTOM BAR ==================== -->
@@ -567,6 +588,7 @@
   <button class="mob-btn" data-tab="active" onclick="swTab('active')"><span class="mi">⚡</span><span>5M Sig</span><span id="mcAct" class="mb">0</span></button>
   <button class="mob-btn" data-tab="swing" onclick="swTab('swing')"><span class="mi">🚀</span><span>1D Swg</span><span id="mcSwg" class="mb">0</span></button>
   <button class="mob-btn" data-tab="oc" onclick="swTab('oc')"><span class="mi">📐</span><span>Chain</span><span id="mcOc" class="mb">0</span></button>
+  <button class="mob-btn" data-tab="hist" onclick="swTab('hist')"><span class="mi">📜</span><span>History</span></button>
   <button class="mob-btn" id="mobAdminBtn" data-tab="admin" style="display:none" onclick="swTab('admin')"><span class="mi">⚙️</span><span>Admin</span></button>
 </nav>
 
@@ -604,6 +626,7 @@
     <button class="wtab" data-tab="active" onclick="swTab('active')"><span>⚡ Active Signals (5M)</span><span id="wcAct" class="wc">0</span></button>
     <button class="wtab" data-tab="swing" onclick="swTab('swing')"><span>🚀 1D Swing Signals</span><span id="wcSwg" class="wc">0</span></button>
     <button class="wtab" data-tab="oc" onclick="swTab('oc')"><span>📐 Option Chain 3D</span><span id="wcOc" class="wc">0</span></button>
+    <button class="wtab" data-tab="hist" onclick="swTab('hist')"><span>📜 Signal History</span><span id="wcHist" class="wc">0</span></button>
     <button class="wtab" id="wtAdminBtn" data-tab="admin" style="display:none" onclick="swTab('admin')"><span>⚙️ Admin &amp; Journal</span><span id="wcPendReq" class="wc" style="display:none;color:#00ff9d;border-color:#00ff9d">0</span></button>
   </div>
 
@@ -699,7 +722,7 @@
           </div>
         </div>
         <div class="card">
-          <div class="ct"><span>📊 Net Sector Money Flow (₹ Cr) — 3D Neon-Glass Bars</span><span style="font-size:.71rem;color:var(--muted)">Click any 3D bar for stocks</span></div>
+          <div class="ct"><span>📊 Net Sector Money Flow — 3D Glass Bars</span><div class="bar-toggle"><button id="bmFlow" class="bt-btn on" onclick="setBarMode('flow')">₹ Cr</button><button id="bmChg" class="bt-btn" onclick="setBarMode('chg')">Avg %</button><button id="bmPer" class="bt-btn" onclick="setBarMode('per')">₹/Stk</button></div></div>
           <div style="height:330px"><canvas id="secChart"></canvas></div>
         </div>
       </div>
@@ -774,7 +797,8 @@
         <button id="chipAiBlk" class="chip ai-ch" data-chip="aiBlk" style="display:none" onclick="toggleChip('aiBlk',this)">🚫 Stealth Hidden</button>
         <button class="chip clr" id="clrChipsBtn" style="display:none" onclick="clearAllChips()">✕ Reset Filters</button>
       </div>
-      <div class="tw"><table><thead><tr>
+      <div id="actCards" class="sig-cards card-mode"></div>
+      <div class="tw act-tbl-wrap card-mode"><table><thead><tr>
         <th onclick="setSort('act','Created_TS')">Time Stamp (IST)</th><th onclick="setSort('act','Symbol')">Symbol</th>
         <th onclick="setSort('act','Type')">Type</th><th onclick="setSort('act','Setup_Score')">Grade</th>
         <th id="thActAi1" style="display:none;color:#d8b4fe" onclick="setSort('act','AI_Win_Prob')">🤖 AI Win %</th>
@@ -837,6 +861,32 @@
     </div>
   </section>
 
+
+  <!-- ==================== TAB 4B: READ-ONLY SIGNAL HISTORY (v22.7) ==================== -->
+  <section id="tab-hist" class="tp">
+    <div class="card">
+      <div class="ct">
+        <span>📜 Signal History — Read-Only Archive</span>
+        <div class="row">
+          <input id="qHist" class="srch" placeholder="Search symbol / sector..." oninput="renderHistory()"/>
+          <select id="hfTf" class="ib" onchange="loadSignalHistory(false)"><option value="ALL">All TF</option><option value="5M">5M Active</option><option value="1D">1D Swing</option></select>
+          <select id="hfDays" class="ib" onchange="loadSignalHistory(false)"><option value="7">Last 7 Days</option><option value="15">Last 15 Days</option><option value="30" selected>Last 30 Days</option><option value="999">All</option></select>
+          <button class="ib" onclick="loadSignalHistory(true)">🔄 Refresh</button>
+        </div>
+      </div>
+      <div class="g4" style="margin-bottom:10px">
+        <div class="kpi"><div class="kl">Total Signals</div><div id="hTot" class="kv">0</div></div>
+        <div class="kpi"><div class="kl">TP / EMA10 Exits</div><div id="hTp" class="kv up">0</div></div>
+        <div class="kpi"><div class="kl">SL Hits</div><div id="hSl" class="kv dn">0</div></div>
+        <div class="kpi"><div class="kl">Win Rate</div><div id="hWr" class="kv" style="color:var(--cyan)">0%</div></div>
+      </div>
+      <div class="tw"><table><thead><tr>
+        <th>Date</th><th>Time</th><th>TF</th><th>Symbol</th><th>Side</th><th>Grade</th><th>Sector</th>
+        <th>Entry</th><th>SL (Init)</th><th>TP 1</th><th>TP 2</th><th>Status</th><th>Max Move</th><th>EOD P&amp;L</th><th>RVOL</th><th>Strategy</th>
+      </tr></thead><tbody id="histBody"></tbody></table></div>
+    </div>
+  </section>
+
   <!-- ==================== TAB 5: ADMIN & JOURNAL (8-BUTTON CLEAN SYSTEM) ==================== -->
   <section id="tab-admin" class="tp">
     <div id="unmappedBox" style="display:none"></div>
@@ -882,6 +932,7 @@
             <button class="btn" onclick="trigScan('scan_1h_nse')">🚀 Force 1D Swing</button>
           </div>
           <div id="scanStatusBox" class="scan-box">Click 🔄 Scan Status to check GitHub Actions.</div>
+          <div id="scanHealthBox" class="scan-box" style="margin-top:8px;display:none"></div>
         </div>
         <div class="card" style="margin-bottom:0">
           <div class="ct"><span>📊 Journal Analytics</span><div class="row"><button class="btn" onclick="loadJ()">🔄</button><button class="btn" onclick="swAdm('journal')">📓 Full Table</button><button class="btn" onclick="expJ()">📥 CSV</button><button class="btn btn-r" onclick="clrJ()">🗑️</button></div></div>
@@ -1005,7 +1056,7 @@
         <div style="padding-top:8px;border-top:1px solid rgba(0,240,255,.18)">
           <div class="ct" style="margin-bottom:4px;font-size:.82rem"><span>📡 TradingView Webhook Endpoint &amp; JSON Template</span><div class="row"><button class="ib" style="padding:4px 8px;font-size:.7rem" onclick="copyTextEl('whUrlBox','Webhook URL copied!')">📋 Copy URL</button><button class="ib" style="padding:4px 8px;font-size:.7rem" onclick="copyTextEl('whPayloadBox','JSON Payload copied!')">📋 Copy JSON</button></div></div>
           <div id="whUrlBox" class="wh-code"></div>
-          <div id="whPayloadBox" class="wh-code" style="color:#bae6fd">{"secret":"YOUR_ADMIN_PIN","symbol":"{{ticker}}","side":"BUY","price":"{{close}}","tf":"5m","note":"TV Alert"}</div>
+          <div id="whPayloadBox" class="wh-code" style="color:#bae6fd">{"secret":"YOUR_WEBHOOK_SECRET","symbol":"{{ticker}}","side":"BUY","price":"{{close}}","tf":"5m","note":"TV Alert"}</div>
         </div>
       </div>
     </div>
@@ -1072,7 +1123,7 @@
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Portal v22.6 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
+  <footer class="foot">MoneyFlow Portal v22.7 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
 </div>
 <div id="toast" class="toast"></div>
 <script>
@@ -1082,7 +1133,7 @@ let loginMode = "user", suType = "NEW", pubPlans = null, selPlanId = "", applied
 let adminPlans = [], adminCoupons = [], adminStrats = {}, adminUsersCache = [], adminReqsCache = [];
 let P = null, Q = {}, PQ = {}, C = null, lastCfgVer = 0, lastTvVer = 0, admFormHydrated = false;
 let drillSec = null, drillMode = "SECTOR", lastTkSig = "", qLoaded = false, lastTickIst = "--";
-let J = [], secChart = null, mfTrendChart = null, donut = null, curSecs = [], selectedOcSym = "", sideCloseTimer = null;
+let J = [], H = [], barMode = "flow", prevScanRunId = null, secChart = null, mfTrendChart = null, donut = null, curSecs = [], selectedOcSym = "", sideCloseTimer = null;
 let actTypeTab = "ALL", actChips = { topGrade:false, entered:false, last15:false, itmOtm:false, aiPass:false, aiBlk:false };
 let voiceEnabled = localStorage.getItem("mf_voice17") === "1";
 let notifEnabled = localStorage.getItem("mf_notif22") === "1";
@@ -1196,7 +1247,7 @@ function isMcxItem(it) {
 }
 function isMcxOc(k, v) { return String(v?.category||"").toUpperCase() === "MCX" || String(k||"").toUpperCase().includes("(MCX)"); }
 function getMarketAccess() { return sess?.role === "admin" ? "BOTH" : (sess?.market_access || "BOTH"); }
-function getTabLabel(n) { return n==="sector" ? (curMarket==="MCX"?"🛢️ MCX Dashboard":"💰 Smart Money Flow") : n==="active" ? "⚡ Active Signal (5M)" : n==="swing" ? "🚀 Swing Signal (1D)" : n==="oc" ? "📐 Option Chain" : "⚙️ Admin & Journal"; }
+function getTabLabel(n) { return n==="sector" ? (curMarket==="MCX"?"🛢️ MCX Dashboard":"💰 Smart Money Flow") : n==="active" ? "⚡ Active Signal (5M)" : n==="swing" ? "🚀 Swing Signal (1D)" : n==="oc" ? "📐 Option Chain" : n==="hist" ? "📜 Signal History" : "⚙️ Admin & Journal"; }
 const toastMsg = (m, ms = 3500) => { toast.textContent = m; toast.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => toast.style.display = "none", ms); };
 const escHtml = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" })[m]);
 const waUrl = (ph, msg) => { let d = String(ph||"").replace(/\D/g,""); if (!d) return ""; if (d.length === 10) d = "91" + d; return `https://wa.me/${d}?text=${encodeURIComponent(msg)}`; };
@@ -1204,7 +1255,8 @@ const fmtDur = mins => { const m = Math.max(0, Math.round(Number(mins||0))); if 
 const fmtShortOi = v => { const n = Math.abs(Number(v||0)); return n>=1e7?(n/1e7).toFixed(2)+"Cr":n>=1e5?(n/1e5).toFixed(1)+"L":n>=1e3?(n/1e3).toFixed(1)+"K":String(Math.round(n)); };
 const fmtCr = v => Number(v || 0).toLocaleString("en-IN", { maximumFractionDigits: 1 });
 const fmtOi = v => { const n = Number(v||0); return (n>0?"+":"") + n.toLocaleString("en-IN"); };
-const tvSym = (s, t) => { const u = String(s||"").trim().toUpperCase(); if (TVM[u]) return TVM[u]; if (u.includes("(MCX)") || t === "COMMODITY") return `MCX:${u.replace("(MCX)","").trim().split(/\s+/)[0]}1!`; return "NSE:" + u.replace(/[&-]/g,"_"); };
+const tvSym = (s, t) => { const u = String(s||"").trim().toUpperCase(); if (TVM[u]) return TVM[u]; if (t === "OPTION" || /\s+(CE|PE)(\s|$)/.test(u)) { const base = u.replace("(MCX)","").trim().split(/\s+/)[0]; if (u.includes("(MCX)")) return `MCX:${base}1!`; if (TVM[base]) return TVM[base]; if (base==="NIFTY") return "NSE:NIFTY"; if (base==="BANKNIFTY") return "NSE:BANKNIFTY"; if (base==="FINNIFTY") return "NSE:CNXFINANCE"; if (base==="MIDCAP") return "NSE:NIFTY_MID_SELECT"; return "NSE:" + base.replace(/[&-]/g,"_"); }
+  if (u.includes("(MCX)") || t === "COMMODITY") return `MCX:${u.replace("(MCX)","").trim().split(/\s+/)[0]}1!`; return "NSE:" + u.replace(/[&-]/g,"_"); };
 const openTv = (s, t, iv="5") => { const l = (C?.tv_layout||"").trim().replace(/^\/|\/$/g,""); window.open(`${l?`https://www.tradingview.com/chart/${l}/`:"https://www.tradingview.com/chart/"}?symbol=${encodeURIComponent(tvSym(s,t))}&interval=${iv}`,"_blank","noopener,noreferrer"); };
 const gradeTag = (g, sc) => { const x = String(g||"").toUpperCase(); return !x ? "—" : x==="TV" ? `<span class="tag tv">TV LIVE</span>` : `<span class="tag ${x==="A+"?"ga":(x==="A"?"gb":"gc")}">${x} ${sc||""}</span>`; };
 const typeTag = t => { const u = String(t||"STOCK").toUpperCase(); return `<span class="tag ${u==="OPTION"?"tv":(u==="COMMODITY"?"mcx":(u==="INDEX"?"gb":(u==="FUTURE"?"run":"gc")))}">${u}</span>`; };
@@ -1521,7 +1573,7 @@ async function doLogin() {
   } catch (e) { loginErr.textContent = "Network error."; }
 }
 async function logout(msg="", notify=true) {
-  const pt=sess?.token, pr=sess?.role; sess=null; P=null; J=[]; Q={}; C=null; curMarket=""; hydratedOnce=false; admFormHydrated=false;
+  const pt=sess?.token, pr=sess?.role; sess=null; P=null; J=[]; H=[]; Q={}; C=null; prevScanRunId=null; curMarket=""; hydratedOnce=false; admFormHydrated=false;
   clearInterval(scanPollTimer); scanPollTimer=null;
   sessionStorage.removeItem("mf_sess16"); sessionStorage.removeItem("mf_mkt20"); closeSideNav();
   sideHoverZone.style.display="none"; sideEdgeHint.style.display="none"; mobNav.style.display="none";
@@ -1612,9 +1664,9 @@ function renderUnmappedAlert() {
   const unm = Array.isArray(P.unmapped_others) ? P.unmapped_others : [];
   unmappedBox.style.display = "block";
   unmappedBox.innerHTML = !unm.length
-    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v22.6</span></div>`
+    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v22.7</span></div>`
     : `<div class="unmap-bar warn"><span>⚠️ <b>Unmapped F&amp;O Stocks (${unm.length}):</b> <code>${escHtml(unm.join(", "))}</code></span><span>Map in SECTOR_STOCKS</span></div>`;
-  if (window.whUrlBox) whUrlBox.textContent = `${location.origin}/api/portal?action=tv_webhook&secret=YOUR_ADMIN_PIN`;
+  if (window.whUrlBox) whUrlBox.textContent = `${location.origin}/api/portal?action=tv_webhook&secret=YOUR_WEBHOOK_SECRET`;
 }
 function syncAiControlPreview() { if (sess?.role !== "admin") return; btnRunPm.disabled = !aPmEn.checked; pmOffHint.style.display = aPmEn.checked ? "none" : "block"; }
 function renderAiBrainPanel() {
@@ -1713,7 +1765,7 @@ async function loadData(manual = false) {
     if (j.tv_ver != null) lastTvVer = j.tv_ver;
     lastScanTime.textContent = j.ready ? `Last Scan: ${j.updated_at_ist||"--"}` : "Waiting for scan...";
     if (sess.role==="admin") {
-      updTokPill(j.token_status); renderTgAdminStatus(); renderUnmappedAlert(); renderAiBrainPanel();
+      updTokPill(j.token_status); renderTgAdminStatus(); renderUnmappedAlert(); renderAiBrainPanel(); renderScanHealth();
       if (j.last_postmortem && !lastPmRaw) renderSavedPostMortem(j.last_postmortem);
     }
     if (!drillSec && j.sectors?.length) drillSec = j.sectors[0].Sector;
@@ -1787,10 +1839,17 @@ function renderTk() {
 }
 
 // --- MCX 6-CARD CYBER MATRIX WITH INLINE SPARKLINE ---
-function mcxSparkSvg(up) {
-  const pts = up ? "4,34 22,26 40,30 58,18 76,22 98,8" : "4,10 22,18 40,14 58,26 76,22 98,35";
+function mcxSparkSvg(up, arr) {
+  let pts = "";
+  if (Array.isArray(arr) && arr.length >= 2) {
+    const mn = Math.min(...arr), mx = Math.max(...arr), rng = (mx - mn) || 1;
+    pts = arr.map((v, i) => `${(4 + (i / (arr.length - 1)) * 94).toFixed(1)},${(35 - ((v - mn) / rng) * 27).toFixed(1)}`).join(" ");
+    up = arr[arr.length - 1] >= arr[0];
+  } else {
+    pts = up ? "4,34 22,26 40,30 58,18 76,22 98,8" : "4,10 22,18 40,14 58,26 76,22 98,35";
+  }
   const col = up ? "#00ff9d" : "#ff3864", area = "4,40 " + pts + " 98,40";
-  return `<svg class="mcx-spark" viewBox="0 0 102 42" fill="none"><polygon points="${area}" fill="${col}" opacity="0.14"/><polyline points="${pts}" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg class="mcx-spark" viewBox="0 0 102 42" fill="none"><polygon points="${area}" fill="${col}" opacity="0.16"/><polyline points="${pts}" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 function renderMcxDashboard() {
   if (!P || curMarket !== "MCX") return;
@@ -1811,7 +1870,7 @@ function renderMcxDashboard() {
           <div class="${isUp?"up":"dn"}" style="font-size:.78rem;font-weight:700;margin-top:2px">${q?(ch>=0?"▲ +":"▼ ")+ch.toFixed(2)+"%":(oc?`PCR ${oc.pcr} • MP ${oc.max_pain}`:"Syncing...")}</div>
           <div style="font-size:.64rem;color:var(--muted);margin-top:4px">${q?`Live • ${st}`:(oc?.timestamp_ist||"—")}</div>
         </div>
-        ${mcxSparkSvg(isUp)}
+        ${mcxSparkSvg(isUp, P?.mcx_history?.[w.sym])}
       </div>
     </div>`;
   }).join("");
@@ -1874,13 +1933,13 @@ function renderAll() {
         <div class="ht-head"><b style="font-size:.79rem">${escHtml(s.Sector)}</b><span class="ht-bias ${isBu?"bu":"be"}">${isBu?"▲ BULLISH":"▼ BEARISH"}</span></div>
         <div style="font-size:.96rem;font-weight:800;margin-top:4px">₹${isBu?"+":""}${nf.toFixed(1)} Cr</div>
         <div style="font-size:.69rem;opacity:.92;margin-top:2px">Avg ${(+s.Avg_Chg_Pct||0)>=0?"+":""}${(+s.Avg_Chg_Pct||0).toFixed(2)}% • RVOL ${(+s.Avg_RVOL||0).toFixed(1)}x</div>
-        <div style="font-size:.69rem;margin-top:2px"><b>★ ${escHtml(s.Top_Leader||"")}</b></div>
+        <div style="font-size:.69rem;margin-top:2px"><b>${s.Top_Leader_Bias==="DRAG"?"▼ Drag: ":"★ "}${escHtml(s.Top_Leader||"")}</b></div>
         ${f15!==null?`<div class="fresh15 ${f15>0?"up":(f15<0?"dn":"fl")}">${f15>0?"▲ +":(f15<0?"▼ ":"• ")}₹${Math.abs(f15).toFixed(1)} Cr (15m Fresh)</div>`:""}
       </div>`;
     }).join("");
 
     // NEON-GLASS 3D SECTOR BAR CHART WITH SHORT NON-CLIPPING LABELS
-    const lbls = secs.map(s=>shortSec(s.Sector)), vals = secs.map(s=>+s.Net_Money_Flow_Cr||0), gb = vals.map(v=>v>=0?"rgba(0,255,157,0.01)":"rgba(255,56,100,0.01)");
+    const lbls = secs.map(s=>shortSec(s.Sector)), vals = secs.map(getBarMetric), gb = vals.map(v=>v>=0?"rgba(0,255,157,0.01)":"rgba(255,56,100,0.01)");
     if (secChart) { secChart.data.labels=lbls; secChart.data.datasets[0].data=vals; secChart.data.datasets[0].backgroundColor=gb; secChart.update("none"); }
     else {
       const cv = document.getElementById("secChart");
@@ -1890,7 +1949,7 @@ function renderAll() {
           responsive:true, maintainAspectRatio:false, layout:{ padding:{ top:26, right:16, bottom:10, left:4 } },
           onHover:(e, els, ch) => { e.native.target.style.cursor = els.length ? "pointer" : "default"; const i = els.length ? els[0].index : -1; if (ch._hoveredIdx !== i) { ch._hoveredIdx = i; ch.draw(); } },
           onClick:(e, els) => { if (els.length && curSecs[els[0].index]) jumpSec(curSecs[els[0].index].Sector); },
-          plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ title:items => curSecs[items[0]?.dataIndex]?.Sector || items[0]?.label || "", label:c => ` Net Flow: ₹${c.parsed.y>=0?"+":""}${Number(c.parsed.y).toFixed(2)} Cr` } } },
+          plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ title:items => curSecs[items[0]?.dataIndex]?.Sector || items[0]?.label || "", label:c => barMode==="chg" ? ` Avg Chg: ${c.parsed.y>=0?"+":""}${Number(c.parsed.y).toFixed(2)}%` : barMode==="per" ? ` Per Stock: ₹${c.parsed.y>=0?"+":""}${Number(c.parsed.y).toFixed(2)} Cr` : ` Net Flow: ₹${c.parsed.y>=0?"+":""}${Number(c.parsed.y).toFixed(2)} Cr` } } },
           scales:{ x:{ ticks:{ color:"#cbd5e1", font:{ size:10, weight:"600" }, maxRotation:42, minRotation:30, autoSkip:false }, grid:{ display:false } }, y:{ ticks:{ color:"#94a3b8", font:{ size:10 } }, grid:{ color:"rgba(0,240,255,.1)" } } }
         },
         plugins:[bar3DPlugin]
@@ -2015,6 +2074,23 @@ function renderActive() {
   if (aiVis && actChips.aiPass) base=base.filter(x=>x.AI_Win_Prob!=null&&Number(x.AI_Win_Prob)>=Number(C.ai_min_win_prob??55));
   if (aiVis && actChips.aiBlk) base=base.filter(isStealthHiddenRow);
   const list = sortArr(base,"act");
+  const actCardsEl = document.getElementById("actCards");
+  if (actCardsEl) {
+    actCardsEl.innerHTML = list.map(s => {
+      const lq = Q[s.Symbol], isBuy = s.Side === "BUY";
+      return `<div class="sig-card ${isBuy?"buy":"sell"}">
+        <div class="sig-card-hd"><span class="sl" onclick="openTv('${String(s.Symbol).replace(/'/g,"\'")}','${s.Type}','5')"><b>${escHtml(s.Symbol)}↗</b></span><span><span class="tag ${isBuy?"buy":"sell"}">${s.Side}</span> ${gradeTag(s.Setup_Grade,s.Setup_Score)}</span></div>
+        <div class="sig-card-grid">
+          <div><span>Entry</span><b>${s.Entry_Price_5EMA||"—"}</b></div>
+          <div><span>SL</span><b>${s.SL||"—"}</b></div>
+          <div><span>TP 1</span><b>${s.TP1||"—"}</b></div>
+          <div><span>Live LTP</span><b>${lq?`₹${(+lq.ltp).toFixed(2)}`:(s.LTP||"—")}</b></div>
+          <div><span>Status</span>${stBadge(s.Entry_Status)}</div>
+          <div><span>Time</span><b class="ts-col">${s.Timestamp_IST||"—"}</b></div>
+        </div>
+      </div>`;
+    }).join("") || `<div style="text-align:center;color:var(--muted);padding:14px">No ${curMarket} strategy signals match filters.</div>`;
+  }
   const buC = unified.filter(x=>x.Side==="BUY").length, beC = unified.length - buC;
   cAct.textContent = mcAct.textContent = wcAct.textContent = `${unified.length}`;
   if (curMarket==="NSE") { kAct.textContent = `${unified.length} Active`; kActSub.textContent = `${buC} Bullish • ${beC} Bearish`; }
@@ -2109,7 +2185,7 @@ async function saveGlobalConfig() {
     trial_enabled:gTrialEn.checked, trial_require_tg_otp:gTrialOtp.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
     ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:aPmLang.value
   };
-  toastMsg("Saving v22.6 config...");
+  toastMsg("Saving v22.7 config...");
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_config", config }) });
   if (r.ok && j.ok) { C=j.config; lastCfgVer=C.config_version; populateAdminConfigForm(true); renderBanners(); renderAll(); toastMsg("✅ Saved & synced globally!"); }
   else toastMsg("Error: " + (j.error||"Failed"));
@@ -2224,7 +2300,7 @@ function renderJ() {
     const st=String(r.Entry_Status||""), tg=r.Trade_Tag||"Paper", sid=String(r.Signal_ID||"").replace(/'/g,"\\'");
     const isE = ["ENTERED","TP 1 HIT","TP 2 HIT","SL HIT","BE EXIT","EMA10 EXIT","EOD CLOSED"].includes(st);
     const pnl = r.EOD_PnL_Pts!=="" && r.EOD_PnL_Pts!=null ? Number(r.EOD_PnL_Pts) : null;
-    const ep = r.Entry_Price_5EMA ? +r.Entry_Price_5EMA : +r.Signal_Price, rk = Math.abs(ep - +r.SL), mv = parseFloat(r.Max_Move_Pts);
+    const ep = r.Entry_Price_5EMA ? +r.Entry_Price_5EMA : +r.Signal_Price, rk = Math.abs(ep - +(r.Initial_SL || r.SL)), mv = parseFloat(r.Max_Move_Pts);
     if (isE) ent++; if (st.includes("TP") || st==="EMA10 EXIT") tp++; if (st==="SL HIT") sl++;
     if (isE && rk > 0 && !isNaN(mv)) { rrSum += mv / rk; rrN++; }
     const sec = r.Sector || "Others"; sp[sec] = sp[sec] || { s:0,e:0,tp:0,sl:0,mvs:[] }; sp[sec].s++; if (isE) sp[sec].e++; if (st.includes("TP")||st==="EMA10 EXIT") sp[sec].tp++; if (st==="SL HIT") sp[sec].sl++; if (!isNaN(mv)) sp[sec].mvs.push(mv);
@@ -2261,15 +2337,16 @@ function swTab(n, btn) {
   document.querySelector(`.mob-btn[data-tab="${n}"]`)?.classList.add("on");
   document.querySelector(`.wtab[data-tab="${n}"]`)?.classList.add("on");
   curTabBadge.textContent=getTabLabel(n); closeSideNav();
-  if (n==="admin" && sess?.role==="admin") { populateAdminConfigForm(false); refreshAdminDash(); loadScanStatus(false); if (!J.length) loadJ(); }
+  if (n==="admin" && sess?.role==="admin") { populateAdminConfigForm(false); refreshAdminDash(); loadScanStatus(false); renderScanHealth(); if (!J.length) loadJ(); }
   if (n==="oc") renderOcControls();
+  if (n==="hist") loadSignalHistory(false);
   if (n==="sector" && curMarket==="NSE") setTimeout(() => { secChart?.resize(); mfTrendChart?.resize(); }, 60);
   bind3DTilt();
 }
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=22.6",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=22.7",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 bind3DTilt();
 if (sess?.token) afterLoginFlow();
@@ -2277,9 +2354,9 @@ tickLiveIstClock();
 setInterval(tickLiveIstClock, 1000);
 setInterval(()=>{ if (sess?.token) updBadges(); }, 30000);
 setInterval(()=>{ if (sess?.token && curMarket && (C?.live_5s_default !== false)) pollQ(); }, 5000);
-setInterval(()=>{ if (sess?.token && curMarket) pollLiveOi(false); }, 60000);
+setInterval(()=>{ if (sess?.token && curMarket && !document.hidden) pollLiveOi(false); }, 60000);
 setInterval(()=>{ if (sess?.token) loadData(false); }, 60000);
-setInterval(()=>{ if (sess?.token && sess.role==="user" && !document.hidden) sendUserHeartbeat("ping"); }, 600000);
+setInterval(()=>{ if (sess?.token && sess.role==="user" && !document.hidden) sendUserHeartbeat("ping"); }, 180000);
 </script>
 </body>
 </html>
