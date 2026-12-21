@@ -1,7 +1,7 @@
 {
   "version": "22.6",
   "ready": true,
-  "updated_at_ist": "21-Dec-2026 09:46 PM IST",
+  "updated_at_ist": "21-Dec-2026 09:51 PM IST",
   "date_iso": "2026-12-21",
   "sectors": [
     {
@@ -106,7 +106,7 @@
       "Avg_Chg_Pct": -0.45,
       "Avg_RVOL": 0.95,
       "Top_Leader": "BOSCHLTD",
-      "Fresh_15m_Cr": 0.0
+      "Fresh_15m_Cr": 227.12
     },
     {
       "Sector": "Financial Services",
@@ -511,6 +511,10 @@
     {
       "time": "21:46",
       "bull_pct": 2.4
+    },
+    {
+      "time": "21:51",
+      "bull_pct": 2.4
     }
   ],
   "sector_flow_history": [
@@ -733,6 +737,28 @@
         "Realty": 2.12,
         "Cement": -45.6
       }
+    },
+    {
+      "ts": 1797870101007,
+      "flows": {
+        "Infra & Capital Goods": -3363.57,
+        "Financial Services": -226.31,
+        "Private Bank": -542.21,
+        "Consumer & Retail": -116.17,
+        "Telecom": 44.19,
+        "Consumer Durables": -96.09,
+        "Pharma & Health": -184.0,
+        "IT": 48.84,
+        "PSU Bank": -258.52,
+        "Auto": -223.63,
+        "Metal & Mining": -72.36,
+        "FMCG": -63.63,
+        "Energy & Power": -115.59,
+        "Chemicals": 27.33,
+        "Oil & Gas": 6.64,
+        "Realty": 2.12,
+        "Cement": -45.6
+      }
     }
   ],
   "stock_flows": [
@@ -745,7 +771,7 @@
       "Turnover_Cr": 17603.62,
       "Net_Flow_Cr": -3608.72,
       "Volume": 77918444,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "HAL",
@@ -756,7 +782,7 @@
       "Turnover_Cr": 2364.0,
       "Net_Flow_Cr": 257.49,
       "Volume": 4049691,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BSE",
@@ -767,7 +793,7 @@
       "Turnover_Cr": 1853.27,
       "Net_Flow_Cr": -91.43,
       "Volume": 4296209,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "HDFCBANK",
@@ -778,7 +804,7 @@
       "Turnover_Cr": 1495.88,
       "Net_Flow_Cr": -268.87,
       "Volume": 17147160,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ICICIBANK",
@@ -789,7 +815,7 @@
       "Turnover_Cr": 1490.15,
       "Net_Flow_Cr": -123.56,
       "Volume": 9153531,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ETERNAL",
@@ -800,7 +826,7 @@
       "Turnover_Cr": 1132.36,
       "Net_Flow_Cr": -122.64,
       "Volume": 28124676,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BHARTIARTL",
@@ -811,7 +837,7 @@
       "Turnover_Cr": 1031.12,
       "Net_Flow_Cr": 52.35,
       "Volume": 5136167,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "KALYANKJIL",
@@ -822,7 +848,7 @@
       "Turnover_Cr": 987.45,
       "Net_Flow_Cr": -121.27,
       "Volume": 14365161,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "DRREDDY",
@@ -833,7 +859,7 @@
       "Turnover_Cr": 960.14,
       "Net_Flow_Cr": -60.52,
       "Volume": 7212482,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "DATAPATTNS",
@@ -844,7 +870,7 @@
       "Turnover_Cr": 842.65,
       "Net_Flow_Cr": 73.37,
       "Volume": 1618671,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "KOTAKBANK",
@@ -855,7 +881,7 @@
       "Turnover_Cr": 732.98,
       "Net_Flow_Cr": 5.1,
       "Volume": 14077167,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "LT",
@@ -866,7 +892,7 @@
       "Turnover_Cr": 635.55,
       "Net_Flow_Cr": -52.85,
       "Volume": 1478973,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "GLENMARK",
@@ -877,7 +903,7 @@
       "Turnover_Cr": 623.98,
       "Net_Flow_Cr": 43.8,
       "Volume": 1898302,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "CROMPTON",
@@ -888,7 +914,7 @@
       "Turnover_Cr": 593.6,
       "Net_Flow_Cr": 47.76,
       "Volume": 26665436,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "INFY",
@@ -899,7 +925,7 @@
       "Turnover_Cr": 535.53,
       "Net_Flow_Cr": 43.56,
       "Volume": 4806823,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "MAHABANK",
@@ -910,7 +936,7 @@
       "Turnover_Cr": 534.79,
       "Net_Flow_Cr": -15.19,
       "Volume": 60008817,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BOSCHLTD",
@@ -921,7 +947,7 @@
       "Turnover_Cr": 507.58,
       "Net_Flow_Cr": -131.51,
       "Volume": 88914,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "APOLLOHOSP",
@@ -932,7 +958,7 @@
       "Turnover_Cr": 499.32,
       "Net_Flow_Cr": -14.59,
       "Volume": 520209,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "CUB",
@@ -943,7 +969,7 @@
       "Turnover_Cr": 498.78,
       "Net_Flow_Cr": -29.05,
       "Volume": 25956487,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BEL",
@@ -954,7 +980,7 @@
       "Turnover_Cr": 457.71,
       "Net_Flow_Cr": 30.8,
       "Volume": 10748214,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "INDIGO",
@@ -965,7 +991,7 @@
       "Turnover_Cr": 455.95,
       "Net_Flow_Cr": -6.17,
       "Volume": 828557,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BAJFINANCE",
@@ -976,7 +1002,7 @@
       "Turnover_Cr": 447.5,
       "Net_Flow_Cr": 21.56,
       "Volume": 4136161,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "AXISBANK",
@@ -987,7 +1013,7 @@
       "Turnover_Cr": 437.76,
       "Net_Flow_Cr": -87.01,
       "Volume": 3136807,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "MARUTI",
@@ -998,7 +1024,7 @@
       "Turnover_Cr": 394.58,
       "Net_Flow_Cr": -45.46,
       "Volume": 291587,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "CANBK",
@@ -1009,7 +1035,7 @@
       "Turnover_Cr": 393.05,
       "Net_Flow_Cr": -86.21,
       "Volume": 31361437,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "HINDALCO",
@@ -1020,7 +1046,7 @@
       "Turnover_Cr": 392.76,
       "Net_Flow_Cr": -19.69,
       "Volume": 4244612,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "AUBANK",
@@ -1031,7 +1057,7 @@
       "Turnover_Cr": 392.64,
       "Net_Flow_Cr": 18.14,
       "Volume": 4144658,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "AUROPHARMA",
@@ -1042,7 +1068,7 @@
       "Turnover_Cr": 387.43,
       "Net_Flow_Cr": -19.39,
       "Volume": 1982162,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ASHOKLEY",
@@ -1053,7 +1079,7 @@
       "Turnover_Cr": 385.57,
       "Net_Flow_Cr": -43.43,
       "Volume": 26583552,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "EICHERMOT",
@@ -1064,7 +1090,7 @@
       "Turnover_Cr": 382.62,
       "Net_Flow_Cr": -29.09,
       "Volume": 454542,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ITC",
@@ -1075,7 +1101,7 @@
       "Turnover_Cr": 378.87,
       "Net_Flow_Cr": -14.77,
       "Volume": 12540612,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ADANIPOWER",
@@ -1086,7 +1112,7 @@
       "Turnover_Cr": 378.41,
       "Net_Flow_Cr": -59.8,
       "Volume": 20144063,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "DIXON",
@@ -1097,7 +1123,7 @@
       "Turnover_Cr": 367.13,
       "Net_Flow_Cr": -12.05,
       "Volume": 289504,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "M&M",
@@ -1108,7 +1134,7 @@
       "Turnover_Cr": 359.23,
       "Net_Flow_Cr": 5.5,
       "Volume": 1034167,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "COFORGE",
@@ -1119,7 +1145,7 @@
       "Turnover_Cr": 357.34,
       "Net_Flow_Cr": -23.78,
       "Volume": 1563983,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "LAURUSLABS",
@@ -1130,7 +1156,7 @@
       "Turnover_Cr": 355.89,
       "Net_Flow_Cr": -23.77,
       "Volume": 1320933,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "INDUSINDBK",
@@ -1141,7 +1167,7 @@
       "Turnover_Cr": 352.93,
       "Net_Flow_Cr": -5.95,
       "Volume": 3552974,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "FORCEMOT",
@@ -1152,7 +1178,7 @@
       "Turnover_Cr": 343.02,
       "Net_Flow_Cr": 78.29,
       "Volume": 133703,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ANGELONE",
@@ -1163,7 +1189,7 @@
       "Turnover_Cr": 331.77,
       "Net_Flow_Cr": 6.92,
       "Volume": 8276471,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ACUTAAS",
@@ -1174,7 +1200,7 @@
       "Turnover_Cr": 324.63,
       "Net_Flow_Cr": 26.09,
       "Volume": 748248,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "APLAPOLLO",
@@ -1185,7 +1211,7 @@
       "Turnover_Cr": 322.95,
       "Net_Flow_Cr": -15.69,
       "Volume": 1966718,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "JIOFIN",
@@ -1196,7 +1222,7 @@
       "Turnover_Cr": 309.12,
       "Net_Flow_Cr": -65.54,
       "Volume": 14964011,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BIOCON",
@@ -1207,7 +1233,7 @@
       "Turnover_Cr": 306.49,
       "Net_Flow_Cr": -16.05,
       "Volume": 7082957,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "DIVISLAB",
@@ -1218,7 +1244,7 @@
       "Turnover_Cr": 306.16,
       "Net_Flow_Cr": -14.48,
       "Volume": 242191,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "IDEA",
@@ -1229,7 +1255,7 @@
       "Turnover_Cr": 285.03,
       "Net_Flow_Cr": -12.59,
       "Volume": 258925639,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "HCLTECH",
@@ -1240,7 +1266,7 @@
       "Turnover_Cr": 281.56,
       "Net_Flow_Cr": 27.69,
       "Volume": 1947794,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ATHERENERG",
@@ -1251,7 +1277,7 @@
       "Turnover_Cr": 280.52,
       "Net_Flow_Cr": -7.28,
       "Volume": 1282369,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ADANIPORTS",
@@ -1262,7 +1288,7 @@
       "Turnover_Cr": 278.94,
       "Net_Flow_Cr": -47.83,
       "Volume": 1533686,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BHEL",
@@ -1273,7 +1299,7 @@
       "Turnover_Cr": 276.25,
       "Net_Flow_Cr": -10.51,
       "Volume": 6103485,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "LUPIN",
@@ -1284,7 +1310,7 @@
       "Turnover_Cr": 264.33,
       "Net_Flow_Cr": -49.6,
       "Volume": 1202322,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "INDHOTEL",
@@ -1295,7 +1321,7 @@
       "Turnover_Cr": 259.17,
       "Net_Flow_Cr": 19.9,
       "Volume": 2890714,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "HDFCAMC",
@@ -1306,7 +1332,7 @@
       "Turnover_Cr": 249.29,
       "Net_Flow_Cr": 26.09,
       "Volume": 913517,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BPCL",
@@ -1317,7 +1343,7 @@
       "Turnover_Cr": 248.89,
       "Net_Flow_Cr": 46.37,
       "Volume": 8366689,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ADANIENSOL",
@@ -1328,7 +1354,7 @@
       "Turnover_Cr": 241.08,
       "Net_Flow_Cr": -17.79,
       "Volume": 1887186,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BDL",
@@ -1339,7 +1365,7 @@
       "Turnover_Cr": 233.19,
       "Net_Flow_Cr": 17.47,
       "Volume": 2042094,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "CIPLA",
@@ -1350,7 +1376,7 @@
       "Turnover_Cr": 228.76,
       "Net_Flow_Cr": -24.58,
       "Volume": 1477700,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BANKBARODA",
@@ -1361,7 +1387,7 @@
       "Turnover_Cr": 227.81,
       "Net_Flow_Cr": -46.75,
       "Volume": 7788455,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BANKINDIA",
@@ -1372,7 +1398,7 @@
       "Turnover_Cr": 219.63,
       "Net_Flow_Cr": -60.16,
       "Volume": 13383611,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ADANIGREEN",
@@ -1383,7 +1409,7 @@
       "Turnover_Cr": 219.29,
       "Net_Flow_Cr": -35.99,
       "Volume": 1996779,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "GAIL",
@@ -1394,7 +1420,7 @@
       "Turnover_Cr": 214.64,
       "Net_Flow_Cr": -38.74,
       "Volume": 11510360,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "HINDUNILVR",
@@ -1405,7 +1431,7 @@
       "Turnover_Cr": 208.23,
       "Net_Flow_Cr": -5.75,
       "Volume": 960560,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "APARINDS",
@@ -1416,7 +1442,7 @@
       "Turnover_Cr": 204.02,
       "Net_Flow_Cr": -24.22,
       "Volume": 129713,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "LODHA",
@@ -1427,7 +1453,7 @@
       "Turnover_Cr": 189.72,
       "Net_Flow_Cr": 13.09,
       "Volume": 1524626,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BAJAJ-AUTO",
@@ -1438,7 +1464,7 @@
       "Turnover_Cr": 171.98,
       "Net_Flow_Cr": 5.24,
       "Volume": 166181,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "IDFCFIRSTB",
@@ -1449,7 +1475,7 @@
       "Turnover_Cr": 171.59,
       "Net_Flow_Cr": 5.55,
       "Volume": 21414362,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ASIANPAINT",
@@ -1460,7 +1486,7 @@
       "Turnover_Cr": 168.62,
       "Net_Flow_Cr": 9.03,
       "Volume": 663054,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BHARATFORG",
@@ -1471,7 +1497,7 @@
       "Turnover_Cr": 167.87,
       "Net_Flow_Cr": -40.32,
       "Volume": 888100,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "IOC",
@@ -1482,7 +1508,7 @@
       "Turnover_Cr": 166.92,
       "Net_Flow_Cr": -5.2,
       "Volume": 11544889,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "INDIANB",
@@ -1493,7 +1519,7 @@
       "Turnover_Cr": 166.02,
       "Net_Flow_Cr": -50.21,
       "Volume": 1867240,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "GMRAIRPORT",
@@ -1504,7 +1530,7 @@
       "Turnover_Cr": 161.83,
       "Net_Flow_Cr": 2.89,
       "Volume": 17480404,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "AMBUJACEM",
@@ -1515,7 +1541,7 @@
       "Turnover_Cr": 161.65,
       "Net_Flow_Cr": -35.41,
       "Volume": 4921827,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "CHOLAFIN",
@@ -1526,7 +1552,7 @@
       "Turnover_Cr": 159.76,
       "Net_Flow_Cr": -43.41,
       "Volume": 920882,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "FEDERALBNK",
@@ -1537,7 +1563,7 @@
       "Turnover_Cr": 157.29,
       "Net_Flow_Cr": -24.25,
       "Volume": 4656942,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "COCHINSHIP",
@@ -1548,7 +1574,7 @@
       "Turnover_Cr": 157.07,
       "Net_Flow_Cr": -5.48,
       "Volume": 1427920,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "KEI",
@@ -1559,7 +1585,7 @@
       "Turnover_Cr": 154.5,
       "Net_Flow_Cr": 17.54,
       "Volume": 416207,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ABB",
@@ -1570,7 +1596,7 @@
       "Turnover_Cr": 154.35,
       "Net_Flow_Cr": -1.56,
       "Volume": 204558,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ENRIN",
@@ -1581,7 +1607,7 @@
       "Turnover_Cr": 154.1,
       "Net_Flow_Cr": 1.5,
       "Volume": 444337,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "HEROMOTOCO",
@@ -1592,7 +1618,7 @@
       "Turnover_Cr": 151.02,
       "Net_Flow_Cr": -7.68,
       "Volume": 285197,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "KARURVYSYA",
@@ -1603,7 +1629,7 @@
       "Turnover_Cr": 147.66,
       "Net_Flow_Cr": -27.35,
       "Volume": 4643646,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "CGPOWER",
@@ -1614,7 +1640,7 @@
       "Turnover_Cr": 144.74,
       "Net_Flow_Cr": -4.65,
       "Volume": 1796009,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "GVT&D",
@@ -1625,7 +1651,7 @@
       "Turnover_Cr": 139.79,
       "Net_Flow_Cr": 9.93,
       "Volume": 326897,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "GODREJCP",
@@ -1636,7 +1662,7 @@
       "Turnover_Cr": 128.25,
       "Net_Flow_Cr": 9.81,
       "Volume": 1469993,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BAJAJFINSV",
@@ -1647,7 +1673,7 @@
       "Turnover_Cr": 123.12,
       "Net_Flow_Cr": -22.82,
       "Volume": 669640,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "360ONE",
@@ -1658,7 +1684,7 @@
       "Turnover_Cr": 122.91,
       "Net_Flow_Cr": -4.66,
       "Volume": 969913,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "LICI",
@@ -1669,7 +1695,7 @@
       "Turnover_Cr": 122.0,
       "Net_Flow_Cr": -9.75,
       "Volume": 2993226,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "HINDZINC",
@@ -1680,7 +1706,7 @@
       "Turnover_Cr": 121.63,
       "Net_Flow_Cr": -12.49,
       "Volume": 2263234,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "KAYNES",
@@ -1691,7 +1717,7 @@
       "Turnover_Cr": 116.98,
       "Net_Flow_Cr": -3.39,
       "Volume": 446232,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "HYUNDAI",
@@ -1702,7 +1728,7 @@
       "Turnover_Cr": 112.0,
       "Net_Flow_Cr": -7.89,
       "Volume": 598977,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "CDSL",
@@ -1713,7 +1739,7 @@
       "Turnover_Cr": 111.41,
       "Net_Flow_Cr": -11.59,
       "Volume": 792388,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ANANDRATHI",
@@ -1724,7 +1750,7 @@
       "Turnover_Cr": 111.06,
       "Net_Flow_Cr": -0.57,
       "Volume": 444825,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "COALINDIA",
@@ -1735,7 +1761,7 @@
       "Turnover_Cr": 110.41,
       "Net_Flow_Cr": -0.22,
       "Volume": 2855604,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "DMART",
@@ -1746,7 +1772,7 @@
       "Turnover_Cr": 103.82,
       "Net_Flow_Cr": -4.53,
       "Volume": 293376,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "LTM",
@@ -1757,7 +1783,7 @@
       "Turnover_Cr": 102.0,
       "Net_Flow_Cr": 0.12,
       "Volume": 243459,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "CUMMINSIND",
@@ -1768,7 +1794,7 @@
       "Turnover_Cr": 95.68,
       "Net_Flow_Cr": 4.05,
       "Volume": 221463,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "JSWSTEEL",
@@ -1779,7 +1805,7 @@
       "Turnover_Cr": 95.18,
       "Net_Flow_Cr": -20.54,
       "Volume": 728645,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "MARICO",
@@ -1790,7 +1816,7 @@
       "Turnover_Cr": 94.8,
       "Net_Flow_Cr": -16.06,
       "Volume": 995507,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "MANAPPURAM",
@@ -1801,7 +1827,7 @@
       "Turnover_Cr": 92.49,
       "Net_Flow_Cr": -1.71,
       "Volume": 3720551,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "HDFCLIFE",
@@ -1812,7 +1838,7 @@
       "Turnover_Cr": 91.52,
       "Net_Flow_Cr": -2.84,
       "Volume": 1540164,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "HINDPETRO",
@@ -1823,7 +1849,7 @@
       "Turnover_Cr": 90.4,
       "Net_Flow_Cr": 4.21,
       "Volume": 2304356,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BRITANNIA",
@@ -1834,7 +1860,7 @@
       "Turnover_Cr": 85.77,
       "Net_Flow_Cr": -26.33,
       "Volume": 176854,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "GODREJPROP",
@@ -1845,7 +1871,7 @@
       "Turnover_Cr": 85.16,
       "Net_Flow_Cr": -12.35,
       "Volume": 473977,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "JUBLFOOD",
@@ -1856,7 +1882,7 @@
       "Turnover_Cr": 84.75,
       "Net_Flow_Cr": -2.73,
       "Volume": 1961428,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "LICHSGFIN",
@@ -1867,7 +1893,7 @@
       "Turnover_Cr": 83.55,
       "Net_Flow_Cr": -14.06,
       "Volume": 1504037,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "FORTIS",
@@ -1878,7 +1904,7 @@
       "Turnover_Cr": 83.29,
       "Net_Flow_Cr": -0.46,
       "Volume": 938171,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "DLF",
@@ -1889,7 +1915,7 @@
       "Turnover_Cr": 78.09,
       "Net_Flow_Cr": 1.38,
       "Volume": 994580,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "KPITTECH",
@@ -1900,7 +1926,7 @@
       "Turnover_Cr": 73.41,
       "Net_Flow_Cr": 1.25,
       "Volume": 1311627,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "GRASIM",
@@ -1911,7 +1937,7 @@
       "Turnover_Cr": 70.33,
       "Net_Flow_Cr": -10.19,
       "Volume": 226233,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "AMBER",
@@ -1922,7 +1948,7 @@
       "Turnover_Cr": 70.12,
       "Net_Flow_Cr": -5.41,
       "Volume": 108671,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ALKEM",
@@ -1933,7 +1959,7 @@
       "Turnover_Cr": 68.42,
       "Net_Flow_Cr": -3.11,
       "Volume": 129530,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "COROMANDEL",
@@ -1944,7 +1970,7 @@
       "Turnover_Cr": 67.55,
       "Net_Flow_Cr": 1.24,
       "Volume": 326299,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ABCAPITAL",
@@ -1955,7 +1981,7 @@
       "Turnover_Cr": 64.59,
       "Net_Flow_Cr": -1.43,
       "Volume": 1593620,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "MANKIND",
@@ -1966,7 +1992,7 @@
       "Turnover_Cr": 64.21,
       "Net_Flow_Cr": -1.25,
       "Volume": 229510,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "IRFC",
@@ -1977,7 +2003,7 @@
       "Turnover_Cr": 64.04,
       "Net_Flow_Cr": -2.16,
       "Volume": 8360559,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ASTRAL",
@@ -1988,7 +2014,7 @@
       "Turnover_Cr": 63.95,
       "Net_Flow_Cr": 0.55,
       "Volume": 532336,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BLUESTARCO",
@@ -1999,7 +2025,7 @@
       "Turnover_Cr": 62.61,
       "Net_Flow_Cr": -5.77,
       "Volume": 367880,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ICICIGI",
@@ -2010,7 +2036,7 @@
       "Turnover_Cr": 61.91,
       "Net_Flow_Cr": -8.38,
       "Volume": 376629,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BANDHANBNK",
@@ -2021,7 +2047,7 @@
       "Turnover_Cr": 60.38,
       "Net_Flow_Cr": -4.96,
       "Volume": 3968264,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "KFINTECH",
@@ -2032,7 +2058,7 @@
       "Turnover_Cr": 60.19,
       "Net_Flow_Cr": -6.43,
       "Volume": 601311,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "DELHIVERY",
@@ -2043,7 +2069,7 @@
       "Turnover_Cr": 59.05,
       "Net_Flow_Cr": -12.79,
       "Volume": 1263563,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "CAMS",
@@ -2054,7 +2080,7 @@
       "Turnover_Cr": 58.87,
       "Net_Flow_Cr": 6.44,
       "Volume": 795054,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "JINDALSTEL",
@@ -2065,7 +2091,7 @@
       "Turnover_Cr": 53.08,
       "Net_Flow_Cr": -3.73,
       "Volume": 486659,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "INOXWIND",
@@ -2076,7 +2102,7 @@
       "Turnover_Cr": 50.44,
       "Net_Flow_Cr": -3.52,
       "Volume": 10396804,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "COLPAL",
@@ -2087,7 +2113,7 @@
       "Turnover_Cr": 48.42,
       "Net_Flow_Cr": -2.4,
       "Volume": 285923,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "INDUSTOWER",
@@ -2098,7 +2124,7 @@
       "Turnover_Cr": 44.92,
       "Net_Flow_Cr": 4.43,
       "Volume": 1213049,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "LTF",
@@ -2109,7 +2135,7 @@
       "Turnover_Cr": 38.53,
       "Net_Flow_Cr": -2.39,
       "Volume": 1454788,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ICICILIFE",
@@ -2120,7 +2146,7 @@
       "Turnover_Cr": 35.96,
       "Net_Flow_Cr": 1.85,
       "Volume": 792153,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "GODFRYPHLP",
@@ -2131,7 +2157,7 @@
       "Turnover_Cr": 35.74,
       "Net_Flow_Cr": -7.25,
       "Volume": 219030,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "JSWENERGY",
@@ -2142,7 +2168,7 @@
       "Turnover_Cr": 35.26,
       "Net_Flow_Cr": -8.42,
       "Volume": 723304,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "CONCOR",
@@ -2153,7 +2179,7 @@
       "Turnover_Cr": 34.86,
       "Net_Flow_Cr": -0.62,
       "Volume": 868108,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "HAVELLS",
@@ -2164,7 +2190,7 @@
       "Turnover_Cr": 33.52,
       "Net_Flow_Cr": -4.99,
       "Volume": 315964,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "DABUR",
@@ -2175,7 +2201,7 @@
       "Turnover_Cr": 25.24,
       "Net_Flow_Cr": -0.88,
       "Volume": 652609,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     }
   ],
   "top_rvol_movers": [
@@ -2188,7 +2214,7 @@
       "Turnover_Cr": 17603.62,
       "Net_Flow_Cr": -3608.72,
       "Volume": 77918444,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "HAL",
@@ -2199,7 +2225,7 @@
       "Turnover_Cr": 2364.0,
       "Net_Flow_Cr": 257.49,
       "Volume": 4049691,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "DRREDDY",
@@ -2210,7 +2236,7 @@
       "Turnover_Cr": 960.14,
       "Net_Flow_Cr": -60.52,
       "Volume": 7212482,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "CUB",
@@ -2221,7 +2247,7 @@
       "Turnover_Cr": 498.78,
       "Net_Flow_Cr": -29.05,
       "Volume": 25956487,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "BDL",
@@ -2232,7 +2258,7 @@
       "Turnover_Cr": 233.19,
       "Net_Flow_Cr": 17.47,
       "Volume": 2042094,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "COCHINSHIP",
@@ -2243,7 +2269,7 @@
       "Turnover_Cr": 157.07,
       "Net_Flow_Cr": -5.48,
       "Volume": 1427920,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ACUTAAS",
@@ -2254,7 +2280,7 @@
       "Turnover_Cr": 324.63,
       "Net_Flow_Cr": 26.09,
       "Volume": 748248,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "AUROPHARMA",
@@ -2265,7 +2291,7 @@
       "Turnover_Cr": 387.43,
       "Net_Flow_Cr": -19.39,
       "Volume": 1982162,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "ASHOKLEY",
@@ -2276,7 +2302,7 @@
       "Turnover_Cr": 385.57,
       "Net_Flow_Cr": -43.43,
       "Volume": 26583552,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     },
     {
       "Symbol": "CROMPTON",
@@ -2287,7 +2313,7 @@
       "Turnover_Cr": 593.6,
       "Net_Flow_Cr": 47.76,
       "Volume": 26665436,
-      "Timestamp_IST": "21-Dec 09:46 PM IST"
+      "Timestamp_IST": "21-Dec 09:51 PM IST"
     }
   ],
   "unmapped_others": [
@@ -2400,41 +2426,6 @@
       "AI_Stealth_Block": false
     },
     {
-      "Signal_ID": "MID_DAY|BDL|SELL|20261221_1420",
-      "Strategy_Key": "mid_day",
-      "Strategy": "Mid-Day Strategy",
-      "Source": "Mid-Day Strategy",
-      "Symbol": "BDL",
-      "Type": "STOCK",
-      "Option_Category": "NSE",
-      "Sector": "Infra & Capital Goods",
-      "Side": "SELL",
-      "Timeframe": "5M",
-      "LTP": 1139.6,
-      "Signal_Price": 1139.0,
-      "Entry_Price_5EMA": 1138.9,
-      "Entry_Time_IST": "21-Dec 14:20",
-      "Entry_Status": "SL HIT",
-      "SL": 1141.5,
-      "TP1": 1133.7,
-      "TP2": 1131.1,
-      "Breakeven_SL": "No",
-      "Max_Move_Pts": 1.9,
-      "Dist_To_TP1_Before_SL": 3.3,
-      "EOD_PnL_Pts": -2.6,
-      "R_Factor": 2.55,
-      "ADX": 15.4,
-      "Setup_Score": 80,
-      "Setup_Grade": "A",
-      "Candle_IST": "21-Dec 14:20",
-      "Timestamp_IST": "21-Dec 02:20 PM IST",
-      "Created_TS": 1797843000000,
-      "Alert_Note": "Mid-Day Strategy (Mid-Day 12:45-13:14 Fib 1141.8/1142.2)",
-      "AI_Win_Prob": 63,
-      "AI_Risk_Note": "Choppy window (37.8%) • High RVOL 2.55x",
-      "AI_Stealth_Block": false
-    },
-    {
       "Signal_ID": "MID_DAY|COCHINSHIP|SELL|20261221_1420",
       "Strategy_Key": "mid_day",
       "Strategy": "Mid-Day Strategy",
@@ -2467,6 +2458,41 @@
       "Alert_Note": "Mid-Day Strategy (Mid-Day 12:45-13:14 Fib 1097.5/1097.9)",
       "AI_Win_Prob": 70,
       "AI_Risk_Note": "Choppy window (37.8%) • High RVOL 2.51x",
+      "AI_Stealth_Block": false
+    },
+    {
+      "Signal_ID": "MID_DAY|BDL|SELL|20261221_1420",
+      "Strategy_Key": "mid_day",
+      "Strategy": "Mid-Day Strategy",
+      "Source": "Mid-Day Strategy",
+      "Symbol": "BDL",
+      "Type": "STOCK",
+      "Option_Category": "NSE",
+      "Sector": "Infra & Capital Goods",
+      "Side": "SELL",
+      "Timeframe": "5M",
+      "LTP": 1139.6,
+      "Signal_Price": 1139.0,
+      "Entry_Price_5EMA": 1138.9,
+      "Entry_Time_IST": "21-Dec 14:20",
+      "Entry_Status": "SL HIT",
+      "SL": 1141.5,
+      "TP1": 1133.7,
+      "TP2": 1131.1,
+      "Breakeven_SL": "No",
+      "Max_Move_Pts": 1.9,
+      "Dist_To_TP1_Before_SL": 3.3,
+      "EOD_PnL_Pts": -2.6,
+      "R_Factor": 2.55,
+      "ADX": 15.4,
+      "Setup_Score": 80,
+      "Setup_Grade": "A",
+      "Candle_IST": "21-Dec 14:20",
+      "Timestamp_IST": "21-Dec 02:20 PM IST",
+      "Created_TS": 1797843000000,
+      "Alert_Note": "Mid-Day Strategy (Mid-Day 12:45-13:14 Fib 1141.8/1142.2)",
+      "AI_Win_Prob": 63,
+      "AI_Risk_Note": "Choppy window (37.8%) • High RVOL 2.55x",
       "AI_Stealth_Block": false
     },
     {
@@ -3060,7 +3086,7 @@
       "pe_oi_chg_total": -25771850,
       "trap_alert": "",
       "trap_note": "",
-      "timestamp_ist": "21-Dec 09:46 PM IST",
+      "timestamp_ist": "21-Dec 09:51 PM IST",
       "strikes": [
         {
           "strike": 25250,
@@ -3346,7 +3372,7 @@
       "pe_oi_chg_total": -63390,
       "trap_alert": "",
       "trap_note": "",
-      "timestamp_ist": "21-Dec 09:46 PM IST",
+      "timestamp_ist": "21-Dec 09:51 PM IST",
       "strikes": [
         {
           "strike": 62300,
@@ -3632,7 +3658,7 @@
       "pe_oi_chg_total": 78780,
       "trap_alert": "",
       "trap_note": "",
-      "timestamp_ist": "21-Dec 09:46 PM IST",
+      "timestamp_ist": "21-Dec 09:51 PM IST",
       "strikes": [
         {
           "strike": 28150,
@@ -3918,7 +3944,7 @@
       "pe_oi_chg_total": 244800,
       "trap_alert": "",
       "trap_note": "",
-      "timestamp_ist": "21-Dec 09:46 PM IST",
+      "timestamp_ist": "21-Dec 09:51 PM IST",
       "strikes": [
         {
           "strike": 14275,
@@ -4204,7 +4230,7 @@
       "pe_oi_chg_total": 3585680,
       "trap_alert": "",
       "trap_note": "",
-      "timestamp_ist": "21-Dec 09:46 PM IST",
+      "timestamp_ist": "21-Dec 09:51 PM IST",
       "strikes": [
         {
           "strike": 82700,
@@ -4484,224 +4510,224 @@
     "NIFTY ENERGY": "NSE_INDEX|Nifty Energy",
     "NIFTY PSU BANK": "NSE_INDEX|Nifty PSU Bank",
     "NIFTY REALTY": "NSE_INDEX|Nifty Realty",
-    "PNBHOUSING": "NSE_EQ|INE572E01012",
-    "HDFCAMC": "NSE_EQ|INE127D01025",
-    "NAM-INDIA": "NSE_EQ|INE298J01013",
     "INDIANB": "NSE_EQ|INE562A01011",
-    "ABB": "NSE_EQ|INE117A01022",
-    "UNIONBANK": "NSE_EQ|INE692A01016",
-    "TATACONSUM": "NSE_EQ|INE192A01025",
-    "PAYTM": "NSE_EQ|INE982J01020",
-    "BANKBARODA": "NSE_EQ|INE028A01039",
-    "SHREECEM": "NSE_EQ|INE070A01015",
-    "CANBK": "NSE_EQ|INE476A01022",
-    "LICHSGFIN": "NSE_EQ|INE115A01026",
-    "HYUNDAI": "NSE_EQ|INE0V6F01027",
-    "SONACOMS": "NSE_EQ|INE073K01018",
-    "ICICIBANK": "NSE_EQ|INE090A01021",
-    "GODREJCP": "NSE_EQ|INE102D01028",
-    "TORNTPHARM": "NSE_EQ|INE685A01028",
-    "BDL": "NSE_EQ|INE171Z01026",
-    "ATHERENERG": "NSE_EQ|INE0LEZ01016",
-    "ANANDRATHI": "NSE_EQ|INE463V01026",
-    "JSWENERGY": "NSE_EQ|INE121E01018",
-    "ACUTAAS": "NSE_EQ|INE00FF01025",
-    "ADANIENT": "NSE_EQ|INE423A01024",
-    "MANAPPURAM": "NSE_EQ|INE522D01027",
-    "NHPC": "NSE_EQ|INE848E01016",
-    "IOC": "NSE_EQ|INE242A01010",
-    "MOTHERSON": "NSE_EQ|INE775A01035",
-    "KFINTECH": "NSE_EQ|INE138Y01010",
-    "POLICYBZR": "NSE_EQ|INE417T01026",
-    "BPCL": "NSE_EQ|INE029A01011",
-    "BAJAJFINSV": "NSE_EQ|INE918I01026",
-    "SRF": "NSE_EQ|INE647A01010",
-    "POLYCAB": "NSE_EQ|INE455K01017",
-    "DELHIVERY": "NSE_EQ|INE148O01028",
-    "AMBER": "NSE_EQ|INE371P01015",
-    "DIVISLAB": "NSE_EQ|INE361B01024",
-    "JSWSTEEL": "NSE_EQ|INE019A01038",
-    "RBLBANK": "NSE_EQ|INE976G01028",
-    "DATAPATTNS": "NSE_EQ|INE0IX101010",
-    "INOXWIND": "NSE_EQ|INE066P01011",
-    "M&M": "NSE_EQ|INE101A01026",
-    "HDFCLIFE": "NSE_EQ|INE795G01014",
-    "BSE": "NSE_EQ|INE118H01025",
-    "BRITANNIA": "NSE_EQ|INE216A01030",
-    "APLAPOLLO": "NSE_EQ|INE702C01027",
-    "POWERGRID": "NSE_EQ|INE752E01010",
-    "FORTIS": "NSE_EQ|INE061F01013",
-    "GODREJPROP": "NSE_EQ|INE484J01027",
-    "CHOLAFIN": "NSE_EQ|INE121A01024",
-    "SUNPHARMA": "NSE_EQ|INE044A01036",
-    "SWIGGY": "NSE_EQ|INE00H001014",
-    "NAVINFLUOR": "NSE_EQ|INE048G01026",
-    "TMPV": "NSE_EQ|INE155A01022",
-    "PRESTIGE": "NSE_EQ|INE811K01011",
-    "CGPOWER": "NSE_EQ|INE067A01029",
-    "ADANIGREEN": "NSE_EQ|INE364U01010",
-    "SBICARD": "NSE_EQ|INE018E01016",
-    "IDEA": "NSE_EQ|INE669E01016",
-    "MANKIND": "NSE_EQ|INE634S01028",
-    "RVNL": "NSE_EQ|INE415G01027",
-    "ALKEM": "NSE_EQ|INE540L01014",
-    "PETRONET": "NSE_EQ|INE347G01014",
-    "DABUR": "NSE_EQ|INE016A01026",
-    "JINDALSTEL": "NSE_EQ|INE749A01030",
-    "LUPIN": "NSE_EQ|INE326A01037",
-    "DLF": "NSE_EQ|INE271C01023",
-    "CIPLA": "NSE_EQ|INE059A01026",
-    "NAUKRI": "NSE_EQ|INE663F01032",
-    "ADANIENSOL": "NSE_EQ|INE931S01010",
-    "SBILIFE": "NSE_EQ|INE123W01016",
-    "MOTILALOFS": "NSE_EQ|INE338I01027",
-    "CUMMINSIND": "NSE_EQ|INE298A01020",
-    "GMRAIRPORT": "NSE_EQ|INE776C01039",
-    "NYKAA": "NSE_EQ|INE388Y01029",
-    "CROMPTON": "NSE_EQ|INE299U01018",
-    "CDSL": "NSE_EQ|INE736A01011",
-    "ETERNAL": "NSE_EQ|INE758T01015",
-    "UJJIVANSFB": "NSE_EQ|INE551W01018",
-    "CUB": "NSE_EQ|INE491A01021",
-    "PIIND": "NSE_EQ|INE603J01030",
-    "SAIL": "NSE_EQ|INE114A01011",
-    "COALINDIA": "NSE_EQ|INE522F01014",
-    "PFC": "NSE_EQ|INE134E01011",
-    "LAURUSLABS": "NSE_EQ|INE947Q01028",
-    "GLENMARK": "NSE_EQ|INE935A01035",
-    "PERSISTENT": "NSE_EQ|INE262H01021",
-    "ASTRAL": "NSE_EQ|INE006I01046",
-    "NESTLEIND": "NSE_EQ|INE239A01024",
-    "ADANIPORTS": "NSE_EQ|INE742F01042",
-    "WIPRO": "NSE_EQ|INE075A01022",
-    "PGEL": "NSE_EQ|INE457L01029",
-    "AMBUJACEM": "NSE_EQ|INE079A01024",
-    "INDUSINDBK": "NSE_EQ|INE095A01012",
-    "HDFCBANK": "NSE_EQ|INE040A01034",
-    "DIXON": "NSE_EQ|INE935N01020",
-    "HAL": "NSE_EQ|INE066F01020",
-    "LTM": "NSE_EQ|INE214T01019",
-    "ICICILIFE": "NSE_EQ|INE726G01019",
-    "FORCEMOT": "NSE_EQ|INE451A01017",
-    "MAZDOCK": "NSE_EQ|INE249Z01020",
-    "BANKINDIA": "NSE_EQ|INE084A01016",
-    "MPHASIS": "NSE_EQ|INE356A01018",
-    "DMART": "NSE_EQ|INE192R01011",
-    "NBCC": "NSE_EQ|INE095N01031",
-    "LODHA": "NSE_EQ|INE670K01029",
-    "ADANIPOWER": "NSE_EQ|INE814H01029",
-    "UPL": "NSE_EQ|INE628A01036",
-    "OIL": "NSE_EQ|INE274J01014",
-    "HINDALCO": "NSE_EQ|INE038A01020",
-    "BOSCHLTD": "NSE_EQ|INE323A01026",
-    "ITC": "NSE_EQ|INE154A01025",
-    "LT": "NSE_EQ|INE018A01030",
-    "RADICO": "NSE_EQ|INE944F01028",
-    "CONCOR": "NSE_EQ|INE111A01025",
-    "LTF": "NSE_EQ|INE498L01015",
-    "FEDERALBNK": "NSE_EQ|INE171A01029",
-    "HINDUNILVR": "NSE_EQ|INE030A01027",
-    "EICHERMOT": "NSE_EQ|INE066A01021",
-    "OBEROIRLTY": "NSE_EQ|INE093I01010",
-    "SUZLON": "NSE_EQ|INE040H01021",
-    "LICI": "NSE_EQ|INE0J1Y01017",
-    "KARURVYSYA": "NSE_EQ|INE036D01028",
-    "BANDHANBNK": "NSE_EQ|INE545U01014",
-    "GRASIM": "NSE_EQ|INE047A01021",
-    "KAYNES": "NSE_EQ|INE918Z01012",
-    "GAIL": "NSE_EQ|INE129A01019",
-    "DRREDDY": "NSE_EQ|INE089A01031",
-    "NMDC": "NSE_EQ|INE584A01023",
-    "OFSS": "NSE_EQ|INE881D01027",
-    "AUROPHARMA": "NSE_EQ|INE406A01037",
-    "SOLARINDS": "NSE_EQ|INE343H01029",
-    "BAJAJ-AUTO": "NSE_EQ|INE917I01010",
-    "JUBLFOOD": "NSE_EQ|INE797F01020",
-    "POWERINDIA": "NSE_EQ|INE07Y701011",
-    "BHARTIARTL": "NSE_EQ|INE397D01024",
-    "CAMS": "NSE_EQ|INE596I01020",
-    "BLUESTARCO": "NSE_EQ|INE472A01039",
-    "TIINDIA": "NSE_EQ|INE974X01010",
-    "SBIN": "NSE_EQ|INE062A01020",
-    "ENRIN": "NSE_EQ|INE1NPP01017",
-    "SIEMENS": "NSE_EQ|INE003A01024",
-    "PNB": "NSE_EQ|INE160A01022",
-    "IRFC": "NSE_EQ|INE053F01010",
-    "ZYDUSLIFE": "NSE_EQ|INE010B01027",
-    "COCHINSHIP": "NSE_EQ|INE704P01025",
-    "RELIANCE": "NSE_EQ|INE002A01018",
-    "VMM": "NSE_EQ|INE01EA01019",
-    "MAHABANK": "NSE_EQ|INE457A01014",
-    "MAXHEALTH": "NSE_EQ|INE027H01010",
-    "JIOFIN": "NSE_EQ|INE758E01017",
-    "NATIONALUM": "NSE_EQ|INE139A01034",
-    "APOLLOHOSP": "NSE_EQ|INE437A01024",
-    "PATANJALI": "NSE_EQ|INE619A01035",
-    "HINDZINC": "NSE_EQ|INE267A01025",
-    "RECLTD": "NSE_EQ|INE020B01018",
-    "TATAELXSI": "NSE_EQ|INE670A01012",
-    "VBL": "NSE_EQ|INE200M01039",
-    "PHOENIXLTD": "NSE_EQ|INE211B01039",
-    "COFORGE": "NSE_EQ|INE591G01025",
-    "MFSL": "NSE_EQ|INE180A01020",
-    "360ONE": "NSE_EQ|INE466L01038",
     "ONGC": "NSE_EQ|INE213A01029",
-    "WAAREEENER": "NSE_EQ|INE377N01017",
-    "GVT&D": "NSE_EQ|INE200A01026",
-    "COROMANDEL": "NSE_EQ|INE169A01031",
-    "TRENT": "NSE_EQ|INE849A01020",
-    "KEI": "NSE_EQ|INE878B01027",
-    "TVSMOTOR": "NSE_EQ|INE494B01023",
-    "INDHOTEL": "NSE_EQ|INE053A01029",
-    "SYRMA": "NSE_EQ|INE0DYJ01015",
-    "SAGILITY": "NSE_EQ|INE0W2G01015",
-    "COLPAL": "NSE_EQ|INE259A01022",
-    "TATASTEEL": "NSE_EQ|INE081A01020",
-    "ANGELONE": "NSE_EQ|INE732I01021",
-    "ASHOKLEY": "NSE_EQ|INE208A01029",
-    "MCX": "NSE_EQ|INE745G01043",
-    "PIDILITIND": "NSE_EQ|INE318A01026",
-    "GODFRYPHLP": "NSE_EQ|INE260B01028",
-    "INDIGO": "NSE_EQ|INE646L01027",
-    "PREMIERENE": "NSE_EQ|INE0BS701011",
-    "BHARATFORG": "NSE_EQ|INE465A01025",
-    "MUTHOOTFIN": "NSE_EQ|INE414G01012",
-    "VEDL": "NSE_EQ|INE205A01025",
-    "VOLTAS": "NSE_EQ|INE226A01021",
-    "INDUSTOWER": "NSE_EQ|INE121J01017",
-    "SHRIRAMFIN": "NSE_EQ|INE721A01047",
-    "TECHM": "NSE_EQ|INE669C01036",
+    "GLENMARK": "NSE_EQ|INE935A01035",
+    "AMBER": "NSE_EQ|INE371P01015",
+    "RELIANCE": "NSE_EQ|INE002A01018",
     "KOTAKBANK": "NSE_EQ|INE237A01036",
-    "KPITTECH": "NSE_EQ|INE04I401011",
-    "AXISBANK": "NSE_EQ|INE238A01034",
-    "BIOCON": "NSE_EQ|INE376G01013",
-    "TCS": "NSE_EQ|INE467B01029",
+    "HEROMOTOCO": "NSE_EQ|INE158A01026",
+    "RADICO": "NSE_EQ|INE944F01028",
+    "INDUSINDBK": "NSE_EQ|INE095A01012",
+    "KARURVYSYA": "NSE_EQ|INE036D01028",
+    "BHARATFORG": "NSE_EQ|INE465A01025",
+    "CAMS": "NSE_EQ|INE596I01020",
+    "CDSL": "NSE_EQ|INE736A01011",
+    "HCLTECH": "NSE_EQ|INE860A01027",
+    "ADANIENT": "NSE_EQ|INE423A01024",
+    "ICICIGI": "NSE_EQ|INE765G01017",
+    "TATAPOWER": "NSE_EQ|INE245A01021",
+    "AUROPHARMA": "NSE_EQ|INE406A01037",
+    "DLF": "NSE_EQ|INE271C01023",
+    "IOC": "NSE_EQ|INE242A01010",
+    "PREMIERENE": "NSE_EQ|INE0BS701011",
+    "HINDZINC": "NSE_EQ|INE267A01025",
+    "KALYANKJIL": "NSE_EQ|INE303R01014",
+    "IRFC": "NSE_EQ|INE053F01010",
+    "RVNL": "NSE_EQ|INE415G01027",
+    "PIIND": "NSE_EQ|INE603J01030",
+    "HDFCAMC": "NSE_EQ|INE127D01025",
+    "MARUTI": "NSE_EQ|INE585B01010",
+    "CUMMINSIND": "NSE_EQ|INE298A01020",
+    "360ONE": "NSE_EQ|INE466L01038",
+    "INDUSTOWER": "NSE_EQ|INE121J01017",
+    "DMART": "NSE_EQ|INE192R01011",
+    "CONCOR": "NSE_EQ|INE111A01025",
+    "DATAPATTNS": "NSE_EQ|INE0IX101010",
+    "NHPC": "NSE_EQ|INE848E01016",
+    "ADANIGREEN": "NSE_EQ|INE364U01010",
+    "NAVINFLUOR": "NSE_EQ|INE048G01026",
+    "JSWENERGY": "NSE_EQ|INE121E01018",
+    "ULTRACEMCO": "NSE_EQ|INE481G01011",
+    "MARICO": "NSE_EQ|INE196A01026",
+    "LAURUSLABS": "NSE_EQ|INE947Q01028",
+    "M&M": "NSE_EQ|INE101A01026",
+    "ENRIN": "NSE_EQ|INE1NPP01017",
+    "GVT&D": "NSE_EQ|INE200A01026",
+    "COALINDIA": "NSE_EQ|INE522F01014",
+    "FORCEMOT": "NSE_EQ|INE451A01017",
+    "SWIGGY": "NSE_EQ|INE00H001014",
+    "INDHOTEL": "NSE_EQ|INE053A01029",
+    "MAZDOCK": "NSE_EQ|INE249Z01020",
+    "APARINDS": "NSE_EQ|INE372A01015",
+    "SAGILITY": "NSE_EQ|INE0W2G01015",
+    "MAHABANK": "NSE_EQ|INE457A01014",
+    "GODFRYPHLP": "NSE_EQ|INE260B01028",
+    "PAYTM": "NSE_EQ|INE982J01020",
+    "LT": "NSE_EQ|INE018A01030",
+    "PAGEIND": "NSE_EQ|INE761H01022",
+    "BAJFINANCE": "NSE_EQ|INE296A01032",
+    "ALKEM": "NSE_EQ|INE540L01014",
+    "BLUESTARCO": "NSE_EQ|INE472A01039",
+    "ANGELONE": "NSE_EQ|INE732I01021",
+    "BRITANNIA": "NSE_EQ|INE216A01030",
+    "SYRMA": "NSE_EQ|INE0DYJ01015",
+    "ADANIPOWER": "NSE_EQ|INE814H01029",
+    "TMPV": "NSE_EQ|INE155A01022",
+    "ACUTAAS": "NSE_EQ|INE00FF01025",
     "BEL": "NSE_EQ|INE263A01024",
     "TITAN": "NSE_EQ|INE280A01028",
-    "AUBANK": "NSE_EQ|INE949L01017",
-    "KALYANKJIL": "NSE_EQ|INE303R01014",
-    "BAJFINANCE": "NSE_EQ|INE296A01032",
-    "ABCAPITAL": "NSE_EQ|INE674K01013",
-    "NTPC": "NSE_EQ|INE733E01010",
+    "BAJAJ-AUTO": "NSE_EQ|INE917I01010",
+    "NESTLEIND": "NSE_EQ|INE239A01024",
+    "MFSL": "NSE_EQ|INE180A01020",
+    "ZYDUSLIFE": "NSE_EQ|INE010B01027",
+    "MPHASIS": "NSE_EQ|INE356A01018",
+    "TATACONSUM": "NSE_EQ|INE192A01025",
+    "SONACOMS": "NSE_EQ|INE073K01018",
+    "NAM-INDIA": "NSE_EQ|INE298J01013",
+    "INOXWIND": "NSE_EQ|INE066P01011",
     "IDFCFIRSTB": "NSE_EQ|INE092T01019",
-    "INFY": "NSE_EQ|INE009A01021",
-    "ICICIGI": "NSE_EQ|INE765G01017",
-    "BHEL": "NSE_EQ|INE257A01026",
-    "SUPREMEIND": "NSE_EQ|INE195A01028",
-    "HAVELLS": "NSE_EQ|INE176B01034",
-    "UNOMINDA": "NSE_EQ|INE405E01023",
-    "HINDPETRO": "NSE_EQ|INE094A01015",
-    "APARINDS": "NSE_EQ|INE372A01015",
-    "PAGEIND": "NSE_EQ|INE761H01022",
-    "MARICO": "NSE_EQ|INE196A01026",
-    "HCLTECH": "NSE_EQ|INE860A01027",
-    "HEROMOTOCO": "NSE_EQ|INE158A01026",
+    "TATASTEEL": "NSE_EQ|INE081A01020",
+    "MOTHERSON": "NSE_EQ|INE775A01035",
+    "MANKIND": "NSE_EQ|INE634S01028",
+    "ICICIBANK": "NSE_EQ|INE090A01021",
+    "OFSS": "NSE_EQ|INE881D01027",
+    "MANAPPURAM": "NSE_EQ|INE522D01027",
+    "FORTIS": "NSE_EQ|INE061F01013",
+    "LODHA": "NSE_EQ|INE670K01029",
+    "CROMPTON": "NSE_EQ|INE299U01018",
+    "TVSMOTOR": "NSE_EQ|INE494B01023",
+    "PFC": "NSE_EQ|INE134E01011",
+    "CHOLAFIN": "NSE_EQ|INE121A01024",
+    "NAUKRI": "NSE_EQ|INE663F01032",
+    "SRF": "NSE_EQ|INE647A01010",
+    "SHRIRAMFIN": "NSE_EQ|INE721A01047",
+    "MCX": "NSE_EQ|INE745G01043",
     "YESBANK": "NSE_EQ|INE528G01035",
-    "ULTRACEMCO": "NSE_EQ|INE481G01011",
-    "MARUTI": "NSE_EQ|INE585B01010",
-    "UNITDSPR": "NSE_EQ|INE854D01024",
+    "BHARTIARTL": "NSE_EQ|INE397D01024",
+    "UJJIVANSFB": "NSE_EQ|INE551W01018",
+    "APLAPOLLO": "NSE_EQ|INE702C01027",
+    "GAIL": "NSE_EQ|INE129A01019",
+    "DELHIVERY": "NSE_EQ|INE148O01028",
+    "SHREECEM": "NSE_EQ|INE070A01015",
+    "COCHINSHIP": "NSE_EQ|INE704P01025",
+    "DIXON": "NSE_EQ|INE935N01020",
+    "APOLLOHOSP": "NSE_EQ|INE437A01024",
+    "KFINTECH": "NSE_EQ|INE138Y01010",
+    "SOLARINDS": "NSE_EQ|INE343H01029",
+    "MAXHEALTH": "NSE_EQ|INE027H01010",
+    "ITC": "NSE_EQ|INE154A01025",
+    "ASTRAL": "NSE_EQ|INE006I01046",
+    "AMBUJACEM": "NSE_EQ|INE079A01024",
+    "RBLBANK": "NSE_EQ|INE976G01028",
+    "SIEMENS": "NSE_EQ|INE003A01024",
+    "MOTILALOFS": "NSE_EQ|INE338I01027",
+    "PATANJALI": "NSE_EQ|INE619A01035",
+    "HAL": "NSE_EQ|INE066F01020",
+    "SUNPHARMA": "NSE_EQ|INE044A01036",
+    "AXISBANK": "NSE_EQ|INE238A01034",
+    "TORNTPHARM": "NSE_EQ|INE685A01028",
+    "PETRONET": "NSE_EQ|INE347G01014",
+    "WAAREEENER": "NSE_EQ|INE377N01017",
+    "NATIONALUM": "NSE_EQ|INE139A01034",
+    "OBEROIRLTY": "NSE_EQ|INE093I01010",
     "ASIANPAINT": "NSE_EQ|INE021A01026",
-    "TATAPOWER": "NSE_EQ|INE245A01021",
+    "IDEA": "NSE_EQ|INE669E01016",
+    "SAIL": "NSE_EQ|INE114A01011",
+    "COFORGE": "NSE_EQ|INE591G01025",
+    "BANKBARODA": "NSE_EQ|INE028A01039",
+    "BAJAJFINSV": "NSE_EQ|INE918I01026",
+    "CUB": "NSE_EQ|INE491A01021",
+    "ATHERENERG": "NSE_EQ|INE0LEZ01016",
+    "CANBK": "NSE_EQ|INE476A01022",
+    "INDIGO": "NSE_EQ|INE646L01027",
+    "NTPC": "NSE_EQ|INE733E01010",
+    "UNIONBANK": "NSE_EQ|INE692A01016",
+    "BANKINDIA": "NSE_EQ|INE084A01016",
+    "LUPIN": "NSE_EQ|INE326A01037",
+    "BDL": "NSE_EQ|INE171Z01026",
+    "VMM": "NSE_EQ|INE01EA01019",
+    "BPCL": "NSE_EQ|INE029A01011",
+    "GMRAIRPORT": "NSE_EQ|INE776C01039",
+    "EICHERMOT": "NSE_EQ|INE066A01021",
+    "AUBANK": "NSE_EQ|INE949L01017",
+    "SBILIFE": "NSE_EQ|INE123W01016",
+    "COLPAL": "NSE_EQ|INE259A01022",
+    "SUPREMEIND": "NSE_EQ|INE195A01028",
+    "WIPRO": "NSE_EQ|INE075A01022",
+    "GODREJCP": "NSE_EQ|INE102D01028",
+    "SBIN": "NSE_EQ|INE062A01020",
+    "POWERINDIA": "NSE_EQ|INE07Y701011",
+    "BHEL": "NSE_EQ|INE257A01026",
+    "ABB": "NSE_EQ|INE117A01022",
+    "VOLTAS": "NSE_EQ|INE226A01021",
+    "KPITTECH": "NSE_EQ|INE04I401011",
+    "PNB": "NSE_EQ|INE160A01022",
+    "ADANIENSOL": "NSE_EQ|INE931S01010",
+    "ADANIPORTS": "NSE_EQ|INE742F01042",
+    "HYUNDAI": "NSE_EQ|INE0V6F01027",
+    "JSWSTEEL": "NSE_EQ|INE019A01038",
+    "BSE": "NSE_EQ|INE118H01025",
+    "TIINDIA": "NSE_EQ|INE974X01010",
+    "PGEL": "NSE_EQ|INE457L01029",
+    "POWERGRID": "NSE_EQ|INE752E01010",
+    "POLICYBZR": "NSE_EQ|INE417T01026",
+    "RECLTD": "NSE_EQ|INE020B01018",
+    "HDFCLIFE": "NSE_EQ|INE795G01014",
+    "KAYNES": "NSE_EQ|INE918Z01012",
+    "NMDC": "NSE_EQ|INE584A01023",
+    "PRESTIGE": "NSE_EQ|INE811K01011",
+    "TCS": "NSE_EQ|INE467B01029",
+    "FEDERALBNK": "NSE_EQ|INE171A01029",
+    "INFY": "NSE_EQ|INE009A01021",
+    "CIPLA": "NSE_EQ|INE059A01026",
+    "ABCAPITAL": "NSE_EQ|INE674K01013",
+    "COROMANDEL": "NSE_EQ|INE169A01031",
+    "NYKAA": "NSE_EQ|INE388Y01029",
+    "UPL": "NSE_EQ|INE628A01036",
+    "OIL": "NSE_EQ|INE274J01014",
+    "JINDALSTEL": "NSE_EQ|INE749A01030",
+    "PERSISTENT": "NSE_EQ|INE262H01021",
+    "DIVISLAB": "NSE_EQ|INE361B01024",
+    "JUBLFOOD": "NSE_EQ|INE797F01020",
+    "ETERNAL": "NSE_EQ|INE758T01015",
+    "LICI": "NSE_EQ|INE0J1Y01017",
+    "NBCC": "NSE_EQ|INE095N01031",
+    "HDFCBANK": "NSE_EQ|INE040A01034",
+    "ASHOKLEY": "NSE_EQ|INE208A01029",
+    "TATAELXSI": "NSE_EQ|INE670A01012",
+    "DRREDDY": "NSE_EQ|INE089A01031",
+    "HINDALCO": "NSE_EQ|INE038A01020",
+    "MUTHOOTFIN": "NSE_EQ|INE414G01012",
+    "PIDILITIND": "NSE_EQ|INE318A01026",
+    "POLYCAB": "NSE_EQ|INE455K01017",
+    "GODREJPROP": "NSE_EQ|INE484J01027",
+    "DABUR": "NSE_EQ|INE016A01026",
+    "HINDPETRO": "NSE_EQ|INE094A01015",
+    "SUZLON": "NSE_EQ|INE040H01021",
+    "LTM": "NSE_EQ|INE214T01019",
+    "VEDL": "NSE_EQ|INE205A01025",
+    "JIOFIN": "NSE_EQ|INE758E01017",
+    "UNOMINDA": "NSE_EQ|INE405E01023",
+    "BANDHANBNK": "NSE_EQ|INE545U01014",
+    "LTF": "NSE_EQ|INE498L01015",
+    "KEI": "NSE_EQ|INE878B01027",
+    "BOSCHLTD": "NSE_EQ|INE323A01026",
+    "ICICILIFE": "NSE_EQ|INE726G01019",
+    "GRASIM": "NSE_EQ|INE047A01021",
+    "BIOCON": "NSE_EQ|INE376G01013",
+    "PHOENIXLTD": "NSE_EQ|INE211B01039",
+    "TECHM": "NSE_EQ|INE669C01036",
+    "HINDUNILVR": "NSE_EQ|INE030A01027",
+    "PNBHOUSING": "NSE_EQ|INE572E01012",
+    "HAVELLS": "NSE_EQ|INE176B01034",
+    "SBICARD": "NSE_EQ|INE018E01016",
+    "LICHSGFIN": "NSE_EQ|INE115A01026",
+    "UNITDSPR": "NSE_EQ|INE854D01024",
+    "VBL": "NSE_EQ|INE200M01039",
+    "TRENT": "NSE_EQ|INE849A01020",
+    "ANANDRATHI": "NSE_EQ|INE463V01026",
+    "CGPOWER": "NSE_EQ|INE067A01029",
     "NIFTY FUT": "NSE_FO|58875",
     "BANKNIFTY FUT": "NSE_FO|58872",
     "FINNIFTY FUT": "NSE_FO|58873",
@@ -4794,7 +4820,7 @@
         "count": 46
       }
     ],
-    "updated_at_ist": "21-Dec 09:46 PM IST"
+    "updated_at_ist": "21-Dec 09:51 PM IST"
   },
   "gemini_connected": false,
   "tv_signals": [],
