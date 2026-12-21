@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>MoneyFlow 3D v22.5 — Cyber Terminal</title>
+  <title>MoneyFlow 3D v22.6 — Cyber Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -23,6 +23,14 @@
 
     /* GLOBAL 3D NEON TRANSITIONS */
     .card,.kpi,.ht,.oc-card,.mcx-rcard,.tkc,.hub-card,.strat-box,.ib,.btn,.adm-tab,.wtab{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .22s ease,border-color .22s ease,background .2s ease}
+
+    /* CYBER-HUD CORNER BRACKETS */
+    .card,.kpi,.oc-card,.mcx-rcard{position:relative}
+    .card::before,.card::after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;z-index:2}
+    .card::before{top:-1px;left:-1px;border-top:2.5px solid #00f0ff;border-left:2.5px solid #00f0ff;border-radius:14px 0 0 0;filter:drop-shadow(0 0 6px #00f0ff)}
+    .card::after{bottom:-1px;right:-1px;border-bottom:2.5px solid #00ff9d;border-right:2.5px solid #00ff9d;border-radius:0 0 14px 0;filter:drop-shadow(0 0 6px #00ff9d)}
+    .card.ai-card::before{border-color:#c084fc;filter:drop-shadow(0 0 6px #c084fc)}
+    .card.strat-card::before{border-color:#fbbf24;filter:drop-shadow(0 0 6px #fbbf24)}
 
     /* LIVE IST CLOCK & 5M COUNTDOWN */
     .clock-pill{font-family:'Orbitron',monospace;font-size:.72rem;font-weight:800;letter-spacing:.04em;color:#e0f2fe;background:rgba(2,6,23,.94);border:1px solid rgba(0,240,255,.48);padding:5px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 0 12px rgba(0,240,255,.18)}
@@ -45,7 +53,7 @@
     .login-brand-hd h1{font-family:'Orbitron',sans-serif;font-size:1.75rem;font-weight:800;letter-spacing:.08em;background:linear-gradient(90deg,#ffffff,#00f0ff,#00ff9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(0,240,255,.45))}
     .login-subbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:6px;font-size:.74rem;color:#cbd5e1}
     .login-card{width:100%;max-width:470px;position:relative;background:linear-gradient(160deg,rgba(12,22,44,.94),rgba(4,9,22,.97));border:1.5px solid rgba(0,240,255,.55);border-radius:20px;padding:22px 22px 18px;box-shadow:0 13px 0 #020617,0 0 46px rgba(0,240,255,.22),inset 0 0 28px rgba(0,240,255,.07);text-align:center;transition:max-width .24s ease}
-    .login-card::before,.login-card::after{content:"";position:absolute;width:24px;height:24px;border-color:#00f0ff;pointer-events:none}
+    .login-card::before,.login-card::after{content:"";position:absolute;width:24px;height:24px;pointer-events:none}
     .login-card::before{top:-2px;left:-2px;border-top:3px solid #00f0ff;border-left:3px solid #00f0ff;border-radius:16px 0 0 0}
     .login-card::after{bottom:-2px;right:-2px;border-bottom:3px solid #00ff9d;border-right:3px solid #00ff9d;border-radius:0 0 16px 0}
     .login-card.wide{max-width:740px}
@@ -68,7 +76,7 @@
     .disc-lbl{display:flex;align-items:flex-start;gap:7px;font-size:.71rem;color:var(--muted);text-align:left;line-height:1.45;margin:8px 0;cursor:pointer}
     .su-cta{width:100%;justify-content:center;padding:11px;font-size:.86rem;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 5px 0 #064e3b,0 0 26px rgba(0,255,157,.38)!important}
 
-    /* POST-LOGIN 3D MARKET HUB (SCREENSHOT STYLE) */
+    /* POST-LOGIN 3D MARKET HUB */
     .hub-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 18px 20px;text-align:center}
     .hub-topstrip{width:100%;max-width:1180px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-radius:14px;background:rgba(6,12,28,.86);border:1px solid rgba(0,240,255,.3);font-size:.74rem}
     .hub-center{width:100%;max-width:960px;margin:auto;padding:18px 0}
@@ -95,7 +103,7 @@
     .hub-enter{width:100%;text-align:center;padding:10px;border-radius:11px;font-weight:800;font-size:.84rem;letter-spacing:.03em;color:#020617;background:linear-gradient(90deg,#38bdf8,#00f0ff);box-shadow:0 4px 0 #0369a1,0 0 22px rgba(0,240,255,.35)}
     .hub-card.mcx-hub .hub-enter{background:linear-gradient(90deg,#f59e0b,#fbbf24);box-shadow:0 4px 0 #92400e,0 0 22px rgba(251,191,36,.35)}
 
-    /* SIDEBAR, TOP WORKSPACE TABS & MOBILE BAR */
+    /* SIDEBAR, DESKTOP TABS & MOBILE BAR */
     .side-hover-zone{position:fixed;top:0;left:0;width:16px;height:100vh;z-index:990}
     .side-edge-hint{position:fixed;top:50%;left:0;transform:translateY(-50%);z-index:989;width:18px;height:68px;border-radius:0 12px 12px 0;background:linear-gradient(180deg,rgba(0,240,255,.32),rgba(14,116,144,.42));border:1px solid rgba(0,240,255,.55);border-left:none;display:flex;align-items:center;justify-content:center;color:#e0f2fe;font-size:.75rem;font-weight:800;cursor:pointer;box-shadow:0 0 16px rgba(0,240,255,.32)}
     .side-overlay{position:fixed;inset:0;z-index:995;background:rgba(2,6,23,.58);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .25s ease}
@@ -111,7 +119,6 @@
     .sn-cnt{font-size:.72rem;padding:2px 8px;border-radius:999px;background:rgba(2,6,23,.82);border:1px solid rgba(0,240,255,.28);color:var(--cyan)}
     .sn-foot{font-size:.69rem;color:var(--muted);text-align:center;padding-top:10px;border-top:1px solid rgba(0,240,255,.15)}
 
-    /* DESKTOP QUICK WORKSPACE TABS (MATCHES SCREENSHOT NAV STRIP) */
     .wtab-bar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:12px;padding:6px 8px;border-radius:14px;background:rgba(6,12,28,.86);border:1px solid rgba(0,240,255,.24)}
     .wtab{border:1px solid transparent;background:transparent;color:#94a3b8;padding:7px 13px;border-radius:10px;font-size:.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
     .wtab:hover{color:#fff;background:rgba(0,240,255,.08)}
@@ -185,10 +192,9 @@
     .card.strat-card{border-color:rgba(251,191,36,.55);box-shadow:0 9px 0 #020617,0 0 24px rgba(251,191,36,.14)}
     .ct{font-size:.9rem;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;color:#e0f2fe}
 
-    .kpi{background:linear-gradient(145deg,rgba(15,23,42,.95),rgba(6,11,24,.94));border:1px solid rgba(0,240,255,.28);border-radius:14px;padding:12px 13px;box-shadow:0 6px 0 #020617;transform-style:preserve-3d;position:relative;overflow:hidden}
+    .kpi{background:linear-gradient(145deg,rgba(15,23,42,.95),rgba(6,11,24,.94));border:1px solid rgba(0,240,255,.28);border-radius:14px;padding:12px 13px;box-shadow:0 6px 0 #020617;transform-style:preserve-3d;overflow:hidden}
     .kpi:hover{border-color:var(--cyan);box-shadow:0 9px 0 #020617,0 0 24px rgba(0,240,255,.35)}
     .kpi.clk{cursor:pointer}.kpi.clk-on{border-color:var(--cyan);box-shadow:0 6px 0 #020617,0 0 24px rgba(0,240,255,.45)}
-    .kpi-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
     .kl{font-size:.68rem;color:var(--muted);font-weight:700;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:6px}
     .kv{font-size:1.25rem;font-weight:800;margin-top:3px}
     .ks{font-size:.66rem;color:var(--cyan);margin-top:4px;font-weight:600}
@@ -198,19 +204,18 @@
     .kpi-fill.r{background:linear-gradient(90deg,#be123c,#ff3864);box-shadow:0 0 10px rgba(255,56,100,.7)}
     .kpi-fill.c{background:linear-gradient(90deg,#0284c7,#00f0ff);box-shadow:0 0 10px rgba(0,240,255,.7)}
 
-    /* MCX 6-CARD CYBER MATRIX */
     .mcx-rate-grid{display:grid;grid-template-columns:repeat(3,minmax(230px,1fr));gap:12px;margin-bottom:14px}
     .mcx-rcard{background:linear-gradient(145deg,rgba(26,20,10,.94),rgba(8,12,24,.96));border:1.5px solid rgba(251,191,36,.48);border-radius:15px;padding:14px;cursor:pointer;box-shadow:0 7px 0 #020617,0 0 22px rgba(245,158,11,.12);transform-style:preserve-3d}
     .mcx-rcard:hover{border-color:#fbbf24;box-shadow:0 10px 0 #020617,0 0 28px rgba(251,191,36,.38)}
     .mcx-rc-body{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:6px}
     .mcx-spark{width:105px;height:42px;flex-shrink:0}
 
-    /* SENTIMENT ODOMETER, SHIMMER BAR & HEATMAP WITH BULLISH/BEARISH TAGS */
+    /* SEGMENTED ODOMETER, SHIMMER BAR & HEATMAP */
     .gw{display:flex;flex-direction:column;align-items:center;padding:2px 0}
     .odo-wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;width:100%}
-    .gr{padding:8px 14px 4px;border-radius:18px;background:radial-gradient(circle at 50% 85%,rgba(0,240,255,.14),rgba(2,6,23,.94));border:1px solid rgba(0,240,255,.35);box-shadow:inset 0 0 26px rgba(0,240,255,.16),0 0 28px rgba(0,240,255,.24);animation:odoPulse 3.2s ease-in-out infinite}
+    .gr{padding:10px 14px 6px;border-radius:18px;background:radial-gradient(circle at 50% 90%,rgba(0,240,255,.18),rgba(2,6,23,.96) 72%);border:1.5px solid rgba(0,240,255,.45);box-shadow:inset 0 0 26px rgba(0,240,255,.16),0 0 28px rgba(0,240,255,.24);animation:odoPulse 3.2s ease-in-out infinite}
     @keyframes odoPulse{0%,100%{box-shadow:inset 0 0 20px rgba(0,240,255,.14),0 0 22px rgba(0,240,255,.22)}50%{box-shadow:inset 0 0 36px rgba(0,255,157,.24),0 0 38px rgba(0,240,255,.46)}}
-    .gr svg{overflow:visible;filter:drop-shadow(0 0 11px rgba(0,240,255,.5))}
+    .gr svg{overflow:visible;filter:drop-shadow(0 0 11px rgba(0,240,255,.45))}
     #needle{filter:drop-shadow(0 0 10px rgba(0,240,255,.95))}
     .gl{font-family:'Orbitron',sans-serif;font-size:1.18rem;font-weight:800;letter-spacing:.04em;text-shadow:0 0 18px currentColor;margin-top:6px}
     .mf-bar-wrap{width:100%;max-width:420px;margin-top:8px}
@@ -272,7 +277,7 @@
     .oc-bstrike{text-align:center;font-size:.8rem;font-weight:800;color:var(--cyan);display:flex;flex-direction:column;align-items:center;gap:2px}
     .fade-tag{font-size:.61rem;font-weight:800;color:#fde047;display:block}
 
-    /* ADMIN BUTTON-BASED SECTION NAVIGATION (COLLAPSED / CLEAN) */
+    /* ADMIN BUTTON-BASED SECTION NAVIGATION */
     .adm-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding:10px;border-radius:15px;background:linear-gradient(145deg,rgba(8,15,34,.95),rgba(3,7,18,.98));border:1px solid rgba(0,240,255,.34);box-shadow:0 6px 0 #020617}
     .adm-tab{border:1px solid rgba(0,240,255,.26);background:rgba(15,23,42,.88);color:#cbd5e1;padding:9px 13px;border-radius:11px;font-size:.77rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 0 #020617}
     .adm-tab:hover{border-color:#00f0ff;color:#fff;transform:translateY(-2px)}
@@ -350,131 +355,8 @@
     @media(max-width:880px){
       body{padding-bottom:84px}.wrap{padding:8px 10px}.g2,.ocg,.ag,.hub-grid,.strat-grid,.mcx-rate-grid{grid-template-columns:1fr}
       .oc-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.tkc{min-width:146px}.wtab-bar{display:none}
-      .side-hover-zone,.side-edge-hint{display:none}.mob-nav{display:flex}.toast{bottom:78px;right:12px;left:12px;text-align:center}
+      .side-hover-zone,.side-edge-hint{display:none!important}.mob-nav{display:flex}.toast{bottom:78px;right:12px;left:12px;text-align:center}
     }
-        /* === CYBER-HUD CORNER BRACKETS, GLASS GLOW & MOBILE FIX (v22.5 Polish) === */
-    .card,.kpi,.oc-card,.mcx-rcard{position:relative}
-    .card::before,.card::after{
-      content:"";position:absolute;width:16px;height:16px;pointer-events:none;z-index:2;
-    }
-    .card::before{
-      top:-1px;left:-1px;border-top:2.5px solid #00f0ff;border-left:2.5px solid #00f0ff;
-      border-radius:14px 0 0 0;filter:drop-shadow(0 0 6px #00f0ff);
-    }
-    .card::after{
-      bottom:-1px;right:-1px;border-bottom:2.5px solid #00ff9d;border-right:2.5px solid #00ff9d;
-      border-radius:0 0 14px 0;filter:drop-shadow(0 0 6px #00ff9d);
-    }
-    .card.ai-card::before{border-color:#c084fc;filter:drop-shadow(0 0 6px #c084fc)}
-    .card.strat-card::before{border-color:#fbbf24;filter:drop-shadow(0 0 6px #fbbf24)}
-    .gr{
-      padding:10px 14px 6px;border-radius:18px;
-      border:1.5px solid rgba(0,240,255,.45);
-      background:radial-gradient(circle at 50% 90%,rgba(0,240,255,.18),rgba(2,6,23,.96) 72%);
-    }
-    @media(max-width:880px){
-      .side-edge-hint,.side-hover-zone{display:none!important}
-    }
-// === CYBER-HUD SEGMENTED ODOMETER + NEON GLASS 3D BARS + CLIPPED LABEL FIX ===
-(function applyCyberHudUpgrade() {
-  // 1. Upgrade Odometer to 5-Segment Neon Glass Gauge (fixes NEUTRAL overlap)
-  const gr = document.querySelector("#sentCard .gr");
-  if (gr) {
-    gr.innerHTML = `<svg width="248" height="148" viewBox="0 0 240 146" style="max-width:100%;height:auto">
-      <defs>
-        <filter id="ng" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      </defs>
-      <path d="M36 118 A84 84 0 0 1 204 118" fill="none" stroke="rgba(148,163,184,.14)" stroke-width="24" stroke-linecap="butt"/>
-      <path d="M36 118 A84 84 0 0 1 49.5 72.3" fill="none" stroke="#ff3864" stroke-width="20" opacity=".92" filter="url(#ng)"/>
-      <path d="M52.9 67.4 A84 84 0 0 1 91.3 39.1" fill="none" stroke="#f97316" stroke-width="20" opacity=".9" filter="url(#ng)"/>
-      <path d="M96.8 37.3 A84 84 0 0 1 143.2 37.3" fill="none" stroke="#fbbf24" stroke-width="20" opacity=".92" filter="url(#ng)"/>
-      <path d="M148.7 39.1 A84 84 0 0 1 187.1 67.4" fill="none" stroke="#34d399" stroke-width="20" opacity=".92" filter="url(#ng)"/>
-      <path d="M190.5 72.3 A84 84 0 0 1 204 118" fill="none" stroke="#00ff9d" stroke-width="20" opacity=".95" filter="url(#ng)"/>
-      <path d="M58 118 A62 62 0 0 1 182 118" fill="none" stroke="rgba(0,240,255,.35)" stroke-width="2" stroke-dasharray="3 7"/>
-      <text x="20" y="139" fill="#ff4d79" font-size="9.5" font-weight="800" letter-spacing="0.8">BEAR</text>
-      <text x="120" y="13" fill="#fbbf24" font-size="9.5" font-weight="800" text-anchor="middle" letter-spacing="0.8">NEUTRAL</text>
-      <text x="220" y="139" fill="#00ff9d" font-size="9.5" font-weight="800" text-anchor="end" letter-spacing="0.8">BULL</text>
-      <g id="needle" style="transform-origin:120px 118px;transform-box:view-box;transition:transform .7s cubic-bezier(.22,1,.36,1)">
-        <polygon points="116,118 124,118 120,30" fill="#ffffff"/>
-        <circle cx="120" cy="118" r="10" fill="#030712" stroke="#00f0ff" stroke-width="3.5"/>
-        <circle cx="120" cy="118" r="3.5" fill="#00ff9d"/>
-      </g>
-    </svg>`;
-  }
-
-  // 2. Upgrade 3D Isometric Bars to Translucent Neon Glass + Value Labels
-  const shortSec = s => String(s || "")
-    .replace("Financial Services", "Fin Serv")
-    .replace("Consumer Durables", "Durables")
-    .replace("Infra & Capital Goods", "Infra/Cap")
-    .replace("Consumer & Retail", "Retail")
-    .replace("Pharma & Health", "Pharma")
-    .replace("Metal & Mining", "Metals")
-    .replace("Energy & Power", "Energy")
-    .replace("Private Bank", "Pvt Bank");
-
-  const fmtBarVal = v => {
-    const a = Math.abs(v), sg = v >= 0 ? "+" : "-";
-    return a >= 1000 ? `${sg}${(a / 1000).toFixed(1)}K` : `${sg}${Math.round(a)}`;
-  };
-
-  bar3DPlugin.afterDatasetsDraw = function(chart) {
-    const { ctx } = chart, meta = chart.getDatasetMeta(0);
-    if (!meta?.data?.length) return;
-    const vals = chart.data.datasets[0].data || [], hovIdx = chart._hoveredIdx ?? -1;
-    ctx.save();
-    meta.data.forEach((bar, idx) => {
-      const v = Number(vals[idx] || 0), props = bar.getProps(["x","y","base","width"], true), w = props.width || 14;
-      const x1 = props.x - w / 2, x2 = props.x + w / 2, yTop = Math.min(props.y, props.base), yBot = Math.max(props.y, props.base), h = yBot - yTop;
-      if (h < 1.5) return;
-      const isHov = idx === hovIdx, dx = Math.min(9, Math.max(4, w * 0.30)), dy = Math.min(7, Math.max(3, dx * 0.72)), isPos = v >= 0;
-      const neon = isPos ? "#00ff9d" : "#ff3864";
-
-      // 3D Glass Side Face
-      ctx.beginPath(); ctx.moveTo(x2, yTop); ctx.lineTo(x2 + dx, yTop - dy); ctx.lineTo(x2 + dx, yBot - dy); ctx.lineTo(x2, yBot); ctx.closePath();
-      ctx.fillStyle = isPos ? (isHov ? "rgba(0,255,157,.55)" : "rgba(5,150,105,.45)") : (isHov ? "rgba(255,56,100,.55)" : "rgba(190,18,60,.45)");
-      ctx.fill();
-
-      // 3D Glass Top Face
-      ctx.beginPath(); ctx.moveTo(x1, yTop); ctx.lineTo(x1 + dx, yTop - dy); ctx.lineTo(x2 + dx, yTop - dy); ctx.lineTo(x2, yTop); ctx.closePath();
-      ctx.fillStyle = isPos ? "rgba(167,243,208,.78)" : "rgba(254,205,211,.78)";
-      ctx.fill();
-
-      // Front Glowing Neon-Glass Face
-      const fg = ctx.createLinearGradient(x1, yTop, x1, yBot);
-      fg.addColorStop(0, isPos ? "rgba(0,255,157,.72)" : "rgba(255,56,100,.36)");
-      fg.addColorStop(1, isPos ? "rgba(0,240,255,.22)" : "rgba(255,56,100,.76)");
-      ctx.save();
-      ctx.shadowColor = neon; ctx.shadowBlur = isHov ? 18 : 10;
-      ctx.fillStyle = fg; ctx.fillRect(x1, yTop, w, h);
-      ctx.strokeStyle = neon; ctx.lineWidth = isHov ? 1.8 : 1.1;
-      ctx.strokeRect(x1 + 0.5, yTop + 0.5, w - 1, Math.max(1, h - 1));
-      ctx.restore();
-
-      // Crisp Value Label above/below top bars
-      if (idx < 6 || idx >= vals.length - 3 || isHov) {
-        ctx.fillStyle = isPos ? "#a7f3d0" : "#fecdd3";
-        ctx.font = "700 9px -apple-system,sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(fmtBarVal(v), props.x + dx * 0.4, isPos ? (yTop - dy - 4) : (yBot + 11));
-      }
-    });
-    ctx.restore();
-  };
-
-  // 3. Patch renderAll to keep short non-clipping X-axis labels & breathing room
-  const _origRenderAll225 = renderAll;
-  renderAll = function() {
-    _origRenderAll225();
-    if (secChart && curMarket === "NSE") {
-      secChart.data.labels = (P?.sectors || []).map(s => shortSec(s.Sector));
-      secChart.options.layout.padding = { top: 26, right: 16, bottom: 10, left: 4 };
-      secChart.options.scales.x.ticks = { color: "#cbd5e1", font: { size: 10, weight: "600" }, maxRotation: 42, minRotation: 30, autoSkip: false };
-      secChart.update("none");
-    }
-  };
-  if (P && curMarket === "NSE") renderAll();
-})();
   </style>
 </head>
 <body>
@@ -498,7 +380,7 @@
     <img src="/icon.svg" alt="MF" class="brand-logo" style="width:52px;height:52px;margin-bottom:6px"/>
     <h1>MONEYFLOW 3D</h1>
     <div class="login-subbar">
-      <span class="pill">v22.5 Cyber 3D</span>
+      <span class="pill">v22.6 Cyber 3D</span>
       <span>Market Analytics Terminal • Created by R.Modak</span>
       <span class="pill open">🔒 SECURE SSL TERMINAL</span>
     </div>
@@ -589,7 +471,7 @@
 <!-- ==================== POST-LOGIN 3D MARKET HUB ==================== -->
 <div id="marketHub" class="hub-wrap" style="display:none">
   <div class="hub-topstrip">
-    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PORTAL v22.5 CYBER 3D</b></div>
+    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PORTAL v22.6 CYBER 3D</b></div>
     <div class="row"><span class="pill open">● LIVE 5s</span><span id="hubClock" class="clock-pill">🕒 --:--:-- IST</span><span class="pill">🔒 SESSION SECURE</span></div>
   </div>
 
@@ -618,7 +500,7 @@
           </svg>
         </div>
         <ul class="hub-list">
-          <li>Smart Money Flow Odometer &amp; 3D Isometric Sector Bars</li>
+          <li>5-Segment Neon Odometer &amp; 3D Neon-Glass Sector Bars</li>
           <li>3D Sector Heatmap (+15m Fresh Flow + Bullish/Bearish Tags)</li>
           <li>Active 5M Strategies (Red Bar / Early Bird / Mid-Day) &amp; 1D Swing</li>
           <li>Option Chain — 3-Layer OI, Delta, IV &amp; Unwinding Trap Alerts</li>
@@ -658,7 +540,7 @@
     </div>
   </div>
 
-  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Portal v22.5 Cyber 3D • All Systems Operational • Created by R.Modak, Chandrakona Town</div>
+  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Portal v22.6 Cyber 3D • All Systems Operational • Created by R.Modak, Chandrakona Town</div>
 </div>
 
 <!-- ==================== AUTO-HIDE SIDE MENU ==================== -->
@@ -676,7 +558,7 @@
   </nav>
   <button id="snChangePw" class="ib" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();openPwModal()">🔑 Change Password</button>
   <button id="snSwitchMkt" class="ib swm" style="display:none;justify-content:center;width:100%" onclick="openMarketHub()">🔄 Switch Market Hub</button>
-  <div class="sn-foot">MoneyFlow v22.5 • Created by R.Modak</div>
+  <div class="sn-foot">MoneyFlow v22.6 • Created by R.Modak</div>
 </aside>
 
 <!-- ==================== MOBILE BOTTOM BAR ==================== -->
@@ -777,16 +659,27 @@
           <div class="ct"><span>🧭 Market Sentiment (Money Flow)</span><span id="autoPill" class="pill">MODE: ALL</span></div>
           <div class="gw">
             <div class="odo-wrap">
+              <!-- 5-SEGMENT NEON GLASS ODOMETER (ZERO TEXT OVERLAP) -->
               <div class="gr">
-                <svg width="236" height="132" viewBox="0 0 240 138" style="max-width:100%;height:auto">
-                  <defs><linearGradient id="gg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ff3864"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#00ff9d"/></linearGradient></defs>
-                  <path d="M28 114 A92 92 0 0 1 212 114" fill="none" stroke="rgba(148,163,184,.16)" stroke-width="18" stroke-linecap="round"/>
-                  <path d="M28 114 A92 92 0 0 1 212 114" fill="none" stroke="url(#gg)" stroke-width="18" stroke-linecap="round"/>
-                  <path d="M40 114 A80 80 0 0 1 200 114" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="2" stroke-dasharray="4 8"/>
-                  <text x="20" y="133" fill="#ff4d79" font-size="9" font-weight="700">BEAR</text>
-                  <text x="120" y="14" fill="#fbbf24" font-size="9" font-weight="700" text-anchor="middle">NEUTRAL</text>
-                  <text x="220" y="133" fill="#00ff9d" font-size="9" font-weight="700" text-anchor="end">BULL</text>
-                  <g id="needle" style="transform-origin:120px 114px;transform-box:view-box;transition:transform .7s cubic-bezier(.22,1,.36,1)"><polygon points="116,114 124,114 120,28" fill="#ffffff"/><circle cx="120" cy="114" r="9.5" fill="#00f0ff" stroke="#030712" stroke-width="3"/></g>
+                <svg width="248" height="148" viewBox="0 0 240 146" style="max-width:100%;height:auto">
+                  <defs>
+                    <filter id="ng" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                  </defs>
+                  <path d="M36 118 A84 84 0 0 1 204 118" fill="none" stroke="rgba(148,163,184,.14)" stroke-width="24" stroke-linecap="butt"/>
+                  <path d="M36 118 A84 84 0 0 1 49.5 72.3" fill="none" stroke="#ff3864" stroke-width="20" opacity=".92" filter="url(#ng)"/>
+                  <path d="M52.9 67.4 A84 84 0 0 1 91.3 39.1" fill="none" stroke="#f97316" stroke-width="20" opacity=".9" filter="url(#ng)"/>
+                  <path d="M96.8 37.3 A84 84 0 0 1 143.2 37.3" fill="none" stroke="#fbbf24" stroke-width="20" opacity=".92" filter="url(#ng)"/>
+                  <path d="M148.7 39.1 A84 84 0 0 1 187.1 67.4" fill="none" stroke="#34d399" stroke-width="20" opacity=".92" filter="url(#ng)"/>
+                  <path d="M190.5 72.3 A84 84 0 0 1 204 118" fill="none" stroke="#00ff9d" stroke-width="20" opacity=".95" filter="url(#ng)"/>
+                  <path d="M58 118 A62 62 0 0 1 182 118" fill="none" stroke="rgba(0,240,255,.35)" stroke-width="2" stroke-dasharray="3 7"/>
+                  <text x="20" y="139" fill="#ff4d79" font-size="9.5" font-weight="800" letter-spacing="0.8">BEAR</text>
+                  <text x="120" y="13" fill="#fbbf24" font-size="9.5" font-weight="800" text-anchor="middle" letter-spacing="0.8">NEUTRAL</text>
+                  <text x="220" y="139" fill="#00ff9d" font-size="9.5" font-weight="800" text-anchor="end" letter-spacing="0.8">BULL</text>
+                  <g id="needle" style="transform-origin:120px 118px;transform-box:view-box;transition:transform .7s cubic-bezier(.22,1,.36,1)">
+                    <polygon points="116,118 124,118 120,30" fill="#ffffff"/>
+                    <circle cx="120" cy="118" r="10" fill="#030712" stroke="#00f0ff" stroke-width="3.5"/>
+                    <circle cx="120" cy="118" r="3.5" fill="#00ff9d"/>
+                  </g>
                 </svg>
               </div>
               <div style="text-align:center">
@@ -806,8 +699,8 @@
           </div>
         </div>
         <div class="card">
-          <div class="ct"><span>📊 Net Sector Money Flow (₹ Cr) — 3D Isometric Bars</span><span style="font-size:.71rem;color:var(--muted)">Click any 3D bar for stocks</span></div>
-          <div style="height:326px"><canvas id="secChart"></canvas></div>
+          <div class="ct"><span>📊 Net Sector Money Flow (₹ Cr) — 3D Neon-Glass Bars</span><span style="font-size:.71rem;color:var(--muted)">Click any 3D bar for stocks</span></div>
+          <div style="height:330px"><canvas id="secChart"></canvas></div>
         </div>
       </div>
 
@@ -851,7 +744,6 @@
       <div id="mcxOcSummaryGrid" class="oc-grid"></div>
     </div>
   </section>
-
   <!-- ==================== TAB 2: ACTIVE SIGNAL (5M) ==================== -->
   <section id="tab-active" class="tp">
     <div class="card">
@@ -945,11 +837,11 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 5: ADMIN & JOURNAL (CLEAN BUTTON SYSTEM) ==================== -->
+  <!-- ==================== TAB 5: ADMIN & JOURNAL (8-BUTTON CLEAN SYSTEM) ==================== -->
   <section id="tab-admin" class="tp">
     <div id="unmappedBox" style="display:none"></div>
 
-    <!-- BUTTON-BASED ADMIN NAVIGATION BAR (NO ENDLESS SCROLLING) -->
+    <!-- BUTTON-BASED ADMIN NAVIGATION BAR -->
     <div class="adm-nav" id="admNavBar">
       <button class="adm-tab on" data-adm="overview" onclick="swAdm('overview',this)"><span>📊 Overview &amp; Requests</span><span id="admPendBadge" class="sn-cnt" style="display:none;color:#00ff9d;border-color:#00ff9d">0</span></button>
       <button class="adm-tab" data-adm="users" onclick="swAdm('users',this)">👥 Users &amp; Online</button>
@@ -1180,7 +1072,7 @@
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Portal v22.5 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
+  <footer class="foot">MoneyFlow Portal v22.6 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
 </div>
 <div id="toast" class="toast"></div>
 <script>
@@ -1206,7 +1098,22 @@ const TVM = { "NIFTY 50":"NSE:NIFTY","BANK NIFTY":"NSE:BANKNIFTY","FIN NIFTY":"N
 const IDX = ["NIFTY 50","BANK NIFTY","FIN NIFTY","MIDCAP NIFTY","SENSEX","INDIA VIX","NIFTY IT","NIFTY PHARMA","NIFTY AUTO","NIFTY METAL","NIFTY FMCG","NIFTY ENERGY","NIFTY PSU BANK","NIFTY REALTY"].map(s => ({ sym:s, lbl:s, t:"INDEX", c:"" }));
 const MON_MAP = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11 };
 
-// --- ORIGINAL 3D ISOMETRIC EXTRUDED BAR CHART PLUGIN ---
+const shortSec = s => String(s || "")
+  .replace("Financial Services", "Fin Serv")
+  .replace("Consumer Durables", "Durables")
+  .replace("Infra & Capital Goods", "Infra/Cap")
+  .replace("Consumer & Retail", "Retail")
+  .replace("Pharma & Health", "Pharma")
+  .replace("Metal & Mining", "Metals")
+  .replace("Energy & Power", "Energy")
+  .replace("Private Bank", "Pvt Bank");
+
+const fmtBarVal = v => {
+  const a = Math.abs(v), sg = v >= 0 ? "+" : "-";
+  return a >= 1000 ? `${sg}${(a / 1000).toFixed(1)}K` : `${sg}${Math.round(a)}`;
+};
+
+// --- CYBER-HUD TRANSLUCENT NEON-GLASS 3D BAR CHART PLUGIN (WITH VALUE LABELS) ---
 const bar3DPlugin = {
   id: "bar3D",
   afterDatasetsDraw(chart) {
@@ -1215,20 +1122,40 @@ const bar3DPlugin = {
     const vals = chart.data.datasets[0].data || [], hovIdx = chart._hoveredIdx ?? -1;
     ctx.save();
     meta.data.forEach((bar, idx) => {
-      const v = Number(vals[idx] || 0), props = bar.getProps(["x","y","base","width"], true), w = props.width || 16;
+      const v = Number(vals[idx] || 0), props = bar.getProps(["x","y","base","width"], true), w = props.width || 14;
       const x1 = props.x - w / 2, x2 = props.x + w / 2, yTop = Math.min(props.y, props.base), yBot = Math.max(props.y, props.base), h = yBot - yTop;
-      if (h < 1) return;
-      const isHov = idx === hovIdx, dx = Math.min(11, Math.max(5, w * 0.30)), dy = Math.min(8, Math.max(4, dx * 0.72)), isPos = v >= 0;
-      const sg = ctx.createLinearGradient(x2, yTop - dy, x2 + dx, yBot);
-      sg.addColorStop(0, isPos ? (isHov ? "#10b981" : "#059669") : (isHov ? "#f43f5e" : "#be123c"));
-      sg.addColorStop(1, isPos ? (isHov ? "#065f46" : "#022c22") : (isHov ? "#881337" : "#4c0519"));
-      ctx.beginPath(); ctx.moveTo(x2, yTop); ctx.lineTo(x2 + dx, yTop - dy); ctx.lineTo(x2 + dx, yBot - dy); ctx.lineTo(x2, yBot); ctx.closePath(); ctx.fillStyle = sg; ctx.fill();
+      if (h < 1.5) return;
+      const isHov = idx === hovIdx, dx = Math.min(9, Math.max(4, w * 0.30)), dy = Math.min(7, Math.max(3, dx * 0.72)), isPos = v >= 0;
+      const neon = isPos ? "#00ff9d" : "#ff3864";
+
+      // 3D Glass Side Face
+      ctx.beginPath(); ctx.moveTo(x2, yTop); ctx.lineTo(x2 + dx, yTop - dy); ctx.lineTo(x2 + dx, yBot - dy); ctx.lineTo(x2, yBot); ctx.closePath();
+      ctx.fillStyle = isPos ? (isHov ? "rgba(0,255,157,.58)" : "rgba(5,150,105,.46)") : (isHov ? "rgba(255,56,100,.58)" : "rgba(190,18,60,.46)");
+      ctx.fill();
+
+      // 3D Glass Top Face
       ctx.beginPath(); ctx.moveTo(x1, yTop); ctx.lineTo(x1 + dx, yTop - dy); ctx.lineTo(x2 + dx, yTop - dy); ctx.lineTo(x2, yTop); ctx.closePath();
-      ctx.fillStyle = isPos ? (isHov ? "#d1fae5" : "#6ee7b7") : (isHov ? "#ffe4e6" : "#fda4af"); ctx.fill();
+      ctx.fillStyle = isPos ? "rgba(167,243,208,.8)" : "rgba(254,205,211,.8)";
+      ctx.fill();
+
+      // Front Glowing Neon-Glass Face
       const fg = ctx.createLinearGradient(x1, yTop, x1, yBot);
-      fg.addColorStop(0, isPos ? (isHov ? "#a7f3d0" : "#34d399") : (isHov ? "#fecdd3" : "#fb7185"));
-      fg.addColorStop(1, isPos ? (isHov ? "#059669" : "#047857") : (isHov ? "#be123c" : "#881337"));
+      fg.addColorStop(0, isPos ? "rgba(0,255,157,.74)" : "rgba(255,56,100,.38)");
+      fg.addColorStop(1, isPos ? "rgba(0,240,255,.22)" : "rgba(255,56,100,.78)");
+      ctx.save();
+      ctx.shadowColor = neon; ctx.shadowBlur = isHov ? 18 : 10;
       ctx.fillStyle = fg; ctx.fillRect(x1, yTop, w, h);
+      ctx.strokeStyle = neon; ctx.lineWidth = isHov ? 1.8 : 1.1;
+      ctx.strokeRect(x1 + 0.5, yTop + 0.5, w - 1, Math.max(1, h - 1));
+      ctx.restore();
+
+      // Crisp Value Label above/below top bars
+      if (idx < 6 || idx >= vals.length - 3 || isHov) {
+        ctx.fillStyle = isPos ? "#a7f3d0" : "#fecdd3";
+        ctx.font = "700 9px -apple-system,sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(fmtBarVal(v), props.x + dx * 0.4, isPos ? (yTop - dy - 4) : (yBot + 11));
+      }
     });
     ctx.restore();
   }
@@ -1522,7 +1449,7 @@ function renderPublicSignupUI() {
   }
   suTrialBox.style.display = "none"; suTgOtpBox.style.display = "none"; suPaidWrap.style.display = "block";
   const list = pubPlans.plans || [];
-  suPlanGrid.innerHTML = list.map((p, idx) => {
+  suPlanGrid.innerHTML = list.map(p => {
     const isBest = p.market_access === "BOTH" && p.days === 30;
     return `<div class="plan-opt ${p.id===selPlanId?"sel":""}" onclick="selectPubPlan('${escHtml(p.id)}')">
       ${isBest ? `<span class="best-badge">BEST VALUE</span>` : ""}
@@ -1685,7 +1612,7 @@ function renderUnmappedAlert() {
   const unm = Array.isArray(P.unmapped_others) ? P.unmapped_others : [];
   unmappedBox.style.display = "block";
   unmappedBox.innerHTML = !unm.length
-    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v22.5</span></div>`
+    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v22.6</span></div>`
     : `<div class="unmap-bar warn"><span>⚠️ <b>Unmapped F&amp;O Stocks (${unm.length}):</b> <code>${escHtml(unm.join(", "))}</code></span><span>Map in SECTOR_STOCKS</span></div>`;
   if (window.whUrlBox) whUrlBox.textContent = `${location.origin}/api/portal?action=tv_webhook&secret=YOUR_ADMIN_PIN`;
 }
@@ -1713,7 +1640,6 @@ function renderTgAdminStatus() {
 }
 function populateAdminConfigForm(force = false) {
   if (!C || sess?.role !== "admin") return;
-  // Lock admin inputs from 60s background refresh overwrite while Admin tab is open
   if (!force && admFormHydrated && document.getElementById("tab-admin")?.classList.contains("on")) {
     renderTgAdminStatus(); renderUnmappedAlert(); renderAiBrainPanel(); return;
   }
@@ -1863,7 +1789,7 @@ function renderTk() {
 // --- MCX 6-CARD CYBER MATRIX WITH INLINE SPARKLINE ---
 function mcxSparkSvg(up) {
   const pts = up ? "4,34 22,26 40,30 58,18 76,22 98,8" : "4,10 22,18 40,14 58,26 76,22 98,35";
-  const col = up ? "#00ff9d" : "#ff3864", area = up ? "4,40 " + pts + " 98,40" : "4,40 " + pts + " 98,40";
+  const col = up ? "#00ff9d" : "#ff3864", area = "4,40 " + pts + " 98,40";
   return `<svg class="mcx-spark" viewBox="0 0 102 42" fill="none"><polygon points="${area}" fill="${col}" opacity="0.14"/><polyline points="${pts}" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 function renderMcxDashboard() {
@@ -1892,7 +1818,7 @@ function renderMcxDashboard() {
   bind3DTilt();
 }
 
-// --- MAIN RENDER (NSE ODOMETER + 3D ISOMETRIC BARS + BULLISH/BEARISH HEATMAP) ---
+// --- MAIN RENDER (NSE ODOMETER + NEON-GLASS 3D BARS + BULLISH/BEARISH HEATMAP) ---
 function focusDrill() { const c = document.getElementById("drillCard"); c.scrollIntoView({ behavior:"smooth", block:"start" }); c.classList.add("focus"); setTimeout(() => c.classList.remove("focus"), 1400); }
 function jumpSec(name) { drillMode="SECTOR"; drillSec=name; renderAll(); pollQ(); focusDrill(); }
 function openAdvDec(m) { drillMode=m; renderAll(); pollQ(); focusDrill(); }
@@ -1937,7 +1863,7 @@ function renderAll() {
     kDec.textContent = `${decN} Stocks`; kDecBar.style.width = `${(decN/totS*100).toFixed(0)}%`;
     advCard.classList.toggle("clk-on", drillMode==="ADV"); decCard.classList.toggle("clk-on", drillMode==="DEC");
 
-    // 3D SECTOR HEATMAP WITH EXPLICIT BULLISH / BEARISH TAGS + 15M FRESH FLOW
+    // 3D SECTOR HEATMAP WITH BULLISH / BEARISH TAGS + 15M FRESH FLOW
     const mx = Math.max(...secs.map(s=>Math.abs(+s.Net_Money_Flow_Cr||0)), 1);
     heatmap.innerHTML = secs.map(s => {
       const nf = +s.Net_Money_Flow_Cr || 0, isBu = nf >= 0, f15 = s.Fresh_15m_Cr != null ? Number(s.Fresh_15m_Cr) : null;
@@ -1953,19 +1879,19 @@ function renderAll() {
       </div>`;
     }).join("");
 
-    // ORIGINAL 3D ISOMETRIC EXTRUDED SECTOR BAR CHART (bar3DPlugin)
-    const lbls = secs.map(s=>s.Sector), vals = secs.map(s=>+s.Net_Money_Flow_Cr||0), gb = vals.map(v=>v>=0?"rgba(0,255,157,0.01)":"rgba(255,56,100,0.01)");
+    // NEON-GLASS 3D SECTOR BAR CHART WITH SHORT NON-CLIPPING LABELS
+    const lbls = secs.map(s=>shortSec(s.Sector)), vals = secs.map(s=>+s.Net_Money_Flow_Cr||0), gb = vals.map(v=>v>=0?"rgba(0,255,157,0.01)":"rgba(255,56,100,0.01)");
     if (secChart) { secChart.data.labels=lbls; secChart.data.datasets[0].data=vals; secChart.data.datasets[0].backgroundColor=gb; secChart.update("none"); }
     else {
       const cv = document.getElementById("secChart");
       secChart = new Chart(cv, {
         type:"bar", data:{ labels:lbls, datasets:[{ data:vals, backgroundColor:gb, hoverBackgroundColor:gb, borderWidth:0, barPercentage:0.58, categoryPercentage:0.78 }] },
         options:{
-          responsive:true, maintainAspectRatio:false, layout:{ padding:{ top:18, right:18 } },
+          responsive:true, maintainAspectRatio:false, layout:{ padding:{ top:26, right:16, bottom:10, left:4 } },
           onHover:(e, els, ch) => { e.native.target.style.cursor = els.length ? "pointer" : "default"; const i = els.length ? els[0].index : -1; if (ch._hoveredIdx !== i) { ch._hoveredIdx = i; ch.draw(); } },
           onClick:(e, els) => { if (els.length && curSecs[els[0].index]) jumpSec(curSecs[els[0].index].Sector); },
-          plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:c => ` Net Flow: ₹${c.parsed.y>=0?"+":""}${Number(c.parsed.y).toFixed(2)} Cr` } } },
-          scales:{ x:{ ticks:{ color:"#94a3b8", font:{ size:10 } }, grid:{ display:false } }, y:{ ticks:{ color:"#94a3b8", font:{ size:10 } }, grid:{ color:"rgba(0,240,255,.1)" } } }
+          plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ title:items => curSecs[items[0]?.dataIndex]?.Sector || items[0]?.label || "", label:c => ` Net Flow: ₹${c.parsed.y>=0?"+":""}${Number(c.parsed.y).toFixed(2)} Cr` } } },
+          scales:{ x:{ ticks:{ color:"#cbd5e1", font:{ size:10, weight:"600" }, maxRotation:42, minRotation:30, autoSkip:false }, grid:{ display:false } }, y:{ ticks:{ color:"#94a3b8", font:{ size:10 } }, grid:{ color:"rgba(0,240,255,.1)" } } }
         },
         plugins:[bar3DPlugin]
       });
@@ -2183,7 +2109,7 @@ async function saveGlobalConfig() {
     trial_enabled:gTrialEn.checked, trial_require_tg_otp:gTrialOtp.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
     ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:aPmLang.value
   };
-  toastMsg("Saving v22.5 config...");
+  toastMsg("Saving v22.6 config...");
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_config", config }) });
   if (r.ok && j.ok) { C=j.config; lastCfgVer=C.config_version; populateAdminConfigForm(true); renderBanners(); renderAll(); toastMsg("✅ Saved & synced globally!"); }
   else toastMsg("Error: " + (j.error||"Failed"));
@@ -2343,7 +2269,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=22.5",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=22.6",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 bind3DTilt();
 if (sess?.token) afterLoginFlow();
