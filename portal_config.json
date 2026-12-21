@@ -1,5 +1,5 @@
 {
-  "config_version": 1797879233280,
+  "config_version": 1797879297449,
   "sentiment_mode": "AUTO",
   "top_sectors": 5,
   "min_rvol": 3,
@@ -37,7 +37,7 @@
         "OPTION",
         "COMMODITY"
       ],
-      "max_per_symbol": 1,
+      "max_per_symbol": 2,
       "use_filters": true,
       "show_name_to_users": true,
       "be_rr": 1,
@@ -53,7 +53,7 @@
         "INDEX",
         "OPTION"
       ],
-      "max_per_symbol": 1,
+      "max_per_symbol": 2,
       "use_filters": true,
       "show_name_to_users": true,
       "be_rr": 1,
@@ -71,7 +71,7 @@
         "OPTION",
         "COMMODITY"
       ],
-      "max_per_symbol": 1,
+      "max_per_symbol": 2,
       "use_filters": true,
       "show_name_to_users": true,
       "be_rr": 1,
