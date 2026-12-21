@@ -30,40 +30,8 @@
     "Candle_IST": "21-Dec 1D",
     "Timestamp_IST": "21-Dec 12:00 AM IST",
     "Closed_Date": "",
-    "Alert_Note": "1D MoneyFlow Pro (RSI 43.9)"
-  },
-  {
-    "Signal_ID": "SWING1D|INDIANB|SELL|2026-12-21",
-    "Symbol": "INDIANB",
-    "Type": "STOCK",
-    "Option_Category": "NSE",
-    "Sector": "PSU Bank",
-    "Side": "SELL",
-    "Timeframe": "1D",
-    "Strategy": "MoneyFlow Pro 1D",
-    "Source": "MoneyFlow Pro 1D",
-    "LTP": 873.95,
-    "Signal_Price": 873.95,
-    "Entry_Price_5EMA": 900.61,
-    "Entry_Status": "WAIT 5 EMA",
-    "Entry_Time_IST": "",
-    "SL": 925.0,
-    "Initial_SL": 925.0,
-    "TP1": 851.83,
-    "TP2": 827.43,
-    "Breakeven_SL": "No",
-    "Max_Move_Pts": 0.0,
-    "Live_PnL_Pts": 0.0,
-    "Live_PnL_Pct": 0.0,
-    "ADX": 25.7,
-    "Setup_Score": 96,
-    "Setup_Grade": "A+",
-    "Candle_Date": "2026-12-21",
-    "Days_Waiting": 0,
-    "Candle_IST": "21-Dec 1D",
-    "Timestamp_IST": "21-Dec 12:00 AM IST",
-    "Closed_Date": "",
-    "Alert_Note": "1D MoneyFlow Pro (RSI 39.9)"
+    "Alert_Note": "1D MoneyFlow Pro (RSI 43.9)",
+    "Date_IST": "21-Dec-2026"
   },
   {
     "Signal_ID": "SWING1D|DRREDDY|SELL|2026-12-21",
@@ -96,7 +64,8 @@
     "Candle_IST": "21-Dec 1D",
     "Timestamp_IST": "21-Dec 12:00 AM IST",
     "Closed_Date": "",
-    "Alert_Note": "1D MoneyFlow Pro (RSI 40.4)"
+    "Alert_Note": "1D MoneyFlow Pro (RSI 40.4)",
+    "Date_IST": "21-Dec-2026"
   },
   {
     "Signal_ID": "SWING1D|FEDERALBNK|SELL|2026-12-21",
@@ -129,7 +98,42 @@
     "Candle_IST": "21-Dec 1D",
     "Timestamp_IST": "21-Dec 12:00 AM IST",
     "Closed_Date": "",
-    "Alert_Note": "1D MoneyFlow Pro (RSI 38.9)"
+    "Alert_Note": "1D MoneyFlow Pro (RSI 38.9)",
+    "Date_IST": "21-Dec-2026"
+  },
+  {
+    "Signal_ID": "SWING1D|INDIANB|SELL|2026-12-21",
+    "Symbol": "INDIANB",
+    "Type": "STOCK",
+    "Option_Category": "NSE",
+    "Sector": "PSU Bank",
+    "Side": "SELL",
+    "Timeframe": "1D",
+    "Strategy": "MoneyFlow Pro 1D",
+    "Source": "MoneyFlow Pro 1D",
+    "LTP": 873.95,
+    "Signal_Price": 873.95,
+    "Entry_Price_5EMA": 900.61,
+    "Entry_Status": "WAIT 5 EMA",
+    "Entry_Time_IST": "",
+    "SL": 925.0,
+    "Initial_SL": 925.0,
+    "TP1": 851.83,
+    "TP2": 827.43,
+    "Breakeven_SL": "No",
+    "Max_Move_Pts": 0.0,
+    "Live_PnL_Pts": 0.0,
+    "Live_PnL_Pct": 0.0,
+    "ADX": 25.7,
+    "Setup_Score": 96,
+    "Setup_Grade": "A+",
+    "Candle_Date": "2026-12-21",
+    "Days_Waiting": 0,
+    "Candle_IST": "21-Dec 1D",
+    "Timestamp_IST": "21-Dec 12:00 AM IST",
+    "Closed_Date": "",
+    "Alert_Note": "1D MoneyFlow Pro (RSI 39.9)",
+    "Date_IST": "21-Dec-2026"
   },
   {
     "Signal_ID": "SWING1D|BANKINDIA|SELL|2026-12-21",
@@ -162,6 +166,7 @@
     "Candle_IST": "21-Dec 1D",
     "Timestamp_IST": "21-Dec 12:00 AM IST",
     "Closed_Date": "",
-    "Alert_Note": "1D MoneyFlow Pro (RSI 47.3)"
+    "Alert_Note": "1D MoneyFlow Pro (RSI 47.3)",
+    "Date_IST": "21-Dec-2026"
   }
 ]
