@@ -1,5 +1,5 @@
 {
-  "config_version": 1797878705317,
+  "config_version": 1797878939702,
   "sentiment_mode": "ALL",
   "top_sectors": 5,
   "min_rvol": 0,
@@ -84,7 +84,7 @@
     }
   },
   "signup_enabled": true,
-  "upi_id": "",
+  "upi_id": "trade.rmodak@okaxis",
   "upi_payee_name": "MoneyFlow Analytics",
   "support_contact": "",
   "plans": [
