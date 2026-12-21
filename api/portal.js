@@ -1,162 +1,75 @@
-// MoneyFlow Portal v22.7 — Vercel Serverless API (Clean-Sync Edition)
+// MoneyFlow Portal v22.7 — Vercel Serverless API (Clean-Sync + Data Branch Edition)
 // Upgrades in v22.7:
-// - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
-// - Safe GitHub Persistence: Distinguishes 404 vs API errors, >1MB raw read support, atomic 409 re-read retries
-// - Fixed 1m Live OI (negative ΔOI sign bug fixed, PCR aligned with window), NIFTY/BANKNIFTY quote aliases, Initial_SL + 0.75R Near-Miss sync
-// - New Read-Only `signal_history` endpoint for users (market_access & STEALTH_FILTER enforced, zero AI/admin leak)
-// - Renewals unblocked when new signups are paused, 6m online timeout, user_activity cleanup on delete_user
+//   - Dedicated `data` Branch Persistence (DATA_BRANCH="data") -> Zero Vercel rebuilds from auto-scans or user activity!
+//   - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
+//   - Safe GitHub Persistence: Distinguishes 404 vs API errors, >1MB raw read support, atomic 409 re-read retries
+//   - Fixed 1m Live OI (negative ΔOI sign bug fixed, PCR aligned with window), NIFTY/BANKNIFTY quote aliases, Initial_SL + 0.75R Near-Miss sync
+//   - New Read-Only `signal_history` endpoint for users (market_access & STEALTH_FILTER enforced, zero AI/admin leak)
+//   - Renewals unblocked when new signups are paused, 6m online timeout, user_activity cleanup on delete_user
 // Created by R.Modak, Chandrakona Town
 
 const crypto = require("crypto");
 
-const TG_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
-const TG_CHAT = (process.env.TELEGRAM_CHAT_ID || "").trim();
-const ADMIN_TG_CHAT = (process.env.ADMIN_TELEGRAM_CHAT_ID || "").trim();
-const TG_BOT_USERNAME = (process.env.TELEGRAM_BOT_USERNAME || "")
-  .trim()
-  .replace(/^@/, "");
-const ADMIN_PIN = (process.env.ADMIN_PIN || "").trim();
-const WEBHOOK_SECRET = (process.env.WEBHOOK_SECRET || "").trim();
-const GITHUB_TOKEN = (process.env.GITHUB_TOKEN || "").trim();
-const GITHUB_REPO = (
-  process.env.GITHUB_REPO || "tradermodak-ops/Nifty-Stock-Scanner"
-).trim();
-const ENCRYPTION_KEY = (process.env.ENCRYPTION_KEY || "").trim();
-const SESSION_SECRET = (
-  process.env.SESSION_SECRET ||
-  `${ADMIN_PIN}|${WEBHOOK_SECRET}|${ENCRYPTION_KEY || TG_TOKEN}|mf_v227_secret`
-).trim();
-const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || "").trim();
+const TG_TOKEN        = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
+const TG_CHAT         = (process.env.TELEGRAM_CHAT_ID || "").trim();
+const ADMIN_TG_CHAT   = (process.env.ADMIN_TELEGRAM_CHAT_ID || "").trim();
+const TG_BOT_USERNAME = (process.env.TELEGRAM_BOT_USERNAME || "").trim().replace(/^@/, "");
+const ADMIN_PIN       = (process.env.ADMIN_PIN || "").trim();
+const WEBHOOK_SECRET  = (process.env.WEBHOOK_SECRET || "").trim();
+const GITHUB_TOKEN    = (process.env.GITHUB_TOKEN || "").trim();
+const GITHUB_REPO     = (process.env.GITHUB_REPO || "tradermodak-ops/Nifty-Stock-Scanner").trim();
+const DATA_BRANCH     = (process.env.DATA_BRANCH || "data").trim();
+const ENCRYPTION_KEY  = (process.env.ENCRYPTION_KEY || "").trim();
+const SESSION_SECRET  = (process.env.SESSION_SECRET || `${ADMIN_PIN}|${WEBHOOK_SECRET}|${ENCRYPTION_KEY || TG_TOKEN}|mf_v227_secret`).trim();
+const GEMINI_API_KEY  = (process.env.GEMINI_API_KEY || "").trim();
 
-const JOURNAL_FILE = "trade_journal.csv";
+const JOURNAL_FILE     = "trade_journal.csv";
 const PORTAL_DATA_FILE = "portal_data.json";
 const TOKEN_VAULT_FILE = "upstox_token.enc";
-const CONFIG_FILE = "portal_config.json";
-const USERS_FILE = "portal_users.json";
-const ACTIVITY_FILE = "user_activity.json";
-const SIGNUP_REQ_FILE = "signup_requests.json";
-const TV_SIGNALS_FILE = "tv_signals.json";
-const AI_PM_FILE = "ai_postmortem_last.json";
+const CONFIG_FILE      = "portal_config.json";
+const USERS_FILE       = "portal_users.json";
+const ACTIVITY_FILE    = "user_activity.json";
+const SIGNUP_REQ_FILE  = "signup_requests.json";
+const TV_SIGNALS_FILE  = "tv_signals.json";
+const AI_PM_FILE       = "ai_postmortem_last.json";
 
 const JOURNAL_COLUMNS = [
-  "Signal_ID",
-  "Date_IST",
-  "Candle_Time_IST",
-  "Logged_At_IST",
-  "Timeframe",
-  "Type",
-  "Sector",
-  "Symbol",
-  "Side",
-  "Strategy",
-  "Setup_Score",
-  "Setup_Grade",
-  "Signal_Price",
-  "Entry_Status",
-  "Entry_Price_5EMA",
-  "Entry_Time_IST",
-  "SL",
-  "Initial_SL",
-  "TP1",
-  "TP2",
-  "Breakeven_SL",
-  "Max_Move_Pts",
-  "Dist_To_TP1_Before_SL",
-  "EOD_PnL_Pts",
-  "R_Factor",
-  "ADX",
-  "Telegram_Sent",
-  "Trade_Tag",
-  "Alert_Note",
+  "Signal_ID","Date_IST","Candle_Time_IST","Logged_At_IST","Timeframe","Type","Sector","Symbol","Side",
+  "Strategy","Setup_Score","Setup_Grade","Signal_Price","Entry_Status","Entry_Price_5EMA","Entry_Time_IST",
+  "SL","Initial_SL","TP1","TP2","Breakeven_SL","Max_Move_Pts","Dist_To_TP1_Before_SL","EOD_PnL_Pts",
+  "R_Factor","ADX","Telegram_Sent","Trade_Tag","Alert_Note"
 ];
 
 const DEFAULT_PLANS = [
-  {
-    id: "nse_1m",
-    name: "NSE Monthly",
-    market_access: "NSE",
-    days: 30,
-    price: 499,
-    active: true,
-  },
-  {
-    id: "mcx_1m",
-    name: "MCX Monthly",
-    market_access: "MCX",
-    days: 30,
-    price: 499,
-    active: true,
-  },
-  {
-    id: "both_1m",
-    name: "All Markets Monthly",
-    market_access: "BOTH",
-    days: 30,
-    price: 799,
-    active: true,
-  },
-  {
-    id: "both_3m",
-    name: "All Markets 3-Month",
-    market_access: "BOTH",
-    days: 90,
-    price: 1999,
-    active: true,
-  },
+  { id: "nse_1m",  name: "NSE Monthly",         market_access: "NSE",  days: 30, price: 499,  active: true },
+  { id: "mcx_1m",  name: "MCX Monthly",         market_access: "MCX",  days: 30, price: 499,  active: true },
+  { id: "both_1m", name: "All Markets Monthly", market_access: "BOTH", days: 30, price: 799,  active: true },
+  { id: "both_3m", name: "All Markets 3-Month", market_access: "BOTH", days: 90, price: 1999, active: true }
 ];
 
 const DEFAULT_COUPONS = [
-  {
-    id: "cpn_welcome",
-    code: "WELCOME100",
-    type: "FLAT",
-    value: 100,
-    min_amount: 400,
-    expiry: "",
-    active: false,
-  },
+  { id: "cpn_welcome", code: "WELCOME100", type: "FLAT", value: 100, min_amount: 400, expiry: "", active: false }
 ];
 
 const DEFAULT_STRATEGIES = {
   red_bar: {
-    enabled: true,
-    name: "Red Bar Strategy",
-    markets: "BOTH",
+    enabled: true, name: "Red Bar Strategy", markets: "BOTH",
     instruments: ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
-    max_per_symbol: 1,
-    use_filters: false,
-    show_name_to_users: true,
-    be_rr: 1.0,
-    ema10_exit_after_be: true,
-    cutoff_ist: "12:30",
-    retest_bars: 8,
+    max_per_symbol: 1, use_filters: false, show_name_to_users: true,
+    be_rr: 1.0, ema10_exit_after_be: true, cutoff_ist: "12:30", retest_bars: 8
   },
   early_bird: {
-    enabled: true,
-    name: "Early Bird Strategy",
-    markets: "BOTH",
+    enabled: true, name: "Early Bird Strategy", markets: "BOTH",
     instruments: ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
-    max_per_symbol: 1,
-    use_filters: false,
-    show_name_to_users: true,
-    be_rr: 1.0,
-    ema10_exit_after_be: true,
-    retest_bars: 8,
+    max_per_symbol: 1, use_filters: false, show_name_to_users: true,
+    be_rr: 1.0, ema10_exit_after_be: true, retest_bars: 8
   },
   mid_day: {
-    enabled: true,
-    name: "Mid-Day Strategy",
-    markets: "NSE",
+    enabled: true, name: "Mid-Day Strategy", markets: "NSE",
     instruments: ["STOCK", "INDEX", "FUTURE", "OPTION"],
-    max_per_symbol: 1,
-    use_filters: false,
-    show_name_to_users: true,
-    be_rr: 1.0,
-    ema10_exit_after_be: true,
-    ref_start: "12:45",
-    ref_end: "13:15",
-    retest_bars: 8,
-  },
+    max_per_symbol: 1, use_filters: false, show_name_to_users: true,
+    be_rr: 1.0, ema10_exit_after_be: true, ref_start: "12:45", ref_end: "13:15", retest_bars: 8
+  }
 };
 
 const DEFAULT_CONFIG = {
@@ -202,62 +115,47 @@ const DEFAULT_CONFIG = {
   ai_ml_mode: "SHADOW",
   ai_min_win_prob: 55,
   ai_postmortem_enabled: true,
-  ai_postmortem_lang: "BN",
+  ai_postmortem_lang: "BN"
 };
 
 const SYM_ALIASES = {
-  NIFTY: "NIFTY 50",
-  NIFTY50: "NIFTY 50",
+  "NIFTY": "NIFTY 50",
+  "NIFTY50": "NIFTY 50",
   "NSE:NIFTY": "NIFTY 50",
-  BANKNIFTY: "BANK NIFTY",
+  "BANKNIFTY": "BANK NIFTY",
   "NSE:BANKNIFTY": "BANK NIFTY",
-  FINNIFTY: "FIN NIFTY",
-  CNXFINANCE: "FIN NIFTY",
-  MIDCPNIFTY: "MIDCAP NIFTY",
-  NIFTY_MID_SELECT: "MIDCAP NIFTY",
-  INDIAVIX: "INDIA VIX",
-  "BSE:SENSEX": "SENSEX",
+  "FINNIFTY": "FIN NIFTY",
+  "CNXFINANCE": "FIN NIFTY",
+  "MIDCPNIFTY": "MIDCAP NIFTY",
+  "NIFTY_MID_SELECT": "MIDCAP NIFTY",
+  "INDIAVIX": "INDIA VIX",
+  "BSE:SENSEX": "SENSEX"
 };
 
 const YF_MAP = {
-  "NIFTY 50": "^NSEI",
-  "BANK NIFTY": "^NSEBANK",
-  "FIN NIFTY": "NIFTY_FIN_SERVICE.NS",
-  "MIDCAP NIFTY": "NIFTY_MID_SELECT.NS",
-  SENSEX: "^BSESN",
-  "INDIA VIX": "^INDIAVIX",
-  "NIFTY IT": "^CNXIT",
-  "NIFTY PHARMA": "^CNXPHARMA",
-  "NIFTY AUTO": "^CNXAUTO",
-  "NIFTY METAL": "^CNXMETAL",
-  "NIFTY FMCG": "^CNXFMCG",
-  "NIFTY ENERGY": "^CNXENERGY",
-  "NIFTY PSU BANK": "^CNXPSUBANK",
-  "NIFTY REALTY": "^CNXREALTY",
+  "NIFTY 50":"^NSEI","BANK NIFTY":"^NSEBANK","FIN NIFTY":"NIFTY_FIN_SERVICE.NS","MIDCAP NIFTY":"NIFTY_MID_SELECT.NS",
+  "SENSEX":"^BSESN","INDIA VIX":"^INDIAVIX","NIFTY IT":"^CNXIT","NIFTY PHARMA":"^CNXPHARMA","NIFTY AUTO":"^CNXAUTO",
+  "NIFTY METAL":"^CNXMETAL","NIFTY FMCG":"^CNXFMCG","NIFTY ENERGY":"^CNXENERGY","NIFTY PSU BANK":"^CNXPSUBANK","NIFTY REALTY":"^CNXREALTY"
 };
 
-let cachedToken = { token: null, meta: {}, ts: 0 };
-let cachedCfg = { data: null, ts: 0 };
-let cachedUsers = { data: null, sha: null, ts: 0 };
-let cachedActivity = { data: null, sha: null, ts: 0 };
-let cachedReqs = { data: null, sha: null, ts: 0 };
-let cachedTv = { data: [], ver: 0, ts: 0 };
+let cachedToken      = { token: null, meta: {}, ts: 0 };
+let cachedCfg        = { data: null, ts: 0 };
+let cachedUsers      = { data: null, sha: null, ts: 0 };
+let cachedActivity   = { data: null, sha: null, ts: 0 };
+let cachedReqs       = { data: null, sha: null, ts: 0 };
+let cachedTv         = { data: [], ver: 0, ts: 0 };
 let cachedPortalBase = { data: null, ts: 0 };
-let cachedPm = { data: null, ts: 0 };
-let cachedJournal = { rows: null, ts: 0 };
-let cachedLiveOi = { data: null, ts: 0, date_iso: "", updated_at_ist: "" };
-let liveOiPeaks = { date_iso: "", peaks: {} };
-const rateBucket = new Map();
+let cachedPm         = { data: null, ts: 0 };
+let cachedJournal    = { rows: null, ts: 0 };
+let cachedLiveOi     = { data: null, ts: 0, date_iso: "", updated_at_ist: "" };
+let liveOiPeaks      = { date_iso: "", peaks: {} };
+const rateBucket     = new Map();
 
 // ==================== CORE UTILS & SECURITY ====================
 function safeJsonParse(txt, fallback) {
-  try {
-    return txt ? JSON.parse(txt) : fallback;
-  } catch (e) {
-    return fallback;
-  }
+  try { return txt ? JSON.parse(txt) : fallback; } catch (e) { return fallback; }
 }
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 function safeEq(a, b) {
   const ba = Buffer.from(String(a || ""), "utf8");
   const bb = Buffer.from(String(b || ""), "utf8");
@@ -265,14 +163,12 @@ function safeEq(a, b) {
   return crypto.timingSafeEqual(ba, bb);
 }
 function checkRateLimit(ipHash, bucketName, maxHits = 15, windowMs = 60000) {
-  const key = `${bucketName}|${ipHash || "anon"}`,
-    now = Date.now();
+  const key = `${bucketName}|${ipHash || "anon"}`, now = Date.now();
   const rec = rateBucket.get(key);
   if (!rec || now > rec.resetAt) {
     rateBucket.set(key, { count: 1, resetAt: now + windowMs });
     if (rateBucket.size > 600) {
-      for (const [k, v] of rateBucket)
-        if (now > v.resetAt) rateBucket.delete(k);
+      for (const [k, v] of rateBucket) if (now > v.resetAt) rateBucket.delete(k);
     }
     return true;
   }
@@ -284,12 +180,9 @@ function normPhone10(p) {
   return d.length >= 10 ? d.slice(-10) : d;
 }
 function normHHMM(val, fallback) {
-  const m = String(val || "")
-    .trim()
-    .match(/^(\d{1,2}):(\d{2})$/);
+  const m = String(val || "").trim().match(/^(\d{1,2}):(\d{2})$/);
   if (!m) return fallback;
-  const h = Number(m[1]),
-    mn = Number(m[2]);
+  const h = Number(m[1]), mn = Number(m[2]);
   if (h < 0 || h > 23 || mn < 0 || mn > 59) return fallback;
   return `${String(h).padStart(2, "0")}:${String(mn).padStart(2, "0")}`;
 }
@@ -297,35 +190,19 @@ function escMd(s) {
   return String(s || "").replace(/([_*`\[\]])/g, "\\$1");
 }
 function resolveSymAlias(sym) {
-  const u = String(sym || "")
-    .trim()
-    .toUpperCase();
+  const u = String(sym || "").trim().toUpperCase();
   return SYM_ALIASES[u] || String(sym || "").trim();
 }
 function getClientIpHash(req) {
-  const raw = String(
-    req.headers["x-forwarded-for"] ||
-      req.headers["x-real-ip"] ||
-      req.socket?.remoteAddress ||
-      ""
-  )
-    .split(",")[0]
-    .trim();
+  const raw = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || req.socket?.remoteAddress || "").split(",")[0].trim();
   if (!raw) return "";
-  return crypto
-    .createHash("sha256")
-    .update(`${SESSION_SECRET}|ip|${raw}`)
-    .digest("hex")
-    .slice(0, 16);
+  return crypto.createHash("sha256").update(`${SESSION_SECRET}|ip|${raw}`).digest("hex").slice(0, 16);
 }
 
 // --- STATELESS 10-MINUTE HMAC PHONE OTP ---
 function generatePhoneOtp(phone10, windowOffset = 0) {
   const bucket = Math.floor(Date.now() / 600000) + windowOffset;
-  const mac = crypto
-    .createHmac("sha256", SESSION_SECRET)
-    .update(`mf_tg_otp|${phone10}|${bucket}`)
-    .digest();
+  const mac = crypto.createHmac("sha256", SESSION_SECRET).update(`mf_tg_otp|${phone10}|${bucket}`).digest();
   return String((mac.readUInt32BE(0) % 900000) + 100000);
 }
 function verifyPhoneOtp(phone10, rawOtp) {
@@ -339,179 +216,96 @@ function verifyPhoneOtp(phone10, rawOtp) {
 
 // ==================== SANITIZERS & FILTERS ====================
 function normMarketAccess(val) {
-  const u = String(val || "BOTH")
-    .trim()
-    .toUpperCase();
+  const u = String(val || "BOTH").trim().toUpperCase();
   return ["BOTH", "NSE", "MCX"].includes(u) ? u : "BOTH";
 }
 function sanitizePlans(arr) {
   if (!Array.isArray(arr) || !arr.length) return DEFAULT_PLANS;
-  const out = [],
-    seen = new Set();
+  const out = [], seen = new Set();
   for (let i = 0; i < arr.length && out.length < 12; i++) {
-    const p = arr[i];
-    if (!p || typeof p !== "object") continue;
-    const name = String(p.name || "")
-      .trim()
-      .slice(0, 40);
-    if (!name) continue;
-    let id = String(p.id || `plan_${i + 1}`)
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]/g, "");
+    const p = arr[i]; if (!p || typeof p !== "object") continue;
+    const name = String(p.name || "").trim().slice(0, 40); if (!name) continue;
+    let id = String(p.id || `plan_${i + 1}`).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
     if (!id || seen.has(id)) id = `plan_${Date.now().toString(36)}_${i}`;
     seen.add(id);
     out.push({
-      id,
-      name,
+      id, name,
       market_access: normMarketAccess(p.market_access),
       days: Math.min(3650, Math.max(1, Math.round(Number(p.days || 30)) || 30)),
-      price: Math.min(
-        500000,
-        Math.max(0, Math.round(Number(p.price ?? 499)) || 0)
-      ),
-      active: p.active !== false,
+      price: Math.min(500000, Math.max(0, Math.round(Number(p.price ?? 499)) || 0)),
+      active: p.active !== false
     });
   }
   return out.length ? out : DEFAULT_PLANS;
 }
 function sanitizeCoupons(arr) {
   if (!Array.isArray(arr)) return [];
-  const out = [],
-    seen = new Set();
+  const out = [], seen = new Set();
   for (let i = 0; i < arr.length && out.length < 30; i++) {
-    const c = arr[i];
-    if (!c || typeof c !== "object") continue;
-    const code = String(c.code || "")
-      .trim()
-      .toUpperCase()
-      .replace(/[^A-Z0-9_-]/g, "")
-      .slice(0, 24);
+    const c = arr[i]; if (!c || typeof c !== "object") continue;
+    const code = String(c.code || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 24);
     if (!code || seen.has(code)) continue;
     seen.add(code);
-    const type =
-      String(c.type || "FLAT").toUpperCase() === "PCT" ? "PCT" : "FLAT";
+    const type = String(c.type || "FLAT").toUpperCase() === "PCT" ? "PCT" : "FLAT";
     const maxVal = type === "PCT" ? 100 : 100000;
-    const val = Math.min(
-      maxVal,
-      Math.max(1, Math.round(Number(c.value || 0)) || 1)
-    );
-    const minAmt = Math.min(
-      500000,
-      Math.max(0, Math.round(Number(c.min_amount || 0)) || 0)
-    );
-    const exp = String(c.expiry || "")
-      .trim()
-      .slice(0, 10);
+    const val = Math.min(maxVal, Math.max(1, Math.round(Number(c.value || 0)) || 1));
+    const minAmt = Math.min(500000, Math.max(0, Math.round(Number(c.min_amount || 0)) || 0));
+    const exp = String(c.expiry || "").trim().slice(0, 10);
     out.push({
       id: String(c.id || `cpn_${i + 1}_${code.toLowerCase()}`),
-      code,
-      type,
-      value: val,
-      min_amount: minAmt,
+      code, type, value: val, min_amount: minAmt,
       expiry: /^\d{4}-\d{2}-\d{2}$/.test(exp) ? exp : "",
-      active: c.active !== false,
+      active: c.active !== false
     });
   }
   return out;
 }
 function evaluateCoupon(cfg, rawCode, basePrice) {
-  const code = String(rawCode || "")
-    .trim()
-    .toUpperCase()
-    .replace(/[^A-Z0-9_-]/g, "");
+  const code = String(rawCode || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
   if (!code) return { ok: false, error: "Enter a coupon code." };
-  const cpn = sanitizeCoupons(cfg.coupons).find((c) => c.code === code);
+  const cpn = sanitizeCoupons(cfg.coupons).find(c => c.code === code);
   if (!cpn) return { ok: false, error: "Invalid coupon code." };
-  if (cpn.active === false)
-    return { ok: false, error: "This coupon code is inactive." };
-  if (cpn.expiry && istTodayIso() > cpn.expiry)
-    return { ok: false, error: `Coupon expired on ${cpn.expiry}.` };
+  if (cpn.active === false) return { ok: false, error: "This coupon code is inactive." };
+  if (cpn.expiry && istTodayIso() > cpn.expiry) return { ok: false, error: `Coupon expired on ${cpn.expiry}.` };
   const price = Math.max(0, Number(basePrice || 0));
   if (cpn.min_amount > 0 && price < cpn.min_amount) {
-    return {
-      ok: false,
-      error: `Minimum plan price ₹${cpn.min_amount} required for ${cpn.code}.`,
-    };
+    return { ok: false, error: `Minimum plan price ₹${cpn.min_amount} required for ${cpn.code}.` };
   }
-  let discount =
-    cpn.type === "PCT"
-      ? Math.round((price * cpn.value) / 100)
-      : Math.round(cpn.value);
+  let discount = cpn.type === "PCT" ? Math.round((price * cpn.value) / 100) : Math.round(cpn.value);
   discount = Math.min(price, Math.max(0, discount));
   const finalPrice = Math.max(0, price - discount);
   return {
-    ok: true,
-    code: cpn.code,
-    type: cpn.type,
-    value: cpn.value,
-    original_price: price,
-    discount,
-    final_price: finalPrice,
-    label:
-      cpn.type === "PCT"
-        ? `${cpn.value}% OFF (-₹${discount})`
-        : `₹${discount} OFF`,
+    ok: true, code: cpn.code, type: cpn.type, value: cpn.value,
+    original_price: price, discount, final_price: finalPrice,
+    label: cpn.type === "PCT" ? `${cpn.value}% OFF (-₹${discount})` : `₹${discount} OFF`
   };
 }
 function sanitizeStrategies(inc) {
-  const validInst = new Set([
-    "STOCK",
-    "INDEX",
-    "FUTURE",
-    "OPTION",
-    "COMMODITY",
-  ]);
+  const validInst = new Set(["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"]);
   const out = {};
   for (const key of ["red_bar", "early_bird", "mid_day"]) {
     const def = DEFAULT_STRATEGIES[key];
-    const src = inc && typeof inc[key] === "object" ? inc[key] : {};
+    const src = (inc && typeof inc[key] === "object") ? inc[key] : {};
     const insts = Array.isArray(src.instruments)
-      ? src.instruments
-          .map((x) => String(x || "").toUpperCase())
-          .filter((x) => validInst.has(x))
+      ? src.instruments.map(x => String(x || "").toUpperCase()).filter(x => validInst.has(x))
       : def.instruments;
     out[key] = {
       ...def,
       enabled: src.enabled !== undefined ? Boolean(src.enabled) : def.enabled,
-      name: String(src.name || def.name)
-        .trim()
-        .slice(0, 40),
+      name: String(src.name || def.name).trim().slice(0, 40),
       markets: normMarketAccess(src.markets || def.markets),
       instruments: insts.length ? [...new Set(insts)] : def.instruments,
-      max_per_symbol: Math.min(
-        10,
-        Math.max(
-          1,
-          Math.round(Number(src.max_per_symbol ?? def.max_per_symbol)) || 1
-        )
-      ),
-      use_filters:
-        src.use_filters !== undefined
-          ? Boolean(src.use_filters)
-          : def.use_filters,
-      show_name_to_users:
-        src.show_name_to_users !== undefined
-          ? Boolean(src.show_name_to_users)
-          : def.show_name_to_users,
-      be_rr: Math.min(
-        3.0,
-        Math.max(0.5, Number(src.be_rr ?? def.be_rr) || 1.0)
-      ),
-      ema10_exit_after_be:
-        src.ema10_exit_after_be !== undefined
-          ? Boolean(src.ema10_exit_after_be)
-          : def.ema10_exit_after_be,
-      retest_bars: Math.min(
-        20,
-        Math.max(2, Math.round(Number(src.retest_bars ?? def.retest_bars)) || 8)
-      ),
+      max_per_symbol: Math.min(10, Math.max(1, Math.round(Number(src.max_per_symbol ?? def.max_per_symbol)) || 1)),
+      use_filters: src.use_filters !== undefined ? Boolean(src.use_filters) : def.use_filters,
+      show_name_to_users: src.show_name_to_users !== undefined ? Boolean(src.show_name_to_users) : def.show_name_to_users,
+      be_rr: Math.min(3.0, Math.max(0.5, Number(src.be_rr ?? def.be_rr) || 1.0)),
+      ema10_exit_after_be: src.ema10_exit_after_be !== undefined ? Boolean(src.ema10_exit_after_be) : def.ema10_exit_after_be,
+      retest_bars: Math.min(20, Math.max(2, Math.round(Number(src.retest_bars ?? def.retest_bars)) || 8))
     };
-    if (key === "red_bar")
-      out[key].cutoff_ist = normHHMM(src.cutoff_ist, def.cutoff_ist);
+    if (key === "red_bar") out[key].cutoff_ist = normHHMM(src.cutoff_ist, def.cutoff_ist);
     if (key === "mid_day") {
       out[key].ref_start = normHHMM(src.ref_start, def.ref_start);
-      out[key].ref_end = normHHMM(src.ref_end, def.ref_end);
+      out[key].ref_end   = normHHMM(src.ref_end, def.ref_end);
     }
   }
   return out;
@@ -524,30 +318,12 @@ function detectDevice(ua) {
 }
 function isMcxItem(item) {
   if (!item || typeof item !== "object") return false;
-  const t = String(item.Type || "").toUpperCase(),
-    sym = String(item.Symbol || item.symbol || "")
-      .trim()
-      .toUpperCase(),
-    sec = String(item.Sector || "").toUpperCase(),
-    cat = String(item.Option_Category || "").toUpperCase();
-  if (
-    t === "COMMODITY" ||
-    cat === "MCX" ||
-    sym.includes("(MCX)") ||
-    sec.includes("MCX")
-  )
-    return true;
-  return /^(GOLD|GOLDM|CRUDEOIL|CRUDEOILM|NATURALGAS|NATGASMINI)(\s|\(|$|\d)/.test(
-    sym
-  );
+  const t = String(item.Type || "").toUpperCase(), sym = String(item.Symbol || item.symbol || "").trim().toUpperCase(), sec = String(item.Sector || "").toUpperCase(), cat = String(item.Option_Category || "").toUpperCase();
+  if (t === "COMMODITY" || cat === "MCX" || sym.includes("(MCX)") || sec.includes("MCX")) return true;
+  return /^(GOLD|GOLDM|CRUDEOIL|CRUDEOILM|NATURALGAS|NATGASMINI)(\s|\(|$|\d)/.test(sym);
 }
 function isMcxOcEntry(key, val) {
-  return (
-    String(val?.category || "").toUpperCase() === "MCX" ||
-    String(key || "")
-      .toUpperCase()
-      .includes("(MCX)")
-  );
+  return String(val?.category || "").toUpperCase() === "MCX" || String(key || "").toUpperCase().includes("(MCX)");
 }
 function filterOcByAccess(ocMap, access) {
   if (!ocMap || typeof ocMap !== "object") return {};
@@ -564,7 +340,7 @@ function filterSignalsByAccess(list, access) {
   if (!Array.isArray(list)) return [];
   const acc = normMarketAccess(access);
   if (acc === "BOTH") return list;
-  return list.filter((s) => (acc === "MCX" ? isMcxItem(s) : !isMcxItem(s)));
+  return list.filter(s => (acc === "MCX" ? isMcxItem(s) : !isMcxItem(s)));
 }
 function stripAiFromSignal(sig, strategies) {
   if (!sig || typeof sig !== "object") return sig;
@@ -595,9 +371,7 @@ function stripAiFromConfig(cfg) {
 }
 function filterAndSanitizeSignalsForUser(list, cfg, marketAccess = "BOTH") {
   if (!Array.isArray(list)) return [];
-  const shouldStealthFilter =
-    Boolean(cfg?.ai_ml_enabled) &&
-    String(cfg?.ai_ml_mode || "").toUpperCase() === "STEALTH_FILTER";
+  const shouldStealthFilter = Boolean(cfg?.ai_ml_enabled) && String(cfg?.ai_ml_mode || "").toUpperCase() === "STEALTH_FILTER";
   const minProb = Number(cfg?.ai_min_win_prob ?? 55);
   const scoped = filterSignalsByAccess(list, marketAccess);
   const out = [];
@@ -605,11 +379,7 @@ function filterAndSanitizeSignalsForUser(list, cfg, marketAccess = "BOTH") {
     if (!s || typeof s !== "object") continue;
     if (shouldStealthFilter) {
       if (s.AI_Stealth_Block === true) continue;
-      if (
-        s.AI_Win_Prob !== undefined &&
-        s.AI_Win_Prob !== null &&
-        s.AI_Win_Prob !== ""
-      ) {
+      if (s.AI_Win_Prob !== undefined && s.AI_Win_Prob !== null && s.AI_Win_Prob !== "") {
         const p = Number(s.AI_Win_Prob);
         if (!isNaN(p) && p < minProb) continue;
       }
@@ -621,15 +391,8 @@ function filterAndSanitizeSignalsForUser(list, cfg, marketAccess = "BOTH") {
 function sanitizeJournalRowForUser(r, strategies) {
   const stratRaw = String(r.Strategy || "");
   let stratOut = stratRaw;
-  const sidPrefix = String(r.Signal_ID || "")
-    .split("|")[0]
-    .toLowerCase();
-  if (
-    strategies &&
-    sidPrefix &&
-    strategies[sidPrefix] &&
-    strategies[sidPrefix].show_name_to_users === false
-  ) {
+  const sidPrefix = String(r.Signal_ID || "").split("|")[0].toLowerCase();
+  if (strategies && sidPrefix && strategies[sidPrefix] && strategies[sidPrefix].show_name_to_users === false) {
     stratOut = "Active Signal";
   }
   return {
@@ -641,8 +404,7 @@ function sanitizeJournalRowForUser(r, strategies) {
     Sector: r.Sector || "",
     Symbol: r.Symbol || "",
     Side: r.Side || "",
-    Strategy:
-      stratOut || (r.Timeframe === "1D" ? "MoneyFlow Pro 1D" : "Active Signal"),
+    Strategy: stratOut || (r.Timeframe === "1D" ? "MoneyFlow Pro 1D" : "Active Signal"),
     Setup_Score: r.Setup_Score || "",
     Setup_Grade: r.Setup_Grade || "",
     Signal_Price: r.Signal_Price || "",
@@ -657,7 +419,7 @@ function sanitizeJournalRowForUser(r, strategies) {
     Max_Move_Pts: r.Max_Move_Pts || "",
     EOD_PnL_Pts: r.EOD_PnL_Pts || "",
     R_Factor: r.R_Factor || "",
-    ADX: r.ADX || "",
+    ADX: r.ADX || ""
   };
 }
 
@@ -673,89 +435,47 @@ function verifyPassword(pw, stored) {
     if (!salt || !hashHex) return false;
     const derived = crypto.scryptSync(String(pw), salt, 32);
     const expected = Buffer.from(hashHex, "hex");
-    return (
-      derived.length === expected.length &&
-      crypto.timingSafeEqual(derived, expected)
-    );
-  } catch (e) {
-    return false;
-  }
+    return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
+  } catch (e) { return false; }
 }
 function b64url(buf) {
-  return Buffer.from(buf)
-    .toString("base64")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+  return Buffer.from(buf).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 function signSession(payload) {
-  const body = b64url(
-    JSON.stringify({ ...payload, exp: Date.now() + 7 * 86400000 })
-  );
-  const sig = b64url(
-    crypto.createHmac("sha256", SESSION_SECRET).update(body).digest()
-  );
+  const body = b64url(JSON.stringify({ ...payload, exp: Date.now() + 7 * 86400000 }));
+  const sig = b64url(crypto.createHmac("sha256", SESSION_SECRET).update(body).digest());
   return `${body}.${sig}`;
 }
 function verifySessionToken(tok) {
   try {
     const [body, sig] = String(tok || "").split(".");
     if (!body || !sig) return null;
-    const expected = b64url(
-      crypto.createHmac("sha256", SESSION_SECRET).update(body).digest()
-    );
+    const expected = b64url(crypto.createHmac("sha256", SESSION_SECRET).update(body).digest());
     if (!safeEq(sig, expected)) return null;
-    const data = JSON.parse(
-      Buffer.from(
-        body.replace(/-/g, "+").replace(/_/g, "/"),
-        "base64"
-      ).toString("utf8")
-    );
+    const data = JSON.parse(Buffer.from(body.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"));
     if (!data?.exp || Date.now() > data.exp) return null;
     return data;
-  } catch (e) {
-    return null;
-  }
+  } catch (e) { return null; }
 }
 function deriveKeys(secret) {
   const d = crypto.createHash("sha256").update(secret, "utf8").digest();
   return { sign: d.subarray(0, 16), enc: d.subarray(16, 32) };
 }
 function fernetEncrypt(pt, secret) {
-  const { sign, enc } = deriveKeys(secret),
-    v = Buffer.from([0x80]),
-    ts = Buffer.alloc(8);
+  const { sign, enc } = deriveKeys(secret), v = Buffer.from([0x80]), ts = Buffer.alloc(8);
   ts.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 1000)));
-  const iv = crypto.randomBytes(16),
-    c = crypto.createCipheriv("aes-128-cbc", enc, iv);
-  const ct = Buffer.concat([c.update(pt, "utf8"), c.final()]),
-    pl = Buffer.concat([v, ts, iv, ct]);
+  const iv = crypto.randomBytes(16), c = crypto.createCipheriv("aes-128-cbc", enc, iv);
+  const ct = Buffer.concat([c.update(pt, "utf8"), c.final()]), pl = Buffer.concat([v, ts, iv, ct]);
   const mac = crypto.createHmac("sha256", sign).update(pl).digest();
-  return Buffer.concat([pl, mac])
-    .toString("base64")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_");
+  return Buffer.concat([pl, mac]).toString("base64").replace(/\+/g, "-").replace(/\//g, "_");
 }
 function fernetDecrypt(tok, secret) {
-  const { sign, enc } = deriveKeys(secret),
-    raw = Buffer.from(tok.replace(/-/g, "+").replace(/_/g, "/"), "base64");
+  const { sign, enc } = deriveKeys(secret), raw = Buffer.from(tok.replace(/-/g, "+").replace(/_/g, "/"), "base64");
   if (raw.length < 57 || raw[0] !== 0x80) throw new Error("Bad Fernet");
-  const pl = raw.subarray(0, raw.length - 32),
-    mac = raw.subarray(raw.length - 32);
-  if (
-    !crypto.timingSafeEqual(
-      mac,
-      crypto.createHmac("sha256", sign).update(pl).digest()
-    )
-  )
-    throw new Error("HMAC mismatch");
+  const pl = raw.subarray(0, raw.length - 32), mac = raw.subarray(raw.length - 32);
+  if (!crypto.timingSafeEqual(mac, crypto.createHmac("sha256", sign).update(pl).digest())) throw new Error("HMAC mismatch");
   const dc = crypto.createDecipheriv("aes-128-cbc", enc, raw.subarray(9, 25));
-  return Buffer.concat([
-    dc.update(raw.subarray(25, raw.length - 32)),
-    dc.final(),
-  ])
-    .toString("utf8")
-    .trim();
+  return Buffer.concat([dc.update(raw.subarray(25, raw.length - 32)), dc.final()]).toString("utf8").trim();
 }
 function decryptUpstoxVault(encStr) {
   const secrets = [ENCRYPTION_KEY, TG_TOKEN].filter(Boolean);
@@ -768,50 +488,29 @@ function decryptUpstoxVault(encStr) {
   return null;
 }
 
-// ==================== GITHUB PERSISTENCE (SAFE 404 / 409 / >1MB RAW) ====================
+// ==================== GITHUB PERSISTENCE (DATA BRANCH + SAFE 404 / 409 / >1MB RAW) ====================
 function ghHdr(extra = {}) {
-  const h = {
-    Accept: "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "MoneyFlow-v22.7",
-    ...extra,
-  };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v22.7", ...extra };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
 async function ghGet(fn) {
   try {
-    const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}?t=${Date.now()}`;
+    const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}?ref=${encodeURIComponent(DATA_BRANCH)}&t=${Date.now()}`;
     const r = await fetch(url, { headers: ghHdr() });
-    if (r.status === 404)
-      return { ok: true, status: 404, notFound: true, text: null, sha: null };
-    if (!r.ok)
-      return {
-        ok: false,
-        status: r.status,
-        error: `GitHub HTTP ${r.status}`,
-        text: null,
-        sha: null,
-      };
+    if (r.status === 404) return { ok: true, status: 404, notFound: true, text: null, sha: null };
+    if (!r.ok) return { ok: false, status: r.status, error: `GitHub HTTP ${r.status}`, text: null, sha: null };
     const j = await r.json();
     let text = "";
     if (j.content) {
       text = Buffer.from(j.content, "base64").toString("utf8");
     } else if (Number(j.size || 0) > 0) {
-      const rawR = await fetch(url, {
-        headers: ghHdr({ Accept: "application/vnd.github.raw" }),
-      });
+      const rawR = await fetch(url, { headers: ghHdr({ Accept: "application/vnd.github.raw" }) });
       if (rawR.ok) text = await rawR.text();
     }
     return { ok: true, status: 200, notFound: false, text, sha: j.sha || null };
   } catch (e) {
-    return {
-      ok: false,
-      status: 0,
-      error: e.message || "GitHub network error",
-      text: null,
-      sha: null,
-    };
+    return { ok: false, status: 0, error: e.message || "GitHub network error", text: null, sha: null };
   }
 }
 async function ghPut(fn, str, msg, sha = null) {
@@ -823,20 +522,11 @@ async function ghPut(fn, str, msg, sha = null) {
     fileSha = got.sha;
   }
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const body = {
-      message: msg,
-      content: Buffer.from(str, "utf8").toString("base64"),
-      branch: "main",
-    };
+    const body = { message: msg, content: Buffer.from(str, "utf8").toString("base64"), branch: DATA_BRANCH };
     if (fileSha) body.sha = fileSha;
-    const r = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`,
-      {
-        method: "PUT",
-        headers: ghHdr({ "Content-Type": "application/json" }),
-        body: JSON.stringify(body),
-      }
-    );
+    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
+      method: "PUT", headers: ghHdr({ "Content-Type": "application/json" }), body: JSON.stringify(body)
+    });
     if (r.ok) return { ok: true };
     if (r.status === 409 && attempt < 3) {
       await sleep(180 * attempt + Math.floor(Math.random() * 140));
@@ -857,25 +547,13 @@ async function ghMutateText(fn, mutatorFn, msg) {
     const res = mutatorFn(got.text || "");
     if (res && res.abort) return res;
     const nextText = typeof res === "string" ? res : String(res?.next ?? "");
-    const body = {
-      message: msg,
-      content: Buffer.from(nextText, "utf8").toString("base64"),
-      branch: "main",
-    };
+    const body = { message: msg, content: Buffer.from(nextText, "utf8").toString("base64"), branch: DATA_BRANCH };
     if (got.sha) body.sha = got.sha;
-    const r = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`,
-      {
-        method: "PUT",
-        headers: ghHdr({ "Content-Type": "application/json" }),
-        body: JSON.stringify(body),
-      }
-    );
+    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
+      method: "PUT", headers: ghHdr({ "Content-Type": "application/json" }), body: JSON.stringify(body)
+    });
     if (r.ok) return { ok: true, text: nextText, meta: res };
-    if (r.status === 409 && attempt < 4) {
-      await sleep(150 * attempt + Math.floor(Math.random() * 180));
-      continue;
-    }
+    if (r.status === 409 && attempt < 4) { await sleep(150 * attempt + Math.floor(Math.random() * 180)); continue; }
     return { ok: false, error: `GitHub HTTP ${r.status}` };
   }
   return { ok: false, error: "Busy, please retry." };
@@ -889,28 +567,14 @@ async function ghMutateJsonArray(fn, mutatorFn, msg) {
     const list = Array.isArray(arr) ? arr : [];
     const res = mutatorFn(list);
     if (res && res.abort) return res;
-    const nextList = res && Array.isArray(res.next) ? res.next : list;
-    const body = {
-      message: msg,
-      content: Buffer.from(JSON.stringify(nextList, null, 2), "utf8").toString(
-        "base64"
-      ),
-      branch: "main",
-    };
+    const nextList = (res && Array.isArray(res.next)) ? res.next : list;
+    const body = { message: msg, content: Buffer.from(JSON.stringify(nextList, null, 2), "utf8").toString("base64"), branch: DATA_BRANCH };
     if (got.sha) body.sha = got.sha;
-    const r = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`,
-      {
-        method: "PUT",
-        headers: ghHdr({ "Content-Type": "application/json" }),
-        body: JSON.stringify(body),
-      }
-    );
+    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
+      method: "PUT", headers: ghHdr({ "Content-Type": "application/json" }), body: JSON.stringify(body)
+    });
     if (r.ok) return { ok: true, data: nextList, meta: res };
-    if (r.status === 409 && attempt < 4) {
-      await sleep(150 * attempt + Math.floor(Math.random() * 180));
-      continue;
-    }
+    if (r.status === 409 && attempt < 4) { await sleep(150 * attempt + Math.floor(Math.random() * 180)); continue; }
     return { ok: false, error: `GitHub HTTP ${r.status}` };
   }
   return { ok: false, error: "Busy, please retry." };
@@ -921,181 +585,82 @@ async function ghMutateJsonObject(fn, mutatorFn, msg) {
     const got = await ghGet(fn);
     if (!got.ok) return { ok: false, error: got.error };
     const parsed = safeJsonParse(got.text, {});
-    const obj =
-      parsed && typeof parsed === "object" && !Array.isArray(parsed)
-        ? parsed
-        : {};
+    const obj = (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {};
     const res = mutatorFn(obj);
     if (res && res.abort) return res;
-    const nextObj =
-      res && res.next && typeof res.next === "object" ? res.next : obj;
-    const body = {
-      message: msg,
-      content: Buffer.from(JSON.stringify(nextObj, null, 2), "utf8").toString(
-        "base64"
-      ),
-      branch: "main",
-    };
+    const nextObj = (res && res.next && typeof res.next === "object") ? res.next : obj;
+    const body = { message: msg, content: Buffer.from(JSON.stringify(nextObj, null, 2), "utf8").toString("base64"), branch: DATA_BRANCH };
     if (got.sha) body.sha = got.sha;
-    const r = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`,
-      {
-        method: "PUT",
-        headers: ghHdr({ "Content-Type": "application/json" }),
-        body: JSON.stringify(body),
-      }
-    );
+    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
+      method: "PUT", headers: ghHdr({ "Content-Type": "application/json" }), body: JSON.stringify(body)
+    });
     if (r.ok) return { ok: true, data: nextObj, meta: res };
-    if (r.status === 409 && attempt < 4) {
-      await sleep(150 * attempt + Math.floor(Math.random() * 180));
-      continue;
-    }
+    if (r.status === 409 && attempt < 4) { await sleep(150 * attempt + Math.floor(Math.random() * 180)); continue; }
     return { ok: false, error: `GitHub HTTP ${r.status}` };
   }
   return { ok: false, error: "Busy, please retry." };
 }
 
 // ==================== IST TIME & ASSET HELPERS ====================
-function istTodayIso() {
-  return new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
-}
+function istTodayIso() { return new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10); }
 function addDaysToIso(baseIso, days) {
   const baseMs = Date.parse(`${baseIso}T00:00:00Z`);
-  const safeBase = isNaN(baseMs)
-    ? Date.parse(`${istTodayIso()}T00:00:00Z`)
-    : baseMs;
-  return new Date(safeBase + Math.max(1, Number(days || 30)) * 86400000)
-    .toISOString()
-    .slice(0, 10);
+  const safeBase = isNaN(baseMs) ? Date.parse(`${istTodayIso()}T00:00:00Z`) : baseMs;
+  return new Date(safeBase + Math.max(1, Number(days || 30)) * 86400000).toISOString().slice(0, 10);
 }
 function formatMsToIst(ms) {
   const d = new Date(ms + 5.5 * 3600000);
-  const mo = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ];
-  const dd = String(d.getUTCDate()).padStart(2, "0"),
-    yy = d.getUTCFullYear();
-  let hr = d.getUTCHours();
-  const mn = String(d.getUTCMinutes()).padStart(2, "0"),
-    ap = hr >= 12 ? "PM" : "AM";
-  hr = hr % 12 || 12;
+  const mo = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const dd = String(d.getUTCDate()).padStart(2, "0"), yy = d.getUTCFullYear();
+  let hr = d.getUTCHours(); const mn = String(d.getUTCMinutes()).padStart(2, "0"), ap = hr >= 12 ? "PM" : "AM"; hr = hr % 12 || 12;
   return {
-    display: `${dd}-${mo[d.getUTCMonth()]}-${yy} ${String(hr).padStart(
-      2,
-      "0"
-    )}:${mn} ${ap} IST`,
-    short: `${dd}-${mo[d.getUTCMonth()]} ${String(hr).padStart(
-      2,
-      "0"
-    )}:${mn} ${ap} IST`,
-    candle: `${dd}-${mo[d.getUTCMonth()]} ${String(d.getUTCHours()).padStart(
-      2,
-      "0"
-    )}:${mn}`,
-    iso: `${yy}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${dd}T${String(
-      d.getUTCHours()
-    ).padStart(2, "0")}:${mn}:${String(d.getUTCSeconds()).padStart(
-      2,
-      "0"
-    )}+05:30`,
+    display: `${dd}-${mo[d.getUTCMonth()]}-${yy} ${String(hr).padStart(2, "0")}:${mn} ${ap} IST`,
+    short: `${dd}-${mo[d.getUTCMonth()]} ${String(hr).padStart(2, "0")}:${mn} ${ap} IST`,
+    candle: `${dd}-${mo[d.getUTCMonth()]} ${String(d.getUTCHours()).padStart(2, "0")}:${mn}`,
+    iso: `${yy}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${dd}T${String(d.getUTCHours()).padStart(2, "0")}:${mn}:${String(d.getUTCSeconds()).padStart(2, "0")}+05:30`
   };
 }
-function istNow() {
-  return formatMsToIst(Date.now());
-}
-function formatIsoToIstShort(isoStr) {
-  const ms = Date.parse(isoStr || "");
-  return isNaN(ms) ? "—" : formatMsToIst(ms).short;
-}
+function istNow() { return formatMsToIst(Date.now()); }
+function formatIsoToIstShort(isoStr) { const ms = Date.parse(isoStr || ""); return isNaN(ms) ? "—" : formatMsToIst(ms).short; }
 function parseDispDateMs(str) {
-  const m = String(str || "")
-    .trim()
-    .match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
+  const m = String(str || "").trim().match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
   if (!m) return null;
-  const mos = {
-    jan: 0,
-    feb: 1,
-    mar: 2,
-    apr: 3,
-    may: 4,
-    jun: 5,
-    jul: 6,
-    aug: 7,
-    sep: 8,
-    oct: 9,
-    nov: 10,
-    dec: 11,
-  };
+  const mos = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11 };
   const mo = mos[m[2].toLowerCase()];
   return mo == null ? null : Date.UTC(+m[3], mo, +m[1]);
 }
 function detectAssetType(rawSym, explicitType = "") {
-  const et = String(explicitType || "")
-    .trim()
-    .toUpperCase();
-  if (["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"].includes(et))
-    return et;
+  const et = String(explicitType || "").trim().toUpperCase();
+  if (["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"].includes(et)) return et;
   const u = String(rawSym || "").toUpperCase();
   if (/\d+(CE|PE)$/.test(u) || /\b(CE|PE|CALL|PUT)\b/.test(u)) return "OPTION";
-  if (
-    u.startsWith("MCX:") ||
-    /\b(GOLD|GOLDM|CRUDEOIL|CRUDEOILM|NATURALGAS|NATGASMINI)\b/.test(u)
-  )
-    return "COMMODITY";
+  if (u.startsWith("MCX:") || /\b(GOLD|GOLDM|CRUDEOIL|CRUDEOILM|NATURALGAS|NATGASMINI)\b/.test(u)) return "COMMODITY";
   if (/FUT$|1!$|2!$/.test(u)) return "FUTURE";
-  if (
-    /^(NSE:)?(NIFTY|BANKNIFTY|FINNIFTY|MIDCPNIFTY|CNXFINANCE|NIFTY_MID_SELECT|SENSEX|INDIAVIX|NIFTY 50|BANK NIFTY|FIN NIFTY|MIDCAP NIFTY)$/.test(
-      u
-    )
-  )
-    return "INDEX";
+  if (/^(NSE:)?(NIFTY|BANKNIFTY|FINNIFTY|MIDCPNIFTY|CNXFINANCE|NIFTY_MID_SELECT|SENSEX|INDIAVIX|NIFTY 50|BANK NIFTY|FIN NIFTY|MIDCAP NIFTY)$/.test(u)) return "INDEX";
   return "STOCK";
 }
 
 // ==================== TELEGRAM HELPERS (STRICT PRIVATE ADMIN ISOLATION) ====================
 async function sendTelegramMsg(chatId, text, extra = {}) {
-  if (!TG_TOKEN || !chatId)
-    return { ok: false, error: "Telegram credentials missing" };
+  if (!TG_TOKEN || !chatId) return { ok: false, error: "Telegram credentials missing" };
   let r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text,
-      parse_mode: "Markdown",
-      ...extra,
-    }),
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "Markdown", ...extra })
   });
   if (r.status === 400 && !extra.reply_markup) {
     r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text, ...extra }),
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text, ...extra })
     });
   }
   if (!r.ok) {
     const errTxt = await r.text().catch(() => "");
-    return {
-      ok: false,
-      error: `TG HTTP ${r.status}${errTxt ? ": " + errTxt.slice(0, 120) : ""}`,
-    };
+    return { ok: false, error: `TG HTTP ${r.status}${errTxt ? ": " + errTxt.slice(0, 120) : ""}` };
   }
   return { ok: true };
 }
 async function sendTelegramChunks(text, targetChatId = TG_CHAT) {
-  if (!TG_TOKEN || !targetChatId)
-    return { ok: false, error: "Telegram credentials missing" };
+  if (!TG_TOKEN || !targetChatId) return { ok: false, error: "Telegram credentials missing" };
   for (let i = 0; i < text.length; i += 3800) {
     const res = await sendTelegramMsg(targetChatId, text.slice(i, i + 3800));
     if (!res.ok) return res;
@@ -1103,180 +668,101 @@ async function sendTelegramChunks(text, targetChatId = TG_CHAT) {
   return { ok: true };
 }
 async function sendAdminTelegram(text) {
-  if (!ADMIN_TG_CHAT)
-    return {
-      ok: false,
-      error: "ADMIN_TELEGRAM_CHAT_ID not configured in Vercel",
-    };
+  if (!ADMIN_TG_CHAT) return { ok: false, error: "ADMIN_TELEGRAM_CHAT_ID not configured in Vercel" };
   return sendTelegramChunks(text, ADMIN_TG_CHAT);
 }
 
 // ==================== LOADERS & AUTH ====================
 async function loadConfig(fresh = false) {
-  if (!fresh && cachedCfg.data && Date.now() - cachedCfg.ts < 15000)
-    return cachedCfg.data;
+  if (!fresh && cachedCfg.data && (Date.now() - cachedCfg.ts) < 15000) return cachedCfg.data;
   const got = await ghGet(CONFIG_FILE);
   if (!got.ok && cachedCfg.data) return cachedCfg.data;
   const parsed = safeJsonParse(got.text, {});
-  const merged = {
-    ...DEFAULT_CONFIG,
-    ...(parsed && typeof parsed === "object" ? parsed : {}),
-  };
+  const merged = { ...DEFAULT_CONFIG, ...(parsed && typeof parsed === "object" ? parsed : {}) };
   merged.plans = sanitizePlans(merged.plans);
-  merged.coupons = sanitizeCoupons(
-    merged.coupons !== undefined ? merged.coupons : DEFAULT_COUPONS
-  );
+  merged.coupons = sanitizeCoupons(merged.coupons !== undefined ? merged.coupons : DEFAULT_COUPONS);
   merged.strategies = sanitizeStrategies(merged.strategies);
   merged.trial_enabled = merged.trial_enabled !== false;
-  merged.trial_mode =
-    String(merged.trial_mode || "MANUAL").toUpperCase() === "AUTO"
-      ? "AUTO"
-      : "MANUAL";
-  merged.trial_days = Math.min(
-    30,
-    Math.max(1, Math.round(Number(merged.trial_days || 3)) || 3)
-  );
-  merged.trial_market_access = normMarketAccess(
-    merged.trial_market_access || "NSE"
-  );
+  merged.trial_mode = String(merged.trial_mode || "MANUAL").toUpperCase() === "AUTO" ? "AUTO" : "MANUAL";
+  merged.trial_days = Math.min(30, Math.max(1, Math.round(Number(merged.trial_days || 3)) || 3));
+  merged.trial_market_access = normMarketAccess(merged.trial_market_access || "NSE");
   merged.trial_require_tg_otp = merged.trial_require_tg_otp !== false;
-  merged.nse_open = normHHMM(merged.nse_open, "09:15");
+  merged.nse_open  = normHHMM(merged.nse_open, "09:15");
   merged.nse_close = normHHMM(merged.nse_close, "15:30");
-  merged.mcx_open = normHHMM(merged.mcx_open, "09:00");
+  merged.mcx_open  = normHHMM(merged.mcx_open, "09:00");
   merged.mcx_close = normHHMM(merged.mcx_close, "23:55");
   if (merged.nse_tp1_rr == null) merged.nse_tp1_rr = merged.tp1_rr ?? 2.0;
-  if (merged.nse_early_be_rr == null)
-    merged.nse_early_be_rr = merged.early_be_rr ?? 1.0;
+  if (merged.nse_early_be_rr == null) merged.nse_early_be_rr = merged.early_be_rr ?? 1.0;
   if (merged.mcx_tp1_rr == null) merged.mcx_tp1_rr = merged.tp1_rr ?? 1.5;
-  if (merged.mcx_early_be_rr == null)
-    merged.mcx_early_be_rr = merged.early_be_rr ?? 1.0;
+  if (merged.mcx_early_be_rr == null) merged.mcx_early_be_rr = merged.early_be_rr ?? 1.0;
   cachedCfg = { data: merged, ts: Date.now() };
   return merged;
 }
 async function loadUsers(fresh = false) {
-  if (!fresh && cachedUsers.data && Date.now() - cachedUsers.ts < 12000)
-    return cachedUsers;
+  if (!fresh && cachedUsers.data && (Date.now() - cachedUsers.ts) < 12000) return cachedUsers;
   const got = await ghGet(USERS_FILE);
-  if (!got.ok)
-    return cachedUsers.data
-      ? cachedUsers
-      : { data: [], sha: null, ts: 0, error: got.error };
+  if (!got.ok) return cachedUsers.data ? cachedUsers : { data: [], sha: null, ts: 0, error: got.error };
   const arr = safeJsonParse(got.text, []);
-  cachedUsers = {
-    data: Array.isArray(arr) ? arr : [],
-    sha: got.sha,
-    ts: Date.now(),
-  };
+  cachedUsers = { data: Array.isArray(arr) ? arr : [], sha: got.sha, ts: Date.now() };
   return cachedUsers;
 }
 async function loadActivity(fresh = false) {
-  if (!fresh && cachedActivity.data && Date.now() - cachedActivity.ts < 12000)
-    return cachedActivity;
+  if (!fresh && cachedActivity.data && (Date.now() - cachedActivity.ts) < 12000) return cachedActivity;
   const got = await ghGet(ACTIVITY_FILE);
   if (!got.ok && cachedActivity.data) return cachedActivity;
   const parsed = safeJsonParse(got.text, {});
-  cachedActivity = {
-    data:
-      parsed && typeof parsed === "object" && !Array.isArray(parsed)
-        ? parsed
-        : {},
-    sha: got.sha,
-    ts: Date.now(),
-  };
+  cachedActivity = { data: (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {}, sha: got.sha, ts: Date.now() };
   return cachedActivity;
 }
 async function recordUserActivity(username, eventType, device = "") {
   if (!username) return;
-  const key = String(username).toLowerCase(),
-    now = Date.now(),
-    todayIso = istTodayIso(),
-    nowShort = istNow().short;
+  const key = String(username).toLowerCase(), now = Date.now(), todayIso = istTodayIso(), nowShort = istNow().short;
   try {
-    const mut = await ghMutateJsonObject(
-      ACTIVITY_FILE,
-      (map) => {
-        const cur =
-          map[key] && typeof map[key] === "object"
-            ? { ...map[key] }
-            : {
-                username,
-                today_iso: todayIso,
-                today_min: 0,
-                last_session_min: 0,
-              };
-        if (cur.today_iso !== todayIso) {
-          cur.today_iso = todayIso;
-          cur.today_min = 0;
-        }
-        if (eventType === "login") {
-          cur.username = username;
-          cur.session_start_ts = now;
-          cur.last_ping_ts = now;
-          cur.last_seen_ts = now;
-          cur.last_seen_ist = nowShort;
-          cur.last_session_min = 0;
-          cur.online = true;
-          if (device) cur.device = device;
-        } else {
-          const refTs = Number(cur.last_ping_ts || cur.last_seen_ts || now);
-          const deltaMin = Math.min(
-            10,
-            Math.max(0, Math.round((now - refTs) / 60000))
-          );
-          cur.username = username;
-          cur.today_min = Math.min(1440, Number(cur.today_min || 0) + deltaMin);
-          cur.last_session_min = Math.min(
-            1440,
-            Number(cur.last_session_min || 0) + deltaMin
-          );
-          cur.last_ping_ts = now;
-          cur.last_seen_ts = now;
-          cur.last_seen_ist = nowShort;
-          cur.online = eventType === "ping";
-          if (device) cur.device = device;
-        }
-        map[key] = cur;
-        return { next: map };
-      },
-      `Activity ${eventType} ${username} [skip ci]`
-    );
+    const mut = await ghMutateJsonObject(ACTIVITY_FILE, map => {
+      const cur = (map[key] && typeof map[key] === "object") ? { ...map[key] } : {
+        username, today_iso: todayIso, today_min: 0, last_session_min: 0
+      };
+      if (cur.today_iso !== todayIso) { cur.today_iso = todayIso; cur.today_min = 0; }
+      if (eventType === "login") {
+        cur.username = username; cur.session_start_ts = now; cur.last_ping_ts = now;
+        cur.last_seen_ts = now; cur.last_seen_ist = nowShort; cur.last_session_min = 0; cur.online = true;
+        if (device) cur.device = device;
+      } else {
+        const refTs = Number(cur.last_ping_ts || cur.last_seen_ts || now);
+        const deltaMin = Math.min(10, Math.max(0, Math.round((now - refTs) / 60000)));
+        cur.username = username;
+        cur.today_min = Math.min(1440, Number(cur.today_min || 0) + deltaMin);
+        cur.last_session_min = Math.min(1440, Number(cur.last_session_min || 0) + deltaMin);
+        cur.last_ping_ts = now; cur.last_seen_ts = now; cur.last_seen_ist = nowShort;
+        cur.online = (eventType === "ping");
+        if (device) cur.device = device;
+      }
+      map[key] = cur;
+      return { next: map };
+    }, `Activity ${eventType} ${username} [skip ci]`);
     if (mut.ok) cachedActivity = { data: mut.data, sha: null, ts: Date.now() };
   } catch (e) {}
 }
 async function loadSignupRequests(fresh = false) {
-  if (!fresh && cachedReqs.data && Date.now() - cachedReqs.ts < 15000)
-    return cachedReqs;
+  if (!fresh && cachedReqs.data && (Date.now() - cachedReqs.ts) < 15000) return cachedReqs;
   const got = await ghGet(SIGNUP_REQ_FILE);
   if (!got.ok && cachedReqs.data) return cachedReqs;
   const arr = safeJsonParse(got.text, []);
-  cachedReqs = {
-    data: Array.isArray(arr) ? arr : [],
-    sha: got.sha,
-    ts: Date.now(),
-  };
+  cachedReqs = { data: Array.isArray(arr) ? arr : [], sha: got.sha, ts: Date.now() };
   return cachedReqs;
 }
 async function loadTvSignals(fresh = false) {
-  if (!fresh && Date.now() - cachedTv.ts < 10000) return cachedTv;
+  if (!fresh && (Date.now() - cachedTv.ts) < 10000) return cachedTv;
   const got = await ghGet(TV_SIGNALS_FILE);
   if (!got.ok) return cachedTv;
   const parsed = safeJsonParse(got.text, { ver: 0, signals: [] });
-  const arr = Array.isArray(parsed)
-    ? parsed
-    : Array.isArray(parsed.signals)
-    ? parsed.signals
-    : [];
-  const ver = Number(parsed.ver || arr[0]?.ts || 0);
+  const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.signals) ? parsed.signals : []);
+  const ver = Number(parsed.ver || (arr[0]?.ts || 0));
   cachedTv = { data: arr, ver, ts: Date.now() };
   return cachedTv;
 }
 async function loadPortalBase(fresh = false) {
-  if (
-    !fresh &&
-    cachedPortalBase.data &&
-    Date.now() - cachedPortalBase.ts < 25000
-  )
-    return cachedPortalBase.data;
+  if (!fresh && cachedPortalBase.data && (Date.now() - cachedPortalBase.ts) < 25000) return cachedPortalBase.data;
   const got = await ghGet(PORTAL_DATA_FILE);
   if (!got.ok && cachedPortalBase.data) return cachedPortalBase.data;
   const parsed = safeJsonParse(got.text, null);
@@ -1284,8 +770,7 @@ async function loadPortalBase(fresh = false) {
   return parsed;
 }
 async function loadLastPostMortem(fresh = false) {
-  if (!fresh && cachedPm.data && Date.now() - cachedPm.ts < 60000)
-    return cachedPm.data;
+  if (!fresh && cachedPm.data && (Date.now() - cachedPm.ts) < 60000) return cachedPm.data;
   const got = await ghGet(AI_PM_FILE);
   if (!got.ok && cachedPm.data) return cachedPm.data;
   const parsed = safeJsonParse(got.text, null);
@@ -1293,79 +778,33 @@ async function loadLastPostMortem(fresh = false) {
   return parsed;
 }
 async function loadJournalCached(fresh = false) {
-  if (!fresh && cachedJournal.rows && Date.now() - cachedJournal.ts < 30000)
-    return cachedJournal.rows;
+  if (!fresh && cachedJournal.rows && (Date.now() - cachedJournal.ts) < 30000) return cachedJournal.rows;
   const got = await ghGet(JOURNAL_FILE);
   if (!got.ok && cachedJournal.rows) return cachedJournal.rows;
   const rows = got.text ? parseCsv(got.text) : [];
   cachedJournal = { rows, ts: Date.now() };
   return rows;
 }
-function isUserExpired(u) {
-  return Boolean(
-    u?.expiry &&
-      String(u.expiry).trim() &&
-      istTodayIso() > String(u.expiry).trim()
-  );
-}
+function isUserExpired(u) { return Boolean(u?.expiry && String(u.expiry).trim() && istTodayIso() > String(u.expiry).trim()); }
 
 async function authenticateRequest(req, body = {}) {
   const hdr = String(req.headers.authorization || "");
-  const tok = hdr.startsWith("Bearer ")
-    ? hdr.slice(7).trim()
-    : String(req.query.token || body.session_token || "").trim();
+  const tok = hdr.startsWith("Bearer ") ? hdr.slice(7).trim() : String(req.query.token || body.session_token || "").trim();
   const sess = verifySessionToken(tok);
-  if (!sess)
-    return {
-      ok: false,
-      error: "Session missing or expired. Please login again.",
-    };
-  if (sess.role === "admin")
-    return {
-      ok: true,
-      role: "admin",
-      username: "Admin",
-      market_access: "BOTH",
-    };
+  if (!sess) return { ok: false, error: "Session missing or expired. Please login again." };
+  if (sess.role === "admin") return { ok: true, role: "admin", username: "Admin", market_access: "BOTH" };
   if (sess.role === "user") {
     const uState = await loadUsers(false);
-    if (uState.error && !uState.data.length)
-      return {
-        ok: false,
-        error: "Temporary auth service issue. Retry shortly.",
-      };
-    const u = uState.data.find(
-      (x) =>
-        String(x.username).toLowerCase() === String(sess.username).toLowerCase()
-    );
+    if (uState.error && !uState.data.length) return { ok: false, error: "Temporary auth service issue. Retry shortly." };
+    const u = uState.data.find(x => String(x.username).toLowerCase() === String(sess.username).toLowerCase());
     if (!u) return { ok: false, error: "Your account has been removed." };
-    if (u.active === false)
-      return {
-        ok: false,
-        error: "Your account is blocked. Please contact Admin.",
-      };
-    if (isUserExpired(u))
-      return {
-        ok: false,
-        error: `Your access expired on ${u.expiry}. Please renew.`,
-      };
-    if (!u.active_sid)
-      return {
-        ok: false,
-        error: "Session reset by Admin. Please login again.",
-      };
-    if (!sess.sid || !safeEq(u.active_sid, sess.sid))
-      return {
-        ok: false,
-        error: "Logged out: Your account was logged in on another device.",
-      };
+    if (u.active === false) return { ok: false, error: "Your account is blocked. Please contact Admin." };
+    if (isUserExpired(u)) return { ok: false, error: `Your access expired on ${u.expiry}. Please renew.` };
+    if (!u.active_sid) return { ok: false, error: "Session reset by Admin. Please login again." };
+    if (!sess.sid || !safeEq(u.active_sid, sess.sid)) return { ok: false, error: "Logged out: Your account was logged in on another device." };
     return {
-      ok: true,
-      role: "user",
-      username: u.username,
-      expiry: u.expiry || "",
-      sid: sess.sid,
-      market_access: normMarketAccess(u.market_access),
+      ok: true, role: "user", username: u.username, expiry: u.expiry || "",
+      sid: sess.sid, market_access: normMarketAccess(u.market_access)
     };
   }
   return { ok: false, error: "Invalid session." };
@@ -1374,93 +813,52 @@ async function authenticateRequest(req, body = {}) {
 // ==================== UPSTOX QUOTES & FIXED 1M LIVE OI ====================
 function calcDaysLeft(meta) {
   if (!meta?.updated_iso) return null;
-  const exp =
-    new Date(meta.updated_iso).getTime() +
-    Number(meta.validity_days || 30) * 86400000;
+  const exp = new Date(meta.updated_iso).getTime() + Number(meta.validity_days || 30) * 86400000;
   return Math.max(0, Math.ceil((exp - Date.now()) / 86400000));
 }
 async function loadToken(fresh = false) {
-  if (!fresh && cachedToken.token && Date.now() - cachedToken.ts < 120000)
-    return cachedToken;
+  if (!fresh && cachedToken.token && (Date.now() - cachedToken.ts) < 120000) return cachedToken;
   try {
     const got = await ghGet(TOKEN_VAULT_FILE);
     if (got.ok && got.text) {
       const m = safeJsonParse(got.text, {});
       if (m.enc) {
         const dec = decryptUpstoxVault(m.enc);
-        if (dec) {
-          cachedToken = { token: dec, meta: m, ts: Date.now() };
-          return cachedToken;
-        }
+        if (dec) { cachedToken = { token: dec, meta: m, ts: Date.now() }; return cachedToken; }
       }
     }
   } catch (e) {}
   const envT = (process.env.UPSTOX_ACCESS_TOKEN || "").trim();
-  if (envT) {
-    cachedToken = {
-      token: envT,
-      meta: { updated_at_ist: "Vercel Env", validity_days: 30 },
-      ts: Date.now(),
-    };
-    return cachedToken;
-  }
+  if (envT) { cachedToken = { token: envT, meta: { updated_at_ist: "Vercel Env", validity_days: 30 }, ts: Date.now() }; return cachedToken; }
   return { token: null, meta: {}, ts: Date.now() };
 }
 async function valUpstox(tok) {
   try {
-    const d0 = istTodayIso(),
-      d7 = new Date(Date.now() + 5.5 * 3600000 - 7 * 86400000)
-        .toISOString()
-        .slice(0, 10);
-    const r = await fetch(
-      `https://api.upstox.com/v3/historical-candle/${encodeURIComponent(
-        "NSE_INDEX|Nifty 50"
-      )}/days/1/${d0}/${d7}`,
-      {
-        headers: { Accept: "application/json", Authorization: `Bearer ${tok}` },
-      }
-    );
-    return r.ok && (await r.json()).status === "success"
-      ? { ok: true }
-      : { ok: false, error: `HTTP ${r.status}` };
-  } catch (e) {
-    return { ok: false, error: e.message };
-  }
+    const d0 = istTodayIso(), d7 = new Date(Date.now() + 5.5 * 3600000 - 7 * 86400000).toISOString().slice(0, 10);
+    const r = await fetch(`https://api.upstox.com/v3/historical-candle/${encodeURIComponent("NSE_INDEX|Nifty 50")}/days/1/${d0}/${d7}`, {
+      headers: { Accept: "application/json", Authorization: `Bearer ${tok}` }
+    });
+    return (r.ok && (await r.json()).status === "success") ? { ok: true } : { ok: false, error: `HTTP ${r.status}` };
+  } catch (e) { return { ok: false, error: e.message }; }
 }
 async function upQuotesFull(keys, tok) {
-  const out = {},
-    uniq = [...new Set(keys.filter(Boolean))];
+  const out = {}, uniq = [...new Set(keys.filter(Boolean))];
   for (let i = 0; i < uniq.length; i += 200) {
     try {
-      const r = await fetch(
-        `https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(
-          uniq.slice(i, i + 200).join(",")
-        )}`,
-        {
-          headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${tok}`,
-          },
-        }
-      );
+      const r = await fetch(`https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(uniq.slice(i, i + 200).join(","))}`, {
+        headers: { Accept: "application/json", Authorization: `Bearer ${tok}` }
+      });
       if (r.ok) {
         const body = await r.json();
         for (const it of Object.values(body.data || {})) {
           if (!it || !it.instrument_token) continue;
           const ltp = Number(it.last_price || 0);
-          const pc =
-            it.net_change != null
-              ? ltp - Number(it.net_change)
-              : Number((it.ohlc || {}).close || (it.ohlc || {}).open || ltp);
+          const pc = it.net_change != null ? ltp - Number(it.net_change) : Number((it.ohlc || {}).close || (it.ohlc || {}).open || ltp);
           out[it.instrument_token] = {
             ltp: +ltp.toFixed(3),
-            chg_pct: +(pc > 0 && ltp > 0 ? ((ltp - pc) / pc) * 100 : 0).toFixed(
-              2
-            ),
-            vol: Number(it.volume || 0),
-            oi: Number(it.oi || 0),
-            oi_day_high: Number(it.oi_day_high || 0),
-            oi_day_low: Number(it.oi_day_low || 0),
+            chg_pct: +(pc > 0 && ltp > 0 ? ((ltp - pc) / pc) * 100 : 0).toFixed(2),
+            vol: Number(it.volume || 0), oi: Number(it.oi || 0),
+            oi_day_high: Number(it.oi_day_high || 0), oi_day_low: Number(it.oi_day_low || 0)
           };
         }
       }
@@ -1470,489 +868,189 @@ async function upQuotesFull(keys, tok) {
 }
 async function fetchLiveOptionChains1m(tok, force = false) {
   const todayIso = istTodayIso();
-  if (liveOiPeaks.date_iso !== todayIso)
-    liveOiPeaks = { date_iso: todayIso, peaks: {} };
-  if (
-    !force &&
-    cachedLiveOi.data &&
-    cachedLiveOi.date_iso === todayIso &&
-    Date.now() - cachedLiveOi.ts < 50000
-  ) {
-    return {
-      ok: true,
-      option_chain_bias: cachedLiveOi.data,
-      updated_at_ist: cachedLiveOi.updated_at_ist,
-      source: "Upstox 1m Cache",
-      cached: true,
-    };
+  if (liveOiPeaks.date_iso !== todayIso) liveOiPeaks = { date_iso: todayIso, peaks: {} };
+  if (!force && cachedLiveOi.data && cachedLiveOi.date_iso === todayIso && (Date.now() - cachedLiveOi.ts) < 50000) {
+    return { ok: true, option_chain_bias: cachedLiveOi.data, updated_at_ist: cachedLiveOi.updated_at_ist, source: "Upstox 1m Cache", cached: true };
   }
-  const baseData = await loadPortalBase(false),
-    baseOc = baseData?.option_chain_bias;
-  if (!baseOc || typeof baseOc !== "object" || !Object.keys(baseOc).length)
-    return { ok: false, error: "Base option chain not ready." };
-  if (!tok)
-    return {
-      ok: true,
-      option_chain_bias: baseOc,
-      updated_at_ist: baseData.updated_at_ist || istNow().short,
-      source: "Snapshot",
-      cached: true,
-    };
+  const baseData = await loadPortalBase(false), baseOc = baseData?.option_chain_bias;
+  if (!baseOc || typeof baseOc !== "object" || !Object.keys(baseOc).length) return { ok: false, error: "Base option chain not ready." };
+  if (!tok) return { ok: true, option_chain_bias: baseOc, updated_at_ist: baseData.updated_at_ist || istNow().short, source: "Snapshot", cached: true };
 
-  const ikeys = [],
-    ikMap = baseData.instrument_keys || {};
+  const ikeys = [], ikMap = baseData.instrument_keys || {};
   for (const [sym, oc] of Object.entries(baseOc)) {
     if (!oc || !Array.isArray(oc.strikes)) continue;
-    const spotKey = oc.spot_ikey || ikMap[sym];
-    if (spotKey) ikeys.push(spotKey);
-    for (const st of oc.strikes) {
-      if (st.ce_ikey) ikeys.push(st.ce_ikey);
-      if (st.pe_ikey) ikeys.push(st.pe_ikey);
-    }
+    const spotKey = oc.spot_ikey || ikMap[sym]; if (spotKey) ikeys.push(spotKey);
+    for (const st of oc.strikes) { if (st.ce_ikey) ikeys.push(st.ce_ikey); if (st.pe_ikey) ikeys.push(st.pe_ikey); }
   }
-  if (!ikeys.length)
-    return {
-      ok: true,
-      option_chain_bias: baseOc,
-      updated_at_ist: baseData.updated_at_ist || istNow().short,
-      source: "Snapshot",
-      cached: true,
-    };
+  if (!ikeys.length) return { ok: true, option_chain_bias: baseOc, updated_at_ist: baseData.updated_at_ist || istNow().short, source: "Snapshot", cached: true };
 
-  const qmap = await upQuotesFull(ikeys, tok),
-    tsIst = istNow().short,
-    updated = {};
+  const qmap = await upQuotesFull(ikeys, tok), tsIst = istNow().short, updated = {};
   for (const [sym, oc] of Object.entries(baseOc)) {
     if (!oc || !Array.isArray(oc.strikes)) continue;
-    const sq =
-      oc.spot_ikey || ikMap[sym] ? qmap[oc.spot_ikey || ikMap[sym]] : null;
-    const spot = sq && sq.ltp > 0 ? +sq.ltp.toFixed(2) : Number(oc.spot || 0);
-    let ceOiTot = 0,
-      peOiTot = 0,
-      ceChgTot = 0,
-      peChgTot = 0;
+    const sq = (oc.spot_ikey || ikMap[sym]) ? qmap[oc.spot_ikey || ikMap[sym]] : null;
+    const spot = (sq && sq.ltp > 0) ? +sq.ltp.toFixed(2) : Number(oc.spot || 0);
+    let ceOiTot = 0, peOiTot = 0, ceChgTot = 0, peChgTot = 0;
 
-    const nextStrikes = oc.strikes.map((st) => {
-      const cq = st.ce_ikey ? qmap[st.ce_ikey] : null,
-        pq = st.pe_ikey ? qmap[st.pe_ikey] : null;
-      const oldCeOi = Number(st.ce_oi || 0),
-        oldPeOi = Number(st.pe_oi || 0);
-      const ceOi =
-        cq && cq.oi >= 0 && (cq.oi > 0 || cq.ltp > 0) ? cq.oi : oldCeOi;
-      const peOi =
-        pq && pq.oi >= 0 && (pq.oi > 0 || pq.ltp > 0) ? pq.oi : oldPeOi;
-      const ceLtp =
-        cq && cq.ltp > 0 ? +cq.ltp.toFixed(2) : Number(st.ce_ltp || 0);
-      const peLtp =
-        pq && pq.ltp > 0 ? +pq.ltp.toFixed(2) : Number(st.pe_ltp || 0);
-      const cePrev =
-        st.ce_prev_oi != null
-          ? Number(st.ce_prev_oi)
-          : oldCeOi - Number(st.ce_chg || 0);
-      const pePrev =
-        st.pe_prev_oi != null
-          ? Number(st.pe_prev_oi)
-          : oldPeOi - Number(st.pe_chg || 0);
-      const ceChg = Math.round(ceOi - cePrev),
-        peChg = Math.round(peOi - pePrev);
-      const ceOpen = Number(
-        st.ce_open_oi != null ? st.ce_open_oi : oldCeOi || ceOi
-      );
-      const peOpen = Number(
-        st.pe_open_oi != null ? st.pe_open_oi : oldPeOi || peOi
-      );
-      const cePkKey = `${sym}|${st.strike}|CE`,
-        pePkKey = `${sym}|${st.strike}|PE`;
-      const cePeak = Math.max(
-        Number(st.ce_peak_oi || 0),
-        Number(liveOiPeaks.peaks[cePkKey] || 0),
-        ceOi,
-        ceOpen,
-        Number(cq?.oi_day_high || 0)
-      );
-      const pePeak = Math.max(
-        Number(st.pe_peak_oi || 0),
-        Number(liveOiPeaks.peaks[pePkKey] || 0),
-        peOi,
-        peOpen,
-        Number(pq?.oi_day_high || 0)
-      );
-      liveOiPeaks.peaks[cePkKey] = cePeak;
-      liveOiPeaks.peaks[pePkKey] = pePeak;
-      ceOiTot += ceOi;
-      peOiTot += peOi;
-      ceChgTot += ceChg;
-      peChgTot += peChg;
+    const nextStrikes = oc.strikes.map(st => {
+      const cq = st.ce_ikey ? qmap[st.ce_ikey] : null, pq = st.pe_ikey ? qmap[st.pe_ikey] : null;
+      const oldCeOi = Number(st.ce_oi || 0), oldPeOi = Number(st.pe_oi || 0);
+      const ceOi = (cq && cq.oi >= 0 && (cq.oi > 0 || cq.ltp > 0)) ? cq.oi : oldCeOi;
+      const peOi = (pq && pq.oi >= 0 && (pq.oi > 0 || pq.ltp > 0)) ? pq.oi : oldPeOi;
+      const ceLtp = (cq && cq.ltp > 0) ? +cq.ltp.toFixed(2) : Number(st.ce_ltp || 0);
+      const peLtp = (pq && pq.ltp > 0) ? +pq.ltp.toFixed(2) : Number(st.pe_ltp || 0);
+      const cePrev = (st.ce_prev_oi != null) ? Number(st.ce_prev_oi) : (oldCeOi - Number(st.ce_chg || 0));
+      const pePrev = (st.pe_prev_oi != null) ? Number(st.pe_prev_oi) : (oldPeOi - Number(st.pe_chg || 0));
+      const ceChg = Math.round(ceOi - cePrev), peChg = Math.round(peOi - pePrev);
+      const ceOpen = Number(st.ce_open_oi != null ? st.ce_open_oi : (oldCeOi || ceOi));
+      const peOpen = Number(st.pe_open_oi != null ? st.pe_open_oi : (oldPeOi || peOi));
+      const cePkKey = `${sym}|${st.strike}|CE`, pePkKey = `${sym}|${st.strike}|PE`;
+      const cePeak = Math.max(Number(st.ce_peak_oi || 0), Number(liveOiPeaks.peaks[cePkKey] || 0), ceOi, ceOpen, Number(cq?.oi_day_high || 0));
+      const pePeak = Math.max(Number(st.pe_peak_oi || 0), Number(liveOiPeaks.peaks[pePkKey] || 0), peOi, peOpen, Number(pq?.oi_day_high || 0));
+      liveOiPeaks.peaks[cePkKey] = cePeak; liveOiPeaks.peaks[pePkKey] = pePeak;
+      ceOiTot += ceOi; peOiTot += peOi; ceChgTot += ceChg; peChgTot += peChg;
       return {
         ...st,
-        ce_ltp: ceLtp,
-        ce_oi: Math.round(ceOi),
-        ce_chg: ceChg,
-        ce_prev_oi: Math.round(cePrev),
-        ce_open_oi: Math.round(ceOpen),
-        ce_peak_oi: Math.round(cePeak),
-        ce_fade_pct:
-          cePeak > 0 ? +(((cePeak - ceOi) / cePeak) * 100).toFixed(1) : 0,
-        pe_ltp: peLtp,
-        pe_oi: Math.round(peOi),
-        pe_chg: peChg,
-        pe_prev_oi: Math.round(pePrev),
-        pe_open_oi: Math.round(peOpen),
-        pe_peak_oi: Math.round(pePeak),
-        pe_fade_pct:
-          pePeak > 0 ? +(((pePeak - peOi) / pePeak) * 100).toFixed(1) : 0,
+        ce_ltp: ceLtp, ce_oi: Math.round(ceOi), ce_chg: ceChg, ce_prev_oi: Math.round(cePrev),
+        ce_open_oi: Math.round(ceOpen), ce_peak_oi: Math.round(cePeak), ce_fade_pct: cePeak > 0 ? +(((cePeak - ceOi) / cePeak) * 100).toFixed(1) : 0,
+        pe_ltp: peLtp, pe_oi: Math.round(peOi), pe_chg: peChg, pe_prev_oi: Math.round(pePrev),
+        pe_open_oi: Math.round(peOpen), pe_peak_oi: Math.round(pePeak), pe_fade_pct: pePeak > 0 ? +(((pePeak - peOi) / pePeak) * 100).toFixed(1) : 0
       };
     });
 
     let atmStrike = oc.atm_strike;
     if (spot > 0 && nextStrikes.length) {
       let bestDist = Infinity;
-      for (const s of nextStrikes) {
-        const d = Math.abs(s.strike - spot);
-        if (d < bestDist) {
-          bestDist = d;
-          atmStrike = s.strike;
-        }
-      }
-      nextStrikes.forEach((s) => {
-        s.is_atm = s.strike === atmStrike;
-      });
+      for (const s of nextStrikes) { const d = Math.abs(s.strike - spot); if (d < bestDist) { bestDist = d; atmStrike = s.strike; } }
+      nextStrikes.forEach(s => { s.is_atm = (s.strike === atmStrike); });
     }
-    const supRow = nextStrikes.reduce(
-      (a, b) => (b.pe_oi > (a?.pe_oi ?? -1) ? b : a),
-      nextStrikes[0]
-    );
-    const resRow = nextStrikes.reduce(
-      (a, b) => (b.ce_oi > (a?.ce_oi ?? -1) ? b : a),
-      nextStrikes[0]
-    );
-    const resPeakRow = nextStrikes.reduce(
-      (a, b) => (b.ce_peak_oi > (a?.ce_peak_oi ?? -1) ? b : a),
-      nextStrikes[0]
-    );
-    const supPeakRow = nextStrikes.reduce(
-      (a, b) => (b.pe_peak_oi > (a?.pe_peak_oi ?? -1) ? b : a),
-      nextStrikes[0]
-    );
-    const callUnwind = Boolean(
-      resPeakRow && resPeakRow.ce_peak_oi > 0 && resPeakRow.ce_fade_pct >= 15
-    );
-    const putUnwind = Boolean(
-      supPeakRow && supPeakRow.pe_peak_oi > 0 && supPeakRow.pe_fade_pct >= 15
-    );
-    let trapAlert = "",
-      trapNote = "";
-    if (
-      callUnwind &&
-      (!putUnwind || resPeakRow.ce_fade_pct >= supPeakRow.pe_fade_pct)
-    ) {
-      trapAlert = "CALL_UNWINDING";
-      trapNote = `${resPeakRow.strike} CE -${resPeakRow.ce_fade_pct}% from Peak`;
-    } else if (putUnwind) {
-      trapAlert = "PUT_UNWINDING";
-      trapNote = `${supPeakRow.strike} PE -${supPeakRow.pe_fade_pct}% from Peak`;
-    }
+    const supRow = nextStrikes.reduce((a, b) => (b.pe_oi > (a?.pe_oi ?? -1) ? b : a), nextStrikes[0]);
+    const resRow = nextStrikes.reduce((a, b) => (b.ce_oi > (a?.ce_oi ?? -1) ? b : a), nextStrikes[0]);
+    const resPeakRow = nextStrikes.reduce((a, b) => (b.ce_peak_oi > (a?.ce_peak_oi ?? -1) ? b : a), nextStrikes[0]);
+    const supPeakRow = nextStrikes.reduce((a, b) => (b.pe_peak_oi > (a?.pe_peak_oi ?? -1) ? b : a), nextStrikes[0]);
+    const callUnwind = Boolean(resPeakRow && resPeakRow.ce_peak_oi > 0 && resPeakRow.ce_fade_pct >= 15);
+    const putUnwind  = Boolean(supPeakRow && supPeakRow.pe_peak_oi > 0 && supPeakRow.pe_fade_pct >= 15);
+    let trapAlert = "", trapNote = "";
+    if (callUnwind && (!putUnwind || resPeakRow.ce_fade_pct >= supPeakRow.pe_fade_pct)) { trapAlert = "CALL_UNWINDING"; trapNote = `${resPeakRow.strike} CE -${resPeakRow.ce_fade_pct}% from Peak`; }
+    else if (putUnwind) { trapAlert = "PUT_UNWINDING"; trapNote = `${supPeakRow.strike} PE -${supPeakRow.pe_fade_pct}% from Peak`; }
     const pcr = ceOiTot > 0 ? +(peOiTot / ceOiTot).toFixed(2) : 1.0;
 
     // Sign-safe OI change bias calculation
-    const peStrong =
-      peChgTot > 0 && (ceChgTot <= 0 || peChgTot > ceChgTot * 1.25);
-    const ceStrong =
-      ceChgTot > 0 && (peChgTot <= 0 || ceChgTot > peChgTot * 1.25);
+    const peStrong = peChgTot > 0 && (ceChgTot <= 0 || peChgTot > ceChgTot * 1.25);
+    const ceStrong = ceChgTot > 0 && (peChgTot <= 0 || ceChgTot > peChgTot * 1.25);
     let bias = "NEUTRAL";
-    if (
-      trapAlert === "CALL_UNWINDING" ||
-      (pcr >= 1.15 && peChgTot >= ceChgTot) ||
-      (peStrong && pcr >= 0.9)
-    )
-      bias = "BULLISH";
-    else if (
-      trapAlert === "PUT_UNWINDING" ||
-      (pcr <= 0.85 && ceChgTot >= peChgTot) ||
-      (ceStrong && pcr <= 1.1)
-    )
-      bias = "BEARISH";
+    if (trapAlert === "CALL_UNWINDING" || (pcr >= 1.15 && peChgTot >= ceChgTot) || (peStrong && pcr >= 0.90)) bias = "BULLISH";
+    else if (trapAlert === "PUT_UNWINDING" || (pcr <= 0.85 && ceChgTot >= peChgTot) || (ceStrong && pcr <= 1.10)) bias = "BEARISH";
 
     updated[sym] = {
-      ...oc,
-      spot,
-      atm_strike: atmStrike,
-      pcr,
-      ce_oi_total: Math.round(ceOiTot),
-      pe_oi_total: Math.round(peOiTot),
-      ce_oi_chg_total: Math.round(ceChgTot),
-      pe_oi_chg_total: Math.round(peChgTot),
-      bias,
-      support_strike: supRow?.strike ?? atmStrike,
-      support_oi: supRow?.pe_oi ?? 0,
-      support_open_oi: supRow?.pe_open_oi ?? 0,
-      support_peak_oi: supRow?.pe_peak_oi ?? 0,
-      support_fade_pct: supRow?.pe_fade_pct ?? 0,
-      resistance_strike: resRow?.strike ?? atmStrike,
-      resistance_oi: resRow?.ce_oi ?? 0,
-      resistance_open_oi: resRow?.ce_open_oi ?? 0,
-      resistance_peak_oi: resRow?.ce_peak_oi ?? 0,
-      resistance_fade_pct: resRow?.ce_fade_pct ?? 0,
-      call_unwinding: callUnwind,
-      put_unwinding: putUnwind,
-      trap_alert: trapAlert,
-      trap_note: trapNote,
-      timestamp_ist: tsIst,
-      strikes: nextStrikes,
+      ...oc, spot, atm_strike: atmStrike, pcr, ce_oi_total: Math.round(ceOiTot), pe_oi_total: Math.round(peOiTot),
+      ce_oi_chg_total: Math.round(ceChgTot), pe_oi_chg_total: Math.round(peChgTot), bias,
+      support_strike: supRow?.strike ?? atmStrike, support_oi: supRow?.pe_oi ?? 0, support_open_oi: supRow?.pe_open_oi ?? 0, support_peak_oi: supRow?.pe_peak_oi ?? 0, support_fade_pct: supRow?.pe_fade_pct ?? 0,
+      resistance_strike: resRow?.strike ?? atmStrike, resistance_oi: resRow?.ce_oi ?? 0, resistance_open_oi: resRow?.ce_open_oi ?? 0, resistance_peak_oi: resRow?.ce_peak_oi ?? 0, resistance_fade_pct: resRow?.ce_fade_pct ?? 0,
+      call_unwinding: callUnwind, put_unwinding: putUnwind, trap_alert: trapAlert, trap_note: trapNote, timestamp_ist: tsIst, strikes: nextStrikes
     };
   }
-  cachedLiveOi = {
-    data: updated,
-    ts: Date.now(),
-    date_iso: todayIso,
-    updated_at_ist: tsIst,
-  };
-  return {
-    ok: true,
-    option_chain_bias: updated,
-    updated_at_ist: tsIst,
-    source: "Upstox Live 1m",
-    cached: false,
-  };
+  cachedLiveOi = { data: updated, ts: Date.now(), date_iso: todayIso, updated_at_ist: tsIst };
+  return { ok: true, option_chain_bias: updated, updated_at_ist: tsIst, source: "Upstox Live 1m", cached: false };
 }
 
 async function yfQuotes(syms) {
-  const out = {},
-    valid = syms
-      .filter((s) => {
-        const al = resolveSymAlias(s);
-        return (
-          YF_MAP[al] ||
-          (!al.includes("(MCX)") &&
-            !/\d+(CE|PE)$/i.test(al) &&
-            !al.includes(" "))
-        );
-      })
-      .slice(0, 40);
-  await Promise.all(
-    valid.map(async (s) => {
-      try {
-        const al = resolveSymAlias(s);
-        const r = await fetch(
-          `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(
-            YF_MAP[al] || al + ".NS"
-          )}?range=2d&interval=5m`,
-          { headers: { "User-Agent": "Mozilla/5.0" } }
-        );
-        const m = r.ok && (await r.json())?.chart?.result?.[0]?.meta;
-        if (m?.regularMarketPrice) {
-          const ltp = +m.regularMarketPrice,
-            pc = +(m.chartPreviousClose || m.previousClose || ltp);
-          out[s] = {
-            ltp: +ltp.toFixed(3),
-            chg_pct: +(pc > 0 ? ((ltp - pc) / pc) * 100 : 0).toFixed(2),
-          };
-        }
-      } catch (e) {}
-    })
-  );
+  const out = {}, valid = syms.filter(s => {
+    const al = resolveSymAlias(s);
+    return YF_MAP[al] || (!al.includes("(MCX)") && !/\d+(CE|PE)$/i.test(al) && !al.includes(" "));
+  }).slice(0, 40);
+  await Promise.all(valid.map(async s => {
+    try {
+      const al = resolveSymAlias(s);
+      const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(YF_MAP[al] || al + ".NS")}?range=2d&interval=5m`, { headers: { "User-Agent": "Mozilla/5.0" } });
+      const m = r.ok && (await r.json())?.chart?.result?.[0]?.meta;
+      if (m?.regularMarketPrice) { const ltp = +m.regularMarketPrice, pc = +(m.chartPreviousClose || m.previousClose || ltp); out[s] = { ltp: +ltp.toFixed(3), chg_pct: +(pc > 0 ? ((ltp - pc) / pc) * 100 : 0).toFixed(2) }; }
+    } catch (e) {}
+  }));
   return out;
 }
 
 // ==================== LEVEL 2 SL POST-MORTEM & CSV HELPERS ====================
-function summarizeJournalForPostMortem( allRows, lookbackDays = 7, marketScope = "ALL" ) {
-  const scope = ["ALL", "NSE", "MCX"].includes(
-    String(marketScope || "ALL").toUpperCase()
-  )
-    ? String(marketScope || "ALL").toUpperCase()
-    : "ALL";
-  const todayMs = Date.parse(istTodayIso() + "T00:00:00Z"),
-    cutoff = todayMs - Math.max(0, lookbackDays - 1) * 86400000;
-  const rows = allRows.filter((r) => {
+function summarizeJournalForPostMortem(allRows, lookbackDays = 7, marketScope = "ALL") {
+  const scope = ["ALL", "NSE", "MCX"].includes(String(marketScope || "ALL").toUpperCase()) ? String(marketScope || "ALL").toUpperCase() : "ALL";
+  const todayMs = Date.parse(istTodayIso() + "T00:00:00Z"), cutoff = todayMs - Math.max(0, lookbackDays - 1) * 86400000;
+  const rows = allRows.filter(r => {
     if (scope === "MCX" && !isMcxItem(r)) return false;
     if (scope === "NSE" && isMcxItem(r)) return false;
     if (lookbackDays >= 999) return true;
-    const ms = parseDispDateMs(r.Date_IST);
-    return ms == null || ms >= cutoff;
+    const ms = parseDispDateMs(r.Date_IST); return ms == null || ms >= cutoff;
   });
-  const closed = rows.filter((r) =>
-    [
-      "SL HIT",
-      "TP 1 HIT",
-      "TP 2 HIT",
-      "BE EXIT",
-      "EMA10 EXIT",
-      "EOD CLOSED",
-    ].includes(String(r.Entry_Status || "").toUpperCase())
-  );
-  const slRows = closed.filter(
-    (r) => String(r.Entry_Status || "").toUpperCase() === "SL HIT"
-  );
-  const tpRows = closed.filter(
-    (r) =>
-      String(r.Entry_Status || "")
-        .toUpperCase()
-        .includes("TP") ||
-      String(r.Entry_Status || "").toUpperCase() === "EMA10 EXIT"
-  );
-  let nearMissCount = 0,
-    avgMaxR = 0,
-    maxRCount = 0;
+  const closed = rows.filter(r => ["SL HIT","TP 1 HIT","TP 2 HIT","BE EXIT","EMA10 EXIT","EOD CLOSED"].includes(String(r.Entry_Status || "").toUpperCase()));
+  const slRows = closed.filter(r => String(r.Entry_Status || "").toUpperCase() === "SL HIT");
+  const tpRows = closed.filter(r => String(r.Entry_Status || "").toUpperCase().includes("TP") || String(r.Entry_Status || "").toUpperCase() === "EMA10 EXIT");
+  let nearMissCount = 0, avgMaxR = 0, maxRCount = 0;
   for (const r of slRows) {
-    const ep = parseFloat(r.Entry_Price_5EMA || r.Signal_Price),
-      slBase = parseFloat(r.Initial_SL || r.SL);
-    const risk = Math.abs(ep - slBase),
-      mv = parseFloat(r.Max_Move_Pts);
-    if (!isNaN(risk) && risk > 0 && !isNaN(mv)) {
-      const ra = mv / risk;
-      avgMaxR += ra;
-      maxRCount++;
-      if (ra >= 0.75) nearMissCount++;
-    }
+    const ep = parseFloat(r.Entry_Price_5EMA || r.Signal_Price), slBase = parseFloat(r.Initial_SL || r.SL);
+    const risk = Math.abs(ep - slBase), mv = parseFloat(r.Max_Move_Pts);
+    if (!isNaN(risk) && risk > 0 && !isNaN(mv)) { const ra = mv / risk; avgMaxR += ra; maxRCount++; if (ra >= 0.75) nearMissCount++; }
   }
   return {
-    market_scope: scope,
-    lookback_days: lookbackDays,
-    total_signals: rows.length,
-    closed_trades: closed.length,
-    tp_hits: tpRows.length,
-    sl_hits: slRows.length,
-    win_rate_pct:
-      tpRows.length + slRows.length
-        ? +((tpRows.length / (tpRows.length + slRows.length)) * 100).toFixed(1)
-        : 0,
-    near_miss_sl_count: nearMissCount,
-    avg_max_r_on_sl: maxRCount ? +(avgMaxR / maxRCount).toFixed(2) : 0,
-    recent_sl_samples: slRows
-      .slice(0, 12)
-      .map((r) => ({
-        date: r.Date_IST,
-        time: r.Candle_Time_IST,
-        sym: r.Symbol,
-        sector: r.Sector,
-        side: r.Side,
-        adx: r.ADX,
-        rvol: r.R_Factor,
-        max_move: r.Max_Move_Pts,
-      })),
+    market_scope: scope, lookback_days: lookbackDays, total_signals: rows.length, closed_trades: closed.length,
+    tp_hits: tpRows.length, sl_hits: slRows.length,
+    win_rate_pct: (tpRows.length + slRows.length) ? +((tpRows.length / (tpRows.length + slRows.length)) * 100).toFixed(1) : 0,
+    near_miss_sl_count: nearMissCount, avg_max_r_on_sl: maxRCount ? +(avgMaxR / maxRCount).toFixed(2) : 0,
+    recent_sl_samples: slRows.slice(0, 12).map(r => ({ date: r.Date_IST, time: r.Candle_Time_IST, sym: r.Symbol, sector: r.Sector, side: r.Side, adx: r.ADX, rvol: r.R_Factor, max_move: r.Max_Move_Pts }))
   };
 }
 function buildFallbackPostMortem(stats, lang) {
-  const mLbl =
-    stats.market_scope === "NSE"
-      ? "NSE Only"
-      : stats.market_scope === "MCX"
-      ? "MCX Only"
-      : "All Markets";
+  const mLbl = stats.market_scope === "NSE" ? "NSE Only" : (stats.market_scope === "MCX" ? "MCX Only" : "All Markets");
   return lang === "EN"
     ? `### SL Post-Mortem — ${mLbl} (${stats.lookback_days}d)\n- **Closed:** ${stats.closed_trades} | **TP:** ${stats.tp_hits} | **SL:** ${stats.sl_hits} | **WR:** ${stats.win_rate_pct}%\n- **Near-Miss SLs (>=0.75R):** ${stats.near_miss_sl_count} | **Avg Max R on SL:** ${stats.avg_max_r_on_sl}R`
     : `### SL পোস্ট-মর্টেম — ${mLbl} (গত ${stats.lookback_days} দিন)\n- **ক্লোজড ট্রেড:** ${stats.closed_trades} | **TP:** ${stats.tp_hits} | **SL:** ${stats.sl_hits} | **Win Rate:** ${stats.win_rate_pct}%\n- **Near-Miss SL (>=0.75R):** ${stats.near_miss_sl_count} | **SL-এ Avg Max R:** ${stats.avg_max_r_on_sl}R`;
 }
 async function runGeminiPostMortem(stats, aiBrain, lang) {
-  if (!GEMINI_API_KEY)
-    return {
-      report: buildFallbackPostMortem(stats, lang),
-      engine: "Quantitative Engine (Local)",
-    };
+  if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
   const prompt = [
     `Institutional risk coach auditing MoneyFlow v22.7 trade journal (${stats.market_scope}).`,
-    lang === "EN"
-      ? "Write concisely in English (max 300 words)."
-      : "Write clearly in Bengali (বাংলা, max 320 words), keeping SL/TP1/ADX/RVOL/BE in English.",
+    lang === "EN" ? "Write concisely in English (max 300 words)." : "Write clearly in Bengali (বাংলা, max 320 words), keeping SL/TP1/ADX/RVOL/BE in English.",
     "Use 4 short markdown sections: ### 1. Top SL Causes, ### 2. Near-Miss & TP1 Audit, ### 3. Parameter Suggestions, ### 4. Next Session Rules.",
-    JSON.stringify(stats),
-    aiBrain ? JSON.stringify(aiBrain) : "",
+    JSON.stringify(stats), aiBrain ? JSON.stringify(aiBrain) : ""
   ].join("\n");
-  for (const model of [
-    "gemini-3.8-flash",
-    "gemini-2.5-flash",
-    "gemini-2.0-flash",
-  ]) {
+  for (const model of ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.0-flash"]) {
     try {
-      const r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": GEMINI_API_KEY,
-          },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { maxOutputTokens: 2048 },
-          }),
-        }
-      );
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 2048 } })
+      });
       if (r.ok) {
-        const j = await r.json(),
-          parts = j?.candidates?.[0]?.content?.parts || [];
-        const txt = (
-          parts.filter((p) => !p.thought && typeof p.text === "string").length
-            ? parts.filter((p) => !p.thought && typeof p.text === "string")
-            : parts
-        )
-          .map((p) => p.text || "")
-          .join("")
-          .trim();
+        const j = await r.json(), parts = j?.candidates?.[0]?.content?.parts || [];
+        const txt = (parts.filter(p => !p.thought && typeof p.text === "string").length ? parts.filter(p => !p.thought && typeof p.text === "string") : parts).map(p => p.text || "").join("").trim();
         if (txt) return { report: txt, engine: `Gemini AI (${model})` };
       }
     } catch (e) {}
   }
-  return {
-    report: buildFallbackPostMortem(stats, lang),
-    engine: "Quantitative Fallback",
-  };
+  return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Fallback" };
 }
 function parseCsvLine(ln) {
-  const a = [];
-  let cur = "",
-    q = false;
+  const a = []; let cur = "", q = false;
   for (let i = 0; i < ln.length; i++) {
     const c = ln[i];
-    if (q) {
-      if (c === '"' && ln[i + 1] === '"') {
-        cur += '"';
-        i++;
-      } else if (c === '"') q = false;
-      else cur += c;
-    } else {
-      if (c === '"') q = true;
-      else if (c === ",") {
-        a.push(cur);
-        cur = "";
-      } else cur += c;
-    }
+    if (q) { if (c === '"' && ln[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+    else { if (c === '"') q = true; else if (c === ",") { a.push(cur); cur = ""; } else cur += c; }
   }
-  a.push(cur);
-  return a;
+  a.push(cur); return a;
 }
 function parseCsv(txt) {
-  const ls = (txt || "").split(/\r?\n/).filter((l) => l.trim());
-  if (ls.length < 2) return [];
-  const hs = parseCsvLine(ls[0]).map((x) => x.replace(/^\uFEFF/, "").trim());
-  return ls.slice(1).map((l) => {
-    const v = parseCsvLine(l),
-      o = {};
-    hs.forEach((h, i) => (o[h] = (v[i] || "").trim()));
+  const ls = (txt || "").split(/\r?\n/).filter(l => l.trim()); if (ls.length < 2) return [];
+  const hs = parseCsvLine(ls[0]).map(x => x.replace(/^\uFEFF/, "").trim());
+  return ls.slice(1).map(l => {
+    const v = parseCsvLine(l), o = {};
+    hs.forEach((h, i) => o[h] = (v[i] || "").trim());
     if (!o.Trade_Tag) o.Trade_Tag = "Paper";
     if (!o.Initial_SL) o.Initial_SL = o.SL || "";
     return o;
   });
 }
-const escCsv = (v) => {
-  const s = v == null ? "" : String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
-const toCsv = (rows) =>
-  [
-    JOURNAL_COLUMNS.join(","),
-    ...rows.map((r) =>
-      JOURNAL_COLUMNS.map((c) => escCsv(r[c] ?? "")).join(",")
-    ),
-  ].join("\n") + "\n";
+const escCsv = v => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const toCsv = rows => [JOURNAL_COLUMNS.join(","), ...rows.map(r => JOURNAL_COLUMNS.map(c => escCsv(r[c] ?? "")).join(","))].join("\n") + "\n";
 
 function tgHookToken() {
   if (!WEBHOOK_SECRET) return "";
-  return crypto
-    .createHmac("sha256", WEBHOOK_SECRET)
-    .update("mf_tg_hook_v227")
-    .digest("hex")
-    .slice(0, 48);
+  return crypto.createHmac("sha256", WEBHOOK_SECRET).update("mf_tg_hook_v227").digest("hex").slice(0, 48);
 }
 
 // ==================== MAIN VERCEL SERVERLESS HANDLER ====================
@@ -1963,68 +1061,34 @@ module.exports = async (req, res) => {
   try {
     // ==================== POST HANDLER ====================
     if (req.method === "POST") {
-      const b =
-        typeof req.body === "string"
-          ? safeJsonParse(req.body, {})
-          : req.body || {};
+      const b = typeof req.body === "string" ? safeJsonParse(req.body, {}) : (req.body || {});
 
       // 0. TELEGRAM BOT PRIVATE DM OTP WEBHOOK (HEADER SECRET + ANTI-FORWARD)
       if (req.query.action === "tg_bot_webhook") {
-        if (!WEBHOOK_SECRET)
-          return res
-            .status(503)
-            .json({ ok: false, error: "WEBHOOK_SECRET not configured" });
-        const hdrSec = String(
-          req.headers["x-telegram-bot-api-secret-token"] || ""
-        ).trim();
+        if (!WEBHOOK_SECRET) return res.status(503).json({ ok: false, error: "WEBHOOK_SECRET not configured" });
+        const hdrSec = String(req.headers["x-telegram-bot-api-secret-token"] || "").trim();
         const qrySec = String(req.query.secret || "").trim();
         const expectedHdr = tgHookToken();
-        const valid =
-          (hdrSec && expectedHdr && safeEq(hdrSec, expectedHdr)) ||
-          (qrySec && safeEq(qrySec, WEBHOOK_SECRET));
+        const valid = (hdrSec && expectedHdr && safeEq(hdrSec, expectedHdr)) || (qrySec && safeEq(qrySec, WEBHOOK_SECRET));
         if (!valid) return res.status(401).json({ ok: false });
 
         const msg = b.message;
-        if (!msg || msg.chat?.type !== "private")
-          return res.status(200).json({ ok: true });
+        if (!msg || msg.chat?.type !== "private") return res.status(200).json({ ok: true });
         const chatId = msg.chat.id;
 
         if (msg.contact) {
-          if (
-            !msg.contact.user_id ||
-            !msg.from?.id ||
-            String(msg.contact.user_id) !== String(msg.from.id)
-          ) {
-            await sendTelegramMsg(
-              chatId,
-              "❌ অন্য কারো কন্ট্যাক্ট ফরওয়ার্ড করা যাবে না। নিচের বাটনে ট্যাপ করে নিজের আসল নম্বর শেয়ার করুন।"
-            ).catch(() => {});
+          if (!msg.contact.user_id || !msg.from?.id || String(msg.contact.user_id) !== String(msg.from.id)) {
+            await sendTelegramMsg(chatId, "❌ অন্য কারো কন্ট্যাক্ট ফরওয়ার্ড করা যাবে না। নিচের বাটনে ট্যাপ করে নিজের আসল নম্বর শেয়ার করুন।").catch(() => {});
             return res.status(200).json({ ok: true });
           }
           const ph10 = normPhone10(msg.contact.phone_number);
           if (ph10.length !== 10) {
-            await sendTelegramMsg(
-              chatId,
-              "❌ সঠিক ১০-ডিজিট ভারতীয় মোবাইল নম্বর পাওয়া যায়নি।"
-            ).catch(() => {});
+            await sendTelegramMsg(chatId, "❌ সঠিক ১০-ডিজিট ভারতীয় মোবাইল নম্বর পাওয়া যায়নি।").catch(() => {});
             return res.status(200).json({ ok: true });
           }
-          const [{ data: users }, { data: reqs }] = await Promise.all([
-            loadUsers(false),
-            loadSignupRequests(false),
-          ]);
-          const used =
-            users.some(
-              (u) =>
-                normPhone10(u.phone) === ph10 ||
-                String(u.note || "").includes(ph10)
-            ) ||
-            reqs.some(
-              (r) =>
-                r.req_type === "TRIAL" &&
-                r.status !== "REJECTED" &&
-                normPhone10(r.phone) === ph10
-            );
+          const [{ data: users }, { data: reqs }] = await Promise.all([loadUsers(false), loadSignupRequests(false)]);
+          const used = users.some(u => normPhone10(u.phone) === ph10 || String(u.note || "").includes(ph10))
+            || reqs.some(r => r.req_type === "TRIAL" && r.status !== "REJECTED" && normPhone10(r.phone) === ph10);
           if (used) {
             await sendTelegramMsg(
               chatId,
@@ -2043,27 +1107,16 @@ module.exports = async (req, res) => {
         }
 
         const txt = String(msg.text || "").trim();
-        if (
-          txt.startsWith("/start") ||
-          txt.toLowerCase().includes("otp") ||
-          txt.toLowerCase().includes("verify")
-        ) {
+        if (txt.startsWith("/start") || txt.toLowerCase().includes("otp") || txt.toLowerCase().includes("verify")) {
           await sendTelegramMsg(
             chatId,
             "👋 *MoneyFlow 3D — Free Trial Verification*\n\nআপনার ৬-ডিজিট ফ্রি OTP পেতে নিচের *📱 Share My Verified Phone Number* বাটনে ট্যাপ করুন।\n_(আপনার নম্বর কোনো চ্যানেলে শেয়ার হবে না, এটি শুধুমাত্র প্রাইভেট ভেরিফিকেশনের জন্য।)_",
             {
               reply_markup: {
-                keyboard: [
-                  [
-                    {
-                      text: "📱 Share My Verified Phone Number",
-                      request_contact: true,
-                    },
-                  ],
-                ],
+                keyboard: [[{ text: "📱 Share My Verified Phone Number", request_contact: true }]],
                 one_time_keyboard: true,
-                resize_keyboard: true,
-              },
+                resize_keyboard: true
+              }
             }
           ).catch(() => {});
         }
@@ -2072,1332 +1125,509 @@ module.exports = async (req, res) => {
 
       // 1. TRADINGVIEW WEBHOOK (ATOMIC WRITE + ALIAS NORMALIZATION)
       if (req.query.action === "tv_webhook" || b.action === "tv_webhook") {
-        if (!WEBHOOK_SECRET)
-          return res
-            .status(503)
-            .json({
-              ok: false,
-              error: "WEBHOOK_SECRET not configured in Vercel Env.",
-            });
-        const sec = String(
-          req.headers["x-webhook-secret"] || req.query.secret || b.secret || ""
-        ).trim();
-        if (!safeEq(sec, WEBHOOK_SECRET))
-          return res
-            .status(401)
-            .json({ ok: false, error: "Invalid webhook secret" });
+        if (!WEBHOOK_SECRET) return res.status(503).json({ ok: false, error: "WEBHOOK_SECRET not configured in Vercel Env." });
+        const sec = String(req.headers["x-webhook-secret"] || req.query.secret || b.secret || "").trim();
+        if (!safeEq(sec, WEBHOOK_SECRET)) return res.status(401).json({ ok: false, error: "Invalid webhook secret" });
 
-        const rawSym = String(b.symbol || b.ticker || "")
-          .trim()
-          .toUpperCase();
-        const cleaned = rawSym
-          .replace(/^[A-Z]+:/, "")
-          .replace(/1!$/, "")
-          .trim();
+        const rawSym = String(b.symbol || b.ticker || "").trim().toUpperCase();
+        const cleaned = rawSym.replace(/^[A-Z]+:/, "").replace(/1!$/, "").trim();
         const sym = resolveSymAlias(cleaned);
-        if (!sym)
-          return res.status(400).json({ ok: false, error: "Symbol required" });
+        if (!sym) return res.status(400).json({ ok: false, error: "Symbol required" });
 
-        const side = String(b.side || b.signal || "BUY")
-          .trim()
-          .toUpperCase()
-          .includes("SELL")
-          ? "SELL"
-          : "BUY";
+        const side = String(b.side || b.signal || "BUY").trim().toUpperCase().includes("SELL") ? "SELL" : "BUY";
         const price = Number(b.price || b.ltp || b.close || 0);
-        const rvolRaw =
-          b.rvol !== undefined && b.rvol !== "" ? Number(b.rvol) : null;
-        const assetType = detectAssetType(
-          rawSym || sym,
-          b.type || b.asset_type
-        );
+        const rvolRaw = b.rvol !== undefined && b.rvol !== "" ? Number(b.rvol) : null;
+        const assetType = detectAssetType(rawSym || sym, b.type || b.asset_type);
         const now = istNow();
 
         const entry = {
-          id: `${sym}|${side}|${Date.now()}`,
-          ts: Date.now(),
-          date_iso: istTodayIso(),
-          Candle_IST: now.candle,
-          Timestamp_IST: now.short,
-          Symbol: sym,
-          Raw_Symbol: rawSym || sym,
-          Type: assetType,
-          Sector: String(b.sector || "Indicator").trim(),
-          Side: side,
-          LTP: price > 0 ? +price.toFixed(2) : 0,
-          Signal_Price: price > 0 ? +price.toFixed(2) : 0,
-          Entry_Price_5EMA: price > 0 ? +price.toFixed(2) : null,
-          Entry_Status: "INDICATOR",
-          R_Factor:
-            rvolRaw !== null && !isNaN(rvolRaw) && rvolRaw > 0
-              ? +rvolRaw.toFixed(2)
-              : null,
+          id: `${sym}|${side}|${Date.now()}`, ts: Date.now(), date_iso: istTodayIso(),
+          Candle_IST: now.candle, Timestamp_IST: now.short,
+          Symbol: sym, Raw_Symbol: rawSym || sym, Type: assetType,
+          Sector: String(b.sector || "Indicator").trim(), Side: side,
+          LTP: price > 0 ? +price.toFixed(2) : 0, Signal_Price: price > 0 ? +price.toFixed(2) : 0,
+          Entry_Price_5EMA: price > 0 ? +price.toFixed(2) : null, Entry_Status: "INDICATOR",
+          R_Factor: (rvolRaw !== null && !isNaN(rvolRaw) && rvolRaw > 0) ? +rvolRaw.toFixed(2) : null,
           Timeframe: String(b.tf || "5m").trim(),
           SL: b.sl !== undefined && b.sl !== "" ? +Number(b.sl).toFixed(2) : "",
-          TP1:
-            b.tp1 !== undefined && b.tp1 !== ""
-              ? +Number(b.tp1).toFixed(2)
-              : "",
-          TP2:
-            b.tp2 !== undefined && b.tp2 !== ""
-              ? +Number(b.tp2).toFixed(2)
-              : "",
-          Setup_Grade: "TV",
-          Setup_Score: "",
-          Source: "TradingView Indicator",
-          Alert_Note: String(b.note || "Webhook").trim(),
+          TP1: b.tp1 !== undefined && b.tp1 !== "" ? +Number(b.tp1).toFixed(2) : "",
+          TP2: b.tp2 !== undefined && b.tp2 !== "" ? +Number(b.tp2).toFixed(2) : "",
+          Setup_Grade: "TV", Setup_Score: "", Source: "TradingView Indicator",
+          Alert_Note: String(b.note || "Webhook").trim()
         };
 
-        const mut = await ghMutateJsonObject(
-          TV_SIGNALS_FILE,
-          (prev) => {
-            const arr = Array.isArray(prev.signals) ? prev.signals : [];
-            return {
-              next: { ver: entry.ts, signals: [entry, ...arr].slice(0, 120) },
-            };
-          },
-          `Webhook ${sym} [skip ci]`
-        );
+        const mut = await ghMutateJsonObject(TV_SIGNALS_FILE, prev => {
+          const arr = Array.isArray(prev.signals) ? prev.signals : [];
+          return { next: { ver: entry.ts, signals: [entry, ...arr].slice(0, 120) } };
+        }, `Webhook ${sym} [skip ci]`);
         if (!mut.ok) return res.status(500).json(mut);
-        cachedTv = {
-          data: mut.data.signals || [],
-          ver: entry.ts,
-          ts: Date.now(),
-        };
+        cachedTv = { data: mut.data.signals || [], ver: entry.ts, ts: Date.now() };
         return res.status(200).json({ ok: true, saved: entry });
       }
 
       // 2. PUBLIC COUPON VALIDATION
       if (b.action === "validate_coupon") {
-        if (!checkRateLimit(ipHash, "coupon", 15, 60000))
-          return res
-            .status(429)
-            .json({
-              ok: false,
-              error: "Too many coupon attempts. Try again in 1 minute.",
-            });
+        if (!checkRateLimit(ipHash, "coupon", 15, 60000)) return res.status(429).json({ ok: false, error: "Too many coupon attempts. Try again in 1 minute." });
         const cfg = await loadConfig(false);
-        const plan = sanitizePlans(cfg.plans).find(
-          (p) => p.id === String(b.plan_id || "") && p.active !== false
-        );
-        if (!plan)
-          return res
-            .status(400)
-            .json({ ok: false, error: "Select a valid plan first." });
+        const plan = sanitizePlans(cfg.plans).find(p => p.id === String(b.plan_id || "") && p.active !== false);
+        if (!plan) return res.status(400).json({ ok: false, error: "Select a valid plan first." });
         const chk = evaluateCoupon(cfg, b.coupon_code, plan.price);
         return res.status(chk.ok ? 200 : 400).json(chk);
       }
 
       // 3. PUBLIC SELF-SIGNUP / RENEWAL / FREE TRIAL
       if (b.action === "submit_signup_request") {
-        if (!checkRateLimit(ipHash, "signup", 8, 60000))
-          return res
-            .status(429)
-            .json({
-              ok: false,
-              error: "Too many requests. Please wait 1 minute.",
-            });
+        if (!checkRateLimit(ipHash, "signup", 8, 60000)) return res.status(429).json({ ok: false, error: "Too many requests. Please wait 1 minute." });
         const cfg = await loadConfig(true);
         const rawType = String(b.req_type || "NEW").toUpperCase();
-        const reqType = ["NEW", "RENEW", "TRIAL"].includes(rawType)
-          ? rawType
-          : "NEW";
+        const reqType = ["NEW", "RENEW", "TRIAL"].includes(rawType) ? rawType : "NEW";
 
         if (cfg.signup_enabled === false && reqType !== "RENEW") {
-          return res
-            .status(403)
-            .json({
-              ok: false,
-              error:
-                "New sign-ups are currently paused by Admin. Existing users can still renew.",
-            });
+          return res.status(403).json({ ok: false, error: "New sign-ups are currently paused by Admin. Existing users can still renew." });
         }
-        if (!b.disclaimer_accepted)
-          return res
-            .status(400)
-            .json({
-              ok: false,
-              error: "Please accept the educational disclaimer.",
-            });
+        if (!b.disclaimer_accepted) return res.status(400).json({ ok: false, error: "Please accept the educational disclaimer." });
 
-        const uname = String(b.username || "").trim(),
-          pw = String(b.password || "").trim();
-        const phone = String(b.phone || "").trim(),
-          phone10 = normPhone10(phone);
+        const uname = String(b.username || "").trim(), pw = String(b.password || "").trim();
+        const phone = String(b.phone || "").trim(), phone10 = normPhone10(phone);
 
-        if (!uname || uname.length < 3 || !/^[A-Za-z0-9._-]+$/.test(uname))
-          return res
-            .status(400)
-            .json({
-              ok: false,
-              error: "Username must be 3+ chars (letters/numbers, no spaces).",
-            });
-        if ((reqType === "NEW" || reqType === "TRIAL") && pw.length < 4)
-          return res
-            .status(400)
-            .json({
-              ok: false,
-              error: "Password must be at least 4 characters.",
-            });
-        if (phone10.length !== 10)
-          return res
-            .status(400)
-            .json({
-              ok: false,
-              error: "Enter valid 10-digit WhatsApp/Mobile number.",
-            });
+        if (!uname || uname.length < 3 || !/^[A-Za-z0-9._-]+$/.test(uname)) return res.status(400).json({ ok: false, error: "Username must be 3+ chars (letters/numbers, no spaces)." });
+        if ((reqType === "NEW" || reqType === "TRIAL") && pw.length < 4) return res.status(400).json({ ok: false, error: "Password must be at least 4 characters." });
+        if (phone10.length !== 10) return res.status(400).json({ ok: false, error: "Enter valid 10-digit WhatsApp/Mobile number." });
 
-        const [{ data: users }, { data: existingReqs }] = await Promise.all([
-          loadUsers(true),
-          loadSignupRequests(true),
-        ]);
-        const existingUser = users.find(
-          (x) => String(x.username).toLowerCase() === uname.toLowerCase()
-        );
+        const [{ data: users }, { data: existingReqs }] = await Promise.all([loadUsers(true), loadSignupRequests(true)]);
+        const existingUser = users.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
 
         if (reqType === "TRIAL") {
-          if (cfg.trial_enabled === false)
-            return res
-              .status(403)
-              .json({
-                ok: false,
-                error: "Free Trial is currently paused by Admin.",
-              });
-          if (existingUser)
-            return res
-              .status(400)
-              .json({
-                ok: false,
-                error: "Username already taken. Please choose another.",
-              });
+          if (cfg.trial_enabled === false) return res.status(403).json({ ok: false, error: "Free Trial is currently paused by Admin." });
+          if (existingUser) return res.status(400).json({ ok: false, error: "Username already taken. Please choose another." });
 
           if (cfg.trial_require_tg_otp) {
             if (!TG_BOT_USERNAME) {
-              return res
-                .status(503)
-                .json({
-                  ok: false,
-                  error:
-                    "Telegram OTP Bot is not configured by Admin yet. Please contact support.",
-                });
+              return res.status(503).json({ ok: false, error: "Telegram OTP Bot is not configured by Admin yet. Please contact support." });
             }
             if (!verifyPhoneOtp(phone10, b.tg_otp)) {
-              return res
-                .status(400)
-                .json({
-                  ok: false,
-                  error:
-                    "Invalid or expired Telegram OTP. Tap 'Get Free OTP on Telegram' and enter the 6-digit code for this number.",
-                });
+              return res.status(400).json({ ok: false, error: "Invalid or expired Telegram OTP. Tap 'Get Free OTP on Telegram' and enter the 6-digit code for this number." });
             }
           }
 
-          const devId = String(b.device_id || "")
-            .trim()
-            .replace(/[^A-Za-z0-9_-]/g, "")
-            .slice(0, 48);
-          const phoneUsed =
-            users.some(
-              (u) =>
-                normPhone10(u.phone) === phone10 ||
-                String(u.note || "").includes(phone10)
-            ) ||
-            existingReqs.some(
-              (r) =>
-                r.req_type === "TRIAL" &&
-                r.status !== "REJECTED" &&
-                normPhone10(r.phone) === phone10
-            );
-          if (phoneUsed)
-            return res
-              .status(400)
-              .json({
-                ok: false,
-                error:
-                  "This mobile number has already registered or used a Free Trial.",
-              });
+          const devId = String(b.device_id || "").trim().replace(/[^A-Za-z0-9_-]/g, "").slice(0, 48);
+          const phoneUsed = users.some(u => normPhone10(u.phone) === phone10 || String(u.note || "").includes(phone10))
+            || existingReqs.some(r => r.req_type === "TRIAL" && r.status !== "REJECTED" && normPhone10(r.phone) === phone10);
+          if (phoneUsed) return res.status(400).json({ ok: false, error: "This mobile number has already registered or used a Free Trial." });
 
-          const deviceOrIpUsed = existingReqs.some((r) => {
+          const deviceOrIpUsed = existingReqs.some(r => {
             if (r.req_type !== "TRIAL" || r.status === "REJECTED") return false;
             if (devId && r.device_id && r.device_id === devId) return true;
-            if (
-              ipHash &&
-              r.ip_hash &&
-              r.ip_hash === ipHash &&
-              Date.now() - Number(r.created_ts || 0) < 24 * 3600000
-            )
-              return true;
+            if (ipHash && r.ip_hash && r.ip_hash === ipHash && (Date.now() - Number(r.created_ts || 0)) < 24 * 3600000) return true;
             return false;
           });
-          if (deviceOrIpUsed)
-            return res
-              .status(400)
-              .json({
-                ok: false,
-                error:
-                  "A Free Trial was already claimed from this device/network. Please choose a paid plan.",
-              });
+          if (deviceOrIpUsed) return res.status(400).json({ ok: false, error: "A Free Trial was already claimed from this device/network. Please choose a paid plan." });
 
-          const tDays = cfg.trial_days || 3,
-            tAccess = normMarketAccess(cfg.trial_market_access || "NSE");
-          const now = istNow(),
-            expIso = addDaysToIso(istTodayIso(), tDays),
-            pwHash = hashPassword(pw);
+          const tDays = cfg.trial_days || 3, tAccess = normMarketAccess(cfg.trial_market_access || "NSE");
+          const now = istNow(), expIso = addDaysToIso(istTodayIso(), tDays), pwHash = hashPassword(pw);
           const otpTag = cfg.trial_require_tg_otp ? " [TG OTP Verified]" : "";
 
           if (cfg.trial_mode === "AUTO") {
-            const mutU = await ghMutateJsonArray(
-              USERS_FILE,
-              (list) => {
-                if (
-                  list.some(
-                    (x) =>
-                      String(x.username).toLowerCase() === uname.toLowerCase()
-                  )
-                )
-                  return {
-                    abort: true,
-                    status: 400,
-                    error: "Username already taken.",
-                  };
-                list.push({
-                  username: uname,
-                  password_hash: pwHash,
-                  active: true,
-                  expiry: expIso,
-                  market_access: tAccess,
-                  phone: phone10,
-                  is_trial: true,
-                  active_sid: "",
-                  last_login_ist: "",
-                  last_device: "",
-                  note: `Free Trial (${tDays}d Auto${otpTag}) | Ph: ${phone10}`,
-                  created_at: now.display,
-                });
-                return { next: list };
-              },
-              `Auto Trial ${uname} [skip ci]`
-            );
-            if (mutU.abort)
-              return res.status(400).json({ ok: false, error: mutU.error });
+            const mutU = await ghMutateJsonArray(USERS_FILE, list => {
+              if (list.some(x => String(x.username).toLowerCase() === uname.toLowerCase())) return { abort: true, status: 400, error: "Username already taken." };
+              list.push({
+                username: uname, password_hash: pwHash, active: true, expiry: expIso,
+                market_access: tAccess, phone: phone10, is_trial: true, active_sid: "",
+                last_login_ist: "", last_device: "", note: `Free Trial (${tDays}d Auto${otpTag}) | Ph: ${phone10}`,
+                created_at: now.display
+              });
+              return { next: list };
+            }, `Auto Trial ${uname} [skip ci]`);
+            if (mutU.abort) return res.status(400).json({ ok: false, error: mutU.error });
             if (!mutU.ok) return res.status(500).json(mutU);
             cachedUsers = { data: mutU.data, sha: null, ts: Date.now() };
 
             const entry = {
-              id: `TRL-${Date.now().toString(36).toUpperCase()}`,
-              req_type: "TRIAL",
-              username: uname,
-              password_hash: "",
-              phone: phone10,
-              plan_id: "free_trial",
-              plan_name: `${tDays}-Day Free Trial (Auto)`,
-              market_access: tAccess,
-              days: tDays,
-              original_price: 0,
-              coupon_code: "",
-              discount: 0,
-              price: 0,
+              id: `TRL-${Date.now().toString(36).toUpperCase()}`, req_type: "TRIAL",
+              username: uname, password_hash: "", phone: phone10, plan_id: "free_trial",
+              plan_name: `${tDays}-Day Free Trial (Auto)`, market_access: tAccess, days: tDays,
+              original_price: 0, coupon_code: "", discount: 0, price: 0,
               utr: cfg.trial_require_tg_otp ? "TG-OTP-VERIFIED" : "FREE-TRIAL",
-              ip_hash: ipHash,
-              device_id: devId,
-              created_ts: Date.now(),
-              status: "APPROVED",
-              created_at: now.display,
-              reviewed_at: now.display,
-              approved_expiry: expIso,
-              approved_month_iso: istTodayIso().slice(0, 7),
-              reject_reason: "",
+              ip_hash: ipHash, device_id: devId, created_ts: Date.now(),
+              status: "APPROVED", created_at: now.display, reviewed_at: now.display,
+              approved_expiry: expIso, approved_month_iso: istTodayIso().slice(0, 7), reject_reason: ""
             };
-            const mutR = await ghMutateJsonArray(
-              SIGNUP_REQ_FILE,
-              (list) => ({ next: [entry, ...list].slice(0, 250) }),
-              `Log Auto Trial ${uname} [skip ci]`
-            );
-            if (mutR.ok)
-              cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
+            const mutR = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => ({ next: [entry, ...list].slice(0, 250) }), `Log Auto Trial ${uname} [skip ci]`);
+            if (mutR.ok) cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
 
-            await sendAdminTelegram(
-              `🎁 *Free Trial Auto-Activated${otpTag}*\n👤 \`${escMd(
-                uname
-              )}\` | 📱 \`${phone10}\`\n📦 *${tDays} Days (${tAccess})* | Valid till: \`${expIso}\`\n🕒 ${
-                now.display
-              }`
-            ).catch(() => {});
+            await sendAdminTelegram(`🎁 *Free Trial Auto-Activated${otpTag}*\n👤 \`${escMd(uname)}\` | 📱 \`${phone10}\`\n📦 *${tDays} Days (${tAccess})* | Valid till: \`${expIso}\`\n🕒 ${now.display}`).catch(() => {});
             return res.status(200).json({
-              ok: true,
-              auto_activated: true,
-              username: uname,
-              expiry: expIso,
-              message: `Your ${tDays}-Day Free Trial (${tAccess}) is ACTIVE till ${expIso}! You can log in immediately.`,
+              ok: true, auto_activated: true, username: uname, expiry: expIso,
+              message: `Your ${tDays}-Day Free Trial (${tAccess}) is ACTIVE till ${expIso}! You can log in immediately.`
             });
           } else {
             const entry = {
-              id: `TRL-${Date.now().toString(36).toUpperCase()}`,
-              req_type: "TRIAL",
-              username: uname,
-              password_hash: pwHash,
-              phone: phone10,
-              plan_id: "free_trial",
-              plan_name: `${tDays}-Day Free Trial`,
-              market_access: tAccess,
-              days: tDays,
-              original_price: 0,
-              coupon_code: "",
-              discount: 0,
-              price: 0,
+              id: `TRL-${Date.now().toString(36).toUpperCase()}`, req_type: "TRIAL",
+              username: uname, password_hash: pwHash, phone: phone10, plan_id: "free_trial",
+              plan_name: `${tDays}-Day Free Trial`, market_access: tAccess, days: tDays,
+              original_price: 0, coupon_code: "", discount: 0, price: 0,
               utr: cfg.trial_require_tg_otp ? "TG-OTP-VERIFIED" : "FREE-TRIAL",
-              ip_hash: ipHash,
-              device_id: devId,
-              created_ts: Date.now(),
-              status: "PENDING",
-              created_at: now.display,
-              reviewed_at: "",
-              reject_reason: "",
+              ip_hash: ipHash, device_id: devId, created_ts: Date.now(),
+              status: "PENDING", created_at: now.display, reviewed_at: "", reject_reason: ""
             };
-            const mutR = await ghMutateJsonArray(
-              SIGNUP_REQ_FILE,
-              (list) => {
-                if (
-                  list.some(
-                    (r) =>
-                      r.status === "PENDING" &&
-                      String(r.username).toLowerCase() === uname.toLowerCase()
-                  )
-                )
-                  return {
-                    abort: true,
-                    status: 400,
-                    error: "Pending request already exists.",
-                  };
-                return { next: [entry, ...list].slice(0, 250) };
-              },
-              `Trial request ${uname} [skip ci]`
-            );
-            if (mutR.abort)
-              return res.status(400).json({ ok: false, error: mutR.error });
+            const mutR = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => {
+              if (list.some(r => r.status === "PENDING" && String(r.username).toLowerCase() === uname.toLowerCase())) return { abort: true, status: 400, error: "Pending request already exists." };
+              return { next: [entry, ...list].slice(0, 250) };
+            }, `Trial request ${uname} [skip ci]`);
+            if (mutR.abort) return res.status(400).json({ ok: false, error: mutR.error });
             if (!mutR.ok) return res.status(500).json(mutR);
             cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
 
-            await sendAdminTelegram(
-              `🎁 *New Free Trial Request${otpTag}*\n👤 \`${escMd(
-                uname
-              )}\` | 📱 \`${phone10}\`\n📦 *${tDays} Days (${tAccess})*\n🕒 ${
-                now.display
-              }`
-            ).catch(() => {});
+            await sendAdminTelegram(`🎁 *New Free Trial Request${otpTag}*\n👤 \`${escMd(uname)}\` | 📱 \`${phone10}\`\n📦 *${tDays} Days (${tAccess})*\n🕒 ${now.display}`).catch(() => {});
             return res.status(200).json({
-              ok: true,
-              auto_activated: false,
-              request_id: entry.id,
-              message: `Trial request ${entry.id} submitted! Admin will approve shortly.`,
+              ok: true, auto_activated: false, request_id: entry.id,
+              message: `Trial request ${entry.id} submitted! Admin will approve shortly.`
             });
           }
         }
 
-        const plan = sanitizePlans(cfg.plans).find(
-          (p) => p.id === String(b.plan_id || "") && p.active !== false
-        );
-        if (!plan)
-          return res.status(400).json({ ok: false, error: "Invalid plan." });
-        if (reqType === "NEW" && existingUser)
-          return res
-            .status(400)
-            .json({ ok: false, error: "Username already taken." });
-        if (reqType === "RENEW" && !existingUser)
-          return res
-            .status(404)
-            .json({ ok: false, error: "Username not found for renewal." });
+        const plan = sanitizePlans(cfg.plans).find(p => p.id === String(b.plan_id || "") && p.active !== false);
+        if (!plan) return res.status(400).json({ ok: false, error: "Invalid plan." });
+        if (reqType === "NEW" && existingUser) return res.status(400).json({ ok: false, error: "Username already taken." });
+        if (reqType === "RENEW" && !existingUser) return res.status(404).json({ ok: false, error: "Username not found for renewal." });
 
-        let finalPrice = plan.price,
-          discount = 0,
-          appliedCoupon = "";
+        let finalPrice = plan.price, discount = 0, appliedCoupon = "";
         if (b.coupon_code && String(b.coupon_code).trim()) {
           const cChk = evaluateCoupon(cfg, b.coupon_code, plan.price);
-          if (!cChk.ok)
-            return res.status(400).json({ ok: false, error: cChk.error });
-          finalPrice = cChk.final_price;
-          discount = cChk.discount;
-          appliedCoupon = cChk.code;
+          if (!cChk.ok) return res.status(400).json({ ok: false, error: cChk.error });
+          finalPrice = cChk.final_price; discount = cChk.discount; appliedCoupon = cChk.code;
         }
 
-        const utr = String(b.utr || "")
-          .trim()
-          .toUpperCase()
-          .replace(/\s+/g, "");
-        if (finalPrice > 0 && utr.length < 6)
-          return res
-            .status(400)
-            .json({ ok: false, error: "Enter valid UPI UTR / Ref ID." });
+        const utr = String(b.utr || "").trim().toUpperCase().replace(/\s+/g, "");
+        if (finalPrice > 0 && utr.length < 6) return res.status(400).json({ ok: false, error: "Enter valid UPI UTR / Ref ID." });
 
         const now = istNow();
         const entry = {
-          id: `REQ-${Date.now().toString(36).toUpperCase()}`,
-          req_type: reqType,
+          id: `REQ-${Date.now().toString(36).toUpperCase()}`, req_type: reqType,
           username: reqType === "RENEW" ? existingUser.username : uname,
           password_hash: pw.length >= 4 ? hashPassword(pw) : "",
-          phone: phone10,
-          plan_id: plan.id,
-          plan_name: plan.name,
-          market_access: plan.market_access,
-          days: plan.days,
-          original_price: plan.price,
-          coupon_code: appliedCoupon,
-          discount,
-          price: finalPrice,
-          utr: utr || (appliedCoupon ? `COUPON-${appliedCoupon}` : "FREE"),
-          created_ts: Date.now(),
-          status: "PENDING",
-          created_at: now.display,
-          reviewed_at: "",
-          reject_reason: "",
+          phone: phone10, plan_id: plan.id, plan_name: plan.name, market_access: plan.market_access,
+          days: plan.days, original_price: plan.price, coupon_code: appliedCoupon, discount,
+          price: finalPrice, utr: utr || (appliedCoupon ? `COUPON-${appliedCoupon}` : "FREE"),
+          created_ts: Date.now(), status: "PENDING", created_at: now.display, reviewed_at: "", reject_reason: ""
         };
-        const mut = await ghMutateJsonArray(
-          SIGNUP_REQ_FILE,
-          (list) => {
-            if (
-              finalPrice > 0 &&
-              utr &&
-              list.some(
-                (r) =>
-                  String(r.utr || "").toUpperCase() === utr &&
-                  r.status !== "REJECTED"
-              )
-            ) {
-              return {
-                abort: true,
-                status: 400,
-                error: "This UTR has already been submitted.",
-              };
-            }
-            if (
-              list.some(
-                (r) =>
-                  r.status === "PENDING" &&
-                  String(r.username).toLowerCase() === uname.toLowerCase()
-              )
-            ) {
-              return {
-                abort: true,
-                status: 400,
-                error: "Pending request already exists for this username.",
-              };
-            }
-            return { next: [entry, ...list].slice(0, 250) };
-          },
-          `Signup request ${entry.username} [skip ci]`
-        );
-        if (mut.abort)
-          return res
-            .status(mut.status || 400)
-            .json({ ok: false, error: mut.error });
+        const mut = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => {
+          if (finalPrice > 0 && utr && list.some(r => String(r.utr || "").toUpperCase() === utr && r.status !== "REJECTED")) {
+            return { abort: true, status: 400, error: "This UTR has already been submitted." };
+          }
+          if (list.some(r => r.status === "PENDING" && String(r.username).toLowerCase() === uname.toLowerCase())) {
+            return { abort: true, status: 400, error: "Pending request already exists for this username." };
+          }
+          return { next: [entry, ...list].slice(0, 250) };
+        }, `Signup request ${entry.username} [skip ci]`);
+        if (mut.abort) return res.status(mut.status || 400).json({ ok: false, error: mut.error });
         if (!mut.ok) return res.status(500).json(mut);
         cachedReqs = { data: mut.data, sha: null, ts: Date.now() };
-        const cpnTxt = appliedCoupon
-          ? ` (Coupon \`${appliedCoupon}\` -₹${discount})`
-          : "";
-        await sendAdminTelegram(
-          `💳 *New ${reqType} Request*\n👤 \`${escMd(
-            entry.username
-          )}\` | 📱 \`${phone10}\`\n📦 *${escMd(plan.name)}* (${
-            plan.market_access
-          } • ${plan.days}d)\n💰 *₹${finalPrice}*${cpnTxt} | UTR: \`${
-            entry.utr
-          }\`\n🕒 ${now.display}`
-        ).catch(() => {});
-        return res
-          .status(200)
-          .json({
-            ok: true,
-            request_id: entry.id,
-            message: `Request ${entry.id} submitted! Admin will activate shortly.`,
-          });
+        const cpnTxt = appliedCoupon ? ` (Coupon \`${appliedCoupon}\` -₹${discount})` : "";
+        await sendAdminTelegram(`💳 *New ${reqType} Request*\n👤 \`${escMd(entry.username)}\` | 📱 \`${phone10}\`\n📦 *${escMd(plan.name)}* (${plan.market_access} • ${plan.days}d)\n💰 *₹${finalPrice}*${cpnTxt} | UTR: \`${entry.utr}\`\n🕒 ${now.display}`).catch(() => {});
+        return res.status(200).json({ ok: true, request_id: entry.id, message: `Request ${entry.id} submitted! Admin will activate shortly.` });
       }
 
       // 4. PUBLIC LOGIN (RATE LIMITED + NO HARDCODED PIN)
       if (b.action === "login") {
-        if (!checkRateLimit(ipHash, "login", 15, 60000))
-          return res
-            .status(429)
-            .json({
-              ok: false,
-              error: "Too many login attempts. Please wait 1 minute.",
-            });
+        if (!checkRateLimit(ipHash, "login", 15, 60000)) return res.status(429).json({ ok: false, error: "Too many login attempts. Please wait 1 minute." });
         if (b.login_type === "admin") {
-          if (!ADMIN_PIN)
-            return res
-              .status(503)
-              .json({
-                ok: false,
-                error: "ADMIN_PIN is not configured in Vercel Env.",
-              });
-          if (!b.pin || !safeEq(String(b.pin).trim(), ADMIN_PIN))
-            return res
-              .status(401)
-              .json({ ok: false, error: "Invalid Admin PIN." });
-          return res
-            .status(200)
-            .json({
-              ok: true,
-              role: "admin",
-              username: "Admin",
-              market_access: "BOTH",
-              session_token: signSession({ role: "admin", username: "Admin" }),
-            });
+          if (!ADMIN_PIN) return res.status(503).json({ ok: false, error: "ADMIN_PIN is not configured in Vercel Env." });
+          if (!b.pin || !safeEq(String(b.pin).trim(), ADMIN_PIN)) return res.status(401).json({ ok: false, error: "Invalid Admin PIN." });
+          return res.status(200).json({ ok: true, role: "admin", username: "Admin", market_access: "BOTH", session_token: signSession({ role: "admin", username: "Admin" }) });
         }
-        const uname = String(b.username || "").trim(),
-          pw = String(b.password || "");
-        if (!uname || !pw)
-          return res
-            .status(400)
-            .json({ ok: false, error: "Enter username and password." });
+        const uname = String(b.username || "").trim(), pw = String(b.password || "");
+        if (!uname || !pw) return res.status(400).json({ ok: false, error: "Enter username and password." });
         const newSid = crypto.randomBytes(12).toString("hex");
-        const dev = detectDevice(req.headers["user-agent"]),
-          loginIst = istNow().short;
-        const mut = await ghMutateJsonArray(
-          USERS_FILE,
-          (list) => {
-            const u = list.find(
-              (x) => String(x.username).toLowerCase() === uname.toLowerCase()
-            );
-            if (!u || !verifyPassword(pw, u.password_hash))
-              return {
-                abort: true,
-                status: 401,
-                error: "Invalid username or password.",
-              };
-            if (u.active === false)
-              return {
-                abort: true,
-                status: 403,
-                error: "Your account is blocked.",
-              };
-            if (isUserExpired(u))
-              return {
-                abort: true,
-                status: 403,
-                error: `Your account expired on ${u.expiry}. Please renew.`,
-              };
-            u.active_sid = newSid;
-            u.last_login_ist = loginIst;
-            u.last_device = dev;
-            return {
-              next: list,
-              user: {
-                username: u.username,
-                expiry: u.expiry || "",
-                market_access: normMarketAccess(u.market_access),
-              },
-            };
-          },
-          `Login ${uname} [skip ci]`
-        );
-        if (mut.abort)
-          return res
-            .status(mut.status || 401)
-            .json({ ok: false, error: mut.error });
-        if (!mut.ok)
-          return res.status(500).json({ ok: false, error: mut.error });
+        const dev = detectDevice(req.headers["user-agent"]), loginIst = istNow().short;
+        const mut = await ghMutateJsonArray(USERS_FILE, list => {
+          const u = list.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+          if (!u || !verifyPassword(pw, u.password_hash)) return { abort: true, status: 401, error: "Invalid username or password." };
+          if (u.active === false) return { abort: true, status: 403, error: "Your account is blocked." };
+          if (isUserExpired(u)) return { abort: true, status: 403, error: `Your account expired on ${u.expiry}. Please renew.` };
+          u.active_sid = newSid; u.last_login_ist = loginIst; u.last_device = dev;
+          return { next: list, user: { username: u.username, expiry: u.expiry || "", market_access: normMarketAccess(u.market_access) } };
+        }, `Login ${uname} [skip ci]`);
+        if (mut.abort) return res.status(mut.status || 401).json({ ok: false, error: mut.error });
+        if (!mut.ok) return res.status(500).json({ ok: false, error: mut.error });
         cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
         const info = mut.meta.user;
         await recordUserActivity(info.username, "login", dev);
         return res.status(200).json({
-          ok: true,
-          role: "user",
-          username: info.username,
-          expiry: info.expiry,
+          ok: true, role: "user", username: info.username, expiry: info.expiry,
           market_access: info.market_access,
-          session_token: signSession({
-            role: "user",
-            username: info.username,
-            sid: newSid,
-          }),
+          session_token: signSession({ role: "user", username: info.username, sid: newSid })
         });
       }
 
       // 5. USER HEARTBEAT, LOGOUT & CHANGE PASSWORD
       if (b.action === "heartbeat") {
         const auth = await authenticateRequest(req, b);
-        if (!auth.ok || auth.role !== "user")
-          return res.status(200).json({ ok: false });
-        const ev =
-          String(b.event || "ping").toLowerCase() === "unload"
-            ? "unload"
-            : "ping";
-        await recordUserActivity(
-          auth.username,
-          ev,
-          detectDevice(req.headers["user-agent"])
-        );
+        if (!auth.ok || auth.role !== "user") return res.status(200).json({ ok: false });
+        const ev = String(b.event || "ping").toLowerCase() === "unload" ? "unload" : "ping";
+        await recordUserActivity(auth.username, ev, detectDevice(req.headers["user-agent"]));
         return res.status(200).json({ ok: true });
       }
       if (b.action === "logout_user") {
         const auth = await authenticateRequest(req, b);
         if (auth.ok && auth.role === "user") {
-          const mut = await ghMutateJsonArray(
-            USERS_FILE,
-            (list) => {
-              const u = list.find(
-                (x) =>
-                  String(x.username).toLowerCase() ===
-                  String(auth.username).toLowerCase()
-              );
-              if (u && u.active_sid === auth.sid) u.active_sid = "";
-              return { next: list };
-            },
-            `Logout ${auth.username} [skip ci]`
-          );
-          if (mut.ok)
-            cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
+          const mut = await ghMutateJsonArray(USERS_FILE, list => {
+            const u = list.find(x => String(x.username).toLowerCase() === String(auth.username).toLowerCase());
+            if (u && u.active_sid === auth.sid) u.active_sid = "";
+            return { next: list };
+          }, `Logout ${auth.username} [skip ci]`);
+          if (mut.ok) cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
           await recordUserActivity(auth.username, "logout");
         }
         return res.status(200).json({ ok: true });
       }
       if (b.action === "change_password") {
         const auth = await authenticateRequest(req, b);
-        if (!auth.ok)
-          return res.status(401).json({ ok: false, error: auth.error });
-        if (auth.role !== "user")
-          return res
-            .status(400)
-            .json({ ok: false, error: "Admin PIN is managed in Vercel Env." });
-        const curPw = String(b.current_password || ""),
-          newPw = String(b.new_password || "").trim();
-        if (newPw.length < 4)
-          return res
-            .status(400)
-            .json({
-              ok: false,
-              error: "New password must be at least 4 characters.",
-            });
-        const mut = await ghMutateJsonArray(
-          USERS_FILE,
-          (list) => {
-            const u = list.find(
-              (x) =>
-                String(x.username).toLowerCase() ===
-                String(auth.username).toLowerCase()
-            );
-            if (!u)
-              return { abort: true, status: 404, error: "User not found." };
-            if (!verifyPassword(curPw, u.password_hash))
-              return {
-                abort: true,
-                status: 400,
-                error: "Current password is incorrect.",
-              };
-            u.password_hash = hashPassword(newPw);
-            return { next: list };
-          },
-          `Change password ${auth.username} [skip ci]`
-        );
-        if (mut.abort)
-          return res
-            .status(mut.status || 400)
-            .json({ ok: false, error: mut.error });
+        if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
+        if (auth.role !== "user") return res.status(400).json({ ok: false, error: "Admin PIN is managed in Vercel Env." });
+        const curPw = String(b.current_password || ""), newPw = String(b.new_password || "").trim();
+        if (newPw.length < 4) return res.status(400).json({ ok: false, error: "New password must be at least 4 characters." });
+        const mut = await ghMutateJsonArray(USERS_FILE, list => {
+          const u = list.find(x => String(x.username).toLowerCase() === String(auth.username).toLowerCase());
+          if (!u) return { abort: true, status: 404, error: "User not found." };
+          if (!verifyPassword(curPw, u.password_hash)) return { abort: true, status: 400, error: "Current password is incorrect." };
+          u.password_hash = hashPassword(newPw);
+          return { next: list };
+        }, `Change password ${auth.username} [skip ci]`);
+        if (mut.abort) return res.status(mut.status || 400).json({ ok: false, error: mut.error });
         if (!mut.ok) return res.status(500).json(mut);
         cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
-        return res
-          .status(200)
-          .json({ ok: true, message: "Password updated successfully!" });
+        return res.status(200).json({ ok: true, message: "Password updated successfully!" });
       }
 
       // 6. ADMIN-ONLY POST ACTIONS
       const auth = await authenticateRequest(req, b);
-      if (!auth.ok)
-        return res.status(401).json({ ok: false, error: auth.error });
-      if (auth.role !== "admin")
-        return res
-          .status(403)
-          .json({ ok: false, error: "Admin permission required." });
+      if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
+      if (auth.role !== "admin") return res.status(403).json({ ok: false, error: "Admin permission required." });
 
       if (b.action === "test_admin_tg") {
-        if (!ADMIN_TG_CHAT)
-          return res
-            .status(400)
-            .json({
-              ok: false,
-              error: "ADMIN_TELEGRAM_CHAT_ID missing in Vercel Env.",
-            });
-        const sent = await sendAdminTelegram(
-          `✅ *MoneyFlow v22.7 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${
-            istNow().display
-          }\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`
-        );
-        return res
-          .status(sent.ok ? 200 : 500)
-          .json(
-            sent.ok
-              ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` }
-              : sent
-          );
+        if (!ADMIN_TG_CHAT) return res.status(400).json({ ok: false, error: "ADMIN_TELEGRAM_CHAT_ID missing in Vercel Env." });
+        const sent = await sendAdminTelegram(`✅ *MoneyFlow v22.7 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
+        return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` } : sent);
       }
 
       if (b.action === "setup_tg_webhook") {
-        if (!TG_TOKEN)
-          return res
-            .status(400)
-            .json({
-              ok: false,
-              error: "TELEGRAM_BOT_TOKEN missing in Vercel Env.",
-            });
-        if (!WEBHOOK_SECRET)
-          return res
-            .status(400)
-            .json({
-              ok: false,
-              error: "WEBHOOK_SECRET missing in Vercel Env.",
-            });
-        const host = String(
-          req.headers["x-forwarded-host"] || req.headers.host || ""
-        ).replace(/\/$/, "");
-        if (!host)
-          return res
-            .status(400)
-            .json({ ok: false, error: "Cannot determine deployment host." });
+        if (!TG_TOKEN) return res.status(400).json({ ok: false, error: "TELEGRAM_BOT_TOKEN missing in Vercel Env." });
+        if (!WEBHOOK_SECRET) return res.status(400).json({ ok: false, error: "WEBHOOK_SECRET missing in Vercel Env." });
+        const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").replace(/\/$/, "");
+        if (!host) return res.status(400).json({ ok: false, error: "Cannot determine deployment host." });
         const hookUrl = `https://${host}/api/portal?action=tg_bot_webhook`;
-        const r = await fetch(
-          `https://api.telegram.org/bot${TG_TOKEN}/setWebhook`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              url: hookUrl,
-              secret_token: tgHookToken(),
-              allowed_updates: ["message"],
-            }),
-          }
-        );
+        const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/setWebhook`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: hookUrl, secret_token: tgHookToken(), allowed_updates: ["message"] })
+        });
         const j = await r.json().catch(() => ({}));
         return res.status(r.ok && j.ok ? 200 : 500).json({
           ok: Boolean(r.ok && j.ok),
-          message: j.ok
-            ? `✅ Telegram OTP Webhook Activated (Header Auth)! (${
-                TG_BOT_USERNAME
-                  ? "@" + TG_BOT_USERNAME
-                  : "Add TELEGRAM_BOT_USERNAME in Vercel"
-              })`
-            : j.description || "Webhook failed",
+          message: j.ok ? `✅ Telegram OTP Webhook Activated (Header Auth)! (${TG_BOT_USERNAME ? "@" + TG_BOT_USERNAME : "Add TELEGRAM_BOT_USERNAME in Vercel"})` : (j.description || "Webhook failed")
         });
       }
 
       if (b.action === "list_signup_requests") {
         const { data: reqs } = await loadSignupRequests(true);
-        return res
-          .status(200)
-          .json({
-            ok: true,
-            requests: reqs.map(({ password_hash, ...safe }) => safe),
-          });
+        return res.status(200).json({ ok: true, requests: reqs.map(({ password_hash, ...safe }) => safe) });
       }
 
       if (b.action === "approve_signup_request") {
         const rid = String(b.request_id || "").trim();
         const { data: reqs } = await loadSignupRequests(true);
-        const reqObj = reqs.find((x) => x.id === rid);
-        if (!reqObj)
-          return res
-            .status(404)
-            .json({ ok: false, error: "Request not found." });
-        if (reqObj.status !== "PENDING")
-          return res
-            .status(400)
-            .json({ ok: false, error: `Already ${reqObj.status}.` });
-        const days = Math.min(
-          3650,
-          Math.max(1, Math.round(Number(b.days || reqObj.days || 30)))
-        );
-        const mAccess = normMarketAccess(
-          b.market_access || reqObj.market_access
-        );
-        const todayIso = istTodayIso(),
-          nowDisp = istNow().display;
+        const reqObj = reqs.find(x => x.id === rid);
+        if (!reqObj) return res.status(404).json({ ok: false, error: "Request not found." });
+        if (reqObj.status !== "PENDING") return res.status(400).json({ ok: false, error: `Already ${reqObj.status}.` });
+        const days = Math.min(3650, Math.max(1, Math.round(Number(b.days || reqObj.days || 30))));
+        const mAccess = normMarketAccess(b.market_access || reqObj.market_access);
+        const todayIso = istTodayIso(), nowDisp = istNow().display;
         let newExpiry = "";
-        const mutU = await ghMutateJsonArray(
-          USERS_FILE,
-          (list) => {
-            const u = list.find(
-              (x) =>
-                String(x.username).toLowerCase() ===
-                String(reqObj.username).toLowerCase()
-            );
-            if (u) {
-              const baseIso =
-                u.expiry && u.expiry > todayIso ? u.expiry : todayIso;
-              newExpiry = addDaysToIso(baseIso, days);
-              u.expiry = newExpiry;
-              u.market_access = mAccess;
-              u.active = true;
-              u.is_trial = reqObj.req_type === "TRIAL";
-              u.phone = normPhone10(reqObj.phone || u.phone);
-              if (reqObj.password_hash) u.password_hash = reqObj.password_hash;
-              u.note = `Ph: ${u.phone} | Renewed ₹${reqObj.price}${
-                reqObj.coupon_code ? ` (${reqObj.coupon_code})` : ""
-              } | ${reqObj.utr}`;
-            } else {
-              if (!reqObj.password_hash)
-                return { abort: true, status: 400, error: "Password missing." };
-              newExpiry = addDaysToIso(todayIso, days);
-              const ph = normPhone10(reqObj.phone);
-              list.push({
-                username: reqObj.username,
-                password_hash: reqObj.password_hash,
-                active: true,
-                expiry: newExpiry,
-                market_access: mAccess,
-                phone: ph,
-                is_trial: reqObj.req_type === "TRIAL",
-                active_sid: "",
-                last_login_ist: "",
-                last_device: "",
-                note:
-                  reqObj.req_type === "TRIAL"
-                    ? `Free Trial (${days}d) | Ph: ${ph}`
-                    : `Ph: ${ph} | ₹${reqObj.price}${
-                        reqObj.coupon_code ? ` (${reqObj.coupon_code})` : ""
-                      } | ${reqObj.utr}`,
-                created_at: nowDisp,
-              });
-            }
-            return { next: list };
-          },
-          `Approve ${reqObj.username} [skip ci]`
-        );
-        if (mutU.abort)
-          return res
-            .status(mutU.status || 400)
-            .json({ ok: false, error: mutU.error });
+        const mutU = await ghMutateJsonArray(USERS_FILE, list => {
+          const u = list.find(x => String(x.username).toLowerCase() === String(reqObj.username).toLowerCase());
+          if (u) {
+            const baseIso = (u.expiry && u.expiry > todayIso) ? u.expiry : todayIso;
+            newExpiry = addDaysToIso(baseIso, days);
+            u.expiry = newExpiry; u.market_access = mAccess; u.active = true; u.is_trial = (reqObj.req_type === "TRIAL");
+            u.phone = normPhone10(reqObj.phone || u.phone);
+            if (reqObj.password_hash) u.password_hash = reqObj.password_hash;
+            u.note = `Ph: ${u.phone} | Renewed ₹${reqObj.price}${reqObj.coupon_code ? ` (${reqObj.coupon_code})` : ""} | ${reqObj.utr}`;
+          } else {
+            if (!reqObj.password_hash) return { abort: true, status: 400, error: "Password missing." };
+            newExpiry = addDaysToIso(todayIso, days);
+            const ph = normPhone10(reqObj.phone);
+            list.push({
+              username: reqObj.username, password_hash: reqObj.password_hash, active: true, expiry: newExpiry,
+              market_access: mAccess, phone: ph, is_trial: (reqObj.req_type === "TRIAL"), active_sid: "",
+              last_login_ist: "", last_device: "",
+              note: reqObj.req_type === "TRIAL" ? `Free Trial (${days}d) | Ph: ${ph}` : `Ph: ${ph} | ₹${reqObj.price}${reqObj.coupon_code ? ` (${reqObj.coupon_code})` : ""} | ${reqObj.utr}`,
+              created_at: nowDisp
+            });
+          }
+          return { next: list };
+        }, `Approve ${reqObj.username} [skip ci]`);
+        if (mutU.abort) return res.status(mutU.status || 400).json({ ok: false, error: mutU.error });
         if (!mutU.ok) return res.status(500).json(mutU);
         cachedUsers = { data: mutU.data, sha: null, ts: Date.now() };
-        const mutR = await ghMutateJsonArray(
-          SIGNUP_REQ_FILE,
-          (list) => {
-            const rItem = list.find((x) => x.id === rid);
-            if (rItem) {
-              rItem.status = "APPROVED";
-              rItem.reviewed_at = nowDisp;
-              rItem.approved_expiry = newExpiry;
-              rItem.approved_month_iso = todayIso.slice(0, 7);
-            }
-            return { next: list };
-          },
-          `Mark approved ${rid} [skip ci]`
-        );
-        if (mutR.ok)
-          cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
-        await sendAdminTelegram(
-          `✅ *Approved:* \`${escMd(
-            reqObj.username
-          )}\` (${mAccess}) | Valid till: \`${newExpiry}\` | ₹${reqObj.price}`
-        ).catch(() => {});
-        return res
-          .status(200)
-          .json({
-            ok: true,
-            username: reqObj.username,
-            phone: reqObj.phone || "",
-            expiry: newExpiry,
-            market_access: mAccess,
-          });
+        const mutR = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => {
+          const rItem = list.find(x => x.id === rid);
+          if (rItem) { rItem.status = "APPROVED"; rItem.reviewed_at = nowDisp; rItem.approved_expiry = newExpiry; rItem.approved_month_iso = todayIso.slice(0, 7); }
+          return { next: list };
+        }, `Mark approved ${rid} [skip ci]`);
+        if (mutR.ok) cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
+        await sendAdminTelegram(`✅ *Approved:* \`${escMd(reqObj.username)}\` (${mAccess}) | Valid till: \`${newExpiry}\` | ₹${reqObj.price}`).catch(() => {});
+        return res.status(200).json({ ok: true, username: reqObj.username, phone: reqObj.phone || "", expiry: newExpiry, market_access: mAccess });
       }
 
       if (b.action === "reject_signup_request") {
-        const rid = String(b.request_id || "").trim(),
-          reason = String(b.reason || "Payment not verified")
-            .trim()
-            .slice(0, 120);
-        const mut = await ghMutateJsonArray(
-          SIGNUP_REQ_FILE,
-          (list) => {
-            const rItem = list.find((x) => x.id === rid);
-            if (!rItem)
-              return { abort: true, status: 404, error: "Not found." };
-            rItem.status = "REJECTED";
-            rItem.reject_reason = reason;
-            rItem.reviewed_at = istNow().display;
-            return { next: list };
-          },
-          `Reject ${rid} [skip ci]`
-        );
-        if (mut.abort)
-          return res.status(404).json({ ok: false, error: mut.error });
+        const rid = String(b.request_id || "").trim(), reason = String(b.reason || "Payment not verified").trim().slice(0, 120);
+        const mut = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => {
+          const rItem = list.find(x => x.id === rid);
+          if (!rItem) return { abort: true, status: 404, error: "Not found." };
+          rItem.status = "REJECTED"; rItem.reject_reason = reason; rItem.reviewed_at = istNow().display;
+          return { next: list };
+        }, `Reject ${rid} [skip ci]`);
+        if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
         if (mut.ok) cachedReqs = { data: mut.data, sha: null, ts: Date.now() };
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
       if (b.action === "delete_signup_request") {
         const rid = String(b.request_id || "").trim();
-        const mut = await ghMutateJsonArray(
-          SIGNUP_REQ_FILE,
-          (list) => ({ next: list.filter((x) => x.id !== rid) }),
-          `Delete ${rid} [skip ci]`
-        );
+        const mut = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => ({ next: list.filter(x => x.id !== rid) }), `Delete ${rid} [skip ci]`);
         if (mut.ok) cachedReqs = { data: mut.data, sha: null, ts: Date.now() };
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
       if (b.action === "reset_user_session") {
         const uname = String(b.username || "").trim();
-        const mut = await ghMutateJsonArray(
-          USERS_FILE,
-          (list) => {
-            const u = list.find(
-              (x) => String(x.username).toLowerCase() === uname.toLowerCase()
-            );
-            if (!u)
-              return { abort: true, status: 404, error: "User not found." };
-            u.active_sid = "";
-            return { next: list };
-          },
-          `Reset session ${uname} [skip ci]`
-        );
-        if (mut.abort)
-          return res.status(404).json({ ok: false, error: mut.error });
-        if (mut.ok) {
-          cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
-          await recordUserActivity(uname, "logout");
-        }
+        const mut = await ghMutateJsonArray(USERS_FILE, list => {
+          const u = list.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+          if (!u) return { abort: true, status: 404, error: "User not found." };
+          u.active_sid = ""; return { next: list };
+        }, `Reset session ${uname} [skip ci]`);
+        if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
+        if (mut.ok) { cachedUsers = { data: mut.data, sha: null, ts: Date.now() }; await recordUserActivity(uname, "logout"); }
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
       if (b.action === "save_config") {
-        const cur = await loadConfig(true),
-          inc = b.config || {};
-        const clamp = (v, min, max, fb) => {
-          const n = Number(v);
-          return isNaN(n) ? fb : +Math.min(max, Math.max(min, n)).toFixed(2);
-        };
+        const cur = await loadConfig(true), inc = b.config || {};
+        const clamp = (v, min, max, fb) => { const n = Number(v); return isNaN(n) ? fb : +Math.min(max, Math.max(min, n)).toFixed(2); };
         const nextCfg = {
           config_version: Date.now(),
-          sentiment_mode: ["AUTO", "BULLISH", "BEARISH", "ALL"].includes(
-            String(inc.sentiment_mode).toUpperCase()
-          )
-            ? String(inc.sentiment_mode).toUpperCase()
-            : cur.sentiment_mode,
-          top_sectors: Math.min(
-            10,
-            Math.max(1, Number(inc.top_sectors || cur.top_sectors))
-          ),
+          sentiment_mode: ["AUTO", "BULLISH", "BEARISH", "ALL"].includes(String(inc.sentiment_mode).toUpperCase()) ? String(inc.sentiment_mode).toUpperCase() : cur.sentiment_mode,
+          top_sectors: Math.min(10, Math.max(1, Number(inc.top_sectors || cur.top_sectors))),
           min_rvol: clamp(inc.min_rvol ?? cur.min_rvol, 0, 10, 0),
-          risk_per_trade: Math.max(
-            100,
-            Number(inc.risk_per_trade || cur.risk_per_trade || 1000)
-          ),
+          risk_per_trade: Math.max(100, Number(inc.risk_per_trade || cur.risk_per_trade || 1000)),
           tp1_rr: clamp(inc.nse_tp1_rr ?? inc.tp1_rr ?? cur.tp1_rr, 1, 4, 2.0),
-          early_be_rr: clamp(
-            inc.nse_early_be_rr ?? inc.early_be_rr ?? cur.early_be_rr,
-            0,
-            3,
-            1.0
-          ),
+          early_be_rr: clamp(inc.nse_early_be_rr ?? inc.early_be_rr ?? cur.early_be_rr, 0, 3, 1.0),
           nse_tp1_rr: clamp(inc.nse_tp1_rr ?? cur.nse_tp1_rr, 1, 4, 2.0),
-          nse_early_be_rr: clamp(
-            inc.nse_early_be_rr ?? cur.nse_early_be_rr,
-            0,
-            3,
-            1.0
-          ),
+          nse_early_be_rr: clamp(inc.nse_early_be_rr ?? cur.nse_early_be_rr, 0, 3, 1.0),
           mcx_tp1_rr: clamp(inc.mcx_tp1_rr ?? cur.mcx_tp1_rr, 1, 4, 1.5),
-          mcx_early_be_rr: clamp(
-            inc.mcx_early_be_rr ?? cur.mcx_early_be_rr,
-            0,
-            3,
-            1.0
-          ),
-          link_sectors:
-            inc.link_sectors !== undefined
-              ? Boolean(inc.link_sectors)
-              : Boolean(cur.link_sectors),
+          mcx_early_be_rr: clamp(inc.mcx_early_be_rr ?? cur.mcx_early_be_rr, 0, 3, 1.0),
+          link_sectors: inc.link_sectors !== undefined ? Boolean(inc.link_sectors) : Boolean(cur.link_sectors),
           nse_open: normHHMM(inc.nse_open, cur.nse_open),
           nse_close: normHHMM(inc.nse_close, cur.nse_close),
           mcx_open: normHHMM(inc.mcx_open, cur.mcx_open),
           mcx_close: normHHMM(inc.mcx_close, cur.mcx_close),
-          tv_layout:
-            inc.tv_layout !== undefined
-              ? String(inc.tv_layout).trim()
-              : String(cur.tv_layout || ""),
-          send_headsup_alerts:
-            inc.send_headsup_alerts !== undefined
-              ? Boolean(inc.send_headsup_alerts)
-              : Boolean(cur.send_headsup_alerts),
-          send_status_alerts:
-            inc.send_status_alerts !== undefined
-              ? Boolean(inc.send_status_alerts)
-              : Boolean(cur.send_status_alerts),
-          send_eod_summary:
-            inc.send_eod_summary !== undefined
-              ? Boolean(inc.send_eod_summary)
-              : Boolean(cur.send_eod_summary),
-          default_audio_alert:
-            inc.default_audio_alert !== undefined
-              ? Boolean(inc.default_audio_alert)
-              : Boolean(cur.default_audio_alert),
-          live_5s_default:
-            inc.live_5s_default !== undefined
-              ? Boolean(inc.live_5s_default)
-              : Boolean(cur.live_5s_default),
-          data_source_pref: ["AUTO", "UPSTOX", "YAHOO"].includes(
-            String(inc.data_source_pref).toUpperCase()
-          )
-            ? String(inc.data_source_pref).toUpperCase()
-            : cur.data_source_pref,
-          notice_enabled:
-            inc.notice_enabled !== undefined
-              ? Boolean(inc.notice_enabled)
-              : Boolean(cur.notice_enabled),
-          notice_text:
-            inc.notice_text !== undefined
-              ? String(inc.notice_text).trim().slice(0, 260)
-              : String(cur.notice_text || ""),
-          notice_type: ["INFO", "WARN", "ALERT"].includes(
-            String(inc.notice_type || cur.notice_type || "INFO").toUpperCase()
-          )
-            ? String(inc.notice_type || cur.notice_type || "INFO").toUpperCase()
-            : "INFO",
-          strategies:
-            inc.strategies !== undefined
-              ? sanitizeStrategies(inc.strategies)
-              : sanitizeStrategies(cur.strategies),
-          signup_enabled:
-            inc.signup_enabled !== undefined
-              ? Boolean(inc.signup_enabled)
-              : cur.signup_enabled !== false,
-          upi_id:
-            inc.upi_id !== undefined
-              ? String(inc.upi_id).trim()
-              : String(cur.upi_id || ""),
-          upi_payee_name:
-            inc.upi_payee_name !== undefined
-              ? String(inc.upi_payee_name).trim()
-              : String(cur.upi_payee_name || "MoneyFlow Analytics"),
-          support_contact:
-            inc.support_contact !== undefined
-              ? String(inc.support_contact).trim()
-              : String(cur.support_contact || ""),
-          plans:
-            inc.plans !== undefined
-              ? sanitizePlans(inc.plans)
-              : sanitizePlans(cur.plans),
-          trial_enabled:
-            inc.trial_enabled !== undefined
-              ? Boolean(inc.trial_enabled)
-              : cur.trial_enabled !== false,
-          trial_mode:
-            String(
-              inc.trial_mode || cur.trial_mode || "MANUAL"
-            ).toUpperCase() === "AUTO"
-              ? "AUTO"
-              : "MANUAL",
-          trial_days: Math.min(
-            30,
-            Math.max(
-              1,
-              Math.round(Number(inc.trial_days ?? cur.trial_days ?? 3)) || 3
-            )
-          ),
-          trial_market_access: normMarketAccess(
-            inc.trial_market_access ?? cur.trial_market_access ?? "NSE"
-          ),
-          trial_require_tg_otp:
-            inc.trial_require_tg_otp !== undefined
-              ? Boolean(inc.trial_require_tg_otp)
-              : cur.trial_require_tg_otp !== false,
-          coupons:
-            inc.coupons !== undefined
-              ? sanitizeCoupons(inc.coupons)
-              : sanitizeCoupons(cur.coupons),
-          ai_ml_enabled:
-            inc.ai_ml_enabled !== undefined
-              ? Boolean(inc.ai_ml_enabled)
-              : Boolean(cur.ai_ml_enabled),
-          ai_ml_mode: ["SHADOW", "STEALTH_FILTER"].includes(
-            String(inc.ai_ml_mode || "").toUpperCase()
-          )
-            ? String(inc.ai_ml_mode).toUpperCase()
-            : cur.ai_ml_mode || "SHADOW",
-          ai_min_win_prob: Math.min(
-            90,
-            Math.max(
-              20,
-              Math.round(
-                Number(inc.ai_min_win_prob ?? cur.ai_min_win_prob ?? 55)
-              )
-            )
-          ),
-          ai_postmortem_enabled:
-            inc.ai_postmortem_enabled !== undefined
-              ? Boolean(inc.ai_postmortem_enabled)
-              : Boolean(cur.ai_postmortem_enabled),
-          ai_postmortem_lang: ["BN", "EN"].includes(
-            String(inc.ai_postmortem_lang || "").toUpperCase()
-          )
-            ? String(inc.ai_postmortem_lang).toUpperCase()
-            : cur.ai_postmortem_lang || "BN",
+          tv_layout: inc.tv_layout !== undefined ? String(inc.tv_layout).trim() : String(cur.tv_layout || ""),
+          send_headsup_alerts: inc.send_headsup_alerts !== undefined ? Boolean(inc.send_headsup_alerts) : Boolean(cur.send_headsup_alerts),
+          send_status_alerts: inc.send_status_alerts !== undefined ? Boolean(inc.send_status_alerts) : Boolean(cur.send_status_alerts),
+          send_eod_summary: inc.send_eod_summary !== undefined ? Boolean(inc.send_eod_summary) : Boolean(cur.send_eod_summary),
+          default_audio_alert: inc.default_audio_alert !== undefined ? Boolean(inc.default_audio_alert) : Boolean(cur.default_audio_alert),
+          live_5s_default: inc.live_5s_default !== undefined ? Boolean(inc.live_5s_default) : Boolean(cur.live_5s_default),
+          data_source_pref: ["AUTO", "UPSTOX", "YAHOO"].includes(String(inc.data_source_pref).toUpperCase()) ? String(inc.data_source_pref).toUpperCase() : cur.data_source_pref,
+          notice_enabled: inc.notice_enabled !== undefined ? Boolean(inc.notice_enabled) : Boolean(cur.notice_enabled),
+          notice_text: inc.notice_text !== undefined ? String(inc.notice_text).trim().slice(0, 260) : String(cur.notice_text || ""),
+          notice_type: ["INFO", "WARN", "ALERT"].includes(String(inc.notice_type || cur.notice_type || "INFO").toUpperCase()) ? String(inc.notice_type || cur.notice_type || "INFO").toUpperCase() : "INFO",
+          strategies: inc.strategies !== undefined ? sanitizeStrategies(inc.strategies) : sanitizeStrategies(cur.strategies),
+          signup_enabled: inc.signup_enabled !== undefined ? Boolean(inc.signup_enabled) : (cur.signup_enabled !== false),
+          upi_id: inc.upi_id !== undefined ? String(inc.upi_id).trim() : String(cur.upi_id || ""),
+          upi_payee_name: inc.upi_payee_name !== undefined ? String(inc.upi_payee_name).trim() : String(cur.upi_payee_name || "MoneyFlow Analytics"),
+          support_contact: inc.support_contact !== undefined ? String(inc.support_contact).trim() : String(cur.support_contact || ""),
+          plans: inc.plans !== undefined ? sanitizePlans(inc.plans) : sanitizePlans(cur.plans),
+          trial_enabled: inc.trial_enabled !== undefined ? Boolean(inc.trial_enabled) : (cur.trial_enabled !== false),
+          trial_mode: String(inc.trial_mode || cur.trial_mode || "MANUAL").toUpperCase() === "AUTO" ? "AUTO" : "MANUAL",
+          trial_days: Math.min(30, Math.max(1, Math.round(Number(inc.trial_days ?? cur.trial_days ?? 3)) || 3)),
+          trial_market_access: normMarketAccess(inc.trial_market_access ?? cur.trial_market_access ?? "NSE"),
+          trial_require_tg_otp: inc.trial_require_tg_otp !== undefined ? Boolean(inc.trial_require_tg_otp) : (cur.trial_require_tg_otp !== false),
+          coupons: inc.coupons !== undefined ? sanitizeCoupons(inc.coupons) : sanitizeCoupons(cur.coupons),
+          ai_ml_enabled: inc.ai_ml_enabled !== undefined ? Boolean(inc.ai_ml_enabled) : Boolean(cur.ai_ml_enabled),
+          ai_ml_mode: ["SHADOW", "STEALTH_FILTER"].includes(String(inc.ai_ml_mode || "").toUpperCase()) ? String(inc.ai_ml_mode).toUpperCase() : (cur.ai_ml_mode || "SHADOW"),
+          ai_min_win_prob: Math.min(90, Math.max(20, Math.round(Number(inc.ai_min_win_prob ?? cur.ai_min_win_prob ?? 55)))),
+          ai_postmortem_enabled: inc.ai_postmortem_enabled !== undefined ? Boolean(inc.ai_postmortem_enabled) : Boolean(cur.ai_postmortem_enabled),
+          ai_postmortem_lang: ["BN", "EN"].includes(String(inc.ai_postmortem_lang || "").toUpperCase()) ? String(inc.ai_postmortem_lang).toUpperCase() : (cur.ai_postmortem_lang || "BN")
         };
-        const pr = await ghPut(
-          CONFIG_FILE,
-          JSON.stringify(nextCfg, null, 2),
-          "Admin global v22.7 config update [skip ci]"
-        );
-        if (pr.ok) {
-          cachedCfg = { data: nextCfg, ts: Date.now() };
-          return res.status(200).json({ ok: true, config: nextCfg });
-        }
+        const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin global v22.7 config update [skip ci]");
+        if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; return res.status(200).json({ ok: true, config: nextCfg }); }
         return res.status(500).json(pr);
       }
 
       if (b.action === "list_users") {
-        const [{ data: users }, { data: actMap }] = await Promise.all([
-          loadUsers(true),
-          loadActivity(true),
-        ]);
-        const todayIso = istTodayIso(),
-          nowMs = Date.now();
+        const [{ data: users }, { data: actMap }] = await Promise.all([loadUsers(true), loadActivity(true)]);
+        const todayIso = istTodayIso(), nowMs = Date.now();
         return res.status(200).json({
           ok: true,
-          users: users.map((u) => {
+          users: users.map(u => {
             const act = actMap[String(u.username).toLowerCase()] || null;
-            const isOnline = Boolean(
-              u.active_sid &&
-                act?.online &&
-                nowMs - Number(act.last_seen_ts || 0) < 6 * 60000
-            );
+            const isOnline = Boolean(u.active_sid && act?.online && (nowMs - Number(act.last_seen_ts || 0)) < 6 * 60000);
             return {
-              username: u.username,
-              active: u.active !== false,
-              expiry: u.expiry || "",
-              expired: isUserExpired(u),
-              market_access: normMarketAccess(u.market_access),
-              phone: u.phone || "",
-              is_trial: Boolean(u.is_trial),
-              has_active_session: Boolean(u.active_sid),
-              is_online: isOnline,
-              last_login_ist: u.last_login_ist || "",
-              last_device: act?.device || u.last_device || "",
+              username: u.username, active: u.active !== false, expiry: u.expiry || "", expired: isUserExpired(u),
+              market_access: normMarketAccess(u.market_access), phone: u.phone || "", is_trial: Boolean(u.is_trial),
+              has_active_session: Boolean(u.active_sid), is_online: isOnline,
+              last_login_ist: u.last_login_ist || "", last_device: act?.device || u.last_device || "",
               last_seen_ist: act?.last_seen_ist || u.last_login_ist || "",
               last_session_min: Number(act?.last_session_min || 0),
-              today_min:
-                act && act.today_iso === todayIso
-                  ? Number(act.today_min || 0)
-                  : 0,
-              note: u.note || "",
-              created_at: u.created_at || "",
+              today_min: (act && act.today_iso === todayIso) ? Number(act.today_min || 0) : 0,
+              note: u.note || "", created_at: u.created_at || ""
             };
-          }),
+          })
         });
       }
 
       if (b.action === "add_user") {
-        const uname = String(b.username || "").trim(),
-          pw = String(b.password || "").trim(),
-          expiry = String(b.expiry || "").trim();
-        if (uname.length < 3)
-          return res
-            .status(400)
-            .json({ ok: false, error: "Username must be 3+ chars." });
-        if (pw.length < 4)
-          return res
-            .status(400)
-            .json({ ok: false, error: "Password must be 4+ chars." });
-        const ph = normPhone10(b.phone),
-          ma = normMarketAccess(b.market_access);
-        const mut = await ghMutateJsonArray(
-          USERS_FILE,
-          (list) => {
-            if (
-              list.some(
-                (x) => String(x.username).toLowerCase() === uname.toLowerCase()
-              )
-            )
-              return {
-                abort: true,
-                status: 400,
-                error: "Username already exists.",
-              };
-            list.push({
-              username: uname,
-              password_hash: hashPassword(pw),
-              active: true,
-              expiry,
-              market_access: ma,
-              phone: ph,
-              is_trial: false,
-              active_sid: "",
-              last_login_ist: "",
-              last_device: "",
-              note: String(b.note || "").trim(),
-              created_at: istNow().display,
-            });
-            return { next: list };
-          },
-          `Add user ${uname} [skip ci]`
-        );
-        if (mut.abort)
-          return res.status(400).json({ ok: false, error: mut.error });
+        const uname = String(b.username || "").trim(), pw = String(b.password || "").trim(), expiry = String(b.expiry || "").trim();
+        if (uname.length < 3) return res.status(400).json({ ok: false, error: "Username must be 3+ chars." });
+        if (pw.length < 4) return res.status(400).json({ ok: false, error: "Password must be 4+ chars." });
+        const ph = normPhone10(b.phone), ma = normMarketAccess(b.market_access);
+        const mut = await ghMutateJsonArray(USERS_FILE, list => {
+          if (list.some(x => String(x.username).toLowerCase() === uname.toLowerCase())) return { abort: true, status: 400, error: "Username already exists." };
+          list.push({ username: uname, password_hash: hashPassword(pw), active: true, expiry, market_access: ma, phone: ph, is_trial: false, active_sid: "", last_login_ist: "", last_device: "", note: String(b.note || "").trim(), created_at: istNow().display });
+          return { next: list };
+        }, `Add user ${uname} [skip ci]`);
+        if (mut.abort) return res.status(400).json({ ok: false, error: mut.error });
         if (mut.ok) {
           cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
-          await sendAdminTelegram(
-            `👤 *New User Added by Admin*\nUser: \`${escMd(uname)}\` | 📱 \`${
-              ph || "N/A"
-            }\`\nAccess: *${ma}* | Expiry: \`${expiry || "Unlimited"}\``
-          ).catch(() => {});
+          await sendAdminTelegram(`👤 *New User Added by Admin*\nUser: \`${escMd(uname)}\` | 📱 \`${ph || "N/A"}\`\nAccess: *${ma}* | Expiry: \`${expiry || "Unlimited"}\``).catch(() => {});
         }
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
       if (b.action === "update_user") {
         const uname = String(b.username || "").trim();
-        const mut = await ghMutateJsonArray(
-          USERS_FILE,
-          (list) => {
-            const u = list.find(
-              (x) => String(x.username).toLowerCase() === uname.toLowerCase()
-            );
-            if (!u)
-              return { abort: true, status: 404, error: "User not found." };
-            if (typeof b.active === "boolean") {
-              u.active = b.active;
-              if (!b.active) u.active_sid = "";
-            }
-            if (typeof b.expiry === "string") u.expiry = b.expiry.trim();
-            if (typeof b.note === "string") u.note = b.note.trim();
-            if (typeof b.phone === "string") u.phone = normPhone10(b.phone);
-            if (b.market_access !== undefined)
-              u.market_access = normMarketAccess(b.market_access);
-            if (b.new_password && String(b.new_password).trim().length >= 4) {
-              u.password_hash = hashPassword(String(b.new_password).trim());
-              u.active_sid = "";
-            }
-            return { next: list };
-          },
-          `Update user ${uname} [skip ci]`
-        );
-        if (mut.abort)
-          return res.status(404).json({ ok: false, error: mut.error });
+        const mut = await ghMutateJsonArray(USERS_FILE, list => {
+          const u = list.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+          if (!u) return { abort: true, status: 404, error: "User not found." };
+          if (typeof b.active === "boolean") { u.active = b.active; if (!b.active) u.active_sid = ""; }
+          if (typeof b.expiry === "string") u.expiry = b.expiry.trim();
+          if (typeof b.note === "string") u.note = b.note.trim();
+          if (typeof b.phone === "string") u.phone = normPhone10(b.phone);
+          if (b.market_access !== undefined) u.market_access = normMarketAccess(b.market_access);
+          if (b.new_password && String(b.new_password).trim().length >= 4) { u.password_hash = hashPassword(String(b.new_password).trim()); u.active_sid = ""; }
+          return { next: list };
+        }, `Update user ${uname} [skip ci]`);
+        if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
         if (mut.ok) cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
       if (b.action === "delete_user") {
         const uname = String(b.username || "").trim();
-        const mut = await ghMutateJsonArray(
-          USERS_FILE,
-          (list) => ({
-            next: list.filter(
-              (x) => String(x.username).toLowerCase() !== uname.toLowerCase()
-            ),
-          }),
-          `Delete ${uname} [skip ci]`
-        );
+        const mut = await ghMutateJsonArray(USERS_FILE, list => ({ next: list.filter(x => String(x.username).toLowerCase() !== uname.toLowerCase()) }), `Delete ${uname} [skip ci]`);
         if (mut.ok) {
           cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
-          await ghMutateJsonObject(
-            ACTIVITY_FILE,
-            (map) => {
-              delete map[uname.toLowerCase()];
-              return { next: map };
-            },
-            `Cleanup activity ${uname} [skip ci]`
-          ).catch(() => {});
+          await ghMutateJsonObject(ACTIVITY_FILE, map => { delete map[uname.toLowerCase()]; return { next: map }; }, `Cleanup activity ${uname} [skip ci]`).catch(() => {});
           cachedActivity = { data: null, sha: null, ts: 0 };
         }
         return res.status(mut.ok ? 200 : 500).json(mut);
@@ -3405,231 +1635,100 @@ module.exports = async (req, res) => {
 
       if (b.action === "ai_postmortem") {
         const cfg = await loadConfig(true);
-        if (!cfg.ai_postmortem_enabled)
-          return res
-            .status(400)
-            .json({ ok: false, error: "SL Post-Mortem is OFF." });
+        if (!cfg.ai_postmortem_enabled) return res.status(400).json({ ok: false, error: "SL Post-Mortem is OFF." });
         const days = Math.min(999, Math.max(1, Number(b.lookback_days || 7)));
-        const scope = ["ALL", "NSE", "MCX"].includes(
-          String(b.market_scope || "ALL").toUpperCase()
-        )
-          ? String(b.market_scope || "ALL").toUpperCase()
-          : "ALL";
-        const lang = ["BN", "EN"].includes(
-          String(b.lang || cfg.ai_postmortem_lang || "BN").toUpperCase()
-        )
-          ? String(b.lang || cfg.ai_postmortem_lang || "BN").toUpperCase()
-          : "BN";
-        const [rows, pBase] = await Promise.all([
-          loadJournalCached(true),
-          loadPortalBase(false),
-        ]);
-        if (!rows.length)
-          return res
-            .status(200)
-            .json({
-              ok: true,
-              report: "No trades in journal yet.",
-              stats: null,
-              market_scope: scope,
-              engine: "None",
-            });
+        const scope = ["ALL","NSE","MCX"].includes(String(b.market_scope || "ALL").toUpperCase()) ? String(b.market_scope || "ALL").toUpperCase() : "ALL";
+        const lang = ["BN","EN"].includes(String(b.lang || cfg.ai_postmortem_lang || "BN").toUpperCase()) ? String(b.lang || cfg.ai_postmortem_lang || "BN").toUpperCase() : "BN";
+        const [rows, pBase] = await Promise.all([loadJournalCached(true), loadPortalBase(false)]);
+        if (!rows.length) return res.status(200).json({ ok: true, report: "No trades in journal yet.", stats: null, market_scope: scope, engine: "None" });
         const stats = summarizeJournalForPostMortem(rows, days, scope);
-        const aiRes = await runGeminiPostMortem(
-          stats,
-          pBase?.ai_brain || null,
-          lang
-        );
-        const savedObj = {
-          ok: true,
-          generated_at_ist: istNow().display,
-          engine: aiRes.engine,
-          gemini_connected: Boolean(GEMINI_API_KEY),
-          lookback_days: days,
-          market_scope: scope,
-          lang,
-          stats,
-          report: aiRes.report,
-        };
+        const aiRes = await runGeminiPostMortem(stats, pBase?.ai_brain || null, lang);
+        const savedObj = { ok: true, generated_at_ist: istNow().display, engine: aiRes.engine, gemini_connected: Boolean(GEMINI_API_KEY), lookback_days: days, market_scope: scope, lang, stats, report: aiRes.report };
         cachedPm = { data: savedObj, ts: Date.now() };
-        await ghPut(
-          AI_PM_FILE,
-          JSON.stringify(savedObj, null, 2),
-          `Save ${scope} Post-Mortem [skip ci]`
-        ).catch(() => {});
+        await ghPut(AI_PM_FILE, JSON.stringify(savedObj, null, 2), `Save ${scope} Post-Mortem [skip ci]`).catch(() => {});
         return res.status(200).json(savedObj);
       }
 
       if (b.action === "send_postmortem_telegram") {
         const rep = String(b.report || "").trim();
-        if (!rep)
-          return res.status(400).json({ ok: false, error: "No report." });
-        const sent = await sendAdminTelegram(
-          `🧠 *MoneyFlow SL Post-Mortem*\n${rep}`
-        );
+        if (!rep) return res.status(400).json({ ok: false, error: "No report." });
+        const sent = await sendAdminTelegram(`🧠 *MoneyFlow SL Post-Mortem*\n${rep}`);
         return res.status(sent.ok ? 200 : 500).json(sent);
       }
 
       if (b.action === "get_scan_status") {
         try {
-          const r = await fetch(
-            `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/auto_scan.yml/runs?per_page=5&t=${Date.now()}`,
-            { headers: ghHdr() }
-          );
+          const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/auto_scan.yml/runs?per_page=5&t=${Date.now()}`, { headers: ghHdr() });
           if (!r.ok) return res.status(200).json({ ok: false, runs: [] });
           const j = await r.json();
           return res.status(200).json({
             ok: true,
-            runs: (j.workflow_runs || []).slice(0, 5).map((run) => ({
-              id: run.id,
-              name: run.name || "Scanner",
-              event: run.event || "",
-              status: run.status || "",
-              conclusion: run.conclusion || "",
-              updated_ist: formatIsoToIstShort(run.updated_at),
-              url: run.html_url || "",
-            })),
+            runs: (j.workflow_runs || []).slice(0, 5).map(run => ({
+              id: run.id, name: run.name || "Scanner", event: run.event || "",
+              status: run.status || "", conclusion: run.conclusion || "",
+              updated_ist: formatIsoToIstShort(run.updated_at), url: run.html_url || ""
+            }))
           });
-        } catch (e) {
-          return res.status(200).json({ ok: false, runs: [] });
-        }
+        } catch (e) { return res.status(200).json({ ok: false, runs: [] }); }
       }
 
       if (b.action === "clear_tv_signals") {
         const payload = { ver: Date.now(), signals: [] };
-        const pr = await ghPut(
-          TV_SIGNALS_FILE,
-          JSON.stringify(payload, null, 2),
-          "Clear webhook [skip ci]"
-        );
+        const pr = await ghPut(TV_SIGNALS_FILE, JSON.stringify(payload, null, 2), "Clear webhook [skip ci]");
         if (pr.ok) cachedTv = { data: [], ver: payload.ver, ts: Date.now() };
         return res.status(pr.ok ? 200 : 500).json(pr);
       }
 
       if (b.action === "get_journal") {
-        const [rows, tok, cfg, lastPm] = await Promise.all([
-          loadJournalCached(true),
-          loadToken(true),
-          loadConfig(true),
-          loadLastPostMortem(false),
-        ]);
-        return res
-          .status(200)
-          .json({
-            ok: true,
-            rows,
-            config: cfg,
-            gemini_connected: Boolean(GEMINI_API_KEY),
-            last_postmortem: lastPm || null,
-            token_active: Boolean(tok.token),
-            token_meta: { ...tok.meta, days_left: calcDaysLeft(tok.meta) },
-          });
+        const [rows, tok, cfg, lastPm] = await Promise.all([loadJournalCached(true), loadToken(true), loadConfig(true), loadLastPostMortem(false)]);
+        return res.status(200).json({ ok: true, rows, config: cfg, gemini_connected: Boolean(GEMINI_API_KEY), last_postmortem: lastPm || null, token_active: Boolean(tok.token), token_meta: { ...tok.meta, days_left: calcDaysLeft(tok.meta) } });
       }
 
       if (b.action === "toggle_trade_tag") {
         const tag = b.trade_tag === "Taken" ? "Taken" : "Paper";
-        const mut = await ghMutateText(
-          JOURNAL_FILE,
-          (txt) => {
-            const rows = txt ? parseCsv(txt) : [];
-            for (const r of rows)
-              if (r.Signal_ID === b.signal_id) r.Trade_Tag = tag;
-            return { next: toCsv(rows) };
-          },
-          `Tag ${b.signal_id} [skip ci]`
-        );
+        const mut = await ghMutateText(JOURNAL_FILE, txt => {
+          const rows = txt ? parseCsv(txt) : [];
+          for (const r of rows) if (r.Signal_ID === b.signal_id) r.Trade_Tag = tag;
+          return { next: toCsv(rows) };
+        }, `Tag ${b.signal_id} [skip ci]`);
         if (mut.ok) cachedJournal = { rows: null, ts: 0 };
         return res.status(mut.ok ? 200 : 500).json(mut.ok ? { ok: true } : mut);
       }
 
       if (b.action === "clear_journal") {
-        const pr = await ghPut(
-          JOURNAL_FILE,
-          JOURNAL_COLUMNS.join(",") + "\n",
-          "Clear journal [skip ci]"
-        );
+        const pr = await ghPut(JOURNAL_FILE, JOURNAL_COLUMNS.join(",") + "\n", "Clear journal [skip ci]");
         if (pr.ok) cachedJournal = { rows: [], ts: Date.now() };
         return res.status(pr.ok ? 200 : 500).json(pr);
       }
 
       if (b.action === "save_upstox") {
         const encSecret = ENCRYPTION_KEY || TG_TOKEN;
-        if (!encSecret)
-          return res
-            .status(500)
-            .json({
-              ok: false,
-              error:
-                "ENCRYPTION_KEY or TELEGRAM_BOT_TOKEN missing in Vercel Env.",
-            });
-        const nt = String(b.upstox_token || "").trim(),
-          chk = await valUpstox(nt);
-        if (!chk.ok)
-          return res.status(400).json({ ok: false, error: chk.error });
-        const now = istNow(),
-          v = {
-            enc: fernetEncrypt(nt, encSecret),
-            updated_at_ist: now.display,
-            updated_iso: now.iso,
-            validity_days: 30,
-          };
-        const pr = await ghPut(
-          TOKEN_VAULT_FILE,
-          JSON.stringify(v, null, 2),
-          "Update Upstox token [skip ci]"
-        );
-        if (pr.ok) {
-          cachedToken = { token: nt, meta: v, ts: Date.now() };
-          return res
-            .status(200)
-            .json({
-              ok: true,
-              message: "Token saved!",
-              token_meta: { ...v, days_left: 30 },
-            });
-        }
+        if (!encSecret) return res.status(500).json({ ok: false, error: "ENCRYPTION_KEY or TELEGRAM_BOT_TOKEN missing in Vercel Env." });
+        const nt = String(b.upstox_token || "").trim(), chk = await valUpstox(nt);
+        if (!chk.ok) return res.status(400).json({ ok: false, error: chk.error });
+        const now = istNow(), v = { enc: fernetEncrypt(nt, encSecret), updated_at_ist: now.display, updated_iso: now.iso, validity_days: 30 };
+        const pr = await ghPut(TOKEN_VAULT_FILE, JSON.stringify(v, null, 2), "Update Upstox token [skip ci]");
+        if (pr.ok) { cachedToken = { token: nt, meta: v, ts: Date.now() }; return res.status(200).json({ ok: true, message: "Token saved!", token_meta: { ...v, days_left: 30 } }); }
         return res.status(500).json(pr);
       }
 
       if (b.action === "send_telegram") {
         const sigs = Array.isArray(b.signals) ? b.signals : [];
-        if (!sigs.length)
-          return res.status(400).json({ ok: false, error: "No signals." });
-        const lines = [
-          `📤 *MoneyFlow v22.7 Manual ${escMd(
-            b.timeframe || "Active"
-          )} Signal*`,
-          `🕒 ${istNow().display}`,
-          "━━━━━━━━━━━━━━━━━━━━",
-        ];
+        if (!sigs.length) return res.status(400).json({ ok: false, error: "No signals." });
+        const lines = [`📤 *MoneyFlow v22.7 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
         for (const s of sigs) {
-          lines.push(
-            `${s.Side === "BUY" ? "🟢" : "🔴"} *${escMd(s.Symbol)}* — *${escMd(
-              s.Side
-            )}* @ \`${
-              s.Entry_Price_5EMA || s.Signal_Price || s.LTP
-            }\` | SL: \`${s.SL}\` | TP1: \`${s.TP1}\``
-          );
+          lines.push(`${s.Side === "BUY" ? "🟢" : "🔴"} *${escMd(s.Symbol)}* — *${escMd(s.Side)}* @ \`${s.Entry_Price_5EMA || s.Signal_Price || s.LTP}\` | SL: \`${s.SL}\` | TP1: \`${s.TP1}\``);
         }
         const sent = await sendTelegramChunks(lines.join("\n"), TG_CHAT);
-        return res
-          .status(sent.ok ? 200 : 500)
-          .json(sent.ok ? { ok: true, count: sigs.length } : sent);
+        return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, count: sigs.length } : sent);
       }
 
       if (b.action === "trigger_scan") {
         const ev = b.event_type === "scan_1h_nse" ? "scan_1h_nse" : "scan_5m";
-        const r = await fetch(
-          `https://api.github.com/repos/${GITHUB_REPO}/dispatches`,
-          {
-            method: "POST",
-            headers: ghHdr({ "Content-Type": "application/json" }),
-            body: JSON.stringify({ event_type: ev }),
-          }
-        );
-        return r.ok || r.status === 204
-          ? res.status(200).json({ ok: true, message: `${ev} triggered!` })
-          : res.status(500).json({ ok: false, error: `HTTP ${r.status}` });
+        const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/dispatches`, {
+          method: "POST", headers: ghHdr({ "Content-Type": "application/json" }), body: JSON.stringify({ event_type: ev })
+        });
+        return (r.ok || r.status === 204) ? res.status(200).json({ ok: true, message: `${ev} triggered!` }) : res.status(500).json({ ok: false, error: `HTTP ${r.status}` });
       }
       return res.status(400).json({ ok: false, error: "Unknown action." });
     }
@@ -3640,143 +1739,72 @@ module.exports = async (req, res) => {
 
       if (act === "public_plans") {
         const cfg = await loadConfig(false);
-        const hasActiveCoupons = sanitizeCoupons(cfg.coupons).some(
-          (c) => c.active !== false && (!c.expiry || istTodayIso() <= c.expiry)
-        );
+        const hasActiveCoupons = sanitizeCoupons(cfg.coupons).some(c => c.active !== false && (!c.expiry || istTodayIso() <= c.expiry));
         return res.status(200).json({
-          ok: true,
-          signup_enabled: cfg.signup_enabled !== false,
-          upi_id: cfg.upi_id || "",
-          upi_payee_name: cfg.upi_payee_name || "MoneyFlow Analytics",
+          ok: true, signup_enabled: cfg.signup_enabled !== false,
+          upi_id: cfg.upi_id || "", upi_payee_name: cfg.upi_payee_name || "MoneyFlow Analytics",
           support_contact: cfg.support_contact || "",
-          plans: sanitizePlans(cfg.plans).filter((p) => p.active !== false),
+          plans: sanitizePlans(cfg.plans).filter(p => p.active !== false),
           trial_enabled: cfg.trial_enabled !== false,
           trial_mode: cfg.trial_mode || "MANUAL",
           trial_days: cfg.trial_days || 3,
           trial_market_access: cfg.trial_market_access || "NSE",
           trial_require_tg_otp: Boolean(cfg.trial_require_tg_otp),
           tg_bot_username: TG_BOT_USERNAME,
-          has_active_coupons: hasActiveCoupons,
+          has_active_coupons: hasActiveCoupons
         });
       }
 
       const auth = await authenticateRequest(req);
-      if (!auth.ok)
-        return res.status(401).json({ ok: false, error: auth.error });
+      if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
 
       if (act === "data") {
-        const isAdmin = auth.role === "admin",
-          mAccess = isAdmin ? "BOTH" : normMarketAccess(auth.market_access);
+        const isAdmin = auth.role === "admin", mAccess = isAdmin ? "BOTH" : normMarketAccess(auth.market_access);
         const wantFresh = req.query.force === "1";
         const [data, cfg, tok, tv, lastPm] = await Promise.all([
-          loadPortalBase(wantFresh),
-          loadConfig(wantFresh),
-          loadToken(),
-          loadTvSignals(wantFresh),
-          isAdmin ? loadLastPostMortem(false) : Promise.resolve(null),
+          loadPortalBase(wantFresh), loadConfig(wantFresh), loadToken(), loadTvSignals(wantFresh),
+          isAdmin ? loadLastPostMortem(false) : Promise.resolve(null)
         ]);
         const safeCfg = isAdmin ? cfg : stripAiFromConfig(cfg);
         const activeDateIso = data?.date_iso || istTodayIso();
-        const tvScopedDate = (tv.data || []).filter(
-          (s) =>
-            !s.date_iso ||
-            s.date_iso === istTodayIso() ||
-            s.date_iso === activeDateIso
-        );
-        const safeTv = isAdmin
-          ? tvScopedDate
-          : filterSignalsByAccess(tvScopedDate, mAccess).map((s) =>
-              stripAiFromSignal(s, cfg.strategies)
-            );
+        const tvScopedDate = (tv.data || []).filter(s => !s.date_iso || s.date_iso === istTodayIso() || s.date_iso === activeDateIso);
+        const safeTv = isAdmin ? tvScopedDate : filterSignalsByAccess(tvScopedDate, mAccess).map(s => stripAiFromSignal(s, cfg.strategies));
 
         if (!data) {
           return res.status(200).json({
-            ready: false,
-            config: safeCfg,
-            tv_signals: safeTv,
-            tv_ver: tv.ver,
-            role: auth.role,
-            username: auth.username,
-            expiry: auth.expiry || "",
-            market_access: mAccess,
+            ready: false, config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
+            role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess,
             tg_bot_username: isAdmin ? TG_BOT_USERNAME : undefined,
-            admin_tg_separate: isAdmin
-              ? Boolean(ADMIN_TG_CHAT && ADMIN_TG_CHAT !== TG_CHAT)
-              : undefined,
+            admin_tg_separate: isAdmin ? Boolean(ADMIN_TG_CHAT && ADMIN_TG_CHAT !== TG_CHAT) : undefined,
             admin_tg_configured: isAdmin ? Boolean(ADMIN_TG_CHAT) : undefined,
-            webhook_secret_set: isAdmin ? Boolean(WEBHOOK_SECRET) : undefined,
+            webhook_secret_set: isAdmin ? Boolean(WEBHOOK_SECRET) : undefined
           });
         }
 
-        const tMeta = tok.meta?.updated_at_ist
-          ? tok.meta
-          : data.token_status || {};
-        const mergedOc =
-          cachedLiveOi.data &&
-          cachedLiveOi.date_iso === istTodayIso() &&
-          Date.now() - cachedLiveOi.ts < 90000
-            ? cachedLiveOi.data
-            : data.option_chain_bias;
+        const tMeta = tok.meta?.updated_at_ist ? tok.meta : (data.token_status || {});
+        const mergedOc = (cachedLiveOi.data && cachedLiveOi.date_iso === istTodayIso() && (Date.now() - cachedLiveOi.ts) < 90000) ? cachedLiveOi.data : data.option_chain_bias;
         const payload = { ...data, option_chain_bias: mergedOc };
         if (!isAdmin) {
-          delete payload.ai_brain;
-          delete payload.ai_summary;
-          delete payload.unmapped_others;
-          delete payload.token_status;
-          delete payload.health;
-          payload.signals_5m = filterAndSanitizeSignalsForUser(
-            payload.signals_5m,
-            cfg,
-            mAccess
-          );
-          payload.signals_1h = filterAndSanitizeSignalsForUser(
-            payload.signals_1h,
-            cfg,
-            mAccess
-          );
-          payload.option_chain_bias = filterOcByAccess(
-            payload.option_chain_bias,
-            mAccess
-          );
-          if (mAccess === "NSE") {
-            payload.mcx_ticker_symbols = [];
-            payload.mcx_history = {};
-          } else if (mAccess === "MCX") {
-            payload.sectors = [];
-            payload.stock_flows = [];
-            payload.top_bullish_sectors = [];
-            payload.top_bearish_sectors = [];
-            payload.top_rvol_movers = [];
-            payload.moneyflow_history = [];
+          delete payload.ai_brain; delete payload.ai_summary; delete payload.unmapped_others; delete payload.token_status; delete payload.health;
+          payload.signals_5m = filterAndSanitizeSignalsForUser(payload.signals_5m, cfg, mAccess);
+          payload.signals_1h = filterAndSanitizeSignalsForUser(payload.signals_1h, cfg, mAccess);
+          payload.option_chain_bias = filterOcByAccess(payload.option_chain_bias, mAccess);
+          if (mAccess === "NSE") { payload.mcx_ticker_symbols = []; payload.mcx_history = {}; }
+          else if (mAccess === "MCX") {
+            payload.sectors = []; payload.stock_flows = []; payload.top_bullish_sectors = [];
+            payload.top_bearish_sectors = []; payload.top_rvol_movers = []; payload.moneyflow_history = [];
           }
         }
         return res.status(200).json({
-          ready: true,
-          ...payload,
-          config: safeCfg,
-          tv_signals: safeTv,
-          tv_ver: tv.ver,
-          role: auth.role,
-          username: auth.username,
-          expiry: auth.expiry || "",
-          market_access: mAccess,
+          ready: true, ...payload, config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
+          role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess,
           gemini_connected: isAdmin ? Boolean(GEMINI_API_KEY) : undefined,
           tg_bot_username: isAdmin ? TG_BOT_USERNAME : undefined,
-          admin_tg_separate: isAdmin
-            ? Boolean(ADMIN_TG_CHAT && ADMIN_TG_CHAT !== TG_CHAT)
-            : undefined,
+          admin_tg_separate: isAdmin ? Boolean(ADMIN_TG_CHAT && ADMIN_TG_CHAT !== TG_CHAT) : undefined,
           admin_tg_configured: isAdmin ? Boolean(ADMIN_TG_CHAT) : undefined,
           webhook_secret_set: isAdmin ? Boolean(WEBHOOK_SECRET) : undefined,
           last_postmortem: isAdmin ? lastPm : undefined,
-          token_status: isAdmin
-            ? {
-                active: Boolean(tok.token),
-                updated_at_ist: tMeta.updated_at_ist || "",
-                updated_iso: tMeta.updated_iso || "",
-                validity_days: Number(tMeta.validity_days || 30),
-                days_left: calcDaysLeft(tMeta),
-              }
-            : undefined,
+          token_status: isAdmin ? { active: Boolean(tok.token), updated_at_ist: tMeta.updated_at_ist || "", updated_iso: tMeta.updated_iso || "", validity_days: Number(tMeta.validity_days || 30), days_left: calcDaysLeft(tMeta) } : undefined
         });
       }
 
@@ -3784,36 +1812,22 @@ module.exports = async (req, res) => {
         const isAdmin = auth.role === "admin";
         const mAccess = isAdmin ? "BOTH" : normMarketAccess(auth.market_access);
         const reqMkt = String(req.query.market || "ALL").toUpperCase();
-        const reqTf = String(req.query.tf || "ALL").toUpperCase();
-        const days = Math.min(999, Math.max(1, Number(req.query.days || 30)));
-        const [allRows, cfg] = await Promise.all([
-          loadJournalCached(req.query.force === "1"),
-          loadConfig(false),
-        ]);
+        const reqTf  = String(req.query.tf || "ALL").toUpperCase();
+        const days   = Math.min(999, Math.max(1, Number(req.query.days || 30)));
+        const [allRows, cfg] = await Promise.all([loadJournalCached(req.query.force === "1"), loadConfig(false)]);
 
         const todayMs = Date.parse(istTodayIso() + "T00:00:00Z");
         const cutoff = todayMs - Math.max(0, days - 1) * 86400000;
-        const stealthOn =
-          !isAdmin &&
-          Boolean(cfg.ai_ml_enabled) &&
-          String(cfg.ai_ml_mode || "").toUpperCase() === "STEALTH_FILTER";
+        const stealthOn = !isAdmin && Boolean(cfg.ai_ml_enabled) && String(cfg.ai_ml_mode || "").toUpperCase() === "STEALTH_FILTER";
 
-        let rows = allRows.filter((r) => {
+        let rows = allRows.filter(r => {
           const isMcx = isMcxItem(r);
           if (mAccess === "NSE" && isMcx) return false;
           if (mAccess === "MCX" && !isMcx) return false;
           if (reqMkt === "NSE" && isMcx) return false;
           if (reqMkt === "MCX" && !isMcx) return false;
-          if (
-            reqTf !== "ALL" &&
-            String(r.Timeframe || "").toUpperCase() !== reqTf
-          )
-            return false;
-          if (
-            stealthOn &&
-            String(r.Alert_Note || "").includes("[STEALTH_BLOCK]")
-          )
-            return false;
+          if (reqTf !== "ALL" && String(r.Timeframe || "").toUpperCase() !== reqTf) return false;
+          if (stealthOn && String(r.Alert_Note || "").includes("[STEALTH_BLOCK]")) return false;
           if (days < 999) {
             const ms = parseDispDateMs(r.Date_IST);
             if (ms != null && ms < cutoff) return false;
@@ -3822,80 +1836,37 @@ module.exports = async (req, res) => {
         });
 
         const total = rows.length;
-        rows = rows
-          .slice(0, 600)
-          .map((r) => sanitizeJournalRowForUser(r, cfg.strategies));
+        rows = rows.slice(0, 600).map(r => sanitizeJournalRowForUser(r, cfg.strategies));
         return res.status(200).json({ ok: true, total, rows });
       }
 
       if (act === "live_oi") {
-        const [cfg, tokState] = await Promise.all([
-          loadConfig(false),
-          loadToken(),
-        ]);
-        const result = await fetchLiveOptionChains1m(
-          cfg.data_source_pref === "YAHOO" ? null : tokState.token,
-          req.query.force === "1"
-        );
-        if (result.ok && auth.role !== "admin")
-          result.option_chain_bias = filterOcByAccess(
-            result.option_chain_bias,
-            auth.market_access
-          );
+        const [cfg, tokState] = await Promise.all([loadConfig(false), loadToken()]);
+        const result = await fetchLiveOptionChains1m(cfg.data_source_pref === "YAHOO" ? null : tokState.token, req.query.force === "1");
+        if (result.ok && auth.role !== "admin") result.option_chain_bias = filterOcByAccess(result.option_chain_bias, auth.market_access);
         return res.status(result.ok ? 200 : 500).json(result);
       }
 
       if (act === "quotes") {
-        const pairs = (req.query.map || "")
-          .split(",")
-          .filter(Boolean)
-          .map((p) => {
-            const [sym, key = ""] = p.split("::");
-            return { sym, key };
-          });
-        const [cfg, tokState, tv] = await Promise.all([
-          loadConfig(false),
-          loadToken(),
-          loadTvSignals(false),
-        ]);
-        const needsKey = pairs.some((p) => !p.key);
-        const ikMap = needsKey
-          ? (await loadPortalBase(false))?.instrument_keys || {}
-          : {};
+        const pairs = (req.query.map || "").split(",").filter(Boolean).map(p => { const [sym, key = ""] = p.split("::"); return { sym, key }; });
+        const [cfg, tokState, tv] = await Promise.all([loadConfig(false), loadToken(), loadTvSignals(false)]);
+        const needsKey = pairs.some(p => !p.key);
+        const ikMap = needsKey ? ((await loadPortalBase(false))?.instrument_keys || {}) : {};
         for (const p of pairs) {
           if (!p.key) {
             const al = resolveSymAlias(p.sym);
             p.key = ikMap[p.sym] || ikMap[al] || "";
           }
         }
-        const q = {};
-        let src = "Yahoo Finance";
+        const q = {}; let src = "Yahoo Finance";
         if (cfg.data_source_pref !== "YAHOO" && tokState.token) {
-          const uq = await upQuotesFull(
-            pairs.filter((x) => x.key).map((x) => x.key),
-            tokState.token
-          );
+          const uq = await upQuotesFull(pairs.filter(x => x.key).map(x => x.key), tokState.token);
           if (Object.keys(uq).length) src = "Upstox API V3";
-          for (const p of pairs)
-            if (p.key && uq[p.key])
-              q[p.sym] = {
-                ltp: uq[p.key].ltp,
-                chg_pct: uq[p.key].chg_pct,
-                vol: uq[p.key].vol,
-              };
+          for (const p of pairs) if (p.key && uq[p.key]) q[p.sym] = { ltp: uq[p.key].ltp, chg_pct: uq[p.key].chg_pct, vol: uq[p.key].vol };
         }
-        const miss = pairs.filter((x) => !q[x.sym]).map((x) => x.sym);
-        if (miss.length && cfg.data_source_pref !== "UPSTOX")
-          Object.assign(q, await yfQuotes(miss));
-        return res
-          .status(200)
-          .json({
-            quotes: q,
-            source: src,
-            tick_ist: istNow().display,
-            config_version: cfg.config_version || 1,
-            tv_ver: tv.ver || 0,
-          });
+        const miss = pairs.filter(x => !q[x.sym]).map(x => x.sym);
+        if (miss.length && cfg.data_source_pref !== "UPSTOX") Object.assign(q, await yfQuotes(miss));
+        return res.status(200).json({ quotes: q, source: src, tick_ist: istNow().display, config_version: cfg.config_version || 1, tv_ver: tv.ver || 0 });
       }
       return res.status(400).json({ error: "Bad GET action" });
     }
