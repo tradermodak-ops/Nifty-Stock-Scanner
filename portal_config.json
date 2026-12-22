@@ -1,5 +1,5 @@
 {
-  "config_version": 1797936572337,
+  "config_version": 1797936664034,
   "sentiment_mode": "AUTO",
   "top_sectors": 5,
   "min_rvol": 3,
@@ -23,8 +23,8 @@
   "live_5s_default": true,
   "data_source_pref": "AUTO",
   "notice_enabled": false,
-  "notice_text": "",
-  "notice_type": "INFO",
+  "notice_text": "This Portal Is Now Fully Operational",
+  "notice_type": "ALERT",
   "strategies": {
     "red_bar": {
       "enabled": true,
