@@ -1,5 +1,5 @@
 {
-  "config_version": 1797946844910,
+  "config_version": 1797948688386,
   "sentiment_mode": "AUTO",
   "top_sectors": 5,
   "min_rvol": 3,
@@ -126,13 +126,13 @@
   "trial_require_tg_otp": true,
   "coupons": [
     {
-      "id": "cpn_welcome",
-      "code": "WELCOME100",
-      "type": "FLAT",
+      "id": "cpn_mxys7bdb",
+      "code": "OFFER100",
+      "type": "PCT",
       "value": 100,
-      "min_amount": 400,
-      "expiry": "",
-      "active": false
+      "min_amount": 0,
+      "expiry": "2026-12-31",
+      "active": true
     }
   ],
   "ai_ml_enabled": true,
