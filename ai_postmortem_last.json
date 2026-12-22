@@ -1,22 +1,72 @@
 {
   "ok": true,
-  "generated_at_ist": "22-Dec-2026 01:58 PM IST",
-  "engine": "Gemini AI (gemini-3.8-flash)",
+  "generated_at_ist": "22-Dec-2026 08:44 PM IST",
+  "engine": "Quantitative Fallback",
   "gemini_connected": true,
-  "lookback_days": 1,
-  "market_scope": "ALL",
+  "lookback_days": 7,
+  "market_scope": "NSE",
   "lang": "BN",
   "stats": {
-    "market_scope": "ALL",
-    "lookback_days": 1,
-    "total_signals": 258,
-    "closed_trades": 147,
-    "tp_hits": 74,
-    "sl_hits": 46,
-    "win_rate_pct": 61.7,
-    "near_miss_sl_count": 10,
-    "avg_max_r_on_sl": 0.36,
+    "market_scope": "NSE",
+    "lookback_days": 7,
+    "total_signals": 477,
+    "closed_trades": 370,
+    "tp_hits": 113,
+    "sl_hits": 149,
+    "win_rate_pct": 43.1,
+    "near_miss_sl_count": 27,
+    "avg_max_r_on_sl": 0.42,
     "recent_sl_samples": [
+      {
+        "date": "22-Dec-2026",
+        "time": "22-Dec 13:10",
+        "sym": "MIDCAP NIFTY 14300 CE",
+        "sector": "MIDCAP NIFTY",
+        "side": "SELL",
+        "adx": "53.4",
+        "rvol": "",
+        "max_move": "0.1"
+      },
+      {
+        "date": "22-Dec-2026",
+        "time": "22-Dec 14:20",
+        "sym": "BANK NIFTY 62700 CE",
+        "sector": "BANK NIFTY",
+        "side": "SELL",
+        "adx": "36.9",
+        "rvol": "",
+        "max_move": "0.0"
+      },
+      {
+        "date": "22-Dec-2026",
+        "time": "22-Dec 14:10",
+        "sym": "FIN NIFTY 28300 PE",
+        "sector": "FIN NIFTY",
+        "side": "SELL",
+        "adx": "35.4",
+        "rvol": "",
+        "max_move": "3.3"
+      },
+      {
+        "date": "22-Dec-2026",
+        "time": "22-Dec 13:10",
+        "sym": "MIDCAP NIFTY 14275 CE",
+        "sector": "MIDCAP NIFTY",
+        "side": "SELL",
+        "adx": "59.6",
+        "rvol": "",
+        "max_move": "1.3"
+      },
+      {
+        "date": "22-Dec-2026",
+        "time": "22-Dec 14:20",
+        "sym": "BANK NIFTY 62600 CE",
+        "sector": "BANK NIFTY",
+        "side": "SELL",
+        "adx": "36.6",
+        "rvol": "",
+        "max_move": "0.0"
+      },
       {
         "date": "22-Dec-2026",
         "time": "22-Dec 13:10",
@@ -26,26 +76,6 @@
         "adx": "59.1",
         "rvol": "",
         "max_move": "0.15"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 13:30",
-        "sym": "GOLD 124000 PE (MCX)",
-        "sector": "GOLD (MCX)",
-        "side": "BUY",
-        "adx": "13.3",
-        "rvol": "",
-        "max_move": "34.0"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 13:30",
-        "sym": "NATURALGAS 335 PE (MCX)",
-        "sector": "NATURALGAS (MCX)",
-        "side": "SELL",
-        "adx": "44.4",
-        "rvol": "",
-        "max_move": "0.5"
       },
       {
         "date": "22-Dec-2026",
@@ -69,75 +99,45 @@
       },
       {
         "date": "22-Dec-2026",
-        "time": "22-Dec 11:05",
-        "sym": "NATURALGAS 340 PE (MCX)",
-        "sector": "NATURALGAS (MCX)",
-        "side": "BUY",
-        "adx": "20.5",
+        "time": "22-Dec 10:35",
+        "sym": "MIDCAP NIFTY 14225 CE",
+        "sector": "MIDCAP NIFTY",
+        "side": "SELL",
+        "adx": "80.7",
         "rvol": "",
         "max_move": "0.0"
       },
       {
         "date": "22-Dec-2026",
         "time": "22-Dec 10:55",
-        "sym": "CRUDEOILM 7600 PE (MCX)",
-        "sector": "CRUDEOILM (MCX)",
-        "side": "BUY",
-        "adx": "11.1",
-        "rvol": "",
-        "max_move": "0.35"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 09:35",
-        "sym": "CRUDEOILM 7600 CE (MCX)",
-        "sector": "CRUDEOILM (MCX)",
+        "sym": "NIFTY 50",
+        "sector": "Index",
         "side": "SELL",
-        "adx": "9.1",
+        "adx": "27.3",
         "rvol": "",
-        "max_move": "0.0"
+        "max_move": "2.3"
       },
       {
         "date": "22-Dec-2026",
-        "time": "22-Dec 11:00",
-        "sym": "CRUDEOIL 7600 PE (MCX)",
-        "sector": "CRUDEOIL (MCX)",
+        "time": "22-Dec 10:55",
+        "sym": "NIFTY IT",
+        "sector": "Index",
         "side": "SELL",
-        "adx": "11.2",
+        "adx": "24.2",
         "rvol": "",
-        "max_move": "1.0"
+        "max_move": "37.55"
       },
       {
         "date": "22-Dec-2026",
-        "time": "22-Dec 11:55",
-        "sym": "GOLD 124000 PE (MCX)",
-        "sector": "GOLD (MCX)",
-        "side": "BUY",
-        "adx": "16.4",
-        "rvol": "",
-        "max_move": "12.5"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 11:05",
-        "sym": "NATURALGAS 330 PE (MCX)",
-        "sector": "NATURALGAS (MCX)",
-        "side": "BUY",
-        "adx": "19.6",
-        "rvol": "",
-        "max_move": "0.05"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 11:05",
-        "sym": "GOLD 124000 CE (MCX)",
-        "sector": "GOLD (MCX)",
+        "time": "22-Dec 10:10",
+        "sym": "BANKNIFTY FUT",
+        "sector": "Index Future",
         "side": "SELL",
-        "adx": "48.5",
+        "adx": "42.5",
         "rvol": "",
-        "max_move": "28.0"
+        "max_move": "5.0"
       }
     ]
   },
-  "report": "### 1. Top SL Causes\n- **চরম ADX অসঙ্গতি:** ADX < ২০ (CRUDEOIL ও GOLD-এ ৯–১৬) থাকায় রেঞ্জবাউন্ড মার্কেটে ফেঁসে যাওয়া এবং ADX > ৬০–৭৯ (BANK NIFTY ও MIDCAP)-এ মোমেন্টাম exhaustion-এর মুখে রিভার্সাল SL হিট হয়েছে।\n- **দুর্বল সেক্টর ও সময়:** Financial Services (WR ৩০.৭%) এবং Private Bank (WR ২৫.৮%)-এ ভারী ড্র-ডাউন হয়েছে। এছাড়া ১৩:৩০–১৫:৩০ (WR ৩৭.২%) টাইম-স্লটে ফেকআউটের কারণে সর্বাধিক লোকসান হয়েছে।\n\n### 2. Near-Miss & TP1 Audit\n- **Near-Miss প্রবণতা:** মোট ট্রেডে ১৭.৯% (আজ ১০টি) Near-Miss রেকর্ড হয়েছে।\n- **Avg Max R ব্যর্থতা:** SL হওয়া ট্রেডগুলো গড়ে +০.৩৬R থেকে +০.৪১R পর্যন্ত পক্ষে গিয়েছিল। দ্রুত ট্রেইলিং না করায় প্রফিটে থাকা ট্রেডগুলো পরবর্তীতে সম্পূর্ণ SL-এ পরিণত হয়েছে।\n\n### 3. Parameter Suggestions\n- **ADX ফিল্টারিং:** ADX সীমা ২২ থেকে ৫৫-এর মধ্যে লক করুন; চরম মান (< ২০ এবং > ৬০) সম্পূর্ণ বাদ দিন।\n- **RVOL কনফার্মেশন:** ভলিউম নিশ্চিত করতে শক্তিশালী RVOL থ্রেশহোল্ড (> ১.৫) বাধ্যতামূলক করুন।\n- **TP1 ও রিক্স ম্যানেজমেন্ট:** প্রস্তাবিত TP1 RR ২.০ কার্যকর করুন এবং ফেভারিট মুভ +০.৫০R ছাড়ালেই স্টপ সরাসরি BE-তে ট্রেইল করুন।\n\n### 4. Next Session Rules\n- **ঝুঁকিপূর্ণ স্লট পরিহার:** ১৩:৩০–১৫:৩০ সময়ে সাইজিং ৫০% হ্রাস করুন অথবা নতুন এন্ট্রি স্থগিত রাখুন।\n- **হাই-প্রবাবিলিটি সেক্টর নির্বাচন:** Financial Services এড়িয়ে চলুন;"
+  "report": "### SL পোস্ট-মর্টেম — NSE Only (গত 7 দিন)\n- **ক্লোজড ট্রেড:** 370 | **TP:** 113 | **SL:** 149 | **Win Rate:** 43.1%\n- **Near-Miss SL (>=0.75R):** 27 | **SL-এ Avg Max R:** 0.42R"
 }
