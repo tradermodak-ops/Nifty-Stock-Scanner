@@ -1,5 +1,5 @@
 {
-  "config_version": 1797916458434,
+  "config_version": 1797936544682,
   "sentiment_mode": "AUTO",
   "top_sectors": 5,
   "min_rvol": 3,
@@ -8,7 +8,7 @@
   "early_be_rr": 1,
   "nse_tp1_rr": 2,
   "nse_early_be_rr": 1,
-  "mcx_tp1_rr": 1.5,
+  "mcx_tp1_rr": 2,
   "mcx_early_be_rr": 1,
   "link_sectors": true,
   "nse_open": "09:15",
