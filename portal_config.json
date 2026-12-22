@@ -1,5 +1,5 @@
 {
-  "config_version": 1797879297449,
+  "config_version": 1797916458434,
   "sentiment_mode": "AUTO",
   "top_sectors": 5,
   "min_rvol": 3,
@@ -21,7 +21,7 @@
   "send_eod_summary": true,
   "default_audio_alert": true,
   "live_5s_default": true,
-  "data_source_pref": "UPSTOX",
+  "data_source_pref": "AUTO",
   "notice_enabled": false,
   "notice_text": "",
   "notice_type": "INFO",
