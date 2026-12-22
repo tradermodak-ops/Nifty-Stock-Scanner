@@ -1,143 +1,143 @@
 {
   "ok": true,
-  "generated_at_ist": "22-Dec-2026 08:48 PM IST",
+  "generated_at_ist": "22-Dec-2026 11:04 PM IST",
   "engine": "Quantitative Fallback",
   "gemini_connected": true,
-  "lookback_days": 1,
-  "market_scope": "NSE",
+  "lookback_days": 7,
+  "market_scope": "ALL",
   "lang": "BN",
   "stats": {
-    "market_scope": "NSE",
-    "lookback_days": 1,
-    "total_signals": 167,
-    "closed_trades": 93,
-    "tp_hits": 43,
-    "sl_hits": 33,
-    "win_rate_pct": 56.6,
-    "near_miss_sl_count": 8,
-    "avg_max_r_on_sl": 0.37,
+    "market_scope": "ALL",
+    "lookback_days": 7,
+    "total_signals": 693,
+    "closed_trades": 525,
+    "tp_hits": 181,
+    "sl_hits": 191,
+    "win_rate_pct": 48.7,
+    "near_miss_sl_count": 33,
+    "avg_max_r_on_sl": 0.41,
     "recent_sl_samples": [
       {
         "date": "22-Dec-2026",
-        "time": "22-Dec 13:10",
-        "sym": "MIDCAP NIFTY 14300 CE",
-        "sector": "MIDCAP NIFTY",
+        "time": "22-Dec 11:30",
+        "sym": "GOLD 125000 PE (MCX)",
+        "sector": "GOLD (MCX)",
         "side": "SELL",
-        "adx": "53.4",
-        "rvol": "",
-        "max_move": "0.1"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 14:20",
-        "sym": "BANK NIFTY 62700 CE",
-        "sector": "BANK NIFTY",
-        "side": "SELL",
-        "adx": "36.9",
+        "adx": "23.0",
         "rvol": "",
         "max_move": "0.0"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 14:10",
-        "sym": "FIN NIFTY 28300 PE",
-        "sector": "FIN NIFTY",
-        "side": "SELL",
-        "adx": "35.4",
-        "rvol": "",
-        "max_move": "3.3"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 13:10",
-        "sym": "MIDCAP NIFTY 14275 CE",
-        "sector": "MIDCAP NIFTY",
-        "side": "SELL",
-        "adx": "59.6",
-        "rvol": "",
-        "max_move": "1.3"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 14:20",
-        "sym": "BANK NIFTY 62600 CE",
-        "sector": "BANK NIFTY",
-        "side": "SELL",
-        "adx": "36.6",
-        "rvol": "",
-        "max_move": "0.0"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 13:10",
-        "sym": "MIDCAP NIFTY 14225 CE",
-        "sector": "MIDCAP NIFTY",
-        "side": "SELL",
-        "adx": "59.1",
-        "rvol": "",
-        "max_move": "0.15"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 13:10",
-        "sym": "MIDCAP NIFTY 14175 CE",
-        "sector": "MIDCAP NIFTY",
-        "side": "SELL",
-        "adx": "68.3",
-        "rvol": "",
-        "max_move": "3.0"
       },
       {
         "date": "22-Dec-2026",
         "time": "22-Dec 10:35",
-        "sym": "BANK NIFTY 61800 CE",
-        "sector": "BANK NIFTY",
+        "sym": "GOLD 125000 CE (MCX)",
+        "sector": "GOLD (MCX)",
         "side": "SELL",
-        "adx": "79.3",
+        "adx": "49.8",
+        "rvol": "",
+        "max_move": "0.0"
+      },
+      {
+        "date": "22-Dec-2026",
+        "time": "22-Dec 14:30",
+        "sym": "GOLDM 124000 PE (MCX)",
+        "sector": "GOLDM (MCX)",
+        "side": "SELL",
+        "adx": "17.1",
+        "rvol": "",
+        "max_move": "24.5"
+      },
+      {
+        "date": "22-Dec-2026",
+        "time": "22-Dec 10:35",
+        "sym": "GOLDM 124000 CE (MCX)",
+        "sector": "GOLDM (MCX)",
+        "side": "SELL",
+        "adx": "52.5",
+        "rvol": "",
+        "max_move": "0.0"
+      },
+      {
+        "date": "22-Dec-2026",
+        "time": "22-Dec 10:35",
+        "sym": "GOLDM 124000 PE (MCX)",
+        "sector": "GOLDM (MCX)",
+        "side": "BUY",
+        "adx": "37.2",
+        "rvol": "",
+        "max_move": "0.0"
+      },
+      {
+        "date": "22-Dec-2026",
+        "time": "22-Dec 11:00",
+        "sym": "CRUDEOIL 7850 CE (MCX)",
+        "sector": "CRUDEOIL (MCX)",
+        "side": "BUY",
+        "adx": "11.4",
+        "rvol": "",
+        "max_move": "0.0"
+      },
+      {
+        "date": "22-Dec-2026",
+        "time": "22-Dec 11:10",
+        "sym": "CRUDEOILM 7800 PE (MCX)",
+        "sector": "CRUDEOILM (MCX)",
+        "side": "BUY",
+        "adx": "12.4",
+        "rvol": "",
+        "max_move": "0.2"
+      },
+      {
+        "date": "22-Dec-2026",
+        "time": "22-Dec 10:40",
+        "sym": "CRUDEOILM 7800 CE (MCX)",
+        "sector": "CRUDEOILM (MCX)",
+        "side": "BUY",
+        "adx": "17.0",
+        "rvol": "",
+        "max_move": "0.0"
+      },
+      {
+        "date": "22-Dec-2026",
+        "time": "22-Dec 10:30",
+        "sym": "CRUDEOIL 7800 CE (MCX)",
+        "sector": "CRUDEOIL (MCX)",
+        "side": "BUY",
+        "adx": "14.8",
+        "rvol": "",
+        "max_move": "0.0"
+      },
+      {
+        "date": "22-Dec-2026",
+        "time": "22-Dec 10:20",
+        "sym": "CRUDEOIL 7800 CE (MCX)",
+        "sector": "CRUDEOIL (MCX)",
+        "side": "BUY",
+        "adx": "13.2",
         "rvol": "",
         "max_move": "2.9"
       },
       {
         "date": "22-Dec-2026",
+        "time": "22-Dec 13:30",
+        "sym": "GOLDM 122500 PE (MCX)",
+        "sector": "GOLDM (MCX)",
+        "side": "BUY",
+        "adx": "9.6",
+        "rvol": "",
+        "max_move": "14.0"
+      },
+      {
+        "date": "22-Dec-2026",
         "time": "22-Dec 10:35",
-        "sym": "MIDCAP NIFTY 14225 CE",
-        "sector": "MIDCAP NIFTY",
+        "sym": "GOLDM 122500 CE (MCX)",
+        "sector": "GOLDM (MCX)",
         "side": "SELL",
-        "adx": "80.7",
+        "adx": "63.6",
         "rvol": "",
         "max_move": "0.0"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 10:55",
-        "sym": "NIFTY 50",
-        "sector": "Index",
-        "side": "SELL",
-        "adx": "27.3",
-        "rvol": "",
-        "max_move": "2.3"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 10:55",
-        "sym": "NIFTY IT",
-        "sector": "Index",
-        "side": "SELL",
-        "adx": "24.2",
-        "rvol": "",
-        "max_move": "37.55"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 10:10",
-        "sym": "BANKNIFTY FUT",
-        "sector": "Index Future",
-        "side": "SELL",
-        "adx": "42.5",
-        "rvol": "",
-        "max_move": "5.0"
       }
     ]
   },
-  "report": "### SL পোস্ট-মর্টেম — NSE Only (গত 1 দিন)\n- **ক্লোজড ট্রেড:** 93 | **TP:** 43 | **SL:** 33 | **Win Rate:** 56.6%\n- **Near-Miss SL (>=0.75R):** 8 | **SL-এ Avg Max R:** 0.37R"
+  "report": "### SL পোস্ট-মর্টেম — All Markets (গত 7 দিন)\n- **ক্লোজড ট্রেড:** 525 | **TP:** 181 | **SL:** 191 | **Win Rate:** 48.7%\n- **Near-Miss SL (>=0.75R):** 33 | **SL-এ Avg Max R:** 0.41R"
 }
