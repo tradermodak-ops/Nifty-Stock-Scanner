@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MoneyFlow 3D Portal v22.7 — Clean-Sync Audited Scanner Engine
+MoneyFlow 3D Portal v22.8 — High-Speed & Closed-Candle Audited Scanner Engine
 Upgrades in v22.7:
 - CLI synced with auto_scan.yml (`--mode scan_5m|scan_1h_nse`, `--force`)
 - Market-hours guard (skips off-hours runs; MCX evening runs skip NSE equity fetches)
@@ -48,7 +48,7 @@ except Exception:
     Fernet = None
 
 # ==================== CONSTANTS & PATHS ====================
-VERSION = "22.7"
+VERSION = "22.8"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TG_TOKEN         = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -62,8 +62,10 @@ TOKEN_VAULT_FILE = "upstox_token.enc"
 JOURNAL_FILE     = "trade_journal.csv"
 SWING_STATE_FILE = "swing_active_trades.json"
 OI_STATE_FILE    = "oi_intraday_state.json"
-AVG_VOL_FILE     = "avg_vol_20d.json"
-EOD_STATE_FILE   = "eod_state.json"
+AVG_VOL_FILE           = "avg_vol_20d.json"
+EOD_STATE_FILE         = "eod_state.json"
+INSTRUMENTS_CACHE_FILE = "instruments_today.json"
+HIST_5M_CACHE_FILE     = "hist_5m_cache.json"
 
 JOURNAL_COLUMNS = [
     "Signal_ID","Date_IST","Candle_Time_IST","Logged_At_IST","Timeframe","Type","Sector","Symbol","Side",
@@ -326,10 +328,13 @@ def safe_load_json(path, default):
     except Exception:
         return default
 
-def safe_save_json(path, obj):
+def safe_save_json(path, obj, compact=False):
     tmp = f"{path}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(obj, f, indent=2, ensure_ascii=False)
+        if compact:
+            json.dump(obj, f, separators=(",", ":"), ensure_ascii=False)
+        else:
+            json.dump(obj, f, indent=2, ensure_ascii=False)
     os.replace(tmp, path)
 
 def http_get_json(url, headers=None, timeout=14, retries=4):
@@ -474,13 +479,40 @@ def _record_err(health, msg):
         errs.append(str(msg)[:160])
 
 # ==================== UPSTOX MASTER & CANDLE FETCHERS ====================
-def load_upstox_instruments(token, health):
+def load_upstox_instruments(token, health, force_refresh=False):
     nse_eq, nse_fut, mcx_fut, fno_symbols = {}, {}, {}, set()
     oc_expiries, mcx_opt_underlyings, mcx_opt_contracts = {}, {}, {}
     if not token:
         return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts
 
-    today_ms = int(now_ist().replace(hour=0, minute=0, second=0, microsecond=0).timestamp() * 1000)
+    today_dt = now_ist()
+    today_iso = today_dt.strftime("%Y-%m-%d")
+    if not force_refresh:
+        cached = safe_load_json(INSTRUMENTS_CACHE_FILE, {})
+        if (
+            isinstance(cached, dict)
+            and cached.get("date_ist") == today_iso
+            and isinstance(cached.get("nse_eq"), dict)
+            and len(cached["nse_eq"]) >= 100
+            and isinstance(cached.get("fno_symbols"), list)
+            and isinstance(cached.get("mcx_fut"), dict)
+        ):
+            if health is not None:
+                health["inst_cache_hit"] = True
+            print(f"[Cache] Loaded {INSTRUMENTS_CACHE_FILE} for {today_iso} ({len(cached['nse_eq'])} NSE F&O stocks)")
+            return (
+                cached["nse_eq"],
+                cached.get("nse_fut") or {},
+                cached["mcx_fut"],
+                set(cached["fno_symbols"]),
+                cached.get("oc_expiries") or {},
+                cached.get("mcx_opt_underlyings") or {},
+                cached.get("mcx_opt_contracts") or {},
+            )
+
+    if health is not None:
+        health["inst_cache_hit"] = False
+    today_ms = int(today_dt.replace(hour=0, minute=0, second=0, microsecond=0).timestamp() * 1000)
 
     def fetch_gz_json(url):
         for attempt in range(3):
@@ -585,6 +617,19 @@ def load_upstox_instruments(token, health):
                 for r in near_opts
             ]
 
+    if len(nse_eq) >= 100:
+        safe_save_json(INSTRUMENTS_CACHE_FILE, {
+            "date_ist": today_iso,
+            "nse_eq": nse_eq,
+            "nse_fut": nse_fut,
+            "mcx_fut": mcx_fut,
+            "fno_symbols": sorted(fno_symbols),
+            "oc_expiries": oc_expiries,
+            "mcx_opt_underlyings": mcx_opt_underlyings,
+            "mcx_opt_contracts": mcx_opt_contracts,
+        }, compact=True)
+        print(f"[Cache] Saved {INSTRUMENTS_CACHE_FILE} for {today_iso} ({len(nse_eq)} NSE F&O stocks)")
+
     return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts
 
 def _candles_to_df(candles):
@@ -601,21 +646,89 @@ def _candles_to_df(candles):
     df["Time"] = pd.to_datetime(df["Time"], utc=True).dt.tz_convert(IST)
     return df.sort_values("Time").drop_duplicates(subset=["Time"], keep="last").set_index("Time")
 
-def fetch_candles_upstox(ikey, token, interval="5m", days_back=6):
-    if not token or not ikey:
+def _df_to_compact_bars(df, max_bars=35):
+    if df is None or df.empty:
+        return []
+    sub = df.tail(max_bars)
+    out = []
+    for ts, r in sub.iterrows():
+        out.append([
+            int(ts.timestamp()),
+            round(float(r["Open"]), 2),
+            round(float(r["High"]), 2),
+            round(float(r["Low"]), 2),
+            round(float(r["Close"]), 2),
+            int(round(float(r["Volume"]))),
+        ])
+    return out
+
+def _compact_bars_to_df(bars):
+    if not bars:
         return pd.DataFrame()
+    rows = []
+    for b in bars:
+        if len(b) < 6:
+            continue
+        rows.append((datetime.fromtimestamp(int(b[0]), IST), float(b[1]), float(b[2]), float(b[3]), float(b[4]), float(b[5])))
+    if not rows:
+        return pd.DataFrame()
+    return (
+        pd.DataFrame(rows, columns=["Time", "Open", "High", "Low", "Close", "Volume"])
+        .sort_values("Time").drop_duplicates(subset=["Time"], keep="last").set_index("Time")
+    )
+
+def load_hist_5m_cache(force_refresh=False):
+    today_iso = now_ist().strftime("%Y-%m-%d")
+    if force_refresh:
+        return {"date_ist": today_iso, "bars": {}}, False
+    cached = safe_load_json(HIST_5M_CACHE_FILE, {})
+    if isinstance(cached, dict) and cached.get("date_ist") == today_iso and isinstance(cached.get("bars"), dict) and len(cached["bars"]) >= 50:
+        return cached, True
+    return {"date_ist": today_iso, "bars": {}}, False
+
+def fetch_candles_upstox(ikey, token, interval="5m", days_back=6, prior_bars_cache=None, cache_key=None):
+    if not token or not ikey:
+        return pd.DataFrame(), False
     hdr = {"Accept": "application/json", "Authorization": f"Bearer {token}"}
-    today = now_ist().strftime("%Y-%m-%d")
-    frm = (now_ist() - timedelta(days=days_back)).strftime("%Y-%m-%d")
+    today_dt = now_ist()
+    today = today_dt.strftime("%Y-%m-%d")
+    today_date = today_dt.date()
+    frm = (today_dt - timedelta(days=days_back)).strftime("%Y-%m-%d")
     enc = requests.utils.quote(ikey, safe="")
     candles = []
+    used_intraday_only = False
+
     if interval == "5m":
+        cached_bars = prior_bars_cache.get(cache_key) if (isinstance(prior_bars_cache, dict) and cache_key) else None
+        if cached_bars and len(cached_bars) >= 15:
+            # Single-call intraday fast path (halves Upstox API usage!)
+            j2, _ = http_get_json(f"https://api.upstox.com/v3/historical-candle/intraday/{enc}/minutes/5", headers=hdr, timeout=14, retries=4)
+            intra_c = ((j2.get("data") or {}).get("candles") or []) if j2 else []
+            if intra_c:
+                df_prev = _compact_bars_to_df(cached_bars)
+                df_intra = _candles_to_df(intra_c)
+                merged = pd.concat([df_prev, df_intra]).sort_index()
+                merged = merged[~merged.index.duplicated(keep="last")]
+                return merged, True
+            # Fallback to historical-candle if intraday came back empty (e.g., holiday/off-hours)
+            j1, _ = http_get_json(f"https://api.upstox.com/v3/historical-candle/{enc}/minutes/5/{today}/{frm}", headers=hdr, timeout=14, retries=4)
+            if j1:
+                candles.extend((j1.get("data") or {}).get("candles") or [])
+            return _candles_to_df(candles), False
+
         j1, _ = http_get_json(f"https://api.upstox.com/v3/historical-candle/{enc}/minutes/5/{today}/{frm}", headers=hdr, timeout=14, retries=4)
         if j1:
             candles.extend((j1.get("data") or {}).get("candles") or [])
         j2, _ = http_get_json(f"https://api.upstox.com/v3/historical-candle/intraday/{enc}/minutes/5", headers=hdr, timeout=14, retries=4)
         if j2:
             candles.extend((j2.get("data") or {}).get("candles") or [])
+        df_all = _candles_to_df(candles)
+        if not df_all.empty and isinstance(prior_bars_cache, dict) and cache_key:
+            past_df = df_all[df_all.index.date < today_date]
+            if len(past_df) >= 15:
+                prior_bars_cache[cache_key] = _df_to_compact_bars(past_df, max_bars=35)
+        return df_all, used_intraday_only
+
     elif interval == "1d":
         j1, _ = http_get_json(f"https://api.upstox.com/v3/historical-candle/{enc}/days/1/{today}/{frm}", headers=hdr, timeout=16, retries=4)
         if j1:
@@ -623,7 +736,7 @@ def fetch_candles_upstox(ikey, token, interval="5m", days_back=6):
         j2, _ = http_get_json(f"https://api.upstox.com/v3/historical-candle/intraday/{enc}/days/1", headers=hdr, timeout=12, retries=4)
         if j2:
             candles.extend((j2.get("data") or {}).get("candles") or [])
-    return _candles_to_df(candles)
+    return _candles_to_df(candles), False
 
 def fetch_candles_yahoo(yf_sym, interval="5m", range_str="5d"):
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{requests.utils.quote(yf_sym, safe='')}?range={range_str}&interval={interval}"
@@ -655,10 +768,13 @@ def fetch_candles_yahoo(yf_sym, interval="5m", range_str="5d"):
         .sort_values("Time").drop_duplicates("Time", keep="last").set_index("Time")
     )
 
-def get_candles(symbol, ikey, token, pref="AUTO", interval="5m", days_back=6):
-    df, src = pd.DataFrame(), None
+def get_candles(symbol, ikey, token, pref="AUTO", interval="5m", days_back=6, prior_bars_cache=None, return_fast_flag=False):
+    df, src, fast_hit = pd.DataFrame(), None, False
     if pref != "YAHOO" and token and ikey:
-        df = fetch_candles_upstox(ikey, token, interval=interval, days_back=days_back)
+        df, fast_hit = fetch_candles_upstox(
+            ikey, token, interval=interval, days_back=days_back,
+            prior_bars_cache=prior_bars_cache, cache_key=symbol if interval == "5m" else None
+        )
         if not df.empty:
             src = "UPSTOX"
     if df.empty and pref != "UPSTOX" and "(MCX)" not in symbol and not any(x in symbol for x in (" CE", " PE", " FUT")):
@@ -666,6 +782,8 @@ def get_candles(symbol, ikey, token, pref="AUTO", interval="5m", days_back=6):
         df = fetch_candles_yahoo(yf_sym, interval=interval, range_str=("6mo" if interval == "1d" else "5d"))
         if not df.empty:
             src = "YAHOO"
+    if return_fast_flag:
+        return df, src, fast_hit
     return df, src
 
 # ==================== 20-DAY AVG VOLUME CACHE (TRUE TIME-ADJUSTED RVOL) ====================
@@ -1021,24 +1139,31 @@ def compute_setup_score(adx_v, rvol_val, asset_type, sector, side, top_bull, top
     grade = "A+" if score >= 82 else ("A" if score >= 70 else ("B" if score >= 56 else "C"))
     return score, grade
 
-def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_val, cfg, top_bull, top_bear, bull_pct=50.0):
+def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_val, cfg, top_bull, top_bear, bull_pct=50.0, now_dt=None):
     if df_5m.empty or len(df_5m) < 20:
         return []
 
+    now_dt = now_dt or now_ist()
     df = df_5m.copy()
     df["EMA5"] = calc_ema(df["Close"], 5)
     df["EMA10"] = calc_ema(df["Close"], 10)
     df["ADX"] = calc_adx(df, 14)
 
-    today_date = now_ist().date()
+    today_date = now_dt.date()
     today_df = df[df.index.date == today_date]
     if today_df.empty:
         last_date = df.index[-1].date()
         today_df = df[df.index.date == last_date]
-    if len(today_df) < 4:
+    if today_df.empty:
         return []
 
+    # Preserve live close price for display while running strategies ONLY on confirmed closed 5M candles
     ltp = round(float(today_df.iloc[-1]["Close"]), 2)
+    if today_df.index[-1].date() == today_date:
+        closed_cutoff = now_dt + timedelta(seconds=2)
+        today_df = today_df[today_df.index + timedelta(minutes=5) <= closed_cutoff]
+    if len(today_df) < 4:
+        return []
     strats = cfg.get("strategies", DEFAULT_STRATEGIES)
     mkt_tag = "MCX" if is_mcx else "NSE"
     out_signals = []
@@ -1390,7 +1515,7 @@ def calc_max_pain(strike_oi_list):
             best_strike = cand
     return best_strike
 
-def _fetch_mcx_oc_from_quotes(ukey, contracts, hdr):
+def _fetch_mcx_oc_from_quotes(ukey, contracts, hdr, sym_state=None):
     if not ukey or not contracts:
         return []
     # Fetch spot price from underlying future quote
@@ -1440,11 +1565,18 @@ def _fetch_mcx_oc_from_quotes(ukey, contracts, hdr):
         q = qmap.get(c["ikey"]) or {}
         ltp = float(q.get("last_price") or 0.0)
         oi = float(q.get("oi") or 0.0)
+        oi_day_hi = float(q.get("oi_day_high") or 0.0)
         if ltp > 0 or oi > 0:
             has_live_data = True
+        # Anchor ΔOI to today's opening OI in oi_intraday_state.json so quote fallback tracks real intraday build-up/unwinding
+        sk = str(int(k) if k.is_integer() else k)
+        st_rec = (sym_state or {}).get(sk) if isinstance(sym_state, dict) else None
+        open_key = "ce_open_oi" if c["type"] == "CE" else "pe_open_oi"
+        saved_open = float(st_rec.get(open_key) or 0.0) if isinstance(st_rec, dict) else 0.0
+        base_prev_oi = saved_open if saved_open > 0 else oi
         opt_obj = {
             "instrument_key": c["ikey"],
-            "market_data": {"ltp": ltp, "oi": oi, "prev_oi": oi},
+            "market_data": {"ltp": ltp, "oi": oi, "prev_oi": base_prev_oi, "oi_day_high": oi_day_hi},
             "option_greeks": {}
         }
         if c["type"] == "CE":
@@ -1479,8 +1611,11 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
         url = f"https://api.upstox.com/v2/option/chain?instrument_key={enc_key}&expiry_date={exp}"
         j, err = http_get_json(url, headers=hdr, timeout=14, retries=3)
         rows = (j.get("data") or []) if j else []
+        sym_state = state_data.setdefault(disp, {})
+        used_quote_fallback = False
         if not rows and is_mcx and mcx_opt_contracts.get(disp):
-            rows = _fetch_mcx_oc_from_quotes(ukey, mcx_opt_contracts[disp], hdr)
+            rows = _fetch_mcx_oc_from_quotes(ukey, mcx_opt_contracts[disp], hdr, sym_state=sym_state)
+            used_quote_fallback = bool(rows)
         if not rows:
             if not is_mcx:
                 _record_err(health, f"OC {disp} ({exp}): {err or 'empty chain'}")
@@ -1488,7 +1623,6 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
 
         spot = float(rows[0].get("underlying_spot_price") or 0.0)
         parsed, strike_pain_in = [], []
-        sym_state = state_data.setdefault(disp, {})
 
         for it in rows:
             strike = float(it.get("strike_price") or 0.0)
@@ -1518,13 +1652,22 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
 
             sk = str(int(strike) if strike.is_integer() else strike)
             st_rec = sym_state.get(sk)
+            ce_day_hi = float(cm.get("oi_day_high") or 0.0)
+            pe_day_hi = float(pm.get("oi_day_high") or 0.0)
             if not isinstance(st_rec, dict):
-                st_rec = {"ce_open_oi": ce_oi, "ce_peak_oi": ce_oi, "pe_open_oi": pe_oi, "pe_peak_oi": pe_oi}
+                st_rec = {
+                    "ce_open_oi": ce_oi,
+                    "ce_peak_oi": max(ce_oi, ce_day_hi),
+                    "pe_open_oi": pe_oi,
+                    "pe_peak_oi": max(pe_oi, pe_day_hi),
+                }
             else:
-                if ce_oi > float(st_rec.get("ce_peak_oi") or 0.0):
-                    st_rec["ce_peak_oi"] = ce_oi
-                if pe_oi > float(st_rec.get("pe_peak_oi") or 0.0):
-                    st_rec["pe_peak_oi"] = pe_oi
+                ce_cand_pk = max(ce_oi, ce_day_hi)
+                pe_cand_pk = max(pe_oi, pe_day_hi)
+                if ce_cand_pk > float(st_rec.get("ce_peak_oi") or 0.0):
+                    st_rec["ce_peak_oi"] = ce_cand_pk
+                if pe_cand_pk > float(st_rec.get("pe_peak_oi") or 0.0):
+                    st_rec["pe_peak_oi"] = pe_cand_pk
                 if float(st_rec.get("ce_open_oi") or 0.0) <= 0 and ce_oi > 0:
                     st_rec["ce_open_oi"] = ce_oi
                 if float(st_rec.get("pe_open_oi") or 0.0) <= 0 and pe_oi > 0:
@@ -1628,6 +1771,7 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
             "put_unwinding": put_unwind,
             "trap_alert": trap_alert,
             "trap_note": trap_note,
+            "delta_oi_basis": "intraday_open" if used_quote_fallback else "prev_day",
             "timestamp_ist": ts_lbl,
             "strikes": win,
         }
@@ -2157,7 +2301,8 @@ def main():
         "token_active": bool(token), "nse_active": nse_active, "mcx_active": mcx_active,
         "forced": bool(args.force), "nse_eq_fetched": 0, "nse_eq_failed": 0,
         "upstox_hits": 0, "yahoo_hits": 0, "oc_count": 0, "mcx_oc_count": 0,
-        "errors_sample": [], "skipped_off_hours": False, "duration_sec": 0.0,
+        "inst_cache_hit": False, "hist_cache_hit": False, "intraday_only_hits": 0,
+        "closed_candle_cutoff": "", "errors_sample": [], "skipped_off_hours": False, "duration_sec": 0.0,
     }
 
     if not args.force and args.mode == "scan_5m" and prev_portal.get("ready") and not (nse_active or mcx_active):
@@ -2165,7 +2310,7 @@ def main():
         return
 
     print(f"[MoneyFlow v{VERSION}] Mode={args.mode} | Source={pref} | Token={'ON' if token else 'OFF'} | NSE={nse_active} | MCX={mcx_active} | Force={args.force}")
-    nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts = load_upstox_instruments(token, health)
+    nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts = load_upstox_instruments(token, health, force_refresh=args.force)
     if not fno_symbols:
         fno_symbols = set(STOCK_TO_SECTOR.keys()) - EXCLUDED_FNO_TOKENS
 
@@ -2229,6 +2374,7 @@ def main():
         payload = {
             **prev_portal,
             "version": VERSION, "ready": True, "updated_at_ist": fmt_ist_full(),
+            "updated_ms": int(time.time() * 1000),
             "date_iso": now_dt.strftime("%Y-%m-%d"), "signals_1h": signals_1h,
             "option_chain_bias": oc_bias, "instrument_keys": instrument_keys,
             "mcx_ticker_symbols": [d for d, _ in MCX_TARGETS],
@@ -2240,22 +2386,36 @@ def main():
 
     run_nse_heavy = bool(args.force or nse_active or not prev_portal.get("stock_flows"))
     today_iso = now_dt.strftime("%Y-%m-%d")
+    hist_5m_obj, hist_cache_hit = load_hist_5m_cache(force_refresh=args.force)
+    prior_bars_cache = hist_5m_obj.setdefault("bars", {})
+    prior_bars_start_len = len(prior_bars_cache)
+    health["hist_cache_hit"] = bool(hist_cache_hit)
+
+    # Calculate latest confirmed closed 5M candle label for Admin health verification
+    last_closed_min = (now_dt.minute // 5) * 5 - 5
+    last_closed_dt = now_dt.replace(minute=0, second=0, microsecond=0) + timedelta(minutes=last_closed_min)
+    health["closed_candle_cutoff"] = last_closed_dt.strftime("%H:%M IST")
 
     if run_nse_heavy:
         avg_vol_20d = load_or_refresh_avg_vol_20d(fno_symbols, nse_eq, token, pref, force_refresh=args.force)
         eq_df_map = {}
         def _fetch_eq(sym):
-            df, src = get_candles(sym, nse_eq.get(sym, ""), token, pref=pref, interval="5m", days_back=6)
-            return sym, df, src
+            df, src, fast_hit = get_candles(
+                sym, nse_eq.get(sym, ""), token, pref=pref, interval="5m", days_back=6,
+                prior_bars_cache=prior_bars_cache, return_fast_flag=True
+            )
+            return sym, df, src, fast_hit
 
         missing_syms = []
         with ThreadPoolExecutor(max_workers=5) as ex:
             for fut in as_completed([ex.submit(_fetch_eq, s) for s in sorted(fno_symbols)]):
                 try:
-                    sym, df, src = fut.result()
+                    sym, df, src, fast_hit = fut.result()
                     if not df.empty:
                         eq_df_map[sym] = df
                         health["nse_eq_fetched"] += 1
+                        if fast_hit:
+                            health["intraday_only_hits"] += 1
                         if src == "UPSTOX":
                             health["upstox_hits"] += 1
                         elif src == "YAHOO":
@@ -2270,10 +2430,12 @@ def main():
             with ThreadPoolExecutor(max_workers=3) as ex:
                 for fut in as_completed([ex.submit(_fetch_eq, s) for s in missing_syms]):
                     try:
-                        sym, df, src = fut.result()
+                        sym, df, src, fast_hit = fut.result()
                         if not df.empty:
                             eq_df_map[sym] = df
                             health["nse_eq_fetched"] += 1
+                            if fast_hit:
+                                health["intraday_only_hits"] += 1
                             if src == "UPSTOX":
                                 health["upstox_hits"] += 1
                             elif src == "YAHOO":
@@ -2289,7 +2451,7 @@ def main():
         nse_signals_5m = []
         for sym, df in eq_df_map.items():
             nse_signals_5m.extend(
-                run_three_strategies_on_df(df, sym, "STOCK", STOCK_TO_SECTOR.get(sym, "Others"), False, rvol_lookup.get(sym), cfg, top_bull, top_bear, bull_pct)
+                run_three_strategies_on_df(df, sym, "STOCK", STOCK_TO_SECTOR.get(sym, "Others"), False, rvol_lookup.get(sym), cfg, top_bull, top_bear, bull_pct, now_dt=now_dt)
             )
     else:
         sectors = prev_portal.get("sectors") or []
@@ -2325,9 +2487,12 @@ def main():
 
     def _run_extra(item):
         sym, ikey, atype, sec, is_mcx = item
-        df, src = get_candles(sym, ikey, token, pref=pref, interval="5m", days_back=6)
+        df, src, fast_hit = get_candles(
+            sym, ikey, token, pref=pref, interval="5m", days_back=6,
+            prior_bars_cache=prior_bars_cache, return_fast_flag=True
+        )
         if df.empty:
-            return [], None, src
+            return [], None, src, fast_hit
         spark = None
         if atype == "COMMODITY":
             last_dt = df.index[-1].date()
@@ -2335,22 +2500,28 @@ def main():
             closes = [round(float(x), 2) for x in t_df["Close"].tail(24).tolist()]
             if closes:
                 spark = (sym, closes)
-        sigs = run_three_strategies_on_df(df, sym, atype, sec, is_mcx, None, cfg, top_bull, top_bear, bull_pct)
-        return sigs, spark, src
+        sigs = run_three_strategies_on_df(df, sym, atype, sec, is_mcx, None, cfg, top_bull, top_bear, bull_pct, now_dt=now_dt)
+        return sigs, spark, src, fast_hit
 
     with ThreadPoolExecutor(max_workers=5) as ex:
         for fut in as_completed([ex.submit(_run_extra, it) for it in extra_5m_targets]):
             try:
-                sigs, spark, src = fut.result()
+                sigs, spark, src, fast_hit = fut.result()
                 extra_signals_5m.extend(sigs)
                 if spark:
                     mcx_history[spark[0]] = spark[1]
+                if fast_hit:
+                    health["intraday_only_hits"] += 1
                 if src == "UPSTOX":
                     health["upstox_hits"] += 1
                 elif src == "YAHOO":
                     health["yahoo_hits"] += 1
             except Exception:
                 pass
+
+    if len(prior_bars_cache) > prior_bars_start_len or (args.force and prior_bars_cache):
+        safe_save_json(HIST_5M_CACHE_FILE, {"date_ist": today_iso, "bars": prior_bars_cache}, compact=True)
+        print(f"[Cache] Saved {HIST_5M_CACHE_FILE} for {today_iso} ({len(prior_bars_cache)} symbols)")
 
     signals_5m = nse_signals_5m + extra_signals_5m
     signals_5m.sort(key=lambda x: int(x.get("Created_TS") or 0), reverse=True)
@@ -2370,6 +2541,7 @@ def main():
 
     payload = {
         "version": VERSION, "ready": True, "updated_at_ist": fmt_ist_full(),
+        "updated_ms": int(time.time() * 1000),
         "date_iso": today_iso, "sectors": sectors,
         "top_bullish_sectors": top_bull, "top_bearish_sectors": top_bear,
         "moneyflow_history": mf_hist, "sector_flow_history": sec_flow_hist,
@@ -2387,7 +2559,8 @@ def main():
         f"[MoneyFlow v{VERSION}] 5M Scan done in {health['duration_sec']}s | "
         f"NSE_Heavy={run_nse_heavy} | Stocks={len(stock_flows)} | "
         f"5M Sigs={len(signals_5m)} | 1D Swing={len(signals_1h)} | "
-        f"OC={len(oc_bias)} (MCX={health['mcx_oc_count']}) | MCX_Hist={len(mcx_history)}"
+        f"OC={len(oc_bias)} (MCX={health['mcx_oc_count']}) | MCX_Hist={len(mcx_history)} | "
+        f"InstCache={health['inst_cache_hit']} | HistCache={health['hist_cache_hit']} | Fast1Call={health['intraday_only_hits']} | Cutoff={health['closed_candle_cutoff']}"
     )
 
 if __name__ == "__main__":
