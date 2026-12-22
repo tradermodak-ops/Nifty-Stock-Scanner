@@ -28,6 +28,8 @@ import json
 import gzip
 import math
 import time
+import random
+import threading
 import csv
 import base64
 import hashlib
@@ -36,6 +38,7 @@ from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
+from requests.adapters import HTTPAdapter
 import numpy as np
 import pandas as pd
 
@@ -279,7 +282,11 @@ STRAT_PREFIX_MAP = {
 }
 
 SESSION = requests.Session()
+SESSION.mount("https://", HTTPAdapter(pool_connections=12, pool_maxsize=12))
 SESSION.headers.update({"User-Agent": f"MoneyFlow-v{VERSION}-Scanner"})
+
+_UPSTOX_RATE_LOCK = threading.Lock()
+_LAST_UPSTOX_TS = 0.0
 
 # ==================== TIME, FILE, HTTP & MARKDOWN HELPERS ====================
 def now_ist():
@@ -325,21 +332,34 @@ def safe_save_json(path, obj):
         json.dump(obj, f, indent=2, ensure_ascii=False)
     os.replace(tmp, path)
 
-def http_get_json(url, headers=None, timeout=14, retries=3):
+def http_get_json(url, headers=None, timeout=14, retries=4):
+    global _LAST_UPSTOX_TS
     last_err = None
+    is_upstox = "api.upstox.com" in str(url or "")
     for attempt in range(retries):
+        if is_upstox:
+            with _UPSTOX_RATE_LOCK:
+                gap = 0.065 - (time.monotonic() - _LAST_UPSTOX_TS)
+                if gap > 0:
+                    time.sleep(gap)
+                _LAST_UPSTOX_TS = time.monotonic()
         try:
             r = SESSION.get(url, headers=headers, timeout=timeout)
             if r.status_code == 200:
                 return r.json(), None
             if r.status_code in (429, 500, 502, 503, 504) and attempt < retries - 1:
-                time.sleep(0.55 * (2 ** attempt))
+                ra = r.headers.get("Retry-After")
+                if ra and str(ra).strip().isdigit():
+                    wait = min(10.0, float(ra))
+                else:
+                    wait = min(8.0, 0.9 * (2 ** attempt) + random.uniform(0.15, 0.45))
+                time.sleep(wait)
                 continue
             return None, f"HTTP {r.status_code}"
         except Exception as e:
             last_err = str(e)
             if attempt < retries - 1:
-                time.sleep(0.45 * (2 ** attempt))
+                time.sleep(min(6.0, 0.6 * (2 ** attempt) + random.uniform(0.1, 0.3)))
     return None, (last_err or "Request failed")
 
 def load_portal_config():
@@ -397,7 +417,7 @@ def load_upstox_token():
                 except Exception:
                     continue
     if ENV_UPSTOX_TOKEN:
-        return ENV_UPSTOX_TOKEN, {"updated_at_ist": "Env Secret", "validity_days": 30}
+        return ENV_UPSTOX_TOKEN, {"updated_at_ist": "Env Secret", "validity_days": 365}
     return None, (meta if isinstance(meta, dict) else {})
 
 def send_telegram(text):
@@ -456,9 +476,9 @@ def _record_err(health, msg):
 # ==================== UPSTOX MASTER & CANDLE FETCHERS ====================
 def load_upstox_instruments(token, health):
     nse_eq, nse_fut, mcx_fut, fno_symbols = {}, {}, {}, set()
-    oc_expiries, mcx_opt_underlyings = {}, {}
+    oc_expiries, mcx_opt_underlyings, mcx_opt_contracts = {}, {}, {}
     if not token:
-        return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings
+        return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts
 
     today_ms = int(now_ist().replace(hour=0, minute=0, second=0, microsecond=0).timestamp() * 1000)
 
@@ -532,7 +552,7 @@ def load_upstox_instruments(token, health):
     for row in mcx_list:
         if row.get("segment") != "MCX_FO":
             continue
-        itype = row.get("instrument_type", "")
+        itype = str(row.get("instrument_type", "")).upper().strip()
         usym = str(row.get("underlying_symbol") or row.get("asset_symbol") or row.get("name") or "").upper().strip()
         exp = int(row.get("expiry") or 0)
         if usym not in target_roots or exp < today_ms:
@@ -541,7 +561,10 @@ def load_upstox_instruments(token, health):
             mcx_cands.setdefault(usym, []).append((exp, row.get("instrument_key", "")))
         elif itype in ("CE", "PE"):
             uk = str(row.get("underlying_key") or "").strip()
-            mcx_opt_meta.setdefault(usym, []).append((exp, uk))
+            strike = float(row.get("strike_price") or 0.0)
+            ikey = str(row.get("instrument_key") or "").strip()
+            if strike > 0 and ikey:
+                mcx_opt_meta.setdefault(usym, []).append((exp, uk, strike, itype, ikey))
 
     for disp, root in MCX_TARGETS:
         cands = sorted(mcx_cands.get(root, []), key=lambda x: x[0])
@@ -551,13 +574,18 @@ def load_upstox_instruments(token, health):
         if opt_rows:
             near_exp = opt_rows[0][0]
             oc_expiries[disp] = datetime.fromtimestamp(near_exp / 1000, IST).strftime("%Y-%m-%d")
-            uk_match = next((uk for ex, uk in opt_rows if ex == near_exp and uk), "")
+            near_opts = [r for r in opt_rows if r[0] == near_exp]
+            uk_match = next((r[1] for r in near_opts if r[1]), "")
             if uk_match:
                 mcx_opt_underlyings[disp] = uk_match
             elif mcx_fut.get(disp):
                 mcx_opt_underlyings[disp] = mcx_fut[disp]
+            mcx_opt_contracts[disp] = [
+                {"strike": r[2], "type": r[3], "ikey": r[4], "underlying_key": r[1]}
+                for r in near_opts
+            ]
 
-    return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings
+    return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts
 
 def _candles_to_df(candles):
     if not candles:
@@ -582,17 +610,17 @@ def fetch_candles_upstox(ikey, token, interval="5m", days_back=6):
     enc = requests.utils.quote(ikey, safe="")
     candles = []
     if interval == "5m":
-        j1, _ = http_get_json(f"https://api.upstox.com/v3/historical-candle/{enc}/minutes/5/{today}/{frm}", headers=hdr, timeout=12, retries=2)
+        j1, _ = http_get_json(f"https://api.upstox.com/v3/historical-candle/{enc}/minutes/5/{today}/{frm}", headers=hdr, timeout=14, retries=4)
         if j1:
             candles.extend((j1.get("data") or {}).get("candles") or [])
-        j2, _ = http_get_json(f"https://api.upstox.com/v3/historical-candle/intraday/{enc}/minutes/5", headers=hdr, timeout=12, retries=2)
+        j2, _ = http_get_json(f"https://api.upstox.com/v3/historical-candle/intraday/{enc}/minutes/5", headers=hdr, timeout=14, retries=4)
         if j2:
             candles.extend((j2.get("data") or {}).get("candles") or [])
     elif interval == "1d":
-        j1, _ = http_get_json(f"https://api.upstox.com/v3/historical-candle/{enc}/days/1/{today}/{frm}", headers=hdr, timeout=14, retries=2)
+        j1, _ = http_get_json(f"https://api.upstox.com/v3/historical-candle/{enc}/days/1/{today}/{frm}", headers=hdr, timeout=16, retries=4)
         if j1:
             candles.extend((j1.get("data") or {}).get("candles") or [])
-        j2, _ = http_get_json(f"https://api.upstox.com/v3/historical-candle/intraday/{enc}/days/1", headers=hdr, timeout=10, retries=2)
+        j2, _ = http_get_json(f"https://api.upstox.com/v3/historical-candle/intraday/{enc}/days/1", headers=hdr, timeout=12, retries=4)
         if j2:
             candles.extend((j2.get("data") or {}).get("candles") or [])
     return _candles_to_df(candles)
@@ -667,7 +695,7 @@ def load_or_refresh_avg_vol_20d(fno_symbols, nse_eq, token, pref, force_refresh=
         return sym, (round(mean_v, 2) if mean_v > 0 else None)
 
     updated = 0
-    with ThreadPoolExecutor(max_workers=10) as ex:
+    with ThreadPoolExecutor(max_workers=5) as ex:
         for fut in as_completed([ex.submit(_fetch_v, s) for s in targets]):
             try:
                 sym, mv = fut.result()
@@ -1206,7 +1234,7 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
             res = evaluate_daily_moneyflow_pro(df_1d)
             return (sym, atype, sec, is_mcx, res) if res else None
 
-        with ThreadPoolExecutor(max_workers=10) as ex:
+        with ThreadPoolExecutor(max_workers=5) as ex:
             for fut in as_completed([ex.submit(_worker, it) for it in universe]):
                 try:
                     got = fut.result()
@@ -1332,7 +1360,7 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
 
     refreshed = []
     if active_to_refresh:
-        with ThreadPoolExecutor(max_workers=8) as ex:
+        with ThreadPoolExecutor(max_workers=5) as ex:
             for fut in as_completed([ex.submit(_refresh_one, t) for t in active_to_refresh]):
                 try:
                     refreshed.append(fut.result())
@@ -1362,7 +1390,73 @@ def calc_max_pain(strike_oi_list):
             best_strike = cand
     return best_strike
 
-def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None):
+def _fetch_mcx_oc_from_quotes(ukey, contracts, hdr):
+    if not ukey or not contracts:
+        return []
+    # Fetch spot price from underlying future quote
+    q_spot, _ = http_get_json(
+        f"https://api.upstox.com/v2/market-quote/quotes?instrument_key={requests.utils.quote(ukey, safe='')}",
+        headers=hdr, timeout=12, retries=3
+    )
+    spot = 0.0
+    if q_spot and isinstance(q_spot.get("data"), dict):
+        for it in q_spot["data"].values():
+            if isinstance(it, dict) and float(it.get("last_price") or 0) > 0:
+                spot = float(it["last_price"])
+                break
+
+    strikes = sorted({float(c["strike"]) for c in contracts if float(c.get("strike") or 0) > 0})
+    if not strikes:
+        return []
+    if spot > 0:
+        atm_idx = min(range(len(strikes)), key=lambda i: abs(strikes[i] - spot))
+        win_strikes = set(strikes[max(0, atm_idx - 8): min(len(strikes), atm_idx + 9)])
+    else:
+        mid = len(strikes) // 2
+        win_strikes = set(strikes[max(0, mid - 8): min(len(strikes), mid + 9)])
+
+    sel = [c for c in contracts if float(c["strike"]) in win_strikes]
+    ikeys = [c["ikey"] for c in sel if c.get("ikey")]
+    if not ikeys:
+        return []
+
+    qmap = {}
+    for i in range(0, len(ikeys), 100):
+        batch = ",".join(ikeys[i:i + 100])
+        qj, _ = http_get_json(
+            f"https://api.upstox.com/v2/market-quote/quotes?instrument_key={requests.utils.quote(batch, safe='')}",
+            headers=hdr, timeout=14, retries=3
+        )
+        if qj and isinstance(qj.get("data"), dict):
+            for it in qj["data"].values():
+                if isinstance(it, dict) and it.get("instrument_token"):
+                    qmap[it["instrument_token"]] = it
+
+    by_strike = {}
+    has_live_data = False
+    for c in sel:
+        k = float(c["strike"])
+        rec = by_strike.setdefault(k, {"strike_price": k, "underlying_spot_price": spot, "call_options": {}, "put_options": {}})
+        q = qmap.get(c["ikey"]) or {}
+        ltp = float(q.get("last_price") or 0.0)
+        oi = float(q.get("oi") or 0.0)
+        if ltp > 0 or oi > 0:
+            has_live_data = True
+        opt_obj = {
+            "instrument_key": c["ikey"],
+            "market_data": {"ltp": ltp, "oi": oi, "prev_oi": oi},
+            "option_greeks": {}
+        }
+        if c["type"] == "CE":
+            rec["call_options"] = opt_obj
+        else:
+            rec["put_options"] = opt_obj
+
+    if not has_live_data:
+        return []
+    return [by_strike[k] for k in sorted(by_strike.keys())]
+
+def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, mcx_opt_contracts=None):
     if not token or not oc_targets:
         return (prev_oc_bias or {}), []
 
@@ -1376,19 +1470,20 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None):
     oc_out = dict(prev_oc_bias or {})
     opt_scan_targets = []
     ts_lbl = fmt_ist_short()
+    mcx_opt_contracts = mcx_opt_contracts or {}
 
     for disp, ukey, exp, is_mcx in oc_targets:
         if not ukey or not exp:
             continue
         enc_key = requests.utils.quote(ukey, safe="")
         url = f"https://api.upstox.com/v2/option/chain?instrument_key={enc_key}&expiry_date={exp}"
-        j, err = http_get_json(url, headers=hdr, timeout=14, retries=2)
-        if not j:
-            _record_err(health, f"OC {disp} ({exp}): {err}")
-            continue
-        rows = j.get("data") or []
+        j, err = http_get_json(url, headers=hdr, timeout=14, retries=3)
+        rows = (j.get("data") or []) if j else []
+        if not rows and is_mcx and mcx_opt_contracts.get(disp):
+            rows = _fetch_mcx_oc_from_quotes(ukey, mcx_opt_contracts[disp], hdr)
         if not rows:
-            _record_err(health, f"OC {disp} ({exp}): empty chain")
+            if not is_mcx:
+                _record_err(health, f"OC {disp} ({exp}): {err or 'empty chain'}")
             continue
 
         spot = float(rows[0].get("underlying_spot_price") or 0.0)
@@ -2041,9 +2136,11 @@ def maybe_send_eod_summaries(journal_rows, sectors, bull_pct, cfg, prev_portal):
 # ==================== MAIN SCANNER ENTRY POINT ====================
 def main():
     parser = argparse.ArgumentParser(description=f"MoneyFlow 3D v{VERSION} Scanner")
-    parser.add_argument("--mode", default=os.getenv("SCAN_MODE", "scan_5m"), choices=["scan_5m", "scan_1h_nse"])
+    parser.add_argument("--mode", default=os.getenv("SCAN_MODE", "scan_5m"))
     parser.add_argument("--force", action="store_true", help="Run even outside NSE/MCX market hours")
     args = parser.parse_args()
+    raw_mode = str(args.mode or "scan_5m").strip().lower()
+    args.mode = "scan_1h_nse" if raw_mode in ("scan_1h_nse", "1h_nse", "swing") else "scan_5m"
 
     t0 = time.time()
     now_dt = now_ist()
@@ -2068,7 +2165,7 @@ def main():
         return
 
     print(f"[MoneyFlow v{VERSION}] Mode={args.mode} | Source={pref} | Token={'ON' if token else 'OFF'} | NSE={nse_active} | MCX={mcx_active} | Force={args.force}")
-    nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings = load_upstox_instruments(token, health)
+    nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts = load_upstox_instruments(token, health)
     if not fno_symbols:
         fno_symbols = set(STOCK_TO_SECTOR.keys()) - EXCLUDED_FNO_TOKENS
 
@@ -2083,7 +2180,7 @@ def main():
             if uk and oc_expiries.get(disp):
                 oc_targets.append((disp, uk, oc_expiries[disp], True))
 
-    oc_bias, opt_scan_targets = fetch_option_chain_data(oc_targets, token, prev_portal.get("option_chain_bias"), health=health)
+    oc_bias, opt_scan_targets = fetch_option_chain_data(oc_targets, token, prev_portal.get("option_chain_bias"), health=health, mcx_opt_contracts=mcx_opt_contracts)
     health["oc_count"] = len(oc_bias)
     health["mcx_oc_count"] = sum(1 for v in oc_bias.values() if isinstance(v, dict) and v.get("category") == "MCX")
 
@@ -2110,7 +2207,7 @@ def main():
         "active": bool(token),
         "updated_at_ist": tok_meta.get("updated_at_ist", prev_portal.get("token_status", {}).get("updated_at_ist", "")),
         "updated_iso": tok_meta.get("updated_iso", prev_portal.get("token_status", {}).get("updated_iso", "")),
-        "validity_days": int(tok_meta.get("validity_days", 30) or 30),
+        "validity_days": int(tok_meta.get("validity_days", 365) or 365),
     }
 
     swing_universe = [(sym, nse_eq.get(sym, ""), "STOCK", STOCK_TO_SECTOR.get(sym, "Others"), False) for sym in sorted(fno_symbols)]
@@ -2151,7 +2248,8 @@ def main():
             df, src = get_candles(sym, nse_eq.get(sym, ""), token, pref=pref, interval="5m", days_back=6)
             return sym, df, src
 
-        with ThreadPoolExecutor(max_workers=12) as ex:
+        missing_syms = []
+        with ThreadPoolExecutor(max_workers=5) as ex:
             for fut in as_completed([ex.submit(_fetch_eq, s) for s in sorted(fno_symbols)]):
                 try:
                     sym, df, src = fut.result()
@@ -2163,9 +2261,27 @@ def main():
                         elif src == "YAHOO":
                             health["yahoo_hits"] += 1
                     else:
-                        health["nse_eq_failed"] += 1
+                        missing_syms.append(sym)
                 except Exception:
                     health["nse_eq_failed"] += 1
+
+        if missing_syms:
+            time.sleep(2.5)
+            with ThreadPoolExecutor(max_workers=3) as ex:
+                for fut in as_completed([ex.submit(_fetch_eq, s) for s in missing_syms]):
+                    try:
+                        sym, df, src = fut.result()
+                        if not df.empty:
+                            eq_df_map[sym] = df
+                            health["nse_eq_fetched"] += 1
+                            if src == "UPSTOX":
+                                health["upstox_hits"] += 1
+                            elif src == "YAHOO":
+                                health["yahoo_hits"] += 1
+                        else:
+                            health["nse_eq_failed"] += 1
+                    except Exception:
+                        health["nse_eq_failed"] += 1
 
         sectors, stock_flows, top_rvol_movers, top_bull, top_bear, bull_pct, unmapped_others, rvol_lookup, mf_hist, sec_flow_hist = (
             compute_sector_and_stock_flows(eq_df_map, fno_symbols, avg_vol_20d, cfg, prev_portal)
@@ -2222,7 +2338,7 @@ def main():
         sigs = run_three_strategies_on_df(df, sym, atype, sec, is_mcx, None, cfg, top_bull, top_bear, bull_pct)
         return sigs, spark, src
 
-    with ThreadPoolExecutor(max_workers=10) as ex:
+    with ThreadPoolExecutor(max_workers=5) as ex:
         for fut in as_completed([ex.submit(_run_extra, it) for it in extra_5m_targets]):
             try:
                 sigs, spark, src = fut.result()
