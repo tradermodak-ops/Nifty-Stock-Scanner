@@ -1,92 +1,167 @@
-name: MoneyFlow Portal v22.8 - Real-Time Auto Scanner
+name: MoneyFlow 3D Auto Scanner (v24.0)
 
 on:
-  schedule:
-    - cron: "*/5 3-18 * * 1-5"
   repository_dispatch:
     types: [scan_5m, scan_1h_nse]
   workflow_dispatch:
     inputs:
-      scan_mode:
-        description: "Scan Mode (scan_5m / scan_1h_nse)"
-        required: false
+      mode:
+        description: "Scanner Mode"
+        required: true
         default: "scan_5m"
+        type: choice
+        options:
+          - scan_5m
+          - scan_1h_nse
+      force:
+        description: "Force run even outside NSE/MCX market hours"
+        required: false
+        default: false
+        type: boolean
+  schedule:
+    # Daily 1D Swing EOD scan at 4:05 PM IST (10:35 UTC), Mon-Fri
+    - cron: "35 10 * * 1-5"
 
 permissions:
   contents: write
 
 concurrency:
-  group: moneyflow-auto-scanner
+  group: moneyflow-scanner-data
   cancel-in-progress: false
 
 jobs:
-  scan:
+  run-scanner:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     steps:
-      - name: Checkout Code (main)
+      - name: Checkout main branch (Scanner Code)
         uses: actions/checkout@v4
         with:
           ref: main
 
-      - name: Checkout State Branch (data)
-        uses: actions/checkout@v4
-        with:
-          ref: data
-          path: _data
-          fetch-depth: 1
-
-      - name: Sync Latest State & Cache Files from data Branch
-        run: |
-          for f in upstox_token.enc portal_config.json portal_data.json trade_journal.csv oi_intraday_state.json swing_active_trades.json eod_state.json avg_vol_20d.json instruments_today.json hist_5m_cache.json; do
-            if [ -f "_data/$f" ]; then
-              cp "_data/$f" "./$f"
-            fi
-          done
-
-      - name: Set up Python
+      - name: Setup Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
 
-      - name: Install Dependencies
-        run: pip install -r requirements.txt
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests numpy pandas cryptography
 
-      - name: Run MoneyFlow v22.8 Scanner
+      - name: Sync Latest State & Governance Files from data Branch
+        run: |
+          set -e
+          git fetch origin data || true
+          if git show-ref --verify --quiet refs/remotes/origin/data; then
+            git worktree add -B data /tmp/data_branch origin/data
+          else
+            mkdir -p /tmp/data_branch
+            cd /tmp/data_branch
+            git init
+            git checkout -b data
+            git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+            cd "$GITHUB_WORKSPACE"
+          fi
+
+          # Pull scanner state + read-only governance files (for Expiry Reminder & Weekly Zip Auto-Backup)
+          for f in \
+            portal_data.json \
+            portal_config.json \
+            upstox_token.enc \
+            trade_journal.csv \
+            swing_active_trades.json \
+            oi_intraday_state.json \
+            avg_vol_20d.json \
+            eod_state.json \
+            instruments_today.json \
+            hist_5m_cache.json \
+            portal_users.json \
+            signup_requests.json \
+            audit_log.json \
+            support_tickets.json; do
+            if [ -f "/tmp/data_branch/$f" ]; then
+              cp "/tmp/data_branch/$f" "./$f"
+            fi
+          done
+
+      - name: Run MoneyFlow 3D v24.0 Scanner
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           ADMIN_TELEGRAM_CHAT_ID: ${{ secrets.ADMIN_TELEGRAM_CHAT_ID }}
-          ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
           UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+          ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SCAN_MODE: ${{ github.event.action || github.event.inputs.scan_mode || 'scan_5m' }}
         run: |
-          RAW_MODE="${SCAN_MODE:-scan_5m}"
-          if [ "$RAW_MODE" = "scan_1h_nse" ]; then
-            python nifty200_v14_auto_scanner.py --mode scan_1h_nse
-          else
-            python nifty200_v14_auto_scanner.py --mode scan_5m
+          set -e
+          MODE="scan_5m"
+          FORCE_FLAG=""
+
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            if [ "${{ github.event.action }}" = "scan_1h_nse" ]; then
+              MODE="scan_1h_nse"
+            fi
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MODE="${{ inputs.mode }}"
+            if [ "${{ inputs.force }}" = "true" ]; then
+              FORCE_FLAG="--force"
+            fi
+          elif [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "${{ github.event.schedule }}" = "35 10 * * 1-5" ]; then
+              MODE="scan_1h_nse"
+            fi
           fi
 
-      - name: Push Updated State & Caches to data Branch Only
+          echo "Running scanner: mode=$MODE force=$FORCE_FLAG"
+          python nifty200_v14_auto_scanner.py --mode "$MODE" $FORCE_FLAG
+
+      - name: Commit & Push Scanner Outputs to data Branch (Conflict-Safe)
         run: |
-          for f in portal_data.json trade_journal.csv oi_intraday_state.json swing_active_trades.json eod_state.json avg_vol_20d.json instruments_today.json hist_5m_cache.json; do
+          set -e
+          SCANNER_FILES="portal_data.json trade_journal.csv swing_active_trades.json oi_intraday_state.json avg_vol_20d.json eod_state.json instruments_today.json hist_5m_cache.json"
+
+          # Stage outputs to a temporary folder so rebase/reset never wipes them
+          mkdir -p /tmp/scan_out
+          for f in $SCANNER_FILES; do
             if [ -f "./$f" ]; then
-              cp "./$f" "_data/$f"
+              cp "./$f" "/tmp/scan_out/$f"
             fi
           done
-          cd _data
-          git config user.name "MoneyFlow Auto-Scanner"
+
+          cd /tmp/data_branch
+          git config user.name "MoneyFlow Bot"
           git config user.email "actions@github.com"
-          git add -f portal_data.json trade_journal.csv oi_intraday_state.json swing_active_trades.json eod_state.json avg_vol_20d.json instruments_today.json hist_5m_cache.json 2>/dev/null || true
-          if git diff --staged --quiet; then
-            echo "No state changes to commit."
-            exit 0
-          fi
-          git commit -m "Auto-update MoneyFlow v22.8 state [skip ci]"
-          for i in 1 2 3; do
-            git pull --rebase --autostash origin data && git push origin data && exit 0
-            sleep 3
+
+          for attempt in 1 2 3 4; do
+            if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+              git fetch origin data
+              git reset --hard origin/data
+            fi
+
+            # Copy ONLY scanner-owned files (never overwrites portal_users.json, portal_config.json, etc.)
+            for f in $SCANNER_FILES; do
+              if [ -f "/tmp/scan_out/$f" ]; then
+                cp "/tmp/scan_out/$f" "./$f"
+                git add "$f"
+              fi
+            done
+
+            if git diff --cached --quiet; then
+              echo "No scanner changes to commit (e.g., skipped off-hours)."
+              exit 0
+            fi
+
+            git commit -m "Auto scan v24.0 (${{ github.event.action || inputs.mode || 'scheduled' }}) [skip ci]"
+            if git push origin data; then
+              echo "Successfully pushed scanner outputs to data branch."
+              exit 0
+            fi
+
+            echo "Push conflict on attempt $attempt, retrying..."
+            sleep $((attempt * 2))
           done
+
+          echo "Failed to push to data branch after 4 attempts."
           exit 1
