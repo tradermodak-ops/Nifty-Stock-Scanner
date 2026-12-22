@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MoneyFlow 3D Portal v23.0 — High-Speed & Closed-Candle Audited Scanner Engine
-Upgrades in v23.0:
+MoneyFlow 3D Portal v24.0 — Gap/ORB Radar, Max Pain Shift, IV Spike, Watchdog & Auto-Backup Engine
+Upgrades in v22.7:
 - CLI synced with auto_scan.yml (`--mode scan_5m|scan_1h_nse`, `--force`)
 - Market-hours guard (skips off-hours runs; MCX evening runs skip NSE equity fetches)
 - ENCRYPTION_KEY support with backward-compatible TELEGRAM_BOT_TOKEN decrypt fallback
@@ -25,7 +25,9 @@ import os
 import re
 import sys
 import json
+import io
 import gzip
+import zipfile
 import math
 import time
 import random
@@ -48,11 +50,12 @@ except Exception:
     Fernet = None
 
 # ==================== CONSTANTS & PATHS ====================
-VERSION = "23.0"
+VERSION = "24.0"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TG_TOKEN         = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT          = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+ADMIN_TG_CHAT    = os.getenv("ADMIN_TELEGRAM_CHAT_ID", "").strip()
 ENV_UPSTOX_TOKEN = os.getenv("UPSTOX_ACCESS_TOKEN", "").strip()
 ENCRYPTION_KEY   = os.getenv("ENCRYPTION_KEY", "").strip()
 
@@ -66,6 +69,10 @@ AVG_VOL_FILE           = "avg_vol_20d.json"
 EOD_STATE_FILE         = "eod_state.json"
 INSTRUMENTS_CACHE_FILE = "instruments_today.json"
 HIST_5M_CACHE_FILE     = "hist_5m_cache.json"
+USERS_FILE             = "portal_users.json"
+SIGNUP_REQ_FILE        = "signup_requests.json"
+AUDIT_LOG_FILE         = "audit_log.json"
+SUPPORT_FILE           = "support_tickets.json"
 
 JOURNAL_COLUMNS = [
     "Signal_ID","Date_IST","Candle_Time_IST","Logged_At_IST","Timeframe","Type","Sector","Symbol","Side",
@@ -462,6 +469,44 @@ def send_telegram_batches(items, header, max_chars=3600):
     if cur:
         ok_all = send_telegram(cur) and ok_all
     return ok_all
+
+def send_admin_telegram(text):
+    if not TG_TOKEN or not ADMIN_TG_CHAT or not text:
+        return False
+    url = f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage"
+    ok_all = True
+    for i in range(0, len(text), 3800):
+        chunk = text[i:i + 3800]
+        sent = False
+        for _ in range(2):
+            try:
+                r = SESSION.post(url, json={"chat_id": ADMIN_TG_CHAT, "text": chunk, "parse_mode": "Markdown"}, timeout=12)
+                if r.status_code == 400:
+                    r = SESSION.post(url, json={"chat_id": ADMIN_TG_CHAT, "text": chunk}, timeout=12)
+                if r.status_code == 200:
+                    sent = True
+                    break
+            except Exception:
+                time.sleep(0.5)
+        if not sent:
+            ok_all = False
+    return ok_all
+
+def send_admin_document(file_bytes, filename, caption=""):
+    if not TG_TOKEN or not ADMIN_TG_CHAT or not file_bytes:
+        return False
+    url = f"https://api.telegram.org/bot{TG_TOKEN}/sendDocument"
+    try:
+        r = SESSION.post(
+            url,
+            data={"chat_id": ADMIN_TG_CHAT, "caption": caption[:900]},
+            files={"document": (filename, io.BytesIO(file_bytes), "application/zip")},
+            timeout=30,
+        )
+        return r.status_code == 200
+    except Exception as e:
+        print(f"[Backup] Telegram sendDocument error: {e}")
+        return False
 
 def check_market_windows(now_dt, cfg):
     if now_dt.weekday() >= 5:
@@ -1596,8 +1641,9 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
     today_iso = now_ist().strftime("%Y-%m-%d")
     oi_state = safe_load_json(OI_STATE_FILE, {})
     if not isinstance(oi_state, dict) or oi_state.get("date") != today_iso:
-        oi_state = {"date": today_iso, "data": {}}
+        oi_state = {"date": today_iso, "data": {}, "meta": {}}
     state_data = oi_state.setdefault("data", {})
+    meta_data = oi_state.setdefault("meta", {})
 
     oc_out = dict(prev_oc_bias or {})
     opt_scan_targets = []
@@ -1717,6 +1763,24 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
         pcr = round(pe_oi_tot / ce_oi_tot, 2) if ce_oi_tot > 0 else 1.0
         max_pain = calc_max_pain(strike_pain_in)
 
+        atm_row_tmp = parsed[atm_idx]
+        ivs = [v for v in (atm_row_tmp.get("ce_iv"), atm_row_tmp.get("pe_iv")) if v is not None and float(v) > 0]
+        atm_iv = round(sum(ivs) / len(ivs), 1) if ivs else None
+        m_rec = meta_data.get(disp)
+        if not isinstance(m_rec, dict):
+            m_rec = {"open_max_pain": max_pain, "open_atm_iv": atm_iv}
+        else:
+            if float(m_rec.get("open_max_pain") or 0) <= 0 and max_pain > 0:
+                m_rec["open_max_pain"] = max_pain
+            if m_rec.get("open_atm_iv") is None and atm_iv is not None:
+                m_rec["open_atm_iv"] = atm_iv
+        meta_data[disp] = m_rec
+        open_mp = float(m_rec.get("open_max_pain") or max_pain)
+        mp_shift = round(max_pain - open_mp, 2) if (max_pain > 0 and open_mp > 0) else 0.0
+        open_iv = m_rec.get("open_atm_iv")
+        atm_iv_chg_pct = round(((atm_iv - open_iv) / open_iv) * 100.0, 1) if (atm_iv is not None and open_iv and open_iv > 0) else None
+        iv_alert = "IV_SPIKE" if (atm_iv_chg_pct is not None and atm_iv_chg_pct >= 12.0) else ("IV_CRUSH" if (atm_iv_chg_pct is not None and atm_iv_chg_pct <= -12.0) else "")
+
         call_unwind = bool(res_pk_row["ce_peak_oi"] > 0 and res_pk_row["ce_fade_pct"] >= 15.0)
         put_unwind  = bool(sup_pk_row["pe_peak_oi"] > 0 and sup_pk_row["pe_fade_pct"] >= 15.0)
         trap_alert, trap_note = "", ""
@@ -1752,6 +1816,12 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
             "atm_strike": atm_strike,
             "pcr": pcr,
             "max_pain": max_pain,
+            "open_max_pain": int(open_mp) if float(open_mp).is_integer() else round(open_mp, 2),
+            "max_pain_shift": int(mp_shift) if float(mp_shift).is_integer() else mp_shift,
+            "atm_iv": atm_iv,
+            "open_atm_iv": open_iv,
+            "atm_iv_chg_pct": atm_iv_chg_pct,
+            "iv_alert": iv_alert,
             "bias": bias,
             "ce_oi_total": int(round(ce_oi_tot)),
             "pe_oi_total": int(round(pe_oi_tot)),
@@ -1822,8 +1892,19 @@ def compute_sector_and_stock_flows(eq_df_map, fno_symbols, avg_vol_20d, cfg, pre
             continue
 
         ltp = float(t_df.iloc[-1]["Close"])
-        prev_close = float(p_df.iloc[-1]["Close"]) if not p_df.empty else float(t_df.iloc[0]["Open"])
+        today_open = float(t_df.iloc[0]["Open"])
+        prev_close = float(p_df.iloc[-1]["Close"]) if not p_df.empty else today_open
         chg_pct = ((ltp - prev_close) / prev_close * 100.0) if prev_close > 0 else 0.0
+        gap_pct = ((today_open - prev_close) / prev_close * 100.0) if (not p_df.empty and prev_close > 0) else 0.0
+        orb_df = t_df.iloc[:3]
+        orb_hi = round(float(orb_df["High"].max()), 2) if not orb_df.empty else round(today_open, 2)
+        orb_lo = round(float(orb_df["Low"].min()), 2) if not orb_df.empty else round(today_open, 2)
+        if len(t_df) >= 4:
+            orb_status = "ORB_UP" if ltp > orb_hi else ("ORB_DOWN" if ltp < orb_lo else "INSIDE")
+        else:
+            orb_status = "FORMING"
+        pdh = round(float(p_df[p_df.index.date == p_df.index[-1].date()]["High"].max()), 2) if not p_df.empty else None
+        pdl = round(float(p_df[p_df.index.date == p_df.index[-1].date()]["Low"].min()), 2) if not p_df.empty else None
         vol_sum = float(t_df["Volume"].sum())
 
         turnover_cr, net_flow_cr = calc_bounded_money_flow_cr(t_df, chg_pct)
@@ -1848,6 +1929,12 @@ def compute_sector_and_stock_flows(eq_df_map, fno_symbols, avg_vol_20d, cfg, pre
             "Sector": sec,
             "LTP": round(ltp, 2),
             "Chg_Pct": round(chg_pct, 2),
+            "Gap_Pct": round(gap_pct, 2),
+            "ORB_High": orb_hi,
+            "ORB_Low": orb_lo,
+            "ORB_Status": orb_status,
+            "PDH": pdh,
+            "PDL": pdl,
             "RVOL": round(rvol, 2),
             "Turnover_Cr": round(turnover_cr, 2),
             "Net_Flow_Cr": round(net_flow_cr, 2),
@@ -2273,9 +2360,116 @@ def maybe_send_eod_summaries(journal_rows, sectors, bull_pct, cfg, prev_portal):
             mcx_sent = today_iso
 
     if eod_state.get("nse_date") != nse_sent or eod_state.get("mcx_date") != mcx_sent:
-        safe_save_json(EOD_STATE_FILE, {"nse_date": nse_sent, "mcx_date": mcx_sent})
+        eod_state["nse_date"] = nse_sent
+        eod_state["mcx_date"] = mcx_sent
+        safe_save_json(EOD_STATE_FILE, eod_state)
 
     return nse_sent, mcx_sent
+
+def _jwt_days_left(tok):
+    try:
+        parts = str(tok or "").split(".")
+        if len(parts) != 3:
+            return None
+        b64 = parts[1].replace("-", "+").replace("_", "/")
+        b64 += "=" * ((4 - len(b64) % 4) % 4)
+        payload = json.loads(base64.b64decode(b64).decode("utf-8"))
+        exp = payload.get("exp")
+        if isinstance(exp, (int, float)):
+            return max(0, math.ceil((exp - time.time()) / 86400.0))
+    except Exception:
+        pass
+    return None
+
+def maybe_run_admin_automation(cfg, tok_meta, token):
+    """Daily Expiry Reminder, Token/PAT Watchdog, and Weekly Zip Auto-Backup to Private Admin Telegram."""
+    if not TG_TOKEN or not ADMIN_TG_CHAT:
+        return
+    now = now_ist()
+    today_iso = now.strftime("%Y-%m-%d")
+    hhmm = now.strftime("%H:%M")
+    iso_week = f"{now.isocalendar()[0]}-W{now.isocalendar()[1]:02d}"
+    state = safe_load_json(EOD_STATE_FILE, {})
+    if not isinstance(state, dict):
+        state = {}
+    dirty = False
+
+    # 1. Automated Daily User Expiry Reminder (0..3 days left, after 08:45 IST)
+    if state.get("expiry_rem_date") != today_iso and hhmm >= "08:45":
+        users = safe_load_json(USERS_FILE, [])
+        if isinstance(users, list):
+            today_d = now.date()
+            expiring = []
+            for u in users:
+                if not isinstance(u, dict) or u.get("active") is False:
+                    continue
+                exp_s = str(u.get("expiry") or "").strip()
+                if not re.match(r"^\d{4}-\d{2}-\d{2}$", exp_s):
+                    continue
+                try:
+                    d_left = (datetime.strptime(exp_s, "%Y-%m-%d").date() - today_d).days
+                    if 0 <= d_left <= 3:
+                        expiring.append((d_left, u.get("username", ""), u.get("market_access", "BOTH"), u.get("phone", ""), exp_s))
+                except Exception:
+                    continue
+            if expiring:
+                expiring.sort(key=lambda x: x[0])
+                lines = [f"⏰ *MoneyFlow v{VERSION} — Subscription Expiry Reminder*", f"📅 `{now.strftime('%d-%b-%Y')}`", ""]
+                for dl, un, ma, ph, ex in expiring[:30]:
+                    lbl = "TODAY" if dl == 0 else f"{dl}d left"
+                    lines.append(f"• `{esc_md(un)}` ({ma}) — *{lbl}* (`{ex}`){f' | 📱 `{ph}`' if ph else ''}")
+                send_admin_telegram("\n".join(lines))
+        state["expiry_rem_date"] = today_iso
+        dirty = True
+
+    # 2. Upstox Token & GitHub PAT Expiry Watchdog (once per day)
+    if state.get("watchdog_date") != today_iso:
+        warns = []
+        up_days = _jwt_days_left(token)
+        if up_days is None and isinstance(tok_meta, dict) and tok_meta.get("updated_iso"):
+            try:
+                upd_dt = datetime.fromisoformat(str(tok_meta["updated_iso"]))
+                val_d = int(tok_meta.get("validity_days") or 365)
+                up_days = max(0, math.ceil(((upd_dt + timedelta(days=val_d)) - now).total_seconds() / 86400.0))
+            except Exception:
+                up_days = None
+        if up_days is not None and up_days <= 7:
+            warns.append(f"🔑 *Upstox Analytics Token* expires in *{up_days} day(s)*! Renew in Admin → Overview.")
+        pat_exp = str(cfg.get("pat_expiry_date") or "").strip()
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", pat_exp):
+            try:
+                p_left = (datetime.strptime(pat_exp, "%Y-%m-%d").date() - now.date()).days
+                if p_left <= 7:
+                    warns.append(f"🛡️ *GitHub PAT (cron-job / Vercel)* expires in *{max(0, p_left)} day(s)* (`{pat_exp}`).")
+            except Exception:
+                pass
+        if warns:
+            send_admin_telegram(f"⚠️ *MoneyFlow v{VERSION} Security Watchdog*\n\n" + "\n".join(warns))
+        state["watchdog_date"] = today_iso
+        dirty = True
+
+    # 3. Weekly Auto-Backup (.zip via Telegram sendDocument — Friday >= 15:35 IST or catch-up)
+    should_backup = (state.get("backup_week") != iso_week) and ((now.weekday() == 4 and hhmm >= "15:35") or (now.weekday() == 0 and hhmm >= "09:15" and not state.get("backup_week")))
+    if should_backup:
+        buf = io.BytesIO()
+        backed = []
+        backup_files = [USERS_FILE, CONFIG_FILE, JOURNAL_FILE, SIGNUP_REQ_FILE, AUDIT_LOG_FILE, SUPPORT_FILE, EOD_STATE_FILE]
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            for bf in backup_files:
+                if os.path.exists(bf):
+                    zf.write(bf, arcname=bf)
+                    backed.append(bf)
+        if backed:
+            fname = f"MoneyFlow3D_Backup_{today_iso}.zip"
+            cap = f"💾 MoneyFlow v{VERSION} Weekly Auto-Backup ({today_iso})\nFiles ({len(backed)}): " + ", ".join(backed)
+            if send_admin_document(buf.getvalue(), fname, cap):
+                state["backup_week"] = iso_week
+                state["last_backup_ist"] = fmt_ist_short(now)
+                dirty = True
+                print(f"[Backup] Sent weekly backup {fname} ({len(backed)} files)")
+
+    if dirty:
+        safe_save_json(EOD_STATE_FILE, state)
 
 # ==================== MAIN SCANNER ENTRY POINT ====================
 def main():
@@ -2537,6 +2731,7 @@ def main():
         send_telegram_batches(tg_alerts, f"⚡ *MoneyFlow v{VERSION} Signal Update*")
 
     nse_eod_dt, mcx_eod_dt = maybe_send_eod_summaries(journal_rows, sectors, bull_pct, cfg, prev_portal)
+    maybe_run_admin_automation(cfg, tok_meta, token)
     health["duration_sec"] = round(time.time() - t0, 1)
 
     payload = {
