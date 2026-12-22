@@ -1849,7 +1849,7 @@ module.exports = async (req, res) => {
         });
 
         const total = rows.length;
-        rows = rows.slice(0, 600).map(r => sanitizeJournalRowForUser(r, cfg.strategies));
+        rows = rows.slice(0, isAdmin ? 2500 : 1200).map(r => sanitizeJournalRowForUser(r, isAdmin ? null : cfg.strategies));
         return res.status(200).json({ ok: true, total, rows });
       }
 
