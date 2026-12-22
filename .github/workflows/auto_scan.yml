@@ -1,4 +1,4 @@
-name: MoneyFlow Portal v22.7 - Real-Time Auto Scanner
+name: MoneyFlow Portal v22.8 - Real-Time Auto Scanner
 
 on:
   schedule:
@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       scan_mode:
-        description: "Scan Mode (auto / 5m / 1h_nse)"
+        description: "Scan Mode (scan_5m / scan_1h_nse)"
         required: false
-        default: "auto"
+        default: "scan_5m"
 
 permissions:
   contents: write
@@ -35,9 +35,9 @@ jobs:
           path: _data
           fetch-depth: 1
 
-      - name: Sync Latest State Files from data Branch
+      - name: Sync Latest State & Cache Files from data Branch
         run: |
-          for f in upstox_token.enc portal_config.json portal_data.json trade_journal.csv oi_intraday_state.json swing_active_trades.json eod_state.json avg_vol_20d.json; do
+          for f in upstox_token.enc portal_config.json portal_data.json trade_journal.csv oi_intraday_state.json swing_active_trades.json eod_state.json avg_vol_20d.json instruments_today.json hist_5m_cache.json; do
             if [ -f "_data/$f" ]; then
               cp "_data/$f" "./$f"
             fi
@@ -52,7 +52,7 @@ jobs:
       - name: Install Dependencies
         run: pip install -r requirements.txt
 
-      - name: Run MoneyFlow v22.7 Scanner
+      - name: Run MoneyFlow v22.8 Scanner
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -60,12 +60,18 @@ jobs:
           ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
           UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SCAN_MODE: ${{ github.event.action || github.event.inputs.scan_mode || 'auto' }}
-        run: python nifty200_v14_auto_scanner.py
-
-      - name: Push Updated State to data Branch Only
+          SCAN_MODE: ${{ github.event.action || github.event.inputs.scan_mode || 'scan_5m' }}
         run: |
-          for f in portal_data.json trade_journal.csv oi_intraday_state.json swing_active_trades.json eod_state.json avg_vol_20d.json; do
+          RAW_MODE="${SCAN_MODE:-scan_5m}"
+          if [ "$RAW_MODE" = "scan_1h_nse" ]; then
+            python nifty200_v14_auto_scanner.py --mode scan_1h_nse
+          else
+            python nifty200_v14_auto_scanner.py --mode scan_5m
+          fi
+
+      - name: Push Updated State & Caches to data Branch Only
+        run: |
+          for f in portal_data.json trade_journal.csv oi_intraday_state.json swing_active_trades.json eod_state.json avg_vol_20d.json instruments_today.json hist_5m_cache.json; do
             if [ -f "./$f" ]; then
               cp "./$f" "_data/$f"
             fi
@@ -73,14 +79,14 @@ jobs:
           cd _data
           git config user.name "MoneyFlow Auto-Scanner"
           git config user.email "actions@github.com"
-          git add -f portal_data.json trade_journal.csv oi_intraday_state.json swing_active_trades.json eod_state.json avg_vol_20d.json 2>/dev/null || true
+          git add -f portal_data.json trade_journal.csv oi_intraday_state.json swing_active_trades.json eod_state.json avg_vol_20d.json instruments_today.json hist_5m_cache.json 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "No state changes to commit."
             exit 0
           fi
-          git commit -m "Auto-update MoneyFlow v22.7 state [skip ci]"
+          git commit -m "Auto-update MoneyFlow v22.8 state [skip ci]"
           for i in 1 2 3; do
-            git pull --rebase origin data && git push origin data && exit 0
+            git pull --rebase --autostash origin data && git push origin data && exit 0
             sleep 3
           done
           exit 1
