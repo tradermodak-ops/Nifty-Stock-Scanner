@@ -1988,12 +1988,22 @@ function openBrokerFromCalc() {
   openBroker(cSym.value, cSide.value, cEntry.value, cSl.value, cTp1.value);
 }
 
-// --- LIVE TRADE PROGRESS BAR (SL ---●--- TP1 --- TP2) ---
+// --- LIVE TRADE PROGRESS BAR (SL ---●--- TP1 --- TP2) — STATUS-LOCKED FOR CLOSED/TP TRADES ---
 function tradeProgBar(side, ep, sl, tp1, tp2, ltp, status) {
   const st = String(status || "").toUpperCase();
   const isBuy = String(side || "BUY").toUpperCase() === "BUY";
-  const e = Number(ep), s = Number(sl), t1 = Number(tp1), t2 = Number(tp2), cur = Number(ltp);
-  if (!e || !s || !cur || isNaN(e) || isNaN(s) || isNaN(cur)) return "";
+  const e = Number(ep), t1 = Number(tp1), t2 = Number(tp2), cur = Number(ltp);
+  let s = Number(sl);
+  if (!e || isNaN(e)) return "";
+  // Reconstruct true Initial SL if a trailed SL (past Entry) was passed from legacy data
+  const slWrongSide = !s || isNaN(s) || (isBuy ? s >= e : s <= e);
+  if (slWrongSide) {
+    const estRisk = (t1 && t2 && !isNaN(t1) && !isNaN(t2) && Math.abs(t2 - t1) > 0)
+      ? Math.abs(t2 - t1)
+      : ((t1 && !isNaN(t1) && Math.abs(t1 - e) > 0) ? Math.abs(t1 - e) / 2 : 0);
+    if (estRisk > 0) s = isBuy ? (e - estRisk) : (e + estRisk);
+    else if (!s || isNaN(s)) return "";
+  }
   const hi = (t2 && !isNaN(t2)) ? t2 : ((t1 && !isNaN(t1)) ? t1 : (isBuy ? e + Math.abs(e - s) * 2 : e - Math.abs(e - s) * 2));
   const span = Math.abs(hi - s);
   if (span <= 0) return "";
@@ -2001,15 +2011,33 @@ function tradeProgBar(side, ep, sl, tp1, tp2, ltp, status) {
     const raw = isBuy ? ((val - s) / span) * 100 : ((s - val) / span) * 100;
     return Math.max(0, Math.min(100, raw));
   };
-  const ePct = pctOf(e), t1Pct = (t1 && !isNaN(t1)) ? pctOf(t1) : 66, cPct = pctOf(cur);
-  const inProfit = isBuy ? (cur >= e) : (cur <= e);
-  const isDoneWin = st.includes("TP") || st === "EMA10 EXIT";
-  const isDoneSl = st === "SL HIT";
-  const dotCls = isDoneSl ? "r" : (isDoneWin ? "g" : (inProfit ? "g" : "r"));
+  const ePct = pctOf(e);
+  const t1Pct = (t1 && !isNaN(t1)) ? pctOf(t1) : 66;
+  const hasCur = !isNaN(cur) && cur > 0;
+  let cPct = hasCur ? pctOf(cur) : ePct;
+  let fillCls = (hasCur && (isBuy ? cur >= e : cur <= e)) ? "g" : "r";
+  let dotCls = fillCls;
+
+  // Lock completed / target-hit / wait statuses so post-exit price reversals never show false SL
+  if (st === "TP 2 HIT") {
+    cPct = 100; fillCls = "g"; dotCls = "g";
+  } else if (st === "TP 1 HIT") {
+    cPct = Math.max(t1Pct, cPct); fillCls = "g"; dotCls = "g";
+  } else if (st === "EMA10 EXIT") {
+    const exitPct = (sl && !isNaN(Number(sl)) && (isBuy ? Number(sl) > e : Number(sl) < e)) ? pctOf(Number(sl)) : Math.max(ePct + 12, (ePct + t1Pct) / 2);
+    cPct = Math.max(ePct + 8, Math.min(100, exitPct)); fillCls = "g"; dotCls = "g";
+  } else if (st === "BE EXIT") {
+    cPct = ePct; fillCls = "g"; dotCls = "y";
+  } else if (st === "SL HIT") {
+    cPct = 0; fillCls = "r"; dotCls = "r";
+  } else if (st === "PENDING_5EMA" || st === "WAIT 5 EMA" || st === "EXPIRED") {
+    cPct = ePct; fillCls = "g"; dotCls = "y";
+  }
+
   const fillLeft = Math.min(ePct, cPct), fillWidth = Math.abs(cPct - ePct);
-  return `<div class="tp-wrap" title="SL ${s} → Entry ${e} → TP1 ${t1 || "—"} → TP2 ${t2 || "—"} | Live ${cur}">
+  return `<div class="tp-wrap" title="Status: ${st || "LIVE"} | SL ${s.toFixed(2)} → Entry ${e} → TP1 ${t1 || "—"} → TP2 ${t2 || "—"} | Live ${hasCur ? cur : "—"}">
     <div class="tp-track">
-      <div class="tp-fill ${inProfit ? "g" : "r"}" style="left:${fillLeft.toFixed(1)}%;width:${Math.max(2, fillWidth).toFixed(1)}%"></div>
+      <div class="tp-fill ${fillCls}" style="left:${fillLeft.toFixed(1)}%;width:${fillWidth > 0 ? Math.max(2, fillWidth).toFixed(1) : "0"}%"></div>
       <div class="tp-tick" style="left:${ePct.toFixed(1)}%" title="Entry"></div>
       <div class="tp-tick tp1" style="left:${t1Pct.toFixed(1)}%" title="TP1"></div>
       <div class="tp-dot ${dotCls}" style="left:${cPct.toFixed(1)}%"></div>
@@ -4565,7 +4593,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.0",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.0.1",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curTheme);
 updateWatchBadge();
