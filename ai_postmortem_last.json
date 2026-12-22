@@ -1,21 +1,21 @@
 {
   "ok": true,
-  "generated_at_ist": "22-Dec-2026 08:44 PM IST",
+  "generated_at_ist": "22-Dec-2026 08:45 PM IST",
   "engine": "Quantitative Fallback",
   "gemini_connected": true,
-  "lookback_days": 7,
+  "lookback_days": 1,
   "market_scope": "NSE",
   "lang": "BN",
   "stats": {
     "market_scope": "NSE",
-    "lookback_days": 7,
-    "total_signals": 477,
-    "closed_trades": 370,
-    "tp_hits": 113,
-    "sl_hits": 149,
-    "win_rate_pct": 43.1,
-    "near_miss_sl_count": 27,
-    "avg_max_r_on_sl": 0.42,
+    "lookback_days": 1,
+    "total_signals": 167,
+    "closed_trades": 93,
+    "tp_hits": 43,
+    "sl_hits": 33,
+    "win_rate_pct": 56.6,
+    "near_miss_sl_count": 8,
+    "avg_max_r_on_sl": 0.37,
     "recent_sl_samples": [
       {
         "date": "22-Dec-2026",
@@ -139,5 +139,5 @@
       }
     ]
   },
-  "report": "### SL পোস্ট-মর্টেম — NSE Only (গত 7 দিন)\n- **ক্লোজড ট্রেড:** 370 | **TP:** 113 | **SL:** 149 | **Win Rate:** 43.1%\n- **Near-Miss SL (>=0.75R):** 27 | **SL-এ Avg Max R:** 0.42R"
+  "report": "### SL পোস্ট-মর্টেম — NSE Only (গত 1 দিন)\n- **ক্লোজড ট্রেড:** 93 | **TP:** 43 | **SL:** 33 | **Win Rate:** 56.6%\n- **Near-Miss SL (>=0.75R):** 8 | **SL-এ Avg Max R:** 0.37R"
 }
