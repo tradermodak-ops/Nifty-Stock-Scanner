@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
-    :root{--bg:#030712;--card:rgba(10,18,36,.88);--border:rgba(0,240,255,.28);--cyan:#00f0ff;--green:#00ff9d;--red:#ff3864;--amber:#fbbf24;--purple:#a855f7;--text:#f8fafc;--muted:#94a3b8}
+    :root{color-scheme:dark;--bg:#030712;--card:rgba(10,18,36,.88);--border:rgba(0,240,255,.28);--cyan:#00f0ff;--green:#00ff9d;--red:#ff3864;--amber:#fbbf24;--purple:#a855f7;--text:#f8fafc;--muted:#94a3b8}
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:var(--text);min-height:100vh;padding-bottom:46px;background:#030712;overflow-x:hidden;position:relative}
     body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(circle at 15% 10%,rgba(0,240,255,.15),transparent 36%),radial-gradient(circle at 85% 15%,rgba(168,85,247,.16),transparent 38%),radial-gradient(circle at 50% 95%,rgba(0,255,157,.12),transparent 42%),#030712}
@@ -342,6 +342,9 @@
     .unmap-bar.warn{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);color:#fde68a}
 
     .ibx,.srch{background:#020617;border:1px solid rgba(0,240,255,.32);color:var(--text);border-radius:9px;padding:8px 10px;font-size:.82rem;font-family:inherit}
+    select,select.ib,select.ibx,select.srch{background-color:#0f172a;color:#f8fafc;color-scheme:dark}
+    select option,select optgroup{background-color:#0b132b;color:#f8fafc}
+    select option:checked,select option:hover{background-color:#0369a1;color:#ffffff}
     .ibx{width:100%}.srch{padding:5px 8px;font-size:.75rem;color:var(--cyan);font-weight:700}
     .cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;margin-bottom:12px}
     .fld label{display:block;font-size:.69rem;color:#7dd3fc;font-weight:700;margin-bottom:4px;text-transform:uppercase}
@@ -2681,7 +2684,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=22.8.1",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=22.8.2",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 bind3DTilt();
 if (sess?.token) afterLoginFlow();
