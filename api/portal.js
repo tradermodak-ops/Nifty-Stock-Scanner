@@ -1,4 +1,4 @@
-// MoneyFlow Portal v22.9 — Top Movers, P&L Analytics, R-Curve & Pro Tools Edition
+// MoneyFlow Portal v23.0 — Pro Terminal (Broker Launch, Progress Bars, Straddle, Watchlist, Dual Theme)
 // Upgrades in v22.7:
 //   - Dedicated `data` Branch Persistence (DATA_BRANCH="data") -> Zero Vercel rebuilds from auto-scans or user activity!
 //   - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
@@ -492,7 +492,7 @@ function decryptUpstoxVault(encStr) {
 
 // ==================== GITHUB PERSISTENCE (DATA BRANCH + SAFE 404 / 409 / >1MB RAW) ====================
 function ghHdr(extra = {}) {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v22.9", ...extra };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v23.0", ...extra };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -1045,7 +1045,7 @@ function buildFallbackPostMortem(stats, lang) {
 async function runGeminiPostMortem(stats, aiBrain, lang) {
   if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
   const prompt = [
-    `Institutional risk coach auditing MoneyFlow v22.7 trade journal (${stats.market_scope}).`,
+    `Institutional risk coach auditing MoneyFlow v23.0 trade journal (${stats.market_scope}).`,
     lang === "EN" ? "Write concisely in English (max 300 words)." : "Write clearly in Bengali (বাংলা, max 320 words), keeping SL/TP1/ADX/RVOL/BE in English.",
     "Use 4 short markdown sections: ### 1. Top SL Causes, ### 2. Near-Miss & TP1 Audit, ### 3. Parameter Suggestions, ### 4. Next Session Rules.",
     JSON.stringify(stats), aiBrain ? JSON.stringify(aiBrain) : ""
@@ -1447,7 +1447,7 @@ module.exports = async (req, res) => {
 
       if (b.action === "test_admin_tg") {
         if (!ADMIN_TG_CHAT) return res.status(400).json({ ok: false, error: "ADMIN_TELEGRAM_CHAT_ID missing in Vercel Env." });
-        const sent = await sendAdminTelegram(`✅ *MoneyFlow v22.9 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
+        const sent = await sendAdminTelegram(`✅ *MoneyFlow v23.0 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` } : sent);
       }
 
@@ -1600,7 +1600,7 @@ module.exports = async (req, res) => {
           ai_postmortem_enabled: inc.ai_postmortem_enabled !== undefined ? Boolean(inc.ai_postmortem_enabled) : Boolean(cur.ai_postmortem_enabled),
           ai_postmortem_lang: ["BN", "EN"].includes(String(inc.ai_postmortem_lang || "").toUpperCase()) ? String(inc.ai_postmortem_lang).toUpperCase() : (cur.ai_postmortem_lang || "BN")
         };
-        const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin global v22.9 config update [skip ci]");
+        const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin global v23.0 config update [skip ci]");
         if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; return res.status(200).json({ ok: true, config: nextCfg }); }
         return res.status(500).json(pr);
       }
@@ -1756,7 +1756,7 @@ module.exports = async (req, res) => {
       if (b.action === "send_telegram") {
         const sigs = Array.isArray(b.signals) ? b.signals : [];
         if (!sigs.length) return res.status(400).json({ ok: false, error: "No signals." });
-        const lines = [`📤 *MoneyFlow v22.9 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
+        const lines = [`📤 *MoneyFlow v23.0 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
         for (const s of sigs) {
           lines.push(`${s.Side === "BUY" ? "🟢" : "🔴"} *${escMd(s.Symbol)}* — *${escMd(s.Side)}* @ \`${s.Entry_Price_5EMA || s.Signal_Price || s.LTP}\` | SL: \`${s.SL}\` | TP1: \`${s.TP1}\``);
         }
