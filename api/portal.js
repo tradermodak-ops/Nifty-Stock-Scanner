@@ -1,4 +1,4 @@
-// MoneyFlow Portal v22.7 — Vercel Serverless API (Clean-Sync + Data Branch Edition)
+// MoneyFlow Portal v22.8 — High-Speed ETag + Instant data_ver Sync Edition
 // Upgrades in v22.7:
 //   - Dedicated `data` Branch Persistence (DATA_BRANCH="data") -> Zero Vercel rebuilds from auto-scans or user activity!
 //   - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
@@ -150,6 +150,7 @@ let cachedJournal    = { rows: null, ts: 0 };
 let cachedLiveOi     = { data: null, ts: 0, date_iso: "", updated_at_ist: "" };
 let liveOiPeaks      = { date_iso: "", peaks: {} };
 const rateBucket     = new Map();
+const ghEtagCache    = new Map();
 
 // ==================== CORE UTILS & SECURITY ====================
 function safeJsonParse(txt, fallback) {
@@ -490,23 +491,38 @@ function decryptUpstoxVault(encStr) {
 
 // ==================== GITHUB PERSISTENCE (DATA BRANCH + SAFE 404 / 409 / >1MB RAW) ====================
 function ghHdr(extra = {}) {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v22.7", ...extra };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v22.8", ...extra };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
-async function ghGet(fn) {
+async function ghGet(fn, skipEtag = false) {
   try {
-    const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}?ref=${encodeURIComponent(DATA_BRANCH)}&t=${Date.now()}`;
-    const r = await fetch(url, { headers: ghHdr() });
-    if (r.status === 404) return { ok: true, status: 404, notFound: true, text: null, sha: null };
+    const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}?ref=${encodeURIComponent(DATA_BRANCH)}`;
+    const cached = !skipEtag ? ghEtagCache.get(fn) : null;
+    const extraHdr = { "Cache-Control": "no-cache" };
+    if (cached?.etag) extraHdr["If-None-Match"] = cached.etag;
+    const r = await fetch(url, { headers: ghHdr(extraHdr) });
+    if (r.status === 304 && cached) {
+      return { ok: true, status: 304, notFound: false, text: cached.text, sha: cached.sha, unchanged: true };
+    }
+    if (r.status === 404) {
+      ghEtagCache.delete(fn);
+      return { ok: true, status: 404, notFound: true, text: null, sha: null };
+    }
     if (!r.ok) return { ok: false, status: r.status, error: `GitHub HTTP ${r.status}`, text: null, sha: null };
     const j = await r.json();
     let text = "";
+    let rawOk = true;
     if (j.content) {
       text = Buffer.from(j.content, "base64").toString("utf8");
     } else if (Number(j.size || 0) > 0) {
-      const rawR = await fetch(url, { headers: ghHdr({ Accept: "application/vnd.github.raw" }) });
+      const rawR = await fetch(url, { headers: ghHdr({ Accept: "application/vnd.github.raw", "Cache-Control": "no-cache" }) });
       if (rawR.ok) text = await rawR.text();
+      else rawOk = false;
+    }
+    const etag = r.headers.get("etag") || "";
+    if (etag && rawOk && j.sha) {
+      ghEtagCache.set(fn, { etag, text, sha: j.sha });
     }
     return { ok: true, status: 200, notFound: false, text, sha: j.sha || null };
   } catch (e) {
@@ -527,10 +543,11 @@ async function ghPut(fn, str, msg, sha = null) {
     const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
       method: "PUT", headers: ghHdr({ "Content-Type": "application/json" }), body: JSON.stringify(body)
     });
-    if (r.ok) return { ok: true };
+    if (r.ok) { ghEtagCache.delete(fn); return { ok: true }; }
     if (r.status === 409 && attempt < 3) {
       await sleep(180 * attempt + Math.floor(Math.random() * 140));
-      const got = await ghGet(fn);
+      ghEtagCache.delete(fn);
+      const got = await ghGet(fn, true);
       if (!got.ok) return { ok: false, error: got.error };
       fileSha = got.sha;
       continue;
@@ -552,8 +569,8 @@ async function ghMutateText(fn, mutatorFn, msg) {
     const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
       method: "PUT", headers: ghHdr({ "Content-Type": "application/json" }), body: JSON.stringify(body)
     });
-    if (r.ok) return { ok: true, text: nextText, meta: res };
-    if (r.status === 409 && attempt < 4) { await sleep(150 * attempt + Math.floor(Math.random() * 180)); continue; }
+    if (r.ok) { ghEtagCache.delete(fn); return { ok: true, text: nextText, meta: res }; }
+    if (r.status === 409 && attempt < 4) { ghEtagCache.delete(fn); await sleep(150 * attempt + Math.floor(Math.random() * 180)); continue; }
     return { ok: false, error: `GitHub HTTP ${r.status}` };
   }
   return { ok: false, error: "Busy, please retry." };
@@ -573,8 +590,8 @@ async function ghMutateJsonArray(fn, mutatorFn, msg) {
     const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
       method: "PUT", headers: ghHdr({ "Content-Type": "application/json" }), body: JSON.stringify(body)
     });
-    if (r.ok) return { ok: true, data: nextList, meta: res };
-    if (r.status === 409 && attempt < 4) { await sleep(150 * attempt + Math.floor(Math.random() * 180)); continue; }
+    if (r.ok) { ghEtagCache.delete(fn); return { ok: true, data: nextList, meta: res }; }
+    if (r.status === 409 && attempt < 4) { ghEtagCache.delete(fn); await sleep(150 * attempt + Math.floor(Math.random() * 180)); continue; }
     return { ok: false, error: `GitHub HTTP ${r.status}` };
   }
   return { ok: false, error: "Busy, please retry." };
@@ -594,8 +611,8 @@ async function ghMutateJsonObject(fn, mutatorFn, msg) {
     const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
       method: "PUT", headers: ghHdr({ "Content-Type": "application/json" }), body: JSON.stringify(body)
     });
-    if (r.ok) return { ok: true, data: nextObj, meta: res };
-    if (r.status === 409 && attempt < 4) { await sleep(150 * attempt + Math.floor(Math.random() * 180)); continue; }
+    if (r.ok) { ghEtagCache.delete(fn); return { ok: true, data: nextObj, meta: res }; }
+    if (r.status === 409 && attempt < 4) { ghEtagCache.delete(fn); await sleep(150 * attempt + Math.floor(Math.random() * 180)); continue; }
     return { ok: false, error: `GitHub HTTP ${r.status}` };
   }
   return { ok: false, error: "Busy, please retry." };
@@ -761,10 +778,18 @@ async function loadTvSignals(fresh = false) {
   cachedTv = { data: arr, ver, ts: Date.now() };
   return cachedTv;
 }
+function getPortalDataVer(data) {
+  if (!data || typeof data !== "object") return "";
+  return String(data.updated_ms || data.updated_at_ist || "");
+}
 async function loadPortalBase(fresh = false) {
-  if (!fresh && cachedPortalBase.data && (Date.now() - cachedPortalBase.ts) < 25000) return cachedPortalBase.data;
+  if (!fresh && cachedPortalBase.data && (Date.now() - cachedPortalBase.ts) < 6000) return cachedPortalBase.data;
   const got = await ghGet(PORTAL_DATA_FILE);
   if (!got.ok && cachedPortalBase.data) return cachedPortalBase.data;
+  if (got.unchanged && cachedPortalBase.data) {
+    cachedPortalBase.ts = Date.now();
+    return cachedPortalBase.data;
+  }
   const parsed = safeJsonParse(got.text, null);
   if (parsed) cachedPortalBase = { data: parsed, ts: Date.now() };
   return parsed;
@@ -1809,7 +1834,7 @@ module.exports = async (req, res) => {
           }
         }
         return res.status(200).json({
-          ready: true, ...payload, config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
+          ready: true, ...payload, data_ver: getPortalDataVer(payload), config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
           role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess,
           gemini_connected: isAdmin ? Boolean(GEMINI_API_KEY) : undefined,
           tg_bot_username: isAdmin ? TG_BOT_USERNAME : undefined,
@@ -1862,9 +1887,8 @@ module.exports = async (req, res) => {
 
       if (act === "quotes") {
         const pairs = (req.query.map || "").split(",").filter(Boolean).map(p => { const [sym, key = ""] = p.split("::"); return { sym, key }; });
-        const [cfg, tokState, tv] = await Promise.all([loadConfig(false), loadToken(), loadTvSignals(false)]);
-        const needsKey = pairs.some(p => !p.key);
-        const ikMap = needsKey ? ((await loadPortalBase(false))?.instrument_keys || {}) : {};
+        const [cfg, tokState, tv, pBase] = await Promise.all([loadConfig(false), loadToken(), loadTvSignals(false), loadPortalBase(false).catch(() => null)]);
+        const ikMap = pBase?.instrument_keys || {};
         for (const p of pairs) {
           if (!p.key) {
             const al = resolveSymAlias(p.sym);
@@ -1879,7 +1903,11 @@ module.exports = async (req, res) => {
         }
         const miss = pairs.filter(x => !q[x.sym]).map(x => x.sym);
         if (miss.length && cfg.data_source_pref !== "UPSTOX") Object.assign(q, await yfQuotes(miss));
-        return res.status(200).json({ quotes: q, source: src, tick_ist: istNow().display, config_version: cfg.config_version || 1, tv_ver: tv.ver || 0 });
+        return res.status(200).json({
+          quotes: q, source: src, tick_ist: istNow().display,
+          config_version: cfg.config_version || 1, tv_ver: tv.ver || 0,
+          data_ver: getPortalDataVer(pBase)
+        });
       }
       return res.status(400).json({ error: "Bad GET action" });
     }
