@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MoneyFlow 3D Portal v22.8 — High-Speed & Closed-Candle Audited Scanner Engine
-Upgrades in v22.7:
+MoneyFlow 3D Portal v23.0 — High-Speed & Closed-Candle Audited Scanner Engine
+Upgrades in v23.0:
 - CLI synced with auto_scan.yml (`--mode scan_5m|scan_1h_nse`, `--force`)
 - Market-hours guard (skips off-hours runs; MCX evening runs skip NSE equity fetches)
 - ENCRYPTION_KEY support with backward-compatible TELEGRAM_BOT_TOKEN decrypt fallback
