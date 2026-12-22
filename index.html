@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>MoneyFlow 3D v22.7 — Cyber Terminal</title>
+  <title>MoneyFlow 3D v22.8 — Cyber Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -136,7 +136,7 @@
     .brand{display:flex;align-items:center;gap:11px}
     .brand-logo{width:42px;height:42px;border-radius:11px;box-shadow:0 0 20px rgba(0,240,255,.48)}
     .brand h1{font-family:'Orbitron',sans-serif;font-size:1.12rem;font-weight:800;background:linear-gradient(90deg,#fff,#00f0ff,#00ff9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-    .brand-sub{font-size:.71rem;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px}
+    .brand-sub{font-size:.71rem;color:var(--muted);margin-top:2px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
     .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pl 1.6s infinite}
     @keyframes pl{0%{box-shadow:0 0 0 0 rgba(0,255,157,.8)}70%{box-shadow:0 0 0 9px rgba(0,255,157,0)}100%{box-shadow:0 0 0 0 rgba(0,255,157,0)}}
     .row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
@@ -358,7 +358,7 @@
       .side-hover-zone,.side-edge-hint{display:none!important}.mob-nav{display:flex}.toast{bottom:78px;right:12px;left:12px;text-align:center}
     }
 
-    /* v22.7 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
+    /* v22.8 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
     .kv,.tkp,.oc-bstrike,td{font-variant-numeric:tabular-nums}
     .bar-toggle{display:inline-flex;gap:4px;background:rgba(2,6,23,.85);padding:3px;border-radius:9px;border:1px solid rgba(0,240,255,.28)}
     .bt-btn{border:none;background:transparent;color:#94a3b8;padding:4px 8px;border-radius:6px;font-size:.69rem;font-weight:800;cursor:pointer}
@@ -400,7 +400,7 @@
     <img src="/icon.svg" alt="MF" class="brand-logo" style="width:52px;height:52px;margin-bottom:6px"/>
     <h1>MONEYFLOW 3D</h1>
     <div class="login-subbar">
-      <span class="pill">v22.7 Cyber 3D</span>
+      <span class="pill">v22.8 Cyber 3D</span>
       <span>Market Analytics Terminal • Created by R.Modak</span>
       <span class="pill open">🔒 SECURE SSL TERMINAL</span>
     </div>
@@ -491,7 +491,7 @@
 <!-- ==================== POST-LOGIN 3D MARKET HUB ==================== -->
 <div id="marketHub" class="hub-wrap" style="display:none">
   <div class="hub-topstrip">
-    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PORTAL v22.7 CYBER 3D</b></div>
+    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PORTAL v22.8 CYBER 3D</b></div>
     <div class="row"><span class="pill open">● LIVE 5s</span><span id="hubClock" class="clock-pill">🕒 --:--:-- IST</span><span class="pill">🔒 SESSION SECURE</span></div>
   </div>
 
@@ -560,7 +560,7 @@
     </div>
   </div>
 
-  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Portal v22.7 Cyber 3D • All Systems Operational • Created by R.Modak, Chandrakona Town</div>
+  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Portal v22.8 Cyber 3D • All Systems Operational • Created by R.Modak, Chandrakona Town</div>
 </div>
 
 <!-- ==================== AUTO-HIDE SIDE MENU ==================== -->
@@ -579,7 +579,7 @@
   </nav>
   <button id="snChangePw" class="ib" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();openPwModal()">🔑 Change Password</button>
   <button id="snSwitchMkt" class="ib swm" style="display:none;justify-content:center;width:100%" onclick="openMarketHub()">🔄 Switch Market Hub</button>
-  <div class="sn-foot">MoneyFlow v22.7 • Created by R.Modak</div>
+  <div class="sn-foot">MoneyFlow v22.8 • Created by R.Modak</div>
 </aside>
 
 <!-- ==================== MOBILE BOTTOM BAR ==================== -->
@@ -601,7 +601,7 @@
     <div class="brand">
       <button class="ib menu-btn" onclick="toggleSideNav()">☰ Menu</button>
       <img src="/icon.svg" alt="MF" class="brand-logo"/>
-      <div><h1>MONEYFLOW 3D</h1><div class="brand-sub"><span class="pulse"></span><span id="lastScanTime">Syncing...</span></div></div>
+      <div><h1>MONEYFLOW 3D</h1><div class="brand-sub"><span class="pulse"></span><span id="lastScanTime">Syncing...</span><span id="staleBadge" class="pill closed" style="display:none;padding:1px 7px;font-size:.63rem">⚠️ Delayed</span></div></div>
     </div>
     <div class="row">
       <span id="istClockPill" class="clock-pill">🕒 --:--:-- IST</span>
@@ -862,7 +862,7 @@
   </section>
 
 
-  <!-- ==================== TAB 4B: ADMIN-ONLY SIGNAL HISTORY & ANALYTICS (v22.7) ==================== -->
+  <!-- ==================== TAB 4B: SIGNAL HISTORY & ANALYTICS (v22.8) ==================== -->
   <section id="tab-hist" class="tp">
     <div class="card">
       <div class="ct">
@@ -1154,7 +1154,7 @@
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Portal v22.7 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
+  <footer class="foot">MoneyFlow Portal v22.8 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
 </div>
 <div id="toast" class="toast"></div>
 <script>
@@ -1162,7 +1162,7 @@ let sess = JSON.parse(sessionStorage.getItem("mf_sess16") || "null");
 let curMarket = sessionStorage.getItem("mf_mkt20") || "";
 let loginMode = "user", suType = "NEW", pubPlans = null, selPlanId = "", appliedCpn = null;
 let adminPlans = [], adminCoupons = [], adminStrats = {}, adminUsersCache = [], adminReqsCache = [];
-let P = null, Q = {}, PQ = {}, C = null, lastCfgVer = 0, lastTvVer = 0, admFormHydrated = false;
+let P = null, Q = {}, PQ = {}, C = null, lastCfgVer = 0, lastTvVer = 0, lastDataVer = "", lastAutoSyncMs = 0, autoSyncing = false, admFormHydrated = false;
 let drillSec = null, drillMode = "SECTOR", lastTkSig = "", qLoaded = false, lastTickIst = "--";
 let J = [], H = [], barMode = "flow", prevScanRunId = null, secChart = null, mfTrendChart = null, donut = null, curSecs = [], selectedOcSym = "", sideCloseTimer = null;
 let actTypeTab = "ALL", actChips = { topGrade:false, entered:false, last15:false, itmOtm:false, aiPass:false, aiBlk:false };
@@ -1208,12 +1208,32 @@ function getBarMetric(s) {
   if (barMode === "per") return Number(s.Avg_Flow_Per_Stock_Cr ?? ((+s.Net_Money_Flow_Cr || 0) / Math.max(1, +s.Stock_Count || 1)));
   return Number(s.Net_Money_Flow_Cr || 0);
 }
+function parseScanMs(p) {
+  if (p?.updated_ms && Number(p.updated_ms) > 0) return Number(p.updated_ms);
+  const m = String(p?.updated_at_ist || "").match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})\s+(\d{1,2}):(\d{2})\s+(AM|PM)/i);
+  if (!m) return NaN;
+  const mo = MON_MAP[m[2].toLowerCase()];
+  if (mo == null) return NaN;
+  let hr = Number(m[4]) % 12;
+  if (m[6].toUpperCase() === "PM") hr += 12;
+  return Date.UTC(+m[3], mo, +m[1], hr, +m[5]) - 5.5 * 3600000;
+}
+function updateStaleBadge() {
+  const el = document.getElementById("staleBadge");
+  if (!el) return;
+  if (!P?.ready || !curMarket || !isMarketOpenNow(curMarket)) { el.style.display = "none"; return; }
+  const ms = parseScanMs(P);
+  if (isNaN(ms)) { el.style.display = "none"; return; }
+  const ageMin = Math.max(0, Math.floor((Date.now() - ms) / 60000));
+  if (ageMin >= 8) { el.style.display = "inline-block"; el.textContent = `⚠️ Delayed (${ageMin}m)`; }
+  else el.style.display = "none";
+}
 function renderScanHealth() {
   const el = document.getElementById("scanHealthBox");
   if (!el || sess?.role !== "admin") return;
   if (!P?.health) {
     el.style.display = "block";
-    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v22.7)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
+    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v22.8)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
     return;
   }
   const h = P.health;
@@ -1222,13 +1242,16 @@ function renderScanHealth() {
     ? `<div style="margin-top:7px;padding:6px 8px;border-radius:8px;background:rgba(244,63,94,.14);border:1px solid rgba(255,56,100,.4);color:#fecdd3;font-size:.69rem;word-break:break-word"><b>⚠️ Errors (${errs.length}):</b> ${errs.map(escHtml).join(" • ")}</div>`
     : `<div style="margin-top:6px;font-size:.69rem;color:#6ee7b7">✅ Zero scanner errors in last run</div>`;
   el.style.display = "block";
-  el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v${escHtml(h.version || "22.7")})</div>
+  el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v${escHtml(h.version || "22.8")})</div>
     <div class="health-grid">
       <div class="health-box">NSE Fetched<b>${Number(h.nse_eq_fetched || 0)}</b></div>
       <div class="health-box">Failed<b>${Number(h.nse_eq_failed || 0)}</b></div>
       <div class="health-box">Upstox / Yahoo<b>${Number(h.upstox_hits || 0)} / ${Number(h.yahoo_hits || 0)}</b></div>
       <div class="health-box">OC (MCX)<b>${Number(h.oc_count || 0)} (${Number(h.mcx_oc_count || 0)})</b></div>
       <div class="health-box">Runtime<b>${Number(h.duration_sec || 0)}s</b></div>
+      <div class="health-box">Inst Cache<b class="${h.inst_cache_hit ? "up" : "nt"}">${h.inst_cache_hit ? "HIT" : "REFRESH"}</b></div>
+      <div class="health-box">Hist 5M<b class="${h.hist_cache_hit ? "up" : "nt"}">${h.hist_cache_hit ? `HIT (${Number(h.intraday_only_hits || 0)})` : "BUILD"}</b></div>
+      <div class="health-box">Closed Bar<b>${escHtml(h.closed_candle_cutoff || "—")}</b></div>
     </div>${errHtml}`;
 }
 function setHistTypeFilter(tp) {
@@ -1800,13 +1823,13 @@ async function doLogin() {
     const j = await r.json();
     if (r.ok && j.ok) {
       sess = { token:j.session_token, role:j.role, username:j.username, expiry:j.expiry||"", market_access:j.market_access||"BOTH" };
-      curMarket=""; admFormHydrated=false; sessionStorage.removeItem("mf_mkt20"); sessionStorage.setItem("mf_sess16", JSON.stringify(sess));
+      curMarket=""; lastDataVer=""; admFormHydrated=false; sessionStorage.removeItem("mf_mkt20"); sessionStorage.setItem("mf_sess16", JSON.stringify(sess));
       lPass.value=""; lPin.value=""; loginErr.textContent=""; afterLoginFlow();
     } else loginErr.textContent = j.error || "Login failed.";
   } catch (e) { loginErr.textContent = "Network error."; }
 }
 async function logout(msg="", notify=true) {
-  const pt=sess?.token, pr=sess?.role; sess=null; P=null; J=[]; H=[]; Q={}; C=null; prevScanRunId=null; curMarket=""; hydratedOnce=false; admFormHydrated=false;
+  const pt=sess?.token, pr=sess?.role; sess=null; P=null; J=[]; H=[]; Q={}; C=null; prevScanRunId=null; curMarket=""; hydratedOnce=false; lastDataVer=""; lastAutoSyncMs=0; autoSyncing=false; admFormHydrated=false;
   clearInterval(scanPollTimer); scanPollTimer=null;
   sessionStorage.removeItem("mf_sess16"); sessionStorage.removeItem("mf_mkt20"); closeSideNav();
   sideHoverZone.style.display="none"; sideEdgeHint.style.display="none"; mobNav.style.display="none";
@@ -1898,7 +1921,7 @@ function renderUnmappedAlert() {
   const unm = Array.isArray(P.unmapped_others) ? P.unmapped_others : [];
   unmappedBox.style.display = "block";
   unmappedBox.innerHTML = !unm.length
-    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v22.7</span></div>`
+    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v22.8</span></div>`
     : `<div class="unmap-bar warn"><span>⚠️ <b>Unmapped F&amp;O Stocks (${unm.length}):</b> <code>${escHtml(unm.join(", "))}</code></span><span>Map in SECTOR_STOCKS</span></div>`;
   if (window.whUrlBox) whUrlBox.textContent = `${location.origin}/api/portal?action=tv_webhook&secret=YOUR_WEBHOOK_SECRET`;
 }
@@ -1997,7 +2020,9 @@ async function loadData(manual = false) {
     if (j.expiry && sess.role==="user") sess.expiry = j.expiry;
     if (j.config) { C = j.config; lastCfgVer = C.config_version||1; populateAdminConfigForm(manual); renderBanners(); }
     if (j.tv_ver != null) lastTvVer = j.tv_ver;
+    if (j.data_ver != null) lastDataVer = String(j.data_ver);
     lastScanTime.textContent = j.ready ? `Last Scan: ${j.updated_at_ist||"--"}` : "Waiting for scan...";
+    updateStaleBadge();
     if (sess.role==="admin") {
       updTokPill(j.token_status); renderTgAdminStatus(); renderUnmappedAlert(); renderAiBrainPanel(); renderScanHealth();
       if (j.last_postmortem && !lastPmRaw) renderSavedPostMortem(j.last_postmortem);
@@ -2042,7 +2067,15 @@ async function pollQ() {
   try {
     const { r, j } = await apiFetch(`/api/portal?action=quotes&map=${encodeURIComponent(mp)}&t=${Date.now()}`);
     if (!r.ok) return;
-    if ((j.config_version && lastCfgVer && j.config_version !== lastCfgVer) || (j.tv_ver && lastTvVer && j.tv_ver !== lastTvVer)) { await loadData(false); return; }
+    const cfgChanged = Boolean(j.config_version && lastCfgVer && j.config_version !== lastCfgVer);
+    const tvChanged = Boolean(j.tv_ver && lastTvVer && j.tv_ver !== lastTvVer);
+    const dataChanged = Boolean(j.data_ver && String(j.data_ver) !== lastDataVer && (Date.now() - lastAutoSyncMs > 4000));
+    if (!autoSyncing && (cfgChanged || tvChanged || dataChanged)) {
+      autoSyncing = true;
+      lastAutoSyncMs = Date.now();
+      try { await loadData(false); } finally { autoSyncing = false; }
+      return;
+    }
     if (j.quotes) {
       for (const [s,q] of Object.entries(j.quotes)) { PQ[s]=Q[s]?.ltp; Q[s]=q; }
       qLoaded=true; lastTickIst=j.tick_ist||"--";
@@ -2419,7 +2452,7 @@ async function saveGlobalConfig() {
     trial_enabled:gTrialEn.checked, trial_require_tg_otp:gTrialOtp.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
     ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:aPmLang.value
   };
-  toastMsg("Saving v22.7 config...");
+  toastMsg("Saving v22.8 config...");
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_config", config }) });
   if (r.ok && j.ok) { C=j.config; lastCfgVer=C.config_version; populateAdminConfigForm(true); renderBanners(); renderAll(); toastMsg("✅ Saved & synced globally!"); }
   else toastMsg("Error: " + (j.error||"Failed"));
@@ -2480,7 +2513,7 @@ async function delUser(u) { if (!confirm(`Delete ${u}?`)) return; await apiFetch
 async function saveTok() {
   const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_upstox", upstox_token:tokIn.value.trim() }) });
   if (r.ok && j.ok) {
-    tokIn.value = ""; const meta = j.token_meta || { days_left: 30 };
+    tokIn.value = ""; const meta = j.token_meta || { days_left: 365 };
     updTokPill({ active:true, ...meta });
     tokInfo.innerHTML = `<span class="up">Upstox Active</span> • ${meta.updated_at_ist || "Now"} (${meta.days_left ?? 365}d left)`;
     toastMsg(j.message || "Token saved!");
@@ -2598,13 +2631,13 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=22.7",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=22.8",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 bind3DTilt();
 if (sess?.token) afterLoginFlow();
 tickLiveIstClock();
 setInterval(tickLiveIstClock, 1000);
-setInterval(()=>{ if (sess?.token) updBadges(); }, 30000);
+setInterval(()=>{ if (sess?.token) { updBadges(); updateStaleBadge(); } }, 30000);
 setInterval(()=>{ if (sess?.token && curMarket && (C?.live_5s_default !== false)) pollQ(); }, 5000);
 setInterval(()=>{ if (sess?.token && curMarket && !document.hidden && isMarketOpenNow(curMarket)) pollLiveOi(false); }, 60000);
 setInterval(()=>{ if (sess?.token) loadData(false); }, 60000);
