@@ -48,7 +48,7 @@ except Exception:
     Fernet = None
 
 # ==================== CONSTANTS & PATHS ====================
-VERSION = "22.8"
+VERSION = "22.9"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TG_TOKEN         = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
