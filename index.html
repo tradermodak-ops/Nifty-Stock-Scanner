@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>MoneyFlow 3D v22.8 — Cyber Terminal</title>
+  <title>MoneyFlow 3D v22.9 — Cyber Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -45,7 +45,22 @@
     .exp-bar{padding:9px 14px;border-radius:12px;margin-bottom:10px;background:linear-gradient(90deg,rgba(245,158,11,.24),rgba(244,63,94,.22));border:1px solid rgba(251,191,36,.65);color:#fde68a;font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
     .modal-bg{position:fixed;inset:0;z-index:1150;background:rgba(2,6,23,.8);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
     .modal-bg.open{display:flex}
-    .modal-card{width:100%;max-width:390px;background:linear-gradient(155deg,rgba(13,22,44,.98),rgba(5,10,24,.99));border:1px solid rgba(0,240,255,.5);border-radius:18px;padding:20px;box-shadow:0 12px 0 #020617,0 0 38px rgba(0,240,255,.25)}
+    .modal-card{width:100%;max-width:390px;background:linear-gradient(155deg,rgba(13,22,44,.98),rgba(5,10,24,.99));border:1px solid rgba(0,240,255,.5);border-radius:18px;padding:20px;box-shadow:0 12px 0 #020617,0 0 38px rgba(0,240,255,.25);max-height:90vh;overflow-y:auto}
+    .modal-card.wide-m{max-width:560px}
+    .modal-card.guide-m{max-width:680px}
+    .calc-btn{border:1px solid rgba(0,240,255,.32);background:rgba(14,165,233,.14);color:#7dd3fc;border-radius:7px;padding:2px 6px;font-size:.72rem;cursor:pointer;font-weight:700}
+    .calc-btn:hover{border-color:var(--cyan);background:rgba(0,240,255,.25);color:#fff}
+    .calc-res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px;margin-top:10px}
+    .calc-box{background:rgba(2,6,23,.88);border:1px solid rgba(0,240,255,.25);border-radius:10px;padding:8px 10px;font-size:.7rem;color:var(--muted)}
+    .calc-box b{display:block;font-size:.98rem;margin-top:3px;color:#fff}
+    .rcurve-box{background:rgba(2,6,23,.76);border:1px solid rgba(0,240,255,.22);border-radius:13px;padding:10px 12px;margin-bottom:10px}
+    .guide-sec{background:rgba(2,6,23,.72);border:1px solid rgba(0,240,255,.2);border-radius:12px;padding:11px 13px;margin-bottom:10px;font-size:.77rem;line-height:1.58;color:#cbd5e1}
+    .guide-sec h4{color:#00f0ff;font-size:.84rem;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+    .guide-sec ul{padding-left:17px;margin-top:4px}
+    .guide-sec li{margin-bottom:4px}
+    .tag.contra-bu{background:rgba(251,191,36,.18);color:#fde68a;border:1px solid rgba(0,255,157,.55)}
+    .tag.contra-be{background:rgba(251,191,36,.18);color:#fde68a;border:1px solid rgba(255,56,100,.6)}
+    .disc-note{font-size:.67rem;color:var(--muted);padding:5px 9px;border-radius:8px;background:rgba(148,163,184,.09);border:1px dashed rgba(148,163,184,.28);display:inline-flex;align-items:center;gap:5px}
 
     /* CYBER LOGIN, SIGN-UP, TRIAL & OTP SCREEN */
     .login-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px}
@@ -125,8 +140,9 @@
     .wtab.on{color:#00f0ff;background:linear-gradient(180deg,rgba(0,240,255,.18),rgba(14,116,144,.25));border-color:rgba(0,240,255,.55);box-shadow:0 0 16px rgba(0,240,255,.22)}
     .wtab .wc{padding:1px 6px;border-radius:999px;font-size:.66rem;background:rgba(2,6,23,.85);color:#00f0ff;border:1px solid rgba(0,240,255,.3)}
 
-    .mob-nav{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:980;background:rgba(6,12,28,.96);backdrop-filter:blur(18px);border:1px solid rgba(0,240,255,.45);border-radius:16px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.85);gap:5px}
-    .mob-btn{flex:1;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:11px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.66rem;font-weight:700;cursor:pointer;position:relative}
+    .mob-nav{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:980;background:rgba(6,12,28,.96);backdrop-filter:blur(18px);border:1px solid rgba(0,240,255,.45);border-radius:16px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.85);gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .mob-nav::-webkit-scrollbar{display:none}
+    .mob-btn{flex:1 0 54px;min-width:52px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:11px;padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.63rem;font-weight:700;cursor:pointer;position:relative;white-space:nowrap}
     .mob-btn .mi{font-size:1.05rem;line-height:1}
     .mob-btn .mb{position:absolute;top:2px;right:6px;background:rgba(0,240,255,.2);color:var(--cyan);border:1px solid rgba(0,240,255,.45);border-radius:999px;padding:0 5px;font-size:.58rem;font-weight:800}
     .mob-btn.on{background:linear-gradient(180deg,rgba(0,240,255,.22),rgba(14,116,144,.32));border-color:var(--cyan);color:#fff}
@@ -361,7 +377,7 @@
       .side-hover-zone,.side-edge-hint{display:none!important}.mob-nav{display:flex}.toast{bottom:78px;right:12px;left:12px;text-align:center}
     }
 
-    /* v22.8 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
+    /* v22.9 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
     .kv,.tkp,.oc-bstrike,td{font-variant-numeric:tabular-nums}
     .bar-toggle{display:inline-flex;gap:4px;background:rgba(2,6,23,.85);padding:3px;border-radius:9px;border:1px solid rgba(0,240,255,.28)}
     .bt-btn{border:none;background:transparent;color:#94a3b8;padding:4px 8px;border-radius:6px;font-size:.69rem;font-weight:800;cursor:pointer}
@@ -397,13 +413,92 @@
   </div>
 </div>
 
+<!-- ==================== 1-CLICK POSITION SIZE & RISK CALCULATOR MODAL ==================== -->
+<div id="calcModal" class="modal-bg" onclick="if(event.target===this) closeCalcModal()">
+  <div class="modal-card wide-m">
+    <div class="ct" style="margin-bottom:10px">
+      <span>🧮 Position Size &amp; Risk Calculator</span>
+      <button class="ib" style="padding:3px 8px" onclick="closeCalcModal()">✕</button>
+    </div>
+    <div class="cfg-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:8px">
+      <div class="fld"><label>Symbol</label><input id="cSym" class="ibx" placeholder="e.g. RELIANCE" oninput="recalcPosSize()"/></div>
+      <div class="fld"><label>Side</label><select id="cSide" class="ibx" onchange="recalcPosSize()"><option value="BUY">🟢 BUY</option><option value="SELL">🔴 SELL</option></select></div>
+      <div class="fld"><label>Risk per Trade (₹)</label><input id="cRisk" type="number" min="50" step="100" class="ibx" value="1000" oninput="recalcPosSize()"/></div>
+      <div class="fld"><label>Lot Size (1 = Equity)</label><input id="cLot" type="number" min="1" step="1" class="ibx" value="1" oninput="recalcPosSize()"/></div>
+      <div class="fld"><label>Entry Price</label><input id="cEntry" type="number" step="0.05" class="ibx" oninput="recalcPosSize()"/></div>
+      <div class="fld"><label>Stop Loss (SL)</label><input id="cSl" type="number" step="0.05" class="ibx" oninput="recalcPosSize()"/></div>
+      <div class="fld"><label>Target 1 (TP1)</label><input id="cTp1" type="number" step="0.05" class="ibx" oninput="recalcPosSize()"/></div>
+      <div class="fld"><label>Target 2 (TP2)</label><input id="cTp2" type="number" step="0.05" class="ibx" oninput="recalcPosSize()"/></div>
+    </div>
+    <div class="row" style="margin-bottom:8px">
+      <span style="font-size:.69rem;color:var(--muted);font-weight:700">Quick Risk:</span>
+      <button class="tkf" onclick="setCalcRisk(500)">₹500</button>
+      <button class="tkf" onclick="setCalcRisk(1000)">₹1,000</button>
+      <button class="tkf" onclick="setCalcRisk(2000)">₹2,000</button>
+      <button class="tkf" onclick="setCalcRisk(5000)">₹5,000</button>
+      <button class="tkf" onclick="setCalcRisk(10000)">₹10,000</button>
+    </div>
+    <div id="calcOut" class="calc-res-grid"></div>
+    <div style="margin-top:9px;font-size:.68rem;color:var(--muted)">ℹ️ Educational sizing helper: Qty = Floor(Risk ₹ ÷ |Entry − SL|). Excludes brokerage, STT &amp; slippage.</div>
+  </div>
+</div>
+
+<!-- ==================== BUILT-IN TRADER GUIDE & LEGEND MODAL ==================== -->
+<div id="guideModal" class="modal-bg" onclick="if(event.target===this) closeGuideModal()">
+  <div class="modal-card guide-m">
+    <div class="ct" style="margin-bottom:10px">
+      <span>❓ MoneyFlow 3D — Trader Guide &amp; Indicator Legend</span>
+      <button class="ib" style="padding:3px 8px" onclick="closeGuideModal()">✕</button>
+    </div>
+    <div class="guide-sec">
+      <h4>💰 1. Smart Money Flow &amp; Fresh +15m Flow</h4>
+      <ul>
+        <li><b>Market Odometer:</b> Shows live institutional Net Inflow vs Outflow % across ~218 NSE F&amp;O stocks. <b>&ge;55% = BULLISH</b>, <b>&le;45% = BEARISH</b>.</li>
+        <li><b>15m Fresh Flow:</b> Measures fresh money entering or leaving a sector in the last 15 minutes — helps spot sudden sector rotation early.</li>
+      </ul>
+    </div>
+    <div class="guide-sec">
+      <h4>🎯 2. Top Movers Tab (RVOL 3x+ Radar)</h4>
+      <ul>
+        <li><b>RVOL (Relative Volume):</b> Compares today's time-adjusted volume against the 20-day average. <b>RVOL &ge; 3.0x</b> signals unusually strong institutional participation.</li>
+        <li><b>🟢 BULLISH / 🔴 BEARISH (Aligned):</b> Sector money flow, stock % change, and stock net flow all agree in the same direction (highest conviction setups).</li>
+        <li><b>⚡ CONTRA BULL / BEAR:</b> High-RVOL stock moving strongly against its sector trend (often news-driven). Toggle <i>Sector-Aligned Only</i> to show/hide these.</li>
+      </ul>
+    </div>
+    <div class="guide-sec">
+      <h4>⚡ 3. 5M Strategies &amp; Status Badges (Zero Repainting)</h4>
+      <ul>
+        <li><b>Red Bar / Early Bird / Mid-Day:</b> Evaluated strictly on <b>confirmed closed 5-minute candles</b> for zero repainting.</li>
+        <li><b>WAIT ENTRY / WAIT 5 EMA:</b> Setup identified; awaiting breakout/retest fill at Entry price.</li>
+        <li><b>ENTERED → BE EXIT / EMA10 EXIT / TP 1 / TP 2 / SL HIT:</b> Once price hits Early Breakeven (BE), SL trails to cost / 10 EMA to protect profits.</li>
+      </ul>
+    </div>
+    <div class="guide-sec">
+      <h4>📐 4. 3-Layer Option Chain &amp; Unwinding Traps</h4>
+      <ul>
+        <li><b>🟢 Green Bar = Put OI (Support)</b> | <b>🔴 Red Bar = Call OI (Resistance)</b> | <b>🟡 Yellow Line = Opening OI</b> | <b>Dashed Shadow = Day Peak OI</b>.</li>
+        <li><b>🔥 Call Unwinding Trap:</b> Resistance Call OI drops &ge;15% from intraday peak → sellers covering shorts (bullish breakout signal).</li>
+        <li><b>⚠️ Put Unwinding Trap:</b> Support Put OI drops &ge;15% from peak → support weakening (bearish breakdown signal).</li>
+      </ul>
+    </div>
+    <div class="guide-sec" style="margin-bottom:0">
+      <h4>📈 5. P&amp;L Points, R-Multiple &amp; Position Calculator</h4>
+      <ul>
+        <li><b>1R Risk Unit:</b> <code>1R = |Entry Price − Initial SL|</code>. A <b>+2.0R</b> trade means you gained 2× your initial risk, making performance comparable across stocks, indices, options &amp; MCX commodities.</li>
+        <li><b>🧮 Calculator Button:</b> Click <b>🧮</b> on any signal row to auto-fill Entry, SL &amp; Targets and get exact share/lot quantity for your risk budget.</li>
+        <li><i>Disclaimer: MoneyFlow 3D is an educational technical analytics tool. All P&amp;L Points &amp; R-Curve values are theoretical paper metrics excluding slippage and brokerage.</i></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== CYBER-3D LOGIN, SIGN-UP, FREE TRIAL & OTP ==================== -->
 <div id="loginScreen" class="login-wrap">
   <div class="login-brand-hd">
     <img src="/icon.svg" alt="MF" class="brand-logo" style="width:52px;height:52px;margin-bottom:6px"/>
     <h1>MONEYFLOW 3D</h1>
     <div class="login-subbar">
-      <span class="pill">v22.8 Cyber 3D</span>
+      <span class="pill">v22.9 Cyber 3D</span>
       <span>Market Analytics Terminal • Created by R.Modak</span>
       <span class="pill open">🔒 SECURE SSL TERMINAL</span>
     </div>
@@ -494,7 +589,7 @@
 <!-- ==================== POST-LOGIN 3D MARKET HUB ==================== -->
 <div id="marketHub" class="hub-wrap" style="display:none">
   <div class="hub-topstrip">
-    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PORTAL v22.8 CYBER 3D</b></div>
+    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PORTAL v22.9 CYBER 3D</b></div>
     <div class="row"><span class="pill open">● LIVE 5s</span><span id="hubClock" class="clock-pill">🕒 --:--:-- IST</span><span class="pill">🔒 SESSION SECURE</span></div>
   </div>
 
@@ -563,7 +658,7 @@
     </div>
   </div>
 
-  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Portal v22.8 Cyber 3D • All Systems Operational • Created by R.Modak, Chandrakona Town</div>
+  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Portal v22.9 Cyber 3D • All Systems Operational • Created by R.Modak, Chandrakona Town</div>
 </div>
 
 <!-- ==================== AUTO-HIDE SIDE MENU ==================== -->
@@ -574,20 +669,24 @@
   <div class="sn-head"><div class="sn-title"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/> <span id="snMarketLbl">NAVIGATION</span></div><button class="ib" style="padding:4px 8px" onclick="closeSideNav()">✕</button></div>
   <nav class="sn-list">
     <button class="snav-btn on" data-tab="sector" onclick="swTab('sector',this)"><span id="snOverviewLbl">💰 Smart Money Flow</span></button>
+    <button class="snav-btn" data-tab="movers" onclick="swTab('movers',this)"><span>🎯 Top Movers</span><span id="cMov" class="sn-cnt">0</span></button>
     <button class="snav-btn" data-tab="active" onclick="swTab('active',this)"><span>⚡ Active Signal (5M)</span><span id="cAct" class="sn-cnt">0</span></button>
     <button class="snav-btn" data-tab="swing" onclick="swTab('swing',this)"><span>🚀 Swing Signal (1D)</span><span id="cSwg" class="sn-cnt">0</span></button>
     <button class="snav-btn" data-tab="oc" onclick="swTab('oc',this)"><span>📐 Option Chain</span><span id="cOc" class="sn-cnt">0</span></button>
     <button class="snav-btn" id="histTabBtn" data-tab="hist" onclick="swTab('hist',this)"><span>📜 Signal History</span><span id="cHist" class="sn-cnt">0</span></button>
     <button class="snav-btn" id="adminTabBtn" data-tab="admin" style="display:none" onclick="swTab('admin',this)"><span>⚙️ Admin &amp; Journal</span><span id="cPendReq" class="sn-cnt" style="display:none;color:#00ff9d;border-color:#00ff9d">0</span></button>
   </nav>
+  <button class="ib" style="justify-content:center;width:100%" onclick="closeSideNav();openCalcModal()">🧮 Risk Calculator</button>
+  <button class="ib" style="justify-content:center;width:100%" onclick="closeSideNav();openGuideModal()">❓ Trader Guide</button>
   <button id="snChangePw" class="ib" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();openPwModal()">🔑 Change Password</button>
   <button id="snSwitchMkt" class="ib swm" style="display:none;justify-content:center;width:100%" onclick="openMarketHub()">🔄 Switch Market Hub</button>
-  <div class="sn-foot">MoneyFlow v22.8 • Created by R.Modak</div>
+  <div class="sn-foot">MoneyFlow v22.9 • Created by R.Modak</div>
 </aside>
 
 <!-- ==================== MOBILE BOTTOM BAR ==================== -->
 <nav id="mobNav" class="mob-nav" style="display:none">
   <button class="mob-btn on" data-tab="sector" onclick="swTab('sector')"><span id="mobOvIco" class="mi">💰</span><span id="mobOvLbl">Flow</span></button>
+  <button class="mob-btn" data-tab="movers" onclick="swTab('movers')"><span class="mi">🎯</span><span>Movers</span><span id="mcMov" class="mb">0</span></button>
   <button class="mob-btn" data-tab="active" onclick="swTab('active')"><span class="mi">⚡</span><span>5M Sig</span><span id="mcAct" class="mb">0</span></button>
   <button class="mob-btn" data-tab="swing" onclick="swTab('swing')"><span class="mi">🚀</span><span>1D Swg</span><span id="mcSwg" class="mb">0</span></button>
   <button class="mob-btn" data-tab="oc" onclick="swTab('oc')"><span class="mi">📐</span><span>Chain</span><span id="mcOc" class="mb">0</span></button>
@@ -616,6 +715,8 @@
       <span id="userPill" class="pill">👤 --</span>
       <span id="tokBadge" class="pill" style="display:none">Token: --</span>
       <button id="btnChangePw" class="ib" style="display:none" onclick="openPwModal()" title="Change My Password">🔑 PW</button>
+      <button class="ib" onclick="openCalcModal()" title="Position Size & Risk Calculator">🧮 Calc</button>
+      <button class="ib" onclick="openGuideModal()" title="Trader Guide & Legend">❓ Guide</button>
       <button id="notifBtn" class="ib" onclick="toggleBrowserNotif()" title="Browser Signal Notifications">🔕 Alerts</button>
       <button id="voiceBtn" class="ib" onclick="toggleVoice()">🔇 Voice</button>
       <button class="ib" onclick="loadData(true)">🔄</button>
@@ -626,6 +727,7 @@
   <!-- DESKTOP QUICK WORKSPACE NAVIGATION BAR -->
   <div class="wtab-bar">
     <button class="wtab on" data-tab="sector" onclick="swTab('sector')"><span id="wtOvLbl">💰 Dashboard</span></button>
+    <button class="wtab" data-tab="movers" onclick="swTab('movers')"><span>🎯 Top Movers</span><span id="wcMov" class="wc">0</span></button>
     <button class="wtab" data-tab="active" onclick="swTab('active')"><span>⚡ Active Signals (5M)</span><span id="wcAct" class="wc">0</span></button>
     <button class="wtab" data-tab="swing" onclick="swTab('swing')"><span>🚀 1D Swing Signals</span><span id="wcSwg" class="wc">0</span></button>
     <button class="wtab" data-tab="oc" onclick="swTab('oc')"><span>📐 Option Chain 3D</span><span id="wcOc" class="wc">0</span></button>
@@ -770,6 +872,71 @@
       <div id="mcxOcSummaryGrid" class="oc-grid"></div>
     </div>
   </section>
+  <!-- ==================== TAB 1B: TOP MOVERS (RVOL 3X+ RADAR) ==================== -->
+  <section id="tab-movers" class="tp">
+    <div id="nseMoversWrap">
+      <div class="g4">
+        <div class="kpi"><div class="kl"><span>🔥 Matching Movers</span><span>🎯</span></div><div id="mvTot" class="kv" style="color:var(--cyan)">0</div><div id="mvTotSub" class="ks">RVOL &ge; 3.0x</div></div>
+        <div class="kpi clk" onclick="setMovDir('BULL')"><div class="kl"><span>🟢 Bullish Movers</span><span>▲</span></div><div id="mvBull" class="kv up">0</div><div class="ks">Click to filter Bullish</div></div>
+        <div class="kpi clk" onclick="setMovDir('BEAR')"><div class="kl"><span>🔴 Bearish Draggers</span><span>▼</span></div><div id="mvBear" class="kv dn">0</div><div class="ks">Click to filter Bearish</div></div>
+        <div class="kpi"><div class="kl"><span>⚡ Highest RVOL</span><span>🔥</span></div><div id="mvTopSym" class="kv nt">—</div><div id="mvTopSub" class="ks">Top Institutional Surge</div></div>
+      </div>
+
+      <div class="card">
+        <div class="ct">
+          <span>🎯 Top Movers — Sector Leaders &amp; Draggers (Live 5s LTP)</span>
+          <div class="row">
+            <input id="qMov" class="srch" placeholder="Search symbol / sector..." oninput="renderTopMovers()"/>
+            <select id="mfSec" class="ib" onchange="renderTopMovers()"><option value="ALL">All Sectors</option></select>
+            <button class="btn" onclick="expMovers()">📥 CSV</button>
+          </div>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;gap:8px">
+          <div class="row" style="gap:6px">
+            <button id="mvDirAll" class="stab on" style="padding:6px 11px" onclick="setMovDir('ALL')">🌐 All</button>
+            <button id="mvDirBull" class="stab" style="padding:6px 11px" onclick="setMovDir('BULL')">🟢 Bullish Movers</button>
+            <button id="mvDirBear" class="stab" style="padding:6px 11px" onclick="setMovDir('BEAR')">🔴 Bearish Draggers</button>
+          </div>
+          <div class="row" style="gap:6px">
+            <span style="font-size:.7rem;color:var(--muted);font-weight:700">RVOL:</span>
+            <button id="mvRv3" class="chip on" onclick="setMovRvol(3)">🔥 3x+</button>
+            <button id="mvRv2" class="chip" onclick="setMovRvol(2)">⚡ 2x+</button>
+            <button id="mvRv15" class="chip" onclick="setMovRvol(1.5)">📊 1.5x+</button>
+            <button id="mvRv0" class="chip" onclick="setMovRvol(0)">All</button>
+            <button id="mvAlignBtn" class="chip on" onclick="toggleMovAligned()" title="Match stock direction with its sector flow">🎯 Sector-Aligned Only</button>
+          </div>
+        </div>
+        <div class="tw"><table><thead><tr>
+          <th onclick="setSort('mov','Symbol')">Symbol</th>
+          <th onclick="setSort('mov','_biasRank')">Bias Sign</th>
+          <th onclick="setSort('mov','Sector')">Sector (Flow)</th>
+          <th onclick="setSort('mov','_ltp')">Live LTP</th>
+          <th onclick="setSort('mov','_chg')">% Chg</th>
+          <th onclick="setSort('mov','RVOL')">RVOL 🔥</th>
+          <th onclick="setSort('mov','Net_Flow_Cr')">Net Flow</th>
+          <th onclick="setSort('mov','Turnover_Cr')">Turnover</th>
+          <th>IST</th>
+        </tr></thead><tbody id="movBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <div id="mcxMoversWrap" style="display:none">
+      <div class="card">
+        <div class="ct">
+          <span>🎯 MCX Top Movers &amp; Draggers (Live 5s Rates)</span>
+          <div class="row">
+            <button id="mcxMvAll" class="stab on" style="padding:6px 10px" onclick="setMovDir('ALL')">🌐 All</button>
+            <button id="mcxMvBull" class="stab" style="padding:6px 10px" onclick="setMovDir('BULL')">🟢 Bullish</button>
+            <button id="mcxMvBear" class="stab" style="padding:6px 10px" onclick="setMovDir('BEAR')">🔴 Bearish</button>
+          </div>
+        </div>
+        <div class="tw"><table><thead><tr>
+          <th>Commodity</th><th>Bias Sign</th><th>Live LTP</th><th>% Chg</th><th>OC Bias</th><th>PCR</th><th>Max Pain</th><th>IST</th>
+        </tr></thead><tbody id="mcxMovBody"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ==================== TAB 2: ACTIVE SIGNAL (5M) ==================== -->
   <section id="tab-active" class="tp">
     <div class="card">
@@ -809,7 +976,7 @@
         <th onclick="setSort('act','Sector')">Sector</th><th onclick="setSort('act','Side')">Side</th>
         <th>Signal</th><th>5 EMA Entry</th><th onclick="setSort('act','Entry_Status')">Status</th><th>Live LTP</th>
         <th>Live Move</th><th onclick="setSort('act','Max_Move_Pts')">Max Move</th><th onclick="setSort('act','R_Factor')">RVOL 🔥</th>
-        <th>SL (BE)</th><th>TP 1</th><th>TP 2</th><th onclick="setSort('act','Strategy')">Strategy</th>
+        <th>SL (BE)</th><th>TP 1</th><th>TP 2</th><th onclick="setSort('act','Strategy')">Strategy</th><th>Calc</th>
       </tr></thead><tbody id="bAct"></tbody></table></div>
     </div>
   </section>
@@ -834,7 +1001,7 @@
         <th onclick="setSort('swg','Sector')">Sector</th><th onclick="setSort('swg','Side')">Side</th>
         <th>Signal Close</th><th>5 EMA Entry</th><th onclick="setSort('swg','Entry_Status')">Status</th>
         <th>Live LTP</th><th>Live P&amp;L</th><th onclick="setSort('swg','Max_Move_Pts')">Max Move</th>
-        <th>SL</th><th>TP 1</th><th>TP 2</th>
+        <th>SL</th><th>TP 1</th><th>TP 2</th><th>Calc</th>
       </tr></thead><tbody id="bSwg"></tbody></table></div>
     </div>
   </section>
@@ -865,7 +1032,7 @@
   </section>
 
 
-  <!-- ==================== TAB 4B: SIGNAL HISTORY & ANALYTICS (v22.8) ==================== -->
+  <!-- ==================== TAB 4B: SIGNAL HISTORY & ANALYTICS (v22.9) ==================== -->
   <section id="tab-hist" class="tp">
     <div class="card">
       <div class="ct">
@@ -912,11 +1079,29 @@
         <div class="kpi"><div class="kl">SL Hits</div><div id="hSl" class="kv dn">0</div><div id="hOpenSub" class="ks" style="color:var(--muted)">Open/Wait: 0</div></div>
         <div class="kpi"><div class="kl">Win Rate</div><div id="hWr" class="kv" style="color:var(--cyan)">0%</div><div id="hWrSub" class="ks">Decided: 0</div></div>
       </div>
+      <div id="histPnlWrap" style="margin-bottom:10px">
+        <div class="g4" style="margin-bottom:8px">
+          <div class="kpi"><div class="kl"><span>🎯 Net P&amp;L Points</span><span>pts</span></div><div id="hNetPts" class="kv">0</div><div id="hPtsSub" class="ks" style="color:var(--muted)">Gross +0 / -0</div></div>
+          <div class="kpi"><div class="kl"><span>📐 Net R-Multiple</span><span>1R</span></div><div id="hNetR" class="kv" style="color:var(--cyan)">0.00R</div><div id="hRSub" class="ks">Avg: 0.00R / trade</div></div>
+          <div class="kpi"><div class="kl"><span>⚡ Profit Factor (R)</span><span>PF</span></div><div id="hPf" class="kv nt">—</div><div class="ks" style="color:var(--muted)">Theoretical paper stats</div></div>
+        </div>
+        <div class="rcurve-box">
+          <div class="ct" style="margin-bottom:6px;font-size:.8rem">
+            <span>📈 Performance Curve <span class="disc-note" style="margin-left:6px">Paper Points &amp; R • Excl. Slippage &amp; Brokerage</span></span>
+            <div class="bar-toggle">
+              <button id="hrCumR" class="bt-btn on" onclick="setHistChartMode('cumR')">📈 Cum R</button>
+              <button id="hrDayR" class="bt-btn" onclick="setHistChartMode('dailyR')">📊 Daily R</button>
+              <button id="hrDayP" class="bt-btn" onclick="setHistChartMode('dailyPts')">🎯 Daily Pts</button>
+            </div>
+          </div>
+          <div style="height:148px"><canvas id="histRChart"></canvas></div>
+        </div>
+      </div>
       <div id="histTypeBreakdown" class="health-grid" style="margin-bottom:10px"></div>
       <div id="histStratBreakdown" class="row" style="margin-bottom:10px;gap:6px"></div>
       <div class="tw"><table><thead><tr>
         <th>Date</th><th>Time</th><th>TF</th><th>Type</th><th>Symbol</th><th>Side</th><th>Grade</th><th>Sector</th>
-        <th>Entry</th><th>SL (Init)</th><th>TP 1</th><th>TP 2</th><th>Status</th><th>Max Move</th><th>EOD P&amp;L</th><th>RVOL</th><th>Strategy</th>
+        <th>Entry</th><th>SL (Init)</th><th>TP 1</th><th>TP 2</th><th>Status</th><th>Max Move</th><th>EOD P&amp;L</th><th>RVOL</th><th>Strategy</th><th>Calc</th>
       </tr></thead><tbody id="histBody"></tbody></table></div>
     </div>
   </section>
@@ -1074,6 +1259,7 @@
           <div class="fld"><label>Signal Filter Mode</label><select id="gSent" class="ibx"><option value="ALL">ALL</option><option value="AUTO">AUTO (Flow)</option><option value="BULLISH">BULLISH Only</option><option value="BEARISH">BEARISH Only</option></select></div>
           <div class="fld"><label>Top Sectors</label><select id="gTopN" class="ibx"><option value="3">Top 3</option><option value="4">Top 4</option><option value="5">Top 5</option><option value="6">Top 6</option></select></div>
           <div class="fld"><label>Min RVOL (0 = All)</label><input id="gRvol" type="number" step="0.25" min="0" max="10" class="ibx"/></div>
+          <div class="fld"><label>Default Risk / Trade (₹)</label><input id="gRiskRs" type="number" step="100" min="100" class="ibx" value="1000"/></div>
           <div class="fld"><label>Data Source</label><select id="gDataSrc" class="ibx"><option value="AUTO">AUTO (Upstox → Yahoo)</option><option value="UPSTOX">UPSTOX ONLY</option><option value="YAHOO">YAHOO ONLY</option></select></div>
           <div class="fld"><label>NSE Open</label><input id="gNseO" class="ibx"/></div><div class="fld"><label>NSE Close</label><input id="gNseC" class="ibx"/></div>
           <div class="fld"><label>MCX Open</label><input id="gMcxO" class="ibx"/></div><div class="fld"><label>MCX Close</label><input id="gMcxC" class="ibx"/></div>
@@ -1086,6 +1272,7 @@
           <label><input id="gHeadsUp" type="checkbox"/><span>TG Heads-Up</span></label>
           <label><input id="gStAlert" type="checkbox"/><span>TG TP/SL/BE</span></label>
           <label><input id="gEodSum" type="checkbox"/><span>TG EOD Summary</span></label>
+          <label><input id="gShowUserPnl" type="checkbox"/><span><b>Show P&amp;L Points &amp; R-Curve to Users</b></span></label>
         </div>
         <div style="padding-top:8px;border-top:1px solid rgba(0,240,255,.18)">
           <div class="ct" style="margin-bottom:4px;font-size:.82rem"><span>📡 TradingView Webhook Endpoint &amp; JSON Template</span><div class="row"><button class="ib" style="padding:4px 8px;font-size:.7rem" onclick="copyTextEl('whUrlBox','Webhook URL copied!')">📋 Copy URL</button><button class="ib" style="padding:4px 8px;font-size:.7rem" onclick="copyTextEl('whPayloadBox','JSON Payload copied!')">📋 Copy JSON</button></div></div>
@@ -1134,14 +1321,44 @@
         <div class="tw"><table><thead><tr><th>Sector</th><th>Signals</th><th>Entered</th><th>TP Hit</th><th>SL Hit</th><th>Win %</th><th>Avg Max Move</th></tr></thead><tbody id="secPerfBody"></tbody></table></div>
       </div>
       <div class="card">
+        <div class="ct" style="margin-bottom:8px">
+          <span>💰 Filtered P&amp;L Points, Net R-Multiple &amp; Cumulative R-Curve</span>
+          <div class="row">
+            <button id="btnJToday" class="btn btn-b" style="padding:5px 10px;font-size:.72rem" onclick="setJournalToday()">📅 Today Only</button>
+            <button class="ib" style="padding:5px 9px;font-size:.72rem" onclick="resetJournalFilters()">✕ Reset</button>
+            <span style="font-size:.71rem;color:var(--muted)">Risk ₹:</span>
+            <input id="jRiskSim" type="number" min="100" step="100" class="srch" style="width:78px" value="1000" oninput="this.dataset.edited='1';renderJ()" title="Simulated Risk per Trade (₹)"/>
+          </div>
+        </div>
         <div class="row" style="margin-bottom:10px">
           <input id="qJ" class="srch" placeholder="Search symbol..." oninput="renderJ()"/>
           <select id="jfMkt" class="ib" onchange="renderJ()"><option value="ALL">All Markets</option><option value="NSE">🇮🇳 NSE Only</option><option value="MCX">🛢️ MCX Only</option></select>
           <select id="jfDate" class="ib" onchange="renderJ()"><option value="ALL">All Dates</option></select>
+          <select id="jfType" class="ib" onchange="renderJ()">
+            <option value="ALL">All Types</option><option value="STOCK">📈 Stock</option><option value="INDEX">🏛️ Index</option><option value="OPTION">📐 Option</option><option value="FUTURE">📊 Future</option><option value="COMMODITY">🛢️ Commodity</option>
+          </select>
           <select id="jfTf" class="ib" onchange="renderJ()"><option value="ALL">All TF</option><option value="5M">Active (5M)</option><option value="1D">Swing (1D)</option></select>
           <select id="jfSec" class="ib" onchange="renderJ()"><option value="ALL">All Sectors</option></select>
           <select id="jfGr" class="ib" onchange="renderJ()"><option value="ALL">All Grades</option><option value="A+">A+</option><option value="A">A</option><option value="B">B</option></select>
           <select id="jfTag" class="ib" onchange="renderJ()"><option value="ALL">All Tags</option><option value="Taken">Taken</option><option value="Paper">Paper</option></select>
+        </div>
+        <div class="g4" style="margin-bottom:10px">
+          <div class="kpi"><div class="kl"><span>🎯 Net P&amp;L Points</span><span>pts</span></div><div id="jNetPts" class="kv">0</div><div id="jPtsSub" class="ks" style="color:var(--muted)">Gross +0 / -0</div></div>
+          <div class="kpi"><div class="kl"><span>📐 Net R-Multiple</span><span>1R</span></div><div id="jNetR" class="kv" style="color:var(--cyan)">0.00R</div><div id="jRSub" class="ks">PF: — • Avg: 0R</div></div>
+          <div class="kpi"><div class="kl"><span>💵 Estimated ₹ P&amp;L</span><span>SIM</span></div><div id="jEstRs" class="kv">₹0</div><div id="jRsSub" class="ks" style="color:var(--muted)">At ₹1,000 / 1R risk</div></div>
+          <div class="kpi"><div class="kl"><span>🏆 Filtered Win Rate</span><span>%</span></div><div id="jFiltWr" class="kv up">0%</div><div id="jFiltSub" class="ks">0 trades • 0W / 0L</div></div>
+        </div>
+        <div id="jTypeBreakdown" class="health-grid" style="margin-bottom:10px"></div>
+        <div class="rcurve-box">
+          <div class="ct" style="margin-bottom:6px;font-size:.8rem">
+            <span>📈 Admin Journal R-Curve &amp; Daily P&amp;L</span>
+            <div class="bar-toggle">
+              <button id="jrCumR" class="bt-btn on" onclick="setJChartMode('cumR')">📈 Cum R</button>
+              <button id="jrDayR" class="bt-btn" onclick="setJChartMode('dailyR')">📊 Daily R</button>
+              <button id="jrDayP" class="bt-btn" onclick="setJChartMode('dailyPts')">🎯 Daily Pts</button>
+            </div>
+          </div>
+          <div style="height:152px"><canvas id="jRChart"></canvas></div>
         </div>
         <div class="tw"><table><thead><tr>
           <th onclick="setSort('j','Date_IST')">Date</th><th onclick="setSort('j','Candle_Time_IST')">Time</th>
@@ -1151,13 +1368,13 @@
           <th>Signal</th><th>5 EMA</th><th onclick="setSort('j','Entry_Status')">Status</th><th>Live LTP</th>
           <th>BE</th><th onclick="setSort('j','Max_Move_Pts')">Max Move</th><th onclick="setSort('j','EOD_PnL_Pts')">EOD P&amp;L</th>
           <th onclick="setSort('j','R_Factor')">RVOL</th><th onclick="setSort('j','ADX')">ADX</th>
-          <th>SL</th><th>TP1</th><th>TP2</th>
+          <th>SL</th><th>TP1</th><th>TP2</th><th>Calc</th>
         </tr></thead><tbody id="jb"></tbody></table></div>
       </div>
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Portal v22.8 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
+  <footer class="foot">MoneyFlow Portal v22.9 Cyber 3D — Created by R.Modak, Chandrakona Town</footer>
 </div>
 <div id="toast" class="toast"></div>
 <script>
@@ -1167,13 +1384,14 @@ let loginMode = "user", suType = "NEW", pubPlans = null, selPlanId = "", applied
 let adminPlans = [], adminCoupons = [], adminStrats = {}, adminUsersCache = [], adminReqsCache = [];
 let P = null, Q = {}, PQ = {}, C = null, lastCfgVer = 0, lastTvVer = 0, lastDataVer = "", lastAutoSyncMs = 0, autoSyncing = false, admFormHydrated = false;
 let drillSec = null, drillMode = "SECTOR", lastTkSig = "", qLoaded = false, lastTickIst = "--";
-let J = [], H = [], barMode = "flow", prevScanRunId = null, secChart = null, mfTrendChart = null, donut = null, curSecs = [], selectedOcSym = "", sideCloseTimer = null;
+let J = [], H = [], barMode = "flow", prevScanRunId = null, secChart = null, mfTrendChart = null, donut = null, histRChart = null, jRChart = null, curSecs = [], selectedOcSym = "", sideCloseTimer = null;
+let movDir = "ALL", movMinRvol = 3, movAlignedOnly = true, histChartMode = "cumR", jChartMode = "cumR";
 let actTypeTab = "ALL", actChips = { topGrade:false, entered:false, last15:false, itmOtm:false, aiPass:false, aiBlk:false };
 let voiceEnabled = localStorage.getItem("mf_voice17") === "1";
 let notifEnabled = localStorage.getItem("mf_notif22") === "1";
 let hydratedOnce = false, lastPmRaw = "", scanPollTimer = null, scanPollLeft = 0;
 const seenSigStatus = new Map(), newSigUntil = new Map(), seenTraps = new Map();
-let sorts = { rv:{k:"RVOL",d:-1}, dr:{k:"RVOL",d:-1}, act:{k:"Created_TS",d:-1}, swg:{k:"Candle_Date",d:-1}, j:{k:"Date_IST",d:-1} };
+let sorts = { rv:{k:"RVOL",d:-1}, dr:{k:"RVOL",d:-1}, mov:{k:"RVOL",d:-1}, act:{k:"Created_TS",d:-1}, swg:{k:"Candle_Date",d:-1}, j:{k:"Date_IST",d:-1} };
 
 const NSE_SUBTABS = [{ key:"ALL",label:"🌐 All NSE" },{ key:"STOCK",label:"📈 Stocks" },{ key:"INDEX",label:"🏛️ Indices" },{ key:"FUTURE",label:"📊 Futures" },{ key:"OPTION",label:"📐 Options" }];
 const MCX_SUBTABS = [{ key:"ALL",label:"🌐 All MCX" },{ key:"COMMODITY",label:"🛢️ Futures" },{ key:"OPTION",label:"📐 Options" }];
@@ -1236,7 +1454,7 @@ function renderScanHealth() {
   if (!el || sess?.role !== "admin") return;
   if (!P?.health) {
     el.style.display = "block";
-    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v22.8)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
+    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v22.9)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
     return;
   }
   const h = P.health;
@@ -1275,14 +1493,14 @@ function resetHistFilters() {
 async function loadSignalHistory(force = false) {
   if (!sess?.token) return;
   const tb = document.getElementById("histBody");
-  if (tb && !H.length) tb.innerHTML = `<tr><td colspan="17" style="text-align:center;color:var(--muted);padding:16px">Loading signal history...</td></tr>`;
+  if (tb && !H.length) tb.innerHTML = `<tr><td colspan="18" style="text-align:center;color:var(--muted);padding:16px">Loading signal history...</td></tr>`;
   try {
     const tf = document.getElementById("hfTf")?.value || "ALL";
     const days = document.getElementById("hfDays")?.value || "7";
     const mkt = curMarket || "ALL";
     const { r, j } = await apiFetch(`/api/portal?action=signal_history&market=${encodeURIComponent(mkt)}&tf=${encodeURIComponent(tf)}&days=${encodeURIComponent(days)}${force ? "&force=1" : ""}&t=${Date.now()}`);
     if (!r.ok || !j.ok) {
-      if (tb) tb.innerHTML = `<tr><td colspan="17" style="text-align:center;color:var(--red);padding:16px">${escHtml(j.error || "Failed to load signal history.")}</td></tr>`;
+      if (tb) tb.innerHTML = `<tr><td colspan="18" style="text-align:center;color:var(--red);padding:16px">${escHtml(j.error || "Failed to load signal history.")}</td></tr>`;
       return;
     }
     H = Array.isArray(j.rows) ? j.rows : [];
@@ -1297,9 +1515,346 @@ async function loadSignalHistory(force = false) {
     if (window.wcHist) wcHist.textContent = `${j.total ?? H.length}`;
     renderHistory();
   } catch (e) {
-    if (tb) tb.innerHTML = `<tr><td colspan="17" style="text-align:center;color:var(--red);padding:16px">Network error loading history.</td></tr>`;
+    if (tb) tb.innerHTML = `<tr><td colspan="18" style="text-align:center;color:var(--red);padding:16px">Network error loading history.</td></tr>`;
   }
 }
+// ==================== SHARED P&L POINTS, NET R & R-CURVE ENGINE (v22.9) ====================
+function calcPnlAnalytics(rows) {
+  let netPts = 0, grossWinPts = 0, grossLossPts = 0, pnlCount = 0;
+  let netR = 0, grossWinR = 0, grossLossR = 0, rCount = 0;
+  const typeMap = {};
+  const dateMap = {};
+
+  for (const r of (rows || [])) {
+    const t = String(r.Type || "STOCK").toUpperCase();
+    const tm = typeMap[t] || (typeMap[t] = { tot: 0, tp: 0, sl: 0, netPts: 0, netR: 0, pnlCnt: 0, rCnt: 0 });
+    tm.tot++;
+    const st = String(r.Entry_Status || "").toUpperCase();
+    if (st.includes("TP") || st === "EMA10 EXIT") tm.tp++;
+    else if (st === "SL HIT") tm.sl++;
+
+    const rawPnl = r.EOD_PnL_Pts;
+    if (rawPnl === "" || rawPnl == null) continue;
+    const pnl = Number(rawPnl);
+    if (isNaN(pnl)) continue;
+
+    pnlCount++;
+    netPts += pnl;
+    if (pnl >= 0) grossWinPts += pnl; else grossLossPts += Math.abs(pnl);
+    tm.netPts += pnl;
+    tm.pnlCnt++;
+
+    const ep = Number(r.Entry_Price_5EMA || r.Signal_Price || 0);
+    const slBase = Number(r.Initial_SL || r.SL || 0);
+    const risk = Math.abs(ep - slBase);
+    let rVal = null;
+    if (risk > 0 && isFinite(pnl)) {
+      const rawR = pnl / risk;
+      if (rawR >= -10 && rawR <= 50) {
+        rVal = rawR;
+        rCount++;
+        netR += rVal;
+        if (rVal >= 0) grossWinR += rVal; else grossLossR += Math.abs(rVal);
+        tm.netR += rVal;
+        tm.rCnt++;
+      }
+    }
+
+    const dKey = String(r.Date_IST || "Unknown").trim();
+    const dm = dateMap[dKey] || (dateMap[dKey] = { date: dKey, ms: parseDateIstMs(dKey) || 0, dailyPts: 0, dailyR: 0, trades: 0 });
+    dm.dailyPts += pnl;
+    if (rVal !== null) dm.dailyR += rVal;
+    dm.trades++;
+  }
+
+  const daily = Object.values(dateMap).sort((a, b) => a.ms - b.ms);
+  let runR = 0, runPts = 0;
+  for (const d of daily) {
+    runR += d.dailyR;
+    runPts += d.dailyPts;
+    d.dailyR = +d.dailyR.toFixed(2);
+    d.dailyPts = +d.dailyPts.toFixed(2);
+    d.cumR = +runR.toFixed(2);
+    d.cumPts = +runPts.toFixed(2);
+  }
+  const pf = grossLossR > 0 ? +(grossWinR / grossLossR).toFixed(2) : (grossWinR > 0 ? 9.99 : 0);
+  return {
+    netPts: +netPts.toFixed(2),
+    grossWinPts: +grossWinPts.toFixed(1),
+    grossLossPts: +grossLossPts.toFixed(1),
+    pnlCount,
+    netR: +netR.toFixed(2),
+    avgR: rCount ? +(netR / rCount).toFixed(2) : 0,
+    rCount,
+    pf,
+    typeMap,
+    daily
+  };
+}
+
+function renderRCurveChart(canvasId, which, daily, mode) {
+  const cv = document.getElementById(canvasId);
+  if (!cv) return;
+  const prev = which === "hist" ? histRChart : jRChart;
+  if (prev) { prev.destroy(); if (which === "hist") histRChart = null; else jRChart = null; }
+  const pts = Array.isArray(daily) && daily.length ? daily : [{ date: "No Data", dailyR: 0, cumR: 0, dailyPts: 0 }];
+  const labels = pts.map(d => d.date.replace(/-20\d\d$/, ""));
+  const isLine = mode === "cumR";
+  const vals = pts.map(d => mode === "dailyPts" ? d.dailyPts : (mode === "dailyR" ? d.dailyR : d.cumR));
+  const lastV = vals[vals.length - 1] || 0;
+  const lineCol = lastV >= 0 ? "#00ff9d" : "#ff3864";
+  const fillCol = lastV >= 0 ? "rgba(0,255,157,0.16)" : "rgba(255,56,100,0.16)";
+  const chart = new Chart(cv, {
+    type: isLine ? "line" : "bar",
+    data: {
+      labels,
+      datasets: [{
+        data: vals,
+        borderColor: isLine ? lineCol : vals.map(v => v >= 0 ? "#00ff9d" : "#ff3864"),
+        backgroundColor: isLine ? fillCol : vals.map(v => v >= 0 ? "rgba(0,255,157,0.65)" : "rgba(255,56,100,0.68)"),
+        borderWidth: isLine ? 2.4 : 1,
+        pointRadius: isLine ? (pts.length <= 20 ? 3.5 : 1.5) : 0,
+        pointBackgroundColor: lineCol,
+        tension: 0.28,
+        fill: isLine,
+        borderRadius: isLine ? 0 : 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: c => {
+              const v = Number(c.parsed.y || 0), sg = v >= 0 ? "+" : "";
+              const dObj = pts[c.dataIndex];
+              const tr = dObj?.trades ? ` (${dObj.trades} trades)` : "";
+              return mode === "dailyPts" ? ` Daily P&L: ${sg}${v.toFixed(1)} pts${tr}` : (mode === "dailyR" ? ` Daily Net R: ${sg}${v.toFixed(2)}R${tr}` : ` Cumulative R: ${sg}${v.toFixed(2)}R${tr}`);
+            }
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { color: "#94a3b8", font: { size: 9 } }, grid: { display: false } },
+        y: {
+          ticks: { color: "#94a3b8", font: { size: 9 }, callback: v => mode === "dailyPts" ? `${v}` : `${v}R` },
+          grid: { color: "rgba(0,240,255,0.08)" }
+        }
+      }
+    }
+  });
+  if (which === "hist") histRChart = chart; else jRChart = chart;
+}
+
+function setHistChartMode(m) {
+  histChartMode = m;
+  [["hrCumR", "cumR"], ["hrDayR", "dailyR"], ["hrDayP", "dailyPts"]].forEach(([id, k]) => {
+    document.getElementById(id)?.classList.toggle("on", m === k);
+  });
+  renderHistory();
+}
+function setJChartMode(m) {
+  jChartMode = m;
+  [["jrCumR", "cumR"], ["jrDayR", "dailyR"], ["jrDayP", "dailyPts"]].forEach(([id, k]) => {
+    document.getElementById(id)?.classList.toggle("on", m === k);
+  });
+  renderJ();
+}
+
+// ==================== 1-CLICK POSITION CALCULATOR & TRADER GUIDE ====================
+function openCalcModal(sym = "", side = "BUY", entry = "", sl = "", tp1 = "", tp2 = "") {
+  const savedRisk = Number(localStorage.getItem("mf_risk_rs22") || C?.risk_per_trade || 1000) || 1000;
+  cSym.value = sym || "";
+  cSide.value = String(side || "BUY").toUpperCase() === "SELL" ? "SELL" : "BUY";
+  cRisk.value = savedRisk;
+  cLot.value = 1;
+  cEntry.value = entry !== "" && entry != null ? Number(entry) : "";
+  cSl.value = sl !== "" && sl != null ? Number(sl) : "";
+  cTp1.value = tp1 !== "" && tp1 != null ? Number(tp1) : "";
+  cTp2.value = tp2 !== "" && tp2 != null ? Number(tp2) : "";
+  recalcPosSize();
+  calcModal.classList.add("open");
+}
+function closeCalcModal() { calcModal.classList.remove("open"); }
+function setCalcRisk(v) { cRisk.value = v; recalcPosSize(); }
+function recalcPosSize() {
+  const riskRs = Math.max(0, Number(cRisk.value || 0));
+  if (riskRs >= 50) { try { localStorage.setItem("mf_risk_rs22", String(riskRs)); } catch (e) {} }
+  const ep = Number(cEntry.value || 0), sl = Number(cSl.value || 0);
+  const tp1 = Number(cTp1.value || 0), tp2 = Number(cTp2.value || 0);
+  const lot = Math.max(1, Math.round(Number(cLot.value || 1)));
+  const side = cSide.value || "BUY";
+  const riskPt = (ep > 0 && sl > 0) ? Math.abs(ep - sl) : 0;
+  if (!riskPt || !riskRs) {
+    calcOut.innerHTML = `<div class="calc-box" style="grid-column:1/-1;text-align:center">Enter <b>Entry Price</b>, <b>Stop Loss</b> &amp; <b>Risk (₹)</b> to calculate exact quantity.</div>`;
+    return;
+  }
+  const rawQty = Math.floor(riskRs / riskPt);
+  const lots = lot > 1 ? Math.floor(rawQty / lot) : rawQty;
+  const qty = lot > 1 ? lots * lot : rawQty;
+  const capReq = qty * ep;
+  const maxLoss = qty * riskPt;
+  const rPct = ep > 0 ? (riskPt / ep) * 100 : 0;
+  const tp1Pts = tp1 > 0 ? (side === "BUY" ? tp1 - ep : ep - tp1) : 0;
+  const tp2Pts = tp2 > 0 ? (side === "BUY" ? tp2 - ep : ep - tp2) : 0;
+  const tp1Rs = qty * tp1Pts, tp2Rs = qty * tp2Pts;
+  const rr1 = tp1Pts > 0 ? (tp1Pts / riskPt).toFixed(2) : "—";
+  const rr2 = tp2Pts > 0 ? (tp2Pts / riskPt).toFixed(2) : "—";
+  calcOut.innerHTML = `
+    <div class="calc-box">Recommended Qty<b style="color:var(--cyan)">${qty.toLocaleString("en-IN")}${lot > 1 ? ` (${lots} lot)` : " sh"}</b></div>
+    <div class="calc-box">Risk / Unit<b>${riskPt.toFixed(2)} pts (${rPct.toFixed(2)}%)</b></div>
+    <div class="calc-box">Capital Needed<b>₹${Math.round(capReq).toLocaleString("en-IN")}</b></div>
+    <div class="calc-box">Max Loss @ SL<b class="dn">-₹${Math.round(maxLoss).toLocaleString("en-IN")}</b></div>
+    <div class="calc-box">Profit @ TP1 (${rr1}R)<b class="up">${tp1Pts > 0 ? "+₹" + Math.round(tp1Rs).toLocaleString("en-IN") : "—"}</b></div>
+    <div class="calc-box">Profit @ TP2 (${rr2}R)<b class="up">${tp2Pts > 0 ? "+₹" + Math.round(tp2Rs).toLocaleString("en-IN") : "—"}</b></div>
+  `;
+}
+function openGuideModal() { guideModal.classList.add("open"); }
+function closeGuideModal() { guideModal.classList.remove("open"); }
+
+// ==================== 🎯 TOP MOVERS (RVOL 3X+ LEADERS & DRAGGERS) ====================
+function setMovDir(d) {
+  movDir = d;
+  [["mvDirAll", "ALL"], ["mvDirBull", "BULL"], ["mvDirBear", "BEAR"], ["mcxMvAll", "ALL"], ["mcxMvBull", "BULL"], ["mcxMvBear", "BEAR"]].forEach(([id, k]) => {
+    document.getElementById(id)?.classList.toggle("on", d === k);
+  });
+  renderTopMovers();
+}
+function setMovRvol(v) {
+  movMinRvol = v;
+  [["mvRv3", 3], ["mvRv2", 2], ["mvRv15", 1.5], ["mvRv0", 0]].forEach(([id, k]) => {
+    document.getElementById(id)?.classList.toggle("on", movMinRvol === k);
+  });
+  renderTopMovers();
+}
+function toggleMovAligned() {
+  movAlignedOnly = !movAlignedOnly;
+  document.getElementById("mvAlignBtn")?.classList.toggle("on", movAlignedOnly);
+  renderTopMovers();
+}
+function getComputedNseMovers() {
+  const stks = P?.stock_flows || [];
+  const secMap = {};
+  (P?.sectors || []).forEach(s => { secMap[s.Sector] = Number(s.Net_Money_Flow_Cr || 0); });
+  return stks.map(raw => {
+    const x = attachLivePrice(raw);
+    const secFlow = secMap[x.Sector] ?? 0;
+    const isSecBull = secFlow >= 0;
+    const isStkBull = x._chg > 0 || (x._chg === 0 && Number(x.Net_Flow_Cr || 0) >= 0);
+    const aligned = (isSecBull && isStkBull && Number(x.Net_Flow_Cr || 0) >= 0) || (!isSecBull && !isStkBull && Number(x.Net_Flow_Cr || 0) <= 0);
+    let biasType = "BULL", biasLabel = "🟢 BULLISH", biasCls = "buy", biasRank = 2;
+    if (isStkBull) {
+      biasType = "BULL";
+      if (aligned) { biasLabel = "🟢 BULLISH"; biasCls = "buy"; biasRank = 2; }
+      else { biasLabel = "⚡ CONTRA BULL"; biasCls = "contra-bu"; biasRank = 1; }
+    } else {
+      biasType = "BEAR";
+      if (aligned) { biasLabel = "🔴 BEARISH"; biasCls = "sell"; biasRank = -2; }
+      else { biasLabel = "⚡ CONTRA BEAR"; biasCls = "contra-be"; biasRank = -1; }
+    }
+    return { ...x, _secFlow: secFlow, _aligned: aligned, _biasType: biasType, _biasLabel: biasLabel, _biasCls: biasCls, _biasRank: biasRank };
+  });
+}
+function updateMoversBadge() {
+  if (!P) return;
+  if (curMarket === "MCX") {
+    const cnt = getMcxList().length;
+    if (window.cMov) cMov.textContent = `${cnt}`;
+    if (window.wcMov) wcMov.textContent = `${cnt}`;
+    if (window.mcMov) mcMov.textContent = `${cnt}`;
+    return;
+  }
+  const cnt = (P.stock_flows || []).filter(x => Number(x.RVOL || 0) >= 3).length;
+  if (window.cMov) cMov.textContent = `${cnt}`;
+  if (window.wcMov) wcMov.textContent = `${cnt}`;
+  if (window.mcMov) mcMov.textContent = `${cnt}`;
+}
+function renderTopMovers() {
+  if (!P || !curMarket) return;
+  updateMoversBadge();
+  const isMcx = curMarket === "MCX";
+  if (window.nseMoversWrap) nseMoversWrap.style.display = isMcx ? "none" : "block";
+  if (window.mcxMoversWrap) mcxMoversWrap.style.display = isMcx ? "block" : "none";
+
+  if (isMcx) {
+    const list = getMcxList().map(w => {
+      const q = Q[w.sym], oc = P?.option_chain_bias?.[w.sym];
+      const ltp = q ? +q.ltp : Number(oc?.spot || 0);
+      const chg = q ? +q.chg_pct : 0;
+      const isBu = q ? chg >= 0 : (oc?.bias !== "BEARISH");
+      return { sym: w.sym, lbl: w.lbl, ltp, chg, isBu, oc };
+    }).filter(x => movDir === "ALL" || (movDir === "BULL" ? x.isBu : !x.isBu))
+      .sort((a, b) => Math.abs(b.chg) - Math.abs(a.chg));
+    const st = lastTickIst.includes(" ") ? lastTickIst.split(" ").slice(1).join(" ") : lastTickIst;
+    if (window.mcxMovBody) {
+      mcxMovBody.innerHTML = list.map(x => `<tr>
+        <td><span class="sl" onclick="openTv('${safeJsArg(x.sym)}','COMMODITY','5')">🛢️ ${escHtml(x.lbl)}↗</span></td>
+        <td><span class="tag ${x.isBu ? "buy" : "sell"}">${x.isBu ? "🟢 BULLISH" : "🔴 BEARISH"}</span></td>
+        <td><b>${x.ltp > 0 ? "₹" + x.ltp.toLocaleString("en-IN", { minimumFractionDigits: 2 }) : "—"}</b></td>
+        <td class="${x.chg >= 0 ? "up" : "dn"}"><b>${x.chg >= 0 ? "+" : ""}${x.chg.toFixed(2)}%</b></td>
+        <td><span class="tag ${x.oc?.bias === "BULLISH" ? "buy" : (x.oc?.bias === "BEARISH" ? "sell" : "gb")}">${escHtml(x.oc?.bias || "—")}</span></td>
+        <td>${x.oc?.pcr ?? "—"}</td><td>${x.oc?.max_pain ?? "—"}</td>
+        <td class="ts-col">${st}</td>
+      </tr>`).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:16px">No MCX contracts match filter.</td></tr>`;
+    }
+    return;
+  }
+
+  const secSel = document.getElementById("mfSec");
+  if (secSel && secSel.options.length <= 1 && (P.sectors || []).length) {
+    const prevS = secSel.value || "ALL";
+    secSel.innerHTML = `<option value="ALL">All Sectors</option>` + (P.sectors || []).map(s => `<option value="${escHtml(s.Sector)}">${escHtml(s.Sector)} (${+s.Net_Money_Flow_Cr >= 0 ? "+" : ""}${(+s.Net_Money_Flow_Cr || 0).toFixed(0)} Cr)</option>`).join("");
+    secSel.value = prevS;
+  }
+
+  const all = getComputedNseMovers();
+  const q = (document.getElementById("qMov")?.value || "").toUpperCase();
+  const fSec = secSel?.value || "ALL";
+  const rvolPool = all.filter(x =>
+    Number(x.RVOL || 0) >= movMinRvol &&
+    (!movAlignedOnly || x._aligned) &&
+    (fSec === "ALL" || x.Sector === fSec) &&
+    (!q || String(x.Symbol).toUpperCase().includes(q) || String(x.Sector).toUpperCase().includes(q))
+  );
+  const bullCnt = rvolPool.filter(x => x._biasType === "BULL").length;
+  const bearCnt = rvolPool.filter(x => x._biasType === "BEAR").length;
+  const filtered = rvolPool.filter(x => movDir === "ALL" || x._biasType === movDir);
+  const rows = sortArr(filtered, "mov");
+
+  if (window.mvTot) mvTot.textContent = rows.length;
+  if (window.mvTotSub) mvTotSub.textContent = `${movMinRvol > 0 ? "RVOL ≥ " + movMinRvol + "x" : "All RVOL"}${movAlignedOnly ? " • Sector-Aligned" : " • Incl. Contra"}`;
+  if (window.mvBull) mvBull.textContent = bullCnt;
+  if (window.mvBear) mvBear.textContent = bearCnt;
+  const topRv = rvolPool.length ? rvolPool.reduce((a, b) => Number(b.RVOL || 0) > Number(a.RVOL || 0) ? b : a, rvolPool[0]) : null;
+  if (window.mvTopSym) mvTopSym.textContent = topRv ? `${topRv.Symbol} (${(+topRv.RVOL).toFixed(1)}x)` : "—";
+  if (window.mvTopSub) mvTopSub.textContent = topRv ? `${topRv.Sector} • ${topRv._chg >= 0 ? "+" : ""}${topRv._chg.toFixed(2)}%` : "No 3x+ surge right now";
+
+  if (window.movBody) {
+    movBody.innerHTML = rows.map(x => {
+      const sf = x._secFlow;
+      const sfTag = `<span class="${sf >= 0 ? "up" : "dn"}" style="font-size:.67rem">(${sf >= 0 ? "+" : ""}${sf.toFixed(0)}Cr)</span>`;
+      return `<tr>
+        <td><span class="sl" onclick="openTv('${safeJsArg(x.Symbol)}','STOCK','5')">${escHtml(x.Symbol)}↗</span></td>
+        <td><span class="tag ${x._biasCls}">${x._biasLabel}</span></td>
+        <td>${escHtml(x.Sector)} ${sfTag}</td>
+        <td><b>₹${x._ltp.toFixed(2)}</b></td>
+        <td class="${x._chg >= 0 ? "up" : "dn"}"><b>${x._chg >= 0 ? "+" : ""}${x._chg.toFixed(2)}%</b></td>
+        <td class="rvhot">${(+x.RVOL).toFixed(2)}x🔥</td>
+        <td class="${+x.Net_Flow_Cr >= 0 ? "up" : "dn"}">₹${+x.Net_Flow_Cr >= 0 ? "+" : ""}${(+x.Net_Flow_Cr).toFixed(1)} Cr</td>
+        <td>₹${(+x.Turnover_Cr).toFixed(1)} Cr</td>
+        <td class="ts-col">${x._live && lastTickIst !== "--" ? lastTickIst.split(" ").slice(1).join(" ") : (x.Timestamp_IST || "—")}</td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:18px">No stocks match RVOL &ge; ${movMinRvol}x${movAlignedOnly ? " (Sector-Aligned)" : ""}. <button class="ib" style="margin-left:8px;padding:4px 9px" onclick="setMovRvol(1.5)">⚡ Try 1.5x+</button> ${movAlignedOnly ? `<button class="ib" style="margin-left:4px;padding:4px 9px" onclick="toggleMovAligned()">Include Contra</button>` : ""}</td></tr>`;
+  }
+}
+function expMovers() {
+  if (curMarket === "MCX") return;
+  const rows = getComputedNseMovers().filter(x => Number(x.RVOL || 0) >= movMinRvol && (!movAlignedOnly || x._aligned) && (movDir === "ALL" || x._biasType === movDir));
+  dlCsv("mf_top_movers.csv", rows.map(x => ({ Symbol: x.Symbol, Bias: x._biasLabel, Sector: x.Sector, LTP: x._ltp, Chg_Pct: x._chg, RVOL: x.RVOL, Net_Flow_Cr: x.Net_Flow_Cr, Turnover_Cr: x.Turnover_Cr })));
+}
+
 function renderHistory() {
   const tb = document.getElementById("histBody");
   if (!tb) return;
@@ -1337,7 +1892,28 @@ function renderHistory() {
   if (window.hWr) hWr.textContent = dec ? `${((tp / dec) * 100).toFixed(1)}%` : "0%";
   if (window.hWrSub) hWrSub.textContent = `Decided: ${dec} (${tp}W / ${sl}L)`;
 
-  // Instrument-Wise Win Rate Breakdown (Clickable to filter)
+  const showPnl = sess?.role === "admin" || C?.show_user_pnl !== false;
+  const pnlA = calcPnlAnalytics(rows);
+  const datePnlA = calcPnlAnalytics(dateScoped);
+  if (window.histPnlWrap) {
+    histPnlWrap.style.display = showPnl ? "block" : "none";
+    if (showPnl) {
+      if (window.hNetPts) {
+        hNetPts.className = "kv " + (pnlA.netPts > 0 ? "up" : (pnlA.netPts < 0 ? "dn" : "fl"));
+        hNetPts.textContent = `${pnlA.netPts >= 0 ? "+" : ""}${pnlA.netPts.toFixed(1)} pts`;
+      }
+      if (window.hPtsSub) hPtsSub.textContent = `Gross +${pnlA.grossWinPts} / -${pnlA.grossLossPts} (${pnlA.pnlCount} trades)`;
+      if (window.hNetR) {
+        hNetR.className = "kv " + (pnlA.netR > 0 ? "up" : (pnlA.netR < 0 ? "dn" : "fl"));
+        hNetR.textContent = `${pnlA.netR >= 0 ? "+" : ""}${pnlA.netR.toFixed(2)}R`;
+      }
+      if (window.hRSub) hRSub.textContent = `Avg: ${pnlA.avgR >= 0 ? "+" : ""}${pnlA.avgR.toFixed(2)}R / trade (${pnlA.rCount})`;
+      if (window.hPf) hPf.textContent = pnlA.rCount ? (pnlA.pf >= 9.99 ? "∞" : pnlA.pf.toFixed(2)) : "—";
+      renderRCurveChart("histRChart", "hist", pnlA.daily, histChartMode);
+    }
+  }
+
+  // Instrument-Wise Win Rate & P&L Breakdown (Clickable to filter)
   const typeEl = document.getElementById("histTypeBreakdown");
   if (typeEl) {
     const typeDefs = [
@@ -1347,25 +1923,18 @@ function renderHistory() {
       { k: "FUTURE", lbl: "📊 Futures" },
       { k: "COMMODITY", lbl: "🛢️ Commodity" }
     ];
-    const tStats = {};
-    dateScoped.forEach(r => {
-      const t = String(r.Type || "STOCK").toUpperCase();
-      const s = tStats[t] || (tStats[t] = { tot: 0, tp: 0, sl: 0 });
-      s.tot++;
-      const st = String(r.Entry_Status || "").toUpperCase();
-      if (st.includes("TP") || st === "EMA10 EXIT") s.tp++;
-      else if (st === "SL HIT") s.sl++;
-    });
+    const tStats = datePnlA.typeMap || {};
     typeEl.innerHTML = typeDefs.map(td => {
-      const s = tStats[td.k] || { tot: 0, tp: 0, sl: 0 };
+      const s = tStats[td.k] || { tot: 0, tp: 0, sl: 0, netPts: 0, netR: 0, pnlCnt: 0, rCnt: 0 };
       const d = s.tp + s.sl;
       const wr = d ? ((s.tp / d) * 100).toFixed(1) + "%" : "—";
       const wrCls = d ? ((s.tp / d) >= 0.5 ? "up" : "dn") : "fl";
       const isSel = fType === td.k;
+      const pnlLine = showPnl && s.pnlCnt ? `<div style="font-size:.64rem;margin-top:2px" class="${s.netR >= 0 ? "up" : "dn"}">${s.netPts >= 0 ? "+" : ""}${s.netPts.toFixed(1)} pts • ${s.netR >= 0 ? "+" : ""}${s.netR.toFixed(1)}R</div>` : "";
       return `<div class="health-box" style="cursor:pointer;border-color:${isSel ? "var(--cyan)" : "rgba(0,240,255,.22)"};background:${isSel ? "rgba(0,240,255,.14)" : "rgba(2,6,23,.82)"}" onclick="setHistTypeFilter('${td.k}')">
         <div style="display:flex;justify-content:space-between;align-items:center"><span>${td.lbl}</span><span style="color:var(--muted);font-size:.66rem">${s.tot} sigs</span></div>
         <b class="${wrCls}" style="font-size:1.02rem;margin-top:3px">${wr}</b>
-        <div style="font-size:.65rem;color:var(--muted);margin-top:2px">${s.tp}W • ${s.sl}L</div>
+        <div style="font-size:.65rem;color:var(--muted);margin-top:2px">${s.tp}W • ${s.sl}L</div>${pnlLine}
       </div>`;
     }).join("");
   }
@@ -1392,13 +1961,15 @@ function renderHistory() {
   tb.innerHTML = rows.map(r => {
     const pnl = r.EOD_PnL_Pts !== "" && r.EOD_PnL_Pts != null ? Number(r.EOD_PnL_Pts) : null;
     const pnlValid = pnl !== null && !isNaN(pnl);
+    const cEp = r.Entry_Price_5EMA || r.Signal_Price || "";
+    const cSlv = r.Initial_SL || r.SL || "";
     return `<tr>
       <td>${escHtml(r.Date_IST || "—")}</td><td class="ts-col">${escHtml(r.Candle_Time_IST || "—")}</td><td><b>${escHtml(r.Timeframe || "5M")}</b></td>
       <td>${typeTag(r.Type)}</td>
       <td><span class="sl" onclick="openTv('${safeJsArg(r.Symbol)}','${safeJsArg(r.Type)}','${r.Timeframe === "1D" ? "D" : "5"}')">${escHtml(r.Symbol)}↗</span></td>
       <td><span class="tag ${r.Side === "BUY" ? "buy" : "sell"}">${escHtml(r.Side)}</span></td>
       <td>${gradeTag(r.Setup_Grade, r.Setup_Score)}</td><td>${escHtml(r.Sector || "—")}</td>
-      <td><b>${escHtml(r.Entry_Price_5EMA || r.Signal_Price || "—")}</b></td>
+      <td><b>${escHtml(cEp || "—")}</b></td>
       <td>${escHtml(r.SL || "—")}${r.Initial_SL && r.Initial_SL !== r.SL ? ` <span class="ts-col">(${escHtml(r.Initial_SL)})</span>` : ""}</td>
       <td>${escHtml(r.TP1 || "—")}</td><td>${escHtml(r.TP2 || "—")}</td>
       <td>${stBadge(r.Entry_Status)}</td>
@@ -1406,8 +1977,9 @@ function renderHistory() {
       <td class="${!pnlValid ? "" : pnl >= 0 ? "up" : "dn"}">${!pnlValid ? "—" : (pnl >= 0 ? "+" : "") + pnl}</td>
       <td class="rvhot">${r.R_Factor ? escHtml(r.R_Factor) + "x" : "—"}</td>
       <td><span class="tag tv">${escHtml(r.Strategy || "Active")}</span></td>
+      <td><button class="calc-btn" onclick="openCalcModal('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}','${r.TP2||""}')" title="Position Calculator">🧮</button></td>
     </tr>`;
-  }).join("") || `<tr><td colspan="17" style="text-align:center;color:var(--muted);padding:16px">No signal history matches selected filters.</td></tr>`;
+  }).join("") || `<tr><td colspan="18" style="text-align:center;color:var(--muted);padding:16px">No signal history matches selected filters.</td></tr>`;
 }
 
 const shortSec = s => String(s || "")
@@ -1510,7 +2082,7 @@ function isMcxItem(it) {
 }
 function isMcxOc(k, v) { return String(v?.category||"").toUpperCase() === "MCX" || String(k||"").toUpperCase().includes("(MCX)"); }
 function getMarketAccess() { return sess?.role === "admin" ? "BOTH" : (sess?.market_access || "BOTH"); }
-function getTabLabel(n) { return n==="sector" ? (curMarket==="MCX"?"🛢️ MCX Dashboard":"💰 Smart Money Flow") : n==="active" ? "⚡ Active Signal (5M)" : n==="swing" ? "🚀 Swing Signal (1D)" : n==="oc" ? "📐 Option Chain" : n==="hist" ? "📜 Signal History" : "⚙️ Admin & Journal"; }
+function getTabLabel(n) { return n==="sector" ? (curMarket==="MCX"?"🛢️ MCX Dashboard":"💰 Smart Money Flow") : n==="movers" ? "🎯 Top Movers" : n==="active" ? "⚡ Active Signal (5M)" : n==="swing" ? "🚀 Swing Signal (1D)" : n==="oc" ? "📐 Option Chain" : n==="hist" ? "📜 Signal History" : "⚙️ Admin & Journal"; }
 const toastMsg = (m, ms = 3500) => { toast.textContent = m; toast.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => toast.style.display = "none", ms); };
 const escHtml = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" })[m]);
 const waUrl = (ph, msg) => { let d = String(ph||"").replace(/\D/g,""); if (!d) return ""; if (d.length === 10) d = "91" + d; return `https://wa.me/${d}?text=${encodeURIComponent(msg)}`; };
@@ -1592,7 +2164,7 @@ function parseDateIstMs(str) {
   const mo = MON_MAP[m[2].toLowerCase()];
   return mo == null ? NaN : Date.UTC(+m[3], mo, +m[1]);
 }
-const setSort = (tbl, k) => { const o = sorts[tbl]; o.d = o.k===k?-o.d:-1; o.k = k; ({ rv:renderTopRvol, dr:renderDrill, act:renderActive, swg:renderSwing, j:renderJ })[tbl](); };
+const setSort = (tbl, k) => { const o = sorts[tbl]; o.d = o.k===k?-o.d:-1; o.k = k; ({ rv:renderTopRvol, dr:renderDrill, mov:renderTopMovers, act:renderActive, swg:renderSwing, j:renderJ })[tbl](); };
 const sortArr = (arr, tbl) => {
   const { k, d } = sorts[tbl];
   return [...arr].sort((a,b) => {
@@ -1747,7 +2319,7 @@ function closeSideNav() { clearTimeout(sideCloseTimer); sideNav.classList.remove
 function toggleSideNav() { sideNav.classList.contains("open") ? closeSideNav() : openSideNav(); }
 function cancelSideClose() { clearTimeout(sideCloseTimer); }
 function scheduleSideClose() { sideCloseTimer = setTimeout(closeSideNav, 220); }
-document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSideNav(); closePwModal(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSideNav(); closePwModal(); closeCalcModal(); closeGuideModal(); } });
 
 function swAdm(pane, btn) {
   document.querySelectorAll(".adm-pane").forEach(el => el.classList.remove("on"));
@@ -1757,7 +2329,7 @@ function swAdm(pane, btn) {
   (btn || document.querySelector(`.adm-tab[data-adm="${pane}"]`))?.classList.add("on");
   if (pane === "overview") { refreshAdminDash(); loadScanStatus(false); renderScanHealth(); if (!J.length) loadJ(); }
   else if (pane === "users") loadUsers();
-  else if (pane === "journal") { if (!J.length) loadJ(); else renderJ(); }
+  else if (pane === "journal") { if (!J.length) loadJ(); else renderJ(); setTimeout(() => jRChart?.resize(), 80); }
   else if (pane === "ai") renderAiBrainPanel();
   else if (pane === "trial") renderTgAdminStatus();
 }
@@ -1916,7 +2488,7 @@ function openMarketHub() {
 function selectMarket(m) {
   const acc = getMarketAccess(); if ((m==="NSE"&&acc==="MCX")||(m==="MCX"&&acc==="NSE")) { toastMsg(`No ${m} permission.`); return; }
   curMarket=m; actTypeTab="ALL"; selectedOcSym=""; lastTkSig=""; sessionStorage.setItem("mf_mkt20",m); enterWorkspace(); swTab("sector");
-  H = []; if (window.cHist) cHist.textContent = "0"; if (window.wcHist) wcHist.textContent = "0";
+  H = []; if (window.cHist) cHist.textContent = "0"; if (window.wcHist) wcHist.textContent = "0"; if (window.mfSec) mfSec.innerHTML = '<option value="ALL">All Sectors</option>';
   if (P) { renderAll(); pollQ(); } else loadData(false);
   if (document.getElementById("tab-hist")?.classList.contains("on")) loadSignalHistory(false);
 }
@@ -1974,7 +2546,7 @@ function renderUnmappedAlert() {
   const unm = Array.isArray(P.unmapped_others) ? P.unmapped_others : [];
   unmappedBox.style.display = "block";
   unmappedBox.innerHTML = !unm.length
-    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v22.8</span></div>`
+    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v22.9</span></div>`
     : `<div class="unmap-bar warn"><span>⚠️ <b>Unmapped F&amp;O Stocks (${unm.length}):</b> <code>${escHtml(unm.join(", "))}</code></span><span>Map in SECTOR_STOCKS</span></div>`;
   if (window.whUrlBox) whUrlBox.textContent = `${location.origin}/api/portal?action=tv_webhook&secret=YOUR_WEBHOOK_SECRET`;
 }
@@ -2008,9 +2580,9 @@ function populateAdminConfigForm(force = false) {
   admFormHydrated = true;
   gNotEn.checked=Boolean(C.notice_enabled); gNotType.value=C.notice_type||"INFO"; gNotTxt.value=C.notice_text||"";
   gNseTp1.value=C.nse_tp1_rr??2.0; gNseBe.value=C.nse_early_be_rr??1.0; gMcxTp1.value=C.mcx_tp1_rr??1.5; gMcxBe.value=C.mcx_early_be_rr??1.0;
-  gSent.value=C.sentiment_mode||"ALL"; gTopN.value=String(C.top_sectors||5); gRvol.value=C.min_rvol??0; gDataSrc.value=C.data_source_pref||"AUTO";
+  gSent.value=C.sentiment_mode||"ALL"; gTopN.value=String(C.top_sectors||5); gRvol.value=C.min_rvol??0; gDataSrc.value=C.data_source_pref||"AUTO"; if (window.gRiskRs) gRiskRs.value=C.risk_per_trade??1000; if (window.jRiskSim && !jRiskSim.dataset.edited) jRiskSim.value=C.risk_per_trade??1000;
   gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:30"; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; gTvLay.value=C.tv_layout||"";
-  gLinkSec.checked=Boolean(C.link_sectors); gLive5s.checked=Boolean(C.live_5s_default); gAudio.checked=Boolean(C.default_audio_alert); gHeadsUp.checked=Boolean(C.send_headsup_alerts); gStAlert.checked=Boolean(C.send_status_alerts); gEodSum.checked=Boolean(C.send_eod_summary);
+  gLinkSec.checked=Boolean(C.link_sectors); gLive5s.checked=Boolean(C.live_5s_default); gAudio.checked=Boolean(C.default_audio_alert); gHeadsUp.checked=Boolean(C.send_headsup_alerts); gStAlert.checked=Boolean(C.send_status_alerts); gEodSum.checked=Boolean(C.send_eod_summary); if (window.gShowUserPnl) gShowUserPnl.checked=C.show_user_pnl!==false;
   gSignupEn.checked=C.signup_enabled!==false; gUpiId.value=C.upi_id||""; gUpiName.value=C.upi_payee_name||"MoneyFlow Analytics"; gSupCon.value=C.support_contact||"";
   gTrialEn.checked=C.trial_enabled!==false; gTrialOtp.checked=C.trial_require_tg_otp!==false;
   gTrialMode.value=C.trial_mode||"MANUAL"; gTrialDays.value=C.trial_days||3; gTrialMkt.value=C.trial_market_access||"NSE";
@@ -2112,6 +2684,9 @@ async function pollQ() {
     getMarketSwingSignals().forEach(s=>syms.add(s.Symbol));
     if (curMarket==="NSE") {
       (P.top_rvol_movers||[]).forEach(s=>syms.add(s.Symbol));
+      if (document.getElementById("tab-movers")?.classList.contains("on")) {
+        (P.stock_flows||[]).filter(x => Number(x.RVOL||0) >= movMinRvol).slice(0, 40).forEach(s=>syms.add(s.Symbol));
+      }
       (P.stock_flows||[]).filter(x => drillMode==="SECTOR" ? x.Sector===drillSec : (drillMode==="ADV" ? +x.Chg_Pct>0 : +x.Chg_Pct<0)).slice(0, 35).forEach(s=>syms.add(s.Symbol));
     }
   }
@@ -2135,6 +2710,7 @@ async function pollQ() {
       tickTime.textContent=mcxDashTick.textContent=`Live (${j.source}) • ${lastTickIst}`;
       updHubCounts(); renderTk();
       if (curMarket==="MCX") renderMcxDashboard(); else { renderTopRvol(); renderDrill(); }
+      if (document.getElementById("tab-movers")?.classList.contains("on")) renderTopMovers();
       renderActive(); renderSwing();
       if (sess.role==="admin" && document.getElementById("adm-journal")?.classList.contains("on")) renderJ();
     }
@@ -2279,7 +2855,7 @@ function renderAll() {
     }
     renderTopRvol(); renderDrill();
   } else renderMcxDashboard();
-  renderOcSummary(); renderOcControls(); renderTk(); renderActive(); renderSwing(); bind3DTilt();
+  renderOcSummary(); renderOcControls(); renderTk(); renderTopMovers(); renderActive(); renderSwing(); bind3DTilt();
 }
 
 // --- TOP RVOL & SECTOR DRILL (LIVE 5s LTP) ---
@@ -2399,7 +2975,7 @@ function renderActive() {
     actCardsEl.innerHTML = list.map(s => {
       const lq = Q[s.Symbol], isBuy = s.Side === "BUY";
       return `<div class="sig-card ${isBuy?"buy":"sell"}">
-        <div class="sig-card-hd"><span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')"><b>${escHtml(s.Symbol)}↗</b></span><span><span class="tag ${isBuy?"buy":"sell"}">${s.Side}</span> ${gradeTag(s.Setup_Grade,s.Setup_Score)}</span></div>
+        <div class="sig-card-hd"><span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')"><b>${escHtml(s.Symbol)}↗</b></span><span><button class="calc-btn" style="margin-right:4px" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')">🧮</button><span class="tag ${isBuy?"buy":"sell"}">${s.Side}</span> ${gradeTag(s.Setup_Grade,s.Setup_Score)}</span></div>
         <div class="sig-card-grid">
           <div><span>Entry</span><b>${s.Entry_Price_5EMA||"—"}</b></div>
           <div><span>SL</span><b>${s.SL||"—"}</b></div>
@@ -2419,8 +2995,8 @@ function renderActive() {
     const uid = s.Signal_ID || s.id || `${s.Symbol}|${s.Side}|${s.Candle_IST}`, isNew = (newSigUntil.get(uid)||0) > now, isBlk = isStealthHiddenRow(s);
     const lq=Q[s.Symbol], ep=+(s.Entry_Price_5EMA||s.Signal_Price||s.LTP);
     const aiCols = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.71rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note||"—")}</td>` : "";
-    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td class="ts-col">${s.Timestamp_IST||"—"}${isNew?`<span class="new-badge">NEW</span>`:""}</td><td><span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}</td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td>${s.SL||"—"}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1||"—"}</td><td>${s.TP2||"—"}</td><td><span class="tag tv">${escHtml(s.Strategy||s.Source||"Active")}</span></td></tr>`;
-  }).join("") || `<tr><td colspan="${aiVis?19:17}" style="text-align:center;padding:18px;color:var(--muted)">No ${curMarket} strategy signals match filters.</td></tr>`;
+    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td class="ts-col">${s.Timestamp_IST||"—"}${isNew?`<span class="new-badge">NEW</span>`:""}</td><td><span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}</td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td>${s.SL||"—"}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1||"—"}</td><td>${s.TP2||"—"}</td><td><span class="tag tv">${escHtml(s.Strategy||s.Source||"Active")}</span></td><td><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button></td></tr>`;
+  }).join("") || `<tr><td colspan="${aiVis?20:18}" style="text-align:center;padding:18px;color:var(--muted)">No ${curMarket} strategy signals match filters.</td></tr>`;
 }
 
 function renderSwing() {
@@ -2437,8 +3013,8 @@ function renderSwing() {
     const lq=Q[s.Symbol], ltp=lq?+lq.ltp:+s.LTP, ep=+s.Entry_Price_5EMA;
     const isEntered = ["ENTERED","TP 1 HIT","TP 2 HIT","BE EXIT","SL HIT"].includes(String(s.Entry_Status).toUpperCase());
     const aiCols = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.71rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note||"—")}</td>` : "";
-    return `<tr class="${isStealthHiddenRow(s)?"stealth-blk":""}"><td class="ts-col"><b>${s.Candle_Date||s.Timestamp_IST||"—"}</b></td><td><span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','D')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${ep}</b></td><td>${stBadge(s.Entry_Status)}</td><td><b>${ltp?ltp.toFixed(2):"—"}</b></td><td>${isEntered?mvHtml(ep,ltp,s.Side):`<span class="ts-col">Wait ${ep}</span>`}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td>${s.SL}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1}</td><td>${s.TP2}</td></tr>`;
-  }).join("") || `<tr><td colspan="${aiVis?17:15}" style="text-align:center;padding:18px;color:var(--muted)">No 1D Swing signals yet.</td></tr>`;
+    return `<tr class="${isStealthHiddenRow(s)?"stealth-blk":""}"><td class="ts-col"><b>${s.Candle_Date||s.Timestamp_IST||"—"}</b></td><td><span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','D')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${ep}</b></td><td>${stBadge(s.Entry_Status)}</td><td><b>${ltp?ltp.toFixed(2):"—"}</b></td><td>${isEntered?mvHtml(ep,ltp,s.Side):`<span class="ts-col">Wait ${ep}</span>`}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td>${s.SL}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1}</td><td>${s.TP2}</td><td><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button></td></tr>`;
+  }).join("") || `<tr><td colspan="${aiVis?18:16}" style="text-align:center;padding:18px;color:var(--muted)">No 1D Swing signals yet.</td></tr>`;
 }
 
 // --- ADMIN REVENUE, REQUESTS, USERS, TELEGRAM, AI & JOURNAL ---
@@ -2496,16 +3072,16 @@ async function testAdminTg() {
 }
 async function saveGlobalConfig() {
   const config = {
-    sentiment_mode:gSent.value, top_sectors:+gTopN.value, min_rvol:+gRvol.value,
+    sentiment_mode:gSent.value, top_sectors:+gTopN.value, min_rvol:+gRvol.value, risk_per_trade:Math.max(100,+(window.gRiskRs?.value)||1000),
     nse_tp1_rr:+gNseTp1.value||2, nse_early_be_rr:+gNseBe.value||0, mcx_tp1_rr:+gMcxTp1.value||1.5, mcx_early_be_rr:+gMcxBe.value||0,
     data_source_pref:gDataSrc.value, nse_open:gNseO.value, nse_close:gNseC.value, mcx_open:gMcxO.value, mcx_close:gMcxC.value, tv_layout:gTvLay.value.trim(),
-    link_sectors:gLinkSec.checked, live_5s_default:gLive5s.checked, default_audio_alert:gAudio.checked, send_headsup_alerts:gHeadsUp.checked, send_status_alerts:gStAlert.checked, send_eod_summary:gEodSum.checked,
+    link_sectors:gLinkSec.checked, live_5s_default:gLive5s.checked, default_audio_alert:gAudio.checked, send_headsup_alerts:gHeadsUp.checked, send_status_alerts:gStAlert.checked, send_eod_summary:gEodSum.checked, show_user_pnl:window.gShowUserPnl ? gShowUserPnl.checked : true,
     notice_enabled:gNotEn.checked, notice_type:gNotType.value, notice_text:gNotTxt.value.trim(),
     strategies:adminStrats, signup_enabled:gSignupEn.checked, upi_id:gUpiId.value.trim(), upi_payee_name:gUpiName.value.trim(), support_contact:gSupCon.value.trim(), plans:adminPlans,
     trial_enabled:gTrialEn.checked, trial_require_tg_otp:gTrialOtp.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
     ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:aPmLang.value
   };
-  toastMsg("Saving v22.8 config...");
+  toastMsg("Saving v22.9 config...");
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_config", config }) });
   if (r.ok && j.ok) { C=j.config; lastCfgVer=C.config_version; populateAdminConfigForm(true); renderBanners(); renderAll(); toastMsg("✅ Saved & synced globally!"); }
   else toastMsg("Error: " + (j.error||"Failed"));
@@ -2631,18 +3207,67 @@ async function toggleTradeTag(sid, curTag) {
   const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"toggle_trade_tag", signal_id:sid, trade_tag:next }) });
   if (r.ok && j.ok) toastMsg(`Tagged as ${next}`); else toastMsg(j.error || "Tag update failed");
 }
-function filtJ() { const q=(qJ.value||"").toUpperCase(), mk=jfMkt.value; return J.filter(r=>(mk==="ALL"||(mk==="MCX"?isMcxItem(r):!isMcxItem(r)))&&(!q||String(r.Symbol).toUpperCase().includes(q))&&(jfDate.value==="ALL"||r.Date_IST===jfDate.value)&&(jfTf.value==="ALL"||r.Timeframe===jfTf.value)&&(jfSec.value==="ALL"||r.Sector===jfSec.value)&&(jfGr.value==="ALL"||r.Setup_Grade===jfGr.value)&&(jfTag.value==="ALL"||(r.Trade_Tag||"Paper")===jfTag.value)); }
+function getTodayDispIst() {
+  const d = new Date(Date.now() + 5.5 * 3600000);
+  const mo = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return `${String(d.getUTCDate()).padStart(2,"0")}-${mo[d.getUTCMonth()]}-${d.getUTCFullYear()}`;
+}
+function setJournalToday() {
+  const td = getTodayDispIst();
+  if (!window.jfDate) return;
+  const hasToday = Array.from(jfDate.options).some(o => o.value === td);
+  if (hasToday) { jfDate.value = td; renderJ(); toastMsg(`Showing ${td} journal P&L`); }
+  else {
+    const latestOpt = jfDate.options[1]?.value;
+    if (latestOpt) { jfDate.value = latestOpt; renderJ(); toastMsg(`No trades on ${td} yet — showing latest (${latestOpt})`); }
+    else toastMsg("No journal dates available yet.");
+  }
+}
+function setJTypeFilter(tp) {
+  if (!window.jfType) return;
+  jfType.value = (jfType.value === tp) ? "ALL" : tp;
+  renderJ();
+}
+function resetJournalFilters() {
+  if (window.qJ) qJ.value = "";
+  if (window.jfMkt) jfMkt.value = "ALL";
+  if (window.jfDate) jfDate.value = "ALL";
+  if (window.jfType) jfType.value = "ALL";
+  if (window.jfTf) jfTf.value = "ALL";
+  if (window.jfSec) jfSec.value = "ALL";
+  if (window.jfGr) jfGr.value = "ALL";
+  if (window.jfTag) jfTag.value = "ALL";
+  renderJ();
+}
+function filtJ(ignoreType = false) {
+  const q = (qJ.value || "").toUpperCase(), mk = jfMkt.value, ft = window.jfType?.value || "ALL";
+  return J.filter(r =>
+    (mk === "ALL" || (mk === "MCX" ? isMcxItem(r) : !isMcxItem(r))) &&
+    (!q || String(r.Symbol).toUpperCase().includes(q)) &&
+    (jfDate.value === "ALL" || r.Date_IST === jfDate.value) &&
+    (ignoreType || ft === "ALL" || String(r.Type || "STOCK").toUpperCase() === ft) &&
+    (jfTf.value === "ALL" || r.Timeframe === jfTf.value) &&
+    (jfSec.value === "ALL" || r.Sector === jfSec.value) &&
+    (jfGr.value === "ALL" || r.Setup_Grade === jfGr.value) &&
+    (jfTag.value === "ALL" || (r.Trade_Tag || "Paper") === jfTag.value)
+  );
+}
 function renderJ() {
-  const rows=sortArr(filtJ(), "j"); let tp=0, sl=0, ent=0, rrSum=0, rrN=0; const sp = {};
-  jb.innerHTML=rows.map(r=>{
-    const st=String(r.Entry_Status||""), tg=r.Trade_Tag||"Paper", sid=String(r.Signal_ID||"").replace(/'/g,"\\'");
+  const rows = sortArr(filtJ(false), "j");
+  const typeScoped = filtJ(true);
+  let tp = 0, sl = 0, ent = 0, rrSum = 0, rrN = 0;
+  const sp = {};
+  jb.innerHTML = rows.map(r => {
+    const st = String(r.Entry_Status || ""), tg = r.Trade_Tag || "Paper", sid = String(r.Signal_ID || "").replace(/'/g, "\\'");
     const isE = ["ENTERED","TP 1 HIT","TP 2 HIT","SL HIT","BE EXIT","EMA10 EXIT","EOD CLOSED"].includes(st);
-    const pnl = r.EOD_PnL_Pts!=="" && r.EOD_PnL_Pts!=null ? Number(r.EOD_PnL_Pts) : null;
+    const pnl = r.EOD_PnL_Pts !== "" && r.EOD_PnL_Pts != null ? Number(r.EOD_PnL_Pts) : null;
     const ep = r.Entry_Price_5EMA ? +r.Entry_Price_5EMA : +r.Signal_Price, rk = Math.abs(ep - +(r.Initial_SL || r.SL)), mv = parseFloat(r.Max_Move_Pts);
-    if (isE) ent++; if (st.includes("TP") || st==="EMA10 EXIT") tp++; if (st==="SL HIT") sl++;
+    if (isE) ent++; if (st.includes("TP") || st === "EMA10 EXIT") tp++; if (st === "SL HIT") sl++;
     if (isE && rk > 0 && !isNaN(mv)) { rrSum += mv / rk; rrN++; }
     const sec = r.Sector || "Others"; sp[sec] = sp[sec] || { s:0,e:0,tp:0,sl:0,mvs:[] }; sp[sec].s++; if (isE) sp[sec].e++; if (st.includes("TP")||st==="EMA10 EXIT") sp[sec].tp++; if (st==="SL HIT") sp[sec].sl++; if (!isNaN(mv)) sp[sec].mvs.push(mv);
     const lq = Q[r.Symbol];
+    const cEp = r.Entry_Price_5EMA || r.Signal_Price || "";
+    const cSlv = r.Initial_SL || r.SL || "";
     return `<tr>
       <td>${r.Date_IST}</td><td class="ts-col">${r.Candle_Time_IST}</td><td><b>${r.Timeframe}</b></td>
       <td><button class="tag tag-btn ${tg==="Taken"?"ga":"gc"}" onclick="toggleTradeTag('${sid}','${tg}')">${tg}</button></td>
@@ -2656,9 +3281,58 @@ function renderJ() {
       <td class="${pnl==null?"":pnl>=0?"up":"dn"}">${pnl==null?"—":(pnl>=0?"+":"")+pnl}</td>
       <td class="rvhot">${r.R_Factor?r.R_Factor+"x":"—"}</td><td>${r.ADX||"—"}</td>
       <td>${r.SL}</td><td>${r.TP1}</td><td>${r.TP2}</td>
+      <td><button class="calc-btn" onclick="openCalcModal('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}','${r.TP2||""}')" title="Position Calculator">🧮</button></td>
     </tr>`;
-  }).join("") || `<tr><td colspan="20" style="text-align:center;padding:16px;color:var(--muted)">No journal rows match filters.</td></tr>`;
-  jt.textContent=rows.length; jtp.textContent=tp; jsl.textContent=sl; jw.textContent=(tp+sl)?`${(tp/(tp+sl)*100).toFixed(1)}%`:"0%"; jf.textContent=rows.length?`${(ent/rows.length*100).toFixed(1)}%`:"0%"; jr.textContent=rrN?`1:${(rrSum/rrN).toFixed(2)}`:"—";
+  }).join("") || `<tr><td colspan="21" style="text-align:center;padding:16px;color:var(--muted)">No journal rows match filters.</td></tr>`;
+
+  const wrStr = (tp + sl) ? `${(tp / (tp + sl) * 100).toFixed(1)}%` : "0%";
+  jt.textContent = rows.length; jtp.textContent = tp; jsl.textContent = sl; jw.textContent = wrStr; jf.textContent = rows.length ? `${(ent / rows.length * 100).toFixed(1)}%` : "0%"; jr.textContent = rrN ? `1:${(rrSum / rrN).toFixed(2)}` : "—";
+
+  const pnlA = calcPnlAnalytics(rows);
+  const typePnlA = calcPnlAnalytics(typeScoped);
+  const riskRs = Math.max(100, Number(window.jRiskSim?.value || C?.risk_per_trade || 1000) || 1000);
+  const estRs = Math.round(pnlA.netR * riskRs);
+  if (window.jNetPts) {
+    jNetPts.className = "kv " + (pnlA.netPts > 0 ? "up" : (pnlA.netPts < 0 ? "dn" : "fl"));
+    jNetPts.textContent = `${pnlA.netPts >= 0 ? "+" : ""}${pnlA.netPts.toFixed(1)} pts`;
+  }
+  if (window.jPtsSub) jPtsSub.textContent = `Gross +${pnlA.grossWinPts} / -${pnlA.grossLossPts} (${pnlA.pnlCount})`;
+  if (window.jNetR) {
+    jNetR.className = "kv " + (pnlA.netR > 0 ? "up" : (pnlA.netR < 0 ? "dn" : "fl"));
+    jNetR.textContent = `${pnlA.netR >= 0 ? "+" : ""}${pnlA.netR.toFixed(2)}R`;
+  }
+  if (window.jRSub) jRSub.textContent = `PF: ${pnlA.rCount ? (pnlA.pf >= 9.99 ? "∞" : pnlA.pf.toFixed(2)) : "—"} • Avg: ${pnlA.avgR >= 0 ? "+" : ""}${pnlA.avgR.toFixed(2)}R`;
+  if (window.jEstRs) {
+    jEstRs.className = "kv " + (estRs > 0 ? "up" : (estRs < 0 ? "dn" : "fl"));
+    jEstRs.textContent = `${estRs >= 0 ? "+₹" : "-₹"}${Math.abs(estRs).toLocaleString("en-IN")}`;
+  }
+  if (window.jRsSub) jRsSub.textContent = `At ₹${riskRs.toLocaleString("en-IN")} / 1R risk`;
+  if (window.jFiltWr) jFiltWr.textContent = wrStr;
+  if (window.jFiltSub) jFiltSub.textContent = `${rows.length} sigs • ${tp}W / ${sl}L`;
+
+  const jTypeEl = document.getElementById("jTypeBreakdown");
+  if (jTypeEl) {
+    const fType = window.jfType?.value || "ALL";
+    const typeDefs = [
+      { k: "STOCK", lbl: "📈 Stocks" },
+      { k: "INDEX", lbl: "🏛️ Indices" },
+      { k: "OPTION", lbl: "📐 Options" },
+      { k: "FUTURE", lbl: "📊 Futures" },
+      { k: "COMMODITY", lbl: "🛢️ Commodity" }
+    ];
+    jTypeEl.innerHTML = typeDefs.map(td => {
+      const s = (typePnlA.typeMap || {})[td.k] || { tot: 0, tp: 0, sl: 0, netPts: 0, netR: 0, pnlCnt: 0 };
+      const isSel = fType === td.k;
+      const pCls = s.pnlCnt ? (s.netR >= 0 ? "up" : "dn") : "fl";
+      return `<div class="health-box" style="cursor:pointer;border-color:${isSel ? "var(--cyan)" : "rgba(0,240,255,.22)"};background:${isSel ? "rgba(0,240,255,.14)" : "rgba(2,6,23,.82)"}" onclick="setJTypeFilter('${td.k}')">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span>${td.lbl}</span><span style="color:var(--muted);font-size:.66rem">${s.tot}</span></div>
+        <b class="${pCls}" style="font-size:.94rem;margin-top:3px">${s.pnlCnt ? `${s.netPts >= 0 ? "+" : ""}${s.netPts.toFixed(1)} pts` : "—"}</b>
+        <div style="font-size:.65rem;color:var(--muted);margin-top:2px">${s.tp}W • ${s.sl}L${s.pnlCnt ? ` • <span class="${pCls}">${s.netR >= 0 ? "+" : ""}${s.netR.toFixed(1)}R</span>` : ""}</div>
+      </div>`;
+    }).join("");
+  }
+  renderRCurveChart("jRChart", "j", pnlA.daily, jChartMode);
+
   secPerfBody.innerHTML = Object.entries(sp).sort((a,b)=>(b[1].tp-b[1].sl)-(a[1].tp-a[1].sl)).map(([sec,d])=>{ const avg=d.mvs.length?(d.mvs.reduce((x,y)=>x+y,0)/d.mvs.length).toFixed(2):"—", wr=(d.tp+d.sl)?`${(d.tp/(d.tp+d.sl)*100).toFixed(0)}%`:"—"; return `<tr><td><b>${escHtml(sec)}</b></td><td>${d.s}</td><td>${d.e}</td><td class="up">${d.tp}</td><td class="dn">${d.sl}</td><td><b>${wr}</b></td><td class="up">${avg==="—"?"—":"+"+avg}</td></tr>`; }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted)">—</td></tr>`;
   if (donut) donut.destroy(); donut=new Chart(document.getElementById("donut"),{type:"doughnut",data:{labels:["TP","SL","Open"],datasets:[{data:[tp,sl,Math.max(0,rows.length-tp-sl)||((tp+sl===0)?1:0)],backgroundColor:["#00ff9d","#ff3864","#f59e0b"],borderWidth:0}]},options:{cutout:"65%",plugins:{legend:{display:false}}}});
 }
@@ -2676,15 +3350,16 @@ function swTab(n, btn) {
   document.querySelector(`.wtab[data-tab="${n}"]`)?.classList.add("on");
   curTabBadge.textContent=getTabLabel(n); closeSideNav();
   if (n==="admin" && sess?.role==="admin") { populateAdminConfigForm(false); refreshAdminDash(); loadScanStatus(false); renderScanHealth(); if (!J.length) loadJ(); }
+  if (n==="movers") { renderTopMovers(); pollQ(); }
   if (n==="oc") renderOcControls();
-  if (n==="hist") loadSignalHistory(false);
+  if (n==="hist") { loadSignalHistory(false); setTimeout(() => histRChart?.resize(), 80); }
   if (n==="sector" && curMarket==="NSE") setTimeout(() => { secChart?.resize(); mfTrendChart?.resize(); }, 60);
   bind3DTilt();
 }
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=22.8.2",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=22.9",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 bind3DTilt();
 if (sess?.token) afterLoginFlow();
