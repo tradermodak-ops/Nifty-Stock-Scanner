@@ -574,7 +574,7 @@
     <button class="snav-btn" data-tab="active" onclick="swTab('active',this)"><span>⚡ Active Signal (5M)</span><span id="cAct" class="sn-cnt">0</span></button>
     <button class="snav-btn" data-tab="swing" onclick="swTab('swing',this)"><span>🚀 Swing Signal (1D)</span><span id="cSwg" class="sn-cnt">0</span></button>
     <button class="snav-btn" data-tab="oc" onclick="swTab('oc',this)"><span>📐 Option Chain</span><span id="cOc" class="sn-cnt">0</span></button>
-    <button class="snav-btn" data-tab="hist" onclick="swTab('hist',this)"><span>📜 Signal History</span><span id="cHist" class="sn-cnt">0</span></button>
+    <button class="snav-btn" id="histTabBtn" data-tab="hist" onclick="swTab('hist',this)"><span>📜 Signal History</span><span id="cHist" class="sn-cnt">0</span></button>
     <button class="snav-btn" id="adminTabBtn" data-tab="admin" style="display:none" onclick="swTab('admin',this)"><span>⚙️ Admin &amp; Journal</span><span id="cPendReq" class="sn-cnt" style="display:none;color:#00ff9d;border-color:#00ff9d">0</span></button>
   </nav>
   <button id="snChangePw" class="ib" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();openPwModal()">🔑 Change Password</button>
@@ -588,7 +588,7 @@
   <button class="mob-btn" data-tab="active" onclick="swTab('active')"><span class="mi">⚡</span><span>5M Sig</span><span id="mcAct" class="mb">0</span></button>
   <button class="mob-btn" data-tab="swing" onclick="swTab('swing')"><span class="mi">🚀</span><span>1D Swg</span><span id="mcSwg" class="mb">0</span></button>
   <button class="mob-btn" data-tab="oc" onclick="swTab('oc')"><span class="mi">📐</span><span>Chain</span><span id="mcOc" class="mb">0</span></button>
-  <button class="mob-btn" data-tab="hist" onclick="swTab('hist')"><span class="mi">📜</span><span>History</span></button>
+  <button class="mob-btn" id="mobHistBtn" data-tab="hist" onclick="swTab('hist')"><span class="mi">📜</span><span>History</span></button>
   <button class="mob-btn" id="mobAdminBtn" data-tab="admin" style="display:none" onclick="swTab('admin')"><span class="mi">⚙️</span><span>Admin</span></button>
 </nav>
 
@@ -626,7 +626,7 @@
     <button class="wtab" data-tab="active" onclick="swTab('active')"><span>⚡ Active Signals (5M)</span><span id="wcAct" class="wc">0</span></button>
     <button class="wtab" data-tab="swing" onclick="swTab('swing')"><span>🚀 1D Swing Signals</span><span id="wcSwg" class="wc">0</span></button>
     <button class="wtab" data-tab="oc" onclick="swTab('oc')"><span>📐 Option Chain 3D</span><span id="wcOc" class="wc">0</span></button>
-    <button class="wtab" data-tab="hist" onclick="swTab('hist')"><span>📜 Signal History</span><span id="wcHist" class="wc">0</span></button>
+    <button class="wtab" id="wtHistBtn" data-tab="hist" onclick="swTab('hist')"><span>📜 Signal History</span><span id="wcHist" class="wc">0</span></button>
     <button class="wtab" id="wtAdminBtn" data-tab="admin" style="display:none" onclick="swTab('admin')"><span>⚙️ Admin &amp; Journal</span><span id="wcPendReq" class="wc" style="display:none;color:#00ff9d;border-color:#00ff9d">0</span></button>
   </div>
 
@@ -862,26 +862,57 @@
   </section>
 
 
-  <!-- ==================== TAB 4B: READ-ONLY SIGNAL HISTORY (v22.7) ==================== -->
+  <!-- ==================== TAB 4B: ADMIN-ONLY SIGNAL HISTORY & ANALYTICS (v22.7) ==================== -->
   <section id="tab-hist" class="tp">
     <div class="card">
       <div class="ct">
-        <span>📜 Signal History — Read-Only Archive</span>
+        <span>📜 Signal History &amp; Win-Rate Analytics</span>
         <div class="row">
           <input id="qHist" class="srch" placeholder="Search symbol / sector..." oninput="renderHistory()"/>
+          <select id="hfDate" class="ib" onchange="renderHistory()"><option value="ALL">All Dates</option></select>
+          <select id="hfType" class="ib" onchange="renderHistory()">
+            <option value="ALL">All Types</option>
+            <option value="STOCK">📈 Stock</option>
+            <option value="INDEX">🏛️ Index</option>
+            <option value="OPTION">📐 Option</option>
+            <option value="FUTURE">📊 Future</option>
+            <option value="COMMODITY">🛢️ Commodity</option>
+          </select>
+          <select id="hfStrat" class="ib" onchange="renderHistory()">
+            <option value="ALL">All Strategies</option>
+            <option value="RED BAR">🟥 Red Bar</option>
+            <option value="EARLY BIRD">🐦 Early Bird</option>
+            <option value="MID-DAY">☀️ Mid-Day</option>
+            <option value="1D">🚀 1D Swing</option>
+          </select>
+          <select id="hfGrade" class="ib" onchange="renderHistory()">
+            <option value="ALL">All Grades</option>
+            <option value="A+">A+</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+          </select>
+          <select id="hfSide" class="ib" onchange="renderHistory()">
+            <option value="ALL">All Sides</option>
+            <option value="BUY">🟢 BUY</option>
+            <option value="SELL">🔴 SELL</option>
+          </select>
           <select id="hfTf" class="ib" onchange="loadSignalHistory(false)"><option value="ALL">All TF</option><option value="5M">5M Active</option><option value="1D">1D Swing</option></select>
-          <select id="hfDays" class="ib" onchange="loadSignalHistory(false)"><option value="7">Last 7 Days</option><option value="15">Last 15 Days</option><option value="30" selected>Last 30 Days</option><option value="999">All</option></select>
+          <select id="hfDays" class="ib" onchange="loadSignalHistory(false)"><option value="1">Today Only</option><option value="7" selected>Last 7 Days</option><option value="15">Last 15 Days</option><option value="30">Last 30 Days</option><option value="999">All</option></select>
+          <button class="ib" onclick="resetHistFilters()" title="Reset Filters">✕ Reset</button>
           <button class="ib" onclick="loadSignalHistory(true)">🔄 Refresh</button>
         </div>
       </div>
       <div class="g4" style="margin-bottom:10px">
-        <div class="kpi"><div class="kl">Total Signals</div><div id="hTot" class="kv">0</div></div>
-        <div class="kpi"><div class="kl">TP / EMA10 Exits</div><div id="hTp" class="kv up">0</div></div>
-        <div class="kpi"><div class="kl">SL Hits</div><div id="hSl" class="kv dn">0</div></div>
-        <div class="kpi"><div class="kl">Win Rate</div><div id="hWr" class="kv" style="color:var(--cyan)">0%</div></div>
+        <div class="kpi"><div class="kl">Total Signals</div><div id="hTot" class="kv">0</div><div id="hTotSub" class="ks">Filtered count</div></div>
+        <div class="kpi"><div class="kl">TP / EMA10 Exits</div><div id="hTp" class="kv up">0</div><div id="hBeSub" class="ks" style="color:var(--muted)">BE Exits: 0</div></div>
+        <div class="kpi"><div class="kl">SL Hits</div><div id="hSl" class="kv dn">0</div><div id="hOpenSub" class="ks" style="color:var(--muted)">Open/Wait: 0</div></div>
+        <div class="kpi"><div class="kl">Win Rate</div><div id="hWr" class="kv" style="color:var(--cyan)">0%</div><div id="hWrSub" class="ks">Decided: 0</div></div>
       </div>
+      <div id="histTypeBreakdown" class="health-grid" style="margin-bottom:10px"></div>
+      <div id="histStratBreakdown" class="row" style="margin-bottom:10px;gap:6px"></div>
       <div class="tw"><table><thead><tr>
-        <th>Date</th><th>Time</th><th>TF</th><th>Symbol</th><th>Side</th><th>Grade</th><th>Sector</th>
+        <th>Date</th><th>Time</th><th>TF</th><th>Type</th><th>Symbol</th><th>Side</th><th>Grade</th><th>Sector</th>
         <th>Entry</th><th>SL (Init)</th><th>TP 1</th><th>TP 2</th><th>Status</th><th>Max Move</th><th>EOD P&amp;L</th><th>RVOL</th><th>Strategy</th>
       </tr></thead><tbody id="histBody"></tbody></table></div>
     </div>
@@ -1200,47 +1231,144 @@ function renderScanHealth() {
       <div class="health-box">Runtime<b>${Number(h.duration_sec || 0)}s</b></div>
     </div>${errHtml}`;
 }
+function setHistTypeFilter(tp) {
+  const el = document.getElementById("hfType");
+  if (!el) return;
+  el.value = (el.value === tp) ? "ALL" : tp;
+  renderHistory();
+}
+function resetHistFilters() {
+  if (window.qHist) qHist.value = "";
+  if (window.hfDate) hfDate.value = "ALL";
+  if (window.hfType) hfType.value = "ALL";
+  if (window.hfStrat) hfStrat.value = "ALL";
+  if (window.hfGrade) hfGrade.value = "ALL";
+  if (window.hfSide) hfSide.value = "ALL";
+  renderHistory();
+}
 async function loadSignalHistory(force = false) {
   if (!sess?.token) return;
   const tb = document.getElementById("histBody");
-  if (tb && !H.length) tb.innerHTML = `<tr><td colspan="16" style="text-align:center;color:var(--muted);padding:16px">Loading signal history...</td></tr>`;
+  if (tb && !H.length) tb.innerHTML = `<tr><td colspan="17" style="text-align:center;color:var(--muted);padding:16px">Loading signal history...</td></tr>`;
   try {
     const tf = document.getElementById("hfTf")?.value || "ALL";
-    const days = document.getElementById("hfDays")?.value || "30";
+    const days = document.getElementById("hfDays")?.value || "7";
     const mkt = curMarket || "ALL";
     const { r, j } = await apiFetch(`/api/portal?action=signal_history&market=${encodeURIComponent(mkt)}&tf=${encodeURIComponent(tf)}&days=${encodeURIComponent(days)}${force ? "&force=1" : ""}&t=${Date.now()}`);
     if (!r.ok || !j.ok) {
-      if (tb) tb.innerHTML = `<tr><td colspan="16" style="text-align:center;color:var(--red);padding:16px">${escHtml(j.error || "Failed to load signal history.")}</td></tr>`;
+      if (tb) tb.innerHTML = `<tr><td colspan="17" style="text-align:center;color:var(--red);padding:16px">${escHtml(j.error || "Failed to load signal history.")}</td></tr>`;
       return;
     }
     H = Array.isArray(j.rows) ? j.rows : [];
+    const dateSel = document.getElementById("hfDate");
+    if (dateSel) {
+      const prevD = dateSel.value || "ALL";
+      const uniqDates = [...new Set(H.map(x => x.Date_IST).filter(Boolean))].sort((a, b) => (parseDateIstMs(b) || 0) - (parseDateIstMs(a) || 0));
+      dateSel.innerHTML = `<option value="ALL">All Dates (${uniqDates.length})</option>` + uniqDates.map(d => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join("");
+      dateSel.value = uniqDates.includes(prevD) ? prevD : "ALL";
+    }
     if (window.cHist) cHist.textContent = `${j.total ?? H.length}`;
     if (window.wcHist) wcHist.textContent = `${j.total ?? H.length}`;
     renderHistory();
   } catch (e) {
-    if (tb) tb.innerHTML = `<tr><td colspan="16" style="text-align:center;color:var(--red);padding:16px">Network error loading history.</td></tr>`;
+    if (tb) tb.innerHTML = `<tr><td colspan="17" style="text-align:center;color:var(--red);padding:16px">Network error loading history.</td></tr>`;
   }
 }
 function renderHistory() {
   const tb = document.getElementById("histBody");
   if (!tb) return;
   const q = (document.getElementById("qHist")?.value || "").toUpperCase();
-  const rows = H.filter(r => !q || String(r.Symbol || "").toUpperCase().includes(q) || String(r.Sector || "").toUpperCase().includes(q));
-  let tp = 0, sl = 0;
+  const fDate = document.getElementById("hfDate")?.value || "ALL";
+  const fType = document.getElementById("hfType")?.value || "ALL";
+  const fStrat = document.getElementById("hfStrat")?.value || "ALL";
+  const fGrade = document.getElementById("hfGrade")?.value || "ALL";
+  const fSide = document.getElementById("hfSide")?.value || "ALL";
+
+  const dateScoped = H.filter(r =>
+    (fDate === "ALL" || String(r.Date_IST || "") === fDate) &&
+    (fStrat === "ALL" || String(r.Strategy || "").toUpperCase().includes(fStrat)) &&
+    (fGrade === "ALL" || String(r.Setup_Grade || "").toUpperCase() === fGrade) &&
+    (fSide === "ALL" || String(r.Side || "").toUpperCase() === fSide) &&
+    (!q || String(r.Symbol || "").toUpperCase().includes(q) || String(r.Sector || "").toUpperCase().includes(q))
+  );
+  const rows = dateScoped.filter(r => fType === "ALL" || String(r.Type || "STOCK").toUpperCase() === fType);
+
+  let tp = 0, sl = 0, be = 0, openC = 0;
   rows.forEach(r => {
     const st = String(r.Entry_Status || "").toUpperCase();
     if (st.includes("TP") || st === "EMA10 EXIT") tp++;
     else if (st === "SL HIT") sl++;
+    else if (st === "BE EXIT") be++;
+    else openC++;
   });
+  const dec = tp + sl;
   if (window.hTot) hTot.textContent = rows.length;
+  if (window.hTotSub) hTotSub.textContent = fDate === "ALL" ? "Across selected range" : `Date: ${fDate}`;
   if (window.hTp) hTp.textContent = tp;
+  if (window.hBeSub) hBeSub.textContent = `BE Exits: ${be}`;
   if (window.hSl) hSl.textContent = sl;
-  if (window.hWr) hWr.textContent = (tp + sl) ? `${((tp / (tp + sl)) * 100).toFixed(1)}%` : "0%";
+  if (window.hOpenSub) hOpenSub.textContent = `Open/Wait: ${openC}`;
+  if (window.hWr) hWr.textContent = dec ? `${((tp / dec) * 100).toFixed(1)}%` : "0%";
+  if (window.hWrSub) hWrSub.textContent = `Decided: ${dec} (${tp}W / ${sl}L)`;
+
+  // Instrument-Wise Win Rate Breakdown (Clickable to filter)
+  const typeEl = document.getElementById("histTypeBreakdown");
+  if (typeEl) {
+    const typeDefs = [
+      { k: "STOCK", lbl: "📈 Stocks" },
+      { k: "INDEX", lbl: "🏛️ Indices" },
+      { k: "OPTION", lbl: "📐 Options" },
+      { k: "FUTURE", lbl: "📊 Futures" },
+      { k: "COMMODITY", lbl: "🛢️ Commodity" }
+    ];
+    const tStats = {};
+    dateScoped.forEach(r => {
+      const t = String(r.Type || "STOCK").toUpperCase();
+      const s = tStats[t] || (tStats[t] = { tot: 0, tp: 0, sl: 0 });
+      s.tot++;
+      const st = String(r.Entry_Status || "").toUpperCase();
+      if (st.includes("TP") || st === "EMA10 EXIT") s.tp++;
+      else if (st === "SL HIT") s.sl++;
+    });
+    typeEl.innerHTML = typeDefs.map(td => {
+      const s = tStats[td.k] || { tot: 0, tp: 0, sl: 0 };
+      const d = s.tp + s.sl;
+      const wr = d ? ((s.tp / d) * 100).toFixed(1) + "%" : "—";
+      const wrCls = d ? ((s.tp / d) >= 0.5 ? "up" : "dn") : "fl";
+      const isSel = fType === td.k;
+      return `<div class="health-box" style="cursor:pointer;border-color:${isSel ? "var(--cyan)" : "rgba(0,240,255,.22)"};background:${isSel ? "rgba(0,240,255,.14)" : "rgba(2,6,23,.82)"}" onclick="setHistTypeFilter('${td.k}')">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span>${td.lbl}</span><span style="color:var(--muted);font-size:.66rem">${s.tot} sigs</span></div>
+        <b class="${wrCls}" style="font-size:1.02rem;margin-top:3px">${wr}</b>
+        <div style="font-size:.65rem;color:var(--muted);margin-top:2px">${s.tp}W • ${s.sl}L</div>
+      </div>`;
+    }).join("");
+  }
+
+  // Strategy-Wise Win Rate Pills
+  const stratEl = document.getElementById("histStratBreakdown");
+  if (stratEl) {
+    const sMap = {};
+    rows.forEach(r => {
+      const sn = String(r.Strategy || "Active").trim();
+      const o = sMap[sn] || (sMap[sn] = { tot: 0, tp: 0, sl: 0 });
+      o.tot++;
+      const st = String(r.Entry_Status || "").toUpperCase();
+      if (st.includes("TP") || st === "EMA10 EXIT") o.tp++;
+      else if (st === "SL HIT") o.sl++;
+    });
+    stratEl.innerHTML = Object.entries(sMap).map(([sn, o]) => {
+      const d = o.tp + o.sl, wr = d ? ((o.tp / d) * 100).toFixed(1) + "%" : "—";
+      const cls = d && (o.tp / d) >= 0.5 ? "open" : (d ? "warn" : "");
+      return `<span class="pill ${cls}">🎯 ${escHtml(sn)}: <b>${wr}</b> (${o.tp}W/${o.sl}L • ${o.tot})</span>`;
+    }).join("");
+  }
+
   tb.innerHTML = rows.map(r => {
     const pnl = r.EOD_PnL_Pts !== "" && r.EOD_PnL_Pts != null ? Number(r.EOD_PnL_Pts) : null;
     const pnlValid = pnl !== null && !isNaN(pnl);
     return `<tr>
       <td>${escHtml(r.Date_IST || "—")}</td><td class="ts-col">${escHtml(r.Candle_Time_IST || "—")}</td><td><b>${escHtml(r.Timeframe || "5M")}</b></td>
+      <td>${typeTag(r.Type)}</td>
       <td><span class="sl" onclick="openTv('${safeJsArg(r.Symbol)}','${safeJsArg(r.Type)}','${r.Timeframe === "1D" ? "D" : "5"}')">${escHtml(r.Symbol)}↗</span></td>
       <td><span class="tag ${r.Side === "BUY" ? "buy" : "sell"}">${escHtml(r.Side)}</span></td>
       <td>${gradeTag(r.Setup_Grade, r.Setup_Score)}</td><td>${escHtml(r.Sector || "—")}</td>
@@ -1253,7 +1381,7 @@ function renderHistory() {
       <td class="rvhot">${r.R_Factor ? escHtml(r.R_Factor) + "x" : "—"}</td>
       <td><span class="tag tv">${escHtml(r.Strategy || "Active")}</span></td>
     </tr>`;
-  }).join("") || `<tr><td colspan="16" style="text-align:center;color:var(--muted);padding:16px">No signal history yet.</td></tr>`;
+  }).join("") || `<tr><td colspan="17" style="text-align:center;color:var(--muted);padding:16px">No signal history matches selected filters.</td></tr>`;
 }
 
 const shortSec = s => String(s || "")
