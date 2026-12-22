@@ -5345,6 +5345,12 @@
         "ce_peak_oi": 1.0,
         "pe_open_oi": 7.0,
         "pe_peak_oi": 10.0
+      },
+      "128500": {
+        "ce_open_oi": 9.0,
+        "ce_peak_oi": 9.0,
+        "pe_open_oi": 5.0,
+        "pe_peak_oi": 5.0
       }
     },
     "GOLDM (MCX)": {
@@ -5394,13 +5400,13 @@
         "ce_open_oi": 178.0,
         "ce_peak_oi": 1129.0,
         "pe_open_oi": 858.0,
-        "pe_peak_oi": 2669.0
+        "pe_peak_oi": 2683.0
       },
       "123000": {
         "ce_open_oi": 1567.0,
         "ce_peak_oi": 6374.0,
         "pe_open_oi": 2631.0,
-        "pe_peak_oi": 7348.0
+        "pe_peak_oi": 7391.0
       },
       "123500": {
         "ce_open_oi": 873.0,
@@ -5644,7 +5650,7 @@
         "ce_open_oi": 3186.0,
         "ce_peak_oi": 3186.0,
         "pe_open_oi": 8845.0,
-        "pe_peak_oi": 10238.0
+        "pe_peak_oi": 10281.0
       },
       "7450": {
         "ce_open_oi": 2181.0,
@@ -5692,13 +5698,13 @@
         "ce_open_oi": 2112.0,
         "ce_peak_oi": 8914.0,
         "pe_open_oi": 372.0,
-        "pe_peak_oi": 9562.0
+        "pe_peak_oi": 10388.0
       },
       "7850": {
         "ce_open_oi": 728.0,
         "ce_peak_oi": 7598.0,
         "pe_open_oi": 21.0,
-        "pe_peak_oi": 9212.0
+        "pe_peak_oi": 9250.0
       },
       "7900": {
         "ce_open_oi": 1506.0,
@@ -5722,13 +5728,13 @@
         "ce_open_oi": 473.0,
         "ce_peak_oi": 1889.0,
         "pe_open_oi": 4.0,
-        "pe_peak_oi": 109.0
+        "pe_peak_oi": 118.0
       },
       "8100": {
         "ce_open_oi": 3208.0,
         "ce_peak_oi": 4611.0,
         "pe_open_oi": 4.0,
-        "pe_peak_oi": 315.0
+        "pe_peak_oi": 350.0
       },
       "8150": {
         "ce_open_oi": 979.0,
@@ -5824,7 +5830,7 @@
       },
       "340": {
         "ce_open_oi": 10225.0,
-        "ce_peak_oi": 21470.0,
+        "ce_peak_oi": 21477.0,
         "pe_open_oi": 3520.0,
         "pe_peak_oi": 8260.0
       },
@@ -5952,7 +5958,7 @@
       },
       "345": {
         "ce_open_oi": 6236.0,
-        "ce_peak_oi": 13860.0,
+        "ce_peak_oi": 13952.0,
         "pe_open_oi": 920.0,
         "pe_peak_oi": 2994.0
       },
@@ -5982,7 +5988,7 @@
       },
       "370": {
         "ce_open_oi": 11920.0,
-        "ce_peak_oi": 14576.0,
+        "ce_peak_oi": 14671.0,
         "pe_open_oi": 704.0,
         "pe_peak_oi": 708.0
       },
