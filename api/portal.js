@@ -1,4 +1,4 @@
-// MoneyFlow Portal v23.0 — Pro Terminal (Broker Launch, Progress Bars, Straddle, Watchlist, Dual Theme)
+// MoneyFlow Portal v24.0 — Governance, Referrals, Support Inbox, Audit Log, Downtime Watchdog & Verified Stats
 // Upgrades in v22.7:
 //   - Dedicated `data` Branch Persistence (DATA_BRANCH="data") -> Zero Vercel rebuilds from auto-scans or user activity!
 //   - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
@@ -32,6 +32,8 @@ const ACTIVITY_FILE    = "user_activity.json";
 const SIGNUP_REQ_FILE  = "signup_requests.json";
 const TV_SIGNALS_FILE  = "tv_signals.json";
 const AI_PM_FILE       = "ai_postmortem_last.json";
+const AUDIT_LOG_FILE   = "audit_log.json";
+const SUPPORT_FILE     = "support_tickets.json";
 
 const JOURNAL_COLUMNS = [
   "Signal_ID","Date_IST","Candle_Time_IST","Logged_At_IST","Timeframe","Type","Sector","Symbol","Side",
@@ -96,6 +98,12 @@ const DEFAULT_CONFIG = {
   default_audio_alert: true,
   live_5s_default: true,
   show_user_pnl: true,
+  show_login_stats: true,
+  referral_enabled: true,
+  referral_bonus_days: 5,
+  event_alert_text: "",
+  pat_expiry_date: "",
+  downtime_alert_enabled: true,
   data_source_pref: "AUTO",
   notice_enabled: false,
   notice_text: "",
@@ -152,6 +160,8 @@ let cachedLiveOi     = { data: null, ts: 0, date_iso: "", updated_at_ist: "" };
 let liveOiPeaks      = { date_iso: "", peaks: {} };
 const rateBucket     = new Map();
 const ghEtagCache    = new Map();
+let cachedPubStats   = { data: null, ts: 0 };
+let lastDowntimeTgMs = 0;
 
 // ==================== CORE UTILS & SECURITY ====================
 function safeJsonParse(txt, fallback) {
@@ -492,7 +502,7 @@ function decryptUpstoxVault(encStr) {
 
 // ==================== GITHUB PERSISTENCE (DATA BRANCH + SAFE 404 / 409 / >1MB RAW) ====================
 function ghHdr(extra = {}) {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v23.0", ...extra };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.0", ...extra };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -689,6 +699,96 @@ async function sendAdminTelegram(text) {
   if (!ADMIN_TG_CHAT) return { ok: false, error: "ADMIN_TELEGRAM_CHAT_ID not configured in Vercel" };
   return sendTelegramChunks(text, ADMIN_TG_CHAT);
 }
+async function sendAdminDocument(contentStr, filename, caption = "") {
+  if (!TG_TOKEN || !ADMIN_TG_CHAT) return { ok: false, error: "Telegram Admin credentials missing" };
+  try {
+    const fd = new FormData();
+    fd.append("chat_id", ADMIN_TG_CHAT);
+    if (caption) fd.append("caption", caption.slice(0, 900));
+    fd.append("document", new Blob([contentStr], { type: "application/json" }), filename);
+    const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendDocument`, { method: "POST", body: fd });
+    return r.ok ? { ok: true } : { ok: false, error: `TG Doc HTTP ${r.status}` };
+  } catch (e) { return { ok: false, error: e.message || "Backup send failed" }; }
+}
+function makeRefCode(username) {
+  const clean = String(username || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+  return clean ? `MF-${clean}` : "";
+}
+async function appendAuditLog(action, target = "", detail = "") {
+  try {
+    const now = istNow();
+    await ghMutateJsonArray(AUDIT_LOG_FILE, list => {
+      const entry = {
+        id: `AUD-${Date.now().toString(36).toUpperCase()}`,
+        ts: Date.now(),
+        at_ist: now.short,
+        action: String(action || "").slice(0, 40),
+        target: String(target || "").slice(0, 50),
+        detail: String(detail || "").slice(0, 180)
+      };
+      return { next: [entry, ...list].slice(0, 250) };
+    }, `Audit ${action} [skip ci]`);
+  } catch (e) {}
+}
+async function computePublicVerifiedStats(cfg) {
+  if (cfg.show_login_stats === false) return null;
+  if (cachedPubStats.data && (Date.now() - cachedPubStats.ts) < 120000) return cachedPubStats.data;
+  try {
+    const [rows, pBase] = await Promise.all([loadJournalCached(false), loadPortalBase(false).catch(() => null)]);
+    const todayMs = Date.parse(istTodayIso() + "T00:00:00Z");
+    const cutoff = todayMs - 6 * 86400000;
+    const recent = rows.filter(r => {
+      if (String(r.Alert_Note || "").includes("[STEALTH_BLOCK]")) return false;
+      const ms = parseDispDateMs(r.Date_IST);
+      return ms == null || ms >= cutoff;
+    });
+    let tp = 0, sl = 0, netR = 0, rCnt = 0;
+    for (const r of recent) {
+      const st = String(r.Entry_Status || "").toUpperCase();
+      if (st.includes("TP") || st === "EMA10 EXIT") tp++;
+      else if (st === "SL HIT") sl++;
+      const pnl = r.EOD_PnL_Pts !== "" && r.EOD_PnL_Pts != null ? Number(r.EOD_PnL_Pts) : NaN;
+      const ep = Number(r.Entry_Price_5EMA || r.Signal_Price || 0);
+      const slBase = Number(r.Initial_SL || r.SL || 0);
+      const rk = Math.abs(ep - slBase);
+      if (!isNaN(pnl) && rk > 0) {
+        const rv = pnl / rk;
+        if (rv >= -10 && rv <= 50) { netR += rv; rCnt++; }
+      }
+    }
+    const dec = tp + sl;
+    const stats = {
+      days: 7,
+      total_signals: recent.length,
+      decided: dec,
+      tp_hits: tp,
+      sl_hits: sl,
+      win_rate: dec ? +((tp / dec) * 100).toFixed(1) : 0,
+      net_r: +netR.toFixed(1),
+      stocks_tracked: (pBase?.stock_flows?.length || 218)
+    };
+    cachedPubStats = { data: stats, ts: Date.now() };
+    return stats;
+  } catch (e) { return null; }
+}
+function maybeTriggerDowntimeAlert(data, cfg) {
+  try {
+    if (!ADMIN_TG_CHAT || !TG_TOKEN || cfg?.downtime_alert_enabled === false || !data?.updated_ms) return;
+    if (Date.now() - lastDowntimeTgMs < 30 * 60000) return;
+    const d = new Date(Date.now() + 5.5 * 3600000);
+    const wd = d.getUTCDay();
+    if (wd === 0 || wd === 6) return;
+    const hhmm = `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+    const inNse = hhmm >= "09:22" && hhmm <= "15:25";
+    const inMcx = hhmm >= "09:08" && hhmm <= "23:45";
+    if (!inNse && !inMcx) return;
+    const ageMin = Math.floor((Date.now() - Number(data.updated_ms)) / 60000);
+    if (ageMin >= 15) {
+      lastDowntimeTgMs = Date.now();
+      sendAdminTelegram(`🚨 *MoneyFlow v24.0 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
+    }
+  } catch (e) {}
+}
 
 // ==================== LOADERS & AUTH ====================
 async function loadConfig(fresh = false) {
@@ -702,6 +802,10 @@ async function loadConfig(fresh = false) {
   merged.strategies = sanitizeStrategies(merged.strategies);
   merged.trial_enabled = merged.trial_enabled !== false;
   merged.show_user_pnl = merged.show_user_pnl !== false;
+  merged.show_login_stats = merged.show_login_stats !== false;
+  merged.referral_enabled = merged.referral_enabled !== false;
+  merged.referral_bonus_days = Math.min(60, Math.max(1, Math.round(Number(merged.referral_bonus_days ?? 5)) || 5));
+  merged.downtime_alert_enabled = merged.downtime_alert_enabled !== false;
   merged.trial_mode = String(merged.trial_mode || "MANUAL").toUpperCase() === "AUTO" ? "AUTO" : "MANUAL";
   merged.trial_days = Math.min(30, Math.max(1, Math.round(Number(merged.trial_days || 3)) || 3));
   merged.trial_market_access = normMarketAccess(merged.trial_market_access || "NSE");
@@ -831,7 +935,10 @@ async function authenticateRequest(req, body = {}) {
     if (!sess.sid || !safeEq(u.active_sid, sess.sid)) return { ok: false, error: "Logged out: Your account was logged in on another device." };
     return {
       ok: true, role: "user", username: u.username, expiry: u.expiry || "",
-      sid: sess.sid, market_access: normMarketAccess(u.market_access)
+      sid: sess.sid, market_access: normMarketAccess(u.market_access),
+      referral_code: u.referral_code || makeRefCode(u.username),
+      referral_count: Number(u.referral_count || 0),
+      referral_bonus_days: Number(u.referral_bonus_days || 0)
     };
   }
   return { ok: false, error: "Invalid session." };
@@ -1045,7 +1152,7 @@ function buildFallbackPostMortem(stats, lang) {
 async function runGeminiPostMortem(stats, aiBrain, lang) {
   if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
   const prompt = [
-    `Institutional risk coach auditing MoneyFlow v23.0 trade journal (${stats.market_scope}).`,
+    `Institutional risk coach auditing MoneyFlow v24.0 trade journal (${stats.market_scope}).`,
     lang === "EN" ? "Write concisely in English (max 300 words)." : "Write clearly in Bengali (বাংলা, max 320 words), keeping SL/TP1/ADX/RVOL/BE in English.",
     "Use 4 short markdown sections: ### 1. Top SL Causes, ### 2. Near-Miss & TP1 Audit, ### 3. Parameter Suggestions, ### 4. Next Session Rules.",
     JSON.stringify(stats), aiBrain ? JSON.stringify(aiBrain) : ""
@@ -1341,6 +1448,20 @@ module.exports = async (req, res) => {
         const utr = String(b.utr || "").trim().toUpperCase().replace(/\s+/g, "");
         if (finalPrice > 0 && utr.length < 6) return res.status(400).json({ ok: false, error: "Enter valid UPI UTR / Ref ID." });
 
+        let refCode = "", referredBy = "";
+        if (reqType === "NEW" && cfg.referral_enabled !== false && b.referral_code && String(b.referral_code).trim()) {
+          const rawRef = String(b.referral_code).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+          const refOwner = users.find(u =>
+            (u.referral_code && String(u.referral_code).toUpperCase() === rawRef) ||
+            makeRefCode(u.username) === rawRef ||
+            String(u.username).toUpperCase() === rawRef
+          );
+          if (!refOwner) return res.status(400).json({ ok: false, error: "Invalid Referral Code." });
+          if (String(refOwner.username).toLowerCase() === uname.toLowerCase()) return res.status(400).json({ ok: false, error: "You cannot refer yourself." });
+          refCode = refOwner.referral_code || makeRefCode(refOwner.username);
+          referredBy = refOwner.username;
+        }
+
         const now = istNow();
         const entry = {
           id: `REQ-${Date.now().toString(36).toUpperCase()}`, req_type: reqType,
@@ -1348,6 +1469,7 @@ module.exports = async (req, res) => {
           password_hash: pw.length >= 4 ? hashPassword(pw) : "",
           phone: phone10, plan_id: plan.id, plan_name: plan.name, market_access: plan.market_access,
           days: plan.days, original_price: plan.price, coupon_code: appliedCoupon, discount,
+          referral_code: refCode, referred_by: referredBy,
           price: finalPrice, utr: utr || (appliedCoupon ? `COUPON-${appliedCoupon}` : "FREE"),
           created_ts: Date.now(), status: "PENDING", created_at: now.display, reviewed_at: "", reject_reason: ""
         };
@@ -1363,7 +1485,7 @@ module.exports = async (req, res) => {
         if (mut.abort) return res.status(mut.status || 400).json({ ok: false, error: mut.error });
         if (!mut.ok) return res.status(500).json(mut);
         cachedReqs = { data: mut.data, sha: null, ts: Date.now() };
-        const cpnTxt = appliedCoupon ? ` (Coupon \`${appliedCoupon}\` -₹${discount})` : "";
+        const cpnTxt = (appliedCoupon ? ` (Coupon \`${appliedCoupon}\` -₹${discount})` : "") + (referredBy ? ` | 🎁 Ref: \`${escMd(referredBy)}\`` : "");
         await sendAdminTelegram(`💳 *New ${reqType} Request*\n👤 \`${escMd(entry.username)}\` | 📱 \`${phone10}\`\n📦 *${escMd(plan.name)}* (${plan.market_access} • ${plan.days}d)\n💰 *₹${finalPrice}*${cpnTxt} | UTR: \`${entry.utr}\`\n🕒 ${now.display}`).catch(() => {});
         return res.status(200).json({ ok: true, request_id: entry.id, message: `Request ${entry.id} submitted! Admin will activate shortly.` });
       }
@@ -1439,6 +1561,29 @@ module.exports = async (req, res) => {
         cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
         return res.status(200).json({ ok: true, message: "Password updated successfully!" });
       }
+      if (b.action === "submit_support") {
+        const auth = await authenticateRequest(req, b);
+        if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
+        if (!checkRateLimit(ipHash, "support", 4, 300000)) return res.status(429).json({ ok: false, error: "Please wait a few minutes before sending another ticket." });
+        const cat = String(b.category || "Bug Report").trim().slice(0, 32);
+        const msgTxt = String(b.message || "").trim().slice(0, 600);
+        if (msgTxt.length < 5) return res.status(400).json({ ok: false, error: "Please describe your issue (min 5 characters)." });
+        const now = istNow();
+        const ticket = {
+          id: `SUP-${Date.now().toString(36).toUpperCase()}`,
+          username: auth.username,
+          role: auth.role,
+          category: cat,
+          message: msgTxt,
+          status: "OPEN",
+          created_at: now.display,
+          resolved_at: ""
+        };
+        const mut = await ghMutateJsonArray(SUPPORT_FILE, list => ({ next: [ticket, ...list].slice(0, 150) }), `Support ${ticket.id} [skip ci]`);
+        if (!mut.ok) return res.status(500).json(mut);
+        await sendAdminTelegram(`🆘 *New Support Ticket (${escMd(cat)})*\n🆔 \`${ticket.id}\` | 👤 \`${escMd(auth.username)}\`\n💬 ${escMd(msgTxt)}\n🕒 ${now.display}`).catch(() => {});
+        return res.status(200).json({ ok: true, ticket_id: ticket.id, message: `Ticket ${ticket.id} sent to Admin! We'll respond soon.` });
+      }
 
       // 6. ADMIN-ONLY POST ACTIONS
       const auth = await authenticateRequest(req, b);
@@ -1447,7 +1592,7 @@ module.exports = async (req, res) => {
 
       if (b.action === "test_admin_tg") {
         if (!ADMIN_TG_CHAT) return res.status(400).json({ ok: false, error: "ADMIN_TELEGRAM_CHAT_ID missing in Vercel Env." });
-        const sent = await sendAdminTelegram(`✅ *MoneyFlow v23.0 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
+        const sent = await sendAdminTelegram(`✅ *MoneyFlow v24.0 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` } : sent);
       }
 
@@ -1479,10 +1624,12 @@ module.exports = async (req, res) => {
         const reqObj = reqs.find(x => x.id === rid);
         if (!reqObj) return res.status(404).json({ ok: false, error: "Request not found." });
         if (reqObj.status !== "PENDING") return res.status(400).json({ ok: false, error: `Already ${reqObj.status}.` });
+        const cfg = await loadConfig(false);
         const days = Math.min(3650, Math.max(1, Math.round(Number(b.days || reqObj.days || 30))));
+        const refBonus = (reqObj.req_type === "NEW" && reqObj.referred_by && cfg.referral_enabled !== false) ? (cfg.referral_bonus_days || 5) : 0;
         const mAccess = normMarketAccess(b.market_access || reqObj.market_access);
         const todayIso = istTodayIso(), nowDisp = istNow().display;
-        let newExpiry = "";
+        let newExpiry = "", referrerAwarded = "";
         const mutU = await ghMutateJsonArray(USERS_FILE, list => {
           const u = list.find(x => String(x.username).toLowerCase() === String(reqObj.username).toLowerCase());
           if (u) {
@@ -1490,19 +1637,32 @@ module.exports = async (req, res) => {
             newExpiry = addDaysToIso(baseIso, days);
             u.expiry = newExpiry; u.market_access = mAccess; u.active = true; u.is_trial = (reqObj.req_type === "TRIAL");
             u.phone = normPhone10(reqObj.phone || u.phone);
+            if (!u.referral_code) u.referral_code = makeRefCode(u.username);
             if (reqObj.password_hash) u.password_hash = reqObj.password_hash;
             u.note = `Ph: ${u.phone} | Renewed ₹${reqObj.price}${reqObj.coupon_code ? ` (${reqObj.coupon_code})` : ""} | ${reqObj.utr}`;
           } else {
             if (!reqObj.password_hash) return { abort: true, status: 400, error: "Password missing." };
-            newExpiry = addDaysToIso(todayIso, days);
+            newExpiry = addDaysToIso(todayIso, days + refBonus);
             const ph = normPhone10(reqObj.phone);
             list.push({
               username: reqObj.username, password_hash: reqObj.password_hash, active: true, expiry: newExpiry,
               market_access: mAccess, phone: ph, is_trial: (reqObj.req_type === "TRIAL"), active_sid: "",
+              referral_code: makeRefCode(reqObj.username), referred_by: reqObj.referred_by || "",
+              referral_count: 0, referral_bonus_days: refBonus,
               last_login_ist: "", last_device: "",
-              note: reqObj.req_type === "TRIAL" ? `Free Trial (${days}d) | Ph: ${ph}` : `Ph: ${ph} | ₹${reqObj.price}${reqObj.coupon_code ? ` (${reqObj.coupon_code})` : ""} | ${reqObj.utr}`,
+              note: reqObj.req_type === "TRIAL" ? `Free Trial (${days}d) | Ph: ${ph}` : `Ph: ${ph} | ₹${reqObj.price}${reqObj.coupon_code ? ` (${reqObj.coupon_code})` : ""}${refBonus ? ` (+${refBonus}d Ref)` : ""} | ${reqObj.utr}`,
               created_at: nowDisp
             });
+            if (refBonus > 0 && reqObj.referred_by) {
+              const refU = list.find(x => String(x.username).toLowerCase() === String(reqObj.referred_by).toLowerCase());
+              if (refU) {
+                const refBase = (refU.expiry && refU.expiry > todayIso) ? refU.expiry : todayIso;
+                refU.expiry = addDaysToIso(refBase, refBonus);
+                refU.referral_count = Number(refU.referral_count || 0) + 1;
+                refU.referral_bonus_days = Number(refU.referral_bonus_days || 0) + refBonus;
+                referrerAwarded = `${refU.username} (+${refBonus}d -> ${refU.expiry})`;
+              }
+            }
           }
           return { next: list };
         }, `Approve ${reqObj.username} [skip ci]`);
@@ -1515,8 +1675,10 @@ module.exports = async (req, res) => {
           return { next: list };
         }, `Mark approved ${rid} [skip ci]`);
         if (mutR.ok) cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
-        await sendAdminTelegram(`✅ *Approved:* \`${escMd(reqObj.username)}\` (${mAccess}) | Valid till: \`${newExpiry}\` | ₹${reqObj.price}`).catch(() => {});
-        return res.status(200).json({ ok: true, username: reqObj.username, phone: reqObj.phone || "", expiry: newExpiry, market_access: mAccess });
+        const refMsg = referrerAwarded ? `\n🎁 Referral Bonus: Both got +${refBonus}d (Referrer: \`${escMd(referrerAwarded)}\`)` : "";
+        await sendAdminTelegram(`✅ *Approved:* \`${escMd(reqObj.username)}\` (${mAccess}) | Valid till: \`${newExpiry}\` | ₹${reqObj.price}${refMsg}`).catch(() => {});
+        await appendAuditLog("APPROVE_REQ", reqObj.username, `${reqObj.req_type} ${mAccess} ${days}d ₹${reqObj.price}${referrerAwarded ? " | Ref: " + referrerAwarded : ""}`);
+        return res.status(200).json({ ok: true, username: reqObj.username, phone: reqObj.phone || "", expiry: newExpiry, market_access: mAccess, referrer_awarded: referrerAwarded });
       }
 
       if (b.action === "reject_signup_request") {
@@ -1528,7 +1690,7 @@ module.exports = async (req, res) => {
           return { next: list };
         }, `Reject ${rid} [skip ci]`);
         if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
-        if (mut.ok) cachedReqs = { data: mut.data, sha: null, ts: Date.now() };
+        if (mut.ok) { cachedReqs = { data: mut.data, sha: null, ts: Date.now() }; await appendAuditLog("REJECT_REQ", rid, reason); }
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
@@ -1578,6 +1740,12 @@ module.exports = async (req, res) => {
           default_audio_alert: inc.default_audio_alert !== undefined ? Boolean(inc.default_audio_alert) : Boolean(cur.default_audio_alert),
           live_5s_default: inc.live_5s_default !== undefined ? Boolean(inc.live_5s_default) : Boolean(cur.live_5s_default),
           show_user_pnl: inc.show_user_pnl !== undefined ? Boolean(inc.show_user_pnl) : (cur.show_user_pnl !== false),
+          show_login_stats: inc.show_login_stats !== undefined ? Boolean(inc.show_login_stats) : (cur.show_login_stats !== false),
+          referral_enabled: inc.referral_enabled !== undefined ? Boolean(inc.referral_enabled) : (cur.referral_enabled !== false),
+          referral_bonus_days: Math.min(60, Math.max(1, Math.round(Number(inc.referral_bonus_days ?? cur.referral_bonus_days ?? 5)) || 5)),
+          event_alert_text: inc.event_alert_text !== undefined ? String(inc.event_alert_text).trim().slice(0, 220) : String(cur.event_alert_text || ""),
+          pat_expiry_date: inc.pat_expiry_date !== undefined ? (/^\d{4}-\d{2}-\d{2}$/.test(String(inc.pat_expiry_date).trim()) ? String(inc.pat_expiry_date).trim() : "") : String(cur.pat_expiry_date || ""),
+          downtime_alert_enabled: inc.downtime_alert_enabled !== undefined ? Boolean(inc.downtime_alert_enabled) : (cur.downtime_alert_enabled !== false),
           data_source_pref: ["AUTO", "UPSTOX", "YAHOO"].includes(String(inc.data_source_pref).toUpperCase()) ? String(inc.data_source_pref).toUpperCase() : cur.data_source_pref,
           notice_enabled: inc.notice_enabled !== undefined ? Boolean(inc.notice_enabled) : Boolean(cur.notice_enabled),
           notice_text: inc.notice_text !== undefined ? String(inc.notice_text).trim().slice(0, 260) : String(cur.notice_text || ""),
@@ -1600,8 +1768,8 @@ module.exports = async (req, res) => {
           ai_postmortem_enabled: inc.ai_postmortem_enabled !== undefined ? Boolean(inc.ai_postmortem_enabled) : Boolean(cur.ai_postmortem_enabled),
           ai_postmortem_lang: ["BN", "EN"].includes(String(inc.ai_postmortem_lang || "").toUpperCase()) ? String(inc.ai_postmortem_lang).toUpperCase() : (cur.ai_postmortem_lang || "BN")
         };
-        const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin global v23.0 config update [skip ci]");
-        if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; return res.status(200).json({ ok: true, config: nextCfg }); }
+        const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin global v24.0 config update [skip ci]");
+        if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; cachedPubStats = { data: null, ts: 0 }; await appendAuditLog("SAVE_CONFIG", "Global", `Mode=${nextCfg.sentiment_mode} Ref=${nextCfg.referral_enabled?"ON":"OFF"}`); return res.status(200).json({ ok: true, config: nextCfg }); }
         return res.status(500).json(pr);
       }
 
@@ -1616,6 +1784,7 @@ module.exports = async (req, res) => {
             return {
               username: u.username, active: u.active !== false, expiry: u.expiry || "", expired: isUserExpired(u),
               market_access: normMarketAccess(u.market_access), phone: u.phone || "", is_trial: Boolean(u.is_trial),
+              referral_code: u.referral_code || makeRefCode(u.username), referral_count: Number(u.referral_count || 0),
               has_active_session: Boolean(u.active_sid), is_online: isOnline,
               last_login_ist: u.last_login_ist || "", last_device: act?.device || u.last_device || "",
               last_seen_ist: act?.last_seen_ist || u.last_login_ist || "",
@@ -1641,6 +1810,7 @@ module.exports = async (req, res) => {
         if (mut.ok) {
           cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
           await sendAdminTelegram(`👤 *New User Added by Admin*\nUser: \`${escMd(uname)}\` | 📱 \`${ph || "N/A"}\`\nAccess: *${ma}* | Expiry: \`${expiry || "Unlimited"}\``).catch(() => {});
+          await appendAuditLog("ADD_USER", uname, `${ma} exp=${expiry || "Unlimited"}`);
         }
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
@@ -1659,7 +1829,7 @@ module.exports = async (req, res) => {
           return { next: list };
         }, `Update user ${uname} [skip ci]`);
         if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
-        if (mut.ok) cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
+        if (mut.ok) { cachedUsers = { data: mut.data, sha: null, ts: Date.now() }; await appendAuditLog("UPDATE_USER", uname, `active=${b.active ?? "-"} exp=${b.expiry ?? "-"} mkt=${b.market_access ?? "-"}`); }
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
@@ -1670,6 +1840,7 @@ module.exports = async (req, res) => {
           cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
           await ghMutateJsonObject(ACTIVITY_FILE, map => { delete map[uname.toLowerCase()]; return { next: map }; }, `Cleanup activity ${uname} [skip ci]`).catch(() => {});
           cachedActivity = { data: null, sha: null, ts: 0 };
+          await appendAuditLog("DELETE_USER", uname, "Removed user & activity");
         }
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
@@ -1738,7 +1909,7 @@ module.exports = async (req, res) => {
 
       if (b.action === "clear_journal") {
         const pr = await ghPut(JOURNAL_FILE, JOURNAL_COLUMNS.join(",") + "\n", "Clear journal [skip ci]");
-        if (pr.ok) cachedJournal = { rows: [], ts: Date.now() };
+        if (pr.ok) { cachedJournal = { rows: [], ts: Date.now() }; await appendAuditLog("CLEAR_JOURNAL", "trade_journal.csv", "Journal cleared"); }
         return res.status(pr.ok ? 200 : 500).json(pr);
       }
 
@@ -1749,14 +1920,14 @@ module.exports = async (req, res) => {
         if (!chk.ok) return res.status(400).json({ ok: false, error: chk.error });
         const now = istNow(), v = { enc: fernetEncrypt(nt, encSecret), updated_at_ist: now.display, updated_iso: now.iso, validity_days: 365 };
         const pr = await ghPut(TOKEN_VAULT_FILE, JSON.stringify(v, null, 2), "Update Upstox token [skip ci]");
-        if (pr.ok) { cachedToken = { token: nt, meta: v, ts: Date.now() }; return res.status(200).json({ ok: true, message: "Token saved!", token_meta: { ...v, days_left: calcDaysLeft(v, nt) ?? 365 } }); }
+        if (pr.ok) { cachedToken = { token: nt, meta: v, ts: Date.now() }; await appendAuditLog("UPDATE_TOKEN", "Upstox", "Updated 1-year vault"); return res.status(200).json({ ok: true, message: "Token saved!", token_meta: { ...v, days_left: calcDaysLeft(v, nt) ?? 365 } }); }
         return res.status(500).json(pr);
       }
 
       if (b.action === "send_telegram") {
         const sigs = Array.isArray(b.signals) ? b.signals : [];
         if (!sigs.length) return res.status(400).json({ ok: false, error: "No signals." });
-        const lines = [`📤 *MoneyFlow v23.0 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
+        const lines = [`📤 *MoneyFlow v24.0 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
         for (const s of sigs) {
           lines.push(`${s.Side === "BUY" ? "🟢" : "🔴"} *${escMd(s.Symbol)}* — *${escMd(s.Side)}* @ \`${s.Entry_Price_5EMA || s.Signal_Price || s.LTP}\` | SL: \`${s.SL}\` | TP1: \`${s.TP1}\``);
         }
@@ -1771,6 +1942,59 @@ module.exports = async (req, res) => {
         });
         return (r.ok || r.status === 204) ? res.status(200).json({ ok: true, message: `${ev} triggered!` }) : res.status(500).json({ ok: false, error: `HTTP ${r.status}` });
       }
+      if (b.action === "list_audit_log") {
+        const got = await ghGet(AUDIT_LOG_FILE, true);
+        const logs = safeJsonParse(got.text, []);
+        return res.status(200).json({ ok: true, logs: Array.isArray(logs) ? logs : [] });
+      }
+
+      if (b.action === "list_support_tickets") {
+        const got = await ghGet(SUPPORT_FILE, true);
+        const tickets = safeJsonParse(got.text, []);
+        return res.status(200).json({ ok: true, tickets: Array.isArray(tickets) ? tickets : [] });
+      }
+
+      if (b.action === "resolve_support_ticket") {
+        const tid = String(b.ticket_id || "").trim();
+        const del = Boolean(b.delete);
+        const mut = await ghMutateJsonArray(SUPPORT_FILE, list => {
+          if (del) return { next: list.filter(x => x.id !== tid) };
+          const item = list.find(x => x.id === tid);
+          if (!item) return { abort: true, status: 404, error: "Ticket not found." };
+          item.status = item.status === "RESOLVED" ? "OPEN" : "RESOLVED";
+          item.resolved_at = item.status === "RESOLVED" ? istNow().short : "";
+          return { next: list };
+        }, `Support ${del ? "delete" : "resolve"} ${tid} [skip ci]`);
+        if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
+        if (mut.ok) await appendAuditLog(del ? "DELETE_TICKET" : "RESOLVE_TICKET", tid, "");
+        return res.status(mut.ok ? 200 : 500).json(mut);
+      }
+
+      if (b.action === "backup_now") {
+        const [uGot, cGot, jGot, rGot, aGot, sGot] = await Promise.all([
+          ghGet(USERS_FILE, true), ghGet(CONFIG_FILE, true), ghGet(JOURNAL_FILE, true),
+          ghGet(SIGNUP_REQ_FILE, true), ghGet(AUDIT_LOG_FILE, true), ghGet(SUPPORT_FILE, true)
+        ]);
+        const bundle = {
+          exported_at_ist: istNow().display,
+          version: "24.0",
+          portal_users: safeJsonParse(uGot.text, []),
+          portal_config: safeJsonParse(cGot.text, {}),
+          signup_requests: safeJsonParse(rGot.text, []),
+          audit_log: safeJsonParse(aGot.text, []),
+          support_tickets: safeJsonParse(sGot.text, []),
+          trade_journal_csv: jGot.text || ""
+        };
+        const fname = `MoneyFlow3D_Backup_${istTodayIso()}.json`;
+        const sent = await sendAdminDocument(
+          JSON.stringify(bundle, null, 2),
+          fname,
+          `💾 MoneyFlow v24.0 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
+        );
+        if (sent.ok) await appendAuditLog("MANUAL_BACKUP", fname, "Sent to Private Admin TG");
+        return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `✅ Backup ${fname} sent to Private Admin Telegram!` } : sent);
+      }
+
       return res.status(400).json({ ok: false, error: "Unknown action." });
     }
 
@@ -1781,6 +2005,7 @@ module.exports = async (req, res) => {
       if (act === "public_plans") {
         const cfg = await loadConfig(false);
         const hasActiveCoupons = sanitizeCoupons(cfg.coupons).some(c => c.active !== false && (!c.expiry || istTodayIso() <= c.expiry));
+        const verifiedStats = await computePublicVerifiedStats(cfg);
         return res.status(200).json({
           ok: true, signup_enabled: cfg.signup_enabled !== false,
           upi_id: cfg.upi_id || "", upi_payee_name: cfg.upi_payee_name || "MoneyFlow Analytics",
@@ -1791,8 +2016,11 @@ module.exports = async (req, res) => {
           trial_days: cfg.trial_days || 3,
           trial_market_access: cfg.trial_market_access || "NSE",
           trial_require_tg_otp: Boolean(cfg.trial_require_tg_otp),
+          referral_enabled: cfg.referral_enabled !== false,
+          referral_bonus_days: cfg.referral_bonus_days || 5,
           tg_bot_username: TG_BOT_USERNAME,
-          has_active_coupons: hasActiveCoupons
+          has_active_coupons: hasActiveCoupons,
+          verified_stats: verifiedStats
         });
       }
 
@@ -1836,9 +2064,11 @@ module.exports = async (req, res) => {
             payload.top_bearish_sectors = []; payload.top_rvol_movers = []; payload.moneyflow_history = [];
           }
         }
+        maybeTriggerDowntimeAlert(data, cfg);
         return res.status(200).json({
           ready: true, ...payload, data_ver: getPortalDataVer(payload), config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
           role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess,
+          referral_code: auth.referral_code || "", referral_count: auth.referral_count || 0, referral_bonus_days: auth.referral_bonus_days || 0,
           gemini_connected: isAdmin ? Boolean(GEMINI_API_KEY) : undefined,
           tg_bot_username: isAdmin ? TG_BOT_USERNAME : undefined,
           admin_tg_separate: isAdmin ? Boolean(ADMIN_TG_CHAT && ADMIN_TG_CHAT !== TG_CHAT) : undefined,
