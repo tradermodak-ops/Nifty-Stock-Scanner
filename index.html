@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>MoneyFlow 3D v24.3 — Cyber Terminal</title>
+  <title>MoneyFlow 3D v24.4 — Cyber Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -229,11 +229,19 @@
     /* SEGMENTED ODOMETER, SHIMMER BAR & HEATMAP */
     .gw{display:flex;flex-direction:column;align-items:center;padding:2px 0}
     .odo-wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;width:100%}
-    .gr{padding:10px 14px 6px;border-radius:18px;background:radial-gradient(circle at 50% 90%,rgba(0,240,255,.18),rgba(2,6,23,.96) 72%);border:1.5px solid rgba(0,240,255,.45);box-shadow:inset 0 0 26px rgba(0,240,255,.16),0 0 28px rgba(0,240,255,.24);animation:odoPulse 3.2s ease-in-out infinite}
-    @keyframes odoPulse{0%,100%{box-shadow:inset 0 0 20px rgba(0,240,255,.14),0 0 22px rgba(0,240,255,.22)}50%{box-shadow:inset 0 0 36px rgba(0,255,157,.24),0 0 38px rgba(0,240,255,.46)}}
-    .gr svg{overflow:visible;filter:drop-shadow(0 0 11px rgba(0,240,255,.45))}
-    #needle{filter:drop-shadow(0 0 10px rgba(0,240,255,.95))}
-    .gl{font-family:'Orbitron',sans-serif;font-size:1.18rem;font-weight:800;letter-spacing:.04em;text-shadow:0 0 18px currentColor;margin-top:6px}
+    .gr{padding:8px 14px 6px;border-radius:18px;background:radial-gradient(circle at 50% 92%,rgba(56,189,248,.16),rgba(2,6,23,.96) 74%);border:1.5px solid rgba(56,189,248,.42);box-shadow:inset 0 0 22px rgba(0,240,255,.12),0 0 22px rgba(0,240,255,.18)}
+    .gr svg{overflow:visible}
+    .tv-arc-glow{filter:drop-shadow(0 0 7px rgba(0,240,255,.35))}
+    .tv-tk-maj{stroke:#64748b;stroke-width:2;stroke-linecap:round}
+    .tv-tk-min{stroke:#334155;stroke-width:1.1;stroke-linecap:round}
+    .tv-tk-lbl{fill:#94a3b8;font-size:9px;font-weight:800;font-family:-apple-system,sans-serif}
+    #needle{filter:drop-shadow(0 0 8px rgba(56,189,248,.85))}
+    .tv-ndl-poly{fill:#f8fafc;stroke:#38bdf8;stroke-width:1.1}
+    .tv-hub-out{fill:#030712;stroke:#38bdf8;stroke-width:3.2}
+    .gl{font-family:'Orbitron',sans-serif;font-size:1.42rem;font-weight:800;letter-spacing:.03em;text-shadow:0 0 16px currentColor;margin-top:4px;line-height:1.1}
+    .odo-pill{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:4px 12px;border-radius:999px;font-size:.71rem;font-weight:800;letter-spacing:.04em;border:1.2px solid rgba(251,191,36,.55);background:rgba(245,158,11,.16);color:#fde68a}
+    .odo-pill.bu{background:rgba(6,78,59,.72);border-color:#00ff9d;color:#a7f3d0;box-shadow:0 0 14px rgba(0,255,157,.22)}
+    .odo-pill.be{background:rgba(136,19,55,.72);border-color:#ff3864;color:#fecdd3;box-shadow:0 0 14px rgba(255,56,100,.22)}
     .mf-bar-wrap{width:100%;max-width:420px;margin-top:8px}
     .mf-bar{width:100%;height:10px;border-radius:999px;background:rgba(255,56,100,.85);overflow:hidden;border:1px solid rgba(255,255,255,.18);display:flex;box-shadow:0 0 14px rgba(0,240,255,.25)}
     .mf-bar-bull{height:100%;background:linear-gradient(90deg,#059669,#00ff9d);transition:width .65s ease;box-shadow:0 0 14px rgba(0,255,157,.85);position:relative;overflow:hidden}
@@ -378,7 +386,7 @@
       .side-hover-zone,.side-edge-hint{display:none!important}.mob-nav{display:flex}.toast{bottom:78px;right:12px;left:12px;text-align:center}
     }
 
-    /* v24.3 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
+    /* v24.4 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
     .kv,.tkp,.oc-bstrike,td{font-variant-numeric:tabular-nums}
     .bar-toggle{display:inline-flex;gap:4px;background:rgba(2,6,23,.85);padding:3px;border-radius:9px;border:1px solid rgba(0,240,255,.28)}
     .bt-btn{border:none;background:transparent;color:#94a3b8;padding:4px 8px;border-radius:6px;font-size:.69rem;font-weight:800;cursor:pointer}
@@ -398,7 +406,7 @@
       .sig-cards.card-mode{display:grid}
     }
 
-    /* ==================== v24.3 PRO FEATURES CSS ==================== */
+    /* ==================== v24.4 PRO FEATURES CSS ==================== */
     .pulse-brief{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 13px;border-radius:13px;margin-bottom:11px;background:linear-gradient(90deg,rgba(14,165,233,.14),rgba(10,18,36,.92),rgba(16,185,129,.12));border:1px solid rgba(0,240,255,.35);font-size:.75rem;color:#e2e8f0;box-shadow:0 4px 0 #020617}
     .pulse-sep{color:rgba(148,163,184,.45);font-weight:900}
     .pb-chip{display:inline-flex;align-items:center;gap:4px;font-weight:700}
@@ -451,7 +459,7 @@
     body.pro-dark .ht{box-shadow:none!important}
     body.pro-dark .sidenav,body.pro-dark .mob-nav{background:#0f172a!important;border-color:#263246!important;backdrop-filter:none!important}
 
-    /* ==================== v24.3 HEADER DROPDOWN, SHIMMER, OFFLINE, EVENTS, TIME MATRIX ==================== */
+    /* ==================== v24.4 HEADER DROPDOWN, SHIMMER, OFFLINE, EVENTS, TIME MATRIX ==================== */
     .offline-bar{position:fixed;top:0;left:0;right:0;z-index:1300;background:linear-gradient(90deg,#be123c,#e11d48);color:#fff;text-align:center;font-size:.77rem;font-weight:800;padding:7px 12px;display:none;box-shadow:0 4px 16px rgba(225,29,72,.55)}
     .offline-bar.show{display:block}
     .tab-dd-wrap{position:relative;display:inline-flex;align-items:center}
@@ -481,7 +489,7 @@
     .div-pill.bu{background:rgba(0,255,157,.24);color:#a7f3d0;border:1px solid #00ff9d;box-shadow:0 0 10px rgba(0,255,157,.3)}
     .div-pill.be{background:rgba(255,56,100,.26);color:#fecdd3;border:1px solid #ff3864;box-shadow:0 0 10px rgba(255,56,100,.3)}
 
-    /* v24.3 UNIFIED BROKER-STYLE OPTION CHAIN (MOBILE + DESKTOP CLEAN) */
+    /* v24.4 UNIFIED BROKER-STYLE OPTION CHAIN (MOBILE + DESKTOP CLEAN) */
     .oc-topstrip{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;border-radius:13px 13px 0 0;background:rgba(6,12,28,.95);border:1px solid rgba(0,240,255,.28);border-bottom:none}
     .oc-side-lbl{font-size:.78rem;font-weight:900;letter-spacing:.03em;display:inline-flex;align-items:center;gap:5px}
     .oc-side-lbl.ce{color:#ff5c8a}.oc-side-lbl.pe{color:#00ff9d}
@@ -537,6 +545,122 @@
     }
     body.pro-dark .oc-topstrip,body.pro-dark .oc-uwrap{background:#0f172a!important;border-color:#263246!important}
     body.pro-dark .oc-ucell.strike-c{background:#111827!important}
+    body.pro-dark .tv-arc-glow,body.pro-dark #needle{filter:none!important}
+
+    /* ==================== ☀️ CLEAN LIGHT THEME (HIGH-CONTRAST BROKER LOOK) ==================== */
+    body.light-theme{color-scheme:light;--bg:#f1f5f9;--card:#ffffff;--border:#cbd5e1;--cyan:#0284c7;--green:#059669;--red:#dc2626;--amber:#d97706;--purple:#7c3aed;--text:#0f172a;--muted:#475569;background:#f1f5f9;color:#0f172a}
+    body.light-theme::before,body.light-theme::after{display:none!important}
+    body.light-theme .card::before,body.light-theme .card::after,body.light-theme .login-card::before,body.light-theme .login-card::after{display:none!important}
+    body.light-theme .card,body.light-theme .topbar,body.light-theme .kpi,body.light-theme .oc-card,body.light-theme .mcx-rcard,body.light-theme .tkc,body.light-theme .hub-card,body.light-theme .login-card,body.light-theme .modal-card,body.light-theme .adm-nav,body.light-theme .wtab-bar,body.light-theme .pulse-brief,body.light-theme .hub-topstrip,body.light-theme .status-strip,body.light-theme .rcurve-box,body.light-theme .oc-legend,body.light-theme .health-box,body.light-theme .calc-box,body.light-theme .guide-sec,body.light-theme .qs-item,body.light-theme .wl-row,body.light-theme .strat-box,body.light-theme .scan-box,body.light-theme .chk-row,body.light-theme .qr-box,body.light-theme .plan-opt,body.light-theme .sig-card{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important;box-shadow:0 2px 10px rgba(15,23,42,.06)!important;backdrop-filter:none!important}
+    body.light-theme .card:hover,body.light-theme .kpi:hover,body.light-theme .oc-card:hover,body.light-theme .mcx-rcard:hover,body.light-theme .tkc:hover{transform:none!important;border-color:#0284c7!important;box-shadow:0 4px 14px rgba(2,132,199,.14)!important}
+    body.light-theme .hub-card.mcx-hub{border-color:#f59e0b!important}
+    body.light-theme .hub-live-strip{background:#f8fafc!important;border-color:#cbd5e1!important;color:#334155!important}
+    body.light-theme .hub-list{color:#334155!important}
+    body.light-theme .hub-title{color:#0284c7!important}
+    body.light-theme .hub-card.mcx-hub .hub-title{color:#b45309!important}
+    body.light-theme .brand h1,body.light-theme .login-brand-hd h1,body.light-theme .hub-head h2{background:none;-webkit-text-fill-color:#0f172a;color:#0f172a;filter:none;text-shadow:none}
+    body.light-theme .ct,body.light-theme .sn-title,body.light-theme .guide-sec h4{color:#0f172a!important}
+    body.light-theme .tkt{color:#0284c7!important}
+    body.light-theme .tkc.mcx .tkt{color:#b45309!important}
+    body.light-theme .tkp,body.light-theme .kv{color:#0f172a}
+    body.light-theme .up{color:#059669!important}
+    body.light-theme .dn{color:#dc2626!important}
+    body.light-theme .nt{color:#d97706!important}
+    body.light-theme .fl{color:#475569!important}
+    body.light-theme .sl{color:#0284c7!important}
+    body.light-theme .rvhot{color:#b45309!important}
+    body.light-theme .ts-col{color:#64748b!important}
+    body.light-theme .clock-pill{background:#f8fafc!important;color:#0f172a!important;border-color:#cbd5e1!important;box-shadow:none!important}
+    body.light-theme .cd-pill{background:#fef3c7!important;color:#92400e!important;border-color:#f59e0b!important}
+    body.light-theme .pill{background:#f1f5f9;color:#334155;border-color:#cbd5e1}
+    body.light-theme .pill.open{background:#dcfce7;color:#166534;border-color:#86efac}
+    body.light-theme .pill.closed,body.light-theme .pill.warn{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+    body.light-theme .pill.amber{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+    body.light-theme .ib,body.light-theme .stab,body.light-theme .adm-tab,body.light-theme .snav-btn,body.light-theme .tkf,body.light-theme .chip,body.light-theme .lot-chip{background:#f8fafc!important;color:#1e293b!important;border-color:#cbd5e1!important;box-shadow:none!important}
+    body.light-theme .ib:hover,body.light-theme .stab:hover,body.light-theme .adm-tab:hover,body.light-theme .snav-btn:hover{border-color:#0284c7!important;color:#0284c7!important;transform:none!important}
+    body.light-theme .ib.von,body.light-theme .chip.on{background:#dcfce7!important;border-color:#22c55e!important;color:#166534!important}
+    body.light-theme .ib.swm{background:#fef3c7!important;border-color:#f59e0b!important;color:#92400e!important}
+    body.light-theme .ib.wa{background:#dcfce7!important;border-color:#22c55e!important;color:#166534!important}
+    body.light-theme .menu-btn{background:#e0f2fe!important;border-color:#38bdf8!important;color:#0369a1!important}
+    body.light-theme .btn{box-shadow:0 2px 4px rgba(15,23,42,.12)!important}
+    body.light-theme .btn:not(.btn-b):not(.btn-g):not(.btn-r):not(.btn-p){background:#f8fafc!important;color:#0f172a!important;border-color:#cbd5e1!important}
+    body.light-theme .btn-b,body.light-theme .btn-g,body.light-theme .btn-r,body.light-theme .btn-p{color:#ffffff!important}
+    body.light-theme .wtab{color:#475569}
+    body.light-theme .wtab:hover{color:#0f172a;background:#f1f5f9}
+    body.light-theme .wtab.on,body.light-theme .adm-tab.on,body.light-theme .snav-btn.on,body.light-theme .stab.on,body.light-theme .tkf.on{background:#e0f2fe!important;border-color:#0284c7!important;color:#0369a1!important;box-shadow:none!important}
+    body.light-theme .wtab .wc,body.light-theme .sn-cnt,body.light-theme .stab .sc{background:#ffffff!important;color:#0284c7!important;border-color:#7dd3fc!important}
+    body.light-theme .bar-toggle,body.light-theme .lang-bar,body.light-theme .ltabs{background:#e2e8f0!important;border-color:#cbd5e1!important}
+    body.light-theme .bt-btn,body.light-theme .ltb{color:#475569;background:transparent;border-color:transparent}
+    body.light-theme .bt-btn.on,body.light-theme .ltb.on{background:#0284c7!important;color:#ffffff!important;box-shadow:none!important}
+    body.light-theme .ibx,body.light-theme .srch,body.light-theme select,body.light-theme select.ib,body.light-theme select.ibx,body.light-theme select.srch{background:#ffffff!important;color:#0f172a!important;border-color:#cbd5e1!important;color-scheme:light}
+    body.light-theme select option,body.light-theme select optgroup{background:#ffffff;color:#0f172a}
+    body.light-theme .fld label{color:#0369a1}
+    body.light-theme .tw{background:#ffffff;border-color:#cbd5e1}
+    body.light-theme thead th{background:#e2e8f0;color:#0f172a;border-bottom:1px solid #cbd5e1}
+    body.light-theme thead th:hover{color:#0284c7}
+    body.light-theme td{border-top:1px solid #e2e8f0;color:#0f172a}
+    body.light-theme tr:hover td{background:rgba(2,132,199,.06)}
+    body.light-theme tr.new-row td{background:rgba(16,185,129,.12)!important}
+    body.light-theme .sidenav,body.light-theme .mob-nav,body.light-theme .tab-dd-menu{background:#ffffff!important;border-color:#cbd5e1!important;box-shadow:0 8px 28px rgba(15,23,42,.15)!important;backdrop-filter:none!important}
+    body.light-theme .mob-btn{color:#475569}
+    body.light-theme .mob-btn.on{background:#e0f2fe!important;border-color:#0284c7!important;color:#0369a1!important}
+    body.light-theme .tab-dd-item{color:#334155}
+    body.light-theme .tab-dd-item:hover,body.light-theme .tab-dd-item.on{background:#e0f2fe!important;color:#0369a1!important}
+    body.light-theme .side-edge-hint{background:#e0f2fe;border-color:#38bdf8;color:#0369a1;box-shadow:none}
+    body.light-theme .bn.bu{background:#ecfdf5;border-color:#6ee7b7;color:#065f46;box-shadow:none}
+    body.light-theme .bn.be{background:#fff1f2;border-color:#fda4af;color:#9f1239;box-shadow:none}
+    body.light-theme .notice-bar.INFO{background:#e0f2fe;border-color:#7dd3fc;color:#075985}
+    body.light-theme .notice-bar.WARN,body.light-theme .hol-bar{background:#fef3c7;border-color:#f59e0b;color:#92400e;box-shadow:none}
+    body.light-theme .hol-bar.special{background:#dcfce7;border-color:#22c55e;color:#166534}
+    body.light-theme .notice-bar.ALERT{background:#fee2e2;border-color:#f87171;color:#991b1b}
+    body.light-theme .event-strip{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+    body.light-theme .login-stats{background:#ecfdf5;border-color:#34d399;color:#065f46}
+    body.light-theme .ht{color:#ffffff!important;box-shadow:0 3px 10px rgba(15,23,42,.14)!important;border-color:rgba(255,255,255,.35)!important}
+    body.light-theme .ht .up{color:#bbf7d0!important}
+    body.light-theme .ht .dn{color:#fecdd3!important}
+    body.light-theme .ht .fresh15{background:rgba(15,23,42,.55);color:#ffffff}
+    body.light-theme .gr{background:#f8fafc!important;border-color:#cbd5e1!important;box-shadow:none!important}
+    body.light-theme .tv-arc-glow,body.light-theme #needle{filter:none!important}
+    body.light-theme .tv-tk-maj{stroke:#64748b}
+    body.light-theme .tv-tk-min{stroke:#cbd5e1}
+    body.light-theme .tv-tk-lbl{fill:#475569}
+    body.light-theme .tv-ndl-poly{fill:#1e293b;stroke:#0284c7}
+    body.light-theme .tv-hub-out{fill:#ffffff;stroke:#0284c7}
+    body.light-theme .gl{text-shadow:none}
+    body.light-theme .odo-pill{background:#fef3c7;border-color:#f59e0b;color:#92400e;box-shadow:none}
+    body.light-theme .odo-pill.bu{background:#dcfce7;border-color:#22c55e;color:#166534;box-shadow:none}
+    body.light-theme .odo-pill.be{background:#fee2e2;border-color:#ef4444;color:#991b1b;box-shadow:none}
+    body.light-theme .mf-bar-bull::after{display:none}
+    body.light-theme .tk-pcr{background:#f1f5f9;border-color:#cbd5e1;color:#0f172a}
+    body.light-theme .pcr-atm-mini{background:#e2e8f0;color:#334155}
+    body.light-theme .oc-topstrip{background:#f8fafc!important;border-color:#cbd5e1!important}
+    body.light-theme .oc-side-lbl.ce{color:#dc2626}
+    body.light-theme .oc-side-lbl.pe{color:#059669}
+    body.light-theme .oc-uwrap{background:#ffffff!important;border-color:#cbd5e1!important}
+    body.light-theme .oc-uhead{background:#f1f5f9!important;border-bottom-color:#cbd5e1!important;color:#334155!important}
+    body.light-theme .oc-uhead .oc-hk{background:#e2e8f0!important;border-color:#cbd5e1!important;color:#0284c7!important}
+    body.light-theme .oc-urow{border-bottom-color:#e2e8f0!important}
+    body.light-theme .oc-urow:hover{background:#f8fafc!important}
+    body.light-theme .oc-urow.atm{background:#eff6ff!important}
+    body.light-theme .oc-ucell.strike-c{background:#f8fafc!important;border-color:#e2e8f0!important}
+    body.light-theme .oc-ucell.itm-ce{background:rgba(239,68,68,.06)!important}
+    body.light-theme .oc-ucell.itm-pe{background:rgba(16,185,129,.07)!important}
+    body.light-theme .oc-main-v,body.light-theme .oc-strike-v{color:#0f172a!important}
+    body.light-theme .oc-pk-v{color:#b45309!important}
+    body.light-theme .oc-grk-v{color:#6d28d9!important}
+    body.light-theme .oc-uopen{background:#eab308!important;box-shadow:0 0 0 1px rgba(15,23,42,.5)!important}
+    body.light-theme .oc-card b[style*="#fff"],body.light-theme .calc-box b{color:#0f172a!important}
+    body.light-theme .pm-box,body.light-theme .wh-code{background:#f8fafc!important;color:#0f172a!important;border-color:#cbd5e1!important}
+    body.light-theme .tag.buy,body.light-theme .tag.tp,body.light-theme .tag.ga{background:#dcfce7;color:#166534;border-color:#86efac}
+    body.light-theme .tag.sell,body.light-theme .tag.slx{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+    body.light-theme .tag.gb{background:#e0f2fe;color:#075985;border-color:#7dd3fc}
+    body.light-theme .tag.tv{background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe}
+    body.light-theme .tag.run,body.light-theme .tag.mcx{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+    body.light-theme .tag.gc,body.light-theme .tag.exp{background:#e2e8f0;color:#475569;border-color:#cbd5e1}
+    body.light-theme .toast{background:#0f172a;color:#ffffff;border-color:#0284c7}
+    body.light-theme .calc-btn{background:#e0f2fe;color:#0369a1;border-color:#7dd3fc}
+    body.light-theme .brk-btn{background:#dcfce7;color:#166534;border-color:#86efac}
+    body.light-theme .pulse{animation:none;box-shadow:none}
   </style>
 </head>
 <body>
@@ -555,7 +679,7 @@
   </div>
 </div>
 
-<!-- ==================== 1-CLICK POSITION SIZE & RISK CALCULATOR MODAL (v24.3) ==================== -->
+<!-- ==================== 1-CLICK POSITION SIZE & RISK CALCULATOR MODAL (v24.4) ==================== -->
 <div id="calcModal" class="modal-bg" onclick="if(event.target===this) closeCalcModal()">
   <div class="modal-card wide-m">
     <div class="ct" style="margin-bottom:10px">
@@ -710,7 +834,7 @@
   </div>
 </div>
 
-<!-- ==================== IN-APP SUPPORT / BUG REPORT MODAL (v24.3) ==================== -->
+<!-- ==================== IN-APP SUPPORT / BUG REPORT MODAL (v24.4) ==================== -->
 <div id="supportModal" class="modal-bg" onclick="if(event.target===this) closeSupportModal()">
   <div class="modal-card">
     <div class="ct" style="margin-bottom:10px">
@@ -743,10 +867,11 @@
     <img src="/icon.svg" alt="MF" class="brand-logo" style="width:52px;height:52px;margin-bottom:6px"/>
     <h1>MONEYFLOW 3D</h1>
     <div class="login-subbar">
-      <span class="pill">v24.3 Cyber 3D</span>
+      <span class="pill">v24.4 Cyber 3D</span>
       <span>Market Analytics Terminal • Created by R.Modak</span>
       <span class="pill open">🔒 SECURE SSL TERMINAL</span>
       <button id="btnInstallAppLogin" class="btn btn-g" style="display:none;padding:4px 10px;font-size:.71rem" onclick="triggerPwaInstall()">📲 Install App</button>
+      <button id="loginThemeBtn" class="ib" style="padding:4px 9px;font-size:.71rem" onclick="toggleTheme()" title="Switch Theme (Auto / Cyber 3D / Pro Dark / Light)">🌗 Auto</button>
     </div>
     <div id="loginStatsStrip" class="login-stats"></div>
   </div>
@@ -837,8 +962,8 @@
 <!-- ==================== POST-LOGIN 3D MARKET HUB ==================== -->
 <div id="marketHub" class="hub-wrap" style="display:none">
   <div class="hub-topstrip">
-    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PORTAL v24.3 CYBER 3D</b></div>
-    <div class="row"><span class="pill open">● LIVE 5s</span><span id="hubClock" class="clock-pill">🕒 --:--:-- IST</span><span class="pill">🔒 SESSION SECURE</span></div>
+    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PORTAL v24.4 CYBER 3D</b></div>
+    <div class="row"><span class="pill open">● LIVE 5s</span><span id="hubClock" class="clock-pill">🕒 --:--:-- IST</span><button id="hubThemeBtn" class="ib" style="padding:4px 9px;font-size:.71rem" onclick="toggleTheme()" title="Switch Theme">🌗 Auto</button><span class="pill">🔒 SESSION SECURE</span></div>
   </div>
 
   <div class="hub-center">
@@ -908,7 +1033,7 @@
     </div>
   </div>
 
-  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Portal v24.3 Cyber 3D • All Systems Operational • Created by R.Modak, Chandrakona Town</div>
+  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Portal v24.4 Cyber 3D • All Systems Operational • Created by R.Modak, Chandrakona Town</div>
 </div>
 
 <!-- ==================== AUTO-HIDE SIDE MENU ==================== -->
@@ -936,7 +1061,7 @@
   <button id="btnInstallAppSn" class="btn btn-g" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();triggerPwaInstall()">📲 Install App</button>
   <button id="snChangePw" class="ib" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();openPwModal()">🔑 Change Password</button>
   <button id="snSwitchMkt" class="ib swm" style="display:none;justify-content:center;width:100%" onclick="openMarketHub()">🔄 Switch Market Hub</button>
-  <div class="sn-foot">MoneyFlow v24.3 • Created by R.Modak</div>
+  <div class="sn-foot">MoneyFlow v24.4 • Created by R.Modak</div>
 </aside>
 
 <!-- ==================== MOBILE BOTTOM BAR ==================== -->
@@ -975,7 +1100,7 @@
       <button id="btnChangePw" class="ib" style="display:none" onclick="openPwModal()" title="Change My Password">🔑 PW</button>
       <button class="ib" onclick="openSearchModal()" title="Global Quick Search (Ctrl+K)">🔍 Search</button>
       <button class="ib" onclick="openGuideModal()" title="Trader Guide (English / বাংলা)">❓ Guide</button>
-      <button id="themeBtn" class="ib" onclick="toggleTheme()" title="Switch Cyber 3D / Pro Minimal Dark">🖥️ Pro</button>
+      <button id="themeBtn" class="ib" onclick="toggleTheme()" title="Switch Theme: Auto (Device) → Cyber 3D → Pro Dark → Light">🌗 Auto</button>
       <button id="notifBtn" class="ib" onclick="toggleBrowserNotif()" title="Browser Signal Notifications">🔕 Alerts</button>
       <button class="ib" onclick="openAlertPrefModal()" title="Smart Alert Filters" style="padding:7px 8px">🎛️</button>
       <button id="voiceBtn" class="ib" onclick="toggleVoice()">🔇 Voice</button>
@@ -1056,35 +1181,64 @@
 
       <div class="g2">
         <div id="sentCard" class="card">
-          <div class="ct"><span>🧭 Market Sentiment (Money Flow)</span><span id="autoPill" class="pill">MODE: ALL</span></div>
+          <div class="ct"><span id="sentCardTitle">🧭 Market Sentiment (Live Sector %)</span><span id="autoPill" class="pill">MODE: ALL</span></div>
           <div class="gw">
-            <div class="odo-wrap">
-              <!-- 5-SEGMENT NEON GLASS ODOMETER (ZERO TEXT OVERLAP) -->
+            <div class="odo-wrap" style="flex-direction:column;gap:4px">
+              <!-- DESIGN 1: TRADINGVIEW PRO RADIAL ODOMETER -->
               <div class="gr">
-                <svg width="248" height="148" viewBox="0 0 240 146" style="max-width:100%;height:auto">
+                <svg width="268" height="154" viewBox="0 0 260 156" style="max-width:100%;height:auto">
                   <defs>
-                    <filter id="ng" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                    <linearGradient id="tvOdoGrad" x1="32" y1="132" x2="228" y2="132" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#ff3864"/>
+                      <stop offset="28%" stop-color="#f97316"/>
+                      <stop offset="50%" stop-color="#fbbf24"/>
+                      <stop offset="74%" stop-color="#34d399"/>
+                      <stop offset="100%" stop-color="#00ff9d"/>
+                    </linearGradient>
                   </defs>
-                  <path d="M36 118 A84 84 0 0 1 204 118" fill="none" stroke="rgba(148,163,184,.14)" stroke-width="24" stroke-linecap="butt"/>
-                  <path d="M36 118 A84 84 0 0 1 49.5 72.3" fill="none" stroke="#ff3864" stroke-width="20" opacity=".92" filter="url(#ng)"/>
-                  <path d="M52.9 67.4 A84 84 0 0 1 91.3 39.1" fill="none" stroke="#f97316" stroke-width="20" opacity=".9" filter="url(#ng)"/>
-                  <path d="M96.8 37.3 A84 84 0 0 1 143.2 37.3" fill="none" stroke="#fbbf24" stroke-width="20" opacity=".92" filter="url(#ng)"/>
-                  <path d="M148.7 39.1 A84 84 0 0 1 187.1 67.4" fill="none" stroke="#34d399" stroke-width="20" opacity=".92" filter="url(#ng)"/>
-                  <path d="M190.5 72.3 A84 84 0 0 1 204 118" fill="none" stroke="#00ff9d" stroke-width="20" opacity=".95" filter="url(#ng)"/>
-                  <path d="M58 118 A62 62 0 0 1 182 118" fill="none" stroke="rgba(0,240,255,.35)" stroke-width="2" stroke-dasharray="3 7"/>
-                  <text x="20" y="139" fill="#ff4d79" font-size="9.5" font-weight="800" letter-spacing="0.8">BEAR</text>
-                  <text x="120" y="13" fill="#fbbf24" font-size="9.5" font-weight="800" text-anchor="middle" letter-spacing="0.8">NEUTRAL</text>
-                  <text x="220" y="139" fill="#00ff9d" font-size="9.5" font-weight="800" text-anchor="end" letter-spacing="0.8">BULL</text>
-                  <g id="needle" style="transform-origin:120px 118px;transform-box:view-box;transition:transform .7s cubic-bezier(.22,1,.36,1)">
-                    <polygon points="116,118 124,118 120,30" fill="#ffffff"/>
-                    <circle cx="120" cy="118" r="10" fill="#030712" stroke="#00f0ff" stroke-width="3.5"/>
-                    <circle cx="120" cy="118" r="3.5" fill="#00ff9d"/>
+                  <path d="M34 132 A96 96 0 0 1 226 132" fill="none" stroke="rgba(148,163,184,.15)" stroke-width="24" stroke-linecap="butt"/>
+                  <path class="tv-arc-glow" d="M34 132 A96 96 0 0 1 226 132" fill="none" stroke="url(#tvOdoGrad)" stroke-width="20" stroke-linecap="butt"/>
+                  <g>
+                    <line class="tv-tk-maj" x1="54.0" y1="132.0" x2="64.0" y2="132.0"/>
+                    <text class="tv-tk-lbl" x="76.5" y="135.5" text-anchor="middle">0</text>
+                    <line class="tv-tk-min" x1="54.9" y1="120.1" x2="59.9" y2="120.9"/>
+                    <line class="tv-tk-min" x1="57.7" y1="108.5" x2="62.5" y2="110.1"/>
+                    <line class="tv-tk-min" x1="62.3" y1="97.5" x2="66.7" y2="99.8"/>
+                    <line class="tv-tk-min" x1="68.5" y1="87.3" x2="72.6" y2="90.3"/>
+                    <line class="tv-tk-maj" x1="76.3" y1="78.3" x2="83.3" y2="85.3"/>
+                    <text class="tv-tk-lbl" x="92.2" y="97.7" text-anchor="middle">25</text>
+                    <line class="tv-tk-min" x1="85.3" y1="70.5" x2="88.3" y2="74.6"/>
+                    <line class="tv-tk-min" x1="95.5" y1="64.3" x2="97.8" y2="68.7"/>
+                    <line class="tv-tk-min" x1="106.5" y1="59.7" x2="108.1" y2="64.5"/>
+                    <line class="tv-tk-min" x1="118.1" y1="56.9" x2="118.9" y2="61.9"/>
+                    <line class="tv-tk-maj" x1="130.0" y1="56.0" x2="130.0" y2="66.0"/>
+                    <text class="tv-tk-lbl" x="130.0" y="82.0" text-anchor="middle">50</text>
+                    <line class="tv-tk-min" x1="141.9" y1="56.9" x2="141.1" y2="61.9"/>
+                    <line class="tv-tk-min" x1="153.5" y1="59.7" x2="151.9" y2="64.5"/>
+                    <line class="tv-tk-min" x1="164.5" y1="64.3" x2="162.2" y2="68.7"/>
+                    <line class="tv-tk-min" x1="174.7" y1="70.5" x2="171.7" y2="74.6"/>
+                    <line class="tv-tk-maj" x1="183.7" y1="78.3" x2="176.7" y2="85.3"/>
+                    <text class="tv-tk-lbl" x="167.8" y="97.7" text-anchor="middle">75</text>
+                    <line class="tv-tk-min" x1="191.5" y1="87.3" x2="187.4" y2="90.3"/>
+                    <line class="tv-tk-min" x1="197.7" y1="97.5" x2="193.3" y2="99.8"/>
+                    <line class="tv-tk-min" x1="202.3" y1="108.5" x2="197.5" y2="110.1"/>
+                    <line class="tv-tk-min" x1="205.1" y1="120.1" x2="200.1" y2="120.9"/>
+                    <line class="tv-tk-maj" x1="206.0" y1="132.0" x2="196.0" y2="132.0"/>
+                    <text class="tv-tk-lbl" x="183.5" y="135.5" text-anchor="middle">100</text>
+                  </g>
+                  <text x="16" y="151" fill="#ff4d79" font-size="10" font-weight="800" letter-spacing="0.7">BEAR</text>
+                  <text x="244" y="151" fill="#00ff9d" font-size="10" font-weight="800" text-anchor="end" letter-spacing="0.7">BULL</text>
+                  <g id="needle" style="transform-origin:130px 132px;transform-box:view-box;transition:transform .65s cubic-bezier(.22,1,.36,1)">
+                    <polygon class="tv-ndl-poly" points="126,132 130,44 134,132 130,145"/>
+                    <circle class="tv-hub-out" cx="130" cy="132" r="9.5"/>
+                    <circle id="needleDot" cx="130" cy="132" r="3.6" fill="#fbbf24"/>
                   </g>
                 </svg>
               </div>
               <div style="text-align:center">
-                <div id="gTxt" class="gl nt">NEUTRAL • 50.0%</div>
-                <div id="gMoodSub" style="font-size:.72rem;color:var(--muted);margin-top:3px">Balanced Institutional Flow</div>
+                <div id="gTxt" class="gl nt">50.0%</div>
+                <div id="gPillBadge" class="odo-pill">NEUTRAL • 0.00%</div>
+                <div id="gMoodSub" style="font-size:.7rem;color:var(--muted);margin-top:3px">Balanced Sector Momentum</div>
               </div>
             </div>
             <div class="mf-bar-wrap">
@@ -1340,7 +1494,7 @@
   </section>
 
 
-  <!-- ==================== TAB 4B: SIGNAL HISTORY & ANALYTICS (v24.3) ==================== -->
+  <!-- ==================== TAB 4B: SIGNAL HISTORY & ANALYTICS (v24.4) ==================== -->
   <section id="tab-hist" class="tp">
     <div class="card">
       <div class="ct">
@@ -1703,7 +1857,7 @@
       </div>
     </div>
 
-    <!-- ADMIN PANE 9: AUDIT LOG, SUPPORT INBOX & MANUAL BACKUP (v24.3) -->
+    <!-- ADMIN PANE 9: AUDIT LOG, SUPPORT INBOX & MANUAL BACKUP (v24.4) -->
     <div id="adm-gov" class="adm-pane">
       <div class="card pay-card">
         <div class="ct">
@@ -1731,7 +1885,7 @@
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Portal v24.3 Cyber 3D — Created by R.Modak, Chandrakona Town • <span class="sl" onclick="openSupportModal()">🆘 Support / Report Bug</span></footer>
+  <footer class="foot">MoneyFlow Portal v24.4 Cyber 3D — Created by R.Modak, Chandrakona Town • <span class="sl" onclick="openSupportModal()">🆘 Support / Report Bug</span></footer>
 </div>
 <div id="toast" class="toast"></div>
 <script>
@@ -1754,7 +1908,12 @@ const SECTOR_IDX_FALLBACK = {
 };
 const CUSTOM_LIVE_SECTORS = new Set(["Cement", "Telecom", "Chemicals"]);
 let prefBroker = localStorage.getItem("mf_broker23") || "dhan";
-let curTheme = localStorage.getItem("mf_theme23") || "cyber";
+let curThemePref = localStorage.getItem("mf_theme24") || (localStorage.getItem("mf_theme23") === "pro" ? "pro" : "auto");
+let curTheme = "cyber";
+const isLightTheme = () => curTheme === "light";
+const chartTickCol = () => isLightTheme() ? "#475569" : "#94a3b8";
+const chartLblCol  = () => isLightTheme() ? "#1e293b" : "#cbd5e1";
+const chartGridCol = () => isLightTheme() ? "rgba(15,23,42,0.08)" : "rgba(0,240,255,0.09)";
 let guideLang = localStorage.getItem("mf_glang23") || "EN";
 let myWatchlist = [];
 try { myWatchlist = JSON.parse(localStorage.getItem("mf_watchlist23") || "[]"); if (!Array.isArray(myWatchlist)) myWatchlist = []; } catch (e) { myWatchlist = []; }
@@ -1842,6 +2001,8 @@ function setBarMode(m) {
   if (P && curMarket === "NSE") {
     renderSectorBannersAndHeatmap();
     renderSectorBarChart();
+    renderOdometer();
+    renderMarketPulse();
   }
 }
 function getBarMetric(s) {
@@ -1874,7 +2035,7 @@ function renderScanHealth() {
   if (!el || sess?.role !== "admin") return;
   if (!P?.health) {
     el.style.display = "block";
-    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v24.3)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
+    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v24.4)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
     return;
   }
   const h = P.health;
@@ -1883,7 +2044,7 @@ function renderScanHealth() {
     ? `<div style="margin-top:7px;padding:6px 8px;border-radius:8px;background:rgba(244,63,94,.14);border:1px solid rgba(255,56,100,.4);color:#fecdd3;font-size:.69rem;word-break:break-word"><b>⚠️ Errors (${errs.length}):</b> ${errs.map(escHtml).join(" • ")}</div>`
     : `<div style="margin-top:6px;font-size:.69rem;color:#6ee7b7">✅ Zero scanner errors in last run</div>`;
   el.style.display = "block";
-  el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v${escHtml(h.version || "24.3")})</div>
+  el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v${escHtml(h.version || "24.4")})</div>
     <div class="health-grid">
       <div class="health-box">NSE Fetched<b>${Number(h.nse_eq_fetched || 0)}</b></div>
       <div class="health-box">Failed<b>${Number(h.nse_eq_failed || 0)}</b></div>
@@ -1939,7 +2100,7 @@ async function loadSignalHistory(force = false) {
     if (tb) tb.innerHTML = `<tr><td colspan="19" style="text-align:center;color:var(--red);padding:16px">Network error loading history.</td></tr>`;
   }
 }
-// ==================== SHARED P&L POINTS, NET R & R-CURVE ENGINE (v24.3) ====================
+// ==================== SHARED P&L POINTS, NET R & R-CURVE ENGINE (v24.4) ====================
 function calcPnlAnalytics(rows) {
   let netPts = 0, grossWinPts = 0, grossLossPts = 0, pnlCount = 0;
   let netR = 0, grossWinR = 0, grossLossR = 0, rCount = 0;
@@ -2084,17 +2245,87 @@ function setJChartMode(m) {
   renderJ();
 }
 
-// ==================== v24.3 DUAL THEME, BROKER LAUNCH, PROGRESS BAR & MODALS ====================
-function applyTheme(t) {
-  curTheme = t === "pro" ? "pro" : "cyber";
-  try { localStorage.setItem("mf_theme23", curTheme); } catch (e) {}
+// ==================== v24.4 DUAL THEME, BROKER LAUNCH, PROGRESS BAR & MODALS ====================
+function resolveDeviceTheme() {
+  try {
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
+  } catch (e) {}
+  return "cyber";
+}
+function getThemeLabel(pref) {
+  if (pref === "auto") return curTheme === "light" ? "🌗 Auto (Light)" : "🌗 Auto (3D)";
+  if (pref === "pro") return "🖥️ Pro Dark";
+  if (pref === "light") return "☀️ Light";
+  return "🌌 Cyber 3D";
+}
+function refreshChartsForTheme() {
+  const tc = chartTickCol(), lc = chartLblCol(), gc = chartGridCol();
+  if (secChart) {
+    secChart.options.scales.x.ticks.color = lc;
+    secChart.options.scales.y.ticks.color = tc;
+    secChart.options.scales.y.grid.color = gc;
+    secChart.update("none");
+  }
+  if (mfTrendChart) {
+    mfTrendChart.options.scales.x.ticks.color = tc;
+    mfTrendChart.options.scales.y.ticks.color = tc;
+    mfTrendChart.options.scales.y.grid.color = gc;
+    mfTrendChart.update("none");
+  }
+  if (secRotChart) {
+    secRotChart.options.plugins.legend.labels.color = lc;
+    secRotChart.options.scales.x.ticks.color = tc;
+    secRotChart.options.scales.y.ticks.color = tc;
+    secRotChart.options.scales.y.grid.color = gc;
+    secRotChart.update("none");
+  }
+  if (ocPcrChart) {
+    ocPcrChart.options.plugins.legend.labels.color = lc;
+    ocPcrChart.options.scales.x.ticks.color = tc;
+    ocPcrChart.options.scales.ySpot.ticks.color = isLightTheme() ? "#0284c7" : "#00f0ff";
+    ocPcrChart.options.scales.ySpot.grid.color = gc;
+    ocPcrChart.options.scales.yPcr.ticks.color = isLightTheme() ? "#059669" : "#00ff9d";
+    ocPcrChart.update("none");
+  }
+  [histRChart, jRChart].forEach(ch => {
+    if (!ch) return;
+    ch.options.scales.x.ticks.color = tc;
+    ch.options.scales.y.ticks.color = tc;
+    ch.options.scales.y.grid.color = gc;
+    ch.update("none");
+  });
+}
+function applyTheme(pref, persist = true) {
+  curThemePref = ["auto", "cyber", "pro", "light"].includes(pref) ? pref : "auto";
+  curTheme = curThemePref === "auto" ? resolveDeviceTheme() : curThemePref;
+  if (persist) { try { localStorage.setItem("mf_theme24", curThemePref); } catch (e) {} }
   document.body.classList.toggle("pro-dark", curTheme === "pro");
-  if (window.themeBtn) themeBtn.textContent = curTheme === "pro" ? "🌌 3D" : "🖥️ Pro";
-  if (window.snThemeBtn) snThemeBtn.textContent = curTheme === "pro" ? "🌌 Switch Cyber 3D" : "🖥️ Switch Pro Dark";
+  document.body.classList.toggle("light-theme", curTheme === "light");
+  const metaTc = document.querySelector('meta[name="theme-color"]');
+  if (metaTc) metaTc.setAttribute("content", curTheme === "light" ? "#f1f5f9" : (curTheme === "pro" ? "#0b0f17" : "#030712"));
+  const shortLbl = curThemePref === "auto" ? "🌗 Auto" : (curThemePref === "cyber" ? "🌌 3D" : (curThemePref === "pro" ? "🖥️ Pro" : "☀️ Light"));
+  [window.themeBtn, window.loginThemeBtn, window.hubThemeBtn].forEach(b => { if (b) b.textContent = shortLbl; });
+  if (window.snThemeBtn) snThemeBtn.textContent = `🎨 Theme: ${getThemeLabel(curThemePref)}`;
+  if (window.acctThemeSel) acctThemeSel.value = curThemePref;
+  refreshChartsForTheme();
 }
 function toggleTheme() {
-  applyTheme(curTheme === "pro" ? "cyber" : "pro");
-  toastMsg(curTheme === "pro" ? "🖥️ Pro Minimal Dark ON (Zero Animation)" : "🌌 Cyber 3D Theme ON");
+  const order = ["auto", "cyber", "pro", "light"];
+  const next = order[(order.indexOf(curThemePref) + 1) % order.length];
+  applyTheme(next, true);
+  const msgs = {
+    auto: `🌗 Auto Device Theme ON (Active: ${curTheme === "light" ? "☀️ Light" : "🌌 Cyber 3D"})`,
+    cyber: "🌌 Cyber 3D Dark Theme ON",
+    pro: "🖥️ Pro Minimal Dark Theme ON",
+    light: "☀️ Clean Light Theme ON"
+  };
+  toastMsg(msgs[next]);
+}
+if (window.matchMedia) {
+  const _mqlLight = window.matchMedia("(prefers-color-scheme: light)");
+  const _onOsThemeChange = () => { if (curThemePref === "auto") applyTheme("auto", false); };
+  if (_mqlLight.addEventListener) _mqlLight.addEventListener("change", _onOsThemeChange);
+  else if (_mqlLight.addListener) _mqlLight.addListener(_onOsThemeChange);
 }
 
 function setPreferredBroker(b) {
@@ -2536,9 +2767,18 @@ function openAcctModal() {
       </div>` : "";
   acctBody.innerHTML = `
     <div style="display:grid;gap:11px">
-      <div class="kpi"><div class="kl">Logged-in Account</div><div class="kv" style="font-size:1.05rem">${isAdm ? "🔐 Administrator" : "👤 " + escHtml(sess.username)}</div><div class="ks">Market Access: <b>${mAcc}</b> • Theme: <b>${curTheme === "pro" ? "Pro Minimal Dark" : "Cyber 3D"}</b></div></div>
+      <div class="kpi"><div class="kl">Logged-in Account</div><div class="kv" style="font-size:1.05rem">${isAdm ? "🔐 Administrator" : "👤 " + escHtml(sess.username)}</div><div class="ks">Market Access: <b>${mAcc}</b> • Theme: <b>${getThemeLabel(curThemePref)}</b></div></div>
       <div class="kpi"><div class="kl">Subscription Validity</div><div style="margin-top:5px">${expHtml}</div></div>
       ${refBoxHtml}
+      <div class="fld">
+        <label>🎨 Theme Mode (Auto Follows Your Phone / PC)</label>
+        <select id="acctThemeSel" class="ibx" onchange="applyTheme(this.value,true);toastMsg('Theme: ' + getThemeLabel(this.value))">
+          <option value="auto" ${curThemePref === "auto" ? "selected" : ""}>🌗 Auto (Device: Cyber 3D Dark / Clean Light)</option>
+          <option value="cyber" ${curThemePref === "cyber" ? "selected" : ""}>🌌 Cyber 3D Dark</option>
+          <option value="pro" ${curThemePref === "pro" ? "selected" : ""}>🖥️ Pro Minimal Dark</option>
+          <option value="light" ${curThemePref === "light" ? "selected" : ""}>☀️ Clean Light Theme</option>
+        </select>
+      </div>
       <div class="fld">
         <label>🚀 Preferred Broker (for 1-Click Trade Launch)</label>
         <select id="acctBrokerSel" class="ibx" onchange="setPreferredBroker(this.value);toastMsg('Broker set to ' + BROKERS[this.value].name)">${brkOpts}</select>
@@ -2567,7 +2807,7 @@ function saveAlertPrefs() {
   try { localStorage.setItem("mf_alert_pref23", JSON.stringify(alertPrefs)); } catch (e) {}
 }
 
-// ==================== v24.3 LIVE 5s SECTOR % (VS PREV CLOSE), SORT TOGGLE & TOTAL PCR HELPERS ====================
+// ==================== v24.4 LIVE 5s SECTOR % (VS PREV CLOSE), SORT TOGGLE & TOTAL PCR HELPERS ====================
 function getLiveSectorChg(s) {
   const sec = s?.Sector || "";
   const idxSym = P?.sector_index_map?.[sec] || SECTOR_IDX_FALLBACK[sec] || "";
@@ -2597,6 +2837,8 @@ function setSecSortMode(m) {
   syncBarModeButtons();
   renderSectorBannersAndHeatmap();
   renderSectorBarChart();
+  renderOdometer();
+  renderMarketPulse();
 }
 
 function fmtPcrArrow(o) {
@@ -2682,8 +2924,101 @@ function renderSectorBannersAndHeatmap() {
     </div>`;
   }).join("");
 
-  // Keep 3D Glass Bar Chart live-sorted when in % Chg mode
-  if (secChart && barMode === "chg") renderSectorBarChart();
+  // Keep 3D Glass Bar Chart & Design 1 Odometer live-synced every 5s when in % Chg mode
+  if (barMode === "chg") {
+    if (secChart) renderSectorBarChart();
+    renderOdometer();
+  }
+}
+
+function computeSentimentMetrics() {
+  const secs = P?.sectors || [];
+  let posSum = 0, negSum = 0, posCnt = 0, negCnt = 0, rawSum = 0;
+  if (barMode === "chg") {
+    for (const s of secs) {
+      const v = getLiveSectorChg(s).chg;
+      rawSum += v;
+      if (v > 0) { posSum += v; posCnt++; }
+      else if (v < 0) { negSum += Math.abs(v); negCnt++; }
+    }
+    const tot = posSum + negSum;
+    const bp = tot > 0 ? (posSum / tot) * 100 : 50;
+    const avgAll = secs.length ? rawSum / secs.length : 0;
+    const avgPos = posCnt ? posSum / posCnt : 0;
+    const avgNeg = negCnt ? negSum / negCnt : 0;
+    return {
+      mode: "chg", title: "🧭 Market Sentiment (Live Sector %)",
+      bp, bearP: 100 - bp,
+      pillMetric: `${avgAll >= 0 ? "+" : ""}${avgAll.toFixed(2)}% AVG`,
+      bullTxt: `🟢 Bull (${posCnt} Sec): ${bp.toFixed(1)}% (Avg +${avgPos.toFixed(2)}%)`,
+      bearTxt: `🔴 Bear (${negCnt} Sec): ${(100 - bp).toFixed(1)}% (Avg -${avgNeg.toFixed(2)}%)`,
+      subHtml: `Overall Avg: <b class="${avgAll >= 0 ? "up" : "dn"}">${avgAll >= 0 ? "+" : ""}${avgAll.toFixed(2)}%</b> • Strength: <b>+${posSum.toFixed(2)}% vs -${negSum.toFixed(2)}%</b>`
+    };
+  }
+  if (barMode === "per") {
+    for (const s of secs) {
+      const v = Number(s.Avg_Flow_Per_Stock_Cr ?? ((+s.Net_Money_Flow_Cr || 0) / Math.max(1, +s.Stock_Count || 1)));
+      rawSum += v;
+      if (v > 0) { posSum += v; posCnt++; }
+      else if (v < 0) { negSum += Math.abs(v); negCnt++; }
+    }
+    const tot = posSum + negSum;
+    const bp = tot > 0 ? (posSum / tot) * 100 : 50;
+    const avgPer = secs.length ? rawSum / secs.length : 0;
+    return {
+      mode: "per", title: "🧭 Market Sentiment (Flow / Stock)",
+      bp, bearP: 100 - bp,
+      pillMetric: `₹${avgPer >= 0 ? "+" : ""}${avgPer.toFixed(1)}/Stk`,
+      bullTxt: `🟢 +₹/Stk (${posCnt} Sec): ${bp.toFixed(1)}% (+₹${posSum.toFixed(1)})`,
+      bearTxt: `🔴 -₹/Stk (${negCnt} Sec): ${(100 - bp).toFixed(1)}% (-₹${negSum.toFixed(1)})`,
+      subHtml: `Avg Flow/Stock: <b class="${avgPer >= 0 ? "up" : "dn"}">₹${avgPer >= 0 ? "+" : ""}${avgPer.toFixed(2)} Cr/Stk</b> • Sectors: <b>${posCnt}▲ / ${negCnt}▼</b>`
+    };
+  }
+  for (const s of secs) {
+    const n = +s.Net_Money_Flow_Cr || 0;
+    if (n > 0) { posSum += n; posCnt++; }
+    else if (n < 0) { negSum += Math.abs(n); negCnt++; }
+  }
+  const tot = posSum + negSum;
+  const bp = tot > 0 ? (posSum / tot) * 100 : 50;
+  const net = posSum - negSum;
+  return {
+    mode: "flow", title: "🧭 Market Sentiment (Money Flow)",
+    bp, bearP: 100 - bp,
+    pillMetric: `₹${net >= 0 ? "+" : ""}${fmtCr(net)} Cr`,
+    bullTxt: `🟢 Inflow: ${bp.toFixed(1)}% (₹+${fmtCr(posSum)} Cr)`,
+    bearTxt: `🔴 Outflow: ${(100 - bp).toFixed(1)}% (₹-${fmtCr(negSum)} Cr)`,
+    subHtml: `Net Flow: <b class="${net >= 0 ? "up" : "dn"}">₹${net >= 0 ? "+" : ""}${fmtCr(net)} Cr</b> • Total: <b>₹${fmtCr(tot)} Cr</b>`
+  };
+}
+
+function renderOdometer() {
+  if (!P || !C || curMarket !== "NSE") return;
+  const m = computeSentimentMetrics();
+  const sent = m.bp >= 55 ? "BULLISH" : (m.bp <= 45 ? "BEARISH" : "NEUTRAL");
+  const dispPct = sent === "BEARISH" ? m.bearP : m.bp;
+  if (window.sentCardTitle) sentCardTitle.textContent = m.title;
+  const deg = Math.max(-88, Math.min(88, ((m.bp - 50) / 50) * 88));
+  if (window.needle) needle.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+  if (window.needleDot) needleDot.setAttribute("fill", sent === "BULLISH" ? "#00ff9d" : (sent === "BEARISH" ? "#ff3864" : "#fbbf24"));
+  if (window.gTxt) {
+    gTxt.className = "gl " + (sent === "BULLISH" ? "up" : sent === "BEARISH" ? "dn" : "nt");
+    gTxt.textContent = `${dispPct.toFixed(1)}%`;
+  }
+  if (window.gPillBadge) {
+    gPillBadge.className = "odo-pill " + (sent === "BULLISH" ? "bu" : sent === "BEARISH" ? "be" : "");
+    gPillBadge.textContent = `${sent} • ${m.pillMetric}`;
+  }
+  if (window.gMoodSub) {
+    gMoodSub.textContent = sent === "BULLISH"
+      ? (m.mode === "chg" ? "Strong Bullish Sector Breadth & Strength" : "Strong Buying Momentum")
+      : (sent === "BEARISH" ? (m.mode === "chg" ? "Broad Bearish Sector Weakness" : "Heavy Selling Pressure") : "Balanced Market Sentiment");
+  }
+  if (window.mfBullBar) mfBullBar.style.width = m.bp.toFixed(1) + "%";
+  if (window.mfBearBar) mfBearBar.style.width = m.bearP.toFixed(1) + "%";
+  if (window.mfBullTxt) mfBullTxt.textContent = m.bullTxt;
+  if (window.mfBearTxt) mfBearTxt.textContent = m.bearTxt;
+  if (window.gSub) gSub.innerHTML = m.subHtml;
 }
 
 function renderSectorBarChart() {
@@ -2713,7 +3048,7 @@ function renderSectorBarChart() {
         onHover: (e, els, ch) => { e.native.target.style.cursor = els.length ? "pointer" : "default"; const i = els.length ? els[0].index : -1; if (ch._hoveredIdx !== i) { ch._hoveredIdx = i; ch.draw(); } },
         onClick: (e, els) => { if (els.length && curSecs[els[0].index]) jumpSec(curSecs[els[0].index].Sector); },
         plugins: { legend: { display: false }, tooltip: { callbacks: { title: items => curSecs[items[0]?.dataIndex]?.Sector || items[0]?.label || "", label: c => barMode === "chg" ? ` Live % Chg: ${c.parsed.y >= 0 ? "+" : ""}${Number(c.parsed.y).toFixed(2)}%` : barMode === "per" ? ` Per Stock: ₹${c.parsed.y >= 0 ? "+" : ""}${Number(c.parsed.y).toFixed(2)} Cr` : ` Net Flow: ₹${c.parsed.y >= 0 ? "+" : ""}${Number(c.parsed.y).toFixed(2)} Cr` } } },
-        scales: { x: { ticks: { color: "#cbd5e1", font: { size: 10, weight: "600" }, maxRotation: 42, minRotation: 30, autoSkip: false }, grid: { display: false } }, y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(0,240,255,.1)" } } }
+        scales: { x: { ticks: { color: chartLblCol(), font: { size: 10, weight: "600" }, maxRotation: 42, minRotation: 30, autoSkip: false }, grid: { display: false } }, y: { ticks: { color: chartTickCol(), font: { size: 10 } }, grid: { color: chartGridCol() } } }
       },
       plugins: [bar3DPlugin]
     });
@@ -2797,9 +3132,7 @@ function renderMarketPulse() {
     el.innerHTML = parts.join(`<span class="pulse-sep">•</span>`);
     return;
   }
-  const secs = P.sectors || [];
-  let inf = 0, out = 0; secs.forEach(s => { const n = +s.Net_Money_Flow_Cr || 0; if (n > 0) inf += n; else out += Math.abs(n); });
-  const tot = inf + out, bp = tot > 0 ? (inf / tot) * 100 : 50;
+  const bp = computeSentimentMetrics().bp;
   const mood = bp >= 55 ? "BULLISH" : (bp <= 45 ? "BEARISH" : "NEUTRAL");
   const moodCls = mood === "BULLISH" ? "open" : (mood === "BEARISH" ? "closed" : "amber");
   const lead = (mood === "BEARISH" ? (P.top_bearish_sectors || []) : (P.top_bullish_sectors || [])).slice(0, 2).join(", ") || "—";
@@ -2872,7 +3205,7 @@ function exportPerfCardPng(src) {
 
   // Header
   ctx.fillStyle = "#00f0ff"; ctx.font = "800 34px Orbitron, Segoe UI, sans-serif";
-  ctx.fillText("MONEYFLOW 3D  v24.3", 54, 82);
+  ctx.fillText("MONEYFLOW 3D  v24.4", 54, 82);
   ctx.fillStyle = "#94a3b8"; ctx.font = "600 18px Segoe UI, sans-serif";
   ctx.fillText(scopeTitle, 54, 114);
   ctx.fillStyle = "#00ff9d"; ctx.font = "700 16px Segoe UI, sans-serif";
@@ -2943,7 +3276,7 @@ function expReqsCsv() {
     Created_IST: x.created_at, Reviewed_IST: x.reviewed_at || "", Approved_Expiry: x.approved_expiry || ""
   })));
 }
-// ==================== v24.3 DESKTOP TAB DROPDOWN, PWA, OFFLINE, SUPPORT, TIME MATRIX, TAKEN TRADES, ROTATION, EVENTS & GOVERNANCE ====================
+// ==================== v24.4 DESKTOP TAB DROPDOWN, PWA, OFFLINE, SUPPORT, TIME MATRIX, TAKEN TRADES, ROTATION, EVENTS & GOVERNANCE ====================
 function updateTabDropdown(activeTab) {
   if (window.curTabBadge) curTabBadge.textContent = getTabLabel(activeTab) + " ▾";
   const menu = document.getElementById("tabDdMenu");
@@ -3152,7 +3485,7 @@ function sharePerfText(src, platform) {
   rows.forEach(r => { const st = String(r.Entry_Status || "").toUpperCase(); if (st.includes("TP") || st === "EMA10 EXIT") tp++; else if (st === "SL HIT") sl++; });
   const dec = tp + sl, wr = dec ? ((tp / dec) * 100).toFixed(1) : "0.0";
   const a = calcPnlAnalytics(rows);
-  const txt = `📊 *${label}*\n✅ Win Rate: *${wr}%* (${tp}W / ${sl}L)\n📐 Net R: *${a.netR >= 0 ? "+" : ""}${a.netR.toFixed(2)}R* | PF: *${a.rCount ? (a.pf >= 9.99 ? "MAX" : a.pf.toFixed(2)) : "—"}*\n🎯 Net Points: *${a.netPts >= 0 ? "+" : ""}${a.netPts.toFixed(1)} pts* (${rows.length} signals)\n_Paper Analytics • MoneyFlow 3D v24.3_`;
+  const txt = `📊 *${label}*\n✅ Win Rate: *${wr}%* (${tp}W / ${sl}L)\n📐 Net R: *${a.netR >= 0 ? "+" : ""}${a.netR.toFixed(2)}R* | PF: *${a.rCount ? (a.pf >= 9.99 ? "MAX" : a.pf.toFixed(2)) : "—"}*\n🎯 Net Points: *${a.netPts >= 0 ? "+" : ""}${a.netPts.toFixed(1)} pts* (${rows.length} signals)\n_Paper Analytics • MoneyFlow 3D v24.4_`;
   const url = platform === "wa"
     ? `https://wa.me/?text=${encodeURIComponent(txt)}`
     : `https://t.me/share/url?url=${encodeURIComponent(location.origin)}&text=${encodeURIComponent(txt)}`;
@@ -3581,7 +3914,8 @@ const bar3DPlugin = {
 
       // Crisp Value Label above/below top bars
       if (idx < 6 || idx >= vals.length - 3 || isHov) {
-        ctx.fillStyle = isPos ? "#a7f3d0" : "#fecdd3";
+        const lt = isLightTheme();
+        ctx.fillStyle = lt ? (isPos ? "#047857" : "#be123c") : (isPos ? "#a7f3d0" : "#fecdd3");
         ctx.font = "700 9px -apple-system,sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(fmtBarVal(v), props.x + dx * 0.4, isPos ? (yTop - dy - 4) : (yBot + 11));
@@ -3597,7 +3931,7 @@ function bind3DTilt() {
   document.querySelectorAll(".kpi, .ht, .tkc, .oc-card, .hub-card, .mcx-rcard").forEach(el => {
     if (el.dataset.tiltBound) return; el.dataset.tiltBound = "1";
     el.addEventListener("mousemove", e => {
-      if (el.classList.contains("locked") || document.body.classList.contains("pro-dark")) return;
+      if (el.classList.contains("locked") || document.body.classList.contains("pro-dark") || document.body.classList.contains("light-theme")) return;
       const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
       el.style.transform = `perspective(740px) rotateX(${(-y * 12).toFixed(1)}deg) rotateY(${(x * 12).toFixed(1)}deg) translateY(-4px) scale(1.02)`;
     });
@@ -4147,7 +4481,7 @@ function renderUnmappedAlert() {
   const unm = Array.isArray(P.unmapped_others) ? P.unmapped_others : [];
   unmappedBox.style.display = "block";
   unmappedBox.innerHTML = !unm.length
-    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v24.3</span></div>`
+    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v24.4</span></div>`
     : `<div class="unmap-bar warn"><span>⚠️ <b>Unmapped F&amp;O Stocks (${unm.length}):</b> <code>${escHtml(unm.join(", "))}</code></span><span>Map in SECTOR_STOCKS</span></div>`;
   if (window.whUrlBox) whUrlBox.textContent = `${location.origin}/api/portal?action=tv_webhook&secret=YOUR_WEBHOOK_SECRET`;
 }
@@ -4404,20 +4738,10 @@ function renderAll() {
     const tn = +C.top_sectors || 5, secs = P.sectors || [], stks = P.stock_flows || []; curSecs = secs;
     autoPill.textContent = `MODE: ${String(C.sentiment_mode || "ALL").toUpperCase()}`;
 
-    let inf = 0, out = 0; secs.forEach(s => { const n = +s.Net_Money_Flow_Cr || 0; if (n > 0) inf += n; else out += Math.abs(n); });
-    const tot = inf + out, bp = tot > 0 ? (inf / tot) * 100 : 50, bearP = 100 - bp, net = inf - out;
-    const sent = bp >= 55 ? "BULLISH" : (bp <= 45 ? "BEARISH" : "NEUTRAL");
-    needle.style.transform = `rotate(${Math.max(-78, Math.min(78, ((bp - 50) / 50) * 78)).toFixed(1)}deg)`;
-    gTxt.className = "gl " + (sent==="BULLISH"?"up":sent==="BEARISH"?"dn":"nt");
-    gTxt.textContent = `${sent} • ${(sent==="BEARISH"?bearP:bp).toFixed(1)}%`;
-    gMoodSub.textContent = sent==="BULLISH" ? "Strong Buying Momentum" : (sent==="BEARISH" ? "Heavy Selling Pressure" : "Balanced Institutional Flow");
-    mfBullBar.style.width = bp.toFixed(1) + "%"; mfBearBar.style.width = bearP.toFixed(1) + "%";
-    mfBullTxt.textContent = `🟢 Inflow: ${bp.toFixed(1)}% (₹+${fmtCr(inf)} Cr)`;
-    mfBearTxt.textContent = `🔴 Outflow: ${bearP.toFixed(1)}% (₹-${fmtCr(out)} Cr)`;
-    gSub.innerHTML = `Net Flow: <b class="${net>=0?"up":"dn"}">₹${net>=0?"+":""}${fmtCr(net)} Cr</b> • Total: <b>₹${fmtCr(tot)} Cr</b>`;
-
+    renderOdometer();
+    const _sentNow = computeSentimentMetrics();
     let hist = Array.isArray(P.moneyflow_history) ? P.moneyflow_history.filter(x => x && x.bull_pct != null) : [];
-    if (!hist.length) hist = [{ time:"Now", bull_pct:+bp.toFixed(1) }];
+    if (!hist.length) hist = [{ time:"Now", bull_pct:+_sentNow.bp.toFixed(1) }];
     if (hist.length === 1) hist = [hist[0], { ...hist[0], time:"Now" }];
     const diff = Number(hist[hist.length-1].bull_pct || 50) - Number(hist[0].bull_pct || 50);
     mfTrendDelta.innerHTML = `<span class="${diff>=0?"up":"dn"}">${diff>=0?"▲ +":"▼ "}${diff.toFixed(1)}% vs Open</span>`;
@@ -4834,7 +5158,7 @@ async function saveGlobalConfig() {
     trial_enabled:gTrialEn.checked, trial_require_tg_otp:gTrialOtp.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
     ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:aPmLang.value
   };
-  toastMsg("Saving v24.3 config...");
+  toastMsg("Saving v24.4 config...");
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_config", config }) });
   if (r.ok && j.ok) { C=j.config; lastCfgVer=C.config_version; populateAdminConfigForm(true); renderBanners(); renderAll(); toastMsg("✅ Saved & synced globally!"); }
   else toastMsg("Error: " + (j.error||"Failed"));
@@ -5113,9 +5437,9 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.3",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.4",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
-applyTheme(curTheme);
+applyTheme(curThemePref, false);
 updateWatchBadge();
 syncOnlineStatus();
 bind3DTilt();
