@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MoneyFlow 3D Portal v24.2 — Spot vs Total PCR History, Holiday Auto-Skip (MCX Evening), Special Trading Day Override & Sync
+MoneyFlow 3D Portal v24.3 — Full Broker Option Chain (All Active Strikes), LTP Chg, Strike PCR & Locked Open/Peak OI
 Upgrades in v22.7:
 - CLI synced with auto_scan.yml (`--mode scan_5m|scan_1h_nse`, `--force`)
 - Market-hours guard (skips off-hours runs; MCX evening runs skip NSE equity fetches)
@@ -50,7 +50,7 @@ except Exception:
     Fernet = None
 
 # ==================== CONSTANTS & PATHS ====================
-VERSION = "24.2"
+VERSION = "24.3"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TG_TOKEN         = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -1722,6 +1722,9 @@ def _fetch_mcx_oc_from_quotes(ukey, contracts, hdr, sym_state=None):
         rec = by_strike.setdefault(k, {"strike_price": k, "underlying_spot_price": spot, "call_options": {}, "put_options": {}})
         q = qmap.get(c["ikey"]) or {}
         ltp = float(q.get("last_price") or 0.0)
+        net_chg = q.get("net_change")
+        ohlc_c = float((q.get("ohlc") or {}).get("close") or 0.0)
+        close_p = (ltp - float(net_chg)) if (net_chg is not None and ltp > 0) else ohlc_c
         oi = float(q.get("oi") or 0.0)
         oi_day_hi = float(q.get("oi_day_high") or 0.0)
         if ltp > 0 or oi > 0:
@@ -1734,7 +1737,7 @@ def _fetch_mcx_oc_from_quotes(ukey, contracts, hdr, sym_state=None):
         base_prev_oi = saved_open if saved_open > 0 else oi
         opt_obj = {
             "instrument_key": c["ikey"],
-            "market_data": {"ltp": ltp, "oi": oi, "prev_oi": base_prev_oi, "oi_day_high": oi_day_hi},
+            "market_data": {"ltp": ltp, "close_price": round(close_p, 2) if close_p > 0 else 0.0, "oi": oi, "prev_oi": base_prev_oi, "oi_day_high": oi_day_hi},
             "option_greeks": {}
         }
         if c["type"] == "CE":
@@ -1804,6 +1807,10 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
             pe_chg = int(round(pe_oi - pe_prev))
             ce_ltp = round(float(cm.get("ltp") or 0.0), 2)
             pe_ltp = round(float(pm.get("ltp") or 0.0), 2)
+            ce_close = float(cm.get("close_price") or 0.0)
+            pe_close = float(pm.get("close_price") or 0.0)
+            ce_ltp_chg = round(ce_ltp - ce_close, 2) if (ce_close > 0 and ce_ltp > 0) else None
+            pe_ltp_chg = round(pe_ltp - pe_close, 2) if (pe_close > 0 and pe_ltp > 0) else None
 
             ce_iv = round(float(cg["iv"]), 1) if cg.get("iv") not in (None, "") else None
             pe_iv = round(float(pg["iv"]), 1) if pg.get("iv") not in (None, "") else None
@@ -1814,39 +1821,44 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
             st_rec = sym_state.get(sk)
             ce_day_hi = float(cm.get("oi_day_high") or 0.0)
             pe_day_hi = float(pm.get("oi_day_high") or 0.0)
+            ce_init_open = ce_prev if ce_prev > 0 else ce_oi
+            pe_init_open = pe_prev if pe_prev > 0 else pe_oi
             if not isinstance(st_rec, dict):
                 st_rec = {
-                    "ce_open_oi": ce_oi,
-                    "ce_peak_oi": max(ce_oi, ce_day_hi),
-                    "pe_open_oi": pe_oi,
-                    "pe_peak_oi": max(pe_oi, pe_day_hi),
+                    "ce_open_oi": ce_init_open,
+                    "ce_peak_oi": max(ce_init_open, ce_oi, ce_day_hi),
+                    "pe_open_oi": pe_init_open,
+                    "pe_peak_oi": max(pe_init_open, pe_oi, pe_day_hi),
                 }
             else:
-                ce_cand_pk = max(ce_oi, ce_day_hi)
-                pe_cand_pk = max(pe_oi, pe_day_hi)
+                if float(st_rec.get("ce_open_oi") or 0.0) <= 0 and ce_init_open > 0:
+                    st_rec["ce_open_oi"] = ce_init_open
+                if float(st_rec.get("pe_open_oi") or 0.0) <= 0 and pe_init_open > 0:
+                    st_rec["pe_open_oi"] = pe_init_open
+                ce_cand_pk = max(float(st_rec.get("ce_open_oi") or 0.0), ce_oi, ce_day_hi)
+                pe_cand_pk = max(float(st_rec.get("pe_open_oi") or 0.0), pe_oi, pe_day_hi)
                 if ce_cand_pk > float(st_rec.get("ce_peak_oi") or 0.0):
                     st_rec["ce_peak_oi"] = ce_cand_pk
                 if pe_cand_pk > float(st_rec.get("pe_peak_oi") or 0.0):
                     st_rec["pe_peak_oi"] = pe_cand_pk
-                if float(st_rec.get("ce_open_oi") or 0.0) <= 0 and ce_oi > 0:
-                    st_rec["ce_open_oi"] = ce_oi
-                if float(st_rec.get("pe_open_oi") or 0.0) <= 0 and pe_oi > 0:
-                    st_rec["pe_open_oi"] = pe_oi
             sym_state[sk] = st_rec
 
             ce_open, ce_peak = float(st_rec["ce_open_oi"]), max(float(st_rec["ce_peak_oi"]), ce_oi)
             pe_open, pe_peak = float(st_rec["pe_open_oi"]), max(float(st_rec["pe_peak_oi"]), pe_oi)
             ce_fade = round(((ce_peak - ce_oi) / ce_peak) * 100.0, 1) if ce_peak > 0 and ce_oi < ce_peak else 0.0
             pe_fade = round(((pe_peak - pe_oi) / pe_peak) * 100.0, 1) if pe_peak > 0 and pe_oi < pe_peak else 0.0
+            strike_pcr = round(pe_oi / ce_oi, 2) if ce_oi > 0 else None
 
             strike_pain_in.append((strike, ce_oi, pe_oi))
             disp_strike = int(strike) if strike.is_integer() else round(strike, 2)
             parsed.append({
                 "strike": disp_strike,
                 "is_atm": False,
+                "strike_pcr": strike_pcr,
                 "ce_ikey": str(co.get("instrument_key") or ""),
                 "pe_ikey": str(po.get("instrument_key") or ""),
-                "ce_ltp": ce_ltp, "pe_ltp": pe_ltp,
+                "ce_ltp": ce_ltp, "ce_ltp_chg": ce_ltp_chg,
+                "pe_ltp": pe_ltp, "pe_ltp_chg": pe_ltp_chg,
                 "ce_oi": int(round(ce_oi)), "ce_prev_oi": int(round(ce_prev)), "ce_chg": ce_chg,
                 "ce_open_oi": int(round(ce_open)), "ce_peak_oi": int(round(ce_peak)), "ce_fade_pct": ce_fade,
                 "ce_delta": ce_delta, "ce_iv": ce_iv,
@@ -1983,7 +1995,7 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
             "trap_note": trap_note,
             "delta_oi_basis": "intraday_open" if used_quote_fallback else "prev_day",
             "timestamp_ist": ts_lbl,
-            "strikes": win,
+            "strikes": [r for idx_r, r in enumerate(parsed) if (r["ce_oi"] > 0 or r["pe_oi"] > 0 or r["ce_ltp"] > 0 or r["pe_ltp"] > 0 or abs(idx_r - atm_idx) <= 10)],
         }
 
     safe_save_json(OI_STATE_FILE, oi_state)
