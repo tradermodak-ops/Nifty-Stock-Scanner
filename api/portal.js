@@ -1,4 +1,4 @@
-// MoneyFlow Portal v24.3 — Full Broker Option Chain (All Active Strikes), LTP Chg, Strike PCR & Locked Open/Peak OI
+// MoneyFlow Portal v24.5 — Global Min ADX (5M + 1D Swing) & Min R-Vol Filters + Full Broker Option Chain
 // Upgrades in v22.7:
 //   - Dedicated `data` Branch Persistence (DATA_BRANCH="data") -> Zero Vercel rebuilds from auto-scans or user activity!
 //   - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
@@ -78,7 +78,8 @@ const DEFAULT_CONFIG = {
   config_version: 1,
   sentiment_mode: "ALL",
   top_sectors: 5,
-  min_rvol: 0.0,
+  min_adx: 20,
+  min_rvol: 1.5,
   risk_per_trade: 1000,
   tp1_rr: 2.0,
   early_be_rr: 1.0,
@@ -406,6 +407,21 @@ function stripAiFromConfig(cfg) {
   }
   return clean;
 }
+function passesGlobalQualityFilters(s, cfg) {
+  if (!s || typeof s !== "object") return false;
+  if (String(s.Entry_Status || "").toUpperCase() === "INDICATOR") return true;
+  const minAdx = Number(cfg?.min_adx ?? 20);
+  if (minAdx > 0 && s.ADX !== undefined && s.ADX !== null && s.ADX !== "") {
+    const av = Number(s.ADX);
+    if (!isNaN(av) && av < minAdx) return false;
+  }
+  const minRv = Number(cfg?.min_rvol ?? 1.5);
+  if (minRv > 0 && String(s.Type || "").toUpperCase() === "STOCK" && s.R_Factor !== undefined && s.R_Factor !== null && s.R_Factor !== "") {
+    const rv = Number(s.R_Factor);
+    if (!isNaN(rv) && rv < minRv) return false;
+  }
+  return true;
+}
 function filterAndSanitizeSignalsForUser(list, cfg, marketAccess = "BOTH") {
   if (!Array.isArray(list)) return [];
   const shouldStealthFilter = Boolean(cfg?.ai_ml_enabled) && String(cfg?.ai_ml_mode || "").toUpperCase() === "STEALTH_FILTER";
@@ -413,7 +429,7 @@ function filterAndSanitizeSignalsForUser(list, cfg, marketAccess = "BOTH") {
   const scoped = filterSignalsByAccess(list, marketAccess);
   const out = [];
   for (const s of scoped) {
-    if (!s || typeof s !== "object") continue;
+    if (!passesGlobalQualityFilters(s, cfg)) continue;
     if (shouldStealthFilter) {
       if (s.AI_Stealth_Block === true) continue;
       if (s.AI_Win_Prob !== undefined && s.AI_Win_Prob !== null && s.AI_Win_Prob !== "") {
@@ -527,7 +543,7 @@ function decryptUpstoxVault(encStr) {
 
 // ==================== GITHUB PERSISTENCE (DATA BRANCH + SAFE 404 / 409 / >1MB RAW) ====================
 function ghHdr(extra = {}) {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.3", ...extra };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.5", ...extra };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -854,7 +870,7 @@ function maybeTriggerDowntimeAlert(data, cfg) {
     const ageMin = Math.floor((Date.now() - Number(data.updated_ms)) / 60000);
     if (ageMin >= 15) {
       lastDowntimeTgMs = Date.now();
-      sendAdminTelegram(`🚨 *MoneyFlow v24.3 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
+      sendAdminTelegram(`🚨 *MoneyFlow v24.5 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
     }
   } catch (e) {}
 }
@@ -1398,7 +1414,7 @@ function buildFallbackPostMortem(stats, lang) {
 async function runGeminiPostMortem(stats, aiBrain, lang) {
   if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
   const prompt = [
-    `Institutional risk coach auditing MoneyFlow v24.3 trade journal (${stats.market_scope}).`,
+    `Institutional risk coach auditing MoneyFlow v24.5 trade journal (${stats.market_scope}).`,
     lang === "EN" ? "Write concisely in English (max 300 words)." : "Write clearly in Bengali (বাংলা, max 320 words), keeping SL/TP1/ADX/RVOL/BE in English.",
     "Use 4 short markdown sections: ### 1. Top SL Causes, ### 2. Near-Miss & TP1 Audit, ### 3. Parameter Suggestions, ### 4. Next Session Rules.",
     JSON.stringify(stats), aiBrain ? JSON.stringify(aiBrain) : ""
@@ -1838,7 +1854,7 @@ module.exports = async (req, res) => {
 
       if (b.action === "test_admin_tg") {
         if (!ADMIN_TG_CHAT) return res.status(400).json({ ok: false, error: "ADMIN_TELEGRAM_CHAT_ID missing in Vercel Env." });
-        const sent = await sendAdminTelegram(`✅ *MoneyFlow v24.3 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
+        const sent = await sendAdminTelegram(`✅ *MoneyFlow v24.5 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` } : sent);
       }
 
@@ -1966,7 +1982,8 @@ module.exports = async (req, res) => {
           config_version: Date.now(),
           sentiment_mode: ["AUTO", "BULLISH", "BEARISH", "ALL"].includes(String(inc.sentiment_mode).toUpperCase()) ? String(inc.sentiment_mode).toUpperCase() : cur.sentiment_mode,
           top_sectors: Math.min(10, Math.max(1, Number(inc.top_sectors || cur.top_sectors))),
-          min_rvol: clamp(inc.min_rvol ?? cur.min_rvol, 0, 10, 0),
+          min_adx: clamp(inc.min_adx ?? cur.min_adx, 0, 60, 20),
+          min_rvol: clamp(inc.min_rvol ?? cur.min_rvol, 0, 10, 1.5),
           risk_per_trade: Math.max(100, Number(inc.risk_per_trade || cur.risk_per_trade || 1000)),
           tp1_rr: clamp(inc.nse_tp1_rr ?? inc.tp1_rr ?? cur.tp1_rr, 1, 4, 2.0),
           early_be_rr: clamp(inc.nse_early_be_rr ?? inc.early_be_rr ?? cur.early_be_rr, 0, 3, 1.0),
@@ -2017,7 +2034,7 @@ module.exports = async (req, res) => {
           ai_postmortem_lang: ["BN", "EN"].includes(String(inc.ai_postmortem_lang || "").toUpperCase()) ? String(inc.ai_postmortem_lang).toUpperCase() : (cur.ai_postmortem_lang || "BN")
         };
         const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin global v24.0 config update [skip ci]");
-        if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; cachedPubStats = { data: null, ts: 0 }; await appendAuditLog("SAVE_CONFIG", "Global", `Mode=${nextCfg.sentiment_mode} Ref=${nextCfg.referral_enabled?"ON":"OFF"}`); return res.status(200).json({ ok: true, config: nextCfg }); }
+        if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; cachedPubStats = { data: null, ts: 0 }; await appendAuditLog("SAVE_CONFIG", "Global", `Mode=${nextCfg.sentiment_mode} ADX>=${nextCfg.min_adx} RVOL>=${nextCfg.min_rvol} Ref=${nextCfg.referral_enabled?"ON":"OFF"}`); return res.status(200).json({ ok: true, config: nextCfg }); }
         return res.status(500).json(pr);
       }
 
@@ -2175,7 +2192,7 @@ module.exports = async (req, res) => {
       if (b.action === "send_telegram") {
         const sigs = Array.isArray(b.signals) ? b.signals : [];
         if (!sigs.length) return res.status(400).json({ ok: false, error: "No signals." });
-        const lines = [`📤 *MoneyFlow v24.3 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
+        const lines = [`📤 *MoneyFlow v24.5 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
         for (const s of sigs) {
           lines.push(`${s.Side === "BUY" ? "🟢" : "🔴"} *${escMd(s.Symbol)}* — *${escMd(s.Side)}* @ \`${s.Entry_Price_5EMA || s.Signal_Price || s.LTP}\` | SL: \`${s.SL}\` | TP1: \`${s.TP1}\``);
         }
@@ -2227,7 +2244,7 @@ module.exports = async (req, res) => {
         ]);
         const bundle = {
           exported_at_ist: istNow().display,
-          version: "24.3",
+          version: "24.5",
           portal_users: safeJsonParse(uGot.text, []),
           portal_config: safeJsonParse(cGot.text, {}),
           signup_requests: safeJsonParse(rGot.text, []),
@@ -2239,7 +2256,7 @@ module.exports = async (req, res) => {
         const sent = await sendAdminDocument(
           JSON.stringify(bundle, null, 2),
           fname,
-          `💾 MoneyFlow v24.3 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
+          `💾 MoneyFlow v24.5 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
         );
         if (sent.ok) await appendAuditLog("MANUAL_BACKUP", fname, "Sent to Private Admin TG");
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `✅ Backup ${fname} sent to Private Admin Telegram!` } : sent);
@@ -2302,7 +2319,12 @@ module.exports = async (req, res) => {
 
         const tMeta = tok.meta?.updated_at_ist ? tok.meta : (data.token_status || {});
         const mergedOc = (cachedLiveOi.data && cachedLiveOi.date_iso === istTodayIso() && (Date.now() - cachedLiveOi.ts) < 90000) ? cachedLiveOi.data : data.option_chain_bias;
-        const payload = { ...data, option_chain_bias: mergedOc };
+        const payload = {
+          ...data,
+          option_chain_bias: mergedOc,
+          signals_5m: Array.isArray(data.signals_5m) ? data.signals_5m.filter(s => passesGlobalQualityFilters(s, cfg)) : [],
+          signals_1h: Array.isArray(data.signals_1h) ? data.signals_1h.filter(s => passesGlobalQualityFilters(s, cfg)) : []
+        };
         if (!isAdmin) {
           delete payload.ai_brain; delete payload.ai_summary; delete payload.unmapped_others; delete payload.token_status; delete payload.health;
           payload.signals_5m = filterAndSanitizeSignalsForUser(payload.signals_5m, cfg, mAccess);
