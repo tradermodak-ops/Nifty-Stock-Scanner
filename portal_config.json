@@ -1,5 +1,5 @@
 {
-  "config_version": 1798048186158,
+  "config_version": 1798052293431,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_rvol": 3,
@@ -145,7 +145,7 @@
     }
   ],
   "ai_ml_enabled": true,
-  "ai_ml_mode": "SHADOW",
+  "ai_ml_mode": "STEALTH_FILTER",
   "ai_min_win_prob": 65,
   "ai_postmortem_enabled": true,
   "ai_postmortem_lang": "BN"
