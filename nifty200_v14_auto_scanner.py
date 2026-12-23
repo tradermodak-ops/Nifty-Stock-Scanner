@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MoneyFlow 3D Portal v24.1 — Live 5s Sector % Indices, 100% Total Option Chain PCR, Intraday ΔPCR & ATM PCR
+MoneyFlow 3D Portal v24.2 — Spot vs Total PCR History, Holiday Auto-Skip (MCX Evening), Special Trading Day Override & Sync
 Upgrades in v22.7:
 - CLI synced with auto_scan.yml (`--mode scan_5m|scan_1h_nse`, `--force`)
 - Market-hours guard (skips off-hours runs; MCX evening runs skip NSE equity fetches)
@@ -50,7 +50,7 @@ except Exception:
     Fernet = None
 
 # ==================== CONSTANTS & PATHS ====================
-VERSION = "24.1"
+VERSION = "24.2"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TG_TOKEN         = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -526,12 +526,79 @@ def send_admin_document(file_bytes, filename, caption=""):
         print(f"[Backup] Telegram sendDocument error: {e}")
         return False
 
+# Official Indian Market Holidays (2026 & 2027): FULL = NSE & MCX closed; NSE_ONLY = NSE closed, MCX Evening open 17:00-23:55 IST
+MARKET_HOLIDAYS = {
+    # 2026
+    "2026-01-26": {"name": "Republic Day",               "type": "FULL"},
+    "2026-03-03": {"name": "Holi",                       "type": "NSE_ONLY"},
+    "2026-03-26": {"name": "Shri Ram Navami",            "type": "NSE_ONLY"},
+    "2026-03-31": {"name": "Shri Mahavir Jayanti",       "type": "NSE_ONLY"},
+    "2026-04-03": {"name": "Good Friday",                "type": "FULL"},
+    "2026-04-14": {"name": "Dr. Baba Saheb Ambedkar Jayanti", "type": "NSE_ONLY"},
+    "2026-05-01": {"name": "Maharashtra Day",            "type": "NSE_ONLY"},
+    "2026-05-28": {"name": "Bakri Id",                   "type": "NSE_ONLY"},
+    "2026-06-26": {"name": "Muharram",                   "type": "NSE_ONLY"},
+    "2026-09-14": {"name": "Ganesh Chaturthi",           "type": "NSE_ONLY"},
+    "2026-10-02": {"name": "Mahatma Gandhi Jayanti",     "type": "FULL"},
+    "2026-10-20": {"name": "Dussehra",                   "type": "NSE_ONLY"},
+    "2026-11-10": {"name": "Diwali Balipratipada",       "type": "NSE_ONLY"},
+    "2026-11-24": {"name": "Prakash Gurpurb Sri Guru Nanak Dev", "type": "NSE_ONLY"},
+    "2026-12-25": {"name": "Christmas",                  "type": "FULL"},
+    # 2027
+    "2027-01-26": {"name": "Republic Day",               "type": "FULL"},
+    "2027-03-22": {"name": "Holi",                       "type": "NSE_ONLY"},
+    "2027-03-26": {"name": "Good Friday",                "type": "FULL"},
+    "2027-04-14": {"name": "Dr. Baba Saheb Ambedkar Jayanti", "type": "NSE_ONLY"},
+    "2027-04-15": {"name": "Shri Ram Navami",            "type": "NSE_ONLY"},
+    "2027-04-19": {"name": "Shri Mahavir Jayanti",       "type": "NSE_ONLY"},
+    "2027-05-17": {"name": "Bakri Id",                   "type": "NSE_ONLY"},
+    "2027-06-15": {"name": "Muharram",                   "type": "NSE_ONLY"},
+    "2027-10-02": {"name": "Mahatma Gandhi Jayanti",     "type": "FULL"},
+    "2027-10-11": {"name": "Dussehra",                   "type": "NSE_ONLY"},
+    "2027-10-29": {"name": "Diwali Balipratipada",       "type": "NSE_ONLY"},
+    "2027-11-15": {"name": "Guru Nanak Jayanti",         "type": "NSE_ONLY"},
+    "2027-12-25": {"name": "Christmas",                  "type": "FULL"},
+}
+
+def get_holiday_info(now_dt, cfg):
+    today_iso = now_dt.strftime("%Y-%m-%d")
+    sp_date = str((cfg or {}).get("special_trading_date") or "").strip()
+    sp_lbl = str((cfg or {}).get("special_trading_label") or "").strip()
+    if sp_date and sp_date == today_iso:
+        return {
+            "date": today_iso, "is_holiday": False, "type": "SPECIAL",
+            "name": sp_lbl or "Special Trading Session",
+            "mcx_evening_open": True, "special_override": True,
+        }
+    hol = MARKET_HOLIDAYS.get(today_iso)
+    if hol:
+        return {
+            "date": today_iso, "is_holiday": True, "type": hol["type"],
+            "name": hol["name"],
+            "mcx_evening_open": (hol["type"] == "NSE_ONLY"),
+            "special_override": False,
+        }
+    return {"date": today_iso, "is_holiday": False, "type": "NONE", "name": "", "mcx_evening_open": False, "special_override": False}
+
 def check_market_windows(now_dt, cfg):
+    hol = get_holiday_info(now_dt, cfg)
+    hhmm = now_dt.strftime("%H:%M")
+    nse_o = cfg.get("nse_open", "09:15")
+    nse_c = max(cfg.get("nse_close", "15:30"), "16:45")
+    mcx_o = cfg.get("mcx_open", "09:00")
+    mcx_c = max(cfg.get("mcx_close", "23:55"), "23:59")
+    if hol.get("special_override"):
+        # Special Trading Day (e.g. Budget Saturday / Muhurat Sunday): allow active scan during session hours
+        return (nse_o <= hhmm <= max(nse_c, "20:30")), (mcx_o <= hhmm <= mcx_c)
     if now_dt.weekday() >= 5:
         return False, False
-    hhmm = now_dt.strftime("%H:%M")
-    nse_active = (cfg.get("nse_open", "09:15") <= hhmm <= max(cfg.get("nse_close", "15:30"), "16:45"))
-    mcx_active = (cfg.get("mcx_open", "09:00") <= hhmm <= max(cfg.get("mcx_close", "23:55"), "23:59"))
+    if hol.get("is_holiday"):
+        if hol["type"] == "FULL":
+            return False, False
+        if hol["type"] == "NSE_ONLY":
+            return False, ("17:00" <= hhmm <= mcx_c)
+    nse_active = (nse_o <= hhmm <= nse_c)
+    mcx_active = (mcx_o <= hhmm <= mcx_c)
     return nse_active, mcx_active
 
 def _record_err(health, msg):
@@ -1687,9 +1754,10 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
     today_iso = now_ist().strftime("%Y-%m-%d")
     oi_state = safe_load_json(OI_STATE_FILE, {})
     if not isinstance(oi_state, dict) or oi_state.get("date") != today_iso:
-        oi_state = {"date": today_iso, "data": {}, "meta": {}}
+        oi_state = {"date": today_iso, "data": {}, "meta": {}, "pcr_hist": {}}
     state_data = oi_state.setdefault("data", {})
     meta_data = oi_state.setdefault("meta", {})
+    pcr_hist_map = oi_state.setdefault("pcr_hist", {})
 
     oc_out = dict(prev_oc_bias or {})
     opt_scan_targets = []
@@ -1830,6 +1898,17 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
         meta_data[disp] = m_rec
         open_pcr = float(m_rec.get("open_pcr") or pcr)
         pcr_chg = round(pcr - open_pcr, 2)
+        cur_hhmm_oc = now_ist().strftime("%H:%M")
+        ph_list = pcr_hist_map.get(disp)
+        if not isinstance(ph_list, list):
+            ph_list = []
+        pt_snap = {"time": cur_hhmm_oc, "spot": round(spot, 2), "pcr": pcr}
+        if not ph_list or ph_list[-1].get("time") != cur_hhmm_oc:
+            ph_list.append(pt_snap)
+            ph_list = ph_list[-120:]
+        else:
+            ph_list[-1] = pt_snap
+        pcr_hist_map[disp] = ph_list
         open_mp = float(m_rec.get("open_max_pain") or max_pain)
         mp_shift = round(max_pain - open_mp, 2) if (max_pain > 0 and open_mp > 0) else 0.0
         open_iv = m_rec.get("open_atm_iv")
@@ -1874,6 +1953,7 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
             "atm_pcr": atm_pcr,
             "open_pcr": round(open_pcr, 2),
             "pcr_chg": pcr_chg,
+            "pcr_history": ph_list,
             "total_strikes": len(parsed),
             "max_pain": max_pain,
             "open_max_pain": int(open_mp) if float(open_mp).is_integer() else round(open_mp, 2),
@@ -2379,7 +2459,10 @@ def maybe_send_eod_summaries(journal_rows, sectors, bull_pct, cfg, prev_portal):
     nse_sent = str(eod_state.get("nse_date") or prev_portal.get("eod_summary_sent_date") or "")
     mcx_sent = str(eod_state.get("mcx_date") or prev_portal.get("mcx_eod_sent_date") or "")
 
-    if not cfg.get("send_eod_summary", True) or now.weekday() >= 5:
+    hol_eod = get_holiday_info(now, cfg)
+    if not cfg.get("send_eod_summary", True):
+        return nse_sent, mcx_sent
+    if not hol_eod.get("special_override") and (now.weekday() >= 5 or hol_eod.get("type") == "FULL"):
         return nse_sent, mcx_sent
 
     hhmm = now.strftime("%H:%M")
@@ -2400,7 +2483,7 @@ def maybe_send_eod_summaries(journal_rows, sectors, bull_pct, cfg, prev_portal):
 
     t_rows = [r for r in journal_rows if r.get("Date_IST") == today_lbl]
 
-    if nse_sent != today_iso and "15:30" <= hhmm <= "16:45":
+    if nse_sent != today_iso and "15:30" <= hhmm <= "16:45" and (hol_eod.get("special_override") or not hol_eod.get("is_holiday")):
         nse_rows = [r for r in t_rows if not _is_mcx_row(r)]
         net_cr = round(sum(s["Net_Money_Flow_Cr"] for s in sectors), 1)
         top_bu = ", ".join([s["Sector"] for s in sectors if s["Net_Money_Flow_Cr"] > 0][:3]) or "None"
@@ -2549,10 +2632,12 @@ def main():
     if not isinstance(prev_portal, dict):
         prev_portal = {}
 
+    hol_info = get_holiday_info(now_dt, cfg)
     nse_active, mcx_active = check_market_windows(now_dt, cfg)
     health = {
         "version": VERSION, "mode": args.mode, "source_pref": pref,
         "token_active": bool(token), "nse_active": nse_active, "mcx_active": mcx_active,
+        "holiday": hol_info["name"] if hol_info.get("is_holiday") else ("SPECIAL: " + hol_info["name"] if hol_info.get("special_override") else ""),
         "forced": bool(args.force), "nse_eq_fetched": 0, "nse_eq_failed": 0,
         "upstox_hits": 0, "yahoo_hits": 0, "oc_count": 0, "mcx_oc_count": 0,
         "inst_cache_hit": False, "hist_cache_hit": False, "intraday_only_hits": 0,
@@ -2560,7 +2645,7 @@ def main():
     }
 
     if not args.force and args.mode == "scan_5m" and prev_portal.get("ready") and not (nse_active or mcx_active):
-        print(f"[MoneyFlow v{VERSION}] Outside NSE & MCX hours ({now_dt.strftime('%a %H:%M IST')}). Skipping scan_5m (use --force to override).")
+        print(f"[MoneyFlow v{VERSION}] Skipped scan_5m ({now_dt.strftime('%a %H:%M IST')} | Holiday={hol_info.get('name') or 'None'}). Use --force or Special Trading Date to override.")
         return
 
     print(f"[MoneyFlow v{VERSION}] Mode={args.mode} | Source={pref} | Token={'ON' if token else 'OFF'} | NSE={nse_active} | MCX={mcx_active} | Force={args.force}")
@@ -2634,7 +2719,7 @@ def main():
             "version": VERSION, "ready": True, "updated_at_ist": fmt_ist_full(),
             "updated_ms": int(time.time() * 1000),
             "date_iso": now_dt.strftime("%Y-%m-%d"), "signals_1h": signals_1h,
-            "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "sector_index_map": sector_index_map,
+            "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "sector_index_map": sector_index_map, "holiday_info": hol_info,
             "mcx_ticker_symbols": [d for d, _ in MCX_TARGETS],
             "ai_brain": ai_brain, "token_status": token_status, "health": health,
         }
@@ -2806,7 +2891,7 @@ def main():
         "moneyflow_history": mf_hist, "sector_flow_history": sec_flow_hist,
         "stock_flows": stock_flows, "top_rvol_movers": top_rvol_movers,
         "unmapped_others": unmapped_others, "signals_5m": signals_5m, "signals_1h": signals_1h,
-        "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "sector_index_map": sector_index_map,
+        "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "sector_index_map": sector_index_map, "holiday_info": hol_info,
         "mcx_ticker_symbols": [d for d, _ in MCX_TARGETS], "mcx_history": mcx_history,
         "ai_brain": ai_brain,
         "gemini_connected": bool(os.getenv("GEMINI_API_KEY", "").strip() or prev_portal.get("gemini_connected")),
