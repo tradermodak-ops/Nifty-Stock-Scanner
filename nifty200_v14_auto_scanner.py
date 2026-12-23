@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MoneyFlow 3D Portal v24.3 — Full Broker Option Chain (All Active Strikes), LTP Chg, Strike PCR & Locked Open/Peak OI
+MoneyFlow 3D Portal v24.5 — Global Min ADX (5M + 1D Swing) & Min R-Vol Filters + Full Broker Option Chain
 Upgrades in v22.7:
 - CLI synced with auto_scan.yml (`--mode scan_5m|scan_1h_nse`, `--force`)
 - Market-hours guard (skips off-hours runs; MCX evening runs skip NSE equity fetches)
@@ -50,7 +50,7 @@ except Exception:
     Fernet = None
 
 # ==================== CONSTANTS & PATHS ====================
-VERSION = "24.3"
+VERSION = "24.5"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TG_TOKEN         = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -411,7 +411,8 @@ def load_portal_config():
     cfg["strategies"] = strats
     cfg.setdefault("sentiment_mode", "ALL")
     cfg.setdefault("top_sectors", 5)
-    cfg.setdefault("min_rvol", 0.0)
+    cfg.setdefault("min_adx", 20.0)
+    cfg.setdefault("min_rvol", 1.5)
     cfg["nse_open"] = norm_hhmm(cfg.get("nse_open"), "09:15")
     cfg["nse_close"] = norm_hhmm(cfg.get("nse_close"), "15:30")
     cfg["mcx_open"] = norm_hhmm(cfg.get("mcx_open"), "09:00")
@@ -1338,9 +1339,6 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
     def passes_optional_filters(scfg, side):
         if not scfg.get("use_filters", False):
             return True
-        min_rv = float(cfg.get("min_rvol", 0.0))
-        if min_rv > 0 and asset_type == "STOCK" and rvol_val is not None and rvol_val < min_rv:
-            return False
         smode = str(cfg.get("sentiment_mode", "ALL")).upper()
         if smode == "AUTO" and not is_mcx:
             if bull_pct >= 55.0 and side != "BUY":
@@ -1359,12 +1357,18 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
         return True
 
     def emit(strat_key, scfg, hits, note_extra=""):
+        min_adx_req = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+        min_rv_req  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
         for h in hits:
+            adx_v = float(h.get("ADX", 0))
+            if min_adx_req > 0 and adx_v < min_adx_req:
+                continue
+            if min_rv_req > 0 and asset_type == "STOCK" and rvol_val is not None and rvol_val < min_rv_req:
+                continue
             if not passes_optional_filters(scfg, h["Side"]):
                 continue
             cts = h["Candle_TS"]
             sig_id = f"{strat_key.upper()}|{symbol}|{h['Side']}|{cts.strftime('%Y%m%d_%H%M')}"
-            adx_v = float(h.get("ADX", 0))
             ep = float(h.get("Entry_Price_5EMA") or 1.0)
             init_sl = float(h.get("Initial_SL") or h.get("SL") or ep)
             risk_pct = abs(ep - init_sl) / ep if ep > 0 else 0.0
@@ -1448,7 +1452,7 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
     return out_signals
 
 # ==================== 1D DAILY SWING ENGINE (PARALLEL REFRESH) ====================
-def evaluate_daily_moneyflow_pro(df_1d):
+def evaluate_daily_moneyflow_pro(df_1d, min_adx=20.0, min_rvol=1.5, asset_type="STOCK"):
     if df_1d.empty or len(df_1d) < 55:
         return None
     df = df_1d.copy()
@@ -1462,14 +1466,26 @@ def evaluate_daily_moneyflow_pro(df_1d):
     df["ST"]    = calc_supertrend(df, 10, 3.0)
 
     cur, prev = df.iloc[-1], df.iloc[-2]
-    bull_now  = (cur["ST"] == 1) and (cur["Close"] > cur["EMA20"]) and (cur["EMA5"] > cur["EMA10"]) and (cur["ADX"] >= 15) and (cur["RSI"] >= 52)
+    adx_thresh = max(0.0, float(min_adx or 0.0))
+    adx_ok = (float(cur["ADX"]) >= adx_thresh) if adx_thresh > 0 else True
+    bull_now  = (cur["ST"] == 1) and (cur["Close"] > cur["EMA20"]) and (cur["EMA5"] > cur["EMA10"]) and adx_ok and (cur["RSI"] >= 52)
     bull_prev = (prev["ST"] == 1) and (prev["Close"] > prev["EMA20"]) and (prev["EMA5"] > prev["EMA10"])
-    bear_now  = (cur["ST"] == -1) and (cur["Close"] < cur["EMA20"]) and (cur["EMA5"] < cur["EMA10"]) and (cur["ADX"] >= 15) and (cur["RSI"] <= 48)
+    bear_now  = (cur["ST"] == -1) and (cur["Close"] < cur["EMA20"]) and (cur["EMA5"] < cur["EMA10"]) and adx_ok and (cur["RSI"] <= 48)
     bear_prev = (prev["ST"] == -1) and (prev["Close"] < prev["EMA20"]) and (prev["EMA5"] < prev["EMA10"])
 
     side = "BUY" if (bull_now and not bull_prev) else ("SELL" if (bear_now and not bear_prev) else None)
     if not side:
         return None
+
+    rvol_1d = None
+    if asset_type == "STOCK":
+        prev20 = df["Volume"].iloc[-21:-1]
+        avg20_v = float(prev20.mean()) if len(prev20) >= 5 else 0.0
+        cur_v = float(cur["Volume"] or 0.0)
+        if avg20_v > 0 and cur_v > 0:
+            rvol_1d = round(min(25.0, cur_v / avg20_v), 2)
+            if float(min_rvol or 0.0) > 0 and rvol_1d < float(min_rvol):
+                return None
 
     sig_price = float(cur["Close"])
     ema5 = float(cur["EMA5"])
@@ -1494,7 +1510,7 @@ def evaluate_daily_moneyflow_pro(df_1d):
     c_dt = df.index[-1]
     return {
         "Side": side, "Signal_Price": round(sig_price, 2), "Entry_Price_5EMA": round(ema5, 2),
-        "SL": round(sl, 2), "Risk": risk, "ADX": round(float(cur["ADX"]), 1), "RSI": round(float(cur["RSI"]), 1),
+        "SL": round(sl, 2), "Risk": risk, "ADX": round(float(cur["ADX"]), 1), "R_Factor": rvol_1d if rvol_1d is not None else "", "RSI": round(float(cur["RSI"]), 1),
         "Setup_Score": score, "Setup_Grade": "A+" if score >= 82 else ("A" if score >= 70 else "B"),
         "Candle_Date": c_dt.strftime("%Y-%m-%d"), "Date_IST": c_dt.strftime("%d-%b-%Y"),
         "Candle_IST": c_dt.strftime("%d-%b 1D"), "Timestamp_IST": fmt_ist_short(c_dt),
@@ -1510,11 +1526,13 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
     open_syms = {(x["Symbol"], x["Side"]) for x in state if x.get("Entry_Status") in ("WAIT 5 EMA", "ENTERED", "TP 1 HIT")}
     seen_ids = {x.get("Signal_ID") for x in state if x.get("Signal_ID")}
 
+    min_adx_1d = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+    min_rv_1d  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
     if run_new_scan or not state:
         def _worker(item):
             sym, ikey, atype, sec, is_mcx = item
             df_1d, _ = get_candles(sym, ikey, token, pref=pref, interval="1d", days_back=180)
-            res = evaluate_daily_moneyflow_pro(df_1d)
+            res = evaluate_daily_moneyflow_pro(df_1d, min_adx=min_adx_1d, min_rvol=min_rv_1d, asset_type=atype)
             return (sym, atype, sec, is_mcx, res) if res else None
 
         with ThreadPoolExecutor(max_workers=5) as ex:
@@ -1541,7 +1559,7 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                         "Entry_Price_5EMA": ep, "Entry_Status": "WAIT 5 EMA", "Entry_Time_IST": "",
                         "SL": res["SL"], "Initial_SL": res["SL"], "TP1": tp1, "TP2": tp2,
                         "Breakeven_SL": "No", "Max_Move_Pts": 0.0, "Live_PnL_Pts": 0.0, "Live_PnL_Pct": 0.0,
-                        "ADX": res["ADX"], "Setup_Score": res["Setup_Score"], "Setup_Grade": res["Setup_Grade"],
+                        "ADX": res["ADX"], "R_Factor": res.get("R_Factor", ""), "Setup_Score": res["Setup_Score"], "Setup_Grade": res["Setup_Grade"],
                         "Candle_Date": res["Candle_Date"], "Date_IST": res["Date_IST"], "Days_Waiting": 0,
                         "Candle_IST": res["Candle_IST"], "Timestamp_IST": res["Timestamp_IST"],
                         "Closed_Date": "", "Alert_Note": f"1D MoneyFlow Pro (RSI {res['RSI']})"
