@@ -1,4 +1,4 @@
-// MoneyFlow Portal v24.2 — Spot vs Total PCR History, Holiday Engine (MCX Evening), Special Trading Day & Force Dispatch
+// MoneyFlow Portal v24.3 — Full Broker Option Chain (All Active Strikes), LTP Chg, Strike PCR & Locked Open/Peak OI
 // Upgrades in v22.7:
 //   - Dedicated `data` Branch Persistence (DATA_BRANCH="data") -> Zero Vercel rebuilds from auto-scans or user activity!
 //   - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
@@ -527,7 +527,7 @@ function decryptUpstoxVault(encStr) {
 
 // ==================== GITHUB PERSISTENCE (DATA BRANCH + SAFE 404 / 409 / >1MB RAW) ====================
 function ghHdr(extra = {}) {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.2", ...extra };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.3", ...extra };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -854,7 +854,7 @@ function maybeTriggerDowntimeAlert(data, cfg) {
     const ageMin = Math.floor((Date.now() - Number(data.updated_ms)) / 60000);
     if (ageMin >= 15) {
       lastDowntimeTgMs = Date.now();
-      sendAdminTelegram(`🚨 *MoneyFlow v24.2 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
+      sendAdminTelegram(`🚨 *MoneyFlow v24.3 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
     }
   } catch (e) {}
 }
@@ -1072,6 +1072,7 @@ async function upQuotesFull(keys, tok) {
           const pc = it.net_change != null ? ltp - Number(it.net_change) : Number((it.ohlc || {}).close || (it.ohlc || {}).open || ltp);
           out[it.instrument_token] = {
             ltp: +ltp.toFixed(3),
+            net_change: it.net_change != null ? +Number(it.net_change).toFixed(2) : (pc > 0 && ltp > 0 ? +(ltp - pc).toFixed(2) : null),
             chg_pct: +(pc > 0 && ltp > 0 ? ((ltp - pc) / pc) * 100 : 0).toFixed(2),
             vol: Number(it.volume || 0), oi: Number(it.oi || 0),
             oi_day_high: Number(it.oi_day_high || 0), oi_day_low: Number(it.oi_day_low || 0)
@@ -1111,7 +1112,8 @@ async function fetchUpstoxOptionChainFull(ukey, exp, tok) {
 }
 async function fetchLiveOptionChains1m(tok, force = false) {
   const todayIso = istTodayIso();
-  if (liveOiPeaks.date_iso !== todayIso) liveOiPeaks = { date_iso: todayIso, peaks: {}, openPcr: {}, pcrHist: {} };
+  if (liveOiPeaks.date_iso !== todayIso) liveOiPeaks = { date_iso: todayIso, peaks: {}, opens: {}, openPcr: {}, pcrHist: {} };
+  if (!liveOiPeaks.opens) liveOiPeaks.opens = {};
   if (!liveOiPeaks.openPcr) liveOiPeaks.openPcr = {};
   if (!liveOiPeaks.pcrHist) liveOiPeaks.pcrHist = {};
   const nowHhmmOi = (() => { const d = new Date(Date.now() + 5.5 * 3600000); return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; })();
@@ -1171,19 +1173,30 @@ async function fetchLiveOptionChains1m(tok, force = false) {
       const ceChg = Math.round(ceOi - cePrev), peChg = Math.round(peOi - pePrev);
       const dispK = Number.isInteger(strike) ? strike : +strike.toFixed(2);
       const oldSt = oldMap[String(dispK)] || null;
-      const ceOpen = Number(oldSt?.ce_open_oi != null ? oldSt.ce_open_oi : ceOi);
-      const peOpen = Number(oldSt?.pe_open_oi != null ? oldSt.pe_open_oi : peOi);
       const cePkKey = `${sym}|${dispK}|CE`, pePkKey = `${sym}|${dispK}|PE`;
+      const ceInitOpen = (oldSt?.ce_open_oi > 0) ? Number(oldSt.ce_open_oi) : (Number(liveOiPeaks.opens[cePkKey] || 0) || (cePrev > 0 ? cePrev : ceOi));
+      const peInitOpen = (oldSt?.pe_open_oi > 0) ? Number(oldSt.pe_open_oi) : (Number(liveOiPeaks.opens[pePkKey] || 0) || (pePrev > 0 ? pePrev : peOi));
+      const ceOpen = ceInitOpen;
+      const peOpen = peInitOpen;
+      if (ceOpen > 0 && !liveOiPeaks.opens[cePkKey]) liveOiPeaks.opens[cePkKey] = ceOpen;
+      if (peOpen > 0 && !liveOiPeaks.opens[pePkKey]) liveOiPeaks.opens[pePkKey] = peOpen;
       const cePeak = Math.max(Number(oldSt?.ce_peak_oi || 0), Number(liveOiPeaks.peaks[cePkKey] || 0), ceOi, ceOpen, Number(cm.oi_day_high || 0));
       const pePeak = Math.max(Number(oldSt?.pe_peak_oi || 0), Number(liveOiPeaks.peaks[pePkKey] || 0), peOi, peOpen, Number(pm.oi_day_high || 0));
       liveOiPeaks.peaks[cePkKey] = cePeak; liveOiPeaks.peaks[pePkKey] = pePeak;
 
+      const ceLtpV = +Number(cm.ltp || 0).toFixed(2), peLtpV = +Number(pm.ltp || 0).toFixed(2);
+      const ceCloseV = Number(cm.close_price || 0), peCloseV = Number(pm.close_price || 0);
+      const ceLtpChg = (ceCloseV > 0 && ceLtpV > 0) ? +(ceLtpV - ceCloseV).toFixed(2) : (oldSt?.ce_ltp_chg ?? null);
+      const peLtpChg = (peCloseV > 0 && peLtpV > 0) ? +(peLtpV - peCloseV).toFixed(2) : (oldSt?.pe_ltp_chg ?? null);
+
       allCeOi += ceOi; allPeOi += peOi; allCeChg += ceChg; allPeChg += peChg;
       parsed.push({
         strike: dispK, is_atm: false,
+        strike_pcr: ceOi > 0 ? +(peOi / ceOi).toFixed(2) : null,
         ce_ikey: String(co.instrument_key || oldSt?.ce_ikey || ""),
         pe_ikey: String(po.instrument_key || oldSt?.pe_ikey || ""),
-        ce_ltp: +Number(cm.ltp || 0).toFixed(2), pe_ltp: +Number(pm.ltp || 0).toFixed(2),
+        ce_ltp: ceLtpV, ce_ltp_chg: ceLtpChg,
+        pe_ltp: peLtpV, pe_ltp_chg: peLtpChg,
         ce_oi: Math.round(ceOi), ce_prev_oi: Math.round(cePrev), ce_chg: ceChg,
         ce_open_oi: Math.round(ceOpen), ce_peak_oi: Math.round(cePeak), ce_fade_pct: cePeak > 0 ? +(((cePeak - ceOi) / cePeak) * 100).toFixed(1) : 0,
         ce_delta: cg.delta != null && cg.delta !== "" ? +Number(cg.delta).toFixed(2) : null,
@@ -1250,7 +1263,7 @@ async function fetchLiveOptionChains1m(tok, force = false) {
       ce_oi_chg_total: Math.round(allCeChg), pe_oi_chg_total: Math.round(allPeChg), bias,
       support_strike: supRow?.strike ?? atmStrike, support_oi: supRow?.pe_oi ?? 0, support_open_oi: supRow?.pe_open_oi ?? 0, support_peak_oi: supRow?.pe_peak_oi ?? 0, support_fade_pct: supRow?.pe_fade_pct ?? 0,
       resistance_strike: resRow?.strike ?? atmStrike, resistance_oi: resRow?.ce_oi ?? 0, resistance_open_oi: resRow?.ce_open_oi ?? 0, resistance_peak_oi: resRow?.ce_peak_oi ?? 0, resistance_fade_pct: resRow?.ce_fade_pct ?? 0,
-      call_unwinding: callUnwind, put_unwinding: putUnwind, trap_alert: trapAlert, trap_note: trapNote, timestamp_ist: tsIst, strikes: win
+      call_unwinding: callUnwind, put_unwinding: putUnwind, trap_alert: trapAlert, trap_note: trapNote, timestamp_ist: tsIst, strikes: parsed.filter((r, i) => r.ce_oi > 0 || r.pe_oi > 0 || r.ce_ltp > 0 || r.pe_ltp > 0 || Math.abs(i - atmIdx) <= 10)
     };
   }
 
@@ -1282,9 +1295,12 @@ async function fetchLiveOptionChains1m(tok, force = false) {
         ceOiTot += ceOi; peOiTot += peOi; ceChgTot += ceChg; peChgTot += peChg;
         return {
           ...st,
-          ce_ltp: ceLtp, ce_oi: Math.round(ceOi), ce_chg: ceChg, ce_prev_oi: Math.round(cePrev),
+          strike_pcr: ceOi > 0 ? +(peOi / ceOi).toFixed(2) : null,
+          ce_ltp: ceLtp, ce_ltp_chg: (cq && cq.net_change != null) ? cq.net_change : (st.ce_ltp_chg ?? null),
+          ce_oi: Math.round(ceOi), ce_chg: ceChg, ce_prev_oi: Math.round(cePrev),
           ce_open_oi: Math.round(ceOpen), ce_peak_oi: Math.round(cePeak), ce_fade_pct: cePeak > 0 ? +(((cePeak - ceOi) / cePeak) * 100).toFixed(1) : 0,
-          pe_ltp: peLtp, pe_oi: Math.round(peOi), pe_chg: peChg, pe_prev_oi: Math.round(pePrev),
+          pe_ltp: peLtp, pe_ltp_chg: (pq && pq.net_change != null) ? pq.net_change : (st.pe_ltp_chg ?? null),
+          pe_oi: Math.round(peOi), pe_chg: peChg, pe_prev_oi: Math.round(pePrev),
           pe_open_oi: Math.round(peOpen), pe_peak_oi: Math.round(pePeak), pe_fade_pct: pePeak > 0 ? +(((pePeak - peOi) / pePeak) * 100).toFixed(1) : 0
         };
       });
@@ -1382,7 +1398,7 @@ function buildFallbackPostMortem(stats, lang) {
 async function runGeminiPostMortem(stats, aiBrain, lang) {
   if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
   const prompt = [
-    `Institutional risk coach auditing MoneyFlow v24.2 trade journal (${stats.market_scope}).`,
+    `Institutional risk coach auditing MoneyFlow v24.3 trade journal (${stats.market_scope}).`,
     lang === "EN" ? "Write concisely in English (max 300 words)." : "Write clearly in Bengali (বাংলা, max 320 words), keeping SL/TP1/ADX/RVOL/BE in English.",
     "Use 4 short markdown sections: ### 1. Top SL Causes, ### 2. Near-Miss & TP1 Audit, ### 3. Parameter Suggestions, ### 4. Next Session Rules.",
     JSON.stringify(stats), aiBrain ? JSON.stringify(aiBrain) : ""
@@ -1822,7 +1838,7 @@ module.exports = async (req, res) => {
 
       if (b.action === "test_admin_tg") {
         if (!ADMIN_TG_CHAT) return res.status(400).json({ ok: false, error: "ADMIN_TELEGRAM_CHAT_ID missing in Vercel Env." });
-        const sent = await sendAdminTelegram(`✅ *MoneyFlow v24.2 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
+        const sent = await sendAdminTelegram(`✅ *MoneyFlow v24.3 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` } : sent);
       }
 
@@ -2159,7 +2175,7 @@ module.exports = async (req, res) => {
       if (b.action === "send_telegram") {
         const sigs = Array.isArray(b.signals) ? b.signals : [];
         if (!sigs.length) return res.status(400).json({ ok: false, error: "No signals." });
-        const lines = [`📤 *MoneyFlow v24.2 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
+        const lines = [`📤 *MoneyFlow v24.3 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
         for (const s of sigs) {
           lines.push(`${s.Side === "BUY" ? "🟢" : "🔴"} *${escMd(s.Symbol)}* — *${escMd(s.Side)}* @ \`${s.Entry_Price_5EMA || s.Signal_Price || s.LTP}\` | SL: \`${s.SL}\` | TP1: \`${s.TP1}\``);
         }
@@ -2211,7 +2227,7 @@ module.exports = async (req, res) => {
         ]);
         const bundle = {
           exported_at_ist: istNow().display,
-          version: "24.2",
+          version: "24.3",
           portal_users: safeJsonParse(uGot.text, []),
           portal_config: safeJsonParse(cGot.text, {}),
           signup_requests: safeJsonParse(rGot.text, []),
@@ -2223,7 +2239,7 @@ module.exports = async (req, res) => {
         const sent = await sendAdminDocument(
           JSON.stringify(bundle, null, 2),
           fname,
-          `💾 MoneyFlow v24.2 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
+          `💾 MoneyFlow v24.3 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
         );
         if (sent.ok) await appendAuditLog("MANUAL_BACKUP", fname, "Sent to Private Admin TG");
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `✅ Backup ${fname} sent to Private Admin Telegram!` } : sent);
