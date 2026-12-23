@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generated_at_ist": "22-Dec-2026 11:08 PM IST",
+  "generated_at_ist": "24-Dec-2026 12:29 AM IST",
   "engine": "Quantitative Fallback",
   "gemini_connected": true,
   "lookback_days": 1,
@@ -9,135 +9,14 @@
   "stats": {
     "market_scope": "ALL",
     "lookback_days": 1,
-    "total_signals": 381,
-    "closed_trades": 246,
-    "tp_hits": 109,
-    "sl_hits": 75,
-    "win_rate_pct": 59.2,
-    "near_miss_sl_count": 14,
-    "avg_max_r_on_sl": 0.38,
-    "recent_sl_samples": [
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 11:30",
-        "sym": "GOLD 125000 PE (MCX)",
-        "sector": "GOLD (MCX)",
-        "side": "SELL",
-        "adx": "23.0",
-        "rvol": "",
-        "max_move": "0.0"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 10:35",
-        "sym": "GOLD 125000 CE (MCX)",
-        "sector": "GOLD (MCX)",
-        "side": "SELL",
-        "adx": "49.8",
-        "rvol": "",
-        "max_move": "0.0"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 14:30",
-        "sym": "GOLDM 124000 PE (MCX)",
-        "sector": "GOLDM (MCX)",
-        "side": "SELL",
-        "adx": "17.1",
-        "rvol": "",
-        "max_move": "24.5"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 10:35",
-        "sym": "GOLDM 124000 CE (MCX)",
-        "sector": "GOLDM (MCX)",
-        "side": "SELL",
-        "adx": "52.5",
-        "rvol": "",
-        "max_move": "0.0"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 10:35",
-        "sym": "GOLDM 124000 PE (MCX)",
-        "sector": "GOLDM (MCX)",
-        "side": "BUY",
-        "adx": "37.2",
-        "rvol": "",
-        "max_move": "0.0"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 11:00",
-        "sym": "CRUDEOIL 7850 CE (MCX)",
-        "sector": "CRUDEOIL (MCX)",
-        "side": "BUY",
-        "adx": "11.4",
-        "rvol": "",
-        "max_move": "0.0"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 11:10",
-        "sym": "CRUDEOILM 7800 PE (MCX)",
-        "sector": "CRUDEOILM (MCX)",
-        "side": "BUY",
-        "adx": "12.4",
-        "rvol": "",
-        "max_move": "0.2"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 10:40",
-        "sym": "CRUDEOILM 7800 CE (MCX)",
-        "sector": "CRUDEOILM (MCX)",
-        "side": "BUY",
-        "adx": "17.0",
-        "rvol": "",
-        "max_move": "0.0"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 10:30",
-        "sym": "CRUDEOIL 7800 CE (MCX)",
-        "sector": "CRUDEOIL (MCX)",
-        "side": "BUY",
-        "adx": "14.8",
-        "rvol": "",
-        "max_move": "0.0"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 10:20",
-        "sym": "CRUDEOIL 7800 CE (MCX)",
-        "sector": "CRUDEOIL (MCX)",
-        "side": "BUY",
-        "adx": "13.2",
-        "rvol": "",
-        "max_move": "2.9"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 13:30",
-        "sym": "GOLDM 122500 PE (MCX)",
-        "sector": "GOLDM (MCX)",
-        "side": "BUY",
-        "adx": "9.6",
-        "rvol": "",
-        "max_move": "14.0"
-      },
-      {
-        "date": "22-Dec-2026",
-        "time": "22-Dec 10:35",
-        "sym": "GOLDM 122500 CE (MCX)",
-        "sector": "GOLDM (MCX)",
-        "side": "SELL",
-        "adx": "63.6",
-        "rvol": "",
-        "max_move": "0.0"
-      }
-    ]
+    "total_signals": 0,
+    "closed_trades": 0,
+    "tp_hits": 0,
+    "sl_hits": 0,
+    "win_rate_pct": 0,
+    "near_miss_sl_count": 0,
+    "avg_max_r_on_sl": 0,
+    "recent_sl_samples": []
   },
-  "report": "### SL পোস্ট-মর্টেম — All Markets (গত 1 দিন)\n- **ক্লোজড ট্রেড:** 246 | **TP:** 109 | **SL:** 75 | **Win Rate:** 59.2%\n- **Near-Miss SL (>=0.75R):** 14 | **SL-এ Avg Max R:** 0.38R"
+  "report": "### SL পোস্ট-মর্টেম — All Markets (গত 1 দিন)\n- **ক্লোজড ট্রেড:** 0 | **TP:** 0 | **SL:** 0 | **Win Rate:** 0%\n- **Near-Miss SL (>=0.75R):** 0 | **SL-এ Avg Max R:** 0R"
 }
