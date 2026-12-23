@@ -26,13 +26,13 @@
   "utpal": {
     "username": "Utpal",
     "today_iso": "2026-12-23",
-    "today_min": 5,
-    "last_session_min": 0,
+    "today_min": 6,
+    "last_session_min": 1,
     "session_start_ts": 1798047388651,
-    "last_ping_ts": 1798047388651,
-    "last_seen_ts": 1798047388651,
-    "last_seen_ist": "23-Dec 11:06 PM IST",
-    "online": true,
+    "last_ping_ts": 1798047467922,
+    "last_seen_ts": 1798047467922,
+    "last_seen_ist": "23-Dec 11:07 PM IST",
+    "online": false,
     "device": "Mobile"
   }
 }
