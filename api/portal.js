@@ -1,4 +1,4 @@
-// MoneyFlow Portal v24.1 — Live 5s Sector % Indices, 1m Live 100% Total Option Chain PCR, ΔPCR & ATM PCR
+// MoneyFlow Portal v24.2 — Spot vs Total PCR History, Holiday Engine (MCX Evening), Special Trading Day & Force Dispatch
 // Upgrades in v22.7:
 //   - Dedicated `data` Branch Persistence (DATA_BRANCH="data") -> Zero Vercel rebuilds from auto-scans or user activity!
 //   - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
@@ -104,6 +104,8 @@ const DEFAULT_CONFIG = {
   event_alert_text: "",
   pat_expiry_date: "",
   downtime_alert_enabled: true,
+  special_trading_date: "",
+  special_trading_label: "",
   data_source_pref: "AUTO",
   notice_enabled: false,
   notice_text: "",
@@ -525,7 +527,7 @@ function decryptUpstoxVault(encStr) {
 
 // ==================== GITHUB PERSISTENCE (DATA BRANCH + SAFE 404 / 409 / >1MB RAW) ====================
 function ghHdr(extra = {}) {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.1", ...extra };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.2", ...extra };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -794,21 +796,65 @@ async function computePublicVerifiedStats(cfg) {
     return stats;
   } catch (e) { return null; }
 }
+const MARKET_HOLIDAYS = {
+  "2026-01-26": { name: "Republic Day", type: "FULL" },
+  "2026-03-03": { name: "Holi", type: "NSE_ONLY" },
+  "2026-03-26": { name: "Shri Ram Navami", type: "NSE_ONLY" },
+  "2026-03-31": { name: "Shri Mahavir Jayanti", type: "NSE_ONLY" },
+  "2026-04-03": { name: "Good Friday", type: "FULL" },
+  "2026-04-14": { name: "Dr. Baba Saheb Ambedkar Jayanti", type: "NSE_ONLY" },
+  "2026-05-01": { name: "Maharashtra Day", type: "NSE_ONLY" },
+  "2026-05-28": { name: "Bakri Id", type: "NSE_ONLY" },
+  "2026-06-26": { name: "Muharram", type: "NSE_ONLY" },
+  "2026-09-14": { name: "Ganesh Chaturthi", type: "NSE_ONLY" },
+  "2026-10-02": { name: "Mahatma Gandhi Jayanti", type: "FULL" },
+  "2026-10-20": { name: "Dussehra", type: "NSE_ONLY" },
+  "2026-11-10": { name: "Diwali Balipratipada", type: "NSE_ONLY" },
+  "2026-11-24": { name: "Prakash Gurpurb Sri Guru Nanak Dev", type: "NSE_ONLY" },
+  "2026-12-25": { name: "Christmas", type: "FULL" },
+  "2027-01-26": { name: "Republic Day", type: "FULL" },
+  "2027-03-22": { name: "Holi", type: "NSE_ONLY" },
+  "2027-03-26": { name: "Good Friday", type: "FULL" },
+  "2027-04-14": { name: "Dr. Baba Saheb Ambedkar Jayanti", type: "NSE_ONLY" },
+  "2027-04-15": { name: "Shri Ram Navami", type: "NSE_ONLY" },
+  "2027-04-19": { name: "Shri Mahavir Jayanti", type: "NSE_ONLY" },
+  "2027-05-17": { name: "Bakri Id", type: "NSE_ONLY" },
+  "2027-06-15": { name: "Muharram", type: "NSE_ONLY" },
+  "2027-10-02": { name: "Mahatma Gandhi Jayanti", type: "FULL" },
+  "2027-10-11": { name: "Dussehra", type: "NSE_ONLY" },
+  "2027-10-29": { name: "Diwali Balipratipada", type: "NSE_ONLY" },
+  "2027-11-15": { name: "Guru Nanak Jayanti", type: "NSE_ONLY" },
+  "2027-12-25": { name: "Christmas", type: "FULL" }
+};
+function getTodayHolidayInfo(cfg) {
+  const todayIso = istTodayIso();
+  const spDate = String(cfg?.special_trading_date || "").trim();
+  const spLbl = String(cfg?.special_trading_label || "").trim();
+  if (spDate && spDate === todayIso) {
+    return { date: todayIso, is_holiday: false, type: "SPECIAL", name: spLbl || "Special Trading Session", mcx_evening_open: true, special_override: true };
+  }
+  const hol = MARKET_HOLIDAYS[todayIso];
+  if (hol) {
+    return { date: todayIso, is_holiday: true, type: hol.type, name: hol.name, mcx_evening_open: hol.type === "NSE_ONLY", special_override: false };
+  }
+  return { date: todayIso, is_holiday: false, type: "NONE", name: "", mcx_evening_open: false, special_override: false };
+}
 function maybeTriggerDowntimeAlert(data, cfg) {
   try {
     if (!ADMIN_TG_CHAT || !TG_TOKEN || cfg?.downtime_alert_enabled === false || !data?.updated_ms) return;
     if (Date.now() - lastDowntimeTgMs < 30 * 60000) return;
+    const hol = getTodayHolidayInfo(cfg);
     const d = new Date(Date.now() + 5.5 * 3600000);
     const wd = d.getUTCDay();
-    if (wd === 0 || wd === 6) return;
+    if (!hol.special_override && (wd === 0 || wd === 6 || hol.type === "FULL")) return;
     const hhmm = `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
-    const inNse = hhmm >= "09:22" && hhmm <= "15:25";
-    const inMcx = hhmm >= "09:08" && hhmm <= "23:45";
+    const inNse = !hol.is_holiday && hhmm >= "09:22" && hhmm <= "15:25";
+    const inMcx = hol.type === "NSE_ONLY" ? (hhmm >= "17:08" && hhmm <= "23:45") : (hhmm >= "09:08" && hhmm <= "23:45");
     if (!inNse && !inMcx) return;
     const ageMin = Math.floor((Date.now() - Number(data.updated_ms)) / 60000);
     if (ageMin >= 15) {
       lastDowntimeTgMs = Date.now();
-      sendAdminTelegram(`🚨 *MoneyFlow v24.0 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
+      sendAdminTelegram(`🚨 *MoneyFlow v24.2 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
     }
   } catch (e) {}
 }
@@ -1065,8 +1111,20 @@ async function fetchUpstoxOptionChainFull(ukey, exp, tok) {
 }
 async function fetchLiveOptionChains1m(tok, force = false) {
   const todayIso = istTodayIso();
-  if (liveOiPeaks.date_iso !== todayIso) liveOiPeaks = { date_iso: todayIso, peaks: {}, openPcr: {} };
+  if (liveOiPeaks.date_iso !== todayIso) liveOiPeaks = { date_iso: todayIso, peaks: {}, openPcr: {}, pcrHist: {} };
   if (!liveOiPeaks.openPcr) liveOiPeaks.openPcr = {};
+  if (!liveOiPeaks.pcrHist) liveOiPeaks.pcrHist = {};
+  const nowHhmmOi = (() => { const d = new Date(Date.now() + 5.5 * 3600000); return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; })();
+  const mergePcrHist = (symKey, baseArr, spotVal, pcrVal) => {
+    const byTime = new Map();
+    for (const srcArr of [Array.isArray(baseArr) ? baseArr : [], Array.isArray(liveOiPeaks.pcrHist[symKey]) ? liveOiPeaks.pcrHist[symKey] : []]) {
+      for (const it of srcArr) { if (it && it.time) byTime.set(String(it.time), { time: String(it.time), spot: Number(it.spot || 0), pcr: Number(it.pcr || 0) }); }
+    }
+    if (spotVal > 0) byTime.set(nowHhmmOi, { time: nowHhmmOi, spot: +Number(spotVal).toFixed(2), pcr: +Number(pcrVal).toFixed(2) });
+    const merged = Array.from(byTime.values()).sort((a, b) => a.time.localeCompare(b.time)).slice(-120);
+    liveOiPeaks.pcrHist[symKey] = merged;
+    return merged;
+  };
   if (!force && cachedLiveOi.data && cachedLiveOi.date_iso === todayIso && (Date.now() - cachedLiveOi.ts) < 50000) {
     return { ok: true, option_chain_bias: cachedLiveOi.data, updated_at_ist: cachedLiveOi.updated_at_ist, source: "Upstox 1m Cache", cached: true };
   }
@@ -1185,7 +1243,7 @@ async function fetchLiveOptionChains1m(tok, force = false) {
 
     updated[sym] = {
       ...oc, spot: +spot.toFixed(2), atm_strike: atmStrike,
-      pcr: totalPcr, total_pcr: totalPcr, atm_pcr: atmPcr, open_pcr: +openPcr.toFixed(2), pcr_chg: pcrChg, total_strikes: parsed.length,
+      pcr: totalPcr, total_pcr: totalPcr, atm_pcr: atmPcr, open_pcr: +openPcr.toFixed(2), pcr_chg: pcrChg, pcr_history: mergePcrHist(sym, oc.pcr_history, spot, totalPcr), total_strikes: parsed.length,
       max_pain: maxPain, open_max_pain: openMp, max_pain_shift: Number.isInteger(mpShift) ? mpShift : +mpShift.toFixed(2),
       atm_iv: atmIv, open_atm_iv: openIv, atm_iv_chg_pct: atmIvChgPct, iv_alert: ivAlert,
       ce_oi_total: Math.round(allCeOi), pe_oi_total: Math.round(allPeOi),
@@ -1258,7 +1316,7 @@ async function fetchLiveOptionChains1m(tok, force = false) {
       else if (trapAlert === "PUT_UNWINDING" || (totalPcr <= 0.85 && ceChgTot >= peChgTot) || (ceStrong && totalPcr <= 1.10)) bias = "BEARISH";
 
       updated[sym] = {
-        ...oc, spot, atm_strike: atmStrike, pcr: totalPcr, total_pcr: totalPcr, atm_pcr: atmPcr, open_pcr: +openPcr.toFixed(2), pcr_chg: pcrChg,
+        ...oc, spot, atm_strike: atmStrike, pcr: totalPcr, total_pcr: totalPcr, atm_pcr: atmPcr, open_pcr: +openPcr.toFixed(2), pcr_chg: pcrChg, pcr_history: mergePcrHist(sym, oc.pcr_history, spot, totalPcr),
         ce_oi_total: Math.round(ceOiTot), pe_oi_total: Math.round(peOiTot),
         ce_oi_chg_total: Math.round(ceChgTot), pe_oi_chg_total: Math.round(peChgTot), bias,
         support_strike: supRow?.strike ?? atmStrike, support_oi: supRow?.pe_oi ?? 0, support_open_oi: supRow?.pe_open_oi ?? 0, support_peak_oi: supRow?.pe_peak_oi ?? 0, support_fade_pct: supRow?.pe_fade_pct ?? 0,
@@ -1324,7 +1382,7 @@ function buildFallbackPostMortem(stats, lang) {
 async function runGeminiPostMortem(stats, aiBrain, lang) {
   if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
   const prompt = [
-    `Institutional risk coach auditing MoneyFlow v24.0 trade journal (${stats.market_scope}).`,
+    `Institutional risk coach auditing MoneyFlow v24.2 trade journal (${stats.market_scope}).`,
     lang === "EN" ? "Write concisely in English (max 300 words)." : "Write clearly in Bengali (বাংলা, max 320 words), keeping SL/TP1/ADX/RVOL/BE in English.",
     "Use 4 short markdown sections: ### 1. Top SL Causes, ### 2. Near-Miss & TP1 Audit, ### 3. Parameter Suggestions, ### 4. Next Session Rules.",
     JSON.stringify(stats), aiBrain ? JSON.stringify(aiBrain) : ""
@@ -1764,7 +1822,7 @@ module.exports = async (req, res) => {
 
       if (b.action === "test_admin_tg") {
         if (!ADMIN_TG_CHAT) return res.status(400).json({ ok: false, error: "ADMIN_TELEGRAM_CHAT_ID missing in Vercel Env." });
-        const sent = await sendAdminTelegram(`✅ *MoneyFlow v24.0 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
+        const sent = await sendAdminTelegram(`✅ *MoneyFlow v24.2 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` } : sent);
       }
 
@@ -1918,6 +1976,8 @@ module.exports = async (req, res) => {
           event_alert_text: inc.event_alert_text !== undefined ? String(inc.event_alert_text).trim().slice(0, 220) : String(cur.event_alert_text || ""),
           pat_expiry_date: inc.pat_expiry_date !== undefined ? (/^\d{4}-\d{2}-\d{2}$/.test(String(inc.pat_expiry_date).trim()) ? String(inc.pat_expiry_date).trim() : "") : String(cur.pat_expiry_date || ""),
           downtime_alert_enabled: inc.downtime_alert_enabled !== undefined ? Boolean(inc.downtime_alert_enabled) : (cur.downtime_alert_enabled !== false),
+          special_trading_date: inc.special_trading_date !== undefined ? (/^\d{4}-\d{2}-\d{2}$/.test(String(inc.special_trading_date).trim()) ? String(inc.special_trading_date).trim() : "") : String(cur.special_trading_date || ""),
+          special_trading_label: inc.special_trading_label !== undefined ? String(inc.special_trading_label).trim().slice(0, 60) : String(cur.special_trading_label || ""),
           data_source_pref: ["AUTO", "UPSTOX", "YAHOO"].includes(String(inc.data_source_pref).toUpperCase()) ? String(inc.data_source_pref).toUpperCase() : cur.data_source_pref,
           notice_enabled: inc.notice_enabled !== undefined ? Boolean(inc.notice_enabled) : Boolean(cur.notice_enabled),
           notice_text: inc.notice_text !== undefined ? String(inc.notice_text).trim().slice(0, 260) : String(cur.notice_text || ""),
@@ -2099,7 +2159,7 @@ module.exports = async (req, res) => {
       if (b.action === "send_telegram") {
         const sigs = Array.isArray(b.signals) ? b.signals : [];
         if (!sigs.length) return res.status(400).json({ ok: false, error: "No signals." });
-        const lines = [`📤 *MoneyFlow v24.0 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
+        const lines = [`📤 *MoneyFlow v24.2 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
         for (const s of sigs) {
           lines.push(`${s.Side === "BUY" ? "🟢" : "🔴"} *${escMd(s.Symbol)}* — *${escMd(s.Side)}* @ \`${s.Entry_Price_5EMA || s.Signal_Price || s.LTP}\` | SL: \`${s.SL}\` | TP1: \`${s.TP1}\``);
         }
@@ -2109,10 +2169,12 @@ module.exports = async (req, res) => {
 
       if (b.action === "trigger_scan") {
         const ev = b.event_type === "scan_1h_nse" ? "scan_1h_nse" : "scan_5m";
+        const forceRun = Boolean(b.force);
         const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/dispatches`, {
-          method: "POST", headers: ghHdr({ "Content-Type": "application/json" }), body: JSON.stringify({ event_type: ev })
+          method: "POST", headers: ghHdr({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ event_type: ev, client_payload: { force: forceRun } })
         });
-        return (r.ok || r.status === 204) ? res.status(200).json({ ok: true, message: `${ev} triggered!` }) : res.status(500).json({ ok: false, error: `HTTP ${r.status}` });
+        return (r.ok || r.status === 204) ? res.status(200).json({ ok: true, message: `${ev}${forceRun ? " (--force)" : ""} triggered!` }) : res.status(500).json({ ok: false, error: `HTTP ${r.status}` });
       }
       if (b.action === "list_audit_log") {
         const got = await ghGet(AUDIT_LOG_FILE, true);
@@ -2149,7 +2211,7 @@ module.exports = async (req, res) => {
         ]);
         const bundle = {
           exported_at_ist: istNow().display,
-          version: "24.1",
+          version: "24.2",
           portal_users: safeJsonParse(uGot.text, []),
           portal_config: safeJsonParse(cGot.text, {}),
           signup_requests: safeJsonParse(rGot.text, []),
@@ -2161,7 +2223,7 @@ module.exports = async (req, res) => {
         const sent = await sendAdminDocument(
           JSON.stringify(bundle, null, 2),
           fname,
-          `💾 MoneyFlow v24.0 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
+          `💾 MoneyFlow v24.2 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
         );
         if (sent.ok) await appendAuditLog("MANUAL_BACKUP", fname, "Sent to Private Admin TG");
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `✅ Backup ${fname} sent to Private Admin Telegram!` } : sent);
@@ -2213,7 +2275,7 @@ module.exports = async (req, res) => {
 
         if (!data) {
           return res.status(200).json({
-            ready: false, config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
+            ready: false, holiday_info: getTodayHolidayInfo(cfg), config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
             role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess,
             tg_bot_username: isAdmin ? TG_BOT_USERNAME : undefined,
             admin_tg_separate: isAdmin ? Boolean(ADMIN_TG_CHAT && ADMIN_TG_CHAT !== TG_CHAT) : undefined,
@@ -2238,7 +2300,7 @@ module.exports = async (req, res) => {
         }
         maybeTriggerDowntimeAlert(data, cfg);
         return res.status(200).json({
-          ready: true, ...payload, data_ver: getPortalDataVer(payload), config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
+          ready: true, ...payload, holiday_info: getTodayHolidayInfo(cfg), data_ver: getPortalDataVer(payload), config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
           role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess,
           referral_code: auth.referral_code || "", referral_count: auth.referral_count || 0, referral_bonus_days: auth.referral_bonus_days || 0,
           gemini_connected: isAdmin ? Boolean(GEMINI_API_KEY) : undefined,
