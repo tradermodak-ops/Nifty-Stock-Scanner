@@ -1,4 +1,4 @@
-// MoneyFlow Portal v24.0 — Governance, Referrals, Support Inbox, Audit Log, Downtime Watchdog & Verified Stats
+// MoneyFlow Portal v24.1 — Live 5s Sector % Indices, 1m Live 100% Total Option Chain PCR, ΔPCR & ATM PCR
 // Upgrades in v22.7:
 //   - Dedicated `data` Branch Persistence (DATA_BRANCH="data") -> Zero Vercel rebuilds from auto-scans or user activity!
 //   - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
@@ -144,7 +144,30 @@ const SYM_ALIASES = {
 const YF_MAP = {
   "NIFTY 50":"^NSEI","BANK NIFTY":"^NSEBANK","FIN NIFTY":"NIFTY_FIN_SERVICE.NS","MIDCAP NIFTY":"NIFTY_MID_SELECT.NS",
   "SENSEX":"^BSESN","INDIA VIX":"^INDIAVIX","NIFTY IT":"^CNXIT","NIFTY PHARMA":"^CNXPHARMA","NIFTY AUTO":"^CNXAUTO",
-  "NIFTY METAL":"^CNXMETAL","NIFTY FMCG":"^CNXFMCG","NIFTY ENERGY":"^CNXENERGY","NIFTY PSU BANK":"^CNXPSUBANK","NIFTY REALTY":"^CNXREALTY"
+  "NIFTY METAL":"^CNXMETAL","NIFTY FMCG":"^CNXFMCG","NIFTY ENERGY":"^CNXENERGY","NIFTY PSU BANK":"^CNXPSUBANK","NIFTY REALTY":"^CNXREALTY",
+  "NIFTY INFRA":"^CNXINFRA","NIFTY CONSUMPTION":"^CNXCONSUM"
+};
+
+const FALLBACK_INDEX_KEYS = {
+  "NIFTY 50":          "NSE_INDEX|Nifty 50",
+  "BANK NIFTY":        "NSE_INDEX|Nifty Bank",
+  "FIN NIFTY":         "NSE_INDEX|Nifty Fin Service",
+  "MIDCAP NIFTY":      "NSE_INDEX|NIFTY MID SELECT",
+  "SENSEX":            "BSE_INDEX|SENSEX",
+  "INDIA VIX":         "NSE_INDEX|India VIX",
+  "NIFTY PVT BANK":    "NSE_INDEX|Nifty Pvt Bank",
+  "NIFTY PSU BANK":    "NSE_INDEX|Nifty PSU Bank",
+  "NIFTY IT":          "NSE_INDEX|Nifty IT",
+  "NIFTY AUTO":        "NSE_INDEX|Nifty Auto",
+  "NIFTY PHARMA":      "NSE_INDEX|Nifty Pharma",
+  "NIFTY METAL":       "NSE_INDEX|Nifty Metal",
+  "NIFTY FMCG":        "NSE_INDEX|Nifty FMCG",
+  "NIFTY ENERGY":      "NSE_INDEX|Nifty Energy",
+  "NIFTY OIL & GAS":   "NSE_INDEX|Nifty Oil and Gas",
+  "NIFTY INFRA":       "NSE_INDEX|Nifty Infra",
+  "NIFTY CONSR DURBL": "NSE_INDEX|Nifty Con Durables",
+  "NIFTY REALTY":      "NSE_INDEX|Nifty Realty",
+  "NIFTY CONSUMPTION": "NSE_INDEX|Nifty Consumption"
 };
 
 let cachedToken      = { token: null, meta: {}, ts: 0 };
@@ -502,7 +525,7 @@ function decryptUpstoxVault(encStr) {
 
 // ==================== GITHUB PERSISTENCE (DATA BRANCH + SAFE 404 / 409 / >1MB RAW) ====================
 function ghHdr(extra = {}) {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.0", ...extra };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.1", ...extra };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -1013,9 +1036,37 @@ async function upQuotesFull(keys, tok) {
   }
   return out;
 }
+function calcMaxPainJs(rows) {
+  if (!rows || !rows.length) return 0;
+  let best = rows[0].strike, minPain = Infinity;
+  for (let i = 0; i < rows.length; i++) {
+    const cand = rows[i].strike;
+    let pain = 0;
+    for (let j = 0; j < rows.length; j++) {
+      const r = rows[j];
+      if (cand > r.strike) pain += (cand - r.strike) * r.ce_oi;
+      else if (cand < r.strike) pain += (r.strike - cand) * r.pe_oi;
+    }
+    if (pain < minPain) { minPain = pain; best = cand; }
+  }
+  return best;
+}
+async function fetchUpstoxOptionChainFull(ukey, exp, tok) {
+  if (!ukey || !exp || !tok) return null;
+  try {
+    const r = await fetch(
+      `https://api.upstox.com/v2/option/chain?instrument_key=${encodeURIComponent(ukey)}&expiry_date=${encodeURIComponent(exp)}`,
+      { headers: { Accept: "application/json", Authorization: `Bearer ${tok}` } }
+    );
+    if (!r.ok) return null;
+    const j = await r.json();
+    return Array.isArray(j?.data) && j.data.length ? j.data : null;
+  } catch (e) { return null; }
+}
 async function fetchLiveOptionChains1m(tok, force = false) {
   const todayIso = istTodayIso();
-  if (liveOiPeaks.date_iso !== todayIso) liveOiPeaks = { date_iso: todayIso, peaks: {} };
+  if (liveOiPeaks.date_iso !== todayIso) liveOiPeaks = { date_iso: todayIso, peaks: {}, openPcr: {} };
+  if (!liveOiPeaks.openPcr) liveOiPeaks.openPcr = {};
   if (!force && cachedLiveOi.data && cachedLiveOi.date_iso === todayIso && (Date.now() - cachedLiveOi.ts) < 50000) {
     return { ok: true, option_chain_bias: cachedLiveOi.data, updated_at_ist: cachedLiveOi.updated_at_ist, source: "Upstox 1m Cache", cached: true };
   }
@@ -1023,81 +1074,202 @@ async function fetchLiveOptionChains1m(tok, force = false) {
   if (!baseOc || typeof baseOc !== "object" || !Object.keys(baseOc).length) return { ok: false, error: "Base option chain not ready." };
   if (!tok) return { ok: true, option_chain_bias: baseOc, updated_at_ist: baseData.updated_at_ist || istNow().short, source: "Snapshot", cached: true };
 
-  const ikeys = [], ikMap = baseData.instrument_keys || {};
-  for (const [sym, oc] of Object.entries(baseOc)) {
-    if (!oc || !Array.isArray(oc.strikes)) continue;
-    const spotKey = oc.spot_ikey || ikMap[sym]; if (spotKey) ikeys.push(spotKey);
-    for (const st of oc.strikes) { if (st.ce_ikey) ikeys.push(st.ce_ikey); if (st.pe_ikey) ikeys.push(st.pe_ikey); }
-  }
-  if (!ikeys.length) return { ok: true, option_chain_bias: baseOc, updated_at_ist: baseData.updated_at_ist || istNow().short, source: "Snapshot", cached: true };
+  const ikMap = baseData.instrument_keys || {}, tsIst = istNow().short, updated = {};
+  const entries = Object.entries(baseOc).filter(([, oc]) => oc && typeof oc === "object");
 
-  const qmap = await upQuotesFull(ikeys, tok), tsIst = istNow().short, updated = {};
-  for (const [sym, oc] of Object.entries(baseOc)) {
-    if (!oc || !Array.isArray(oc.strikes)) continue;
-    const sq = (oc.spot_ikey || ikMap[sym]) ? qmap[oc.spot_ikey || ikMap[sym]] : null;
-    const spot = (sq && sq.ltp > 0) ? +sq.ltp.toFixed(2) : Number(oc.spot || 0);
-    let ceOiTot = 0, peOiTot = 0, ceChgTot = 0, peChgTot = 0;
+  // Step 1: Parallel full-chain fetch from Upstox Option Chain API for 100% broker-accurate Total PCR every 1m
+  const fullResults = await Promise.all(entries.map(async ([sym, oc]) => {
+    const spotKey = oc.spot_ikey || ikMap[sym] || FALLBACK_INDEX_KEYS[sym] || "";
+    const rows = (spotKey && oc.expiry) ? await fetchUpstoxOptionChainFull(spotKey, oc.expiry, tok) : null;
+    return [sym, oc, spotKey, rows];
+  }));
 
-    const nextStrikes = oc.strikes.map(st => {
-      const cq = st.ce_ikey ? qmap[st.ce_ikey] : null, pq = st.pe_ikey ? qmap[st.pe_ikey] : null;
-      const oldCeOi = Number(st.ce_oi || 0), oldPeOi = Number(st.pe_oi || 0);
-      const ceOi = (cq && cq.oi >= 0 && (cq.oi > 0 || cq.ltp > 0)) ? cq.oi : oldCeOi;
-      const peOi = (pq && pq.oi >= 0 && (pq.oi > 0 || pq.ltp > 0)) ? pq.oi : oldPeOi;
-      const ceLtp = (cq && cq.ltp > 0) ? +cq.ltp.toFixed(2) : Number(st.ce_ltp || 0);
-      const peLtp = (pq && pq.ltp > 0) ? +pq.ltp.toFixed(2) : Number(st.pe_ltp || 0);
-      const cePrev = (st.ce_prev_oi != null) ? Number(st.ce_prev_oi) : (oldCeOi - Number(st.ce_chg || 0));
-      const pePrev = (st.pe_prev_oi != null) ? Number(st.pe_prev_oi) : (oldPeOi - Number(st.pe_chg || 0));
-      const ceChg = Math.round(ceOi - cePrev), peChg = Math.round(peOi - pePrev);
-      const ceOpen = Number(st.ce_open_oi != null ? st.ce_open_oi : (oldCeOi || ceOi));
-      const peOpen = Number(st.pe_open_oi != null ? st.pe_open_oi : (oldPeOi || peOi));
-      const cePkKey = `${sym}|${st.strike}|CE`, pePkKey = `${sym}|${st.strike}|PE`;
-      const cePeak = Math.max(Number(st.ce_peak_oi || 0), Number(liveOiPeaks.peaks[cePkKey] || 0), ceOi, ceOpen, Number(cq?.oi_day_high || 0));
-      const pePeak = Math.max(Number(st.pe_peak_oi || 0), Number(liveOiPeaks.peaks[pePkKey] || 0), peOi, peOpen, Number(pq?.oi_day_high || 0));
-      liveOiPeaks.peaks[cePkKey] = cePeak; liveOiPeaks.peaks[pePkKey] = pePeak;
-      ceOiTot += ceOi; peOiTot += peOi; ceChgTot += ceChg; peChgTot += peChg;
-      return {
-        ...st,
-        ce_ltp: ceLtp, ce_oi: Math.round(ceOi), ce_chg: ceChg, ce_prev_oi: Math.round(cePrev),
-        ce_open_oi: Math.round(ceOpen), ce_peak_oi: Math.round(cePeak), ce_fade_pct: cePeak > 0 ? +(((cePeak - ceOi) / cePeak) * 100).toFixed(1) : 0,
-        pe_ltp: peLtp, pe_oi: Math.round(peOi), pe_chg: peChg, pe_prev_oi: Math.round(pePrev),
-        pe_open_oi: Math.round(peOpen), pe_peak_oi: Math.round(pePeak), pe_fade_pct: pePeak > 0 ? +(((pePeak - peOi) / pePeak) * 100).toFixed(1) : 0
-      };
-    });
-
-    let atmStrike = oc.atm_strike;
-    if (spot > 0 && nextStrikes.length) {
-      let bestDist = Infinity;
-      for (const s of nextStrikes) { const d = Math.abs(s.strike - spot); if (d < bestDist) { bestDist = d; atmStrike = s.strike; } }
-      nextStrikes.forEach(s => { s.is_atm = (s.strike === atmStrike); });
+  const fallbackList = [], fallbackKeys = [];
+  for (const [sym, oc, spotKey, rows] of fullResults) {
+    if (!rows || !rows.length) {
+      fallbackList.push([sym, oc, spotKey]);
+      if (spotKey) fallbackKeys.push(spotKey);
+      for (const st of (oc.strikes || [])) { if (st.ce_ikey) fallbackKeys.push(st.ce_ikey); if (st.pe_ikey) fallbackKeys.push(st.pe_ikey); }
+      continue;
     }
-    const supRow = nextStrikes.reduce((a, b) => (b.pe_oi > (a?.pe_oi ?? -1) ? b : a), nextStrikes[0]);
-    const resRow = nextStrikes.reduce((a, b) => (b.ce_oi > (a?.ce_oi ?? -1) ? b : a), nextStrikes[0]);
-    const resPeakRow = nextStrikes.reduce((a, b) => (b.ce_peak_oi > (a?.ce_peak_oi ?? -1) ? b : a), nextStrikes[0]);
-    const supPeakRow = nextStrikes.reduce((a, b) => (b.pe_peak_oi > (a?.pe_peak_oi ?? -1) ? b : a), nextStrikes[0]);
+
+    const oldMap = {};
+    for (const s of (oc.strikes || [])) oldMap[String(s.strike)] = s;
+
+    let spot = Number(rows[0]?.underlying_spot_price || oc.spot || 0);
+    let allCeOi = 0, allPeOi = 0, allCeChg = 0, allPeChg = 0;
+    const parsed = [];
+
+    for (const it of rows) {
+      const strike = Number(it.strike_price || 0);
+      if (!strike) continue;
+      if (spot <= 0 && it.underlying_spot_price) spot = Number(it.underlying_spot_price);
+      const co = it.call_options || {}, po = it.put_options || {};
+      const cm = co.market_data || {}, cg = co.option_greeks || {};
+      const pm = po.market_data || {}, pg = po.option_greeks || {};
+      const ceOi = Number(cm.oi || 0), peOi = Number(pm.oi || 0);
+      const cePrev = cm.prev_oi != null ? Number(cm.prev_oi) : ceOi;
+      const pePrev = pm.prev_oi != null ? Number(pm.prev_oi) : peOi;
+      const ceChg = Math.round(ceOi - cePrev), peChg = Math.round(peOi - pePrev);
+      const dispK = Number.isInteger(strike) ? strike : +strike.toFixed(2);
+      const oldSt = oldMap[String(dispK)] || null;
+      const ceOpen = Number(oldSt?.ce_open_oi != null ? oldSt.ce_open_oi : ceOi);
+      const peOpen = Number(oldSt?.pe_open_oi != null ? oldSt.pe_open_oi : peOi);
+      const cePkKey = `${sym}|${dispK}|CE`, pePkKey = `${sym}|${dispK}|PE`;
+      const cePeak = Math.max(Number(oldSt?.ce_peak_oi || 0), Number(liveOiPeaks.peaks[cePkKey] || 0), ceOi, ceOpen, Number(cm.oi_day_high || 0));
+      const pePeak = Math.max(Number(oldSt?.pe_peak_oi || 0), Number(liveOiPeaks.peaks[pePkKey] || 0), peOi, peOpen, Number(pm.oi_day_high || 0));
+      liveOiPeaks.peaks[cePkKey] = cePeak; liveOiPeaks.peaks[pePkKey] = pePeak;
+
+      allCeOi += ceOi; allPeOi += peOi; allCeChg += ceChg; allPeChg += peChg;
+      parsed.push({
+        strike: dispK, is_atm: false,
+        ce_ikey: String(co.instrument_key || oldSt?.ce_ikey || ""),
+        pe_ikey: String(po.instrument_key || oldSt?.pe_ikey || ""),
+        ce_ltp: +Number(cm.ltp || 0).toFixed(2), pe_ltp: +Number(pm.ltp || 0).toFixed(2),
+        ce_oi: Math.round(ceOi), ce_prev_oi: Math.round(cePrev), ce_chg: ceChg,
+        ce_open_oi: Math.round(ceOpen), ce_peak_oi: Math.round(cePeak), ce_fade_pct: cePeak > 0 ? +(((cePeak - ceOi) / cePeak) * 100).toFixed(1) : 0,
+        ce_delta: cg.delta != null && cg.delta !== "" ? +Number(cg.delta).toFixed(2) : null,
+        ce_iv: cg.iv != null && cg.iv !== "" ? +Number(cg.iv).toFixed(1) : null,
+        pe_oi: Math.round(peOi), pe_prev_oi: Math.round(pePrev), pe_chg: peChg,
+        pe_open_oi: Math.round(peOpen), pe_peak_oi: Math.round(pePeak), pe_fade_pct: pePeak > 0 ? +(((pePeak - peOi) / pePeak) * 100).toFixed(1) : 0,
+        pe_delta: pg.delta != null && pg.delta !== "" ? +Number(pg.delta).toFixed(2) : null,
+        pe_iv: pg.iv != null && pg.iv !== "" ? +Number(pg.iv).toFixed(1) : null
+      });
+    }
+
+    if (!parsed.length) { updated[sym] = oc; continue; }
+    parsed.sort((a, b) => a.strike - b.strike);
+    let atmIdx = 0, bestDist = Infinity;
+    for (let i = 0; i < parsed.length; i++) {
+      const d = Math.abs(parsed[i].strike - spot);
+      if (d < bestDist) { bestDist = d; atmIdx = i; }
+    }
+    parsed[atmIdx].is_atm = true;
+    const atmStrike = parsed[atmIdx].strike;
+    const win = parsed.slice(Math.max(0, atmIdx - 5), Math.min(parsed.length, atmIdx + 6));
+    const winCeOi = win.reduce((a, r) => a + r.ce_oi, 0);
+    const winPeOi = win.reduce((a, r) => a + r.pe_oi, 0);
+
+    const totalPcr = allCeOi > 0 ? +(allPeOi / allCeOi).toFixed(2) : 1.0;
+    const atmPcr = winCeOi > 0 ? +(winPeOi / winCeOi).toFixed(2) : totalPcr;
+    if (!liveOiPeaks.openPcr[sym]) liveOiPeaks.openPcr[sym] = Number(oc.open_pcr || totalPcr);
+    const openPcr = Number(oc.open_pcr || liveOiPeaks.openPcr[sym] || totalPcr);
+    const pcrChg = +(totalPcr - openPcr).toFixed(2);
+
+    const maxPain = calcMaxPainJs(parsed) || Number(oc.max_pain || atmStrike);
+    const openMp = Number(oc.open_max_pain || maxPain);
+    const mpShift = openMp > 0 ? +(maxPain - openMp).toFixed(2) : 0;
+
+    const atmRow = parsed[atmIdx];
+    const ivs = [atmRow.ce_iv, atmRow.pe_iv].filter(v => v != null && v > 0);
+    const atmIv = ivs.length ? +(ivs.reduce((a, b) => a + b, 0) / ivs.length).toFixed(1) : (oc.atm_iv ?? null);
+    const openIv = oc.open_atm_iv ?? atmIv;
+    const atmIvChgPct = (atmIv != null && openIv && openIv > 0) ? +(((atmIv - openIv) / openIv) * 100).toFixed(1) : (oc.atm_iv_chg_pct ?? null);
+    const ivAlert = atmIvChgPct != null && atmIvChgPct >= 12 ? "IV_SPIKE" : (atmIvChgPct != null && atmIvChgPct <= -12 ? "IV_CRUSH" : "");
+
+    const supRow = win.reduce((a, b) => (b.pe_oi > (a?.pe_oi ?? -1) ? b : a), win[0]);
+    const resRow = win.reduce((a, b) => (b.ce_oi > (a?.ce_oi ?? -1) ? b : a), win[0]);
+    const resPeakRow = win.reduce((a, b) => (b.ce_peak_oi > (a?.ce_peak_oi ?? -1) ? b : a), win[0]);
+    const supPeakRow = win.reduce((a, b) => (b.pe_peak_oi > (a?.pe_peak_oi ?? -1) ? b : a), win[0]);
     const callUnwind = Boolean(resPeakRow && resPeakRow.ce_peak_oi > 0 && resPeakRow.ce_fade_pct >= 15);
     const putUnwind  = Boolean(supPeakRow && supPeakRow.pe_peak_oi > 0 && supPeakRow.pe_fade_pct >= 15);
     let trapAlert = "", trapNote = "";
     if (callUnwind && (!putUnwind || resPeakRow.ce_fade_pct >= supPeakRow.pe_fade_pct)) { trapAlert = "CALL_UNWINDING"; trapNote = `${resPeakRow.strike} CE -${resPeakRow.ce_fade_pct}% from Peak`; }
     else if (putUnwind) { trapAlert = "PUT_UNWINDING"; trapNote = `${supPeakRow.strike} PE -${supPeakRow.pe_fade_pct}% from Peak`; }
-    const pcr = ceOiTot > 0 ? +(peOiTot / ceOiTot).toFixed(2) : 1.0;
 
-    // Sign-safe OI change bias calculation
-    const peStrong = peChgTot > 0 && (ceChgTot <= 0 || peChgTot > ceChgTot * 1.25);
-    const ceStrong = ceChgTot > 0 && (peChgTot <= 0 || ceChgTot > peChgTot * 1.25);
+    const peStrong = allPeChg > 0 && (allCeChg <= 0 || allPeChg > allCeChg * 1.25);
+    const ceStrong = allCeChg > 0 && (allPeChg <= 0 || allCeChg > allPeChg * 1.25);
     let bias = "NEUTRAL";
-    if (trapAlert === "CALL_UNWINDING" || (pcr >= 1.15 && peChgTot >= ceChgTot) || (peStrong && pcr >= 0.90)) bias = "BULLISH";
-    else if (trapAlert === "PUT_UNWINDING" || (pcr <= 0.85 && ceChgTot >= peChgTot) || (ceStrong && pcr <= 1.10)) bias = "BEARISH";
+    if (trapAlert === "CALL_UNWINDING" || (totalPcr >= 1.15 && allPeChg >= allCeChg) || (peStrong && totalPcr >= 0.90)) bias = "BULLISH";
+    else if (trapAlert === "PUT_UNWINDING" || (totalPcr <= 0.85 && allCeChg >= allPeChg) || (ceStrong && totalPcr <= 1.10)) bias = "BEARISH";
 
     updated[sym] = {
-      ...oc, spot, atm_strike: atmStrike, pcr, ce_oi_total: Math.round(ceOiTot), pe_oi_total: Math.round(peOiTot),
-      ce_oi_chg_total: Math.round(ceChgTot), pe_oi_chg_total: Math.round(peChgTot), bias,
+      ...oc, spot: +spot.toFixed(2), atm_strike: atmStrike,
+      pcr: totalPcr, total_pcr: totalPcr, atm_pcr: atmPcr, open_pcr: +openPcr.toFixed(2), pcr_chg: pcrChg, total_strikes: parsed.length,
+      max_pain: maxPain, open_max_pain: openMp, max_pain_shift: Number.isInteger(mpShift) ? mpShift : +mpShift.toFixed(2),
+      atm_iv: atmIv, open_atm_iv: openIv, atm_iv_chg_pct: atmIvChgPct, iv_alert: ivAlert,
+      ce_oi_total: Math.round(allCeOi), pe_oi_total: Math.round(allPeOi),
+      ce_oi_chg_total: Math.round(allCeChg), pe_oi_chg_total: Math.round(allPeChg), bias,
       support_strike: supRow?.strike ?? atmStrike, support_oi: supRow?.pe_oi ?? 0, support_open_oi: supRow?.pe_open_oi ?? 0, support_peak_oi: supRow?.pe_peak_oi ?? 0, support_fade_pct: supRow?.pe_fade_pct ?? 0,
       resistance_strike: resRow?.strike ?? atmStrike, resistance_oi: resRow?.ce_oi ?? 0, resistance_open_oi: resRow?.ce_open_oi ?? 0, resistance_peak_oi: resRow?.ce_peak_oi ?? 0, resistance_fade_pct: resRow?.ce_fade_pct ?? 0,
-      call_unwinding: callUnwind, put_unwinding: putUnwind, trap_alert: trapAlert, trap_note: trapNote, timestamp_ist: tsIst, strikes: nextStrikes
+      call_unwinding: callUnwind, put_unwinding: putUnwind, trap_alert: trapAlert, trap_note: trapNote, timestamp_ist: tsIst, strikes: win
     };
   }
+
+  // Step 2: Quote fallback for contracts whose full chain endpoint returned empty (e.g. some MCX commodities)
+  if (fallbackList.length && fallbackKeys.length) {
+    const qmap = await upQuotesFull(fallbackKeys, tok);
+    for (const [sym, oc, spotKey] of fallbackList) {
+      if (!Array.isArray(oc.strikes)) { updated[sym] = oc; continue; }
+      const sq = spotKey ? qmap[spotKey] : null;
+      const spot = (sq && sq.ltp > 0) ? +sq.ltp.toFixed(2) : Number(oc.spot || 0);
+      let ceOiTot = 0, peOiTot = 0, ceChgTot = 0, peChgTot = 0;
+
+      const nextStrikes = oc.strikes.map(st => {
+        const cq = st.ce_ikey ? qmap[st.ce_ikey] : null, pq = st.pe_ikey ? qmap[st.pe_ikey] : null;
+        const oldCeOi = Number(st.ce_oi || 0), oldPeOi = Number(st.pe_oi || 0);
+        const ceOi = (cq && cq.oi >= 0 && (cq.oi > 0 || cq.ltp > 0)) ? cq.oi : oldCeOi;
+        const peOi = (pq && pq.oi >= 0 && (pq.oi > 0 || pq.ltp > 0)) ? pq.oi : oldPeOi;
+        const ceLtp = (cq && cq.ltp > 0) ? +cq.ltp.toFixed(2) : Number(st.ce_ltp || 0);
+        const peLtp = (pq && pq.ltp > 0) ? +pq.ltp.toFixed(2) : Number(st.pe_ltp || 0);
+        const cePrev = (st.ce_prev_oi != null) ? Number(st.ce_prev_oi) : (oldCeOi - Number(st.ce_chg || 0));
+        const pePrev = (st.pe_prev_oi != null) ? Number(st.pe_prev_oi) : (oldPeOi - Number(st.pe_chg || 0));
+        const ceChg = Math.round(ceOi - cePrev), peChg = Math.round(peOi - pePrev);
+        const ceOpen = Number(st.ce_open_oi != null ? st.ce_open_oi : (oldCeOi || ceOi));
+        const peOpen = Number(st.pe_open_oi != null ? st.pe_open_oi : (oldPeOi || peOi));
+        const cePkKey = `${sym}|${st.strike}|CE`, pePkKey = `${sym}|${st.strike}|PE`;
+        const cePeak = Math.max(Number(st.ce_peak_oi || 0), Number(liveOiPeaks.peaks[cePkKey] || 0), ceOi, ceOpen, Number(cq?.oi_day_high || 0));
+        const pePeak = Math.max(Number(st.pe_peak_oi || 0), Number(liveOiPeaks.peaks[pePkKey] || 0), peOi, peOpen, Number(pq?.oi_day_high || 0));
+        liveOiPeaks.peaks[cePkKey] = cePeak; liveOiPeaks.peaks[pePkKey] = pePeak;
+        ceOiTot += ceOi; peOiTot += peOi; ceChgTot += ceChg; peChgTot += peChg;
+        return {
+          ...st,
+          ce_ltp: ceLtp, ce_oi: Math.round(ceOi), ce_chg: ceChg, ce_prev_oi: Math.round(cePrev),
+          ce_open_oi: Math.round(ceOpen), ce_peak_oi: Math.round(cePeak), ce_fade_pct: cePeak > 0 ? +(((cePeak - ceOi) / cePeak) * 100).toFixed(1) : 0,
+          pe_ltp: peLtp, pe_oi: Math.round(peOi), pe_chg: peChg, pe_prev_oi: Math.round(pePrev),
+          pe_open_oi: Math.round(peOpen), pe_peak_oi: Math.round(pePeak), pe_fade_pct: pePeak > 0 ? +(((pePeak - peOi) / pePeak) * 100).toFixed(1) : 0
+        };
+      });
+
+      let atmStrike = oc.atm_strike;
+      if (spot > 0 && nextStrikes.length) {
+        let bestDist = Infinity;
+        for (const s of nextStrikes) { const d = Math.abs(s.strike - spot); if (d < bestDist) { bestDist = d; atmStrike = s.strike; } }
+        nextStrikes.forEach(s => { s.is_atm = (s.strike === atmStrike); });
+      }
+      const supRow = nextStrikes.reduce((a, b) => (b.pe_oi > (a?.pe_oi ?? -1) ? b : a), nextStrikes[0]);
+      const resRow = nextStrikes.reduce((a, b) => (b.ce_oi > (a?.ce_oi ?? -1) ? b : a), nextStrikes[0]);
+      const resPeakRow = nextStrikes.reduce((a, b) => (b.ce_peak_oi > (a?.ce_peak_oi ?? -1) ? b : a), nextStrikes[0]);
+      const supPeakRow = nextStrikes.reduce((a, b) => (b.pe_peak_oi > (a?.pe_peak_oi ?? -1) ? b : a), nextStrikes[0]);
+      const callUnwind = Boolean(resPeakRow && resPeakRow.ce_peak_oi > 0 && resPeakRow.ce_fade_pct >= 15);
+      const putUnwind  = Boolean(supPeakRow && supPeakRow.pe_peak_oi > 0 && supPeakRow.pe_fade_pct >= 15);
+      let trapAlert = "", trapNote = "";
+      if (callUnwind && (!putUnwind || resPeakRow.ce_fade_pct >= supPeakRow.pe_fade_pct)) { trapAlert = "CALL_UNWINDING"; trapNote = `${resPeakRow.strike} CE -${resPeakRow.ce_fade_pct}% from Peak`; }
+      else if (putUnwind) { trapAlert = "PUT_UNWINDING"; trapNote = `${supPeakRow.strike} PE -${supPeakRow.pe_fade_pct}% from Peak`; }
+      const atmPcr = ceOiTot > 0 ? +(peOiTot / ceOiTot).toFixed(2) : 1.0;
+      const totalPcr = oc.total_pcr != null && Number(oc.total_strikes || 0) > nextStrikes.length ? Number(oc.total_pcr) : atmPcr;
+      const openPcr = Number(oc.open_pcr || totalPcr);
+      const pcrChg = +(totalPcr - openPcr).toFixed(2);
+
+      const peStrong = peChgTot > 0 && (ceChgTot <= 0 || peChgTot > ceChgTot * 1.25);
+      const ceStrong = ceChgTot > 0 && (peChgTot <= 0 || ceChgTot > peChgTot * 1.25);
+      let bias = "NEUTRAL";
+      if (trapAlert === "CALL_UNWINDING" || (totalPcr >= 1.15 && peChgTot >= ceChgTot) || (peStrong && totalPcr >= 0.90)) bias = "BULLISH";
+      else if (trapAlert === "PUT_UNWINDING" || (totalPcr <= 0.85 && ceChgTot >= peChgTot) || (ceStrong && totalPcr <= 1.10)) bias = "BEARISH";
+
+      updated[sym] = {
+        ...oc, spot, atm_strike: atmStrike, pcr: totalPcr, total_pcr: totalPcr, atm_pcr: atmPcr, open_pcr: +openPcr.toFixed(2), pcr_chg: pcrChg,
+        ce_oi_total: Math.round(ceOiTot), pe_oi_total: Math.round(peOiTot),
+        ce_oi_chg_total: Math.round(ceChgTot), pe_oi_chg_total: Math.round(peChgTot), bias,
+        support_strike: supRow?.strike ?? atmStrike, support_oi: supRow?.pe_oi ?? 0, support_open_oi: supRow?.pe_open_oi ?? 0, support_peak_oi: supRow?.pe_peak_oi ?? 0, support_fade_pct: supRow?.pe_fade_pct ?? 0,
+        resistance_strike: resRow?.strike ?? atmStrike, resistance_oi: resRow?.ce_oi ?? 0, resistance_open_oi: resRow?.ce_open_oi ?? 0, resistance_peak_oi: resRow?.ce_peak_oi ?? 0, resistance_fade_pct: resRow?.ce_fade_pct ?? 0,
+        call_unwinding: callUnwind, put_unwinding: putUnwind, trap_alert: trapAlert, trap_note: trapNote, timestamp_ist: tsIst, strikes: nextStrikes
+      };
+    }
+  }
+
   cachedLiveOi = { data: updated, ts: Date.now(), date_iso: todayIso, updated_at_ist: tsIst };
-  return { ok: true, option_chain_bias: updated, updated_at_ist: tsIst, source: "Upstox Live 1m", cached: false };
+  return { ok: true, option_chain_bias: updated, updated_at_ist: tsIst, source: "Upstox Live 1m Full Chain", cached: false };
 }
 
 async function yfQuotes(syms) {
@@ -1977,7 +2149,7 @@ module.exports = async (req, res) => {
         ]);
         const bundle = {
           exported_at_ist: istNow().display,
-          version: "24.0",
+          version: "24.1",
           portal_users: safeJsonParse(uGot.text, []),
           portal_config: safeJsonParse(cGot.text, {}),
           signup_requests: safeJsonParse(rGot.text, []),
@@ -2125,7 +2297,7 @@ module.exports = async (req, res) => {
         for (const p of pairs) {
           if (!p.key) {
             const al = resolveSymAlias(p.sym);
-            p.key = ikMap[p.sym] || ikMap[al] || "";
+            p.key = ikMap[p.sym] || ikMap[al] || FALLBACK_INDEX_KEYS[p.sym] || FALLBACK_INDEX_KEYS[al] || "";
           }
         }
         const q = {}; let src = "Yahoo Finance";
