@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MoneyFlow 3D Portal v24.0 — Gap/ORB Radar, Max Pain Shift, IV Spike, Watchdog & Auto-Backup Engine
+MoneyFlow 3D Portal v24.1 — Live 5s Sector % Indices, 100% Total Option Chain PCR, Intraday ΔPCR & ATM PCR
 Upgrades in v22.7:
 - CLI synced with auto_scan.yml (`--mode scan_5m|scan_1h_nse`, `--force`)
 - Market-hours guard (skips off-hours runs; MCX evening runs skip NSE equity fetches)
@@ -50,7 +50,7 @@ except Exception:
     Fernet = None
 
 # ==================== CONSTANTS & PATHS ====================
-VERSION = "24.0"
+VERSION = "24.1"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TG_TOKEN         = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -248,6 +248,24 @@ MAJOR_INDICES = {
     "NIFTY ENERGY":   {"ikey": "NSE_INDEX|Nifty Energy",      "yf": "^CNXENERGY",           "oc": False},
     "NIFTY PSU BANK": {"ikey": "NSE_INDEX|Nifty PSU Bank",    "yf": "^CNXPSUBANK",          "oc": False},
     "NIFTY REALTY":   {"ikey": "NSE_INDEX|Nifty Realty",      "yf": "^CNXREALTY",           "oc": False},
+}
+
+# Official NSE Sectoral Indices mapped to Portal Sectors (auto-verified against Upstox NSE.json.gz)
+SECTOR_INDEX_DEFAULTS = {
+    "Private Bank":          {"sym": "NIFTY PVT BANK",    "ikey": "NSE_INDEX|Nifty Pvt Bank",        "match": ["pvt bank", "private bank"]},
+    "PSU Bank":              {"sym": "NIFTY PSU BANK",    "ikey": "NSE_INDEX|Nifty PSU Bank",        "match": ["psu bank"]},
+    "Financial Services":    {"sym": "FIN NIFTY",         "ikey": "NSE_INDEX|Nifty Fin Service",     "match": ["fin service", "financial service"]},
+    "IT":                    {"sym": "NIFTY IT",          "ikey": "NSE_INDEX|Nifty IT",              "match": ["nifty it"]},
+    "Auto":                  {"sym": "NIFTY AUTO",        "ikey": "NSE_INDEX|Nifty Auto",            "match": ["nifty auto"]},
+    "Pharma & Health":       {"sym": "NIFTY PHARMA",      "ikey": "NSE_INDEX|Nifty Pharma",          "match": ["nifty pharma"]},
+    "Metal & Mining":        {"sym": "NIFTY METAL",       "ikey": "NSE_INDEX|Nifty Metal",           "match": ["nifty metal"]},
+    "FMCG":                  {"sym": "NIFTY FMCG",        "ikey": "NSE_INDEX|Nifty FMCG",            "match": ["nifty fmcg"]},
+    "Energy & Power":        {"sym": "NIFTY ENERGY",      "ikey": "NSE_INDEX|Nifty Energy",          "match": ["nifty energy"]},
+    "Oil & Gas":             {"sym": "NIFTY OIL & GAS",   "ikey": "NSE_INDEX|Nifty Oil and Gas",     "match": ["oil and gas", "oil & gas"]},
+    "Infra & Capital Goods": {"sym": "NIFTY INFRA",       "ikey": "NSE_INDEX|Nifty Infra",           "match": ["nifty infra"]},
+    "Consumer Durables":     {"sym": "NIFTY CONSR DURBL", "ikey": "NSE_INDEX|Nifty Con Durables",    "match": ["consumer durable", "con durables", "consr durbl"]},
+    "Realty":                {"sym": "NIFTY REALTY",      "ikey": "NSE_INDEX|Nifty Realty",          "match": ["nifty realty"]},
+    "Consumer & Retail":     {"sym": "NIFTY CONSUMPTION", "ikey": "NSE_INDEX|Nifty Consumption",     "match": ["consumption"]},
 }
 
 MCX_TARGETS = [
@@ -526,9 +544,11 @@ def _record_err(health, msg):
 # ==================== UPSTOX MASTER & CANDLE FETCHERS ====================
 def load_upstox_instruments(token, health, force_refresh=False):
     nse_eq, nse_fut, mcx_fut, fno_symbols = {}, {}, {}, set()
-    oc_expiries, mcx_opt_underlyings, mcx_opt_contracts = {}, {}, {}
+    oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys = {}, {}, {}, {}
+    for _sec, _meta in SECTOR_INDEX_DEFAULTS.items():
+        sec_idx_keys[_meta["sym"]] = _meta["ikey"]
     if not token:
-        return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts
+        return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys
 
     today_dt = now_ist()
     today_iso = today_dt.strftime("%Y-%m-%d")
@@ -553,6 +573,7 @@ def load_upstox_instruments(token, health, force_refresh=False):
                 cached.get("oc_expiries") or {},
                 cached.get("mcx_opt_underlyings") or {},
                 cached.get("mcx_opt_contracts") or {},
+                cached.get("sec_idx_keys") or sec_idx_keys,
             )
 
     if health is not None:
@@ -577,11 +598,14 @@ def load_upstox_instruments(token, health, force_refresh=False):
 
     eq_map, fut_candidates, raw_fno, idx_exp = {}, {}, set(), {}
 
+    nse_index_rows = []
     for row in nse_list:
         seg = row.get("segment", "")
         itype = row.get("instrument_type", "")
         tsym = str(row.get("trading_symbol", "")).upper().strip()
         ikey = row.get("instrument_key", "")
+        if seg == "NSE_INDEX" and ikey:
+            nse_index_rows.append((str(row.get("name") or tsym or ikey).lower(), str(tsym).lower(), ikey))
         if seg == "NSE_EQ" and itype == "EQ" and tsym and ikey:
             eq_map[tsym] = ikey
         elif seg == "NSE_FO" and itype == "FUT":
@@ -662,6 +686,27 @@ def load_upstox_instruments(token, health, force_refresh=False):
                 for r in near_opts
             ]
 
+    # Self-heal sectoral index instrument keys directly from Upstox NSE.json.gz
+    for _sec, _meta in SECTOR_INDEX_DEFAULTS.items():
+        _matched_key = None
+        for _pat in _meta["match"]:
+            for _nm, _ts, _ik in nse_index_rows:
+                if _nm == _pat or _ts == _pat or _ik.lower().endswith("|" + _pat):
+                    _matched_key = _ik
+                    break
+            if _matched_key:
+                break
+        if not _matched_key:
+            for _pat in _meta["match"]:
+                for _nm, _ts, _ik in nse_index_rows:
+                    if _pat in _nm or _pat in _ts or _pat in _ik.lower():
+                        _matched_key = _ik
+                        break
+                if _matched_key:
+                    break
+        if _matched_key:
+            sec_idx_keys[_meta["sym"]] = _matched_key
+
     if len(nse_eq) >= 100:
         safe_save_json(INSTRUMENTS_CACHE_FILE, {
             "date_ist": today_iso,
@@ -672,10 +717,11 @@ def load_upstox_instruments(token, health, force_refresh=False):
             "oc_expiries": oc_expiries,
             "mcx_opt_underlyings": mcx_opt_underlyings,
             "mcx_opt_contracts": mcx_opt_contracts,
+            "sec_idx_keys": sec_idx_keys,
         }, compact=True)
-        print(f"[Cache] Saved {INSTRUMENTS_CACHE_FILE} for {today_iso} ({len(nse_eq)} NSE F&O stocks)")
+        print(f"[Cache] Saved {INSTRUMENTS_CACHE_FILE} for {today_iso} ({len(nse_eq)} NSE F&O stocks, {len(sec_idx_keys)} sector indices)")
 
-    return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts
+    return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys
 
 def _candles_to_df(candles):
     if not candles:
@@ -1580,10 +1626,10 @@ def _fetch_mcx_oc_from_quotes(ukey, contracts, hdr, sym_state=None):
         return []
     if spot > 0:
         atm_idx = min(range(len(strikes)), key=lambda i: abs(strikes[i] - spot))
-        win_strikes = set(strikes[max(0, atm_idx - 8): min(len(strikes), atm_idx + 9)])
+        win_strikes = set(strikes[max(0, atm_idx - 20): min(len(strikes), atm_idx + 21)])
     else:
         mid = len(strikes) // 2
-        win_strikes = set(strikes[max(0, mid - 8): min(len(strikes), mid + 9)])
+        win_strikes = set(strikes[max(0, mid - 20): min(len(strikes), mid + 21)])
 
     sel = [c for c in contracts if float(c["strike"]) in win_strikes]
     ikeys = [c["ikey"] for c in sel if c.get("ikey")]
@@ -1750,10 +1796,14 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
         atm_strike = parsed[atm_idx]["strike"]
 
         win = parsed[max(0, atm_idx - 5): min(len(parsed), atm_idx + 6)]
-        ce_oi_tot = sum(r["ce_oi"] for r in win)
-        pe_oi_tot = sum(r["pe_oi"] for r in win)
-        ce_chg_tot = sum(r["ce_chg"] for r in win)
-        pe_chg_tot = sum(r["pe_chg"] for r in win)
+        # Full Option Chain Totals (100% broker-accurate Total PCR across ALL strikes)
+        ce_oi_tot = sum(r["ce_oi"] for r in parsed)
+        pe_oi_tot = sum(r["pe_oi"] for r in parsed)
+        ce_chg_tot = sum(r["ce_chg"] for r in parsed)
+        pe_chg_tot = sum(r["pe_chg"] for r in parsed)
+        # ATM +-5 Window PCR for scalping context
+        win_ce_oi = sum(r["ce_oi"] for r in win)
+        win_pe_oi = sum(r["pe_oi"] for r in win)
 
         sup_row = max(win, key=lambda x: x["pe_oi"])
         res_row = max(win, key=lambda x: x["ce_oi"])
@@ -1761,6 +1811,7 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
         sup_pk_row = max(win, key=lambda x: x["pe_peak_oi"])
 
         pcr = round(pe_oi_tot / ce_oi_tot, 2) if ce_oi_tot > 0 else 1.0
+        atm_pcr = round(win_pe_oi / win_ce_oi, 2) if win_ce_oi > 0 else pcr
         max_pain = calc_max_pain(strike_pain_in)
 
         atm_row_tmp = parsed[atm_idx]
@@ -1768,13 +1819,17 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
         atm_iv = round(sum(ivs) / len(ivs), 1) if ivs else None
         m_rec = meta_data.get(disp)
         if not isinstance(m_rec, dict):
-            m_rec = {"open_max_pain": max_pain, "open_atm_iv": atm_iv}
+            m_rec = {"open_max_pain": max_pain, "open_atm_iv": atm_iv, "open_pcr": pcr}
         else:
             if float(m_rec.get("open_max_pain") or 0) <= 0 and max_pain > 0:
                 m_rec["open_max_pain"] = max_pain
             if m_rec.get("open_atm_iv") is None and atm_iv is not None:
                 m_rec["open_atm_iv"] = atm_iv
+            if m_rec.get("open_pcr") is None and pcr > 0:
+                m_rec["open_pcr"] = pcr
         meta_data[disp] = m_rec
+        open_pcr = float(m_rec.get("open_pcr") or pcr)
+        pcr_chg = round(pcr - open_pcr, 2)
         open_mp = float(m_rec.get("open_max_pain") or max_pain)
         mp_shift = round(max_pain - open_mp, 2) if (max_pain > 0 and open_mp > 0) else 0.0
         open_iv = m_rec.get("open_atm_iv")
@@ -1815,6 +1870,11 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
             "spot": round(spot, 2),
             "atm_strike": atm_strike,
             "pcr": pcr,
+            "total_pcr": pcr,
+            "atm_pcr": atm_pcr,
+            "open_pcr": round(open_pcr, 2),
+            "pcr_chg": pcr_chg,
+            "total_strikes": len(parsed),
             "max_pain": max_pain,
             "open_max_pain": int(open_mp) if float(open_mp).is_integer() else round(open_mp, 2),
             "max_pain_shift": int(mp_shift) if float(mp_shift).is_integer() else mp_shift,
@@ -2504,7 +2564,7 @@ def main():
         return
 
     print(f"[MoneyFlow v{VERSION}] Mode={args.mode} | Source={pref} | Token={'ON' if token else 'OFF'} | NSE={nse_active} | MCX={mcx_active} | Force={args.force}")
-    nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts = load_upstox_instruments(token, health, force_refresh=args.force)
+    nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys = load_upstox_instruments(token, health, force_refresh=args.force)
     if not fno_symbols:
         fno_symbols = set(STOCK_TO_SECTOR.keys()) - EXCLUDED_FNO_TOKENS
 
@@ -2526,6 +2586,10 @@ def main():
     instrument_keys = dict(prev_portal.get("instrument_keys") or {})
     for disp, meta in MAJOR_INDICES.items():
         instrument_keys[disp] = meta["ikey"]
+    for _isym, _ikey in (sec_idx_keys or {}).items():
+        if _isym and _ikey:
+            instrument_keys[_isym] = _ikey
+    sector_index_map = {sec: meta["sym"] for sec, meta in SECTOR_INDEX_DEFAULTS.items()}
     instrument_keys.update(nse_eq)
     instrument_keys.update(nse_fut)
     instrument_keys.update(mcx_fut)
@@ -2570,7 +2634,7 @@ def main():
             "version": VERSION, "ready": True, "updated_at_ist": fmt_ist_full(),
             "updated_ms": int(time.time() * 1000),
             "date_iso": now_dt.strftime("%Y-%m-%d"), "signals_1h": signals_1h,
-            "option_chain_bias": oc_bias, "instrument_keys": instrument_keys,
+            "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "sector_index_map": sector_index_map,
             "mcx_ticker_symbols": [d for d, _ in MCX_TARGETS],
             "ai_brain": ai_brain, "token_status": token_status, "health": health,
         }
@@ -2742,7 +2806,7 @@ def main():
         "moneyflow_history": mf_hist, "sector_flow_history": sec_flow_hist,
         "stock_flows": stock_flows, "top_rvol_movers": top_rvol_movers,
         "unmapped_others": unmapped_others, "signals_5m": signals_5m, "signals_1h": signals_1h,
-        "option_chain_bias": oc_bias, "instrument_keys": instrument_keys,
+        "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "sector_index_map": sector_index_map,
         "mcx_ticker_symbols": [d for d, _ in MCX_TARGETS], "mcx_history": mcx_history,
         "ai_brain": ai_brain,
         "gemini_connected": bool(os.getenv("GEMINI_API_KEY", "").strip() or prev_portal.get("gemini_connected")),
