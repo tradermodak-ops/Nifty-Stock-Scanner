@@ -1,4 +1,4 @@
-name: MoneyFlow 3D Auto Scanner (v24.0)
+name: MoneyFlow 3D Auto Scanner (v24.2)
 
 on:
   repository_dispatch:
@@ -86,7 +86,7 @@ jobs:
             fi
           done
 
-      - name: Run MoneyFlow 3D v24.0 Scanner
+      - name: Run MoneyFlow 3D v24.2 Scanner
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -102,6 +102,9 @@ jobs:
           if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
             if [ "${{ github.event.action }}" = "scan_1h_nse" ]; then
               MODE="scan_1h_nse"
+            fi
+            if [ "${{ github.event.client_payload.force }}" = "true" ]; then
+              FORCE_FLAG="--force"
             fi
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             MODE="${{ inputs.mode }}"
@@ -153,7 +156,7 @@ jobs:
               exit 0
             fi
 
-            git commit -m "Auto scan v24.0 (${{ github.event.action || inputs.mode || 'scheduled' }}) [skip ci]"
+            git commit -m "Auto scan v24.2 (${{ github.event.action || inputs.mode || 'scheduled' }}) [skip ci]"
             if git push origin data; then
               echo "Successfully pushed scanner outputs to data branch."
               exit 0
