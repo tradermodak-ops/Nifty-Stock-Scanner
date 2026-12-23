@@ -2,7 +2,7 @@
   "version": "24.0",
   "ready": true,
   "updated_at_ist": "23-Dec-2026 03:52 PM IST",
-  "updated_ms": 1798021324637,
+  "updated_ms": 1798021376797,
   "date_iso": "2026-12-23",
   "sectors": [
     {
@@ -271,10 +271,6 @@
     "Chemicals"
   ],
   "moneyflow_history": [
-    {
-      "time": "09:51",
-      "bull_pct": 85.1
-    },
     {
       "time": "09:52",
       "bull_pct": 81.0
@@ -749,6 +745,10 @@
     },
     {
       "time": "15:51",
+      "bull_pct": 94.7
+    },
+    {
+      "time": "15:52",
       "bull_pct": 94.7
     }
   ],
@@ -1870,7 +1870,7 @@
       "Turnover_Cr": 1923.38,
       "Net_Flow_Cr": 497.39,
       "Volume": 6309873,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "HDFCBANK",
@@ -1887,7 +1887,7 @@
       "Turnover_Cr": 1696.39,
       "Net_Flow_Cr": 19.85,
       "Volume": 19733513,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ICICIBANK",
@@ -1904,7 +1904,7 @@
       "Turnover_Cr": 1377.02,
       "Net_Flow_Cr": -57.07,
       "Volume": 8457272,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "INDIGO",
@@ -1921,7 +1921,7 @@
       "Turnover_Cr": 1231.31,
       "Net_Flow_Cr": -48.17,
       "Volume": 2299526,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BHARTIARTL",
@@ -1938,7 +1938,7 @@
       "Turnover_Cr": 1000.16,
       "Net_Flow_Cr": 87.98,
       "Volume": 5043733,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "KOTAKBANK",
@@ -1955,7 +1955,7 @@
       "Turnover_Cr": 925.42,
       "Net_Flow_Cr": -86.87,
       "Volume": 18125593,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ETERNAL",
@@ -1972,7 +1972,7 @@
       "Turnover_Cr": 843.63,
       "Net_Flow_Cr": 185.44,
       "Volume": 20785365,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BSE",
@@ -1989,7 +1989,7 @@
       "Turnover_Cr": 839.8,
       "Net_Flow_Cr": 25.03,
       "Volume": 1956686,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "RELIANCE",
@@ -2006,7 +2006,7 @@
       "Turnover_Cr": 793.91,
       "Net_Flow_Cr": 65.95,
       "Volume": 6462912,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "KALYANKJIL",
@@ -2023,7 +2023,7 @@
       "Turnover_Cr": 770.93,
       "Net_Flow_Cr": 61.77,
       "Volume": 10773044,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "LAURUSLABS",
@@ -2040,7 +2040,7 @@
       "Turnover_Cr": 756.34,
       "Net_Flow_Cr": 72.64,
       "Volume": 2639708,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "AXISBANK",
@@ -2057,7 +2057,7 @@
       "Turnover_Cr": 727.85,
       "Net_Flow_Cr": 9.79,
       "Volume": 5184655,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "MARUTI",
@@ -2074,7 +2074,7 @@
       "Turnover_Cr": 677.6,
       "Net_Flow_Cr": 22.33,
       "Volume": 506488,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "KAYNES",
@@ -2091,7 +2091,7 @@
       "Turnover_Cr": 643.78,
       "Net_Flow_Cr": 47.06,
       "Volume": 2368600,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "DIVISLAB",
@@ -2108,7 +2108,7 @@
       "Turnover_Cr": 628.1,
       "Net_Flow_Cr": -25.5,
       "Volume": 487893,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "COFORGE",
@@ -2125,7 +2125,7 @@
       "Turnover_Cr": 624.82,
       "Net_Flow_Cr": -24.33,
       "Volume": 2733763,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "WAAREEENER",
@@ -2142,7 +2142,7 @@
       "Turnover_Cr": 578.8,
       "Net_Flow_Cr": 0.51,
       "Volume": 2971191,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "MAHABANK",
@@ -2159,7 +2159,7 @@
       "Turnover_Cr": 572.77,
       "Net_Flow_Cr": 54.8,
       "Volume": 64808431,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SHRIRAMFIN",
@@ -2176,7 +2176,7 @@
       "Turnover_Cr": 572.33,
       "Net_Flow_Cr": 11.74,
       "Volume": 6596460,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "MCX",
@@ -2193,7 +2193,7 @@
       "Turnover_Cr": 568.13,
       "Net_Flow_Cr": 2.91,
       "Volume": 1419519,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "TCS",
@@ -2210,7 +2210,7 @@
       "Turnover_Cr": 558.52,
       "Net_Flow_Cr": -31.18,
       "Volume": 2228192,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SBIN",
@@ -2227,7 +2227,7 @@
       "Turnover_Cr": 539.71,
       "Net_Flow_Cr": 21.85,
       "Volume": 4974641,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "DIXON",
@@ -2244,7 +2244,7 @@
       "Turnover_Cr": 533.18,
       "Net_Flow_Cr": -52.5,
       "Volume": 430933,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "TITAN",
@@ -2261,7 +2261,7 @@
       "Turnover_Cr": 530.34,
       "Net_Flow_Cr": 62.09,
       "Volume": 1099464,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "PAYTM",
@@ -2278,7 +2278,7 @@
       "Turnover_Cr": 521.75,
       "Net_Flow_Cr": 68.48,
       "Volume": 3149856,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "INFY",
@@ -2295,7 +2295,7 @@
       "Turnover_Cr": 514.87,
       "Net_Flow_Cr": -32.54,
       "Volume": 4656882,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "LT",
@@ -2312,7 +2312,7 @@
       "Turnover_Cr": 483.55,
       "Net_Flow_Cr": 4.62,
       "Volume": 1134089,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SWIGGY",
@@ -2329,7 +2329,7 @@
       "Turnover_Cr": 473.91,
       "Net_Flow_Cr": -12.04,
       "Volume": 22987199,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BAJFINANCE",
@@ -2346,7 +2346,7 @@
       "Turnover_Cr": 418.07,
       "Net_Flow_Cr": 86.81,
       "Volume": 3886632,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "M&M",
@@ -2363,7 +2363,7 @@
       "Turnover_Cr": 410.54,
       "Net_Flow_Cr": 55.04,
       "Volume": 1179136,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "FORCEMOT",
@@ -2380,7 +2380,7 @@
       "Turnover_Cr": 398.24,
       "Net_Flow_Cr": 29.81,
       "Volume": 149020,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "APOLLOHOSP",
@@ -2397,7 +2397,7 @@
       "Turnover_Cr": 395.63,
       "Net_Flow_Cr": -3.66,
       "Volume": 415996,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "IDEA",
@@ -2414,7 +2414,7 @@
       "Turnover_Cr": 389.47,
       "Net_Flow_Cr": 11.47,
       "Volume": 361076752,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "DRREDDY",
@@ -2431,7 +2431,7 @@
       "Turnover_Cr": 385.81,
       "Net_Flow_Cr": 85.11,
       "Volume": 2877714,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BEL",
@@ -2448,7 +2448,7 @@
       "Turnover_Cr": 375.68,
       "Net_Flow_Cr": -16.9,
       "Volume": 8921913,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "CIPLA",
@@ -2465,7 +2465,7 @@
       "Turnover_Cr": 373.68,
       "Net_Flow_Cr": 84.71,
       "Volume": 2414683,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SUNPHARMA",
@@ -2482,7 +2482,7 @@
       "Turnover_Cr": 368.96,
       "Net_Flow_Cr": 15.0,
       "Volume": 1710169,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ADANIPOWER",
@@ -2499,7 +2499,7 @@
       "Turnover_Cr": 366.77,
       "Net_Flow_Cr": 22.08,
       "Volume": 19439311,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "PHOENIXLTD",
@@ -2516,7 +2516,7 @@
       "Turnover_Cr": 357.45,
       "Net_Flow_Cr": 60.25,
       "Volume": 1564742,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "TECHM",
@@ -2533,7 +2533,7 @@
       "Turnover_Cr": 347.21,
       "Net_Flow_Cr": -13.38,
       "Volume": 3748411,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "COALINDIA",
@@ -2550,7 +2550,7 @@
       "Turnover_Cr": 343.08,
       "Net_Flow_Cr": -27.16,
       "Volume": 8979054,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ASIANPAINT",
@@ -2567,7 +2567,7 @@
       "Turnover_Cr": 339.5,
       "Net_Flow_Cr": 71.36,
       "Volume": 1355582,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "PFC",
@@ -2584,7 +2584,7 @@
       "Turnover_Cr": 339.0,
       "Net_Flow_Cr": 8.31,
       "Volume": 11039573,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ADANIENT",
@@ -2601,7 +2601,7 @@
       "Turnover_Cr": 338.92,
       "Net_Flow_Cr": -0.47,
       "Volume": 1501482,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "MAXHEALTH",
@@ -2618,7 +2618,7 @@
       "Turnover_Cr": 337.41,
       "Net_Flow_Cr": -10.47,
       "Volume": 3035454,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ITC",
@@ -2635,7 +2635,7 @@
       "Turnover_Cr": 331.9,
       "Net_Flow_Cr": 34.77,
       "Volume": 10931930,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ASHOKLEY",
@@ -2652,7 +2652,7 @@
       "Turnover_Cr": 328.89,
       "Net_Flow_Cr": -37.5,
       "Volume": 23183732,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "DATAPATTNS",
@@ -2669,7 +2669,7 @@
       "Turnover_Cr": 319.54,
       "Net_Flow_Cr": -35.58,
       "Volume": 612194,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ACUTAAS",
@@ -2686,7 +2686,7 @@
       "Turnover_Cr": 313.82,
       "Net_Flow_Cr": 33.05,
       "Volume": 693920,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "GLENMARK",
@@ -2703,7 +2703,7 @@
       "Turnover_Cr": 312.99,
       "Net_Flow_Cr": 12.42,
       "Volume": 940655,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SYRMA",
@@ -2720,7 +2720,7 @@
       "Turnover_Cr": 272.2,
       "Net_Flow_Cr": -6.54,
       "Volume": 1592289,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "HAL",
@@ -2737,7 +2737,7 @@
       "Turnover_Cr": 271.43,
       "Net_Flow_Cr": 19.23,
       "Volume": 475815,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "JIOFIN",
@@ -2754,7 +2754,7 @@
       "Turnover_Cr": 268.46,
       "Net_Flow_Cr": 17.74,
       "Volume": 13168216,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "MANAPPURAM",
@@ -2771,7 +2771,7 @@
       "Turnover_Cr": 268.13,
       "Net_Flow_Cr": 62.35,
       "Volume": 10677894,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BAJAJ-AUTO",
@@ -2788,7 +2788,7 @@
       "Turnover_Cr": 267.65,
       "Net_Flow_Cr": -6.63,
       "Volume": 259014,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "AMBUJACEM",
@@ -2805,7 +2805,7 @@
       "Turnover_Cr": 262.46,
       "Net_Flow_Cr": 21.79,
       "Volume": 7975361,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "PATANJALI",
@@ -2822,7 +2822,7 @@
       "Turnover_Cr": 257.51,
       "Net_Flow_Cr": -22.84,
       "Volume": 8591714,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ADANIENSOL",
@@ -2839,7 +2839,7 @@
       "Turnover_Cr": 248.18,
       "Net_Flow_Cr": -19.41,
       "Volume": 2005186,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ANGELONE",
@@ -2856,7 +2856,7 @@
       "Turnover_Cr": 247.8,
       "Net_Flow_Cr": -12.7,
       "Volume": 6511425,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "AUROPHARMA",
@@ -2873,7 +2873,7 @@
       "Turnover_Cr": 247.38,
       "Net_Flow_Cr": -25.05,
       "Volume": 1279175,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ATHERENERG",
@@ -2890,7 +2890,7 @@
       "Turnover_Cr": 244.19,
       "Net_Flow_Cr": -4.2,
       "Volume": 1135836,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "IDFCFIRSTB",
@@ -2907,7 +2907,7 @@
       "Turnover_Cr": 240.35,
       "Net_Flow_Cr": 9.11,
       "Volume": 29742534,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "GRASIM",
@@ -2924,7 +2924,7 @@
       "Turnover_Cr": 239.98,
       "Net_Flow_Cr": -7.74,
       "Volume": 781160,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "POWERINDIA",
@@ -2941,7 +2941,7 @@
       "Turnover_Cr": 235.35,
       "Net_Flow_Cr": -0.4,
       "Volume": 76500,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "APLAPOLLO",
@@ -2958,7 +2958,7 @@
       "Turnover_Cr": 230.68,
       "Net_Flow_Cr": 21.75,
       "Volume": 1428619,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "NTPC",
@@ -2975,7 +2975,7 @@
       "Turnover_Cr": 224.5,
       "Net_Flow_Cr": 18.4,
       "Volume": 7053431,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "TRENT",
@@ -2992,7 +2992,7 @@
       "Turnover_Cr": 221.85,
       "Net_Flow_Cr": -7.28,
       "Volume": 692008,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ULTRACEMCO",
@@ -3009,7 +3009,7 @@
       "Turnover_Cr": 221.41,
       "Net_Flow_Cr": 13.27,
       "Volume": 186870,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BHEL",
@@ -3026,7 +3026,7 @@
       "Turnover_Cr": 221.25,
       "Net_Flow_Cr": 29.26,
       "Volume": 4928710,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SRF",
@@ -3043,7 +3043,7 @@
       "Turnover_Cr": 217.73,
       "Net_Flow_Cr": -52.13,
       "Volume": 874355,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "POLYCAB",
@@ -3060,7 +3060,7 @@
       "Turnover_Cr": 216.35,
       "Net_Flow_Cr": -18.69,
       "Volume": 301946,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "POLICYBZR",
@@ -3077,7 +3077,7 @@
       "Turnover_Cr": 214.79,
       "Net_Flow_Cr": -4.43,
       "Volume": 1784154,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "KARURVYSYA",
@@ -3094,7 +3094,7 @@
       "Turnover_Cr": 214.65,
       "Net_Flow_Cr": 33.97,
       "Volume": 7034887,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "EICHERMOT",
@@ -3111,7 +3111,7 @@
       "Turnover_Cr": 207.06,
       "Net_Flow_Cr": 24.13,
       "Volume": 247947,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "CANBK",
@@ -3128,7 +3128,7 @@
       "Turnover_Cr": 200.96,
       "Net_Flow_Cr": 12.33,
       "Volume": 16277216,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "HEROMOTOCO",
@@ -3145,7 +3145,7 @@
       "Turnover_Cr": 195.95,
       "Net_Flow_Cr": -21.36,
       "Volume": 372950,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "GMRAIRPORT",
@@ -3162,7 +3162,7 @@
       "Turnover_Cr": 194.78,
       "Net_Flow_Cr": 13.91,
       "Volume": 21357019,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "PREMIERENE",
@@ -3179,7 +3179,7 @@
       "Turnover_Cr": 191.99,
       "Net_Flow_Cr": -6.13,
       "Volume": 2698975,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ADANIPORTS",
@@ -3196,7 +3196,7 @@
       "Turnover_Cr": 189.9,
       "Net_Flow_Cr": 19.42,
       "Volume": 1044838,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "LUPIN",
@@ -3213,7 +3213,7 @@
       "Turnover_Cr": 189.89,
       "Net_Flow_Cr": 10.75,
       "Volume": 884776,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "MOTHERSON",
@@ -3230,7 +3230,7 @@
       "Turnover_Cr": 189.56,
       "Net_Flow_Cr": 12.82,
       "Volume": 11515491,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SUZLON",
@@ -3247,7 +3247,7 @@
       "Turnover_Cr": 187.49,
       "Net_Flow_Cr": 5.35,
       "Volume": 59725382,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "CUB",
@@ -3264,7 +3264,7 @@
       "Turnover_Cr": 184.57,
       "Net_Flow_Cr": 0.45,
       "Volume": 9332873,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "APARINDS",
@@ -3281,7 +3281,7 @@
       "Turnover_Cr": 180.4,
       "Net_Flow_Cr": -6.07,
       "Volume": 118856,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "CHOLAFIN",
@@ -3298,7 +3298,7 @@
       "Turnover_Cr": 179.77,
       "Net_Flow_Cr": 4.83,
       "Volume": 1039728,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "HINDALCO",
@@ -3315,7 +3315,7 @@
       "Turnover_Cr": 178.29,
       "Net_Flow_Cr": 5.06,
       "Volume": 1944944,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "VMM",
@@ -3332,7 +3332,7 @@
       "Turnover_Cr": 178.19,
       "Net_Flow_Cr": 37.68,
       "Volume": 20953183,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "HINDUNILVR",
@@ -3349,7 +3349,7 @@
       "Turnover_Cr": 177.2,
       "Net_Flow_Cr": 58.72,
       "Volume": 818683,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ADANIGREEN",
@@ -3366,7 +3366,7 @@
       "Turnover_Cr": 176.92,
       "Net_Flow_Cr": 0.38,
       "Volume": 1673058,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "POWERGRID",
@@ -3383,7 +3383,7 @@
       "Turnover_Cr": 176.18,
       "Net_Flow_Cr": 18.2,
       "Volume": 6567109,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "OIL",
@@ -3400,7 +3400,7 @@
       "Turnover_Cr": 168.5,
       "Net_Flow_Cr": 18.2,
       "Volume": 4035237,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "LICI",
@@ -3417,7 +3417,7 @@
       "Turnover_Cr": 167.67,
       "Net_Flow_Cr": -15.56,
       "Volume": 4129209,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BANKBARODA",
@@ -3434,7 +3434,7 @@
       "Turnover_Cr": 165.3,
       "Net_Flow_Cr": 22.67,
       "Volume": 5665013,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "HCLTECH",
@@ -3451,7 +3451,7 @@
       "Turnover_Cr": 164.44,
       "Net_Flow_Cr": -2.09,
       "Volume": 1152939,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "AUBANK",
@@ -3468,7 +3468,7 @@
       "Turnover_Cr": 164.26,
       "Net_Flow_Cr": 32.15,
       "Volume": 1745345,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "TVSMOTOR",
@@ -3485,7 +3485,7 @@
       "Turnover_Cr": 162.62,
       "Net_Flow_Cr": 22.42,
       "Volume": 382071,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SAIL",
@@ -3502,7 +3502,7 @@
       "Turnover_Cr": 162.12,
       "Net_Flow_Cr": 11.7,
       "Volume": 10615425,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "NYKAA",
@@ -3519,7 +3519,7 @@
       "Turnover_Cr": 159.92,
       "Net_Flow_Cr": 12.78,
       "Volume": 4245835,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ICICILIFE",
@@ -3536,7 +3536,7 @@
       "Turnover_Cr": 158.75,
       "Net_Flow_Cr": -6.68,
       "Volume": 3560598,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "INOXWIND",
@@ -3553,7 +3553,7 @@
       "Turnover_Cr": 158.26,
       "Net_Flow_Cr": -11.61,
       "Volume": 31323306,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "IRFC",
@@ -3570,7 +3570,7 @@
       "Turnover_Cr": 157.37,
       "Net_Flow_Cr": -1.4,
       "Volume": 20288848,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "VEDL",
@@ -3587,7 +3587,7 @@
       "Turnover_Cr": 157.28,
       "Net_Flow_Cr": -1.25,
       "Volume": 7037785,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "KEI",
@@ -3604,7 +3604,7 @@
       "Turnover_Cr": 156.8,
       "Net_Flow_Cr": -20.7,
       "Volume": 439991,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "TATASTEEL",
@@ -3621,7 +3621,7 @@
       "Turnover_Cr": 155.23,
       "Net_Flow_Cr": 3.8,
       "Volume": 9722252,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "HINDPETRO",
@@ -3638,7 +3638,7 @@
       "Turnover_Cr": 155.2,
       "Net_Flow_Cr": 4.45,
       "Volume": 3978079,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "PNB",
@@ -3655,7 +3655,7 @@
       "Turnover_Cr": 152.81,
       "Net_Flow_Cr": 10.35,
       "Volume": 10766166,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "YESBANK",
@@ -3672,7 +3672,7 @@
       "Turnover_Cr": 152.69,
       "Net_Flow_Cr": 11.97,
       "Volume": 83312929,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "CGPOWER",
@@ -3689,7 +3689,7 @@
       "Turnover_Cr": 149.62,
       "Net_Flow_Cr": 7.4,
       "Volume": 1906335,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "FORTIS",
@@ -3706,7 +3706,7 @@
       "Turnover_Cr": 148.59,
       "Net_Flow_Cr": 24.2,
       "Volume": 1641391,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "TMPV",
@@ -3723,7 +3723,7 @@
       "Turnover_Cr": 147.99,
       "Net_Flow_Cr": 25.26,
       "Volume": 5887091,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "NBCC",
@@ -3740,7 +3740,7 @@
       "Turnover_Cr": 145.76,
       "Net_Flow_Cr": 3.23,
       "Volume": 20087326,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "INDHOTEL",
@@ -3757,7 +3757,7 @@
       "Turnover_Cr": 144.97,
       "Net_Flow_Cr": -4.11,
       "Volume": 1639292,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "RVNL",
@@ -3774,7 +3774,7 @@
       "Turnover_Cr": 144.97,
       "Net_Flow_Cr": 8.04,
       "Volume": 7884468,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "MUTHOOTFIN",
@@ -3791,7 +3791,7 @@
       "Turnover_Cr": 135.55,
       "Net_Flow_Cr": 10.68,
       "Volume": 553988,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "FEDERALBNK",
@@ -3808,7 +3808,7 @@
       "Turnover_Cr": 135.14,
       "Net_Flow_Cr": 24.69,
       "Volume": 3997996,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "NAUKRI",
@@ -3825,7 +3825,7 @@
       "Turnover_Cr": 133.93,
       "Net_Flow_Cr": -6.97,
       "Volume": 1119548,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "VBL",
@@ -3842,7 +3842,7 @@
       "Turnover_Cr": 132.11,
       "Net_Flow_Cr": -11.48,
       "Volume": 3112318,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "PRESTIGE",
@@ -3859,7 +3859,7 @@
       "Turnover_Cr": 129.26,
       "Net_Flow_Cr": 10.21,
       "Volume": 778900,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "UNIONBANK",
@@ -3876,7 +3876,7 @@
       "Turnover_Cr": 128.76,
       "Net_Flow_Cr": 6.75,
       "Volume": 6617423,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "NATIONALUM",
@@ -3893,7 +3893,7 @@
       "Turnover_Cr": 128.55,
       "Net_Flow_Cr": -1.32,
       "Volume": 4398858,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BPCL",
@@ -3910,7 +3910,7 @@
       "Turnover_Cr": 127.57,
       "Net_Flow_Cr": -8.88,
       "Volume": 4354351,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "JSWSTEEL",
@@ -3927,7 +3927,7 @@
       "Turnover_Cr": 126.7,
       "Net_Flow_Cr": -4.52,
       "Volume": 973811,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "OFSS",
@@ -3944,7 +3944,7 @@
       "Turnover_Cr": 125.9,
       "Net_Flow_Cr": 16.24,
       "Volume": 130325,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "TATACONSUM",
@@ -3961,7 +3961,7 @@
       "Turnover_Cr": 124.83,
       "Net_Flow_Cr": 41.14,
       "Volume": 1089933,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ONGC",
@@ -3978,7 +3978,7 @@
       "Turnover_Cr": 124.75,
       "Net_Flow_Cr": 23.74,
       "Volume": 5754289,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "IOC",
@@ -3995,7 +3995,7 @@
       "Turnover_Cr": 123.95,
       "Net_Flow_Cr": 27.47,
       "Volume": 8525767,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "INDUSINDBK",
@@ -4012,7 +4012,7 @@
       "Turnover_Cr": 123.64,
       "Net_Flow_Cr": 5.92,
       "Volume": 1252112,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SBILIFE",
@@ -4029,7 +4029,7 @@
       "Turnover_Cr": 123.23,
       "Net_Flow_Cr": 2.27,
       "Volume": 707619,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "DLF",
@@ -4046,7 +4046,7 @@
       "Turnover_Cr": 121.21,
       "Net_Flow_Cr": 7.84,
       "Volume": 1546308,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BANKINDIA",
@@ -4063,7 +4063,7 @@
       "Turnover_Cr": 117.74,
       "Net_Flow_Cr": 10.45,
       "Volume": 7165989,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BHARATFORG",
@@ -4080,7 +4080,7 @@
       "Turnover_Cr": 116.7,
       "Net_Flow_Cr": 18.62,
       "Volume": 622618,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "PERSISTENT",
@@ -4097,7 +4097,7 @@
       "Turnover_Cr": 113.97,
       "Net_Flow_Cr": -14.28,
       "Volume": 182529,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "360ONE",
@@ -4114,7 +4114,7 @@
       "Turnover_Cr": 113.48,
       "Net_Flow_Cr": 2.67,
       "Volume": 899331,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "RECLTD",
@@ -4131,7 +4131,7 @@
       "Turnover_Cr": 112.81,
       "Net_Flow_Cr": -2.19,
       "Volume": 3977539,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "HDFCAMC",
@@ -4148,7 +4148,7 @@
       "Turnover_Cr": 112.12,
       "Net_Flow_Cr": 0.66,
       "Volume": 422618,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "INDUSTOWER",
@@ -4165,7 +4165,7 @@
       "Turnover_Cr": 111.92,
       "Net_Flow_Cr": 28.82,
       "Volume": 3042224,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "TATAELXSI",
@@ -4182,7 +4182,7 @@
       "Turnover_Cr": 111.85,
       "Net_Flow_Cr": -1.98,
       "Volume": 295870,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "LODHA",
@@ -4199,7 +4199,7 @@
       "Turnover_Cr": 110.63,
       "Net_Flow_Cr": 9.19,
       "Volume": 883892,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ICICIGI",
@@ -4216,7 +4216,7 @@
       "Turnover_Cr": 110.42,
       "Net_Flow_Cr": 6.34,
       "Volume": 667815,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "TORNTPHARM",
@@ -4233,7 +4233,7 @@
       "Turnover_Cr": 109.91,
       "Net_Flow_Cr": 1.79,
       "Volume": 215364,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "PETRONET",
@@ -4250,7 +4250,7 @@
       "Turnover_Cr": 108.81,
       "Net_Flow_Cr": 16.67,
       "Volume": 3239635,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "CAMS",
@@ -4267,7 +4267,7 @@
       "Turnover_Cr": 107.19,
       "Net_Flow_Cr": 4.14,
       "Volume": 1453399,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "CROMPTON",
@@ -4284,7 +4284,7 @@
       "Turnover_Cr": 104.04,
       "Net_Flow_Cr": -7.28,
       "Volume": 4721538,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SONACOMS",
@@ -4301,7 +4301,7 @@
       "Turnover_Cr": 103.79,
       "Net_Flow_Cr": 2.17,
       "Volume": 1068553,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "RADICO",
@@ -4318,7 +4318,7 @@
       "Turnover_Cr": 101.75,
       "Net_Flow_Cr": 26.12,
       "Volume": 237761,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "RBLBANK",
@@ -4335,7 +4335,7 @@
       "Turnover_Cr": 101.65,
       "Net_Flow_Cr": -0.73,
       "Volume": 2492446,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "GVT&D",
@@ -4352,7 +4352,7 @@
       "Turnover_Cr": 101.23,
       "Net_Flow_Cr": -6.88,
       "Volume": 245097,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "MARICO",
@@ -4369,7 +4369,7 @@
       "Turnover_Cr": 100.95,
       "Net_Flow_Cr": 10.96,
       "Volume": 1058777,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "CDSL",
@@ -4386,7 +4386,7 @@
       "Turnover_Cr": 99.99,
       "Net_Flow_Cr": 4.73,
       "Volume": 724465,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BIOCON",
@@ -4403,7 +4403,7 @@
       "Turnover_Cr": 99.59,
       "Net_Flow_Cr": -2.34,
       "Volume": 2315310,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "LICHSGFIN",
@@ -4420,7 +4420,7 @@
       "Turnover_Cr": 99.59,
       "Net_Flow_Cr": 14.51,
       "Volume": 1837800,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SIEMENS",
@@ -4437,7 +4437,7 @@
       "Turnover_Cr": 99.32,
       "Net_Flow_Cr": 12.85,
       "Volume": 264549,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "MANKIND",
@@ -4454,7 +4454,7 @@
       "Turnover_Cr": 98.01,
       "Net_Flow_Cr": 21.74,
       "Volume": 346887,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ABCAPITAL",
@@ -4471,7 +4471,7 @@
       "Turnover_Cr": 97.61,
       "Net_Flow_Cr": 5.33,
       "Volume": 2442679,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "TATAPOWER",
@@ -4488,7 +4488,7 @@
       "Turnover_Cr": 95.7,
       "Net_Flow_Cr": -3.0,
       "Volume": 2996284,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "CUMMINSIND",
@@ -4505,7 +4505,7 @@
       "Turnover_Cr": 95.19,
       "Net_Flow_Cr": 20.23,
       "Volume": 222891,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "DELHIVERY",
@@ -4522,7 +4522,7 @@
       "Turnover_Cr": 93.97,
       "Net_Flow_Cr": 9.79,
       "Volume": 2050340,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "PAGEIND",
@@ -4539,7 +4539,7 @@
       "Turnover_Cr": 93.25,
       "Net_Flow_Cr": 4.5,
       "Volume": 31420,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "NESTLEIND",
@@ -4556,7 +4556,7 @@
       "Turnover_Cr": 91.42,
       "Net_Flow_Cr": -8.16,
       "Volume": 705501,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "PIIND",
@@ -4573,7 +4573,7 @@
       "Turnover_Cr": 90.95,
       "Net_Flow_Cr": -1.4,
       "Volume": 704344,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "MOTILALOFS",
@@ -4590,7 +4590,7 @@
       "Turnover_Cr": 90.47,
       "Net_Flow_Cr": 2.46,
       "Volume": 694615,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "NAVINFLUOR",
@@ -4607,7 +4607,7 @@
       "Turnover_Cr": 89.0,
       "Net_Flow_Cr": 0.11,
       "Volume": 75816,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BANDHANBNK",
@@ -4624,7 +4624,7 @@
       "Turnover_Cr": 88.74,
       "Net_Flow_Cr": 3.56,
       "Volume": 5869709,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BAJAJFINSV",
@@ -4641,7 +4641,7 @@
       "Turnover_Cr": 86.91,
       "Net_Flow_Cr": 1.11,
       "Volume": 476749,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "HYUNDAI",
@@ -4658,7 +4658,7 @@
       "Turnover_Cr": 85.95,
       "Net_Flow_Cr": -8.62,
       "Volume": 467032,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BLUESTARCO",
@@ -4675,7 +4675,7 @@
       "Turnover_Cr": 85.08,
       "Net_Flow_Cr": -12.97,
       "Volume": 517097,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "GODREJCP",
@@ -4692,7 +4692,7 @@
       "Turnover_Cr": 84.55,
       "Net_Flow_Cr": -5.25,
       "Volume": 974945,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "HINDZINC",
@@ -4709,7 +4709,7 @@
       "Turnover_Cr": 83.59,
       "Net_Flow_Cr": 2.86,
       "Volume": 1582527,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "INDIANB",
@@ -4726,7 +4726,7 @@
       "Turnover_Cr": 81.31,
       "Net_Flow_Cr": 0.88,
       "Volume": 924551,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "MPHASIS",
@@ -4743,7 +4743,7 @@
       "Turnover_Cr": 79.96,
       "Net_Flow_Cr": -8.89,
       "Volume": 337673,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "WIPRO",
@@ -4760,7 +4760,7 @@
       "Turnover_Cr": 77.55,
       "Net_Flow_Cr": 2.23,
       "Volume": 4148722,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "DABUR",
@@ -4777,7 +4777,7 @@
       "Turnover_Cr": 76.16,
       "Net_Flow_Cr": 9.31,
       "Volume": 2003974,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "AMBER",
@@ -4794,7 +4794,7 @@
       "Turnover_Cr": 76.14,
       "Net_Flow_Cr": 4.41,
       "Volume": 119030,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "HAVELLS",
@@ -4811,7 +4811,7 @@
       "Turnover_Cr": 76.13,
       "Net_Flow_Cr": 1.85,
       "Volume": 741117,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "GAIL",
@@ -4828,7 +4828,7 @@
       "Turnover_Cr": 75.88,
       "Net_Flow_Cr": 7.1,
       "Volume": 4154249,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "MAZDOCK",
@@ -4845,7 +4845,7 @@
       "Turnover_Cr": 75.88,
       "Net_Flow_Cr": 0.43,
       "Volume": 400174,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "COLPAL",
@@ -4862,7 +4862,7 @@
       "Turnover_Cr": 74.63,
       "Net_Flow_Cr": -9.41,
       "Volume": 461251,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SOLARINDS",
@@ -4879,7 +4879,7 @@
       "Turnover_Cr": 73.18,
       "Net_Flow_Cr": -1.81,
       "Volume": 37407,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "LTM",
@@ -4896,7 +4896,7 @@
       "Turnover_Cr": 72.2,
       "Net_Flow_Cr": -10.84,
       "Volume": 173614,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ABB",
@@ -4913,7 +4913,7 @@
       "Turnover_Cr": 71.79,
       "Net_Flow_Cr": 6.49,
       "Volume": 95435,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "KFINTECH",
@@ -4930,7 +4930,7 @@
       "Turnover_Cr": 71.55,
       "Net_Flow_Cr": 8.57,
       "Volume": 723535,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "JUBLFOOD",
@@ -4947,7 +4947,7 @@
       "Turnover_Cr": 70.77,
       "Net_Flow_Cr": -7.37,
       "Volume": 1693968,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "VOLTAS",
@@ -4964,7 +4964,7 @@
       "Turnover_Cr": 69.64,
       "Net_Flow_Cr": -3.9,
       "Volume": 592879,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "GODREJPROP",
@@ -4981,7 +4981,7 @@
       "Turnover_Cr": 68.58,
       "Net_Flow_Cr": 11.88,
       "Volume": 379824,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SBICARD",
@@ -4998,7 +4998,7 @@
       "Turnover_Cr": 67.88,
       "Net_Flow_Cr": -0.4,
       "Volume": 1263550,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "UPL",
@@ -5015,7 +5015,7 @@
       "Turnover_Cr": 67.75,
       "Net_Flow_Cr": -0.52,
       "Volume": 1394886,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ZYDUSLIFE",
@@ -5032,7 +5032,7 @@
       "Turnover_Cr": 65.44,
       "Net_Flow_Cr": 1.81,
       "Volume": 492851,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "NHPC",
@@ -5049,7 +5049,7 @@
       "Turnover_Cr": 64.91,
       "Net_Flow_Cr": 4.18,
       "Volume": 8403076,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "DMART",
@@ -5066,7 +5066,7 @@
       "Turnover_Cr": 64.57,
       "Net_Flow_Cr": 3.36,
       "Volume": 186772,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ENRIN",
@@ -5083,7 +5083,7 @@
       "Turnover_Cr": 64.09,
       "Net_Flow_Cr": 11.95,
       "Volume": 190389,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "UJJIVANSFB",
@@ -5100,7 +5100,7 @@
       "Turnover_Cr": 63.39,
       "Net_Flow_Cr": 0.57,
       "Volume": 12500046,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SAGILITY",
@@ -5117,7 +5117,7 @@
       "Turnover_Cr": 60.26,
       "Net_Flow_Cr": -3.29,
       "Volume": 14121511,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "COCHINSHIP",
@@ -5134,7 +5134,7 @@
       "Turnover_Cr": 54.43,
       "Net_Flow_Cr": -1.91,
       "Volume": 504765,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ANANDRATHI",
@@ -5151,7 +5151,7 @@
       "Turnover_Cr": 51.58,
       "Net_Flow_Cr": 4.41,
       "Volume": 207320,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ASTRAL",
@@ -5168,7 +5168,7 @@
       "Turnover_Cr": 50.43,
       "Net_Flow_Cr": -4.86,
       "Volume": 433695,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "HDFCLIFE",
@@ -5185,7 +5185,7 @@
       "Turnover_Cr": 50.07,
       "Net_Flow_Cr": -2.47,
       "Volume": 854831,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "NAM-INDIA",
@@ -5202,7 +5202,7 @@
       "Turnover_Cr": 48.95,
       "Net_Flow_Cr": 4.49,
       "Volume": 496911,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "OBEROIRLTY",
@@ -5219,7 +5219,7 @@
       "Turnover_Cr": 48.93,
       "Net_Flow_Cr": 10.23,
       "Volume": 273080,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BDL",
@@ -5236,7 +5236,7 @@
       "Turnover_Cr": 47.79,
       "Net_Flow_Cr": -4.4,
       "Volume": 424605,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "CONCOR",
@@ -5253,7 +5253,7 @@
       "Turnover_Cr": 47.69,
       "Net_Flow_Cr": -0.6,
       "Volume": 1186449,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "BRITANNIA",
@@ -5270,7 +5270,7 @@
       "Turnover_Cr": 47.6,
       "Net_Flow_Cr": 2.92,
       "Volume": 100312,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "JINDALSTEL",
@@ -5287,7 +5287,7 @@
       "Turnover_Cr": 46.35,
       "Net_Flow_Cr": -3.26,
       "Volume": 424922,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "MFSL",
@@ -5304,7 +5304,7 @@
       "Turnover_Cr": 46.23,
       "Net_Flow_Cr": -0.44,
       "Volume": 329048,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ALKEM",
@@ -5321,7 +5321,7 @@
       "Turnover_Cr": 45.34,
       "Net_Flow_Cr": 1.04,
       "Volume": 85431,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SHREECEM",
@@ -5338,7 +5338,7 @@
       "Turnover_Cr": 45.04,
       "Net_Flow_Cr": 2.07,
       "Volume": 20381,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "KPITTECH",
@@ -5355,7 +5355,7 @@
       "Turnover_Cr": 44.88,
       "Net_Flow_Cr": -3.03,
       "Volume": 806590,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "UNOMINDA",
@@ -5372,7 +5372,7 @@
       "Turnover_Cr": 44.49,
       "Net_Flow_Cr": -2.79,
       "Volume": 333332,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "PGEL",
@@ -5389,7 +5389,7 @@
       "Turnover_Cr": 43.59,
       "Net_Flow_Cr": 1.01,
       "Volume": 800804,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SUPREMEIND",
@@ -5406,7 +5406,7 @@
       "Turnover_Cr": 43.2,
       "Net_Flow_Cr": 3.48,
       "Volume": 146692,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "LTF",
@@ -5423,7 +5423,7 @@
       "Turnover_Cr": 42.98,
       "Net_Flow_Cr": -4.37,
       "Volume": 1667052,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "PIDILITIND",
@@ -5440,7 +5440,7 @@
       "Turnover_Cr": 38.5,
       "Net_Flow_Cr": 9.04,
       "Volume": 242651,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "JSWENERGY",
@@ -5457,7 +5457,7 @@
       "Turnover_Cr": 36.97,
       "Net_Flow_Cr": -2.41,
       "Volume": 765489,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "UNITDSPR",
@@ -5474,7 +5474,7 @@
       "Turnover_Cr": 35.4,
       "Net_Flow_Cr": -3.67,
       "Volume": 255497,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "GODFRYPHLP",
@@ -5491,7 +5491,7 @@
       "Turnover_Cr": 33.86,
       "Net_Flow_Cr": -2.71,
       "Volume": 207618,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "TIINDIA",
@@ -5508,7 +5508,7 @@
       "Turnover_Cr": 33.65,
       "Net_Flow_Cr": -0.99,
       "Volume": 167367,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "NMDC",
@@ -5525,7 +5525,7 @@
       "Turnover_Cr": 31.8,
       "Net_Flow_Cr": 7.8,
       "Volume": 4880489,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "COROMANDEL",
@@ -5542,7 +5542,7 @@
       "Turnover_Cr": 29.09,
       "Net_Flow_Cr": 9.63,
       "Volume": 142265,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "PNBHOUSING",
@@ -5559,7 +5559,7 @@
       "Turnover_Cr": 26.28,
       "Net_Flow_Cr": 3.16,
       "Volume": 242566,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     }
   ],
   "top_rvol_movers": [
@@ -5578,7 +5578,7 @@
       "Turnover_Cr": 1923.38,
       "Net_Flow_Cr": 497.39,
       "Volume": 6309873,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "NBCC",
@@ -5595,7 +5595,7 @@
       "Turnover_Cr": 145.76,
       "Net_Flow_Cr": 3.23,
       "Volume": 20087326,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "AMBUJACEM",
@@ -5612,7 +5612,7 @@
       "Turnover_Cr": 262.46,
       "Net_Flow_Cr": 21.79,
       "Volume": 7975361,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "ICICILIFE",
@@ -5629,7 +5629,7 @@
       "Turnover_Cr": 158.75,
       "Net_Flow_Cr": -6.68,
       "Volume": 3560598,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "OIL",
@@ -5646,7 +5646,7 @@
       "Turnover_Cr": 168.5,
       "Net_Flow_Cr": 18.2,
       "Volume": 4035237,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "INDIGO",
@@ -5663,7 +5663,7 @@
       "Turnover_Cr": 1231.31,
       "Net_Flow_Cr": -48.17,
       "Volume": 2299526,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "SRF",
@@ -5680,7 +5680,7 @@
       "Turnover_Cr": 217.73,
       "Net_Flow_Cr": -52.13,
       "Volume": 874355,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "WAAREEENER",
@@ -5697,7 +5697,7 @@
       "Turnover_Cr": 578.8,
       "Net_Flow_Cr": 0.51,
       "Volume": 2971191,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "KAYNES",
@@ -5714,7 +5714,7 @@
       "Turnover_Cr": 643.78,
       "Net_Flow_Cr": 47.06,
       "Volume": 2368600,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     },
     {
       "Symbol": "INOXWIND",
@@ -5731,7 +5731,7 @@
       "Turnover_Cr": 158.26,
       "Net_Flow_Cr": -11.61,
       "Volume": 31323306,
-      "Timestamp_IST": "23-Dec 03:51 PM IST"
+      "Timestamp_IST": "23-Dec 03:52 PM IST"
     }
   ],
   "unmapped_others": [],
@@ -5969,7 +5969,7 @@
       "Sector": "NATGASMINI (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 5.05,
+      "LTP": 5.0,
       "Signal_Price": 4.65,
       "Entry_Price_5EMA": 4.6,
       "Entry_Time_IST": "23-Dec 15:20",
@@ -6006,7 +6006,7 @@
       "Sector": "NATGASMINI (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 5.05,
+      "LTP": 5.0,
       "Signal_Price": 4.65,
       "Entry_Price_5EMA": 4.6,
       "Entry_Time_IST": "23-Dec 15:20",
@@ -6070,43 +6070,6 @@
       "AI_Stealth_Block": false
     },
     {
-      "Signal_ID": "MID_DAY|SENSEX|BUY|20261223_1420",
-      "Strategy_Key": "mid_day",
-      "Strategy": "Mid-Day Strategy",
-      "Source": "Mid-Day Strategy",
-      "Symbol": "SENSEX",
-      "Type": "INDEX",
-      "Option_Category": "NSE",
-      "Sector": "Index",
-      "Side": "BUY",
-      "Timeframe": "5M",
-      "LTP": 82961.73,
-      "Signal_Price": 83000.54,
-      "Entry_Price_5EMA": 83016.7,
-      "Entry_Time_IST": "23-Dec 14:20",
-      "Entry_Status": "SL HIT",
-      "SL": 82878.81,
-      "Initial_SL": 82878.81,
-      "TP1": 83292.48,
-      "TP2": 83430.37,
-      "Breakeven_SL": "No",
-      "Max_Move_Pts": 53.85,
-      "Dist_To_TP1_Before_SL": 221.93,
-      "EOD_PnL_Pts": -137.89,
-      "R_Factor": "",
-      "ADX": 28.5,
-      "Setup_Score": 70,
-      "Setup_Grade": "A",
-      "Date_IST": "23-Dec-2026",
-      "Candle_IST": "23-Dec 14:20",
-      "Timestamp_IST": "23-Dec 02:20 PM IST",
-      "Created_TS": 1798015800000,
-      "Alert_Note": "Mid-Day Strategy (Mid-Day 12:45-13:15 Fib 82841.5/82854.7)",
-      "AI_Win_Prob": 45,
-      "AI_Risk_Note": "SL-prone sector (27.6%) • Choppy window (39.6%)",
-      "AI_Stealth_Block": false
-    },
-    {
       "Signal_ID": "MID_DAY|NIFTY 50|BUY|20261223_1420",
       "Strategy_Key": "mid_day",
       "Strategy": "Mid-Day Strategy",
@@ -6139,6 +6102,43 @@
       "Timestamp_IST": "23-Dec 02:20 PM IST",
       "Created_TS": 1798015800000,
       "Alert_Note": "Mid-Day Strategy (Mid-Day 12:45-13:15 Fib 25446.7/25451.3)",
+      "AI_Win_Prob": 45,
+      "AI_Risk_Note": "SL-prone sector (27.6%) • Choppy window (39.6%)",
+      "AI_Stealth_Block": false
+    },
+    {
+      "Signal_ID": "MID_DAY|SENSEX|BUY|20261223_1420",
+      "Strategy_Key": "mid_day",
+      "Strategy": "Mid-Day Strategy",
+      "Source": "Mid-Day Strategy",
+      "Symbol": "SENSEX",
+      "Type": "INDEX",
+      "Option_Category": "NSE",
+      "Sector": "Index",
+      "Side": "BUY",
+      "Timeframe": "5M",
+      "LTP": 82961.73,
+      "Signal_Price": 83000.54,
+      "Entry_Price_5EMA": 83016.7,
+      "Entry_Time_IST": "23-Dec 14:20",
+      "Entry_Status": "SL HIT",
+      "SL": 82878.81,
+      "Initial_SL": 82878.81,
+      "TP1": 83292.48,
+      "TP2": 83430.37,
+      "Breakeven_SL": "No",
+      "Max_Move_Pts": 53.85,
+      "Dist_To_TP1_Before_SL": 221.93,
+      "EOD_PnL_Pts": -137.89,
+      "R_Factor": "",
+      "ADX": 28.5,
+      "Setup_Score": 70,
+      "Setup_Grade": "A",
+      "Date_IST": "23-Dec-2026",
+      "Candle_IST": "23-Dec 14:20",
+      "Timestamp_IST": "23-Dec 02:20 PM IST",
+      "Created_TS": 1798015800000,
+      "Alert_Note": "Mid-Day Strategy (Mid-Day 12:45-13:15 Fib 82841.5/82854.7)",
       "AI_Win_Prob": 45,
       "AI_Risk_Note": "SL-prone sector (27.6%) • Choppy window (39.6%)",
       "AI_Stealth_Block": false
@@ -6191,7 +6191,7 @@
       "Sector": "CRUDEOIL (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 313.0,
+      "LTP": 310.9,
       "Signal_Price": 398.1,
       "Entry_Price_5EMA": 397.1,
       "Entry_Time_IST": "23-Dec 13:10",
@@ -6228,7 +6228,7 @@
       "Sector": "CRUDEOIL (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 313.0,
+      "LTP": 310.9,
       "Signal_Price": 398.1,
       "Entry_Price_5EMA": 397.1,
       "Entry_Time_IST": "23-Dec 13:10",
@@ -6339,7 +6339,7 @@
       "Sector": "CRUDEOIL (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 313.0,
+      "LTP": 310.9,
       "Signal_Price": 430.4,
       "Entry_Price_5EMA": 430.4,
       "Entry_Time_IST": "23-Dec 12:30",
@@ -6376,7 +6376,7 @@
       "Sector": "CRUDEOIL (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 313.0,
+      "LTP": 310.9,
       "Signal_Price": 430.4,
       "Entry_Price_5EMA": 430.4,
       "Entry_Time_IST": "23-Dec 12:30",
@@ -6487,7 +6487,7 @@
       "Sector": "GOLDM (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 1296.5,
+      "LTP": 1289.5,
       "Signal_Price": 1607.0,
       "Entry_Price_5EMA": 1597.5,
       "Entry_Time_IST": "23-Dec 11:40",
@@ -6524,7 +6524,7 @@
       "Sector": "MCX Commodity",
       "Side": "BUY",
       "Timeframe": "5M",
-      "LTP": 327.1,
+      "LTP": 326.9,
       "Signal_Price": 328.4,
       "Entry_Price_5EMA": 328.4,
       "Entry_Time_IST": "23-Dec 11:05",
@@ -6561,7 +6561,7 @@
       "Sector": "CRUDEOIL (MCX)",
       "Side": "BUY",
       "Timeframe": "5M",
-      "LTP": 292.5,
+      "LTP": 295.2,
       "Signal_Price": 205.6,
       "Entry_Price_5EMA": 206.8,
       "Entry_Time_IST": "23-Dec 11:05",
@@ -6598,7 +6598,7 @@
       "Sector": "CRUDEOILM (MCX)",
       "Side": "BUY",
       "Timeframe": "5M",
-      "LTP": 299.85,
+      "LTP": 302.1,
       "Signal_Price": 211.0,
       "Entry_Price_5EMA": 211.0,
       "Entry_Time_IST": "23-Dec 11:00",
@@ -6672,7 +6672,7 @@
       "Sector": "GOLDM (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 1329.0,
+      "LTP": 1335.0,
       "Signal_Price": 1193.0,
       "Entry_Price_5EMA": 1190.0,
       "Entry_Time_IST": "23-Dec 10:50",
@@ -6709,7 +6709,7 @@
       "Sector": "GOLDM (MCX)",
       "Side": "BUY",
       "Timeframe": "5M",
-      "LTP": 1296.5,
+      "LTP": 1289.5,
       "Signal_Price": 1644.5,
       "Entry_Price_5EMA": 1651.5,
       "Entry_Time_IST": "23-Dec 10:50",
@@ -6746,7 +6746,7 @@
       "Sector": "CRUDEOIL (MCX)",
       "Side": "BUY",
       "Timeframe": "5M",
-      "LTP": 292.5,
+      "LTP": 295.2,
       "Signal_Price": 203.9,
       "Entry_Price_5EMA": 204.1,
       "Entry_Time_IST": "23-Dec 10:40",
@@ -6820,7 +6820,7 @@
       "Sector": "MCX Commodity",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 7572.0,
+      "LTP": 7567.0,
       "Signal_Price": 7808.0,
       "Entry_Price_5EMA": 7808.0,
       "Entry_Time_IST": "23-Dec 10:30",
@@ -6857,7 +6857,7 @@
       "Sector": "MCX Commodity",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 7570.0,
+      "LTP": 7565.0,
       "Signal_Price": 7809.0,
       "Entry_Price_5EMA": 7809.0,
       "Entry_Time_IST": "23-Dec 10:30",
@@ -6894,7 +6894,7 @@
       "Sector": "CRUDEOILM (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 320.6,
+      "LTP": 318.6,
       "Signal_Price": 462.75,
       "Entry_Price_5EMA": 462.75,
       "Entry_Time_IST": "23-Dec 10:30",
@@ -6931,7 +6931,7 @@
       "Sector": "CRUDEOILM (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 320.6,
+      "LTP": 318.6,
       "Signal_Price": 462.75,
       "Entry_Price_5EMA": 462.75,
       "Entry_Time_IST": "23-Dec 10:30",
@@ -6968,7 +6968,7 @@
       "Sector": "CRUDEOILM (MCX)",
       "Side": "BUY",
       "Timeframe": "5M",
-      "LTP": 299.85,
+      "LTP": 302.1,
       "Signal_Price": 206.1,
       "Entry_Price_5EMA": 206.1,
       "Entry_Time_IST": "23-Dec 10:30",
@@ -7005,7 +7005,7 @@
       "Sector": "MCX Commodity",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 123525.0,
+      "LTP": 123548.0,
       "Signal_Price": 122961.0,
       "Entry_Price_5EMA": 122944.0,
       "Entry_Time_IST": "23-Dec 10:20",
@@ -7042,7 +7042,7 @@
       "Sector": "MCX Commodity",
       "Side": "BUY",
       "Timeframe": "5M",
-      "LTP": 327.1,
+      "LTP": 326.9,
       "Signal_Price": 329.9,
       "Entry_Price_5EMA": 329.9,
       "Entry_Time_IST": "23-Dec 10:20",
@@ -7116,7 +7116,7 @@
       "Sector": "GOLDM (MCX)",
       "Side": "BUY",
       "Timeframe": "5M",
-      "LTP": 1296.5,
+      "LTP": 1289.5,
       "Signal_Price": 1667.5,
       "Entry_Price_5EMA": 1676.5,
       "Entry_Time_IST": "23-Dec 10:15",
@@ -7153,7 +7153,7 @@
       "Sector": "GOLDM (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 1329.0,
+      "LTP": 1335.0,
       "Signal_Price": 1227.0,
       "Entry_Price_5EMA": 1203.0,
       "Entry_Time_IST": "23-Dec 10:10",
@@ -7190,7 +7190,7 @@
       "Sector": "GOLDM (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 1329.0,
+      "LTP": 1335.0,
       "Signal_Price": 1227.0,
       "Entry_Price_5EMA": 1203.0,
       "Entry_Time_IST": "23-Dec 10:10",
@@ -7227,7 +7227,7 @@
       "Sector": "CRUDEOILM (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 320.6,
+      "LTP": 318.6,
       "Signal_Price": 463.1,
       "Entry_Price_5EMA": 463.1,
       "Entry_Time_IST": "23-Dec 10:10",
@@ -7301,7 +7301,7 @@
       "Sector": "CRUDEOILM (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 320.6,
+      "LTP": 318.6,
       "Signal_Price": 468.2,
       "Entry_Price_5EMA": 466.15,
       "Entry_Time_IST": "23-Dec 10:05",
@@ -7449,7 +7449,7 @@
       "Sector": "MCX Commodity",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 7572.0,
+      "LTP": 7567.0,
       "Signal_Price": 7820.0,
       "Entry_Price_5EMA": 7818.0,
       "Entry_Time_IST": "23-Dec 09:50",
@@ -7486,7 +7486,7 @@
       "Sector": "MCX Commodity",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 7570.0,
+      "LTP": 7565.0,
       "Signal_Price": 7820.0,
       "Entry_Price_5EMA": 7819.0,
       "Entry_Time_IST": "23-Dec 09:50",
@@ -7550,6 +7550,43 @@
       "AI_Stealth_Block": false
     },
     {
+      "Signal_ID": "RED_BAR|GOLDM (MCX)|SELL|20261223_0945",
+      "Strategy_Key": "red_bar",
+      "Strategy": "Red Bar Strategy",
+      "Source": "Red Bar Strategy",
+      "Symbol": "GOLDM (MCX)",
+      "Type": "COMMODITY",
+      "Option_Category": "MCX",
+      "Sector": "MCX Commodity",
+      "Side": "SELL",
+      "Timeframe": "5M",
+      "LTP": 123548.0,
+      "Signal_Price": 123213.0,
+      "Entry_Price_5EMA": 123211.0,
+      "Entry_Time_IST": "23-Dec 09:45",
+      "Entry_Status": "TP 2 HIT",
+      "SL": 123009.68,
+      "Initial_SL": 123261.0,
+      "TP1": 123111.0,
+      "TP2": 123061.0,
+      "Breakeven_SL": "Yes",
+      "Max_Move_Pts": 350.0,
+      "Dist_To_TP1_Before_SL": "",
+      "EOD_PnL_Pts": 201.32,
+      "R_Factor": "",
+      "ADX": 38.4,
+      "Setup_Score": 78,
+      "Setup_Grade": "A",
+      "Date_IST": "23-Dec-2026",
+      "Candle_IST": "23-Dec 09:45",
+      "Timestamp_IST": "23-Dec 09:45 AM IST",
+      "Created_TS": 1797999300000,
+      "Alert_Note": "Red Bar Strategy (30m Red 09:00 Fib 123559.7/123675.3)",
+      "AI_Win_Prob": 63,
+      "AI_Risk_Note": "Strong sector (78.9%) • Choppy window (39.0%)",
+      "AI_Stealth_Block": false
+    },
+    {
       "Signal_ID": "RED_BAR|GOLD (MCX)|SELL|20261223_0945",
       "Strategy_Key": "red_bar",
       "Strategy": "Red Bar Strategy",
@@ -7582,43 +7619,6 @@
       "Timestamp_IST": "23-Dec 09:45 AM IST",
       "Created_TS": 1797999300000,
       "Alert_Note": "Red Bar Strategy (30m Red 09:00 Fib 124320.6/124406.4)",
-      "AI_Win_Prob": 63,
-      "AI_Risk_Note": "Strong sector (78.9%) • Choppy window (39.0%)",
-      "AI_Stealth_Block": false
-    },
-    {
-      "Signal_ID": "RED_BAR|GOLDM (MCX)|SELL|20261223_0945",
-      "Strategy_Key": "red_bar",
-      "Strategy": "Red Bar Strategy",
-      "Source": "Red Bar Strategy",
-      "Symbol": "GOLDM (MCX)",
-      "Type": "COMMODITY",
-      "Option_Category": "MCX",
-      "Sector": "MCX Commodity",
-      "Side": "SELL",
-      "Timeframe": "5M",
-      "LTP": 123525.0,
-      "Signal_Price": 123213.0,
-      "Entry_Price_5EMA": 123211.0,
-      "Entry_Time_IST": "23-Dec 09:45",
-      "Entry_Status": "TP 2 HIT",
-      "SL": 123009.68,
-      "Initial_SL": 123261.0,
-      "TP1": 123111.0,
-      "TP2": 123061.0,
-      "Breakeven_SL": "Yes",
-      "Max_Move_Pts": 350.0,
-      "Dist_To_TP1_Before_SL": "",
-      "EOD_PnL_Pts": 201.32,
-      "R_Factor": "",
-      "ADX": 38.4,
-      "Setup_Score": 78,
-      "Setup_Grade": "A",
-      "Date_IST": "23-Dec-2026",
-      "Candle_IST": "23-Dec 09:45",
-      "Timestamp_IST": "23-Dec 09:45 AM IST",
-      "Created_TS": 1797999300000,
-      "Alert_Note": "Red Bar Strategy (30m Red 09:00 Fib 123559.7/123675.3)",
       "AI_Win_Prob": 63,
       "AI_Risk_Note": "Strong sector (78.9%) • Choppy window (39.0%)",
       "AI_Stealth_Block": false
@@ -7671,7 +7671,7 @@
       "Sector": "GOLDM (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 1329.0,
+      "LTP": 1335.0,
       "Signal_Price": 1295.5,
       "Entry_Price_5EMA": 1295.5,
       "Entry_Time_IST": "23-Dec 09:40",
@@ -7708,7 +7708,7 @@
       "Sector": "CRUDEOILM (MCX)",
       "Side": "SELL",
       "Timeframe": "5M",
-      "LTP": 299.85,
+      "LTP": 302.1,
       "Signal_Price": 204.25,
       "Entry_Price_5EMA": 202.3,
       "Entry_Time_IST": "23-Dec 09:40",
@@ -7745,7 +7745,7 @@
       "Sector": "CRUDEOIL (MCX)",
       "Side": "BUY",
       "Timeframe": "5M",
-      "LTP": 292.5,
+      "LTP": 295.2,
       "Signal_Price": 197.9,
       "Entry_Price_5EMA": 197.9,
       "Entry_Time_IST": "23-Dec 09:35",
@@ -8588,43 +8588,6 @@
       "AI_Stealth_Block": false
     },
     {
-      "Signal_ID": "SWING1D|ADANIPORTS|SELL|2026-12-22",
-      "Symbol": "ADANIPORTS",
-      "Type": "STOCK",
-      "Option_Category": "NSE",
-      "Sector": "Infra & Capital Goods",
-      "Side": "SELL",
-      "Timeframe": "1D",
-      "Strategy": "MoneyFlow Pro 1D",
-      "Source": "MoneyFlow Pro 1D",
-      "LTP": 1823.9,
-      "Signal_Price": 1803.6,
-      "Entry_Price_5EMA": 1823.03,
-      "Entry_Status": "ENTERED",
-      "Entry_Time_IST": "23-Dec 1D",
-      "SL": 1848.0,
-      "Initial_SL": 1848.0,
-      "TP1": 1773.09,
-      "TP2": 1748.11,
-      "Breakeven_SL": "No",
-      "Max_Move_Pts": 17.93,
-      "Live_PnL_Pts": -0.87,
-      "Live_PnL_Pct": -0.05,
-      "ADX": 17.7,
-      "Setup_Score": 80,
-      "Setup_Grade": "A",
-      "Candle_Date": "2026-12-22",
-      "Date_IST": "22-Dec-2026",
-      "Days_Waiting": 1,
-      "Candle_IST": "22-Dec 1D",
-      "Timestamp_IST": "22-Dec 12:00 AM IST",
-      "Closed_Date": "",
-      "Alert_Note": "1D MoneyFlow Pro (RSI 34.2)",
-      "AI_Win_Prob": 51,
-      "AI_Risk_Note": "Choppy window (0.0%)",
-      "AI_Stealth_Block": false
-    },
-    {
       "Signal_ID": "SWING1D|MAZDOCK|SELL|2026-12-22",
       "Symbol": "MAZDOCK",
       "Type": "STOCK",
@@ -8658,6 +8621,43 @@
       "Closed_Date": "",
       "Alert_Note": "1D MoneyFlow Pro (RSI 47.9)",
       "AI_Win_Prob": 47,
+      "AI_Risk_Note": "Choppy window (0.0%)",
+      "AI_Stealth_Block": false
+    },
+    {
+      "Signal_ID": "SWING1D|ADANIPORTS|SELL|2026-12-22",
+      "Symbol": "ADANIPORTS",
+      "Type": "STOCK",
+      "Option_Category": "NSE",
+      "Sector": "Infra & Capital Goods",
+      "Side": "SELL",
+      "Timeframe": "1D",
+      "Strategy": "MoneyFlow Pro 1D",
+      "Source": "MoneyFlow Pro 1D",
+      "LTP": 1823.9,
+      "Signal_Price": 1803.6,
+      "Entry_Price_5EMA": 1823.03,
+      "Entry_Status": "ENTERED",
+      "Entry_Time_IST": "23-Dec 1D",
+      "SL": 1848.0,
+      "Initial_SL": 1848.0,
+      "TP1": 1773.09,
+      "TP2": 1748.11,
+      "Breakeven_SL": "No",
+      "Max_Move_Pts": 17.93,
+      "Live_PnL_Pts": -0.87,
+      "Live_PnL_Pct": -0.05,
+      "ADX": 17.7,
+      "Setup_Score": 80,
+      "Setup_Grade": "A",
+      "Candle_Date": "2026-12-22",
+      "Date_IST": "22-Dec-2026",
+      "Days_Waiting": 1,
+      "Candle_IST": "22-Dec 1D",
+      "Timestamp_IST": "22-Dec 12:00 AM IST",
+      "Closed_Date": "",
+      "Alert_Note": "1D MoneyFlow Pro (RSI 34.2)",
+      "AI_Win_Prob": 51,
       "AI_Risk_Note": "Choppy window (0.0%)",
       "AI_Stealth_Block": false
     },
@@ -9400,7 +9400,7 @@
       "trap_alert": "CALL_UNWINDING",
       "trap_note": "25500 CE -20.9% from Peak",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "23-Dec 03:51 PM IST",
+      "timestamp_ist": "23-Dec 03:52 PM IST",
       "strikes": [
         {
           "strike": 25300,
@@ -9702,7 +9702,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "23-Dec 03:51 PM IST",
+      "timestamp_ist": "23-Dec 03:52 PM IST",
       "strikes": [
         {
           "strike": 62500,
@@ -10004,7 +10004,7 @@
       "trap_alert": "PUT_UNWINDING",
       "trap_note": "28500 PE -17.8% from Peak",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "23-Dec 03:51 PM IST",
+      "timestamp_ist": "23-Dec 03:52 PM IST",
       "strikes": [
         {
           "strike": 28150,
@@ -10306,7 +10306,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "23-Dec 03:51 PM IST",
+      "timestamp_ist": "23-Dec 03:52 PM IST",
       "strikes": [
         {
           "strike": 14175,
@@ -10608,7 +10608,7 @@
       "trap_alert": "CALL_UNWINDING",
       "trap_note": "83000 CE -58.5% from Peak",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "23-Dec 03:51 PM IST",
+      "timestamp_ist": "23-Dec 03:52 PM IST",
       "strikes": [
         {
           "strike": 82500,
@@ -10891,26 +10891,26 @@
       "atm_iv_chg_pct": null,
       "iv_alert": "",
       "bias": "NEUTRAL",
-      "ce_oi_total": 1298,
-      "pe_oi_total": 1066,
-      "ce_oi_chg_total": 91,
-      "pe_oi_chg_total": 100,
+      "ce_oi_total": 1304,
+      "pe_oi_total": 1069,
+      "ce_oi_chg_total": 97,
+      "pe_oi_chg_total": 103,
       "support_strike": 125000,
-      "support_oi": 486,
+      "support_oi": 484,
       "support_open_oi": 467,
       "support_peak_oi": 491,
-      "support_fade_pct": 1.0,
+      "support_fade_pct": 1.4,
       "resistance_strike": 125000,
-      "resistance_oi": 600,
+      "resistance_oi": 605,
       "resistance_open_oi": 591,
-      "resistance_peak_oi": 603,
-      "resistance_fade_pct": 0.5,
+      "resistance_peak_oi": 605,
+      "resistance_fade_pct": 0.0,
       "call_unwinding": false,
       "put_unwinding": false,
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "23-Dec 03:51 PM IST",
+      "timestamp_ist": "23-Dec 03:52 PM IST",
       "strikes": [
         {
           "strike": 122000,
@@ -10975,12 +10975,12 @@
           "ce_fade_pct": 5.3,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 139,
+          "pe_oi": 144,
           "pe_prev_oi": 131,
-          "pe_chg": 8,
+          "pe_chg": 13,
           "pe_open_oi": 131,
           "pe_peak_oi": 146,
-          "pe_fade_pct": 4.8,
+          "pe_fade_pct": 1.4,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -11013,14 +11013,14 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|579121",
           "pe_ikey": "MCX_FO|579193",
-          "ce_ltp": 1750.0,
-          "pe_ltp": 1410.0,
-          "ce_oi": 96,
+          "ce_ltp": 1729.0,
+          "pe_ltp": 1433.0,
+          "ce_oi": 97,
           "ce_prev_oi": 104,
-          "ce_chg": -8,
+          "ce_chg": -7,
           "ce_open_oi": 104,
           "ce_peak_oi": 130,
-          "ce_fade_pct": 26.2,
+          "ce_fade_pct": 25.4,
           "ce_delta": null,
           "ce_iv": null,
           "pe_oi": 180,
@@ -11061,22 +11061,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|579119",
           "pe_ikey": "MCX_FO|579191",
-          "ce_ltp": 1256.0,
-          "pe_ltp": 1938.5,
-          "ce_oi": 600,
+          "ce_ltp": 1249.5,
+          "pe_ltp": 1945.5,
+          "ce_oi": 605,
           "ce_prev_oi": 591,
-          "ce_chg": 9,
+          "ce_chg": 14,
           "ce_open_oi": 591,
-          "ce_peak_oi": 603,
-          "ce_fade_pct": 0.5,
+          "ce_peak_oi": 605,
+          "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 486,
+          "pe_oi": 484,
           "pe_prev_oi": 467,
-          "pe_chg": 19,
+          "pe_chg": 17,
           "pe_open_oi": 467,
           "pe_peak_oi": 491,
-          "pe_fade_pct": 1.0,
+          "pe_fade_pct": 1.4,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -11182,7 +11182,7 @@
       "category": "MCX",
       "spot_ikey": "MCX_FO|578779",
       "expiry": "2026-12-29",
-      "spot": 123548.0,
+      "spot": 123542.0,
       "atm_strike": 123500,
       "pcr": 0.72,
       "max_pain": 123500.0,
@@ -11193,26 +11193,26 @@
       "atm_iv_chg_pct": null,
       "iv_alert": "",
       "bias": "NEUTRAL",
-      "ce_oi_total": 32626,
-      "pe_oi_total": 23507,
-      "ce_oi_chg_total": 3995,
-      "pe_oi_chg_total": 6385,
+      "ce_oi_total": 32686,
+      "pe_oi_total": 23637,
+      "ce_oi_chg_total": 4055,
+      "pe_oi_chg_total": 6515,
       "support_strike": 123000,
-      "support_oi": 5253,
+      "support_oi": 5257,
       "support_open_oi": 3315,
       "support_peak_oi": 5323,
-      "support_fade_pct": 1.3,
+      "support_fade_pct": 1.2,
       "resistance_strike": 125000,
-      "resistance_oi": 8048,
+      "resistance_oi": 8070,
       "resistance_open_oi": 7883,
       "resistance_peak_oi": 8250,
-      "resistance_fade_pct": 2.4,
+      "resistance_fade_pct": 2.2,
       "call_unwinding": false,
       "put_unwinding": false,
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "23-Dec 03:51 PM IST",
+      "timestamp_ist": "23-Dec 03:52 PM IST",
       "strikes": [
         {
           "strike": 121000,
@@ -11220,7 +11220,7 @@
           "ce_ikey": "MCX_FO|589351",
           "pe_ikey": "MCX_FO|589366",
           "ce_ltp": 3017.5,
-          "pe_ltp": 466.5,
+          "pe_ltp": 463.5,
           "ce_oi": 328,
           "ce_prev_oi": 302,
           "ce_chg": 26,
@@ -11229,11 +11229,11 @@
           "ce_fade_pct": 6.3,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 1965,
+          "pe_oi": 2042,
           "pe_prev_oi": 1660,
-          "pe_chg": 305,
+          "pe_chg": 382,
           "pe_open_oi": 1660,
-          "pe_peak_oi": 1965,
+          "pe_peak_oi": 2042,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -11244,7 +11244,7 @@
           "ce_ikey": "MCX_FO|589350",
           "pe_ikey": "MCX_FO|589365",
           "ce_ltp": 2662.0,
-          "pe_ltp": 576.5,
+          "pe_ltp": 575.5,
           "ce_oi": 66,
           "ce_prev_oi": 85,
           "ce_chg": -19,
@@ -11253,12 +11253,12 @@
           "ce_fade_pct": 25.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 885,
+          "pe_oi": 882,
           "pe_prev_oi": 670,
-          "pe_chg": 215,
+          "pe_chg": 212,
           "pe_open_oi": 670,
           "pe_peak_oi": 885,
-          "pe_fade_pct": 0.0,
+          "pe_fade_pct": 0.3,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -11267,21 +11267,21 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|587685",
           "pe_ikey": "MCX_FO|587701",
-          "ce_ltp": 2252.5,
+          "ce_ltp": 2241.5,
           "pe_ltp": 711.0,
-          "ce_oi": 775,
+          "ce_oi": 774,
           "ce_prev_oi": 807,
-          "ce_chg": -32,
+          "ce_chg": -33,
           "ce_open_oi": 807,
           "ce_peak_oi": 910,
-          "ce_fade_pct": 14.8,
+          "ce_fade_pct": 14.9,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 2884,
+          "pe_oi": 2905,
           "pe_prev_oi": 2324,
-          "pe_chg": 560,
+          "pe_chg": 581,
           "pe_open_oi": 2324,
-          "pe_peak_oi": 2884,
+          "pe_peak_oi": 2905,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -11291,21 +11291,21 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|587684",
           "pe_ikey": "MCX_FO|587700",
-          "ce_ltp": 1921.5,
-          "pe_ltp": 879.0,
-          "ce_oi": 497,
+          "ce_ltp": 1905.0,
+          "pe_ltp": 876.5,
+          "ce_oi": 486,
           "ce_prev_oi": 433,
-          "ce_chg": 64,
+          "ce_chg": 53,
           "ce_open_oi": 433,
           "ce_peak_oi": 539,
-          "ce_fade_pct": 7.8,
+          "ce_fade_pct": 9.8,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 1891,
+          "pe_oi": 1895,
           "pe_prev_oi": 1279,
-          "pe_chg": 612,
+          "pe_chg": 616,
           "pe_open_oi": 1279,
-          "pe_peak_oi": 1891,
+          "pe_peak_oi": 1895,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -11315,22 +11315,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|587683",
           "pe_ikey": "MCX_FO|587699",
-          "ce_ltp": 1608.5,
+          "ce_ltp": 1609.0,
           "pe_ltp": 1070.5,
-          "ce_oi": 3635,
+          "ce_oi": 3646,
           "ce_prev_oi": 2549,
-          "ce_chg": 1086,
+          "ce_chg": 1097,
           "ce_open_oi": 2549,
           "ce_peak_oi": 3739,
-          "ce_fade_pct": 2.8,
+          "ce_fade_pct": 2.5,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 5253,
+          "pe_oi": 5257,
           "pe_prev_oi": 3315,
-          "pe_chg": 1938,
+          "pe_chg": 1942,
           "pe_open_oi": 3315,
           "pe_peak_oi": 5323,
-          "pe_fade_pct": 1.3,
+          "pe_fade_pct": 1.2,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -11339,8 +11339,8 @@
           "is_atm": true,
           "ce_ikey": "MCX_FO|587682",
           "pe_ikey": "MCX_FO|587698",
-          "ce_ltp": 1340.0,
-          "pe_ltp": 1295.5,
+          "ce_ltp": 1320.5,
+          "pe_ltp": 1290.0,
           "ce_oi": 2635,
           "ce_prev_oi": 1426,
           "ce_chg": 1209,
@@ -11349,11 +11349,11 @@
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 2642,
+          "pe_oi": 2671,
           "pe_prev_oi": 902,
-          "pe_chg": 1740,
+          "pe_chg": 1769,
           "pe_open_oi": 902,
-          "pe_peak_oi": 2642,
+          "pe_peak_oi": 2671,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -11363,21 +11363,21 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|587681",
           "pe_ikey": "MCX_FO|587697",
-          "ce_ltp": 1096.0,
-          "pe_ltp": 1552.0,
-          "ce_oi": 5076,
+          "ce_ltp": 1089.5,
+          "pe_ltp": 1550.0,
+          "ce_oi": 5098,
           "ce_prev_oi": 4668,
-          "ce_chg": 408,
+          "ce_chg": 430,
           "ce_open_oi": 4668,
-          "ce_peak_oi": 5076,
+          "ce_peak_oi": 5098,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 2639,
+          "pe_oi": 2653,
           "pe_prev_oi": 1920,
-          "pe_chg": 719,
+          "pe_chg": 733,
           "pe_open_oi": 1920,
-          "pe_peak_oi": 2639,
+          "pe_peak_oi": 2653,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -11387,22 +11387,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|587680",
           "pe_ikey": "MCX_FO|587696",
-          "ce_ltp": 886.5,
-          "pe_ltp": 1850.5,
-          "ce_oi": 2320,
+          "ce_ltp": 878.5,
+          "pe_ltp": 1839.0,
+          "ce_oi": 2324,
           "ce_prev_oi": 1867,
-          "ce_chg": 453,
+          "ce_chg": 457,
           "ce_open_oi": 1867,
-          "ce_peak_oi": 2320,
+          "ce_peak_oi": 2324,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 757,
+          "pe_oi": 750,
           "pe_prev_oi": 616,
-          "pe_chg": 141,
+          "pe_chg": 134,
           "pe_open_oi": 616,
           "pe_peak_oi": 757,
-          "pe_fade_pct": 0.0,
+          "pe_fade_pct": 0.9,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -11411,22 +11411,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|587538",
           "pe_ikey": "MCX_FO|587539",
-          "ce_ltp": 710.0,
-          "pe_ltp": 2162.0,
-          "ce_oi": 8048,
+          "ce_ltp": 700.0,
+          "pe_ltp": 2167.5,
+          "ce_oi": 8070,
           "ce_prev_oi": 7883,
-          "ce_chg": 165,
+          "ce_chg": 187,
           "ce_open_oi": 7883,
           "ce_peak_oi": 8250,
-          "ce_fade_pct": 2.4,
+          "ce_fade_pct": 2.2,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 3609,
+          "pe_oi": 3600,
           "pe_prev_oi": 3409,
-          "pe_chg": 200,
+          "pe_chg": 191,
           "pe_open_oi": 3409,
           "pe_peak_oi": 3656,
-          "pe_fade_pct": 1.3,
+          "pe_fade_pct": 1.5,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -11435,13 +11435,13 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|587377",
           "pe_ikey": "MCX_FO|587477",
-          "ce_ltp": 558.0,
+          "ce_ltp": 553.0,
           "pe_ltp": 2470.5,
-          "ce_oi": 2700,
+          "ce_oi": 2701,
           "ce_prev_oi": 2679,
-          "ce_chg": 21,
+          "ce_chg": 22,
           "ce_open_oi": 2679,
-          "ce_peak_oi": 2700,
+          "ce_peak_oi": 2701,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
@@ -11459,13 +11459,13 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|587376",
           "pe_ikey": "MCX_FO|587476",
-          "ce_ltp": 431.5,
+          "ce_ltp": 428.5,
           "pe_ltp": 2890.0,
-          "ce_oi": 6546,
+          "ce_oi": 6558,
           "ce_prev_oi": 5932,
-          "ce_chg": 614,
+          "ce_chg": 626,
           "ce_open_oi": 5932,
-          "ce_peak_oi": 6546,
+          "ce_peak_oi": 6558,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
@@ -11484,9 +11484,9 @@
       "category": "MCX",
       "spot_ikey": "MCX_FO|580377",
       "expiry": "2027-01-15",
-      "spot": 7567.0,
+      "spot": 7570.0,
       "atm_strike": 7550,
-      "pcr": 1.57,
+      "pcr": 1.58,
       "max_pain": 7600.0,
       "open_max_pain": 7700,
       "max_pain_shift": -100,
@@ -11495,26 +11495,26 @@
       "atm_iv_chg_pct": null,
       "iv_alert": "",
       "bias": "NEUTRAL",
-      "ce_oi_total": 19969,
-      "pe_oi_total": 31435,
-      "ce_oi_chg_total": 7340,
-      "pe_oi_chg_total": 1231,
+      "ce_oi_total": 20026,
+      "pe_oi_total": 31599,
+      "ce_oi_chg_total": 7397,
+      "pe_oi_chg_total": 1395,
       "support_strike": 7500,
-      "support_oi": 8112,
+      "support_oi": 8152,
       "support_open_oi": 8125,
-      "support_peak_oi": 8138,
-      "support_fade_pct": 0.3,
+      "support_peak_oi": 8152,
+      "support_fade_pct": 0.0,
       "resistance_strike": 7600,
-      "resistance_oi": 4582,
+      "resistance_oi": 4615,
       "resistance_open_oi": 1679,
-      "resistance_peak_oi": 4582,
+      "resistance_peak_oi": 4615,
       "resistance_fade_pct": 0.0,
       "call_unwinding": false,
       "put_unwinding": false,
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "23-Dec 03:51 PM IST",
+      "timestamp_ist": "23-Dec 03:52 PM IST",
       "strikes": [
         {
           "strike": 7300,
@@ -11522,7 +11522,7 @@
           "ce_ikey": "MCX_FO|588692",
           "pe_ikey": "MCX_FO|588844",
           "ce_ltp": 451.6,
-          "pe_ltp": 185.1,
+          "pe_ltp": 184.0,
           "ce_oi": 436,
           "ce_prev_oi": 384,
           "ce_chg": 52,
@@ -11531,11 +11531,11 @@
           "ce_fade_pct": 0.7,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 3285,
+          "pe_oi": 3293,
           "pe_prev_oi": 2859,
-          "pe_chg": 426,
+          "pe_chg": 434,
           "pe_open_oi": 2859,
-          "pe_peak_oi": 3285,
+          "pe_peak_oi": 3293,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -11546,7 +11546,7 @@
           "ce_ikey": "MCX_FO|588691",
           "pe_ikey": "MCX_FO|588843",
           "ce_ltp": 420.0,
-          "pe_ltp": 205.0,
+          "pe_ltp": 204.0,
           "ce_oi": 89,
           "ce_prev_oi": 85,
           "ce_chg": 4,
@@ -11555,11 +11555,11 @@
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 1362,
+          "pe_oi": 1374,
           "pe_prev_oi": 1188,
-          "pe_chg": 174,
+          "pe_chg": 186,
           "pe_open_oi": 1188,
-          "pe_peak_oi": 1362,
+          "pe_peak_oi": 1374,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -11569,8 +11569,8 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588690",
           "pe_ikey": "MCX_FO|588842",
-          "ce_ltp": 389.2,
-          "pe_ltp": 224.7,
+          "ce_ltp": 389.8,
+          "pe_ltp": 223.4,
           "ce_oi": 1314,
           "ce_prev_oi": 1174,
           "ce_chg": 140,
@@ -11579,12 +11579,12 @@
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 4234,
+          "pe_oi": 4250,
           "pe_prev_oi": 4294,
-          "pe_chg": -60,
+          "pe_chg": -44,
           "pe_open_oi": 4294,
           "pe_peak_oi": 4294,
-          "pe_fade_pct": 1.4,
+          "pe_fade_pct": 1.0,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -11594,7 +11594,7 @@
           "ce_ikey": "MCX_FO|588689",
           "pe_ikey": "MCX_FO|588841",
           "ce_ltp": 363.7,
-          "pe_ltp": 246.8,
+          "pe_ltp": 244.8,
           "ce_oi": 160,
           "ce_prev_oi": 111,
           "ce_chg": 49,
@@ -11603,12 +11603,12 @@
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 1309,
+          "pe_oi": 1310,
           "pe_prev_oi": 1420,
-          "pe_chg": -111,
+          "pe_chg": -110,
           "pe_open_oi": 1420,
           "pe_peak_oi": 1421,
-          "pe_fade_pct": 7.9,
+          "pe_fade_pct": 7.8,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -11617,22 +11617,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588688",
           "pe_ikey": "MCX_FO|588840",
-          "ce_ltp": 334.2,
-          "pe_ltp": 270.6,
-          "ce_oi": 4537,
+          "ce_ltp": 334.9,
+          "pe_ltp": 267.6,
+          "ce_oi": 4543,
           "ce_prev_oi": 3694,
-          "ce_chg": 843,
+          "ce_chg": 849,
           "ce_open_oi": 3694,
-          "ce_peak_oi": 4537,
+          "ce_peak_oi": 4543,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 8112,
+          "pe_oi": 8152,
           "pe_prev_oi": 8125,
-          "pe_chg": -13,
+          "pe_chg": 27,
           "pe_open_oi": 8125,
-          "pe_peak_oi": 8138,
-          "pe_fade_pct": 0.3,
+          "pe_peak_oi": 8152,
+          "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -11641,21 +11641,21 @@
           "is_atm": true,
           "ce_ikey": "MCX_FO|588687",
           "pe_ikey": "MCX_FO|588839",
-          "ce_ltp": 310.9,
-          "pe_ltp": 295.2,
-          "ce_oi": 830,
+          "ce_ltp": 311.4,
+          "pe_ltp": 293.3,
+          "ce_oi": 828,
           "ce_prev_oi": 258,
-          "ce_chg": 572,
+          "ce_chg": 570,
           "ce_open_oi": 258,
           "ce_peak_oi": 830,
-          "ce_fade_pct": 0.0,
+          "ce_fade_pct": 0.2,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 2265,
+          "pe_oi": 2284,
           "pe_prev_oi": 983,
-          "pe_chg": 1282,
+          "pe_chg": 1301,
           "pe_open_oi": 983,
-          "pe_peak_oi": 2265,
+          "pe_peak_oi": 2284,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -11665,21 +11665,21 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588686",
           "pe_ikey": "MCX_FO|588838",
-          "ce_ltp": 286.0,
-          "pe_ltp": 320.2,
-          "ce_oi": 4582,
+          "ce_ltp": 287.8,
+          "pe_ltp": 318.8,
+          "ce_oi": 4615,
           "ce_prev_oi": 1679,
-          "ce_chg": 2903,
+          "ce_chg": 2936,
           "ce_open_oi": 1679,
-          "ce_peak_oi": 4582,
+          "ce_peak_oi": 4615,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 5207,
+          "pe_oi": 5254,
           "pe_prev_oi": 3805,
-          "pe_chg": 1402,
+          "pe_chg": 1449,
           "pe_open_oi": 3805,
-          "pe_peak_oi": 5207,
+          "pe_peak_oi": 5254,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -11689,22 +11689,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588685",
           "pe_ikey": "MCX_FO|588837",
-          "ce_ltp": 264.1,
-          "pe_ltp": 347.8,
-          "ce_oi": 1008,
+          "ce_ltp": 266.0,
+          "pe_ltp": 346.3,
+          "ce_oi": 1010,
           "ce_prev_oi": 261,
-          "ce_chg": 747,
+          "ce_chg": 749,
           "ce_open_oi": 261,
-          "ce_peak_oi": 1008,
+          "ce_peak_oi": 1010,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 875,
+          "pe_oi": 882,
           "pe_prev_oi": 800,
-          "pe_chg": 75,
+          "pe_chg": 82,
           "pe_open_oi": 800,
           "pe_peak_oi": 1075,
-          "pe_fade_pct": 18.6,
+          "pe_fade_pct": 18.0,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -11713,22 +11713,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588684",
           "pe_ikey": "MCX_FO|588836",
-          "ce_ltp": 243.8,
-          "pe_ltp": 375.0,
-          "ce_oi": 3271,
+          "ce_ltp": 244.5,
+          "pe_ltp": 373.7,
+          "ce_oi": 3284,
           "ce_prev_oi": 2185,
-          "ce_chg": 1086,
+          "ce_chg": 1099,
           "ce_open_oi": 2185,
-          "ce_peak_oi": 3271,
+          "ce_peak_oi": 3284,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 2821,
+          "pe_oi": 2831,
           "pe_prev_oi": 3531,
-          "pe_chg": -710,
+          "pe_chg": -700,
           "pe_open_oi": 3531,
           "pe_peak_oi": 3531,
-          "pe_fade_pct": 20.1,
+          "pe_fade_pct": 19.8,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -11737,22 +11737,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588683",
           "pe_ikey": "MCX_FO|588835",
-          "ce_ltp": 225.2,
+          "ce_ltp": 225.1,
           "pe_ltp": 408.0,
-          "ce_oi": 939,
+          "ce_oi": 938,
           "ce_prev_oi": 259,
-          "ce_chg": 680,
+          "ce_chg": 679,
           "ce_open_oi": 259,
           "ce_peak_oi": 939,
-          "ce_fade_pct": 0.0,
+          "ce_fade_pct": 0.1,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 436,
+          "pe_oi": 437,
           "pe_prev_oi": 644,
-          "pe_chg": -208,
+          "pe_chg": -207,
           "pe_open_oi": 644,
           "pe_peak_oi": 885,
-          "pe_fade_pct": 50.7,
+          "pe_fade_pct": 50.6,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -11761,22 +11761,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588682",
           "pe_ikey": "MCX_FO|588834",
-          "ce_ltp": 206.4,
-          "pe_ltp": 436.6,
-          "ce_oi": 2803,
+          "ce_ltp": 207.3,
+          "pe_ltp": 438.9,
+          "ce_oi": 2809,
           "ce_prev_oi": 2539,
-          "ce_chg": 264,
+          "ce_chg": 270,
           "ce_open_oi": 2539,
           "ce_peak_oi": 2848,
-          "ce_fade_pct": 1.6,
+          "ce_fade_pct": 1.4,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 1529,
+          "pe_oi": 1532,
           "pe_prev_oi": 2555,
-          "pe_chg": -1026,
+          "pe_chg": -1023,
           "pe_open_oi": 2555,
           "pe_peak_oi": 3149,
-          "pe_fade_pct": 51.4,
+          "pe_fade_pct": 51.3,
           "pe_delta": null,
           "pe_iv": null
         }
@@ -11786,9 +11786,9 @@
       "category": "MCX",
       "spot_ikey": "MCX_FO|580378",
       "expiry": "2027-01-15",
-      "spot": 7567.0,
+      "spot": 7569.0,
       "atm_strike": 7550,
-      "pcr": 1.95,
+      "pcr": 1.96,
       "max_pain": 7650.0,
       "open_max_pain": 7750,
       "max_pain_shift": -100,
@@ -11796,46 +11796,46 @@
       "open_atm_iv": null,
       "atm_iv_chg_pct": null,
       "iv_alert": "",
-      "bias": "NEUTRAL",
-      "ce_oi_total": 47890,
-      "pe_oi_total": 93422,
-      "ce_oi_chg_total": 17857,
-      "pe_oi_chg_total": 17540,
+      "bias": "BULLISH",
+      "ce_oi_total": 48055,
+      "pe_oi_total": 94038,
+      "ce_oi_chg_total": 18022,
+      "pe_oi_chg_total": 18156,
       "support_strike": 7500,
-      "support_oi": 18478,
+      "support_oi": 18576,
       "support_open_oi": 16005,
-      "support_peak_oi": 18478,
+      "support_peak_oi": 18576,
       "support_fade_pct": 0.0,
       "resistance_strike": 7600,
-      "resistance_oi": 10451,
+      "resistance_oi": 10607,
       "resistance_open_oi": 4490,
-      "resistance_peak_oi": 10451,
+      "resistance_peak_oi": 10607,
       "resistance_fade_pct": 0.0,
       "call_unwinding": false,
       "put_unwinding": false,
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "23-Dec 03:51 PM IST",
+      "timestamp_ist": "23-Dec 03:52 PM IST",
       "strikes": [
         {
           "strike": 7300,
           "is_atm": false,
           "ce_ikey": "MCX_FO|588995",
           "pe_ikey": "MCX_FO|589147",
-          "ce_ltp": 459.1,
-          "pe_ltp": 192.0,
-          "ce_oi": 773,
+          "ce_ltp": 457.45,
+          "pe_ltp": 191.5,
+          "ce_oi": 772,
           "ce_prev_oi": 746,
-          "ce_chg": 27,
+          "ce_chg": 26,
           "ce_open_oi": 746,
           "ce_peak_oi": 773,
-          "ce_fade_pct": 0.0,
+          "ce_fade_pct": 0.1,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 6514,
+          "pe_oi": 6515,
           "pe_prev_oi": 6307,
-          "pe_chg": 207,
+          "pe_chg": 208,
           "pe_open_oi": 6307,
           "pe_peak_oi": 6529,
           "pe_fade_pct": 0.2,
@@ -11847,21 +11847,21 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588994",
           "pe_ikey": "MCX_FO|589146",
-          "ce_ltp": 428.4,
-          "pe_ltp": 211.8,
-          "ce_oi": 399,
+          "ce_ltp": 427.7,
+          "pe_ltp": 210.65,
+          "ce_oi": 406,
           "ce_prev_oi": 484,
-          "ce_chg": -85,
+          "ce_chg": -78,
           "ce_open_oi": 484,
           "ce_peak_oi": 486,
-          "ce_fade_pct": 17.9,
+          "ce_fade_pct": 16.5,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 3871,
+          "pe_oi": 3886,
           "pe_prev_oi": 3327,
-          "pe_chg": 544,
+          "pe_chg": 559,
           "pe_open_oi": 3327,
-          "pe_peak_oi": 3871,
+          "pe_peak_oi": 3886,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -11871,22 +11871,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588993",
           "pe_ikey": "MCX_FO|589145",
-          "ce_ltp": 397.8,
-          "pe_ltp": 231.7,
-          "ce_oi": 1408,
+          "ce_ltp": 398.7,
+          "pe_ltp": 230.0,
+          "ce_oi": 1429,
           "ce_prev_oi": 1417,
-          "ce_chg": -9,
+          "ce_chg": 12,
           "ce_open_oi": 1417,
-          "ce_peak_oi": 1422,
-          "ce_fade_pct": 1.0,
+          "ce_peak_oi": 1429,
+          "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 9387,
+          "pe_oi": 9450,
           "pe_prev_oi": 9074,
-          "pe_chg": 313,
+          "pe_chg": 376,
           "pe_open_oi": 9074,
-          "pe_peak_oi": 9398,
-          "pe_fade_pct": 0.1,
+          "pe_peak_oi": 9450,
+          "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -11895,8 +11895,8 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588992",
           "pe_ikey": "MCX_FO|589144",
-          "ce_ltp": 371.15,
-          "pe_ltp": 253.95,
+          "ce_ltp": 370.1,
+          "pe_ltp": 251.9,
           "ce_oi": 1129,
           "ce_prev_oi": 1423,
           "ce_chg": -294,
@@ -11905,11 +11905,11 @@
           "ce_fade_pct": 20.7,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 5459,
+          "pe_oi": 5486,
           "pe_prev_oi": 5080,
-          "pe_chg": 379,
+          "pe_chg": 406,
           "pe_open_oi": 5080,
-          "pe_peak_oi": 5459,
+          "pe_peak_oi": 5486,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -11919,21 +11919,21 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588991",
           "pe_ikey": "MCX_FO|589143",
-          "ce_ltp": 342.3,
-          "pe_ltp": 277.3,
-          "ce_oi": 7887,
+          "ce_ltp": 343.4,
+          "pe_ltp": 275.5,
+          "ce_oi": 7932,
           "ce_prev_oi": 7941,
-          "ce_chg": -54,
+          "ce_chg": -9,
           "ce_open_oi": 7941,
           "ce_peak_oi": 7941,
-          "ce_fade_pct": 0.7,
+          "ce_fade_pct": 0.1,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 18478,
+          "pe_oi": 18576,
           "pe_prev_oi": 16005,
-          "pe_chg": 2473,
+          "pe_chg": 2571,
           "pe_open_oi": 16005,
-          "pe_peak_oi": 18478,
+          "pe_peak_oi": 18576,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -11943,21 +11943,21 @@
           "is_atm": true,
           "ce_ikey": "MCX_FO|588990",
           "pe_ikey": "MCX_FO|589142",
-          "ce_ltp": 317.95,
-          "pe_ltp": 303.0,
-          "ce_oi": 4315,
+          "ce_ltp": 319.85,
+          "pe_ltp": 300.05,
+          "ce_oi": 4343,
           "ce_prev_oi": 1552,
-          "ce_chg": 2763,
+          "ce_chg": 2791,
           "ce_open_oi": 1552,
-          "ce_peak_oi": 4315,
+          "ce_peak_oi": 4343,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 11228,
+          "pe_oi": 11485,
           "pe_prev_oi": 3776,
-          "pe_chg": 7452,
+          "pe_chg": 7709,
           "pe_open_oi": 3776,
-          "pe_peak_oi": 11228,
+          "pe_peak_oi": 11485,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -11967,21 +11967,21 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588989",
           "pe_ikey": "MCX_FO|589141",
-          "ce_ltp": 293.3,
-          "pe_ltp": 328.7,
-          "ce_oi": 10451,
+          "ce_ltp": 295.8,
+          "pe_ltp": 326.4,
+          "ce_oi": 10607,
           "ce_prev_oi": 4490,
-          "ce_chg": 5961,
+          "ce_chg": 6117,
           "ce_open_oi": 4490,
-          "ce_peak_oi": 10451,
+          "ce_peak_oi": 10607,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 17402,
+          "pe_oi": 17510,
           "pe_prev_oi": 8785,
-          "pe_chg": 8617,
+          "pe_chg": 8725,
           "pe_open_oi": 8785,
-          "pe_peak_oi": 17402,
+          "pe_peak_oi": 17510,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -11991,8 +11991,8 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588988",
           "pe_ikey": "MCX_FO|589140",
-          "ce_ltp": 272.5,
-          "pe_ltp": 356.55,
+          "ce_ltp": 273.05,
+          "pe_ltp": 354.2,
           "ce_oi": 3840,
           "ce_prev_oi": 1721,
           "ce_chg": 2119,
@@ -12001,12 +12001,12 @@
           "ce_fade_pct": 1.7,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 5114,
+          "pe_oi": 5148,
           "pe_prev_oi": 4178,
-          "pe_chg": 936,
+          "pe_chg": 970,
           "pe_open_oi": 4178,
           "pe_peak_oi": 5775,
-          "pe_fade_pct": 11.4,
+          "pe_fade_pct": 10.9,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -12015,22 +12015,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588987",
           "pe_ikey": "MCX_FO|589139",
-          "ce_ltp": 250.6,
-          "pe_ltp": 383.0,
-          "ce_oi": 7544,
+          "ce_ltp": 252.55,
+          "pe_ltp": 382.55,
+          "ce_oi": 7627,
           "ce_prev_oi": 4329,
-          "ce_chg": 3215,
+          "ce_chg": 3298,
           "ce_open_oi": 4329,
-          "ce_peak_oi": 7544,
+          "ce_peak_oi": 7627,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 8978,
+          "pe_oi": 8994,
           "pe_prev_oi": 9105,
-          "pe_chg": -127,
+          "pe_chg": -111,
           "pe_open_oi": 9105,
           "pe_peak_oi": 10716,
-          "pe_fade_pct": 16.2,
+          "pe_fade_pct": 16.1,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -12039,14 +12039,14 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588986",
           "pe_ikey": "MCX_FO|589138",
-          "ce_ltp": 232.2,
-          "pe_ltp": 412.15,
-          "ce_oi": 4511,
+          "ce_ltp": 233.0,
+          "pe_ltp": 414.9,
+          "ce_oi": 4327,
           "ce_prev_oi": 1580,
-          "ce_chg": 2931,
+          "ce_chg": 2747,
           "ce_open_oi": 1580,
           "ce_peak_oi": 4511,
-          "ce_fade_pct": 0.0,
+          "ce_fade_pct": 4.1,
           "ce_delta": null,
           "ce_iv": null,
           "pe_oi": 2603,
@@ -12063,22 +12063,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|588985",
           "pe_ikey": "MCX_FO|589137",
-          "ce_ltp": 213.65,
-          "pe_ltp": 446.6,
-          "ce_oi": 5633,
+          "ce_ltp": 215.0,
+          "pe_ltp": 444.3,
+          "ce_oi": 5643,
           "ce_prev_oi": 4350,
-          "ce_chg": 1283,
+          "ce_chg": 1293,
           "ce_open_oi": 4350,
           "ce_peak_oi": 5643,
-          "ce_fade_pct": 0.2,
+          "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 4388,
+          "pe_oi": 4385,
           "pe_prev_oi": 6134,
-          "pe_chg": -1746,
+          "pe_chg": -1749,
           "pe_open_oi": 6134,
           "pe_peak_oi": 7580,
-          "pe_fade_pct": 42.1,
+          "pe_fade_pct": 42.2,
           "pe_delta": null,
           "pe_iv": null
         }
@@ -12088,7 +12088,7 @@
       "category": "MCX",
       "spot_ikey": "MCX_FO|578249",
       "expiry": "2026-12-23",
-      "spot": 326.9,
+      "spot": 327.0,
       "atm_strike": 325,
       "pcr": 0.93,
       "max_pain": 330.0,
@@ -12099,33 +12099,33 @@
       "atm_iv_chg_pct": null,
       "iv_alert": "",
       "bias": "BEARISH",
-      "ce_oi_total": 121456,
-      "pe_oi_total": 112756,
-      "ce_oi_chg_total": 53205,
-      "pe_oi_chg_total": 40848,
+      "ce_oi_total": 121627,
+      "pe_oi_total": 113237,
+      "ce_oi_chg_total": 53376,
+      "pe_oi_chg_total": 41329,
       "support_strike": 320,
-      "support_oi": 29199,
+      "support_oi": 29443,
       "support_open_oi": 11220,
-      "support_peak_oi": 29199,
+      "support_peak_oi": 29443,
       "support_fade_pct": 0.0,
       "resistance_strike": 330,
-      "resistance_oi": 27928,
+      "resistance_oi": 27903,
       "resistance_open_oi": 14689,
       "resistance_peak_oi": 27948,
-      "resistance_fade_pct": 0.1,
+      "resistance_fade_pct": 0.2,
       "call_unwinding": false,
       "put_unwinding": false,
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "23-Dec 03:51 PM IST",
+      "timestamp_ist": "23-Dec 03:52 PM IST",
       "strikes": [
         {
           "strike": 300,
           "is_atm": false,
           "ce_ikey": "MCX_FO|586601",
           "pe_ikey": "MCX_FO|586681",
-          "ce_ltp": 26.8,
+          "ce_ltp": 27.1,
           "pe_ltp": 0.05,
           "ce_oi": 565,
           "ce_prev_oi": 582,
@@ -12149,22 +12149,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|586600",
           "pe_ikey": "MCX_FO|586680",
-          "ce_ltp": 22.0,
-          "pe_ltp": 0.1,
-          "ce_oi": 81,
+          "ce_ltp": 21.9,
+          "pe_ltp": 0.05,
+          "ce_oi": 83,
           "ce_prev_oi": 102,
-          "ce_chg": -21,
+          "ce_chg": -19,
           "ce_open_oi": 102,
           "ce_peak_oi": 114,
-          "ce_fade_pct": 28.9,
+          "ce_fade_pct": 27.2,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 5535,
+          "pe_oi": 5540,
           "pe_prev_oi": 2562,
-          "pe_chg": 2973,
+          "pe_chg": 2978,
           "pe_open_oi": 2562,
           "pe_peak_oi": 5777,
-          "pe_fade_pct": 4.2,
+          "pe_fade_pct": 4.1,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -12174,13 +12174,13 @@
           "ce_ikey": "MCX_FO|586599",
           "pe_ikey": "MCX_FO|586679",
           "ce_ltp": 17.1,
-          "pe_ltp": 0.2,
-          "ce_oi": 889,
+          "pe_ltp": 0.15,
+          "ce_oi": 888,
           "ce_prev_oi": 881,
-          "ce_chg": 8,
+          "ce_chg": 7,
           "ce_open_oi": 881,
           "ce_peak_oi": 968,
-          "ce_fade_pct": 8.2,
+          "ce_fade_pct": 8.3,
           "ce_delta": null,
           "ce_iv": null,
           "pe_oi": 11241,
@@ -12197,22 +12197,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|586598",
           "pe_ikey": "MCX_FO|586678",
-          "ce_ltp": 12.5,
+          "ce_ltp": 12.6,
           "pe_ltp": 0.5,
-          "ce_oi": 1230,
+          "ce_oi": 1234,
           "ce_prev_oi": 715,
-          "ce_chg": 515,
+          "ce_chg": 519,
           "ce_open_oi": 715,
-          "ce_peak_oi": 1230,
+          "ce_peak_oi": 1234,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 9943,
+          "pe_oi": 9936,
           "pe_prev_oi": 4937,
-          "pe_chg": 5006,
+          "pe_chg": 4999,
           "pe_open_oi": 4937,
           "pe_peak_oi": 9943,
-          "pe_fade_pct": 0.0,
+          "pe_fade_pct": 0.1,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -12221,21 +12221,21 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|586597",
           "pe_ikey": "MCX_FO|586677",
-          "ce_ltp": 8.35,
-          "pe_ltp": 1.35,
-          "ce_oi": 5888,
+          "ce_ltp": 8.45,
+          "pe_ltp": 1.25,
+          "ce_oi": 5905,
           "ce_prev_oi": 3641,
-          "ce_chg": 2247,
+          "ce_chg": 2264,
           "ce_open_oi": 3641,
           "ce_peak_oi": 5958,
-          "ce_fade_pct": 1.2,
+          "ce_fade_pct": 0.9,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 29199,
+          "pe_oi": 29443,
           "pe_prev_oi": 11220,
-          "pe_chg": 17979,
+          "pe_chg": 18223,
           "pe_open_oi": 11220,
-          "pe_peak_oi": 29199,
+          "pe_peak_oi": 29443,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -12245,21 +12245,21 @@
           "is_atm": true,
           "ce_ikey": "MCX_FO|586596",
           "pe_ikey": "MCX_FO|586676",
-          "ce_ltp": 4.95,
+          "ce_ltp": 5.05,
           "pe_ltp": 3.0,
-          "ce_oi": 16476,
+          "ce_oi": 16526,
           "ce_prev_oi": 3674,
-          "ce_chg": 12802,
+          "ce_chg": 12852,
           "ce_open_oi": 3674,
-          "ce_peak_oi": 16476,
+          "ce_peak_oi": 16526,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 22410,
+          "pe_oi": 22581,
           "pe_prev_oi": 6980,
-          "pe_chg": 15430,
+          "pe_chg": 15601,
           "pe_open_oi": 6980,
-          "pe_peak_oi": 22410,
+          "pe_peak_oi": 22581,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -12269,22 +12269,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|586595",
           "pe_ikey": "MCX_FO|586675",
-          "ce_ltp": 2.85,
-          "pe_ltp": 5.95,
-          "ce_oi": 27928,
+          "ce_ltp": 2.9,
+          "pe_ltp": 5.8,
+          "ce_oi": 27903,
           "ce_prev_oi": 14689,
-          "ce_chg": 13239,
+          "ce_chg": 13214,
           "ce_open_oi": 14689,
           "ce_peak_oi": 27948,
-          "ce_fade_pct": 0.1,
+          "ce_fade_pct": 0.2,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 13277,
+          "pe_oi": 13298,
           "pe_prev_oi": 18326,
-          "pe_chg": -5049,
+          "pe_chg": -5028,
           "pe_open_oi": 18326,
           "pe_peak_oi": 19860,
-          "pe_fade_pct": 33.1,
+          "pe_fade_pct": 33.0,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -12294,21 +12294,21 @@
           "ce_ikey": "MCX_FO|586594",
           "pe_ikey": "MCX_FO|586674",
           "ce_ltp": 1.45,
-          "pe_ltp": 9.55,
-          "ce_oi": 20543,
+          "pe_ltp": 9.4,
+          "ce_oi": 20676,
           "ce_prev_oi": 9185,
-          "ce_chg": 11358,
+          "ce_chg": 11491,
           "ce_open_oi": 9185,
-          "ce_peak_oi": 20543,
+          "ce_peak_oi": 20676,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 3288,
+          "pe_oi": 3321,
           "pe_prev_oi": 4167,
-          "pe_chg": -879,
+          "pe_chg": -846,
           "pe_open_oi": 4167,
           "pe_peak_oi": 4167,
-          "pe_fade_pct": 21.1,
+          "pe_fade_pct": 20.3,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -12318,21 +12318,21 @@
           "ce_ikey": "MCX_FO|586593",
           "pe_ikey": "MCX_FO|586673",
           "ce_ltp": 0.65,
-          "pe_ltp": 13.7,
-          "ce_oi": 19722,
+          "pe_ltp": 13.55,
+          "ce_oi": 19721,
           "ce_prev_oi": 12940,
-          "ce_chg": 6782,
+          "ce_chg": 6781,
           "ce_open_oi": 12940,
           "ce_peak_oi": 19722,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 3359,
+          "pe_oi": 3370,
           "pe_prev_oi": 3786,
-          "pe_chg": -427,
+          "pe_chg": -416,
           "pe_open_oi": 3786,
           "pe_peak_oi": 3786,
-          "pe_fade_pct": 11.3,
+          "pe_fade_pct": 11.0,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -12342,21 +12342,21 @@
           "ce_ikey": "MCX_FO|586592",
           "pe_ikey": "MCX_FO|586672",
           "ce_ltp": 0.3,
-          "pe_ltp": 18.4,
-          "ce_oi": 10131,
+          "pe_ltp": 18.25,
+          "ce_oi": 10124,
           "ce_prev_oi": 6932,
-          "ce_chg": 3199,
+          "ce_chg": 3192,
           "ce_open_oi": 6932,
           "ce_peak_oi": 10131,
-          "ce_fade_pct": 0.0,
+          "ce_fade_pct": 0.1,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 1134,
+          "pe_oi": 1135,
           "pe_prev_oi": 1133,
-          "pe_chg": 1,
+          "pe_chg": 2,
           "pe_open_oi": 1133,
           "pe_peak_oi": 1140,
-          "pe_fade_pct": 0.5,
+          "pe_fade_pct": 0.4,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -12366,21 +12366,21 @@
           "ce_ikey": "MCX_FO|586591",
           "pe_ikey": "MCX_FO|586671",
           "ce_ltp": 0.15,
-          "pe_ltp": 23.4,
-          "ce_oi": 18003,
+          "pe_ltp": 23.2,
+          "ce_oi": 18002,
           "ce_prev_oi": 14910,
-          "ce_chg": 3093,
+          "ce_chg": 3092,
           "ce_open_oi": 14910,
           "ce_peak_oi": 18192,
           "ce_fade_pct": 1.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 5205,
+          "pe_oi": 5207,
           "pe_prev_oi": 5342,
-          "pe_chg": -137,
+          "pe_chg": -135,
           "pe_open_oi": 5342,
           "pe_peak_oi": 5342,
-          "pe_fade_pct": 2.6,
+          "pe_fade_pct": 2.5,
           "pe_delta": null,
           "pe_iv": null
         }
@@ -12390,7 +12390,7 @@
       "category": "MCX",
       "spot_ikey": "MCX_FO|578250",
       "expiry": "2026-12-23",
-      "spot": 326.8,
+      "spot": 327.1,
       "atm_strike": 325,
       "pcr": 0.94,
       "max_pain": 325.0,
@@ -12401,17 +12401,17 @@
       "atm_iv_chg_pct": null,
       "iv_alert": "",
       "bias": "NEUTRAL",
-      "ce_oi_total": 173663,
-      "pe_oi_total": 162447,
-      "ce_oi_chg_total": 78846,
-      "pe_oi_chg_total": 70543,
+      "ce_oi_total": 173998,
+      "pe_oi_total": 163404,
+      "ce_oi_chg_total": 79181,
+      "pe_oi_chg_total": 71500,
       "support_strike": 325,
-      "support_oi": 42935,
+      "support_oi": 43113,
       "support_open_oi": 12259,
-      "support_peak_oi": 42935,
+      "support_peak_oi": 43113,
       "support_fade_pct": 0.0,
       "resistance_strike": 330,
-      "resistance_oi": 45286,
+      "resistance_oi": 45311,
       "resistance_open_oi": 16401,
       "resistance_peak_oi": 45570,
       "resistance_fade_pct": 0.6,
@@ -12420,7 +12420,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "23-Dec 03:51 PM IST",
+      "timestamp_ist": "23-Dec 03:52 PM IST",
       "strikes": [
         {
           "strike": 300,
@@ -12451,8 +12451,8 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|586768",
           "pe_ikey": "MCX_FO|586848",
-          "ce_ltp": 22.1,
-          "pe_ltp": 0.1,
+          "ce_ltp": 22.05,
+          "pe_ltp": 0.05,
           "ce_oi": 246,
           "ce_prev_oi": 309,
           "ce_chg": -63,
@@ -12461,12 +12461,12 @@
           "ce_fade_pct": 23.6,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 7340,
+          "pe_oi": 7280,
           "pe_prev_oi": 4823,
-          "pe_chg": 2517,
+          "pe_chg": 2457,
           "pe_open_oi": 4823,
           "pe_peak_oi": 8297,
-          "pe_fade_pct": 11.5,
+          "pe_fade_pct": 12.3,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -12476,7 +12476,7 @@
           "ce_ikey": "MCX_FO|586767",
           "pe_ikey": "MCX_FO|586847",
           "ce_ltp": 17.15,
-          "pe_ltp": 0.2,
+          "pe_ltp": 0.15,
           "ce_oi": 672,
           "ce_prev_oi": 713,
           "ce_chg": -41,
@@ -12499,14 +12499,14 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|586766",
           "pe_ikey": "MCX_FO|586846",
-          "ce_ltp": 12.55,
-          "pe_ltp": 0.45,
-          "ce_oi": 2023,
+          "ce_ltp": 12.6,
+          "pe_ltp": 0.5,
+          "ce_oi": 2033,
           "ce_prev_oi": 946,
-          "ce_chg": 1077,
+          "ce_chg": 1087,
           "ce_open_oi": 946,
           "ce_peak_oi": 2119,
-          "ce_fade_pct": 4.5,
+          "ce_fade_pct": 4.1,
           "ce_delta": null,
           "ce_iv": null,
           "pe_oi": 17551,
@@ -12523,21 +12523,21 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|586765",
           "pe_ikey": "MCX_FO|586845",
-          "ce_ltp": 8.25,
+          "ce_ltp": 8.45,
           "pe_ltp": 1.35,
-          "ce_oi": 7228,
+          "ce_oi": 7279,
           "ce_prev_oi": 3220,
-          "ce_chg": 4008,
+          "ce_chg": 4059,
           "ce_open_oi": 3220,
-          "ce_peak_oi": 7228,
+          "ce_peak_oi": 7279,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 38574,
+          "pe_oi": 38679,
           "pe_prev_oi": 13768,
-          "pe_chg": 24806,
+          "pe_chg": 24911,
           "pe_open_oi": 13768,
-          "pe_peak_oi": 38574,
+          "pe_peak_oi": 38679,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -12547,21 +12547,21 @@
           "is_atm": true,
           "ce_ikey": "MCX_FO|586764",
           "pe_ikey": "MCX_FO|586844",
-          "ce_ltp": 5.0,
-          "pe_ltp": 3.1,
-          "ce_oi": 25961,
+          "ce_ltp": 5.05,
+          "pe_ltp": 3.05,
+          "ce_oi": 26233,
           "ce_prev_oi": 5874,
-          "ce_chg": 20087,
+          "ce_chg": 20359,
           "ce_open_oi": 5874,
-          "ce_peak_oi": 25961,
+          "ce_peak_oi": 26233,
           "ce_fade_pct": 0.0,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 42935,
+          "pe_oi": 43113,
           "pe_prev_oi": 12259,
-          "pe_chg": 30676,
+          "pe_chg": 30854,
           "pe_open_oi": 12259,
-          "pe_peak_oi": 42935,
+          "pe_peak_oi": 43113,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -12571,22 +12571,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|586763",
           "pe_ikey": "MCX_FO|586843",
-          "ce_ltp": 2.8,
-          "pe_ltp": 5.95,
-          "ce_oi": 45286,
+          "ce_ltp": 2.95,
+          "pe_ltp": 5.9,
+          "ce_oi": 45311,
           "ce_prev_oi": 16401,
-          "ce_chg": 28885,
+          "ce_chg": 28910,
           "ce_open_oi": 16401,
           "ce_peak_oi": 45570,
           "ce_fade_pct": 0.6,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 21524,
+          "pe_oi": 21908,
           "pe_prev_oi": 18906,
-          "pe_chg": 2618,
+          "pe_chg": 3002,
           "pe_open_oi": 18906,
           "pe_peak_oi": 22148,
-          "pe_fade_pct": 2.8,
+          "pe_fade_pct": 1.1,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -12596,21 +12596,21 @@
           "ce_ikey": "MCX_FO|586762",
           "pe_ikey": "MCX_FO|586842",
           "ce_ltp": 1.5,
-          "pe_ltp": 9.6,
-          "ce_oi": 24547,
+          "pe_ltp": 9.5,
+          "ce_oi": 24647,
           "ce_prev_oi": 12953,
-          "ce_chg": 11594,
+          "ce_chg": 11694,
           "ce_open_oi": 12953,
           "ce_peak_oi": 25694,
-          "ce_fade_pct": 4.5,
+          "ce_fade_pct": 4.1,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 4699,
+          "pe_oi": 4985,
           "pe_prev_oi": 5327,
-          "pe_chg": -628,
+          "pe_chg": -342,
           "pe_open_oi": 5327,
           "pe_peak_oi": 5327,
-          "pe_fade_pct": 11.8,
+          "pe_fade_pct": 6.4,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -12619,22 +12619,22 @@
           "is_atm": false,
           "ce_ikey": "MCX_FO|586761",
           "pe_ikey": "MCX_FO|586841",
-          "ce_ltp": 0.7,
-          "pe_ltp": 13.8,
-          "ce_oi": 26130,
+          "ce_ltp": 0.65,
+          "pe_ltp": 13.6,
+          "ce_oi": 25957,
           "ce_prev_oi": 17361,
-          "ce_chg": 8769,
+          "ce_chg": 8596,
           "ce_open_oi": 17361,
           "ce_peak_oi": 26130,
-          "ce_fade_pct": 0.0,
+          "ce_fade_pct": 0.7,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 2912,
+          "pe_oi": 2972,
           "pe_prev_oi": 3006,
-          "pe_chg": -94,
+          "pe_chg": -34,
           "pe_open_oi": 3006,
           "pe_peak_oi": 3034,
-          "pe_fade_pct": 4.0,
+          "pe_fade_pct": 2.0,
           "pe_delta": null,
           "pe_iv": null
         },
@@ -12644,20 +12644,20 @@
           "ce_ikey": "MCX_FO|586760",
           "pe_ikey": "MCX_FO|586840",
           "ce_ltp": 0.25,
-          "pe_ltp": 18.25,
-          "ce_oi": 12736,
+          "pe_ltp": 18.45,
+          "ce_oi": 12737,
           "ce_prev_oi": 10830,
-          "ce_chg": 1906,
+          "ce_chg": 1907,
           "ce_open_oi": 10830,
           "ce_peak_oi": 12875,
           "ce_fade_pct": 1.1,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 947,
+          "pe_oi": 949,
           "pe_prev_oi": 767,
-          "pe_chg": 180,
+          "pe_chg": 182,
           "pe_open_oi": 767,
-          "pe_peak_oi": 947,
+          "pe_peak_oi": 949,
           "pe_fade_pct": 0.0,
           "pe_delta": null,
           "pe_iv": null
@@ -12668,21 +12668,21 @@
           "ce_ikey": "MCX_FO|586759",
           "pe_ikey": "MCX_FO|586839",
           "ce_ltp": 0.15,
-          "pe_ltp": 23.15,
-          "ce_oi": 28630,
+          "pe_ltp": 23.3,
+          "ce_oi": 28679,
           "ce_prev_oi": 25749,
-          "ce_chg": 2881,
+          "ce_chg": 2930,
           "ce_open_oi": 25749,
           "ce_peak_oi": 30297,
-          "ce_fade_pct": 5.5,
+          "ce_fade_pct": 5.3,
           "ce_delta": null,
           "ce_iv": null,
-          "pe_oi": 2035,
+          "pe_oi": 2037,
           "pe_prev_oi": 2588,
-          "pe_chg": -553,
+          "pe_chg": -551,
           "pe_open_oi": 2588,
           "pe_peak_oi": 2588,
-          "pe_fade_pct": 21.4,
+          "pe_fade_pct": 21.3,
           "pe_delta": null,
           "pe_iv": null
         }
@@ -13155,7 +13155,7 @@
       123513.0,
       123577.0,
       123550.0,
-      123525.0
+      123548.0
     ],
     "CRUDEOILM (MCX)": [
       7716.0,
@@ -13181,7 +13181,7 @@
       7594.0,
       7580.0,
       7570.0,
-      7572.0
+      7567.0
     ],
     "CRUDEOIL (MCX)": [
       7716.0,
@@ -13207,7 +13207,7 @@
       7592.0,
       7577.0,
       7570.0,
-      7570.0
+      7565.0
     ],
     "NATURALGAS (MCX)": [
       325.0,
@@ -13259,7 +13259,7 @@
       326.9,
       327.0,
       327.0,
-      327.1
+      326.9
     ]
   },
   "ai_brain": {
@@ -13389,6 +13389,6 @@
     "closed_candle_cutoff": "15:45 IST",
     "errors_sample": [],
     "skipped_off_hours": false,
-    "duration_sec": 32.8
+    "duration_sec": 31.3
   }
 }
