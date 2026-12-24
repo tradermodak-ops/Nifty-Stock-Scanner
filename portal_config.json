@@ -1,5 +1,5 @@
 {
-  "config_version": 1798141962226,
+  "config_version": 1798142061159,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_adx": 20,
@@ -142,7 +142,7 @@
   "coupons": [
     {
       "id": "cpn_mxys7bdb",
-      "code": "WELCOME100",
+      "code": "WELCOME70",
       "type": "PCT",
       "value": 70,
       "min_amount": 0,
