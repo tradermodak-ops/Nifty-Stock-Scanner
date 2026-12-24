@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>MoneyFlow Pro v24.9 — Market Terminal</title>
+  <title>MoneyFlow Pro v24.10 — Market Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -134,7 +134,7 @@
     .sn-cnt{font-size:.72rem;padding:2px 8px;border-radius:999px;background:rgba(2,6,23,.82);border:1px solid rgba(0,240,255,.28);color:var(--cyan)}
     .sn-foot{font-size:.69rem;color:var(--muted);text-align:center;padding-top:10px;border-top:1px solid rgba(0,240,255,.15)}
 
-    .wtab-bar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:12px;padding:6px 8px;border-radius:14px;background:rgba(6,12,28,.86);border:1px solid rgba(0,240,255,.24)}
+    .wtab-bar{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:12px;padding:6px 8px;border-radius:14px;background:rgba(6,12,28,.86);border:1px solid rgba(0,240,255,.24)}
     .wtab{border:1px solid transparent;background:transparent;color:#94a3b8;padding:7px 13px;border-radius:10px;font-size:.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
     .wtab:hover{color:#fff;background:rgba(0,240,255,.08)}
     .wtab.on{color:#00f0ff;background:linear-gradient(180deg,rgba(0,240,255,.18),rgba(14,116,144,.25));border-color:rgba(0,240,255,.55);box-shadow:0 0 16px rgba(0,240,255,.22)}
@@ -148,7 +148,7 @@
     .mob-btn.on{background:linear-gradient(180deg,rgba(0,240,255,.22),rgba(14,116,144,.32));border-color:var(--cyan);color:#fff}
 
     /* HEADER & TICKER */
-    .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(145deg,rgba(14,23,44,.94),rgba(5,10,24,.9));backdrop-filter:blur(18px);border:1px solid rgba(0,240,255,.38);border-radius:18px;padding:11px 16px;margin-bottom:10px;box-shadow:0 10px 28px rgba(0,0,0,.68),0 0 24px rgba(0,240,255,.1)}
+    .topbar{position:relative;z-index:950;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(145deg,rgba(14,23,44,.94),rgba(5,10,24,.9));backdrop-filter:blur(18px);border:1px solid rgba(0,240,255,.38);border-radius:18px;padding:11px 16px;margin-bottom:10px;box-shadow:0 10px 28px rgba(0,0,0,.68),0 0 24px rgba(0,240,255,.1)}
     .brand{display:flex;align-items:center;gap:11px}
     .brand-logo{width:42px;height:42px;border-radius:11px;box-shadow:0 0 20px rgba(0,240,255,.48)}
     .brand h1{font-family:'Orbitron',sans-serif;font-size:1.12rem;font-weight:800;background:linear-gradient(90deg,#fff,#00f0ff,#00ff9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
@@ -177,7 +177,7 @@
     .tk-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:.73rem;color:var(--muted);margin:0 4px 6px}
     .tkf{padding:4px 9px;border-radius:8px;border:1px solid var(--border);background:rgba(15,23,42,.85);color:var(--muted);font-size:.71rem;font-weight:700;cursor:pointer}
     .tkf.on{background:rgba(0,240,255,.2);color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px rgba(0,240,255,.25)}
-    .tk-vp{width:100%;overflow:hidden;margin-bottom:10px;padding:3px 0 11px;mask-image:linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent)}
+    .tk-vp{position:relative;z-index:1;width:100%;overflow:hidden;margin-bottom:10px;padding:3px 0 11px;mask-image:linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent)}
     .tk-tr{display:flex;align-items:stretch;width:max-content;gap:10px;padding-right:10px;animation:ts 75s linear infinite;will-change:transform}
     .tk-vp:hover .tk-tr,.tk-vp:active .tk-tr{animation-play-state:paused}
     @keyframes ts{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}
@@ -401,7 +401,7 @@
       .side-hover-zone,.side-edge-hint{display:none!important}.mob-nav{display:flex}.toast{bottom:78px;right:12px;left:12px;text-align:center}
     }
 
-    /* v24.9 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
+    /* v24.10 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
     .kv,.tkp,.oc-bstrike,td{font-variant-numeric:tabular-nums}
     .bar-toggle{display:inline-flex;gap:4px;background:rgba(2,6,23,.85);padding:3px;border-radius:9px;border:1px solid rgba(0,240,255,.28)}
     .bt-btn{border:none;background:transparent;color:#94a3b8;padding:4px 8px;border-radius:6px;font-size:.69rem;font-weight:800;cursor:pointer}
@@ -421,7 +421,7 @@
       .sig-cards.card-mode{display:grid}
     }
 
-    /* ==================== v24.9 PRO FEATURES CSS ==================== */
+    /* ==================== v24.10 PRO FEATURES CSS ==================== */
     .pulse-brief{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 13px;border-radius:13px;margin-bottom:11px;background:linear-gradient(90deg,rgba(14,165,233,.14),rgba(10,18,36,.92),rgba(16,185,129,.12));border:1px solid rgba(0,240,255,.35);font-size:.75rem;color:#e2e8f0;box-shadow:0 4px 0 #020617}
     .pulse-sep{color:rgba(148,163,184,.45);font-weight:900}
     .pb-chip{display:inline-flex;align-items:center;gap:4px;font-weight:700}
@@ -474,12 +474,12 @@
     body.pro-dark .ht{box-shadow:none!important}
     body.pro-dark .sidenav,body.pro-dark .mob-nav{background:#0f172a!important;border-color:#263246!important;backdrop-filter:none!important}
 
-    /* ==================== v24.9 HEADER DROPDOWN, SHIMMER, OFFLINE, EVENTS, TIME MATRIX ==================== */
+    /* ==================== v24.10 HEADER DROPDOWN, SHIMMER, OFFLINE, EVENTS, TIME MATRIX ==================== */
     .offline-bar{position:fixed;top:0;left:0;right:0;z-index:1300;background:linear-gradient(90deg,#be123c,#e11d48);color:#fff;text-align:center;font-size:.77rem;font-weight:800;padding:7px 12px;display:none;box-shadow:0 4px 16px rgba(225,29,72,.55)}
     .offline-bar.show{display:block}
-    .tab-dd-wrap{position:relative;display:inline-flex;align-items:center}
+    .tab-dd-wrap{position:relative;z-index:960;display:inline-flex;align-items:center}
     .tab-dd-btn{cursor:pointer;display:inline-flex;align-items:center;gap:5px;border-color:rgba(0,240,255,.5);color:var(--cyan)}
-    .tab-dd-menu{display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:210px;z-index:1050;background:linear-gradient(165deg,rgba(11,20,40,.98),rgba(3,7,18,.99));border:1px solid rgba(0,240,255,.45);border-radius:13px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.85);flex-direction:column;gap:4px}
+    .tab-dd-menu{display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:215px;z-index:970;background:#071022;border:1.5px solid rgba(0,240,255,.55);border-radius:13px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.92),0 0 20px rgba(0,240,255,.2);flex-direction:column;gap:4px}
     .tab-dd-wrap:hover .tab-dd-menu,.tab-dd-wrap.open .tab-dd-menu{display:flex}
     .tab-dd-item{width:100%;border:1px solid transparent;background:transparent;color:#cbd5e1;padding:7px 10px;border-radius:8px;font-size:.75rem;font-weight:700;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center}
     .tab-dd-item:hover,.tab-dd-item.on{background:rgba(0,240,255,.16);border-color:rgba(0,240,255,.4);color:#fff}
@@ -504,7 +504,7 @@
     .div-pill.bu{background:rgba(0,255,157,.24);color:#a7f3d0;border:1px solid #00ff9d;box-shadow:0 0 10px rgba(0,255,157,.3)}
     .div-pill.be{background:rgba(255,56,100,.26);color:#fecdd3;border:1px solid #ff3864;box-shadow:0 0 10px rgba(255,56,100,.3)}
 
-    /* v24.9 UNIFIED BROKER-STYLE OPTION CHAIN (MOBILE + DESKTOP CLEAN) */
+    /* v24.10 UNIFIED BROKER-STYLE OPTION CHAIN (MOBILE + DESKTOP CLEAN) */
     .oc-topstrip{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;border-radius:13px 13px 0 0;background:rgba(6,12,28,.95);border:1px solid rgba(0,240,255,.28);border-bottom:none}
     .oc-side-lbl{font-size:.78rem;font-weight:900;letter-spacing:.03em;display:inline-flex;align-items:center;gap:5px}
     .oc-side-lbl.ce{color:#ff5c8a}.oc-side-lbl.pe{color:#00ff9d}
@@ -684,6 +684,27 @@
     body.light-theme .calc-btn{background:#e0f2fe;color:#0369a1;border-color:#7dd3fc}
     body.light-theme .brk-btn{background:#dcfce7;color:#166534;border-color:#86efac}
     body.light-theme .pulse{animation:none;box-shadow:none}
+    body.light-theme .login-subbar{color:#334155!important}
+    body.light-theme .plan-opt{border:1.5px solid #cbd5e1!important}
+    body.light-theme .plan-opt:hover{border-color:#0284c7!important;background:#f0f9ff!important}
+    body.light-theme .plan-opt.sel{background:#ecfdf5!important;border:2px solid #059669!important;box-shadow:0 4px 14px rgba(5,150,105,.18)!important}
+    body.light-theme .best-badge{background:#059669!important;color:#ffffff!important}
+    body.light-theme .trial-hero{background:#ecfdf5!important;border-color:#10b981!important;color:#065f46!important}
+    body.light-theme .tg-otp-box{background:#f0f9ff!important;border-color:#38bdf8!important;color:#0c4a6e!important}
+    body.light-theme .tg-admin-bar{background:#f0f9ff!important;border-color:#7dd3fc!important;color:#0c4a6e!important}
+    body.light-theme .exp-chip{background:#fef3c7!important;border-color:#f59e0b!important;color:#92400e!important}
+    body.light-theme .inst-chks label{background:#f1f5f9!important;border-color:#cbd5e1!important;color:#1e293b!important}
+    body.light-theme .ibx::placeholder,body.light-theme .srch::placeholder{color:#64748b}
+    body.light-theme [style*="color:#fff"]:not(.btn):not(.oc-spot-pill):not(.ht):not(.ht *),body.light-theme [style*="color:#ffffff"]:not(.btn):not(.oc-spot-pill):not(.ht):not(.ht *),body.light-theme [style*="color:#f8fafc"]:not(.btn):not(.ht):not(.ht *){color:#0f172a!important}
+    body.light-theme [style*="color:#cbd5e1"]:not(.ht):not(.ht *),body.light-theme [style*="color:#e2e8f0"]:not(.ht):not(.ht *),body.light-theme [style*="color:#e0f2fe"]:not(.ht):not(.ht *){color:#334155!important}
+    body.light-theme [style*="color:#7dd3fc"],body.light-theme [style*="color:#bae6fd"],body.light-theme [style*="color:#00f0ff"]{color:#0369a1!important}
+    body.light-theme [style*="color:#00ff9d"],body.light-theme [style*="color:#6ee7b7"],body.light-theme [style*="color:#a7f3d0"]{color:#047857!important}
+    body.light-theme [style*="color:#fcd34d"],body.light-theme [style*="color:#fde68a"]{color:#b45309!important}
+    body.light-theme [style*="color:#d8b4fe"],body.light-theme [style*="color:#e9d5ff"],body.light-theme [style*="color:#c4b5fd"]{color:#6d28d9!important}
+    body.light-theme [style*="color:#fda4af"],body.light-theme [style*="color:#fecdd3"]{color:#b91c1c!important}
+    body.light-theme #suPausedMsg{background:#fef3c7!important;border-color:#f59e0b!important;color:#92400e!important}
+    body.light-theme .disc-lbl{color:#334155!important}
+    body.light-theme .mcx-rcard{border-color:#f59e0b!important}
   </style>
 </head>
 <body>
@@ -702,7 +723,7 @@
   </div>
 </div>
 
-<!-- ==================== 1-CLICK POSITION SIZE & RISK CALCULATOR MODAL (v24.9) ==================== -->
+<!-- ==================== 1-CLICK POSITION SIZE & RISK CALCULATOR MODAL (v24.10) ==================== -->
 <div id="calcModal" class="modal-bg" onclick="if(event.target===this) closeCalcModal()">
   <div class="modal-card wide-m">
     <div class="ct" style="margin-bottom:10px">
@@ -857,7 +878,7 @@
   </div>
 </div>
 
-<!-- ==================== IN-APP SUPPORT / BUG REPORT MODAL (v24.9) ==================== -->
+<!-- ==================== IN-APP SUPPORT / BUG REPORT MODAL (v24.10) ==================== -->
 <div id="supportModal" class="modal-bg" onclick="if(event.target===this) closeSupportModal()">
   <div class="modal-card">
     <div class="ct" style="margin-bottom:10px">
@@ -890,7 +911,7 @@
     <img src="/icon.svg" alt="MF" class="brand-logo" style="width:52px;height:52px;margin-bottom:6px"/>
     <h1>MONEYFLOW PRO</h1>
     <div class="login-subbar">
-      <span class="pill">v24.9</span>
+      <span class="pill">v24.10</span>
       <span>Market Analytics Terminal • Created by R.Modak</span>
       <span class="pill open">🔒 SECURE SSL TERMINAL</span>
       <button id="btnInstallAppLogin" class="btn btn-g" style="display:none;padding:4px 10px;font-size:.71rem" onclick="triggerPwaInstall()">📲 Install App</button>
@@ -988,7 +1009,7 @@
 <!-- ==================== POST-LOGIN 3D MARKET HUB ==================== -->
 <div id="marketHub" class="hub-wrap" style="display:none">
   <div class="hub-topstrip">
-    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PRO v24.9</b></div>
+    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PRO v24.10</b></div>
     <div class="row"><span class="pill open">● LIVE 5s</span><span id="hubClock" class="clock-pill">🕒 --:--:-- IST</span><button id="hubThemeBtn" class="ib" style="padding:4px 9px;font-size:.71rem" onclick="toggleTheme()" title="Switch Theme">🌗 Auto</button><span class="pill">🔒 SESSION SECURE</span></div>
   </div>
 
@@ -1059,7 +1080,7 @@
     </div>
   </div>
 
-  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Pro v24.9 — Created by R.Modak, Chandrakona Town</div>
+  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Pro v24.10 — Created by R.Modak, Chandrakona Town</div>
 </div>
 
 <!-- ==================== AUTO-HIDE SIDE MENU ==================== -->
@@ -1087,7 +1108,7 @@
   <button id="btnInstallAppSn" class="btn btn-g" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();triggerPwaInstall()">📲 Install App</button>
   <button id="snChangePw" class="ib" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();openPwModal()">🔑 Change Password</button>
   <button id="snSwitchMkt" class="ib swm" style="display:none;justify-content:center;width:100%" onclick="openMarketHub()">🔄 Switch Market Hub</button>
-  <div class="sn-foot">MoneyFlow Pro v24.9 • Created by R.Modak</div>
+  <div class="sn-foot">MoneyFlow Pro v24.10 • Created by R.Modak</div>
 </aside>
 
 <!-- ==================== MOBILE BOTTOM BAR ==================== -->
@@ -1540,7 +1561,7 @@
   </section>
 
 
-  <!-- ==================== TAB 4B: SIGNAL HISTORY & ANALYTICS (v24.9) ==================== -->
+  <!-- ==================== TAB 4B: SIGNAL HISTORY & ANALYTICS (v24.10) ==================== -->
   <section id="tab-hist" class="tp">
     <div class="card">
       <div class="ct">
@@ -1916,7 +1937,7 @@
       </div>
     </div>
 
-    <!-- ADMIN PANE 9: AUDIT LOG, SUPPORT INBOX & MANUAL BACKUP (v24.9) -->
+    <!-- ADMIN PANE 9: AUDIT LOG, SUPPORT INBOX & MANUAL BACKUP (v24.10) -->
     <div id="adm-gov" class="adm-pane">
       <div class="card pay-card">
         <div class="ct">
@@ -1944,7 +1965,7 @@
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Pro v24.9 — Created by R.Modak, Chandrakona Town • <span class="sl" onclick="openSupportModal()">🆘 Support / Report Bug</span></footer>
+  <footer class="foot">MoneyFlow Pro v24.10 — Created by R.Modak, Chandrakona Town • <span class="sl" onclick="openSupportModal()">🆘 Support / Report Bug</span></footer>
 </div>
 <div id="toast" class="toast"></div>
 <script>
@@ -2096,7 +2117,7 @@ function renderScanHealth() {
   if (!el || sess?.role !== "admin") return;
   if (!P?.health) {
     el.style.display = "block";
-    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v24.9)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
+    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v24.10)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
     return;
   }
   const h = P.health;
@@ -2105,7 +2126,7 @@ function renderScanHealth() {
     ? `<div style="margin-top:7px;padding:6px 8px;border-radius:8px;background:rgba(244,63,94,.14);border:1px solid rgba(255,56,100,.4);color:#fecdd3;font-size:.69rem;word-break:break-word"><b>⚠️ Errors (${errs.length}):</b> ${errs.map(escHtml).join(" • ")}</div>`
     : `<div style="margin-top:6px;font-size:.69rem;color:#6ee7b7">✅ Zero scanner errors in last run</div>`;
   el.style.display = "block";
-  el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v${escHtml(h.version || "24.9")})</div>
+  el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v${escHtml(h.version || "24.10")})</div>
     <div class="health-grid">
       <div class="health-box">NSE Fetched<b>${Number(h.nse_eq_fetched || 0)}</b></div>
       <div class="health-box">Failed<b>${Number(h.nse_eq_failed || 0)}</b></div>
@@ -2160,7 +2181,7 @@ async function loadSignalHistory(force = false) {
     if (tb) tb.innerHTML = `<tr><td colspan="19" style="text-align:center;color:var(--red);padding:16px">Network error loading history.</td></tr>`;
   }
 }
-// ==================== SHARED P&L POINTS, NET R & R-CURVE ENGINE (v24.9) ====================
+// ==================== SHARED P&L POINTS, NET R & R-CURVE ENGINE (v24.10) ====================
 function calcPnlAnalytics(rows) {
   let netPts = 0, grossWinPts = 0, grossLossPts = 0, pnlCount = 0;
   let netR = 0, grossWinR = 0, grossLossR = 0, rCount = 0;
@@ -2305,7 +2326,7 @@ function setJChartMode(m) {
   renderJ();
 }
 
-// ==================== v24.9 DUAL THEME, BROKER LAUNCH, PROGRESS BAR & MODALS ====================
+// ==================== v24.10 DUAL THEME, BROKER LAUNCH, PROGRESS BAR & MODALS ====================
 function resolveDeviceTheme() {
   try {
     if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
@@ -2867,7 +2888,7 @@ function saveAlertPrefs() {
   try { localStorage.setItem("mf_alert_pref23", JSON.stringify(alertPrefs)); } catch (e) {}
 }
 
-// ==================== v24.9 LIVE 5s SECTOR % (VS PREV CLOSE), SORT TOGGLE & TOTAL PCR HELPERS ====================
+// ==================== v24.10 LIVE 5s SECTOR % (VS PREV CLOSE), SORT TOGGLE & TOTAL PCR HELPERS ====================
 function getLiveSectorChg(s) {
   const sec = s?.Sector || "";
   const idxSym = P?.sector_index_map?.[sec] || SECTOR_IDX_FALLBACK[sec] || "";
@@ -3265,7 +3286,7 @@ function exportPerfCardPng(src) {
 
   // Header
   ctx.fillStyle = "#00f0ff"; ctx.font = "800 34px Orbitron, Segoe UI, sans-serif";
-  ctx.fillText("MONEYFLOW PRO  v24.9", 54, 82);
+  ctx.fillText("MONEYFLOW PRO  v24.10", 54, 82);
   ctx.fillStyle = "#94a3b8"; ctx.font = "600 18px Segoe UI, sans-serif";
   ctx.fillText(scopeTitle, 54, 114);
   ctx.fillStyle = "#00ff9d"; ctx.font = "700 16px Segoe UI, sans-serif";
@@ -3338,7 +3359,7 @@ function expReqsCsv() {
     Created_IST: x.created_at, Reviewed_IST: x.reviewed_at || "", Approved_Expiry: x.approved_expiry || ""
   })));
 }
-// ==================== v24.9 DESKTOP TAB DROPDOWN, PWA, OFFLINE, SUPPORT, TIME MATRIX, TAKEN TRADES, ROTATION, EVENTS & GOVERNANCE ====================
+// ==================== v24.10 DESKTOP TAB DROPDOWN, PWA, OFFLINE, SUPPORT, TIME MATRIX, TAKEN TRADES, ROTATION, EVENTS & GOVERNANCE ====================
 function updateTabDropdown(activeTab) {
   if (window.curTabBadge) curTabBadge.textContent = getTabLabel(activeTab) + " ▾";
   const menu = document.getElementById("tabDdMenu");
@@ -3547,7 +3568,7 @@ function sharePerfText(src, platform) {
   rows.forEach(r => { const st = String(r.Entry_Status || "").toUpperCase(); if (st.includes("TP") || st === "EMA10 EXIT") tp++; else if (st === "SL HIT") sl++; });
   const dec = tp + sl, wr = dec ? ((tp / dec) * 100).toFixed(1) : "0.0";
   const a = calcPnlAnalytics(rows);
-  const txt = `📊 *${label}*\n✅ Win Rate: *${wr}%* (${tp}W / ${sl}L)\n📐 Net R: *${a.netR >= 0 ? "+" : ""}${a.netR.toFixed(2)}R* | PF: *${a.rCount ? (a.pf >= 9.99 ? "MAX" : a.pf.toFixed(2)) : "—"}*\n🎯 Net Points: *${a.netPts >= 0 ? "+" : ""}${a.netPts.toFixed(1)} pts* (${rows.length} signals)\n_Paper Analytics • MoneyFlow Pro v24.9_`;
+  const txt = `📊 *${label}*\n✅ Win Rate: *${wr}%* (${tp}W / ${sl}L)\n📐 Net R: *${a.netR >= 0 ? "+" : ""}${a.netR.toFixed(2)}R* | PF: *${a.rCount ? (a.pf >= 9.99 ? "MAX" : a.pf.toFixed(2)) : "—"}*\n🎯 Net Points: *${a.netPts >= 0 ? "+" : ""}${a.netPts.toFixed(1)} pts* (${rows.length} signals)\n_Paper Analytics • MoneyFlow Pro v24.10_`;
   const url = platform === "wa"
     ? `https://wa.me/?text=${encodeURIComponent(txt)}`
     : `https://t.me/share/url?url=${encodeURIComponent(location.origin)}&text=${encodeURIComponent(txt)}`;
@@ -4642,7 +4663,7 @@ function renderUnmappedAlert() {
   const unm = Array.isArray(P.unmapped_others) ? P.unmapped_others : [];
   unmappedBox.style.display = "block";
   unmappedBox.innerHTML = !unm.length
-    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v24.9</span></div>`
+    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v24.10</span></div>`
     : `<div class="unmap-bar warn"><span>⚠️ <b>Unmapped F&amp;O Stocks (${unm.length}):</b> <code>${escHtml(unm.join(", "))}</code></span><span>Map in SECTOR_STOCKS</span></div>`;
   if (window.whUrlBox) whUrlBox.textContent = `${location.origin}/api/portal?action=tv_webhook&secret=YOUR_WEBHOOK_SECRET`;
 }
@@ -5477,7 +5498,7 @@ async function saveGlobalConfig() {
     trial_enabled:gTrialEn.checked, trial_require_tg_otp:gTrialOtp.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
     ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:aPmLang.value
   };
-  toastMsg("Saving v24.9 config...");
+  toastMsg("Saving v24.10 config...");
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_config", config }) });
   if (r.ok && j.ok) { C=j.config; lastCfgVer=C.config_version; populateAdminConfigForm(true); renderBanners(); renderAll(); toastMsg("✅ Saved & synced globally!"); }
   else toastMsg("Error: " + (j.error||"Failed"));
@@ -5770,7 +5791,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.9",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.10",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
