@@ -1,5 +1,5 @@
 {
-  "config_version": 1798140244578,
+  "config_version": 1798141942600,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_adx": 20,
@@ -146,8 +146,11 @@
       "type": "PCT",
       "value": 100,
       "min_amount": 0,
+      "max_uses": 5,
+      "used_count": 0,
+      "one_per_user": true,
       "expiry": "2026-12-31",
-      "active": false
+      "active": true
     }
   ],
   "ai_ml_enabled": true,
