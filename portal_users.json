@@ -46,5 +46,27 @@
     "full_name": "UTPAL CHANDRA DEY",
     "address": "GOURHATI, ARAMBAGH, HOOGHLY",
     "pincode": "712616"
+  },
+  {
+    "username": "Test",
+    "password_hash": "d4ace9b4371f08a92c234fcec2aa40c1:223962287729a00fc1884c19e37ee99a3b204fd1e42bb64ca4fec023437e10b7",
+    "active": true,
+    "expiry": "2026-12-27",
+    "market_access": "NSE",
+    "phone": "",
+    "full_name": "Test",
+    "address": "",
+    "pincode": "",
+    "last_loc": "",
+    "last_lat": null,
+    "last_lng": null,
+    "last_geo_src": "",
+    "last_maps_url": "",
+    "is_trial": false,
+    "active_sid": "",
+    "last_login_ist": "",
+    "last_device": "",
+    "note": "",
+    "created_at": "24-Dec-2026 07:24 PM IST"
   }
 ]
