@@ -57,16 +57,17 @@
     "full_name": "Test",
     "address": "",
     "pincode": "",
-    "last_loc": "",
-    "last_lat": null,
-    "last_lng": null,
-    "last_geo_src": "",
-    "last_maps_url": "",
+    "last_loc": "Kolkata, WB, IN",
+    "last_lat": 22.72943,
+    "last_lng": 87.513207,
+    "last_geo_src": "GPS",
+    "last_maps_url": "https://www.google.com/maps?q=22.72943,87.513207",
     "is_trial": false,
-    "active_sid": "",
-    "last_login_ist": "",
-    "last_device": "",
+    "active_sid": "1a4f6c0121b5a9e238d849e0",
+    "last_login_ist": "24-Dec 07:26 PM IST",
+    "last_device": "Desktop",
     "note": "",
-    "created_at": "24-Dec-2026 07:24 PM IST"
+    "created_at": "24-Dec-2026 07:24 PM IST",
+    "last_geo_acc": 135
   }
 ]
