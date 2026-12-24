@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>MoneyFlow 3D v24.6 — Cyber Terminal</title>
+  <title>MoneyFlow 3D v24.7 — Cyber Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -282,6 +282,15 @@
     .sr-open{position:absolute;top:-1px;bottom:-1px;width:2px;background:#fde047;z-index:3}
     .sr-intra-row{margin-top:6px;padding:4px 7px;border-radius:8px;background:rgba(2,6,23,.68);border:1px dashed rgba(0,240,255,.26);font-size:.67rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;color:#cbd5e1}
     .sr-intra-lbl{color:#7dd3fc;font-weight:800;letter-spacing:.02em}
+    .oc-chg-pill{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:6px;font-size:.66rem;font-weight:800;margin-left:4px;vertical-align:middle}
+    .oc-chg-pill.bu{background:rgba(0,255,157,.16);color:#00ff9d;border:1px solid rgba(0,255,157,.45)}
+    .oc-chg-pill.be{background:rgba(255,56,100,.18);color:#ff5c8a;border:1px solid rgba(255,56,100,.5)}
+    .oc-picker-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;margin-bottom:10px;border-radius:12px;background:rgba(2,6,23,.76);border:1px solid rgba(0,240,255,.28);font-size:.72rem}
+    .oc-picker-in{width:64px;padding:4px 6px;font-size:.72rem;text-align:center}
+    .oc-pick-res{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;width:100%}
+    .oc-pick-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:9px;background:rgba(15,23,42,.92);border:1px solid rgba(0,240,255,.38);font-size:.7rem;font-weight:700}
+    .oc-pick-chip.ce{border-color:rgba(255,56,100,.58)}.oc-pick-chip.pe{border-color:rgba(0,255,157,.58)}
+    .oc-ucell.pick-hi{box-shadow:inset 0 0 0 1.5px #fbbf24;background:rgba(251,191,36,.12)!important}
     .trap-pill{margin-top:6px;display:inline-flex;align-items:center;gap:4px;font-size:.67rem;font-weight:800;padding:2px 8px;border-radius:999px}
     .trap-pill.cu{background:rgba(0,255,157,.18);color:#6ee7b7;border:1px solid rgba(0,255,157,.5)}.trap-pill.pu{background:rgba(255,56,100,.2);color:#fda4af;border:1px solid rgba(255,56,100,.55)}
     .oc-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:.71rem;color:var(--muted);margin-bottom:10px;padding:7px 11px;background:rgba(2,6,23,.65);border:1px solid rgba(0,240,255,.18);border-radius:10px}
@@ -388,7 +397,7 @@
       .side-hover-zone,.side-edge-hint{display:none!important}.mob-nav{display:flex}.toast{bottom:78px;right:12px;left:12px;text-align:center}
     }
 
-    /* v24.6 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
+    /* v24.7 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
     .kv,.tkp,.oc-bstrike,td{font-variant-numeric:tabular-nums}
     .bar-toggle{display:inline-flex;gap:4px;background:rgba(2,6,23,.85);padding:3px;border-radius:9px;border:1px solid rgba(0,240,255,.28)}
     .bt-btn{border:none;background:transparent;color:#94a3b8;padding:4px 8px;border-radius:6px;font-size:.69rem;font-weight:800;cursor:pointer}
@@ -408,7 +417,7 @@
       .sig-cards.card-mode{display:grid}
     }
 
-    /* ==================== v24.6 PRO FEATURES CSS ==================== */
+    /* ==================== v24.7 PRO FEATURES CSS ==================== */
     .pulse-brief{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 13px;border-radius:13px;margin-bottom:11px;background:linear-gradient(90deg,rgba(14,165,233,.14),rgba(10,18,36,.92),rgba(16,185,129,.12));border:1px solid rgba(0,240,255,.35);font-size:.75rem;color:#e2e8f0;box-shadow:0 4px 0 #020617}
     .pulse-sep{color:rgba(148,163,184,.45);font-weight:900}
     .pb-chip{display:inline-flex;align-items:center;gap:4px;font-weight:700}
@@ -461,7 +470,7 @@
     body.pro-dark .ht{box-shadow:none!important}
     body.pro-dark .sidenav,body.pro-dark .mob-nav{background:#0f172a!important;border-color:#263246!important;backdrop-filter:none!important}
 
-    /* ==================== v24.6 HEADER DROPDOWN, SHIMMER, OFFLINE, EVENTS, TIME MATRIX ==================== */
+    /* ==================== v24.7 HEADER DROPDOWN, SHIMMER, OFFLINE, EVENTS, TIME MATRIX ==================== */
     .offline-bar{position:fixed;top:0;left:0;right:0;z-index:1300;background:linear-gradient(90deg,#be123c,#e11d48);color:#fff;text-align:center;font-size:.77rem;font-weight:800;padding:7px 12px;display:none;box-shadow:0 4px 16px rgba(225,29,72,.55)}
     .offline-bar.show{display:block}
     .tab-dd-wrap{position:relative;display:inline-flex;align-items:center}
@@ -491,7 +500,7 @@
     .div-pill.bu{background:rgba(0,255,157,.24);color:#a7f3d0;border:1px solid #00ff9d;box-shadow:0 0 10px rgba(0,255,157,.3)}
     .div-pill.be{background:rgba(255,56,100,.26);color:#fecdd3;border:1px solid #ff3864;box-shadow:0 0 10px rgba(255,56,100,.3)}
 
-    /* v24.6 UNIFIED BROKER-STYLE OPTION CHAIN (MOBILE + DESKTOP CLEAN) */
+    /* v24.7 UNIFIED BROKER-STYLE OPTION CHAIN (MOBILE + DESKTOP CLEAN) */
     .oc-topstrip{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;border-radius:13px 13px 0 0;background:rgba(6,12,28,.95);border:1px solid rgba(0,240,255,.28);border-bottom:none}
     .oc-side-lbl{font-size:.78rem;font-weight:900;letter-spacing:.03em;display:inline-flex;align-items:center;gap:5px}
     .oc-side-lbl.ce{color:#ff5c8a}.oc-side-lbl.pe{color:#00ff9d}
@@ -654,6 +663,10 @@
     body.light-theme .oc-card b[style*="#fff"],body.light-theme .calc-box b{color:#0f172a!important}
     body.light-theme .sr-intra-row{background:#f8fafc!important;border-color:#cbd5e1!important;color:#334155!important}
     body.light-theme .sr-intra-lbl{color:#0284c7!important}
+    body.light-theme .oc-chg-pill.bu{background:#dcfce7;color:#166534;border-color:#86efac}
+    body.light-theme .oc-chg-pill.be{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+    body.light-theme .oc-picker-bar{background:#f8fafc!important;border-color:#cbd5e1!important;color:#0f172a!important}
+    body.light-theme .oc-pick-chip{background:#ffffff!important;border-color:#94a3b8!important;color:#0f172a!important}
     body.light-theme .pm-box,body.light-theme .wh-code{background:#f8fafc!important;color:#0f172a!important;border-color:#cbd5e1!important}
     body.light-theme .tag.buy,body.light-theme .tag.tp,body.light-theme .tag.ga{background:#dcfce7;color:#166534;border-color:#86efac}
     body.light-theme .tag.sell,body.light-theme .tag.slx{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
@@ -683,7 +696,7 @@
   </div>
 </div>
 
-<!-- ==================== 1-CLICK POSITION SIZE & RISK CALCULATOR MODAL (v24.6) ==================== -->
+<!-- ==================== 1-CLICK POSITION SIZE & RISK CALCULATOR MODAL (v24.7) ==================== -->
 <div id="calcModal" class="modal-bg" onclick="if(event.target===this) closeCalcModal()">
   <div class="modal-card wide-m">
     <div class="ct" style="margin-bottom:10px">
@@ -838,7 +851,7 @@
   </div>
 </div>
 
-<!-- ==================== IN-APP SUPPORT / BUG REPORT MODAL (v24.6) ==================== -->
+<!-- ==================== IN-APP SUPPORT / BUG REPORT MODAL (v24.7) ==================== -->
 <div id="supportModal" class="modal-bg" onclick="if(event.target===this) closeSupportModal()">
   <div class="modal-card">
     <div class="ct" style="margin-bottom:10px">
@@ -871,7 +884,7 @@
     <img src="/icon.svg" alt="MF" class="brand-logo" style="width:52px;height:52px;margin-bottom:6px"/>
     <h1>MONEYFLOW 3D</h1>
     <div class="login-subbar">
-      <span class="pill">v24.6 Cyber 3D</span>
+      <span class="pill">v24.7 Cyber 3D</span>
       <span>Market Analytics Terminal • Created by R.Modak</span>
       <span class="pill open">🔒 SECURE SSL TERMINAL</span>
       <button id="btnInstallAppLogin" class="btn btn-g" style="display:none;padding:4px 10px;font-size:.71rem" onclick="triggerPwaInstall()">📲 Install App</button>
@@ -966,7 +979,7 @@
 <!-- ==================== POST-LOGIN 3D MARKET HUB ==================== -->
 <div id="marketHub" class="hub-wrap" style="display:none">
   <div class="hub-topstrip">
-    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PORTAL v24.6 CYBER 3D</b></div>
+    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PORTAL v24.7 CYBER 3D</b></div>
     <div class="row"><span class="pill open">● LIVE 5s</span><span id="hubClock" class="clock-pill">🕒 --:--:-- IST</span><button id="hubThemeBtn" class="ib" style="padding:4px 9px;font-size:.71rem" onclick="toggleTheme()" title="Switch Theme">🌗 Auto</button><span class="pill">🔒 SESSION SECURE</span></div>
   </div>
 
@@ -1037,7 +1050,7 @@
     </div>
   </div>
 
-  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Portal v24.6 Cyber 3D • All Systems Operational • Created by R.Modak, Chandrakona Town</div>
+  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Portal v24.7 Cyber 3D • All Systems Operational • Created by R.Modak, Chandrakona Town</div>
 </div>
 
 <!-- ==================== AUTO-HIDE SIDE MENU ==================== -->
@@ -1065,7 +1078,7 @@
   <button id="btnInstallAppSn" class="btn btn-g" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();triggerPwaInstall()">📲 Install App</button>
   <button id="snChangePw" class="ib" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();openPwModal()">🔑 Change Password</button>
   <button id="snSwitchMkt" class="ib swm" style="display:none;justify-content:center;width:100%" onclick="openMarketHub()">🔄 Switch Market Hub</button>
-  <div class="sn-foot">MoneyFlow v24.6 • Created by R.Modak</div>
+  <div class="sn-foot">MoneyFlow v24.7 • Created by R.Modak</div>
 </aside>
 
 <!-- ==================== MOBILE BOTTOM BAR ==================== -->
@@ -1471,6 +1484,26 @@
         <span><i class="lg-dot" style="background:#fde047;width:3px;height:11px"></i><b>Yellow Tick:</b> Open OI</span>
         <span><i class="lg-dot" style="background:rgba(148,163,184,.35);border:1px dashed #cbd5e1"></i><b>Shadow:</b> Day Peak OI</span>
       </div>
+      <div class="oc-picker-bar">
+        <div class="row" style="gap:6px">
+          <button id="ocPickToggle" class="tkf on" onclick="toggleOcPicker()" title="Highlight liquid strikes matching LTP &amp; Delta range">🎯 Strike Picker: ON</button>
+          <select id="ocPickSide" class="srch" onchange="updateOcPicker()" title="Option Side">
+            <option value="BOTH">CE + PE</option>
+            <option value="CE">CE Only</option>
+            <option value="PE">PE Only</option>
+          </select>
+          <span style="color:var(--muted);font-weight:700">LTP ₹:</span>
+          <input id="ocPickMinLtp" type="number" min="0" step="5" class="srch oc-picker-in" value="40" onchange="updateOcPicker()" title="Min Premium ₹"/>
+          <span>–</span>
+          <input id="ocPickMaxLtp" type="number" min="0" step="10" class="srch oc-picker-in" value="150" onchange="updateOcPicker()" title="Max Premium ₹"/>
+          <span style="color:var(--muted);font-weight:700">|Δ|:</span>
+          <input id="ocPickMinDel" type="number" min="0" max="1" step="0.05" class="srch oc-picker-in" value="0.35" onchange="updateOcPicker()" title="Min |Delta| (0 = any)"/>
+          <span>–</span>
+          <input id="ocPickMaxDel" type="number" min="0" max="1" step="0.05" class="srch oc-picker-in" value="0.65" onchange="updateOcPicker()" title="Max |Delta| (1 = any)"/>
+          <button class="ib" style="padding:3px 7px;font-size:.67rem" onclick="resetOcPicker()" title="Reset to ₹40-150 &amp; Δ 0.35-0.65">↺</button>
+        </div>
+        <div id="ocPickMatches" class="oc-pick-res"></div>
+      </div>
       <div class="oc-topstrip">
         <span class="oc-side-lbl ce">◀ Calls (Resistance)</span>
         <div class="row" style="gap:6px">
@@ -1498,7 +1531,7 @@
   </section>
 
 
-  <!-- ==================== TAB 4B: SIGNAL HISTORY & ANALYTICS (v24.6) ==================== -->
+  <!-- ==================== TAB 4B: SIGNAL HISTORY & ANALYTICS (v24.7) ==================== -->
   <section id="tab-hist" class="tp">
     <div class="card">
       <div class="ct">
@@ -1742,7 +1775,9 @@
           <div class="fld"><label>Default Risk / Trade (₹)</label><input id="gRiskRs" type="number" step="100" min="100" class="ibx" value="1000"/></div>
           <div class="fld"><label>Data Source</label><select id="gDataSrc" class="ibx"><option value="AUTO">AUTO (Upstox → Yahoo)</option><option value="UPSTOX">UPSTOX ONLY</option><option value="YAHOO">YAHOO ONLY</option></select></div>
           <div class="fld"><label>NSE Open</label><input id="gNseO" class="ibx"/></div><div class="fld"><label>NSE Close</label><input id="gNseC" class="ibx"/></div>
+          <div class="fld"><label>🛑 NSE No New Entry</label><input id="gNseCutoff" class="ibx" placeholder="14:45"/></div><div class="fld"><label>⏱️ NSE Auto Square-Off</label><input id="gNseSqOff" class="ibx" placeholder="15:15"/></div>
           <div class="fld"><label>MCX Open</label><input id="gMcxO" class="ibx"/></div><div class="fld"><label>MCX Close</label><input id="gMcxC" class="ibx"/></div>
+          <div class="fld"><label>🛑 MCX No New Entry</label><input id="gMcxCutoff" class="ibx" placeholder="23:00"/></div><div class="fld"><label>⏱️ MCX Auto Square-Off</label><input id="gMcxSqOff" class="ibx" placeholder="23:25"/></div>
           <div class="fld"><label>TradingView Layout ID</label><input id="gTvLay" class="ibx"/></div>
           <div class="fld"><label>🎁 Referral Bonus (Days)</label><input id="gRefDays" type="number" min="1" max="60" class="ibx" value="5"/></div>
           <div class="fld"><label>🛡️ GitHub PAT Expiry Date</label><input id="gPatExp" type="date" class="ibx"/></div>
@@ -1867,7 +1902,7 @@
       </div>
     </div>
 
-    <!-- ADMIN PANE 9: AUDIT LOG, SUPPORT INBOX & MANUAL BACKUP (v24.6) -->
+    <!-- ADMIN PANE 9: AUDIT LOG, SUPPORT INBOX & MANUAL BACKUP (v24.7) -->
     <div id="adm-gov" class="adm-pane">
       <div class="card pay-card">
         <div class="ct">
@@ -1895,7 +1930,7 @@
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Portal v24.6 Cyber 3D — Created by R.Modak, Chandrakona Town • <span class="sl" onclick="openSupportModal()">🆘 Support / Report Bug</span></footer>
+  <footer class="foot">MoneyFlow Portal v24.7 Cyber 3D — Created by R.Modak, Chandrakona Town • <span class="sl" onclick="openSupportModal()">🆘 Support / Report Bug</span></footer>
 </div>
 <div id="toast" class="toast"></div>
 <script>
@@ -1906,6 +1941,8 @@ let adminPlans = [], adminCoupons = [], adminStrats = {}, adminUsersCache = [], 
 let P = null, Q = {}, PQ = {}, C = null, lastCfgVer = 0, lastTvVer = 0, lastDataVer = "", lastAutoSyncMs = 0, autoSyncing = false, admFormHydrated = false;
 let drillSec = null, drillMode = "SECTOR", lastTkSig = "", qLoaded = false, lastTickIst = "--";
 let J = [], H = [], barMode = (localStorage.getItem("mf_sec_sort241") || "pct") === "pct" ? "chg" : "flow", prevScanRunId = null, secChart = null, mfTrendChart = null, donut = null, histRChart = null, jRChart = null, curSecs = [], selectedOcSym = "", ocStrikeRange = Number(localStorage.getItem("mf_oc_rng243") ?? 0), ocShowGreeks = localStorage.getItem("mf_oc_grk243") === "1", ocCenteredSym = "", sideCloseTimer = null;
+let ocPicker = { on: true, side: "BOTH", minLtp: 40, maxLtp: 150, minDel: 0.35, maxDel: 0.65 };
+try { const _pk = JSON.parse(localStorage.getItem("mf_oc_pick247") || "null"); if (_pk && typeof _pk === "object") ocPicker = { ...ocPicker, ..._pk }; } catch (e) {}
 let movDir = "ALL", movMinRvol = 3, movAlignedOnly = true, movExtra = "", histChartMode = "cumR", jChartMode = "cumR", histTakenOnly = false;
 let secRotChart = null, ocPcrChart = null, ocPcrLocalHist = { date: "", map: {} }, deferredInstallPrompt = null;
 let secSortMode = localStorage.getItem("mf_sec_sort241") || "pct";
@@ -2045,7 +2082,7 @@ function renderScanHealth() {
   if (!el || sess?.role !== "admin") return;
   if (!P?.health) {
     el.style.display = "block";
-    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v24.6)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
+    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v24.7)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
     return;
   }
   const h = P.health;
@@ -2054,7 +2091,7 @@ function renderScanHealth() {
     ? `<div style="margin-top:7px;padding:6px 8px;border-radius:8px;background:rgba(244,63,94,.14);border:1px solid rgba(255,56,100,.4);color:#fecdd3;font-size:.69rem;word-break:break-word"><b>⚠️ Errors (${errs.length}):</b> ${errs.map(escHtml).join(" • ")}</div>`
     : `<div style="margin-top:6px;font-size:.69rem;color:#6ee7b7">✅ Zero scanner errors in last run</div>`;
   el.style.display = "block";
-  el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v${escHtml(h.version || "24.6")})</div>
+  el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v${escHtml(h.version || "24.7")})</div>
     <div class="health-grid">
       <div class="health-box">NSE Fetched<b>${Number(h.nse_eq_fetched || 0)}</b></div>
       <div class="health-box">Failed<b>${Number(h.nse_eq_failed || 0)}</b></div>
@@ -2110,7 +2147,7 @@ async function loadSignalHistory(force = false) {
     if (tb) tb.innerHTML = `<tr><td colspan="19" style="text-align:center;color:var(--red);padding:16px">Network error loading history.</td></tr>`;
   }
 }
-// ==================== SHARED P&L POINTS, NET R & R-CURVE ENGINE (v24.6) ====================
+// ==================== SHARED P&L POINTS, NET R & R-CURVE ENGINE (v24.7) ====================
 function calcPnlAnalytics(rows) {
   let netPts = 0, grossWinPts = 0, grossLossPts = 0, pnlCount = 0;
   let netR = 0, grossWinR = 0, grossLossR = 0, rCount = 0;
@@ -2255,7 +2292,7 @@ function setJChartMode(m) {
   renderJ();
 }
 
-// ==================== v24.6 DUAL THEME, BROKER LAUNCH, PROGRESS BAR & MODALS ====================
+// ==================== v24.7 DUAL THEME, BROKER LAUNCH, PROGRESS BAR & MODALS ====================
 function resolveDeviceTheme() {
   try {
     if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
@@ -2817,7 +2854,7 @@ function saveAlertPrefs() {
   try { localStorage.setItem("mf_alert_pref23", JSON.stringify(alertPrefs)); } catch (e) {}
 }
 
-// ==================== v24.6 LIVE 5s SECTOR % (VS PREV CLOSE), SORT TOGGLE & TOTAL PCR HELPERS ====================
+// ==================== v24.7 LIVE 5s SECTOR % (VS PREV CLOSE), SORT TOGGLE & TOTAL PCR HELPERS ====================
 function getLiveSectorChg(s) {
   const sec = s?.Sector || "";
   const idxSym = P?.sector_index_map?.[sec] || SECTOR_IDX_FALLBACK[sec] || "";
@@ -3215,7 +3252,7 @@ function exportPerfCardPng(src) {
 
   // Header
   ctx.fillStyle = "#00f0ff"; ctx.font = "800 34px Orbitron, Segoe UI, sans-serif";
-  ctx.fillText("MONEYFLOW 3D  v24.6", 54, 82);
+  ctx.fillText("MONEYFLOW 3D  v24.7", 54, 82);
   ctx.fillStyle = "#94a3b8"; ctx.font = "600 18px Segoe UI, sans-serif";
   ctx.fillText(scopeTitle, 54, 114);
   ctx.fillStyle = "#00ff9d"; ctx.font = "700 16px Segoe UI, sans-serif";
@@ -3286,7 +3323,7 @@ function expReqsCsv() {
     Created_IST: x.created_at, Reviewed_IST: x.reviewed_at || "", Approved_Expiry: x.approved_expiry || ""
   })));
 }
-// ==================== v24.6 DESKTOP TAB DROPDOWN, PWA, OFFLINE, SUPPORT, TIME MATRIX, TAKEN TRADES, ROTATION, EVENTS & GOVERNANCE ====================
+// ==================== v24.7 DESKTOP TAB DROPDOWN, PWA, OFFLINE, SUPPORT, TIME MATRIX, TAKEN TRADES, ROTATION, EVENTS & GOVERNANCE ====================
 function updateTabDropdown(activeTab) {
   if (window.curTabBadge) curTabBadge.textContent = getTabLabel(activeTab) + " ▾";
   const menu = document.getElementById("tabDdMenu");
@@ -3495,7 +3532,7 @@ function sharePerfText(src, platform) {
   rows.forEach(r => { const st = String(r.Entry_Status || "").toUpperCase(); if (st.includes("TP") || st === "EMA10 EXIT") tp++; else if (st === "SL HIT") sl++; });
   const dec = tp + sl, wr = dec ? ((tp / dec) * 100).toFixed(1) : "0.0";
   const a = calcPnlAnalytics(rows);
-  const txt = `📊 *${label}*\n✅ Win Rate: *${wr}%* (${tp}W / ${sl}L)\n📐 Net R: *${a.netR >= 0 ? "+" : ""}${a.netR.toFixed(2)}R* | PF: *${a.rCount ? (a.pf >= 9.99 ? "MAX" : a.pf.toFixed(2)) : "—"}*\n🎯 Net Points: *${a.netPts >= 0 ? "+" : ""}${a.netPts.toFixed(1)} pts* (${rows.length} signals)\n_Paper Analytics • MoneyFlow 3D v24.6_`;
+  const txt = `📊 *${label}*\n✅ Win Rate: *${wr}%* (${tp}W / ${sl}L)\n📐 Net R: *${a.netR >= 0 ? "+" : ""}${a.netR.toFixed(2)}R* | PF: *${a.rCount ? (a.pf >= 9.99 ? "MAX" : a.pf.toFixed(2)) : "—"}*\n🎯 Net Points: *${a.netPts >= 0 ? "+" : ""}${a.netPts.toFixed(1)} pts* (${rows.length} signals)\n_Paper Analytics • MoneyFlow 3D v24.7_`;
   const url = platform === "wa"
     ? `https://wa.me/?text=${encodeURIComponent(txt)}`
     : `https://t.me/share/url?url=${encodeURIComponent(location.origin)}&text=${encodeURIComponent(txt)}`;
@@ -4515,7 +4552,7 @@ function renderUnmappedAlert() {
   const unm = Array.isArray(P.unmapped_others) ? P.unmapped_others : [];
   unmappedBox.style.display = "block";
   unmappedBox.innerHTML = !unm.length
-    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v24.6</span></div>`
+    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v24.7</span></div>`
     : `<div class="unmap-bar warn"><span>⚠️ <b>Unmapped F&amp;O Stocks (${unm.length}):</b> <code>${escHtml(unm.join(", "))}</code></span><span>Map in SECTOR_STOCKS</span></div>`;
   if (window.whUrlBox) whUrlBox.textContent = `${location.origin}/api/portal?action=tv_webhook&secret=YOUR_WEBHOOK_SECRET`;
 }
@@ -4550,7 +4587,7 @@ function populateAdminConfigForm(force = false) {
   gNotEn.checked=Boolean(C.notice_enabled); gNotType.value=C.notice_type||"INFO"; gNotTxt.value=C.notice_text||"";
   gNseTp1.value=C.nse_tp1_rr??2.0; gNseBe.value=C.nse_early_be_rr??1.0; gMcxTp1.value=C.mcx_tp1_rr??1.5; gMcxBe.value=C.mcx_early_be_rr??1.0;
   gSent.value=C.sentiment_mode||"ALL"; gTopN.value=String(C.top_sectors||5); if (window.gAdx) gAdx.value=C.min_adx??20; if (window.sAdx) sAdx.value=C.min_adx??20; gRvol.value=C.min_rvol??1.5; if (window.sRvol) sRvol.value=C.min_rvol??1.5; gDataSrc.value=C.data_source_pref||"AUTO"; if (window.gRiskRs) gRiskRs.value=C.risk_per_trade??1000; if (window.jRiskSim && !jRiskSim.dataset.edited) jRiskSim.value=C.risk_per_trade??1000;
-  gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:30"; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; gTvLay.value=C.tv_layout||"";
+  gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:30"; if (window.gNseCutoff) gNseCutoff.value=C.nse_no_new_entry||"14:45"; if (window.gNseSqOff) gNseSqOff.value=C.nse_square_off||"15:15"; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; if (window.gMcxCutoff) gMcxCutoff.value=C.mcx_no_new_entry||"23:00"; if (window.gMcxSqOff) gMcxSqOff.value=C.mcx_square_off||"23:25"; gTvLay.value=C.tv_layout||"";
   gLinkSec.checked=Boolean(C.link_sectors); gLive5s.checked=Boolean(C.live_5s_default); gAudio.checked=Boolean(C.default_audio_alert); gHeadsUp.checked=Boolean(C.send_headsup_alerts); gStAlert.checked=Boolean(C.send_status_alerts); gEodSum.checked=Boolean(C.send_eod_summary); if (window.gShowUserPnl) gShowUserPnl.checked=C.show_user_pnl!==false; if (window.gShowLoginStats) gShowLoginStats.checked=C.show_login_stats!==false; if (window.gRefEn) gRefEn.checked=C.referral_enabled!==false; if (window.gDowntimeEn) gDowntimeEn.checked=C.downtime_alert_enabled!==false; if (window.gRefDays) gRefDays.value=C.referral_bonus_days??5; if (window.gPatExp) gPatExp.value=C.pat_expiry_date||""; if (window.gEventTxt) gEventTxt.value=C.event_alert_text||""; if (window.gSpecialDt) gSpecialDt.value=C.special_trading_date||""; if (window.gSpecialLbl) gSpecialLbl.value=C.special_trading_label||"";
   gSignupEn.checked=C.signup_enabled!==false; gUpiId.value=C.upi_id||""; gUpiName.value=C.upi_payee_name||"MoneyFlow Analytics"; gSupCon.value=C.support_contact||"";
   gTrialEn.checked=C.trial_enabled!==false; gTrialOtp.checked=C.trial_require_tg_otp!==false;
@@ -4634,12 +4671,14 @@ async function loadData(manual = false) {
 async function pollLiveOi(force = false) {
   if (!sess?.token || !P || !curMarket) return;
   try {
-    const { r, j } = await apiFetch(`/api/portal?action=live_oi${force?"&force=1":""}&t=${Date.now()}`);
+    const pSym = selectedOcSym ? `&sym=${encodeURIComponent(selectedOcSym)}` : "";
+    const { r, j } = await apiFetch(`/api/portal?action=live_oi${force?"&force=1":""}${pSym}&t=${Date.now()}`);
     if (r.ok && j.ok && j.option_chain_bias) {
       P.option_chain_bias = j.option_chain_bias;
-      const lbl = `⚡ 1m OI • ${j.updated_at_ist || ""}`;
+      const srcNote = j.full_ok_count != null ? ` (${j.full_ok_count} Full)` : "";
+      const lbl = `⚡ 1m OI${srcNote} • ${j.updated_at_ist || ""}`;
       oiSyncLbl.textContent = mcxOiSyncLbl.textContent = ocLiveStatus.textContent = lbl;
-      renderOcSummary(); renderOcControls(); renderTk(); renderMarketPulse(); if (force) toastMsg("1m Full-Chain OI & Total PCR refreshed!");
+      renderOcSummary(); renderOcControls(); renderTk(); renderMarketPulse(); if (force) toastMsg(`1m Live OI refreshed!${srcNote}`);
     }
   } catch (e) {}
 }
@@ -4691,6 +4730,7 @@ async function pollQ() {
       tickTime.textContent=mcxDashTick.textContent=`Live (${j.source}) • ${lastTickIst}`;
       updHubCounts(); renderTk();
       if (curMarket==="MCX") renderMcxDashboard(); else { renderSectorBannersAndHeatmap(); renderTopRvol(); renderDrill(); }
+      renderOcSummary();
       if (document.getElementById("tab-movers")?.classList.contains("on")) renderTopMovers();
       renderMarketPulse(); checkPriceAlerts(); if (watchModal.classList.contains("open")) renderWatchModal(); if (searchModal.classList.contains("open")) renderQuickSearch();
       renderActive(); renderSwing();
@@ -4766,7 +4806,7 @@ function resetDrillToSector() { drillMode="SECTOR"; renderAll(); pollQ(); }
 function renderAll() {
   if (!P || !C || !curMarket) return;
   if (sess?.role==="admin") {
-    activeCfgBadges.innerHTML = `<span class="pill open">ADX: <b>${(C.min_adx??20)>0?"≥ "+(C.min_adx??20):"OFF"}</b></span><span class="pill open">R-Vol: <b>${(C.min_rvol??1.5)>0?"≥ "+(C.min_rvol??1.5)+"x":"OFF"}</b></span><span class="pill">NSE: <b>${C.nse_tp1_rr}R / BE ${C.nse_early_be_rr}R</b></span><span class="pill amber">MCX: <b>${C.mcx_tp1_rr}R / BE ${C.mcx_early_be_rr}R</b></span><span class="pill ${C.live_5s_default!==false?"open":"warn"}">5s Quotes: <b>${C.live_5s_default!==false?"ON":"OFF"}</b></span><span class="pill open">Trial: <b>${C.trial_enabled?C.trial_mode+" ("+C.trial_days+"d"+(C.trial_require_tg_otp?" + OTP":"")+")":"OFF"}</b></span>`;
+    activeCfgBadges.innerHTML = `<span class="pill open">ADX: <b>${(C.min_adx??20)>0?"≥ "+(C.min_adx??20):"OFF"}</b></span><span class="pill open">R-Vol: <b>${(C.min_rvol??1.5)>0?"≥ "+(C.min_rvol??1.5)+"x":"OFF"}</b></span><span class="pill">NSE: <b>${C.nse_tp1_rr}R / Cut ${C.nse_no_new_entry||"14:45"} / Sq ${C.nse_square_off||"15:15"}</b></span><span class="pill amber">MCX: <b>${C.mcx_tp1_rr}R / Cut ${C.mcx_no_new_entry||"23:00"} / Sq ${C.mcx_square_off||"23:25"}</b></span><span class="pill ${C.live_5s_default!==false?"open":"warn"}">5s Quotes: <b>${C.live_5s_default!==false?"ON":"OFF"}</b></span><span class="pill open">Trial: <b>${C.trial_enabled?C.trial_mode+" ("+C.trial_days+"d"+(C.trial_require_tg_otp?" + OTP":"")+")":"OFF"}</b></span>`;
   }
   if (curMarket === "NSE") {
     const tn = +C.top_sectors || 5, secs = P.sectors || [], stks = P.stock_flows || []; curSecs = secs;
@@ -4890,6 +4930,52 @@ function enrichOcRow(o, sym = "") {
     intraResStrike: o.intraday_resistance_strike ?? o.resistance_strike ?? o.atm_strike, intraResChg: Number(o.intraday_resistance_chg ?? 0), intraResOi: Number(o.intraday_resistance_oi ?? 0)
   };
 }
+function getOcChgPct(sym, o) {
+  const q = sym ? Q[sym] : null;
+  if (q && q.chg_pct != null && !isNaN(Number(q.chg_pct))) return Number(q.chg_pct);
+  const liveSpot = Number((q && q.ltp > 0 ? q.ltp : o?.spot) || 0);
+  const pc = Number(o?.prev_close || 0);
+  if (liveSpot > 0 && pc > 0) return +(((liveSpot - pc) / pc) * 100).toFixed(2);
+  if (o?.chg_pct != null && !isNaN(Number(o.chg_pct))) return Number(o.chg_pct);
+  return null;
+}
+function saveOcPicker() { try { localStorage.setItem("mf_oc_pick247", JSON.stringify(ocPicker)); } catch (e) {} }
+function syncOcPickerUi() {
+  const tb = document.getElementById("ocPickToggle");
+  if (tb) { tb.classList.toggle("on", ocPicker.on); tb.textContent = ocPicker.on ? "🎯 Strike Picker: ON" : "🎯 Strike Picker: OFF"; }
+  if (window.ocPickSide) ocPickSide.value = ocPicker.side || "BOTH";
+  if (window.ocPickMinLtp) ocPickMinLtp.value = ocPicker.minLtp ?? 40;
+  if (window.ocPickMaxLtp) ocPickMaxLtp.value = ocPicker.maxLtp ?? 150;
+  if (window.ocPickMinDel) ocPickMinDel.value = ocPicker.minDel ?? 0.35;
+  if (window.ocPickMaxDel) ocPickMaxDel.value = ocPicker.maxDel ?? 0.65;
+}
+function toggleOcPicker() { ocPicker.on = !ocPicker.on; saveOcPicker(); syncOcPickerUi(); renderOcTable(); }
+function updateOcPicker() {
+  ocPicker.side = window.ocPickSide?.value || "BOTH";
+  ocPicker.minLtp = Math.max(0, Number(window.ocPickMinLtp?.value || 0));
+  ocPicker.maxLtp = Math.max(0, Number(window.ocPickMaxLtp?.value || 0));
+  ocPicker.minDel = Math.max(0, Math.min(1, Number(window.ocPickMinDel?.value || 0)));
+  ocPicker.maxDel = Math.max(0, Math.min(1, Number(window.ocPickMaxDel?.value || 1)));
+  saveOcPicker(); syncOcPickerUi(); renderOcTable();
+}
+function resetOcPicker() {
+  ocPicker = { on: true, side: "BOTH", minLtp: 40, maxLtp: 150, minDel: 0.35, maxDel: 0.65 };
+  saveOcPicker(); syncOcPickerUi(); renderOcTable();
+}
+function matchesStrikePicker(ltp, delta, side) {
+  if (!ocPicker.on) return false;
+  if (ocPicker.side !== "BOTH" && ocPicker.side !== side) return false;
+  const p = Number(ltp || 0);
+  if (p <= 0) return false;
+  if (ocPicker.minLtp > 0 && p < ocPicker.minLtp) return false;
+  if (ocPicker.maxLtp > 0 && p > ocPicker.maxLtp) return false;
+  if (delta != null && delta !== "" && !isNaN(Number(delta))) {
+    const ad = Math.abs(Number(delta));
+    if (ocPicker.minDel > 0 && ad < ocPicker.minDel) return false;
+    if (ocPicker.maxDel > 0 && ocPicker.maxDel < 1 && ad > ocPicker.maxDel) return false;
+  }
+  return true;
+}
 function openOcDetail(sym) { selectedOcSym = sym; swTab("oc"); renderOcControls(); }
 function buildOcCardsHtml(entries) {
   return entries.map(o => {
@@ -4897,7 +4983,9 @@ function buildOcCardsHtml(entries) {
     const liveSpot = Number(Q[o.key]?.ltp || o.spot || 0);
     const trapCls = o.trap_alert === "CALL_UNWINDING" ? "trap-c" : (o.trap_alert === "PUT_UNWINDING" ? "trap-p" : "");
     const tb = o.trap_alert === "CALL_UNWINDING" ? `<div class="trap-pill cu">🔥 Call Unwinding • ${escHtml(o.trap_note || "")}</div>` : (o.trap_alert === "PUT_UNWINDING" ? `<div class="trap-pill pu">⚠️ Put Unwinding • ${escHtml(o.trap_note || "")}</div>` : "");
-    return `<div class="oc-card ${isMcx ? "mcx" : ""} ${trapCls}" onclick="openOcDetail('${o.key.replace(/'/g, "\\'")}')"><div class="ct" style="margin-bottom:5px;font-size:.82rem"><span>${starBtnHtml(o.key)}${isMcx ? "🛢️" : "📊"} ${escHtml(o.key)}</span><span class="tag ${o.bias === "BULLISH" ? "buy" : (o.bias === "BEARISH" ? "sell" : "gb")}">${o.bias}</span></div><div style="font-size:.72rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px"><span>Spot: <b style="color:#fff">${liveSpot > 0 ? liveSpot.toFixed(2) : o.spot}</b></span><span>PCR: <b class="${getOcPcrVals(o).tot>=1?"up":"dn"}">${getOcPcrVals(o).tot.toFixed(2)}</b>${fmtPcrArrow(o)}${getOcPcrVals(o).atm!=null?`<span class="pcr-atm-mini">ATM ${getOcPcrVals(o).atm.toFixed(2)}</span>`:""}</span><span>MP: <b style="color:var(--cyan)">${o.max_pain}</b></span></div><div class="sr-mini"><div class="sr-row" title="Standard Broker Resistance (Max Total CE OI >= Spot)"><span class="dn"><b>R ${sr.resStrike}</b></span><div class="sr-track"><div class="sr-peak r" style="width:${Math.min(100,sr.resPeak/mx*100).toFixed(1)}%"></div><div class="sr-cur r" style="width:${Math.min(100,sr.resOi/mx*100).toFixed(1)}%"></div><div class="sr-open" style="left:${Math.min(99,sr.resOpen/mx*100).toFixed(1)}%"></div></div><span class="dn" style="text-align:right">${sr.resFade >= 5 ? "-" + sr.resFade + "%" : fmtShortOi(sr.resOi)}</span></div><div class="sr-row" title="Standard Broker Support (Max Total PE OI <= Spot)"><span class="up"><b>S ${sr.supStrike}</b></span><div class="sr-track"><div class="sr-peak s" style="width:${Math.min(100,sr.supPeak/mx*100).toFixed(1)}%"></div><div class="sr-cur s" style="width:${Math.min(100,sr.supOi/mx*100).toFixed(1)}%"></div><div class="sr-open" style="left:${Math.min(99,sr.supOpen/mx*100).toFixed(1)}%"></div></div><span class="up" style="text-align:right">${sr.supFade >= 5 ? "-" + sr.supFade + "%" : fmtShortOi(sr.supOi)}</span></div></div><div class="sr-intra-row" title="Today's Highest Fresh Call Writing (R) &amp; Put Writing (S)"><span class="sr-intra-lbl">⚡ Today ΔOI</span><span class="dn"><b>R ${sr.intraResStrike}</b> (${fmtSignedShortOi(sr.intraResChg)})</span><span class="up"><b>S ${sr.intraSupStrike}</b> (${fmtSignedShortOi(sr.intraSupChg)})</span></div><div style="font-size:.7rem;color:var(--muted);display:flex;gap:9px;margin-top:5px"><span>CE ΔOI: <b class="dn">${fmtOi(ceChg)}</b></span><span>PE ΔOI: <b class="up">${fmtOi(peChg)}</b></span></div>${tb}<div style="font-size:.63rem;color:#64748b;margin-top:4px">Exp: ${o.expiry || "—"} • ${o.timestamp_ist || P?.updated_at_ist || ""}</div></div>`;
+    const chgP = getOcChgPct(o.key, o);
+    const chgBadge = chgP != null ? `<span class="oc-chg-pill ${chgP >= 0 ? "bu" : "be"}" title="Bullish/Bearish % vs Previous Day Close">${chgP >= 0 ? "▲ +" : "▼ "}${chgP.toFixed(2)}%</span>` : "";
+    return `<div class="oc-card ${isMcx ? "mcx" : ""} ${trapCls}" onclick="openOcDetail('${o.key.replace(/'/g, "\\'")}')"><div class="ct" style="margin-bottom:5px;font-size:.82rem"><span>${starBtnHtml(o.key)}${isMcx ? "🛢️" : "📊"} <span class="sl" onclick="event.stopPropagation();openTv('${safeJsArg(o.key)}','${isMcx?"COMMODITY":"INDEX"}','5')" title="Open ${escHtml(o.key)} 5M Chart in TradingView">${escHtml(o.key)}↗</span>${chgBadge}</span><span class="tag ${o.bias === "BULLISH" ? "buy" : (o.bias === "BEARISH" ? "sell" : "gb")}">${o.bias}</span></div><div style="font-size:.72rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px"><span>Spot: <b style="color:#fff">${liveSpot > 0 ? liveSpot.toFixed(2) : o.spot}</b></span><span>PCR: <b class="${getOcPcrVals(o).tot>=1?"up":"dn"}">${getOcPcrVals(o).tot.toFixed(2)}</b>${fmtPcrArrow(o)}${getOcPcrVals(o).atm!=null?`<span class="pcr-atm-mini">ATM ${getOcPcrVals(o).atm.toFixed(2)}</span>`:""}</span><span>MP: <b style="color:var(--cyan)">${o.max_pain}</b></span></div><div class="sr-mini"><div class="sr-row" title="Standard Broker Resistance (Max Total CE OI >= Spot)"><span class="dn"><b>R ${sr.resStrike}</b></span><div class="sr-track"><div class="sr-peak r" style="width:${Math.min(100,sr.resPeak/mx*100).toFixed(1)}%"></div><div class="sr-cur r" style="width:${Math.min(100,sr.resOi/mx*100).toFixed(1)}%"></div><div class="sr-open" style="left:${Math.min(99,sr.resOpen/mx*100).toFixed(1)}%"></div></div><span class="dn" style="text-align:right">${sr.resFade >= 5 ? "-" + sr.resFade + "%" : fmtShortOi(sr.resOi)}</span></div><div class="sr-row" title="Standard Broker Support (Max Total PE OI <= Spot)"><span class="up"><b>S ${sr.supStrike}</b></span><div class="sr-track"><div class="sr-peak s" style="width:${Math.min(100,sr.supPeak/mx*100).toFixed(1)}%"></div><div class="sr-cur s" style="width:${Math.min(100,sr.supOi/mx*100).toFixed(1)}%"></div><div class="sr-open" style="left:${Math.min(99,sr.supOpen/mx*100).toFixed(1)}%"></div></div><span class="up" style="text-align:right">${sr.supFade >= 5 ? "-" + sr.supFade + "%" : fmtShortOi(sr.supOi)}</span></div></div><div class="sr-intra-row" title="Today's Highest Fresh Call Writing (R) &amp; Put Writing (S)"><span class="sr-intra-lbl">⚡ Today ΔOI</span><span class="dn"><b>R ${sr.intraResStrike}</b> (${fmtSignedShortOi(sr.intraResChg)})</span><span class="up"><b>S ${sr.intraSupStrike}</b> (${fmtSignedShortOi(sr.intraSupChg)})</span></div><div style="font-size:.7rem;color:var(--muted);display:flex;gap:9px;margin-top:5px"><span>CE ΔOI: <b class="dn">${fmtOi(ceChg)}</b></span><span>PE ΔOI: <b class="up">${fmtOi(peChg)}</b></span></div>${tb}<div style="font-size:.63rem;color:#64748b;margin-top:4px">Exp: ${o.expiry || "—"} • ${o.timestamp_ist || P?.updated_at_ist || ""}</div></div>`;
   }).join("");
 }
 function renderOcSummary() {
@@ -4969,7 +5057,7 @@ function renderOcControls() {
 function renderOcTable() {
   const sym = ocSymSel.value || selectedOcSym; selectedOcSym = sym;
   const o = P?.option_chain_bias?.[sym]; if (!o) return;
-  syncOcToolbarUi();
+  syncOcToolbarUi(); syncOcPickerUi();
   const ceChg = o.ce_oi_chg_total ?? 0, peChg = o.pe_oi_chg_total ?? 0, sr = enrichOcRow(o, sym);
   ocTrapBanner.style.display = o.trap_alert ? "block" : "none";
   if (o.trap_alert) ocTrapBanner.innerHTML = `<div class="bn ${o.trap_alert === "CALL_UNWINDING" ? "bu" : "be"}">${o.trap_alert === "CALL_UNWINDING" ? "⚡ CALL UNWINDING (BREAKOUT)" : "⚠️ PUT UNWINDING (BREAKDOWN)"} — <b>${escHtml(o.trap_note || "")}</b> (15%+ OI fade from intraday peak)</div>`;
@@ -4990,7 +5078,9 @@ function renderOcTable() {
   const ivSub = atmIv != null ? ` • IV ${atmIv.toFixed(1)}%${ivChg != null ? ` (${ivChg >= 0 ? "+" : ""}${ivChg.toFixed(1)}%)` : ""} ${ivTag}` : "";
   const stradCard = strad > 0 ? `<div class="kpi"><div class="kl">⚡ ATM Straddle (${atmR.strike})</div><div class="kv nt">₹${strad.toFixed(1)} ${spNum > 0 ? `<span style="font-size:.75rem">(${(strad / spNum * 100).toFixed(2)}%)</span>` : ""}</div><div class="ks">Range: ${spNum > 0 ? `${Math.round(spNum - strad)} – ${Math.round(spNum + strad)}` : "—"}${ivSub}</div></div>` : "";
   const pcrV = getOcPcrVals(o);
-  ocMeta.innerHTML = `<div class="kpi"><div class="kl">Instrument (${allRows.length} Strikes)</div><div class="kv">${starBtnHtml(sym)}<span class="sl" onclick="openTv('${safeJsArg(sym)}','${isMcxOc(sym,o)?"COMMODITY":"INDEX"}','5')">${escHtml(sym)}↗</span> <span class="tag ${o.bias === "BULLISH" ? "buy" : (o.bias === "BEARISH" ? "sell" : "gb")}">${o.bias}</span></div><div class="ks">Exp: ${o.expiry || "—"} • Spot: ${spNum > 0 ? spNum.toLocaleString("en-IN",{minimumFractionDigits:2}) : o.spot}</div></div><div class="kpi"><div class="kl">🔴 Resistance (Total CE OI)</div><div class="kv dn">${sr.resStrike} (${fmtShortOi(sr.resOi)})</div><div class="ks">Open: ${fmtShortOi(sr.resOpen)} • Peak: ${fmtShortOi(sr.resPeak)}<br/>⚡ Today Call Writing: <b class="dn">${sr.intraResStrike} (${fmtSignedShortOi(sr.intraResChg)})</b></div></div><div class="kpi"><div class="kl">🟢 Support (Total PE OI)</div><div class="kv up">${sr.supStrike} (${fmtShortOi(sr.supOi)})</div><div class="ks">Open: ${fmtShortOi(sr.supOpen)} • Peak: ${fmtShortOi(sr.supPeak)}<br/>⚡ Today Put Writing: <b class="up">${sr.intraSupStrike} (${fmtSignedShortOi(sr.intraSupChg)})</b></div></div><div class="kpi"><div class="kl">Total PCR &amp; Max Pain Shift</div><div class="kv" style="color:var(--cyan)"><span class="${pcrV.tot>=1?"up":"dn"}">${pcrV.tot.toFixed(2)}</span>${fmtPcrArrow(o)}${pcrV.atm!=null?`<span class="pcr-atm-mini">ATM ${pcrV.atm.toFixed(2)}</span>`:""} / MP ${o.max_pain}${mpShiftHtml}</div><div class="ks">${o.open_pcr!=null?`Open PCR: ${Number(o.open_pcr).toFixed(2)} • `:""}${o.open_max_pain ? `Open MP: ${o.open_max_pain} • ` : ""}CE ΔOI: ${fmtOi(ceChg)} • PE ΔOI: ${fmtOi(peChg)}</div></div>${stradCard}`;
+  const instChg = getOcChgPct(sym, o);
+  const instChgHtml = instChg != null ? `<span class="oc-chg-pill ${instChg >= 0 ? "bu" : "be"}" title="vs Previous Day Close">${instChg >= 0 ? "▲ +" : "▼ "}${instChg.toFixed(2)}%</span>` : "";
+  ocMeta.innerHTML = `<div class="kpi"><div class="kl">Instrument (${allRows.length} Strikes)</div><div class="kv">${starBtnHtml(sym)}<span class="sl" onclick="openTv('${safeJsArg(sym)}','${isMcxOc(sym,o)?"COMMODITY":"INDEX"}','5')">${escHtml(sym)}↗</span>${instChgHtml} <span class="tag ${o.bias === "BULLISH" ? "buy" : (o.bias === "BEARISH" ? "sell" : "gb")}">${o.bias}</span></div><div class="ks">Exp: ${o.expiry || "—"} • Spot: ${spNum > 0 ? spNum.toLocaleString("en-IN",{minimumFractionDigits:2}) : o.spot}${o.prev_close ? ` • Prev: ${o.prev_close}` : ""}</div></div><div class="kpi"><div class="kl">🔴 Resistance (Total CE OI)</div><div class="kv dn">${sr.resStrike} (${fmtShortOi(sr.resOi)})</div><div class="ks">Open: ${fmtShortOi(sr.resOpen)} • Peak: ${fmtShortOi(sr.resPeak)}<br/>⚡ Today Call Writing: <b class="dn">${sr.intraResStrike} (${fmtSignedShortOi(sr.intraResChg)})</b></div></div><div class="kpi"><div class="kl">🟢 Support (Total PE OI)</div><div class="kv up">${sr.supStrike} (${fmtShortOi(sr.supOi)})</div><div class="ks">Open: ${fmtShortOi(sr.supOpen)} • Peak: ${fmtShortOi(sr.supPeak)}<br/>⚡ Today Put Writing: <b class="up">${sr.intraSupStrike} (${fmtSignedShortOi(sr.intraSupChg)})</b></div></div><div class="kpi"><div class="kl">Total PCR &amp; Max Pain Shift</div><div class="kv" style="color:var(--cyan)"><span class="${pcrV.tot>=1?"up":"dn"}">${pcrV.tot.toFixed(2)}</span>${fmtPcrArrow(o)}${pcrV.atm!=null?`<span class="pcr-atm-mini">ATM ${pcrV.atm.toFixed(2)}</span>`:""} / MP ${o.max_pain}${mpShiftHtml}</div><div class="ks">${o.open_pcr!=null?`Open PCR: ${Number(o.open_pcr).toFixed(2)} • `:""}${o.open_max_pain ? `Open MP: ${o.open_max_pain} • ` : ""}CE ΔOI: ${fmtOi(ceChg)} • PE ΔOI: ${fmtOi(peChg)}</div></div>${stradCard}`;
   renderOcPcrChart(sym, o);
 
   const body = document.getElementById("ocChainBody");
@@ -5014,6 +5104,22 @@ function renderOcTable() {
   const spotPillHtml = spNum > 0
     ? `<div id="ocSpotDivider" class="oc-spot-div"><span class="oc-spot-pill">${spNum.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>`
     : "";
+
+  const pickedList = [];
+  if (ocPicker.on) {
+    for (const r of allRows) {
+      const ceL = Number(r.ce_ltp || 0), peL = Number(r.pe_ltp || 0);
+      if (matchesStrikePicker(ceL, r.ce_delta, "CE")) pickedList.push({ side: "CE", strike: r.strike, ltp: ceL, delta: r.ce_delta, oi: Number(r.ce_oi || 0), symLbl: `${baseSym} ${r.strike} CE${mcxSfx}` });
+      if (matchesStrikePicker(peL, r.pe_delta, "PE")) pickedList.push({ side: "PE", strike: r.strike, ltp: peL, delta: r.pe_delta, oi: Number(r.pe_oi || 0), symLbl: `${baseSym} ${r.strike} PE${mcxSfx}` });
+    }
+    pickedList.sort((a, b) => b.oi - a.oi);
+  }
+  const pmEl = document.getElementById("ocPickMatches");
+  if (pmEl) {
+    if (!ocPicker.on) pmEl.innerHTML = "";
+    else if (!pickedList.length) pmEl.innerHTML = `<span style="color:var(--muted);font-size:.69rem">No strikes match ₹${ocPicker.minLtp}–₹${ocPicker.maxLtp} &amp; |Δ| ${ocPicker.minDel}–${ocPicker.maxDel}. Adjust range above.</span>`;
+    else pmEl.innerHTML = pickedList.slice(0, 6).map(p => `<div class="oc-pick-chip ${p.side === "CE" ? "ce" : "pe"}"><span class="${p.side === "CE" ? "dn" : "up"}">${p.strike} ${p.side}</span><span>₹${p.ltp.toFixed(1)}</span>${p.delta != null ? `<span class="iv-col">Δ${Math.abs(Number(p.delta)).toFixed(2)}</span>` : ""}<span style="color:var(--muted)">OI ${fmtShortOi(p.oi)}</span><button class="calc-btn" onclick="openCalcModal('${safeJsArg(p.symLbl)}','BUY','${p.ltp}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(p.symLbl)}')" title="Open Broker">🚀</button></div>`).join("");
+  }
 
   const parts = [];
   for (let i = 0; i < visRows.length; i++) {
@@ -5068,8 +5174,8 @@ function renderOcTable() {
           <div class="oc-sub-v ${r.ce_chg >= 0 ? "up" : "dn"}">${fmtChgSigned(r.ce_chg)}</div>
           ${cePkLine}
         </div>
-        <div class="oc-ucell oc-ltp-clk ${ceItm ? "itm-ce" : ""}" onclick="openCalcModal('${safeJsArg(ceSymLbl)}','BUY','${ceLtp || ""}')" title="Click to open Position Calculator for ${escHtml(ceSymLbl)}">
-          <div class="oc-main-v">${ceLtp.toFixed(2)}</div>
+        <div class="oc-ucell oc-ltp-clk ${ceItm ? "itm-ce" : ""} ${matchesStrikePicker(ceLtp, r.ce_delta, "CE") ? "pick-hi" : ""}" onclick="openCalcModal('${safeJsArg(ceSymLbl)}','BUY','${ceLtp || ""}')" title="Click to open Position Calculator for ${escHtml(ceSymLbl)}">
+          <div class="oc-main-v">${ceLtp.toFixed(2)}${matchesStrikePicker(ceLtp, r.ce_delta, "CE") ? " 🎯" : ""}</div>
           ${ceLtpChgHtml}
           ${ceGrkHtml}
         </div>
@@ -5078,8 +5184,8 @@ function renderOcTable() {
           <div class="oc-spcr-v">${sPcr != null ? sPcr.toFixed(2) : "—"}</div>
           ${bdgs ? `<div class="oc-sbdg">${bdgs}</div>` : ""}
         </div>
-        <div class="oc-ucell oc-ltp-clk ${peItm ? "itm-pe" : ""}" onclick="openCalcModal('${safeJsArg(peSymLbl)}','BUY','${peLtp || ""}')" title="Click to open Position Calculator for ${escHtml(peSymLbl)}">
-          <div class="oc-main-v">${peLtp.toFixed(2)}</div>
+        <div class="oc-ucell oc-ltp-clk ${peItm ? "itm-pe" : ""} ${matchesStrikePicker(peLtp, r.pe_delta, "PE") ? "pick-hi" : ""}" onclick="openCalcModal('${safeJsArg(peSymLbl)}','BUY','${peLtp || ""}')" title="Click to open Position Calculator for ${escHtml(peSymLbl)}">
+          <div class="oc-main-v">${peLtp.toFixed(2)}${matchesStrikePicker(peLtp, r.pe_delta, "PE") ? " 🎯" : ""}</div>
           ${peLtpChgHtml}
           ${peGrkHtml}
         </div>
@@ -5258,14 +5364,14 @@ async function saveGlobalConfig() {
   const config = {
     sentiment_mode:gSent.value, top_sectors:+gTopN.value, min_adx:Math.max(0, Number(gAdx?.value ?? 20)), min_rvol:Math.max(0, Number(gRvol?.value ?? 1.5)), risk_per_trade:Math.max(100,+(window.gRiskRs?.value)||1000),
     nse_tp1_rr:+gNseTp1.value||2, nse_early_be_rr:+gNseBe.value||0, mcx_tp1_rr:+gMcxTp1.value||1.5, mcx_early_be_rr:+gMcxBe.value||0,
-    data_source_pref:gDataSrc.value, nse_open:gNseO.value, nse_close:gNseC.value, mcx_open:gMcxO.value, mcx_close:gMcxC.value, tv_layout:gTvLay.value.trim(),
+    data_source_pref:gDataSrc.value, nse_open:gNseO.value, nse_close:gNseC.value, nse_no_new_entry:window.gNseCutoff?.value||"14:45", nse_square_off:window.gNseSqOff?.value||"15:15", mcx_open:gMcxO.value, mcx_close:gMcxC.value, mcx_no_new_entry:window.gMcxCutoff?.value||"23:00", mcx_square_off:window.gMcxSqOff?.value||"23:25", tv_layout:gTvLay.value.trim(),
     link_sectors:gLinkSec.checked, live_5s_default:gLive5s.checked, default_audio_alert:gAudio.checked, send_headsup_alerts:gHeadsUp.checked, send_status_alerts:gStAlert.checked, send_eod_summary:gEodSum.checked, show_user_pnl:window.gShowUserPnl ? gShowUserPnl.checked : true, show_login_stats:window.gShowLoginStats ? gShowLoginStats.checked : true, referral_enabled:window.gRefEn ? gRefEn.checked : true, referral_bonus_days:Math.min(60,Math.max(1,+(window.gRefDays?.value)||5)), pat_expiry_date:(window.gPatExp?.value||"").trim(), event_alert_text:(window.gEventTxt?.value||"").trim(), special_trading_date:(window.gSpecialDt?.value||"").trim(), special_trading_label:(window.gSpecialLbl?.value||"").trim(), downtime_alert_enabled:window.gDowntimeEn ? gDowntimeEn.checked : true,
     notice_enabled:gNotEn.checked, notice_type:gNotType.value, notice_text:gNotTxt.value.trim(),
     strategies:adminStrats, signup_enabled:gSignupEn.checked, upi_id:gUpiId.value.trim(), upi_payee_name:gUpiName.value.trim(), support_contact:gSupCon.value.trim(), plans:adminPlans,
     trial_enabled:gTrialEn.checked, trial_require_tg_otp:gTrialOtp.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
     ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:aPmLang.value
   };
-  toastMsg("Saving v24.6 config...");
+  toastMsg("Saving v24.7 config...");
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_config", config }) });
   if (r.ok && j.ok) { C=j.config; lastCfgVer=C.config_version; populateAdminConfigForm(true); renderBanners(); renderAll(); toastMsg("✅ Saved & synced globally!"); }
   else toastMsg("Error: " + (j.error||"Failed"));
@@ -5544,7 +5650,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.6",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.7",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
