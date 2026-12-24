@@ -38,6 +38,7 @@ import hashlib
 import argparse
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.parse import quote
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -50,12 +51,13 @@ except Exception:
     Fernet = None
 
 # ==================== CONSTANTS & PATHS ====================
-VERSION = "24.8"
+VERSION = "24.15"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TG_TOKEN         = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT          = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 ADMIN_TG_CHAT    = os.getenv("ADMIN_TELEGRAM_CHAT_ID", "").strip()
+PORTAL_URL       = os.getenv("PORTAL_URL", "https://moneyflowportal.vercel.app").strip().rstrip("/")
 ENV_UPSTOX_TOKEN = os.getenv("UPSTOX_ACCESS_TOKEN", "").strip()
 ENCRYPTION_KEY   = os.getenv("ENCRYPTION_KEY", "").strip()
 
@@ -73,6 +75,7 @@ USERS_FILE             = "portal_users.json"
 SIGNUP_REQ_FILE        = "signup_requests.json"
 AUDIT_LOG_FILE         = "audit_log.json"
 SUPPORT_FILE           = "support_tickets.json"
+MANAGERS_FILE          = "portal_managers.json"
 
 JOURNAL_COLUMNS = [
     "Signal_ID","Date_IST","Candle_Time_IST","Logged_At_IST","Timeframe","Type","Sector","Symbol","Side",
@@ -455,19 +458,37 @@ def load_upstox_token():
         return ENV_UPSTOX_TOKEN, {"updated_at_ist": "Env Secret", "validity_days": 365}
     return None, (meta if isinstance(meta, dict) else {})
 
-def send_telegram(text):
+def send_telegram(text, button_url=None, button_text=None, add_footer=True):
     if not TG_TOKEN or not TG_CHAT or not text:
         return False
+    full_text = str(text)
+    if add_footer and PORTAL_URL and PORTAL_URL not in full_text:
+        full_text = f"{full_text}\n\n━━━━━━━━━━━━━━━━━━━━\n🌐 Live Terminal: {PORTAL_URL}"
+    btn_u = button_url or PORTAL_URL
+    btn_t = button_text or "🚀 Open MoneyFlow Pro Terminal"
+    reply_markup = {"inline_keyboard": [[{"text": btn_t, "url": btn_u}]]} if btn_u else None
     url = f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage"
+    chunks = [full_text[i:i + 3800] for i in range(0, len(full_text), 3800)]
     ok_all = True
-    for i in range(0, len(text), 3800):
-        chunk = text[i:i + 3800]
+    for idx, chunk in enumerate(chunks):
+        is_last = (idx == len(chunks) - 1)
+        payload = {
+            "chat_id": TG_CHAT,
+            "text": chunk,
+            "parse_mode": "Markdown",
+            "disable_web_page_preview": True,
+        }
+        if is_last and reply_markup:
+            payload["reply_markup"] = reply_markup
         sent = False
         for _ in range(2):
             try:
-                r = SESSION.post(url, json={"chat_id": TG_CHAT, "text": chunk, "parse_mode": "Markdown"}, timeout=12)
+                r = SESSION.post(url, json=payload, timeout=12)
                 if r.status_code == 400:
-                    r = SESSION.post(url, json={"chat_id": TG_CHAT, "text": chunk}, timeout=12)
+                    fb_payload = {"chat_id": TG_CHAT, "text": chunk, "disable_web_page_preview": True}
+                    if is_last and reply_markup:
+                        fb_payload["reply_markup"] = reply_markup
+                    r = SESSION.post(url, json=fb_payload, timeout=12)
                 if r.status_code == 200:
                     sent = True
                     break
@@ -477,20 +498,40 @@ def send_telegram(text):
             ok_all = False
     return ok_all
 
-def send_telegram_batches(items, header, max_chars=3600):
+def send_telegram_batches(items, header, max_chars=3400, default_url=None, default_btn_text=None):
     if not items:
         return True
-    cur = header
-    ok_all = True
+    norm_items = []
     for it in items:
-        block = f"\n\n{it}"
+        if isinstance(it, dict):
+            norm_items.append(it)
+        else:
+            norm_items.append({"text": str(it), "url": default_url or PORTAL_URL, "btn_text": default_btn_text or "🚀 Open MoneyFlow Pro Terminal"})
+    cur = header
+    batch_items = []
+    ok_all = True
+
+    def _flush(msg_txt, b_items):
+        if len(b_items) == 1:
+            u = b_items[0].get("url") or default_url or PORTAL_URL
+            bt = b_items[0].get("btn_text") or default_btn_text or "🚀 Open MoneyFlow Pro Terminal"
+        else:
+            u = default_url or f"{PORTAL_URL}/?tab=active"
+            bt = default_btn_text or "🚀 Open MoneyFlow Pro Terminal"
+        return send_telegram(msg_txt, button_url=u, button_text=bt, add_footer=True)
+
+    for it in norm_items:
+        txt = it.get("text", "")
+        block = f"\n\n{txt}"
         if len(cur) + len(block) > max_chars and cur != header:
-            ok_all = send_telegram(cur) and ok_all
-            cur = f"{header} (cont.)\n\n{it}"
+            ok_all = _flush(cur, batch_items) and ok_all
+            cur = f"{header} (cont.)\n\n{txt}"
+            batch_items = [it]
         else:
             cur += block
-    if cur:
-        ok_all = send_telegram(cur) and ok_all
+            batch_items.append(it)
+    if cur and batch_items:
+        ok_all = _flush(cur, batch_items) and ok_all
     return ok_all
 
 def send_admin_telegram(text):
@@ -1058,6 +1099,9 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
     max_move = 0.0
     eod_pnl = ""
     dist_tp1_before_sl = ""
+    exit_bar_ts = None
+    tp1_bar_ts = None
+    tp2_bar_ts = None
 
     for bar_ts, row in df_after.iterrows():
         hi, lo, cl, e10 = float(row["High"]), float(row["Low"]), float(row["Close"]), float(row["EMA10"])
@@ -1075,6 +1119,7 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
                 gap = abs(tp1 - entry_price) - max_move
                 dist_tp1_before_sl = round(max(0.0, gap), 2)
                 eod_pnl = round(-risk, 2)
+            exit_bar_ts = bar_ts
             break
 
         if not be_active and be_rr > 0:
@@ -1083,9 +1128,13 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
                 active_sl = entry_price
 
         if (is_buy and hi >= tp1) or ((not is_buy) and lo <= tp1):
+            if not tp1_hit:
+                tp1_bar_ts = bar_ts
             tp1_hit = True
             status = "TP 1 HIT"
         if (is_buy and hi >= tp2) or ((not is_buy) and lo <= tp2):
+            if not tp2_hit:
+                tp2_bar_ts = bar_ts
             tp2_hit = True
             status = "TP 2 HIT"
 
@@ -1100,12 +1149,14 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
                     pnl = (cl - entry_price) if is_buy else (entry_price - cl)
                     eod_pnl = round(pnl, 2)
                     status = "TP 2 HIT" if tp2_hit else ("TP 1 HIT" if tp1_hit else ("EMA10 EXIT" if pnl > 0 else "BE EXIT"))
+                    exit_bar_ts = bar_ts
                     break
 
         if square_off_hhmm and hasattr(bar_ts, "strftime") and bar_ts.strftime("%H:%M") >= square_off_hhmm:
             pnl = (cl - entry_price) if is_buy else (entry_price - cl)
             eod_pnl = round(pnl, 2)
             status = "TP 2 HIT" if tp2_hit else ("TP 1 HIT" if tp1_hit else "EOD CLOSED")
+            exit_bar_ts = bar_ts
             break
 
     if eod_pnl == "" and not df_after.empty:
@@ -1122,6 +1173,7 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
         "Max_Move_Pts": round(max(0.0, max_move), 2),
         "Dist_To_TP1_Before_SL": dist_tp1_before_sl,
         "EOD_PnL_Pts": eod_pnl,
+        "Exit_Time_IST": fmt_candle_ist(exit_bar_ts or (tp2_bar_ts if status == "TP 2 HIT" else (tp1_bar_ts if status == "TP 1 HIT" else None))) if (exit_bar_ts or tp1_bar_ts or tp2_bar_ts) else "",
     }
 
 # ==================== PURE 3-STRATEGY ENGINE (5-MINUTE) ====================
@@ -1415,6 +1467,7 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
                 "Max_Move_Pts": h["Max_Move_Pts"],
                 "Dist_To_TP1_Before_SL": h["Dist_To_TP1_Before_SL"],
                 "EOD_PnL_Pts": h["EOD_PnL_Pts"],
+                "Exit_Time_IST": h.get("Exit_Time_IST", ""),
                 "R_Factor": round(rvol_val, 2) if rvol_val is not None else "",
                 "ADX": round(adx_v, 1),
                 "Setup_Score": score,
@@ -2394,12 +2447,93 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
         scfg = strats_cfg.get(sk, {})
         strat_label = sig.get("Strategy", "Pro Setup") if scfg.get("show_name_to_users", True) else "Pro Setup"
         emoji = "🟢" if sig.get("Side") == "BUY" else "🔴"
-        tg_alerts.append(
-            f"{emoji} *{esc_md(sig.get('Symbol'))}* — *{esc_md(sig.get('Side'))}* ({sig.get('Timeframe','5M')})\n"
-            f"Status: `{st}` | Grade: `{sig.get('Setup_Grade','B')} {sig.get('Setup_Score','')}`\n"
+        sym_raw = str(sig.get("Symbol") or "")
+        tf_raw = str(sig.get("Timeframe") or "5M").upper()
+        is_mcx_sig = _is_mcx_row(sig)
+        tab_slug = "swing" if tf_raw == "1D" else "active"
+        mkt_slug = "MCX" if is_mcx_sig else "NSE"
+        deep_url = f"{PORTAL_URL}/?tab={tab_slug}&mkt={mkt_slug}&sym={quote(sym_raw)}"
+
+        # Compute Achieved R-Multiple & Hold Time for Exit / Target Alerts
+        extra_res_line = ""
+        if st in ("TP 1 HIT", "TP 2 HIT", "SL HIT", "BE EXIT", "EMA10 EXIT"):
+            r_str = ""
+            try:
+                ep_v = float(sig.get("Entry_Price_5EMA") or sig.get("Signal_Price") or 0)
+                sl_init_v = float(sig.get("Initial_SL") or sig.get("SL") or 0)
+                tp1_v = float(sig.get("TP1") or 0)
+                tp2_v = float(sig.get("TP2") or 0)
+                pnl_v = sig.get("EOD_PnL_Pts")
+                risk_v = abs(ep_v - sl_init_v)
+                r_mult = None
+                if risk_v > 0:
+                    if st == "TP 2 HIT" and tp2_v > 0:
+                        r_mult = abs(tp2_v - ep_v) / risk_v
+                    elif st == "TP 1 HIT" and tp1_v > 0:
+                        r_mult = abs(tp1_v - ep_v) / risk_v
+                    elif st == "SL HIT":
+                        r_mult = -1.0
+                    elif st == "BE EXIT":
+                        r_mult = (float(pnl_v) / risk_v) if (pnl_v not in ("", None)) else 0.0
+                    elif st == "EMA10 EXIT" and pnl_v not in ("", None):
+                        r_mult = float(pnl_v) / risk_v
+                if r_mult is not None:
+                    r_mult = round(r_mult, 2)
+                    if st == "BE EXIT" and abs(r_mult) < 0.05:
+                        r_str = "🛡️ Result: `0.0R (Breakeven)`"
+                    elif r_mult >= 0:
+                        r_str = f"🎯 Result: `+{r_mult:g}R Achieved`"
+                    else:
+                        r_str = f"🛑 Result: `{r_mult:g}R`"
+            except Exception:
+                r_str = ""
+
+            hold_str = ""
+            try:
+                ent_t = str(sig.get("Entry_Time_IST") or row.get("Entry_Time_IST") or sig.get("Candle_IST") or "").strip()
+                ext_t = str(sig.get("Exit_Time_IST") or "").strip()
+                def _parse_ist_dt(ts_s):
+                    if not ts_s:
+                        return None
+                    yr = now_ist().year
+                    for fmt_s, needs_yr in (("%d-%b %H:%M", True), ("%d-%b-%Y %H:%M", False), ("%Y-%m-%d %H:%M", False), ("%d-%b-%Y", False)):
+                        try:
+                            dt = datetime.strptime(ts_s, fmt_s)
+                            if needs_yr:
+                                dt = dt.replace(year=yr)
+                            return dt.replace(tzinfo=IST)
+                        except Exception:
+                            continue
+                    return None
+                dt_ent = _parse_ist_dt(ent_t)
+                dt_ext = _parse_ist_dt(ext_t) or now_ist()
+                if dt_ent and dt_ext:
+                    mins = max(1, int(round((dt_ext - dt_ent).total_seconds() / 60.0)))
+                    if mins >= 1440:
+                        hold_lbl = f"{mins // 1440}d {(mins % 1440) // 60}h"
+                    elif mins >= 60:
+                        hold_lbl = f"{mins // 60}h {mins % 60}m"
+                    else:
+                        hold_lbl = f"{mins}m"
+                    hold_str = f"⏱️ Hold Time: `{hold_lbl}`"
+            except Exception:
+                hold_str = ""
+
+            parts_ex = [p for p in (r_str, hold_str) if p]
+            if parts_ex:
+                extra_res_line = "\n" + " | ".join(parts_ex)
+
+        msg_txt = (
+            f"{emoji} *{esc_md(sym_raw)}* — *{esc_md(sig.get('Side'))}* ({tf_raw})\n"
+            f"Status: `{st}` | Grade: `{sig.get('Setup_Grade','B')} {sig.get('Setup_Score','')}`{extra_res_line}\n"
             f"Entry: `{sig.get('Entry_Price_5EMA','')}` | SL: `{sig.get('SL','')}` | TP1: `{sig.get('TP1','')}` | TP2: `{sig.get('TP2','')}`\n"
             f"Strategy: _{esc_md(strat_label)}_ | Sector: {esc_md(sig.get('Sector','—'))}"
         )
+        tg_alerts.append({
+            "text": msg_txt,
+            "url": deep_url,
+            "btn_text": f"🚀 View {sym_raw[:18]} Live",
+        })
         row["Telegram_Sent"] = f"SENT:{st}"
 
     combined = list(signals_5m) + list(signals_1h)
@@ -2645,12 +2779,12 @@ def maybe_send_eod_summaries(journal_rows, sectors, bull_pct, cfg, prev_portal):
             f"🟢 Top Bullish: {esc_md(top_bu)}\n"
             f"🔴 Top Bearish: {esc_md(top_be)}"
         )
-        if send_telegram(_stats_msg("NSE EOD Performance Summary", nse_rows, extra)):
+        if send_telegram(_stats_msg("NSE EOD Performance Summary", nse_rows, extra), button_url=f"{PORTAL_URL}/?tab=hist&mkt=NSE", button_text="📊 View Full NSE EOD History"):
             nse_sent = today_iso
 
     if mcx_sent != today_iso and "23:30" <= hhmm <= "23:59":
         mcx_rows = [r for r in t_rows if _is_mcx_row(r)]
-        if send_telegram(_stats_msg("MCX EOD Performance Summary", mcx_rows)):
+        if send_telegram(_stats_msg("MCX EOD Performance Summary", mcx_rows), button_url=f"{PORTAL_URL}/?tab=hist&mkt=MCX", button_text="📊 View Full MCX EOD History"):
             mcx_sent = today_iso
 
     if eod_state.get("nse_date") != nse_sent or eod_state.get("mcx_date") != mcx_sent:
@@ -2747,7 +2881,7 @@ def maybe_run_admin_automation(cfg, tok_meta, token):
     if should_backup:
         buf = io.BytesIO()
         backed = []
-        backup_files = [USERS_FILE, CONFIG_FILE, JOURNAL_FILE, SIGNUP_REQ_FILE, AUDIT_LOG_FILE, SUPPORT_FILE, EOD_STATE_FILE]
+        backup_files = [USERS_FILE, MANAGERS_FILE, CONFIG_FILE, JOURNAL_FILE, SIGNUP_REQ_FILE, AUDIT_LOG_FILE, SUPPORT_FILE, EOD_STATE_FILE]
         with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             for bf in backup_files:
                 if os.path.exists(bf):
@@ -2863,7 +2997,7 @@ def main():
         journal_rows, tg_alerts = sync_trade_journal(existing_j, [], signals_1h, cfg)
         ai_brain = build_ai_brain_and_score_signals(journal_rows, [], [], cfg)
         if tg_alerts:
-            send_telegram_batches(tg_alerts, f"⚡ *MoneyFlow v{VERSION} Signal Update* (1D Swing)")
+            send_telegram_batches(tg_alerts, f"⚡ *MoneyFlow v{VERSION} Signal Update* (1D Swing)", default_url=f"{PORTAL_URL}/?tab=swing", default_btn_text="🚀 Open 1D Swing Signals")
         health["duration_sec"] = round(time.time() - t0, 1)
         payload = {
             **prev_portal,
@@ -3028,7 +3162,7 @@ def main():
     ai_brain = build_ai_brain_and_score_signals(journal_rows, [], [], cfg)
 
     if tg_alerts:
-        send_telegram_batches(tg_alerts, f"⚡ *MoneyFlow v{VERSION} Signal Update*")
+        send_telegram_batches(tg_alerts, f"⚡ *MoneyFlow v{VERSION} Signal Update*", default_url=f"{PORTAL_URL}/?tab=active", default_btn_text="🚀 Open Live 5M Signals")
 
     nse_eod_dt, mcx_eod_dt = maybe_send_eod_summaries(journal_rows, sectors, bull_pct, cfg, prev_portal)
     maybe_run_admin_automation(cfg, tok_meta, token)
