@@ -1,4 +1,4 @@
-// MoneyFlow Pro Portal v24.9 — User Verification (Full Name, Address, PIN) + Hybrid Exact GPS & Auto IP Location + Google Maps
+// MoneyFlow Pro Portal v24.14 — User Verification (Full Name, Address, PIN) + Hybrid Exact GPS & Auto IP Location + Google Maps
 // Upgrades in v22.7:
 //   - Dedicated `data` Branch Persistence (DATA_BRANCH="data") -> Zero Vercel rebuilds from auto-scans or user activity!
 //   - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
@@ -34,6 +34,30 @@ const TV_SIGNALS_FILE  = "tv_signals.json";
 const AI_PM_FILE       = "ai_postmortem_last.json";
 const AUDIT_LOG_FILE   = "audit_log.json";
 const SUPPORT_FILE     = "support_tickets.json";
+const MANAGERS_FILE    = "portal_managers.json";
+
+const MANAGER_PERM_KEYS = [
+  "approve_requests", "manage_users", "delete_users", "view_revenue",
+  "support_inbox", "broadcast_notice", "trigger_scan", "view_journal", "send_telegram"
+];
+const DEFAULT_MANAGER_PERMS = {
+  approve_requests: true, manage_users: true, delete_users: false, view_revenue: false,
+  support_inbox: true, broadcast_notice: true, trigger_scan: false, view_journal: false, send_telegram: false
+};
+function sanitizeManagerPerms(raw) {
+  const src = (raw && typeof raw === "object") ? raw : DEFAULT_MANAGER_PERMS;
+  const out = {};
+  for (const k of MANAGER_PERM_KEYS) out[k] = Boolean(src[k]);
+  return out;
+}
+function hasPerm(auth, key) {
+  if (!auth?.ok) return false;
+  if (auth.role === "admin") return true;
+  return Boolean(auth.role === "manager" && auth.permissions && auth.permissions[key]);
+}
+function actorLabel(auth) {
+  return auth?.role === "manager" ? `Manager: ${auth.username}` : "Admin";
+}
 
 const JOURNAL_COLUMNS = [
   "Signal_ID","Date_IST","Candle_Time_IST","Logged_At_IST","Timeframe","Type","Sector","Symbol","Side",
@@ -181,6 +205,7 @@ const FALLBACK_INDEX_KEYS = {
 let cachedToken      = { token: null, meta: {}, ts: 0 };
 let cachedCfg        = { data: null, ts: 0 };
 let cachedUsers      = { data: null, sha: null, ts: 0 };
+let cachedManagers   = { data: null, sha: null, ts: 0 };
 let cachedActivity   = { data: null, sha: null, ts: 0 };
 let cachedReqs       = { data: null, sha: null, ts: 0 };
 let cachedTv         = { data: [], ver: 0, ts: 0 };
@@ -600,7 +625,7 @@ function decryptUpstoxVault(encStr) {
 
 // ==================== GITHUB PERSISTENCE (DATA BRANCH + SAFE 404 / 409 / >1MB RAW) ====================
 function ghHdr(extra = {}) {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.9", ...extra };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.14", ...extra };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -812,21 +837,30 @@ function makeRefCode(username) {
   const clean = String(username || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
   return clean ? `MF-${clean}` : "";
 }
-async function appendAuditLog(action, target = "", detail = "") {
+async function appendAuditLog(action, target = "", detail = "", actor = "Admin") {
   try {
     const now = istNow();
+    const actStr = String(actor || "Admin").slice(0, 40);
+    const detStr = String(detail || "").slice(0, 180);
     await ghMutateJsonArray(AUDIT_LOG_FILE, list => {
       const entry = {
         id: `AUD-${Date.now().toString(36).toUpperCase()}`,
         ts: Date.now(),
         at_ist: now.short,
+        actor: actStr,
         action: String(action || "").slice(0, 40),
         target: String(target || "").slice(0, 50),
-        detail: String(detail || "").slice(0, 180)
+        detail: detStr
       };
       return { next: [entry, ...list].slice(0, 250) };
     }, `Audit ${action} [skip ci]`);
   } catch (e) {}
+}
+async function notifyManagerAction(auth, actionLabel, target = "", detail = "") {
+  if (!auth || auth.role !== "manager") return;
+  const now = istNow().display;
+  const txt = `👮 *Manager Action Alert*\n👤 *Manager:* \`${escMd(auth.username)}\`\n⚡ *Action:* ${escMd(actionLabel)}${target ? `\n🎯 *Target:* \`${escMd(target)}\`` : ""}${detail ? `\n📝 ${escMd(detail)}` : ""}\n🕒 ${now}`;
+  await sendAdminTelegram(txt).catch(() => {});
 }
 async function computePublicVerifiedStats(cfg) {
   if (cfg.show_login_stats === false) return null;
@@ -927,7 +961,7 @@ function maybeTriggerDowntimeAlert(data, cfg) {
     const ageMin = Math.floor((Date.now() - Number(data.updated_ms)) / 60000);
     if (ageMin >= 15) {
       lastDowntimeTgMs = Date.now();
-      sendAdminTelegram(`🚨 *MoneyFlow Pro v24.9 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
+      sendAdminTelegram(`🚨 *MoneyFlow Pro v24.14 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
     }
   } catch (e) {}
 }
@@ -975,6 +1009,14 @@ async function loadUsers(fresh = false) {
   const arr = safeJsonParse(got.text, []);
   cachedUsers = { data: Array.isArray(arr) ? arr : [], sha: got.sha, ts: Date.now() };
   return cachedUsers;
+}
+async function loadManagers(fresh = false) {
+  if (!fresh && cachedManagers.data && (Date.now() - cachedManagers.ts) < 12000) return cachedManagers;
+  const got = await ghGet(MANAGERS_FILE);
+  if (!got.ok) return cachedManagers.data ? cachedManagers : { data: [], sha: null, ts: 0, error: got.error };
+  const arr = safeJsonParse(got.text, []);
+  cachedManagers = { data: Array.isArray(arr) ? arr : [], sha: got.sha, ts: Date.now() };
+  return cachedManagers;
 }
 async function loadActivity(fresh = false) {
   if (!fresh && cachedActivity.data && (Date.now() - cachedActivity.ts) < 12000) return cachedActivity;
@@ -1080,7 +1122,26 @@ async function authenticateRequest(req, body = {}) {
   const tok = hdr.startsWith("Bearer ") ? hdr.slice(7).trim() : String(req.query.token || body.session_token || "").trim();
   const sess = verifySessionToken(tok);
   if (!sess) return { ok: false, error: "Session missing or expired. Please login again." };
-  if (sess.role === "admin") return { ok: true, role: "admin", username: "Admin", market_access: "BOTH" };
+  if (sess.role === "admin") {
+    const allPerms = {};
+    for (const k of MANAGER_PERM_KEYS) allPerms[k] = true;
+    return { ok: true, role: "admin", username: "Admin", market_access: "BOTH", permissions: allPerms };
+  }
+  if (sess.role === "manager") {
+    const mState = await loadManagers(false);
+    if (mState.error && !mState.data.length) return { ok: false, error: "Temporary auth service issue. Retry shortly." };
+    const m = mState.data.find(x => String(x.username).toLowerCase() === String(sess.username).toLowerCase());
+    if (!m) return { ok: false, error: "Manager account has been removed." };
+    if (m.active === false) return { ok: false, error: "Manager account is blocked by Master Admin." };
+    if (isUserExpired(m)) return { ok: false, error: `Manager access expired on ${m.expiry}.` };
+    if (!m.active_sid) return { ok: false, error: "Session reset by Master Admin. Please login again." };
+    if (!sess.sid || !safeEq(m.active_sid, sess.sid)) return { ok: false, error: "Logged out: Manager account was logged in on another device." };
+    return {
+      ok: true, role: "manager", username: m.username, expiry: m.expiry || "",
+      sid: sess.sid, market_access: "BOTH",
+      permissions: sanitizeManagerPerms(m.permissions)
+    };
+  }
   if (sess.role === "user") {
     const uState = await loadUsers(false);
     if (uState.error && !uState.data.length) return { ok: false, error: "Temporary auth service issue. Retry shortly." };
@@ -1556,7 +1617,7 @@ function buildFallbackPostMortem(stats, lang) {
 async function runGeminiPostMortem(stats, aiBrain, lang) {
   if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
   const prompt = [
-    `Institutional risk coach auditing MoneyFlow Pro v24.9 trade journal (${stats.market_scope}).`,
+    `Institutional risk coach auditing MoneyFlow Pro v24.14 trade journal (${stats.market_scope}).`,
     lang === "EN" ? "Write concisely in English (max 300 words)." : "Write clearly in Bengali (বাংলা, max 320 words), keeping SL/TP1/ADX/RVOL/BE in English.",
     "Use 4 short markdown sections: ### 1. Top SL Causes, ### 2. Near-Miss & TP1 Audit, ### 3. Parameter Suggestions, ### 4. Next Session Rules.",
     JSON.stringify(stats), aiBrain ? JSON.stringify(aiBrain) : ""
@@ -1755,7 +1816,10 @@ module.exports = async (req, res) => {
           if (pincode.length !== 6) return res.status(400).json({ ok: false, error: "Please enter a valid 6-digit PIN Code." });
         }
 
-        const [{ data: users }, { data: existingReqs }] = await Promise.all([loadUsers(true), loadSignupRequests(true)]);
+        const [{ data: users }, { data: existingReqs }, { data: managersList }] = await Promise.all([loadUsers(true), loadSignupRequests(true), loadManagers(false)]);
+        if (reqType !== "RENEW" && managersList.some(m => String(m.username).toLowerCase() === uname.toLowerCase())) {
+          return res.status(400).json({ ok: false, error: "Username already taken. Choose another." });
+        }
         const existingUser = users.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
 
         if (reqType === "TRIAL") {
@@ -1928,6 +1992,37 @@ module.exports = async (req, res) => {
         const newSid = crypto.randomBytes(12).toString("hex");
         const dev = detectDevice(req.headers["user-agent"]), loginIst = istNow().short;
         const geo = extractGeoLocation(req, b);
+
+        // Check Manager (Sub-Admin) accounts first (seamless unified login)
+        const mgrCheck = await loadManagers(false);
+        const isMgrCandidate = (mgrCheck.data || []).some(x => String(x.username).toLowerCase() === uname.toLowerCase());
+        if (isMgrCandidate) {
+          const mutM = await ghMutateJsonArray(MANAGERS_FILE, list => {
+            const m = list.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+            if (!m || !verifyPassword(pw, m.password_hash)) return { abort: true, status: 401, error: "Invalid username or password." };
+            if (m.active === false) return { abort: true, status: 403, error: "Manager account is blocked by Master Admin." };
+            if (isUserExpired(m)) return { abort: true, status: 403, error: `Manager access expired on ${m.expiry}.` };
+            m.active_sid = newSid; m.last_login_ist = loginIst; m.last_device = dev;
+            if (geo.loc_label) m.last_loc = geo.loc_label;
+            if (geo.lat != null && geo.lng != null) {
+              m.last_lat = geo.lat; m.last_lng = geo.lng; m.last_geo_src = geo.geo_src || "IP";
+              m.last_geo_acc = geo.geo_acc ?? null; m.last_maps_url = geo.maps_url;
+            }
+            return { next: list, mgr: { username: m.username, expiry: m.expiry || "", permissions: sanitizeManagerPerms(m.permissions) } };
+          }, `Manager login ${uname} [skip ci]`);
+          if (mutM.abort) return res.status(mutM.status || 401).json({ ok: false, error: mutM.error });
+          if (!mutM.ok) return res.status(500).json({ ok: false, error: mutM.error });
+          cachedManagers = { data: mutM.data, sha: null, ts: Date.now() };
+          const infoM = mutM.meta.mgr;
+          await recordUserActivity(infoM.username, "login", dev, geo);
+          await sendAdminTelegram(`👮 *Manager Logged In:* \`${escMd(infoM.username)}\` (${escMd(dev)})${geo.loc_label ? ` • ${escMd(geo.loc_label)}` : ""}\n🕒 ${istNow().display}`).catch(() => {});
+          return res.status(200).json({
+            ok: true, role: "manager", username: infoM.username, expiry: infoM.expiry,
+            market_access: "BOTH", permissions: infoM.permissions,
+            session_token: signSession({ role: "manager", username: infoM.username, sid: newSid })
+          });
+        }
+
         const mut = await ghMutateJsonArray(USERS_FILE, list => {
           const u = list.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
           if (!u || !verifyPassword(pw, u.password_hash)) return { abort: true, status: 401, error: "Invalid username or password." };
@@ -1953,23 +2048,27 @@ module.exports = async (req, res) => {
         });
       }
 
-      // 5. USER HEARTBEAT, LOGOUT & CHANGE PASSWORD
+      // 5. USER & MANAGER HEARTBEAT, LOGOUT & CHANGE PASSWORD
       if (b.action === "heartbeat") {
         const auth = await authenticateRequest(req, b);
-        if (!auth.ok || auth.role !== "user") return res.status(200).json({ ok: false });
+        if (!auth.ok || (auth.role !== "user" && auth.role !== "manager")) return res.status(200).json({ ok: false });
         const ev = String(b.event || "ping").toLowerCase() === "unload" ? "unload" : "ping";
         await recordUserActivity(auth.username, ev, detectDevice(req.headers["user-agent"]), extractGeoLocation(req, b));
         return res.status(200).json({ ok: true });
       }
       if (b.action === "logout_user") {
         const auth = await authenticateRequest(req, b);
-        if (auth.ok && auth.role === "user") {
-          const mut = await ghMutateJsonArray(USERS_FILE, list => {
+        if (auth.ok && (auth.role === "user" || auth.role === "manager")) {
+          const targetFile = auth.role === "manager" ? MANAGERS_FILE : USERS_FILE;
+          const mut = await ghMutateJsonArray(targetFile, list => {
             const u = list.find(x => String(x.username).toLowerCase() === String(auth.username).toLowerCase());
             if (u && u.active_sid === auth.sid) u.active_sid = "";
             return { next: list };
           }, `Logout ${auth.username} [skip ci]`);
-          if (mut.ok) cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
+          if (mut.ok) {
+            if (auth.role === "manager") cachedManagers = { data: mut.data, sha: null, ts: Date.now() };
+            else cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
+          }
           await recordUserActivity(auth.username, "logout");
         }
         return res.status(200).json({ ok: true });
@@ -1977,19 +2076,21 @@ module.exports = async (req, res) => {
       if (b.action === "change_password") {
         const auth = await authenticateRequest(req, b);
         if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
-        if (auth.role !== "user") return res.status(400).json({ ok: false, error: "Admin PIN is managed in Vercel Env." });
+        if (auth.role !== "user" && auth.role !== "manager") return res.status(400).json({ ok: false, error: "Admin PIN is managed in Vercel Env." });
         const curPw = String(b.current_password || ""), newPw = String(b.new_password || "").trim();
         if (newPw.length < 4) return res.status(400).json({ ok: false, error: "New password must be at least 4 characters." });
-        const mut = await ghMutateJsonArray(USERS_FILE, list => {
+        const targetFile = auth.role === "manager" ? MANAGERS_FILE : USERS_FILE;
+        const mut = await ghMutateJsonArray(targetFile, list => {
           const u = list.find(x => String(x.username).toLowerCase() === String(auth.username).toLowerCase());
-          if (!u) return { abort: true, status: 404, error: "User not found." };
+          if (!u) return { abort: true, status: 404, error: "Account not found." };
           if (!verifyPassword(curPw, u.password_hash)) return { abort: true, status: 400, error: "Current password is incorrect." };
           u.password_hash = hashPassword(newPw);
           return { next: list };
         }, `Change password ${auth.username} [skip ci]`);
         if (mut.abort) return res.status(mut.status || 400).json({ ok: false, error: mut.error });
         if (!mut.ok) return res.status(500).json(mut);
-        cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
+        if (auth.role === "manager") cachedManagers = { data: mut.data, sha: null, ts: Date.now() };
+        else cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
         return res.status(200).json({ ok: true, message: "Password updated successfully!" });
       }
       if (b.action === "submit_support") {
@@ -2016,18 +2117,154 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true, ticket_id: ticket.id, message: `Ticket ${ticket.id} sent to Admin! We'll respond soon.` });
       }
 
-      // 6. ADMIN-ONLY POST ACTIONS
+      // 6. ADMIN & PERMISSION-SCOPED MANAGER POST ACTIONS
       const auth = await authenticateRequest(req, b);
       if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
-      if (auth.role !== "admin") return res.status(403).json({ ok: false, error: "Admin permission required." });
+      if (auth.role !== "admin" && auth.role !== "manager") return res.status(403).json({ ok: false, error: "Admin/Manager permission required." });
+      const isMaster = auth.role === "admin";
+      const actActor = actorLabel(auth);
+      const deny = msg => res.status(403).json({ ok: false, error: msg || "Permission denied." });
+
+      // 6A. MASTER-ADMIN ONLY: MANAGER (SUB-ADMIN) MANAGEMENT
+      if (b.action === "list_managers") {
+        if (!isMaster) return deny("Master Admin permission required.");
+        const [{ data: mgrs }, { data: actMap }] = await Promise.all([loadManagers(true), loadActivity(true)]);
+        const todayIso = istTodayIso(), nowMs = Date.now();
+        return res.status(200).json({
+          ok: true,
+          managers: mgrs.map(m => {
+            const act = actMap[String(m.username).toLowerCase()] || null;
+            const isOnline = Boolean(m.active_sid && act?.online && (nowMs - Number(act.last_seen_ts || 0)) < 6 * 60000);
+            return {
+              username: m.username, full_name: m.full_name || "", phone: m.phone || "",
+              active: m.active !== false, expiry: m.expiry || "", expired: isUserExpired(m),
+              permissions: sanitizeManagerPerms(m.permissions),
+              has_active_session: Boolean(m.active_sid), is_online: isOnline,
+              last_login_ist: m.last_login_ist || "", last_device: act?.device || m.last_device || "",
+              last_seen_ist: act?.last_seen_ist || m.last_login_ist || "",
+              last_loc: act?.last_loc || m.last_loc || "",
+              last_lat: act?.last_lat ?? m.last_lat ?? null, last_lng: act?.last_lng ?? m.last_lng ?? null,
+              last_geo_src: act?.last_geo_src || m.last_geo_src || "",
+              last_maps_url: act?.last_maps_url || m.last_maps_url || "",
+              today_min: (act && act.today_iso === todayIso) ? Number(act.today_min || 0) : 0,
+              note: m.note || "", created_at: m.created_at || ""
+            };
+          })
+        });
+      }
+      if (b.action === "add_manager") {
+        if (!isMaster) return deny("Master Admin permission required.");
+        const uname = String(b.username || "").trim().replace(/\s+/g, "");
+        const pw = String(b.password || "").trim();
+        if (uname.length < 3 || uname.length > 24 || !/^[A-Za-z0-9_.-]+$/.test(uname)) return res.status(400).json({ ok: false, error: "Username must be 3-24 chars (letters, numbers, _ . -)." });
+        if (uname.toLowerCase() === "admin") return res.status(400).json({ ok: false, error: "Cannot use reserved username 'admin'." });
+        if (pw.length < 4) return res.status(400).json({ ok: false, error: "Password must be at least 4 characters." });
+        const { data: users } = await loadUsers(true);
+        if (users.some(u => String(u.username).toLowerCase() === uname.toLowerCase())) return res.status(400).json({ ok: false, error: "Username already exists as a regular subscriber." });
+        const perms = sanitizeManagerPerms(b.permissions);
+        const fullName = String(b.full_name || "").trim().slice(0, 80);
+        const ph = normPhone10(b.phone);
+        const expiry = String(b.expiry || "").trim();
+        const note = String(b.note || "").trim().slice(0, 140);
+        const mut = await ghMutateJsonArray(MANAGERS_FILE, list => {
+          if (list.some(x => String(x.username).toLowerCase() === uname.toLowerCase())) return { abort: true, status: 400, error: "Manager username already exists." };
+          list.push({
+            username: uname, full_name: fullName, phone: ph, password_hash: hashPassword(pw),
+            active: true, expiry, permissions: perms, active_sid: "",
+            last_login_ist: "", last_device: "", last_loc: "", last_lat: null, last_lng: null, last_geo_src: "", last_maps_url: "",
+            note, created_at: istNow().display
+          });
+          return { next: list };
+        }, `Add manager ${uname} [skip ci]`);
+        if (mut.abort) return res.status(400).json({ ok: false, error: mut.error });
+        if (mut.ok) {
+          cachedManagers = { data: mut.data, sha: null, ts: Date.now() };
+          const enabledPerms = MANAGER_PERM_KEYS.filter(k => perms[k]).join(", ") || "None";
+          await appendAuditLog("ADD_MANAGER", uname, `Perms: ${enabledPerms}`, "Admin");
+          await sendAdminTelegram(`👮 *New Manager Created*\n👤 \`${escMd(uname)}\`${fullName ? ` (${escMd(fullName)})` : ""}\n🔑 Perms: \`${escMd(enabledPerms)}\`\n⏳ Expiry: \`${expiry || "Unlimited"}\``).catch(() => {});
+        }
+        return res.status(mut.ok ? 200 : 500).json(mut);
+      }
+      if (b.action === "update_manager") {
+        if (!isMaster) return deny("Master Admin permission required.");
+        const uname = String(b.username || "").trim();
+        const mut = await ghMutateJsonArray(MANAGERS_FILE, list => {
+          const m = list.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+          if (!m) return { abort: true, status: 404, error: "Manager not found." };
+          if (typeof b.active === "boolean") { m.active = b.active; if (!b.active) m.active_sid = ""; }
+          if (typeof b.expiry === "string") m.expiry = b.expiry.trim();
+          if (typeof b.full_name === "string") m.full_name = b.full_name.trim().slice(0, 80);
+          if (typeof b.phone === "string") m.phone = normPhone10(b.phone);
+          if (typeof b.note === "string") m.note = b.note.trim().slice(0, 140);
+          if (b.permissions && typeof b.permissions === "object") m.permissions = sanitizeManagerPerms(b.permissions);
+          if (b.new_password && String(b.new_password).trim().length >= 4) { m.password_hash = hashPassword(String(b.new_password).trim()); m.active_sid = ""; }
+          return { next: list };
+        }, `Update manager ${uname} [skip ci]`);
+        if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
+        if (mut.ok) {
+          cachedManagers = { data: mut.data, sha: null, ts: Date.now() };
+          const pTxt = b.permissions ? "Perms updated" : `active=${b.active ?? "-"} exp=${b.expiry ?? "-"}`;
+          await appendAuditLog("UPDATE_MANAGER", uname, pTxt, "Admin");
+        }
+        return res.status(mut.ok ? 200 : 500).json(mut);
+      }
+      if (b.action === "reset_manager_session") {
+        if (!isMaster) return deny("Master Admin permission required.");
+        const uname = String(b.username || "").trim();
+        const mut = await ghMutateJsonArray(MANAGERS_FILE, list => {
+          const m = list.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+          if (!m) return { abort: true, status: 404, error: "Manager not found." };
+          m.active_sid = ""; return { next: list };
+        }, `Reset manager session ${uname} [skip ci]`);
+        if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
+        if (mut.ok) { cachedManagers = { data: mut.data, sha: null, ts: Date.now() }; await recordUserActivity(uname, "logout"); await appendAuditLog("RESET_MGR_SESS", uname, "Session cleared", "Admin"); }
+        return res.status(mut.ok ? 200 : 500).json(mut);
+      }
+      if (b.action === "delete_manager") {
+        if (!isMaster) return deny("Master Admin permission required.");
+        const uname = String(b.username || "").trim();
+        const mut = await ghMutateJsonArray(MANAGERS_FILE, list => ({ next: list.filter(x => String(x.username).toLowerCase() !== uname.toLowerCase()) }), `Delete manager ${uname} [skip ci]`);
+        if (mut.ok) {
+          cachedManagers = { data: mut.data, sha: null, ts: Date.now() };
+          await ghMutateJsonObject(ACTIVITY_FILE, map => { delete map[uname.toLowerCase()]; return { next: map }; }, `Cleanup mgr activity ${uname} [skip ci]`).catch(() => {});
+          cachedActivity = { data: null, sha: null, ts: 0 };
+          await appendAuditLog("DELETE_MANAGER", uname, "Removed manager account", "Admin");
+        }
+        return res.status(mut.ok ? 200 : 500).json(mut);
+      }
+
+      // 6B. DEDICATED BROADCAST NOTICE ENDPOINT (SAFE FOR MANAGERS WITH broadcast_notice PERMISSION)
+      if (b.action === "save_notice") {
+        if (!hasPerm(auth, "broadcast_notice")) return deny("Broadcast Notice permission required.");
+        const cur = await loadConfig(true);
+        const nType = ["INFO", "WARN", "ALERT"].includes(String(b.notice_type || "").toUpperCase()) ? String(b.notice_type).toUpperCase() : (cur.notice_type || "INFO");
+        const nextCfg = {
+          ...cur,
+          config_version: Date.now(),
+          notice_enabled: Boolean(b.notice_enabled),
+          notice_type: nType,
+          notice_text: String(b.notice_text || "").trim().slice(0, 260)
+        };
+        const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), `Broadcast notice update by ${actActor} [skip ci]`);
+        if (pr.ok) {
+          cachedCfg = { data: nextCfg, ts: Date.now() };
+          const det = `${nextCfg.notice_enabled ? "ON" : "OFF"} [${nextCfg.notice_type}] ${nextCfg.notice_text.slice(0, 90)}`;
+          await appendAuditLog("SAVE_NOTICE", "Banner", det, actActor);
+          await notifyManagerAction(auth, "Updated Broadcast Notice", "Notice Banner", det);
+          return res.status(200).json({ ok: true, config: isMaster ? nextCfg : stripAiFromConfig(nextCfg) });
+        }
+        return res.status(500).json(pr);
+      }
 
       if (b.action === "test_admin_tg") {
+        if (!isMaster) return deny("Master Admin permission required.");
         if (!ADMIN_TG_CHAT) return res.status(400).json({ ok: false, error: "ADMIN_TELEGRAM_CHAT_ID missing in Vercel Env." });
-        const sent = await sendAdminTelegram(`✅ *MoneyFlow Pro v24.9 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
+        const sent = await sendAdminTelegram(`✅ *MoneyFlow Pro v24.14 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` } : sent);
       }
 
       if (b.action === "setup_tg_webhook") {
+        if (!isMaster) return deny("Master Admin permission required.");
         if (!TG_TOKEN) return res.status(400).json({ ok: false, error: "TELEGRAM_BOT_TOKEN missing in Vercel Env." });
         if (!WEBHOOK_SECRET) return res.status(400).json({ ok: false, error: "WEBHOOK_SECRET missing in Vercel Env." });
         const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").replace(/\/$/, "");
@@ -2045,11 +2282,18 @@ module.exports = async (req, res) => {
       }
 
       if (b.action === "list_signup_requests") {
+        if (!hasPerm(auth, "approve_requests") && !hasPerm(auth, "view_revenue")) return deny("Approve Requests or View Revenue permission required.");
         const { data: reqs } = await loadSignupRequests(true);
-        return res.status(200).json({ ok: true, requests: reqs.map(({ password_hash, ...safe }) => safe) });
+        const canRev = hasPerm(auth, "view_revenue");
+        const safeList = reqs.map(({ password_hash, ...safe }) => {
+          if (!canRev && safe.status !== "PENDING") return { ...safe, price: null, original_price: null, discount: null, _rev_hidden: true };
+          return safe;
+        });
+        return res.status(200).json({ ok: true, requests: safeList });
       }
 
       if (b.action === "approve_signup_request") {
+        if (!hasPerm(auth, "approve_requests")) return deny("Approve Requests permission required.");
         const rid = String(b.request_id || "").trim();
         const { data: reqs } = await loadSignupRequests(true);
         const reqObj = reqs.find(x => x.id === rid);
@@ -2117,12 +2361,14 @@ module.exports = async (req, res) => {
         }, `Mark approved ${rid} [skip ci]`);
         if (mutR.ok) cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
         const refMsg = referrerAwarded ? `\n🎁 Referral Bonus: Both got +${refBonus}d (Referrer: \`${escMd(referrerAwarded)}\`)` : "";
-        await sendAdminTelegram(`✅ *Approved:* \`${escMd(reqObj.username)}\` (${mAccess}) | Valid till: \`${newExpiry}\` | ₹${reqObj.price}${refMsg}`).catch(() => {});
-        await appendAuditLog("APPROVE_REQ", reqObj.username, `${reqObj.req_type} ${mAccess} ${days}d ₹${reqObj.price}${referrerAwarded ? " | Ref: " + referrerAwarded : ""}`);
+        const byLine = isMaster ? "" : `\n👮 *Approved By:* Manager \`${escMd(auth.username)}\``;
+        await sendAdminTelegram(`✅ *Approved:* \`${escMd(reqObj.username)}\` (${mAccess}) | Valid till: \`${newExpiry}\` | ₹${reqObj.price}${refMsg}${byLine}`).catch(() => {});
+        await appendAuditLog("APPROVE_REQ", reqObj.username, `${reqObj.req_type} ${mAccess} ${days}d ₹${reqObj.price}${referrerAwarded ? " | Ref: " + referrerAwarded : ""}`, actActor);
         return res.status(200).json({ ok: true, username: reqObj.username, phone: reqObj.phone || "", expiry: newExpiry, market_access: mAccess, referrer_awarded: referrerAwarded });
       }
 
       if (b.action === "reject_signup_request") {
+        if (!hasPerm(auth, "approve_requests")) return deny("Approve Requests permission required.");
         const rid = String(b.request_id || "").trim(), reason = String(b.reason || "Payment not verified").trim().slice(0, 120);
         const mut = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => {
           const rItem = list.find(x => x.id === rid);
@@ -2131,11 +2377,12 @@ module.exports = async (req, res) => {
           return { next: list };
         }, `Reject ${rid} [skip ci]`);
         if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
-        if (mut.ok) { cachedReqs = { data: mut.data, sha: null, ts: Date.now() }; await appendAuditLog("REJECT_REQ", rid, reason); }
+        if (mut.ok) { cachedReqs = { data: mut.data, sha: null, ts: Date.now() }; await appendAuditLog("REJECT_REQ", rid, reason, actActor); await notifyManagerAction(auth, "Rejected Signup Request", rid, reason); }
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
       if (b.action === "delete_signup_request") {
+        if (!isMaster) return deny("Only Master Admin can delete payment history.");
         const rid = String(b.request_id || "").trim();
         const mut = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => ({ next: list.filter(x => x.id !== rid) }), `Delete ${rid} [skip ci]`);
         if (mut.ok) cachedReqs = { data: mut.data, sha: null, ts: Date.now() };
@@ -2143,6 +2390,7 @@ module.exports = async (req, res) => {
       }
 
       if (b.action === "reset_user_session") {
+        if (!hasPerm(auth, "manage_users")) return deny("Manage Users permission required.");
         const uname = String(b.username || "").trim();
         const mut = await ghMutateJsonArray(USERS_FILE, list => {
           const u = list.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
@@ -2150,11 +2398,12 @@ module.exports = async (req, res) => {
           u.active_sid = ""; return { next: list };
         }, `Reset session ${uname} [skip ci]`);
         if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
-        if (mut.ok) { cachedUsers = { data: mut.data, sha: null, ts: Date.now() }; await recordUserActivity(uname, "logout"); }
+        if (mut.ok) { cachedUsers = { data: mut.data, sha: null, ts: Date.now() }; await recordUserActivity(uname, "logout"); await appendAuditLog("RESET_USER_SESS", uname, "Forced logout", actActor); await notifyManagerAction(auth, "Reset User Session", uname, "Cleared active session"); }
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
       if (b.action === "save_config") {
+        if (!isMaster) return deny("Only Master Admin can edit global config, UPI, plans or strategies.");
         const cur = await loadConfig(true), inc = b.config || {};
         const clamp = (v, min, max, fb) => { const n = Number(v); return isNaN(n) ? fb : +Math.min(max, Math.max(min, n)).toFixed(2); };
         const nextCfg = {
@@ -2223,6 +2472,7 @@ module.exports = async (req, res) => {
       }
 
       if (b.action === "list_users") {
+        if (!hasPerm(auth, "manage_users") && !hasPerm(auth, "approve_requests") && !hasPerm(auth, "view_revenue")) return deny("User management permission required.");
         const [{ data: users }, { data: actMap }] = await Promise.all([loadUsers(true), loadActivity(true)]);
         const todayIso = istTodayIso(), nowMs = Date.now();
         return res.status(200).json({
@@ -2254,6 +2504,7 @@ module.exports = async (req, res) => {
       }
 
       if (b.action === "add_user") {
+        if (!hasPerm(auth, "manage_users")) return deny("Manage Users permission required.");
         const uname = String(b.username || "").trim(), pw = String(b.password || "").trim(), expiry = String(b.expiry || "").trim();
         if (uname.length < 3) return res.status(400).json({ ok: false, error: "Username must be 3+ chars." });
         if (pw.length < 4) return res.status(400).json({ ok: false, error: "Password must be 4+ chars." });
@@ -2261,6 +2512,8 @@ module.exports = async (req, res) => {
         const fullName = String(b.full_name || "").trim().slice(0, 80);
         const address = String(b.address || "").trim().slice(0, 220);
         const pincode = normPin6(b.pincode);
+        const { data: mgrsExist } = await loadManagers(false);
+        if (mgrsExist.some(x => String(x.username).toLowerCase() === uname.toLowerCase())) return res.status(400).json({ ok: false, error: "Username is reserved by a Manager account." });
         const mut = await ghMutateJsonArray(USERS_FILE, list => {
           if (list.some(x => String(x.username).toLowerCase() === uname.toLowerCase())) return { abort: true, status: 400, error: "Username already exists." };
           list.push({ username: uname, password_hash: hashPassword(pw), active: true, expiry, market_access: ma, phone: ph, full_name: fullName, address, pincode, last_loc: "", last_lat: null, last_lng: null, last_geo_src: "", last_maps_url: "", is_trial: false, active_sid: "", last_login_ist: "", last_device: "", note: String(b.note || "").trim(), created_at: istNow().display });
@@ -2269,13 +2522,14 @@ module.exports = async (req, res) => {
         if (mut.abort) return res.status(400).json({ ok: false, error: mut.error });
         if (mut.ok) {
           cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
-          await sendAdminTelegram(`👤 *New User Added by Admin*\nUser: \`${escMd(uname)}\` | 📱 \`${ph || "N/A"}\`\nAccess: *${ma}* | Expiry: \`${expiry || "Unlimited"}\``).catch(() => {});
-          await appendAuditLog("ADD_USER", uname, `${ma} exp=${expiry || "Unlimited"}`);
+          await sendAdminTelegram(`👤 *New User Added by ${escMd(actActor)}*\nUser: \`${escMd(uname)}\` | 📱 \`${ph || "N/A"}\`\nAccess: *${ma}* | Expiry: \`${expiry || "Unlimited"}\``).catch(() => {});
+          await appendAuditLog("ADD_USER", uname, `${ma} exp=${expiry || "Unlimited"}`, actActor);
         }
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
       if (b.action === "update_user") {
+        if (!hasPerm(auth, "manage_users")) return deny("Manage Users permission required.");
         const uname = String(b.username || "").trim();
         const mut = await ghMutateJsonArray(USERS_FILE, list => {
           const u = list.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
@@ -2292,23 +2546,26 @@ module.exports = async (req, res) => {
           return { next: list };
         }, `Update user ${uname} [skip ci]`);
         if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
-        if (mut.ok) { cachedUsers = { data: mut.data, sha: null, ts: Date.now() }; await appendAuditLog("UPDATE_USER", uname, `active=${b.active ?? "-"} exp=${b.expiry ?? "-"} mkt=${b.market_access ?? "-"}`); }
+        if (mut.ok) { cachedUsers = { data: mut.data, sha: null, ts: Date.now() }; const uDet = `active=${b.active ?? "-"} exp=${b.expiry ?? "-"} mkt=${b.market_access ?? "-"}${b.new_password ? " pw=RESET" : ""}`; await appendAuditLog("UPDATE_USER", uname, uDet, actActor); await notifyManagerAction(auth, "Updated User", uname, uDet); }
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
       if (b.action === "delete_user") {
+        if (!hasPerm(auth, "delete_users")) return deny("Delete Users permission required.");
         const uname = String(b.username || "").trim();
         const mut = await ghMutateJsonArray(USERS_FILE, list => ({ next: list.filter(x => String(x.username).toLowerCase() !== uname.toLowerCase()) }), `Delete ${uname} [skip ci]`);
         if (mut.ok) {
           cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
           await ghMutateJsonObject(ACTIVITY_FILE, map => { delete map[uname.toLowerCase()]; return { next: map }; }, `Cleanup activity ${uname} [skip ci]`).catch(() => {});
           cachedActivity = { data: null, sha: null, ts: 0 };
-          await appendAuditLog("DELETE_USER", uname, "Removed user & activity");
+          await appendAuditLog("DELETE_USER", uname, "Removed user & activity", actActor);
+          await notifyManagerAction(auth, "Deleted User Permanently", uname, "User & activity removed");
         }
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
       if (b.action === "ai_postmortem") {
+        if (!isMaster) return deny("Master Admin permission required.");
         const cfg = await loadConfig(true);
         if (!cfg.ai_postmortem_enabled) return res.status(400).json({ ok: false, error: "SL Post-Mortem is OFF." });
         const days = Math.min(999, Math.max(1, Number(b.lookback_days || 7)));
@@ -2325,6 +2582,7 @@ module.exports = async (req, res) => {
       }
 
       if (b.action === "send_postmortem_telegram") {
+        if (!isMaster) return deny("Master Admin permission required.");
         const rep = String(b.report || "").trim();
         if (!rep) return res.status(400).json({ ok: false, error: "No report." });
         const sent = await sendAdminTelegram(`🧠 *MoneyFlow SL Post-Mortem*\n${rep}`);
@@ -2332,6 +2590,7 @@ module.exports = async (req, res) => {
       }
 
       if (b.action === "get_scan_status") {
+        if (!hasPerm(auth, "trigger_scan")) return deny("Trigger Scan permission required.");
         try {
           const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/auto_scan.yml/runs?per_page=5&t=${Date.now()}`, { headers: ghHdr() });
           if (!r.ok) return res.status(200).json({ ok: false, runs: [] });
@@ -2348,6 +2607,7 @@ module.exports = async (req, res) => {
       }
 
       if (b.action === "clear_tv_signals") {
+        if (!isMaster) return deny("Master Admin permission required.");
         const payload = { ver: Date.now(), signals: [] };
         const pr = await ghPut(TV_SIGNALS_FILE, JSON.stringify(payload, null, 2), "Clear webhook [skip ci]");
         if (pr.ok) cachedTv = { data: [], ver: payload.ver, ts: Date.now() };
@@ -2355,11 +2615,18 @@ module.exports = async (req, res) => {
       }
 
       if (b.action === "get_journal") {
+        if (!hasPerm(auth, "view_journal")) return deny("View Trade Journal permission required.");
+        if (!isMaster) {
+          const [rows, cfg] = await Promise.all([loadJournalCached(true), loadConfig(false)]);
+          const safeRows = rows.filter(r => !String(r.Alert_Note || "").includes("[STEALTH_BLOCK]")).map(r => sanitizeJournalRowForUser(r, cfg.strategies));
+          return res.status(200).json({ ok: true, rows: safeRows, read_only: true });
+        }
         const [rows, tok, cfg, lastPm] = await Promise.all([loadJournalCached(true), loadToken(true), loadConfig(true), loadLastPostMortem(false)]);
         return res.status(200).json({ ok: true, rows, config: cfg, gemini_connected: Boolean(GEMINI_API_KEY), last_postmortem: lastPm || null, token_active: Boolean(tok.token), token_meta: { ...tok.meta, days_left: calcDaysLeft(tok.meta, tok.token) } });
       }
 
       if (b.action === "toggle_trade_tag") {
+        if (!isMaster) return deny("Master Admin permission required.");
         const tag = b.trade_tag === "Taken" ? "Taken" : "Paper";
         const mut = await ghMutateText(JOURNAL_FILE, txt => {
           const rows = txt ? parseCsv(txt) : [];
@@ -2371,12 +2638,14 @@ module.exports = async (req, res) => {
       }
 
       if (b.action === "clear_journal") {
+        if (!isMaster) return deny("Master Admin permission required.");
         const pr = await ghPut(JOURNAL_FILE, JOURNAL_COLUMNS.join(",") + "\n", "Clear journal [skip ci]");
         if (pr.ok) { cachedJournal = { rows: [], ts: Date.now() }; await appendAuditLog("CLEAR_JOURNAL", "trade_journal.csv", "Journal cleared"); }
         return res.status(pr.ok ? 200 : 500).json(pr);
       }
 
       if (b.action === "save_upstox") {
+        if (!isMaster) return deny("Master Admin permission required.");
         const encSecret = ENCRYPTION_KEY || TG_TOKEN;
         if (!encSecret) return res.status(500).json({ ok: false, error: "ENCRYPTION_KEY or TELEGRAM_BOT_TOKEN missing in Vercel Env." });
         const nt = String(b.upstox_token || "").trim(), chk = await valUpstox(nt);
@@ -2388,40 +2657,48 @@ module.exports = async (req, res) => {
       }
 
       if (b.action === "send_telegram") {
+        if (!hasPerm(auth, "send_telegram")) return deny("Send Telegram permission required.");
         const sigs = Array.isArray(b.signals) ? b.signals : [];
         if (!sigs.length) return res.status(400).json({ ok: false, error: "No signals." });
-        const lines = [`📤 *MoneyFlow Pro v24.9 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
+        const lines = [`📤 *MoneyFlow Pro v24.14 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
         for (const s of sigs) {
           lines.push(`${s.Side === "BUY" ? "🟢" : "🔴"} *${escMd(s.Symbol)}* — *${escMd(s.Side)}* @ \`${s.Entry_Price_5EMA || s.Signal_Price || s.LTP}\` | SL: \`${s.SL}\` | TP1: \`${s.TP1}\``);
         }
         const sent = await sendTelegramChunks(lines.join("\n"), TG_CHAT);
+        if (sent.ok && !isMaster) { await appendAuditLog("SEND_TG", b.timeframe || "Active", `${sigs.length} signals`, actActor); await notifyManagerAction(auth, "Sent Manual Telegram Signals", b.timeframe || "Active", `${sigs.length} signal(s) posted`); }
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, count: sigs.length } : sent);
       }
 
       if (b.action === "trigger_scan") {
+        if (!hasPerm(auth, "trigger_scan")) return deny("Trigger Scan permission required.");
         const ev = b.event_type === "scan_1h_nse" ? "scan_1h_nse" : "scan_5m";
         const forceRun = Boolean(b.force);
         const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/dispatches`, {
           method: "POST", headers: ghHdr({ "Content-Type": "application/json" }),
           body: JSON.stringify({ event_type: ev, client_payload: { force: forceRun } })
         });
-        return (r.ok || r.status === 204) ? res.status(200).json({ ok: true, message: `${ev}${forceRun ? " (--force)" : ""} triggered!` }) : res.status(500).json({ ok: false, error: `HTTP ${r.status}` });
+        if (r.ok || r.status === 204) { if (!isMaster) { await appendAuditLog("TRIGGER_SCAN", ev, forceRun ? "force" : "normal", actActor); await notifyManagerAction(auth, "Triggered Manual Scan", ev, forceRun ? "--force" : ""); } return res.status(200).json({ ok: true, message: `${ev}${forceRun ? " (--force)" : ""} triggered!` }); }
+        return res.status(500).json({ ok: false, error: `HTTP ${r.status}` });
       }
       if (b.action === "list_audit_log") {
+        if (!isMaster) return deny("Master Admin permission required.");
         const got = await ghGet(AUDIT_LOG_FILE, true);
         const logs = safeJsonParse(got.text, []);
         return res.status(200).json({ ok: true, logs: Array.isArray(logs) ? logs : [] });
       }
 
       if (b.action === "list_support_tickets") {
+        if (!hasPerm(auth, "support_inbox")) return deny("Support Inbox permission required.");
         const got = await ghGet(SUPPORT_FILE, true);
         const tickets = safeJsonParse(got.text, []);
         return res.status(200).json({ ok: true, tickets: Array.isArray(tickets) ? tickets : [] });
       }
 
       if (b.action === "resolve_support_ticket") {
+        if (!hasPerm(auth, "support_inbox")) return deny("Support Inbox permission required.");
         const tid = String(b.ticket_id || "").trim();
         const del = Boolean(b.delete);
+        if (del && !isMaster) return deny("Only Master Admin can delete support tickets.");
         const mut = await ghMutateJsonArray(SUPPORT_FILE, list => {
           if (del) return { next: list.filter(x => x.id !== tid) };
           const item = list.find(x => x.id === tid);
@@ -2431,19 +2708,21 @@ module.exports = async (req, res) => {
           return { next: list };
         }, `Support ${del ? "delete" : "resolve"} ${tid} [skip ci]`);
         if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
-        if (mut.ok) await appendAuditLog(del ? "DELETE_TICKET" : "RESOLVE_TICKET", tid, "");
+        if (mut.ok) { await appendAuditLog(del ? "DELETE_TICKET" : "RESOLVE_TICKET", tid, "", actActor); await notifyManagerAction(auth, del ? "Deleted Support Ticket" : "Updated Support Ticket", tid, "Toggled Resolved/Open"); }
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
       if (b.action === "backup_now") {
-        const [uGot, cGot, jGot, rGot, aGot, sGot] = await Promise.all([
-          ghGet(USERS_FILE, true), ghGet(CONFIG_FILE, true), ghGet(JOURNAL_FILE, true),
+        if (!isMaster) return deny("Master Admin permission required.");
+        const [uGot, mGot, cGot, jGot, rGot, aGot, sGot] = await Promise.all([
+          ghGet(USERS_FILE, true), ghGet(MANAGERS_FILE, true), ghGet(CONFIG_FILE, true), ghGet(JOURNAL_FILE, true),
           ghGet(SIGNUP_REQ_FILE, true), ghGet(AUDIT_LOG_FILE, true), ghGet(SUPPORT_FILE, true)
         ]);
         const bundle = {
           exported_at_ist: istNow().display,
-          version: "24.9",
+          version: "24.14",
           portal_users: safeJsonParse(uGot.text, []),
+          portal_managers: safeJsonParse(mGot.text, []),
           portal_config: safeJsonParse(cGot.text, {}),
           signup_requests: safeJsonParse(rGot.text, []),
           audit_log: safeJsonParse(aGot.text, []),
@@ -2454,7 +2733,7 @@ module.exports = async (req, res) => {
         const sent = await sendAdminDocument(
           JSON.stringify(bundle, null, 2),
           fname,
-          `💾 MoneyFlow Pro v24.9 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
+          `💾 MoneyFlow Pro v24.14 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
         );
         if (sent.ok) await appendAuditLog("MANUAL_BACKUP", fname, "Sent to Private Admin TG");
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `✅ Backup ${fname} sent to Private Admin Telegram!` } : sent);
@@ -2508,7 +2787,7 @@ module.exports = async (req, res) => {
         if (!data) {
           return res.status(200).json({
             ready: false, holiday_info: getTodayHolidayInfo(cfg), config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
-            role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess,
+            role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess, permissions: auth.role === "manager" ? auth.permissions : undefined, permissions: auth.role === "manager" ? auth.permissions : undefined,
             tg_bot_username: isAdmin ? TG_BOT_USERNAME : undefined,
             admin_tg_separate: isAdmin ? Boolean(ADMIN_TG_CHAT && ADMIN_TG_CHAT !== TG_CHAT) : undefined,
             admin_tg_configured: isAdmin ? Boolean(ADMIN_TG_CHAT) : undefined,
