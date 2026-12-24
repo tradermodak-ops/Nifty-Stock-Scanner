@@ -2165,7 +2165,7 @@
 <div id="toast" class="toast"></div>
 <script>
 const CLIENT_VERSION = "24.16";
-const MAJOR_HM_INDICES = ["NIFTY 50", "BANK NIFTY", "FIN NIFTY", "MIDCAP NIFTY", "SENSEX", "INDIA VIX"];
+const MAJOR_HM_INDICES = ["NIFTY 50", "BANK NIFTY", "FIN NIFTY", "MIDCAP NIFTY", "SENSEX"];
 const MAJOR_EQ_INDICES = ["NIFTY 50", "BANK NIFTY", "FIN NIFTY", "MIDCAP NIFTY", "SENSEX"];
 let fastOiBusy = false;
 let updatePromptedVer = "";
@@ -3272,11 +3272,10 @@ function renderMajorIdxHeatmap() {
   const ltHm = isLightTheme();
   const maxAbs = Math.max(0.8, ...MAJOR_EQ_INDICES.map(sym => Math.abs(getLiveIndexChg(sym).chg)));
   box.innerHTML = MAJOR_HM_INDICES.map(sym => {
-    const isVix = sym === "INDIA VIX";
     const info = getLiveIndexChg(sym);
     const chg = info.chg, ltp = info.ltp;
-    const isPosVisual = isVix ? (chg <= 0) : (chg >= 0);
-    const ratio = isVix ? Math.min(1, Math.abs(chg) / 6) : Math.min(1, Math.abs(chg) / maxAbs);
+    const isPosVisual = chg >= 0;
+    const ratio = Math.min(1, Math.abs(chg) / maxAbs);
     const a = ltHm ? Math.min(.96, .74 + ratio * .22) : Math.min(.88, .32 + ratio * .56);
     const bg = isPosVisual
       ? (ltHm ? `linear-gradient(145deg,rgba(5,150,105,${a.toFixed(2)}),rgba(6,95,70,.95))` : `linear-gradient(145deg,rgba(16,185,129,${a.toFixed(2)}),rgba(6,78,59,.9))`)
@@ -3284,16 +3283,6 @@ function renderMajorIdxHeatmap() {
     const chgStr = `${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%`;
     const isFastSym = (sym === "NIFTY 50" || sym === "BANK NIFTY");
     const fastTag = isFastSym ? `<span class="idx-tile-fast" title="Auto-updates OI every 15s while Dashboard is open">⚡15s</span>` : "";
-
-    if (isVix) {
-      const vixStatus = chg > 0 ? "⚠️ Fear Up" : "😌 Calm";
-      return `<div class="idx-tile" style="background:${bg}" onclick="openTv('INDIA VIX','INDEX','5')" title="INDIA VIX (Inverse Color: Rising VIX = Caution) — Click for TradingView">
-        <div class="ht-head"><b style="font-size:.8rem">🌡️ INDIA VIX</b><span class="ht-bias ${isPosVisual ? "bu" : "be"}">${chg >= 0 ? "▲" : "▼"} ${chgStr}</span></div>
-        <div style="font-size:1.05rem;font-weight:800;margin-top:5px">${ltp > 0 ? ltp.toFixed(2) : "—"} <span style="font-size:.64rem;opacity:.85;font-weight:700">${info.live ? "● 5s" : ""}</span></div>
-        <div><span class="idx-pcr-chip ${isPosVisual ? "up" : "dn"}">${vixStatus} • Volatility</span></div>
-        <div class="idx-sr-line"><span>${ltp >= 20 ? "🔴 High Risk Regime" : (ltp >= 15 ? "🟡 Moderate VIX" : "🟢 Low Volatility")}</span><span>TV ↗</span></div>
-      </div>`;
-    }
 
     const o = P?.option_chain_bias?.[sym];
     const pRel = o ? getOcPrevPcrInfo(o) : null;
