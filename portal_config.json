@@ -1,5 +1,5 @@
 {
-  "config_version": 1798102117780,
+  "config_version": 1798103336018,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_adx": 20,
@@ -27,7 +27,7 @@
   "default_audio_alert": true,
   "live_5s_default": true,
   "show_user_pnl": false,
-  "show_login_stats": true,
+  "show_login_stats": false,
   "referral_enabled": true,
   "referral_bonus_days": 30,
   "event_alert_text": "",
