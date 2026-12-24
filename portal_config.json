@@ -1,5 +1,5 @@
 {
-  "config_version": 1798088685207,
+  "config_version": 1798088824955,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_adx": 20,
@@ -73,7 +73,7 @@
     "mid_day": {
       "enabled": true,
       "name": "Mid-Day Strategy",
-      "markets": "NSE",
+      "markets": "BOTH",
       "instruments": [
         "STOCK",
         "INDEX",
@@ -91,7 +91,7 @@
       "retest_bars": 8
     }
   },
-  "signup_enabled": false,
+  "signup_enabled": true,
   "upi_id": "trade.rmodak@okaxis",
   "upi_payee_name": "MoneyFlow Analytics",
   "support_contact": "",
