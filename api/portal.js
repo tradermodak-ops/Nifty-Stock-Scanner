@@ -1,4 +1,4 @@
-// MoneyFlow Pro Portal v24.16 — User Verification (Full Name, Address, PIN) + Hybrid Exact GPS & Auto IP Location + Google Maps
+// MoneyFlow Pro Portal v24.17 — User Verification (Full Name, Address, PIN) + Hybrid Exact GPS & Auto IP Location + Google Maps
 // Upgrades in v22.7:
 //   - Dedicated `data` Branch Persistence (DATA_BRANCH="data") -> Zero Vercel rebuilds from auto-scans or user activity!
 //   - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
@@ -22,7 +22,7 @@ const DATA_BRANCH     = (process.env.DATA_BRANCH || "data").trim();
 const ENCRYPTION_KEY  = (process.env.ENCRYPTION_KEY || "").trim();
 const SESSION_SECRET  = (process.env.SESSION_SECRET || `${ADMIN_PIN}|${WEBHOOK_SECRET}|${ENCRYPTION_KEY || TG_TOKEN}|mf_v227_secret`).trim();
 const GEMINI_API_KEY  = (process.env.GEMINI_API_KEY || "").trim();
-const PORTAL_VERSION  = "24.16";
+const PORTAL_VERSION  = "24.17";
 const PORTAL_URL      = (process.env.PORTAL_URL || "https://moneyflowportal.vercel.app").trim().replace(/\/+$/, "");
 
 const JOURNAL_FILE     = "trade_journal.csv";
@@ -76,7 +76,7 @@ const DEFAULT_PLANS = [
 ];
 
 const DEFAULT_COUPONS = [
-  { id: "cpn_welcome", code: "WELCOME100", type: "FLAT", value: 100, min_amount: 400, expiry: "", active: false }
+  { id: "cpn_welcome", code: "WELCOME100", type: "FLAT", value: 100, min_amount: 400, max_uses: 0, used_count: 0, one_per_user: true, expiry: "", active: false }
 ];
 
 const DEFAULT_STRATEGIES = {
@@ -361,35 +361,97 @@ function sanitizePlans(arr) {
   }
   return out.length ? out : DEFAULT_PLANS;
 }
-function sanitizeCoupons(arr) {
+function sanitizeCoupons(arr, prevArr = null) {
   if (!Array.isArray(arr)) return [];
+  const prevById = new Map(), prevByCode = new Map();
+  if (Array.isArray(prevArr)) {
+    for (const p of prevArr) {
+      if (!p || typeof p !== "object") continue;
+      if (p.id) prevById.set(String(p.id), p);
+      if (p.code) prevByCode.set(String(p.code).trim().toUpperCase(), p);
+    }
+  }
   const out = [], seen = new Set();
   for (let i = 0; i < arr.length && out.length < 30; i++) {
     const c = arr[i]; if (!c || typeof c !== "object") continue;
     const code = String(c.code || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 24);
     if (!code || seen.has(code)) continue;
     seen.add(code);
+    const id = String(c.id || `cpn_${i + 1}_${code.toLowerCase()}`);
+    const prev = prevById.get(id) || prevByCode.get(code) || null;
     const type = String(c.type || "FLAT").toUpperCase() === "PCT" ? "PCT" : "FLAT";
     const maxVal = type === "PCT" ? 100 : 100000;
     const val = Math.min(maxVal, Math.max(1, Math.round(Number(c.value || 0)) || 1));
     const minAmt = Math.min(500000, Math.max(0, Math.round(Number(c.min_amount || 0)) || 0));
+    const maxUses = Math.min(100000, Math.max(0, Math.round(Number(c.max_uses || 0)) || 0));
+    const prevUsed = Math.max(0, Math.round(Number(prev?.used_count || 0)) || 0);
+    const incUsed = Math.max(0, Math.round(Number(c.used_count || 0)) || 0);
+    const usedCount = c.reset_used === true ? 0 : Math.max(prevUsed, incUsed);
     const exp = String(c.expiry || "").trim().slice(0, 10);
     out.push({
-      id: String(c.id || `cpn_${i + 1}_${code.toLowerCase()}`),
-      code, type, value: val, min_amount: minAmt,
+      id, code, type, value: val, min_amount: minAmt,
+      max_uses: maxUses, used_count: usedCount,
+      one_per_user: c.one_per_user !== false,
       expiry: /^\d{4}-\d{2}-\d{2}$/.test(exp) ? exp : "",
       active: c.active !== false
     });
   }
   return out;
 }
-function evaluateCoupon(cfg, rawCode, basePrice) {
+function getCouponUsageStats(cpn, reqs = []) {
+  const code = String(cpn?.code || "").trim().toUpperCase();
+  const list = Array.isArray(reqs) ? reqs : [];
+  let appReqs = 0, pendReqs = 0;
+  for (const r of list) {
+    if (!r || String(r.coupon_code || "").trim().toUpperCase() !== code) continue;
+    if (r.status === "APPROVED") appReqs++;
+    else if (r.status === "PENDING") pendReqs++;
+  }
+  const approved = Math.max(Math.max(0, Math.round(Number(cpn?.used_count || 0)) || 0), appReqs);
+  const effectiveUsed = approved + pendReqs;
+  const maxUses = Math.max(0, Math.round(Number(cpn?.max_uses || 0)) || 0);
+  const remaining = maxUses > 0 ? Math.max(0, maxUses - effectiveUsed) : null;
+  return { approved, pending: pendReqs, effectiveUsed, maxUses, remaining, isFull: maxUses > 0 && effectiveUsed >= maxUses };
+}
+function enrichCouponsWithUsage(coupons, reqs = []) {
+  return sanitizeCoupons(coupons).map(c => {
+    const st = getCouponUsageStats(c, reqs);
+    return { ...c, _used_approved: st.approved, _used_pending: st.pending, _used_total: st.effectiveUsed };
+  });
+}
+function hasUserUsedCoupon(code, uname, phone, users = [], reqs = []) {
+  const cUp = String(code || "").trim().toUpperCase();
+  const uLow = String(uname || "").trim().toLowerCase();
+  const p10 = normPhone10(phone);
+  if (!cUp || (!uLow && p10.length !== 10)) return false;
+  for (const r of (Array.isArray(reqs) ? reqs : [])) {
+    if (!r || r.status === "REJECTED") continue;
+    if (String(r.coupon_code || "").trim().toUpperCase() !== cUp) continue;
+    if ((uLow && String(r.username || "").trim().toLowerCase() === uLow) || (p10.length === 10 && normPhone10(r.phone) === p10)) return true;
+  }
+  for (const u of (Array.isArray(users) ? users : [])) {
+    if (!u || typeof u !== "object") continue;
+    const matchId = (uLow && String(u.username || "").trim().toLowerCase() === uLow) || (p10.length === 10 && normPhone10(u.phone) === p10);
+    if (!matchId) continue;
+    if (Array.isArray(u.used_coupons) && u.used_coupons.some(x => String(x || "").trim().toUpperCase() === cUp)) return true;
+    if (String(u.note || "").toUpperCase().includes(`(${cUp})`)) return true;
+  }
+  return false;
+}
+function evaluateCoupon(cfg, rawCode, basePrice, opts = {}) {
   const code = String(rawCode || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
   if (!code) return { ok: false, error: "Enter a coupon code." };
   const cpn = sanitizeCoupons(cfg.coupons).find(c => c.code === code);
   if (!cpn) return { ok: false, error: "Invalid coupon code." };
   if (cpn.active === false) return { ok: false, error: "This coupon code is inactive." };
   if (cpn.expiry && istTodayIso() > cpn.expiry) return { ok: false, error: `Coupon expired on ${cpn.expiry}.` };
+  const usage = getCouponUsageStats(cpn, opts.reqs || []);
+  if (usage.isFull) {
+    return { ok: false, error: `Coupon "${cpn.code}" limit reached (${usage.maxUses}/${usage.maxUses} used).` };
+  }
+  if (cpn.one_per_user !== false && hasUserUsedCoupon(cpn.code, opts.username, opts.phone, opts.users || [], opts.reqs || [])) {
+    return { ok: false, error: `You have already used coupon "${cpn.code}" (1 use per user/mobile).` };
+  }
   const price = Math.max(0, Number(basePrice || 0));
   if (cpn.min_amount > 0 && price < cpn.min_amount) {
     return { ok: false, error: `Minimum plan price ₹${cpn.min_amount} required for ${cpn.code}.` };
@@ -400,6 +462,8 @@ function evaluateCoupon(cfg, rawCode, basePrice) {
   return {
     ok: true, code: cpn.code, type: cpn.type, value: cpn.value,
     original_price: price, discount, final_price: finalPrice,
+    max_uses: usage.maxUses, used_count: usage.effectiveUsed, remaining: usage.remaining,
+    one_per_user: cpn.one_per_user !== false,
     label: cpn.type === "PCT" ? `${cpn.value}% OFF (-₹${discount})` : `₹${discount} OFF`
   };
 }
@@ -628,7 +692,7 @@ function decryptUpstoxVault(encStr) {
 
 // ==================== GITHUB PERSISTENCE (DATA BRANCH + SAFE 404 / 409 / >1MB RAW) ====================
 function ghHdr(extra = {}) {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.16", ...extra };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.17", ...extra };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -969,7 +1033,7 @@ function maybeTriggerDowntimeAlert(data, cfg) {
     const ageMin = Math.floor((Date.now() - Number(data.updated_ms)) / 60000);
     if (ageMin >= 15) {
       lastDowntimeTgMs = Date.now();
-      sendAdminTelegram(`🚨 *MoneyFlow Pro v24.16 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
+      sendAdminTelegram(`🚨 *MoneyFlow Pro v24.17 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
     }
   } catch (e) {}
 }
@@ -1686,7 +1750,7 @@ function buildFallbackPostMortem(stats, lang) {
 async function runGeminiPostMortem(stats, aiBrain, lang) {
   if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
   const prompt = [
-    `Institutional risk coach auditing MoneyFlow Pro v24.16 trade journal (${stats.market_scope}).`,
+    `Institutional risk coach auditing MoneyFlow Pro v24.17 trade journal (${stats.market_scope}).`,
     lang === "EN" ? "Write concisely in English (max 300 words)." : "Write clearly in Bengali (বাংলা, max 320 words), keeping SL/TP1/ADX/RVOL/BE in English.",
     "Use 4 short markdown sections: ### 1. Top SL Causes, ### 2. Near-Miss & TP1 Audit, ### 3. Parameter Suggestions, ### 4. Next Session Rules.",
     JSON.stringify(stats), aiBrain ? JSON.stringify(aiBrain) : ""
@@ -1846,13 +1910,13 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true, saved: entry });
       }
 
-      // 2. PUBLIC COUPON VALIDATION
+      // 2. PUBLIC COUPON VALIDATION (LIMIT + 1 USE PER USER/MOBILE)
       if (b.action === "validate_coupon") {
         if (!checkRateLimit(ipHash, "coupon", 15, 60000)) return res.status(429).json({ ok: false, error: "Too many coupon attempts. Try again in 1 minute." });
-        const cfg = await loadConfig(false);
+        const [cfg, { data: reqs }, { data: users }] = await Promise.all([loadConfig(false), loadSignupRequests(false), loadUsers(false)]);
         const plan = sanitizePlans(cfg.plans).find(p => p.id === String(b.plan_id || "") && p.active !== false);
         if (!plan) return res.status(400).json({ ok: false, error: "Select a valid plan first." });
-        const chk = evaluateCoupon(cfg, b.coupon_code, plan.price);
+        const chk = evaluateCoupon(cfg, b.coupon_code, plan.price, { reqs, users, username: b.username, phone: b.phone });
         return res.status(chk.ok ? 200 : 400).json(chk);
       }
 
@@ -1993,7 +2057,7 @@ module.exports = async (req, res) => {
 
         let finalPrice = plan.price, discount = 0, appliedCoupon = "";
         if (b.coupon_code && String(b.coupon_code).trim()) {
-          const cChk = evaluateCoupon(cfg, b.coupon_code, plan.price);
+          const cChk = evaluateCoupon(cfg, b.coupon_code, plan.price, { reqs: existingReqs, users, username: reqType === "RENEW" ? existingUser.username : uname, phone: phone10 });
           if (!cChk.ok) return res.status(400).json({ ok: false, error: cChk.error });
           finalPrice = cChk.final_price; discount = cChk.discount; appliedCoupon = cChk.code;
         }
@@ -2034,6 +2098,10 @@ module.exports = async (req, res) => {
           }
           if (list.some(r => r.status === "PENDING" && String(r.username).toLowerCase() === uname.toLowerCase())) {
             return { abort: true, status: 400, error: "Pending request already exists for this username." };
+          }
+          if (appliedCoupon) {
+            const cReChk = evaluateCoupon(cfg, appliedCoupon, plan.price, { reqs: list, users, username: entry.username, phone: phone10 });
+            if (!cReChk.ok) return { abort: true, status: 400, error: cReChk.error };
           }
           return { next: [entry, ...list].slice(0, 250) };
         }, `Signup request ${entry.username} [skip ci]`);
@@ -2328,7 +2396,7 @@ module.exports = async (req, res) => {
       if (b.action === "test_admin_tg") {
         if (!isMaster) return deny("Master Admin permission required.");
         if (!ADMIN_TG_CHAT) return res.status(400).json({ ok: false, error: "ADMIN_TELEGRAM_CHAT_ID missing in Vercel Env." });
-        const sent = await sendAdminTelegram(`✅ *MoneyFlow Pro v24.16 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
+        const sent = await sendAdminTelegram(`✅ *MoneyFlow Pro v24.17 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` } : sent);
       }
 
@@ -2390,6 +2458,11 @@ module.exports = async (req, res) => {
               u.last_geo_src = reqObj.geo_src || "IP"; u.last_maps_url = reqObj.maps_url || `https://www.google.com/maps?q=${reqObj.geo_lat},${reqObj.geo_lng}`;
             }
             if (!u.referral_code) u.referral_code = makeRefCode(u.username);
+            if (reqObj.coupon_code) {
+              const cUp = String(reqObj.coupon_code).trim().toUpperCase();
+              const prevList = Array.isArray(u.used_coupons) ? u.used_coupons : [];
+              if (!prevList.includes(cUp)) u.used_coupons = [...prevList, cUp];
+            }
             if (reqObj.password_hash) u.password_hash = reqObj.password_hash;
             u.note = `Ph: ${u.phone} | Renewed ₹${reqObj.price}${reqObj.coupon_code ? ` (${reqObj.coupon_code})` : ""} | ${reqObj.utr}`;
           } else {
@@ -2403,6 +2476,7 @@ module.exports = async (req, res) => {
               is_trial: (reqObj.req_type === "TRIAL"), active_sid: "",
               referral_code: makeRefCode(reqObj.username), referred_by: reqObj.referred_by || "",
               referral_count: 0, referral_bonus_days: refBonus,
+              used_coupons: reqObj.coupon_code ? [String(reqObj.coupon_code).trim().toUpperCase()] : [],
               last_login_ist: "", last_device: "",
               note: reqObj.req_type === "TRIAL" ? `Free Trial (${days}d) | Ph: ${ph}` : `Ph: ${ph} | ₹${reqObj.price}${reqObj.coupon_code ? ` (${reqObj.coupon_code})` : ""}${refBonus ? ` (+${refBonus}d Ref)` : ""} | ${reqObj.utr}`,
               created_at: nowDisp
@@ -2429,6 +2503,18 @@ module.exports = async (req, res) => {
           return { next: list };
         }, `Mark approved ${rid} [skip ci]`);
         if (mutR.ok) cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
+        if (reqObj.coupon_code) {
+          const cUp = String(reqObj.coupon_code).trim().toUpperCase();
+          const appInList = (mutR.data || []).filter(r => r.status === "APPROVED" && String(r.coupon_code || "").trim().toUpperCase() === cUp).length;
+          const mutC = await ghMutateJsonObject(CONFIG_FILE, cfgObj => {
+            if (!Array.isArray(cfgObj.coupons)) return { abort: true };
+            const target = cfgObj.coupons.find(c => String(c.code || "").trim().toUpperCase() === cUp);
+            if (!target) return { abort: true };
+            target.used_count = Math.max((Math.round(Number(target.used_count || 0)) || 0) + 1, appInList);
+            return { next: cfgObj };
+          }, `Coupon use ${cUp} (${reqObj.username}) [skip ci]`).catch(() => ({ ok: false }));
+          if (mutC?.ok) cachedCfg = { data: null, ts: 0 };
+        }
         const refMsg = referrerAwarded ? `\n🎁 Referral Bonus: Both got +${refBonus}d (Referrer: \`${escMd(referrerAwarded)}\`)` : "";
         const byLine = isMaster ? "" : `\n👮 *Approved By:* Manager \`${escMd(auth.username)}\``;
         await sendAdminTelegram(`✅ *Approved:* \`${escMd(reqObj.username)}\` (${mAccess}) | Valid till: \`${newExpiry}\` | ₹${reqObj.price}${refMsg}${byLine}`).catch(() => {});
@@ -2528,7 +2614,7 @@ module.exports = async (req, res) => {
           trial_days: Math.min(30, Math.max(1, Math.round(Number(inc.trial_days ?? cur.trial_days ?? 3)) || 3)),
           trial_market_access: normMarketAccess(inc.trial_market_access ?? cur.trial_market_access ?? "NSE"),
           trial_require_tg_otp: inc.trial_require_tg_otp !== undefined ? Boolean(inc.trial_require_tg_otp) : (cur.trial_require_tg_otp !== false),
-          coupons: inc.coupons !== undefined ? sanitizeCoupons(inc.coupons) : sanitizeCoupons(cur.coupons),
+          coupons: inc.coupons !== undefined ? sanitizeCoupons(inc.coupons, cur.coupons) : sanitizeCoupons(cur.coupons),
           ai_ml_enabled: inc.ai_ml_enabled !== undefined ? Boolean(inc.ai_ml_enabled) : Boolean(cur.ai_ml_enabled),
           ai_ml_mode: ["SHADOW", "STEALTH_FILTER"].includes(String(inc.ai_ml_mode || "").toUpperCase()) ? String(inc.ai_ml_mode).toUpperCase() : (cur.ai_ml_mode || "SHADOW"),
           ai_min_win_prob: Math.min(90, Math.max(20, Math.round(Number(inc.ai_min_win_prob ?? cur.ai_min_win_prob ?? 55)))),
@@ -2536,7 +2622,7 @@ module.exports = async (req, res) => {
           ai_postmortem_lang: ["BN", "EN"].includes(String(inc.ai_postmortem_lang || "").toUpperCase()) ? String(inc.ai_postmortem_lang).toUpperCase() : (cur.ai_postmortem_lang || "BN")
         };
         const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin global v24.0 config update [skip ci]");
-        if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; cachedPubStats = { data: null, ts: 0 }; await appendAuditLog("SAVE_CONFIG", "Global", `Mode=${nextCfg.sentiment_mode} ADX>=${nextCfg.min_adx} RVOL>=${nextCfg.min_rvol} Ref=${nextCfg.referral_enabled?"ON":"OFF"}`); return res.status(200).json({ ok: true, config: nextCfg }); }
+        if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; cachedPubStats = { data: null, ts: 0 }; const { data: rNow } = await loadSignupRequests(false); await appendAuditLog("SAVE_CONFIG", "Global", `Mode=${nextCfg.sentiment_mode} ADX>=${nextCfg.min_adx} RVOL>=${nextCfg.min_rvol} Ref=${nextCfg.referral_enabled?"ON":"OFF"}`); return res.status(200).json({ ok: true, config: { ...nextCfg, coupons: enrichCouponsWithUsage(nextCfg.coupons, rNow) } }); }
         return res.status(500).json(pr);
       }
 
@@ -2802,7 +2888,7 @@ module.exports = async (req, res) => {
         ]);
         const bundle = {
           exported_at_ist: istNow().display,
-          version: "24.16",
+          version: "24.17",
           portal_users: safeJsonParse(uGot.text, []),
           portal_managers: safeJsonParse(mGot.text, []),
           portal_config: safeJsonParse(cGot.text, {}),
@@ -2815,7 +2901,7 @@ module.exports = async (req, res) => {
         const sent = await sendAdminDocument(
           JSON.stringify(bundle, null, 2),
           fname,
-          `💾 MoneyFlow Pro v24.16 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
+          `💾 MoneyFlow Pro v24.17 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
         );
         if (sent.ok) await appendAuditLog("MANUAL_BACKUP", fname, "Sent to Private Admin TG");
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `✅ Backup ${fname} sent to Private Admin Telegram!` } : sent);
@@ -2829,8 +2915,8 @@ module.exports = async (req, res) => {
       const act = req.query.action || "data";
 
       if (act === "public_plans") {
-        const cfg = await loadConfig(false);
-        const hasActiveCoupons = sanitizeCoupons(cfg.coupons).some(c => c.active !== false && (!c.expiry || istTodayIso() <= c.expiry));
+        const [cfg, { data: reqs }] = await Promise.all([loadConfig(false), loadSignupRequests(false)]);
+        const hasActiveCoupons = sanitizeCoupons(cfg.coupons).some(c => c.active !== false && (!c.expiry || istTodayIso() <= c.expiry) && !getCouponUsageStats(c, reqs).isFull);
         const verifiedStats = await computePublicVerifiedStats(cfg);
         return res.status(200).json({
           ok: true, signup_enabled: cfg.signup_enabled !== false,
@@ -2857,11 +2943,12 @@ module.exports = async (req, res) => {
       if (act === "data") {
         const isAdmin = auth.role === "admin", mAccess = isAdmin ? "BOTH" : normMarketAccess(auth.market_access);
         const wantFresh = req.query.force === "1";
-        const [data, cfg, tok, tv, lastPm] = await Promise.all([
+        const [data, cfg, tok, tv, lastPm, reqState] = await Promise.all([
           loadPortalBase(wantFresh), loadConfig(wantFresh), loadToken(), loadTvSignals(wantFresh),
-          isAdmin ? loadLastPostMortem(false) : Promise.resolve(null)
+          isAdmin ? loadLastPostMortem(false) : Promise.resolve(null),
+          isAdmin ? loadSignupRequests(wantFresh) : Promise.resolve({ data: [] })
         ]);
-        const safeCfg = isAdmin ? cfg : stripAiFromConfig(cfg);
+        const safeCfg = isAdmin ? { ...cfg, coupons: enrichCouponsWithUsage(cfg.coupons, reqState?.data || []) } : stripAiFromConfig(cfg);
         const activeDateIso = data?.date_iso || istTodayIso();
         const tvScopedDate = (tv.data || []).filter(s => !s.date_iso || s.date_iso === istTodayIso() || s.date_iso === activeDateIso);
         const safeTv = isAdmin ? tvScopedDate : filterSignalsByAccess(tvScopedDate, mAccess).map(s => stripAiFromSignal(s, cfg.strategies));
