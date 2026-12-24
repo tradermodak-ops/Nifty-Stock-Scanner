@@ -1,4 +1,4 @@
-// MoneyFlow Portal v24.7 — Intraday Cutoff/Square-Off Config + 1m Live OI Rate-Limit Protection + Prev-Close Chg%
+// MoneyFlow Pro Portal v24.9 — User Verification (Full Name, Address, PIN) + Hybrid Exact GPS & Auto IP Location + Google Maps
 // Upgrades in v22.7:
 //   - Dedicated `data` Branch Persistence (DATA_BRANCH="data") -> Zero Vercel rebuilds from auto-scans or user activity!
 //   - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
@@ -112,6 +112,7 @@ const DEFAULT_CONFIG = {
   special_trading_date: "",
   special_trading_label: "",
   data_source_pref: "AUTO",
+  geo_mode: "GPS_IP",
   notice_enabled: false,
   notice_text: "",
   notice_type: "INFO",
@@ -239,6 +240,58 @@ function getClientIpHash(req) {
   const raw = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || req.socket?.remoteAddress || "").split(",")[0].trim();
   if (!raw) return "";
   return crypto.createHash("sha256").update(`${SESSION_SECRET}|ip|${raw}`).digest("hex").slice(0, 16);
+}
+function normPin6(v) {
+  return String(v || "").replace(/\D/g, "").slice(0, 6);
+}
+function safeDecHdr(v) {
+  const s = String(v || "").trim();
+  if (!s) return "";
+  try { return decodeURIComponent(s).trim(); } catch (e) { return s; }
+}
+function extractGeoLocation(req, body = {}) {
+  const h = req?.headers || {};
+  const city = safeDecHdr(h["x-vercel-ip-city"]);
+  const region = safeDecHdr(h["x-vercel-ip-country-region"]);
+  const country = safeDecHdr(h["x-vercel-ip-country"]);
+  const ipLoc = [city, region, country].filter(Boolean).join(", ");
+
+  const gLat = body && body.geo_lat !== undefined && body.geo_lat !== null && body.geo_lat !== "" ? Number(body.geo_lat) : NaN;
+  const gLng = body && body.geo_lng !== undefined && body.geo_lng !== null && body.geo_lng !== "" ? Number(body.geo_lng) : NaN;
+  const validGps = Number.isFinite(gLat) && Number.isFinite(gLng) && gLat >= -90 && gLat <= 90 && gLng >= -180 && gLng <= 180 && !(gLat === 0 && gLng === 0);
+
+  if (validGps) {
+    const lat = +gLat.toFixed(6), lng = +gLng.toFixed(6);
+    const accN = Number(body.geo_acc);
+    return {
+      geo_src: "GPS", lat, lng,
+      geo_acc: (Number.isFinite(accN) && accN > 0) ? Math.round(accN) : null,
+      loc_label: ipLoc || "",
+      maps_url: `https://www.google.com/maps?q=${lat},${lng}`
+    };
+  }
+
+  const vLat = h["x-vercel-ip-latitude"] !== undefined ? Number(h["x-vercel-ip-latitude"]) : NaN;
+  const vLng = h["x-vercel-ip-longitude"] !== undefined ? Number(h["x-vercel-ip-longitude"]) : NaN;
+  const validIp = Number.isFinite(vLat) && Number.isFinite(vLng) && vLat >= -90 && vLat <= 90 && vLng >= -180 && vLng <= 180 && !(vLat === 0 && vLng === 0);
+
+  if (validIp) {
+    const lat = +vLat.toFixed(5), lng = +vLng.toFixed(5);
+    return {
+      geo_src: "IP", lat, lng, geo_acc: null,
+      loc_label: ipLoc || "",
+      maps_url: `https://www.google.com/maps?q=${lat},${lng}`
+    };
+  }
+  return { geo_src: ipLoc ? "IP" : "", lat: null, lng: null, geo_acc: null, loc_label: ipLoc || "", maps_url: "" };
+}
+function formatGeoTgLine(geo) {
+  if (!geo || (!geo.loc_label && geo.lat == null)) return "";
+  const badge = geo.geo_src === "GPS" ? "📍 Exact GPS" : "🌐 Auto IP";
+  const coords = (geo.lat != null && geo.lng != null) ? `\`${geo.lat}, ${geo.lng}\`` : "";
+  const cityPart = geo.loc_label ? ` (${escMd(geo.loc_label)})` : "";
+  const mapPart = geo.maps_url ? ` • [Open Google Maps](${geo.maps_url})` : "";
+  return `\n${badge}${cityPart}: ${coords}${mapPart}`;
 }
 
 // --- STATELESS 10-MINUTE HMAC PHONE OTP ---
@@ -547,7 +600,7 @@ function decryptUpstoxVault(encStr) {
 
 // ==================== GITHUB PERSISTENCE (DATA BRANCH + SAFE 404 / 409 / >1MB RAW) ====================
 function ghHdr(extra = {}) {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.7", ...extra };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.9", ...extra };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -874,7 +927,7 @@ function maybeTriggerDowntimeAlert(data, cfg) {
     const ageMin = Math.floor((Date.now() - Number(data.updated_ms)) / 60000);
     if (ageMin >= 15) {
       lastDowntimeTgMs = Date.now();
-      sendAdminTelegram(`🚨 *MoneyFlow v24.7 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
+      sendAdminTelegram(`🚨 *MoneyFlow Pro v24.9 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
     }
   } catch (e) {}
 }
@@ -899,6 +952,7 @@ async function loadConfig(fresh = false) {
   merged.trial_days = Math.min(30, Math.max(1, Math.round(Number(merged.trial_days || 3)) || 3));
   merged.trial_market_access = normMarketAccess(merged.trial_market_access || "NSE");
   merged.trial_require_tg_otp = merged.trial_require_tg_otp !== false;
+  merged.geo_mode = String(merged.geo_mode || "GPS_IP").toUpperCase() === "IP_ONLY" ? "IP_ONLY" : "GPS_IP";
   merged.nse_open         = normHHMM(merged.nse_open, "09:15");
   merged.nse_close        = normHHMM(merged.nse_close, "15:30");
   merged.nse_no_new_entry = normHHMM(merged.nse_no_new_entry, "14:45");
@@ -930,7 +984,7 @@ async function loadActivity(fresh = false) {
   cachedActivity = { data: (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {}, sha: got.sha, ts: Date.now() };
   return cachedActivity;
 }
-async function recordUserActivity(username, eventType, device = "") {
+async function recordUserActivity(username, eventType, device = "", geo = null) {
   if (!username) return;
   const key = String(username).toLowerCase(), now = Date.now(), todayIso = istTodayIso(), nowShort = istNow().short;
   try {
@@ -952,6 +1006,16 @@ async function recordUserActivity(username, eventType, device = "") {
         cur.last_ping_ts = now; cur.last_seen_ts = now; cur.last_seen_ist = nowShort;
         cur.online = (eventType === "ping");
         if (device) cur.device = device;
+      }
+      if (geo && (geo.lat != null || geo.loc_label)) {
+        if (geo.loc_label) cur.last_loc = geo.loc_label;
+        const canOverwriteCoords = (eventType === "login") || (geo.geo_src === "GPS") || (cur.last_lat == null) || (cur.last_geo_src !== "GPS");
+        if (canOverwriteCoords && geo.lat != null && geo.lng != null) {
+          cur.last_lat = geo.lat; cur.last_lng = geo.lng;
+          cur.last_geo_src = geo.geo_src || "IP";
+          cur.last_geo_acc = geo.geo_acc ?? null;
+          cur.last_maps_url = geo.maps_url || `https://www.google.com/maps?q=${geo.lat},${geo.lng}`;
+        }
       }
       map[key] = cur;
       return { next: map };
@@ -1492,7 +1556,7 @@ function buildFallbackPostMortem(stats, lang) {
 async function runGeminiPostMortem(stats, aiBrain, lang) {
   if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
   const prompt = [
-    `Institutional risk coach auditing MoneyFlow v24.7 trade journal (${stats.market_scope}).`,
+    `Institutional risk coach auditing MoneyFlow Pro v24.9 trade journal (${stats.market_scope}).`,
     lang === "EN" ? "Write concisely in English (max 300 words)." : "Write clearly in Bengali (বাংলা, max 320 words), keeping SL/TP1/ADX/RVOL/BE in English.",
     "Use 4 short markdown sections: ### 1. Top SL Causes, ### 2. Near-Miss & TP1 Audit, ### 3. Parameter Suggestions, ### 4. Next Session Rules.",
     JSON.stringify(stats), aiBrain ? JSON.stringify(aiBrain) : ""
@@ -1587,7 +1651,7 @@ module.exports = async (req, res) => {
           const otp = generatePhoneOtp(ph10, 0);
           await sendTelegramMsg(
             chatId,
-            `✅ *Verified Mobile:* \`${ph10}\`\n\n🔐 *আপনার ৬-ডিজিট OTP:* \`${otp}\`\n⏳ মেয়াদ: ১০ মিনিট\n\nএবার MoneyFlow 3D পোর্টালে ফিরে গিয়ে *${ph10}* নম্বর ও এই OTP বসিয়ে Free Trial অ্যাক্টিভ করুন।`,
+            `✅ *Verified Mobile:* \`${ph10}\`\n\n🔐 *আপনার ৬-ডিজিট OTP:* \`${otp}\`\n⏳ মেয়াদ: ১০ মিনিট\n\nএবার MoneyFlow Pro পোর্টালে ফিরে গিয়ে *${ph10}* নম্বর ও এই OTP বসিয়ে Free Trial অ্যাক্টিভ করুন।`,
             { reply_markup: { remove_keyboard: true } }
           ).catch(() => {});
           return res.status(200).json({ ok: true });
@@ -1597,7 +1661,7 @@ module.exports = async (req, res) => {
         if (txt.startsWith("/start") || txt.toLowerCase().includes("otp") || txt.toLowerCase().includes("verify")) {
           await sendTelegramMsg(
             chatId,
-            "👋 *MoneyFlow 3D — Free Trial Verification*\n\nআপনার ৬-ডিজিট ফ্রি OTP পেতে নিচের *📱 Share My Verified Phone Number* বাটনে ট্যাপ করুন।\n_(আপনার নম্বর কোনো চ্যানেলে শেয়ার হবে না, এটি শুধুমাত্র প্রাইভেট ভেরিফিকেশনের জন্য।)_",
+            "👋 *MoneyFlow Pro — Free Trial Verification*\n\nআপনার ৬-ডিজিট ফ্রি OTP পেতে নিচের *📱 Share My Verified Phone Number* বাটনে ট্যাপ করুন।\n_(আপনার নম্বর কোনো চ্যানেলে শেয়ার হবে না, এটি শুধুমাত্র প্রাইভেট ভেরিফিকেশনের জন্য।)_",
             {
               reply_markup: {
                 keyboard: [[{ text: "📱 Share My Verified Phone Number", request_contact: true }]],
@@ -1676,10 +1740,20 @@ module.exports = async (req, res) => {
 
         const uname = String(b.username || "").trim(), pw = String(b.password || "").trim();
         const phone = String(b.phone || "").trim(), phone10 = normPhone10(phone);
+        const fullName = String(b.full_name || "").trim().slice(0, 80);
+        const address = String(b.address || "").trim().slice(0, 220);
+        const pincode = normPin6(b.pincode);
+        const geo = extractGeoLocation(req, b);
+        const geoTgLine = formatGeoTgLine(geo);
 
         if (!uname || uname.length < 3 || !/^[A-Za-z0-9._-]+$/.test(uname)) return res.status(400).json({ ok: false, error: "Username must be 3+ chars (letters/numbers, no spaces)." });
         if ((reqType === "NEW" || reqType === "TRIAL") && pw.length < 4) return res.status(400).json({ ok: false, error: "Password must be at least 4 characters." });
         if (phone10.length !== 10) return res.status(400).json({ ok: false, error: "Enter valid 10-digit WhatsApp/Mobile number." });
+        if (reqType === "NEW" || reqType === "TRIAL") {
+          if (fullName.length < 2) return res.status(400).json({ ok: false, error: "Please enter your Full Name." });
+          if (address.length < 5) return res.status(400).json({ ok: false, error: "Please enter your Full Address (City, District, State)." });
+          if (pincode.length !== 6) return res.status(400).json({ ok: false, error: "Please enter a valid 6-digit PIN Code." });
+        }
 
         const [{ data: users }, { data: existingReqs }] = await Promise.all([loadUsers(true), loadSignupRequests(true)]);
         const existingUser = users.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
@@ -1719,7 +1793,9 @@ module.exports = async (req, res) => {
               if (list.some(x => String(x.username).toLowerCase() === uname.toLowerCase())) return { abort: true, status: 400, error: "Username already taken." };
               list.push({
                 username: uname, password_hash: pwHash, active: true, expiry: expIso,
-                market_access: tAccess, phone: phone10, is_trial: true, active_sid: "",
+                market_access: tAccess, phone: phone10, full_name: fullName, address, pincode,
+                last_loc: geo.loc_label, last_lat: geo.lat, last_lng: geo.lng, last_geo_src: geo.geo_src, last_geo_acc: geo.geo_acc, last_maps_url: geo.maps_url,
+                is_trial: true, active_sid: "",
                 last_login_ist: "", last_device: "", note: `Free Trial (${tDays}d Auto${otpTag}) | Ph: ${phone10}`,
                 created_at: now.display
               });
@@ -1731,7 +1807,9 @@ module.exports = async (req, res) => {
 
             const entry = {
               id: `TRL-${Date.now().toString(36).toUpperCase()}`, req_type: "TRIAL",
-              username: uname, password_hash: "", phone: phone10, plan_id: "free_trial",
+              username: uname, password_hash: "", phone: phone10, full_name: fullName, address, pincode,
+              geo_loc: geo.loc_label, geo_lat: geo.lat, geo_lng: geo.lng, geo_src: geo.geo_src, geo_acc: geo.geo_acc, maps_url: geo.maps_url,
+              plan_id: "free_trial",
               plan_name: `${tDays}-Day Free Trial (Auto)`, market_access: tAccess, days: tDays,
               original_price: 0, coupon_code: "", discount: 0, price: 0,
               utr: cfg.trial_require_tg_otp ? "TG-OTP-VERIFIED" : "FREE-TRIAL",
@@ -1742,7 +1820,7 @@ module.exports = async (req, res) => {
             const mutR = await ghMutateJsonArray(SIGNUP_REQ_FILE, list => ({ next: [entry, ...list].slice(0, 250) }), `Log Auto Trial ${uname} [skip ci]`);
             if (mutR.ok) cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
 
-            await sendAdminTelegram(`🎁 *Free Trial Auto-Activated${otpTag}*\n👤 \`${escMd(uname)}\` | 📱 \`${phone10}\`\n📦 *${tDays} Days (${tAccess})* | Valid till: \`${expIso}\`\n🕒 ${now.display}`).catch(() => {});
+            await sendAdminTelegram(`🎁 *Free Trial Auto-Activated${otpTag}*\n👤 *${escMd(fullName)}* (\`${escMd(uname)}\`) | 📱 \`${phone10}\`\n🏠 ${escMd(address)} — PIN: \`${pincode}\`${geoTgLine}\n📦 *${tDays} Days (${tAccess})* | Valid till: \`${expIso}\`\n🕒 ${now.display}`).catch(() => {});
             return res.status(200).json({
               ok: true, auto_activated: true, username: uname, expiry: expIso,
               message: `Your ${tDays}-Day Free Trial (${tAccess}) is ACTIVE till ${expIso}! You can log in immediately.`
@@ -1750,7 +1828,9 @@ module.exports = async (req, res) => {
           } else {
             const entry = {
               id: `TRL-${Date.now().toString(36).toUpperCase()}`, req_type: "TRIAL",
-              username: uname, password_hash: pwHash, phone: phone10, plan_id: "free_trial",
+              username: uname, password_hash: pwHash, phone: phone10, full_name: fullName, address, pincode,
+              geo_loc: geo.loc_label, geo_lat: geo.lat, geo_lng: geo.lng, geo_src: geo.geo_src, geo_acc: geo.geo_acc, maps_url: geo.maps_url,
+              plan_id: "free_trial",
               plan_name: `${tDays}-Day Free Trial`, market_access: tAccess, days: tDays,
               original_price: 0, coupon_code: "", discount: 0, price: 0,
               utr: cfg.trial_require_tg_otp ? "TG-OTP-VERIFIED" : "FREE-TRIAL",
@@ -1765,7 +1845,7 @@ module.exports = async (req, res) => {
             if (!mutR.ok) return res.status(500).json(mutR);
             cachedReqs = { data: mutR.data, sha: null, ts: Date.now() };
 
-            await sendAdminTelegram(`🎁 *New Free Trial Request${otpTag}*\n👤 \`${escMd(uname)}\` | 📱 \`${phone10}\`\n📦 *${tDays} Days (${tAccess})*\n🕒 ${now.display}`).catch(() => {});
+            await sendAdminTelegram(`🎁 *New Free Trial Request${otpTag}*\n👤 *${escMd(fullName)}* (\`${escMd(uname)}\`) | 📱 \`${phone10}\`\n🏠 ${escMd(address)} — PIN: \`${pincode}\`${geoTgLine}\n📦 *${tDays} Days (${tAccess})*\n🕒 ${now.display}`).catch(() => {});
             return res.status(200).json({
               ok: true, auto_activated: false, request_id: entry.id,
               message: `Trial request ${entry.id} submitted! Admin will approve shortly.`
@@ -1807,7 +1887,9 @@ module.exports = async (req, res) => {
           id: `REQ-${Date.now().toString(36).toUpperCase()}`, req_type: reqType,
           username: reqType === "RENEW" ? existingUser.username : uname,
           password_hash: pw.length >= 4 ? hashPassword(pw) : "",
-          phone: phone10, plan_id: plan.id, plan_name: plan.name, market_access: plan.market_access,
+          phone: phone10, full_name: fullName || existingUser?.full_name || "", address: address || existingUser?.address || "", pincode: pincode || existingUser?.pincode || "",
+          geo_loc: geo.loc_label, geo_lat: geo.lat, geo_lng: geo.lng, geo_src: geo.geo_src, geo_acc: geo.geo_acc, maps_url: geo.maps_url,
+          plan_id: plan.id, plan_name: plan.name, market_access: plan.market_access,
           days: plan.days, original_price: plan.price, coupon_code: appliedCoupon, discount,
           referral_code: refCode, referred_by: referredBy,
           price: finalPrice, utr: utr || (appliedCoupon ? `COUPON-${appliedCoupon}` : "FREE"),
@@ -1826,7 +1908,10 @@ module.exports = async (req, res) => {
         if (!mut.ok) return res.status(500).json(mut);
         cachedReqs = { data: mut.data, sha: null, ts: Date.now() };
         const cpnTxt = (appliedCoupon ? ` (Coupon \`${appliedCoupon}\` -₹${discount})` : "") + (referredBy ? ` | 🎁 Ref: \`${escMd(referredBy)}\`` : "");
-        await sendAdminTelegram(`💳 *New ${reqType} Request*\n👤 \`${escMd(entry.username)}\` | 📱 \`${phone10}\`\n📦 *${escMd(plan.name)}* (${plan.market_access} • ${plan.days}d)\n💰 *₹${finalPrice}*${cpnTxt} | UTR: \`${entry.utr}\`\n🕒 ${now.display}`).catch(() => {});
+        const addrLine = entry.address ? `\n🏠 ${escMd(entry.address)}${entry.pincode ? ` — PIN: \`${entry.pincode}\`` : ""}` : "";
+        const nmPart = entry.full_name ? `*${escMd(entry.full_name)}* (` : "";
+        const nmEnd = entry.full_name ? ")" : "";
+        await sendAdminTelegram(`💳 *New ${reqType} Request*\n👤 ${nmPart}\`${escMd(entry.username)}\`${nmEnd} | 📱 \`${phone10}\`${addrLine}${geoTgLine}\n📦 *${escMd(plan.name)}* (${plan.market_access} • ${plan.days}d)\n💰 *₹${finalPrice}*${cpnTxt} | UTR: \`${entry.utr}\`\n🕒 ${now.display}`).catch(() => {});
         return res.status(200).json({ ok: true, request_id: entry.id, message: `Request ${entry.id} submitted! Admin will activate shortly.` });
       }
 
@@ -1842,19 +1927,25 @@ module.exports = async (req, res) => {
         if (!uname || !pw) return res.status(400).json({ ok: false, error: "Enter username and password." });
         const newSid = crypto.randomBytes(12).toString("hex");
         const dev = detectDevice(req.headers["user-agent"]), loginIst = istNow().short;
+        const geo = extractGeoLocation(req, b);
         const mut = await ghMutateJsonArray(USERS_FILE, list => {
           const u = list.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
           if (!u || !verifyPassword(pw, u.password_hash)) return { abort: true, status: 401, error: "Invalid username or password." };
           if (u.active === false) return { abort: true, status: 403, error: "Your account is blocked." };
           if (isUserExpired(u)) return { abort: true, status: 403, error: `Your account expired on ${u.expiry}. Please renew.` };
           u.active_sid = newSid; u.last_login_ist = loginIst; u.last_device = dev;
+          if (geo.loc_label) u.last_loc = geo.loc_label;
+          if (geo.lat != null && geo.lng != null) {
+            u.last_lat = geo.lat; u.last_lng = geo.lng; u.last_geo_src = geo.geo_src || "IP";
+            u.last_geo_acc = geo.geo_acc ?? null; u.last_maps_url = geo.maps_url;
+          }
           return { next: list, user: { username: u.username, expiry: u.expiry || "", market_access: normMarketAccess(u.market_access) } };
         }, `Login ${uname} [skip ci]`);
         if (mut.abort) return res.status(mut.status || 401).json({ ok: false, error: mut.error });
         if (!mut.ok) return res.status(500).json({ ok: false, error: mut.error });
         cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
         const info = mut.meta.user;
-        await recordUserActivity(info.username, "login", dev);
+        await recordUserActivity(info.username, "login", dev, geo);
         return res.status(200).json({
           ok: true, role: "user", username: info.username, expiry: info.expiry,
           market_access: info.market_access,
@@ -1867,7 +1958,7 @@ module.exports = async (req, res) => {
         const auth = await authenticateRequest(req, b);
         if (!auth.ok || auth.role !== "user") return res.status(200).json({ ok: false });
         const ev = String(b.event || "ping").toLowerCase() === "unload" ? "unload" : "ping";
-        await recordUserActivity(auth.username, ev, detectDevice(req.headers["user-agent"]));
+        await recordUserActivity(auth.username, ev, detectDevice(req.headers["user-agent"]), extractGeoLocation(req, b));
         return res.status(200).json({ ok: true });
       }
       if (b.action === "logout_user") {
@@ -1932,7 +2023,7 @@ module.exports = async (req, res) => {
 
       if (b.action === "test_admin_tg") {
         if (!ADMIN_TG_CHAT) return res.status(400).json({ ok: false, error: "ADMIN_TELEGRAM_CHAT_ID missing in Vercel Env." });
-        const sent = await sendAdminTelegram(`✅ *MoneyFlow v24.7 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
+        const sent = await sendAdminTelegram(`✅ *MoneyFlow Pro v24.9 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` } : sent);
       }
 
@@ -1977,6 +2068,14 @@ module.exports = async (req, res) => {
             newExpiry = addDaysToIso(baseIso, days);
             u.expiry = newExpiry; u.market_access = mAccess; u.active = true; u.is_trial = (reqObj.req_type === "TRIAL");
             u.phone = normPhone10(reqObj.phone || u.phone);
+            if (reqObj.full_name) u.full_name = reqObj.full_name;
+            if (reqObj.address) u.address = reqObj.address;
+            if (reqObj.pincode) u.pincode = reqObj.pincode;
+            if (reqObj.geo_loc) u.last_loc = reqObj.geo_loc;
+            if (reqObj.geo_lat != null && reqObj.geo_lng != null) {
+              u.last_lat = reqObj.geo_lat; u.last_lng = reqObj.geo_lng;
+              u.last_geo_src = reqObj.geo_src || "IP"; u.last_maps_url = reqObj.maps_url || `https://www.google.com/maps?q=${reqObj.geo_lat},${reqObj.geo_lng}`;
+            }
             if (!u.referral_code) u.referral_code = makeRefCode(u.username);
             if (reqObj.password_hash) u.password_hash = reqObj.password_hash;
             u.note = `Ph: ${u.phone} | Renewed ₹${reqObj.price}${reqObj.coupon_code ? ` (${reqObj.coupon_code})` : ""} | ${reqObj.utr}`;
@@ -1986,7 +2085,9 @@ module.exports = async (req, res) => {
             const ph = normPhone10(reqObj.phone);
             list.push({
               username: reqObj.username, password_hash: reqObj.password_hash, active: true, expiry: newExpiry,
-              market_access: mAccess, phone: ph, is_trial: (reqObj.req_type === "TRIAL"), active_sid: "",
+              market_access: mAccess, phone: ph, full_name: reqObj.full_name || "", address: reqObj.address || "", pincode: reqObj.pincode || "",
+              last_loc: reqObj.geo_loc || "", last_lat: reqObj.geo_lat ?? null, last_lng: reqObj.geo_lng ?? null, last_geo_src: reqObj.geo_src || "", last_geo_acc: reqObj.geo_acc ?? null, last_maps_url: reqObj.maps_url || "",
+              is_trial: (reqObj.req_type === "TRIAL"), active_sid: "",
               referral_code: makeRefCode(reqObj.username), referred_by: reqObj.referred_by || "",
               referral_count: 0, referral_bonus_days: refBonus,
               last_login_ist: "", last_device: "",
@@ -2094,6 +2195,7 @@ module.exports = async (req, res) => {
           special_trading_date: inc.special_trading_date !== undefined ? (/^\d{4}-\d{2}-\d{2}$/.test(String(inc.special_trading_date).trim()) ? String(inc.special_trading_date).trim() : "") : String(cur.special_trading_date || ""),
           special_trading_label: inc.special_trading_label !== undefined ? String(inc.special_trading_label).trim().slice(0, 60) : String(cur.special_trading_label || ""),
           data_source_pref: ["AUTO", "UPSTOX", "YAHOO"].includes(String(inc.data_source_pref).toUpperCase()) ? String(inc.data_source_pref).toUpperCase() : cur.data_source_pref,
+          geo_mode: ["GPS_IP", "IP_ONLY"].includes(String(inc.geo_mode || "").toUpperCase()) ? String(inc.geo_mode).toUpperCase() : (cur.geo_mode || "GPS_IP"),
           notice_enabled: inc.notice_enabled !== undefined ? Boolean(inc.notice_enabled) : Boolean(cur.notice_enabled),
           notice_text: inc.notice_text !== undefined ? String(inc.notice_text).trim().slice(0, 260) : String(cur.notice_text || ""),
           notice_type: ["INFO", "WARN", "ALERT"].includes(String(inc.notice_type || cur.notice_type || "INFO").toUpperCase()) ? String(inc.notice_type || cur.notice_type || "INFO").toUpperCase() : "INFO",
@@ -2130,7 +2232,15 @@ module.exports = async (req, res) => {
             const isOnline = Boolean(u.active_sid && act?.online && (nowMs - Number(act.last_seen_ts || 0)) < 6 * 60000);
             return {
               username: u.username, active: u.active !== false, expiry: u.expiry || "", expired: isUserExpired(u),
-              market_access: normMarketAccess(u.market_access), phone: u.phone || "", is_trial: Boolean(u.is_trial),
+              market_access: normMarketAccess(u.market_access), phone: u.phone || "",
+              full_name: u.full_name || "", address: u.address || "", pincode: u.pincode || "",
+              last_loc: act?.last_loc || u.last_loc || "",
+              last_lat: act?.last_lat ?? u.last_lat ?? null,
+              last_lng: act?.last_lng ?? u.last_lng ?? null,
+              last_geo_src: act?.last_geo_src || u.last_geo_src || "",
+              last_geo_acc: act?.last_geo_acc ?? u.last_geo_acc ?? null,
+              last_maps_url: act?.last_maps_url || u.last_maps_url || ((act?.last_lat ?? u.last_lat) != null && (act?.last_lng ?? u.last_lng) != null ? `https://www.google.com/maps?q=${act?.last_lat ?? u.last_lat},${act?.last_lng ?? u.last_lng}` : ""),
+              is_trial: Boolean(u.is_trial),
               referral_code: u.referral_code || makeRefCode(u.username), referral_count: Number(u.referral_count || 0),
               has_active_session: Boolean(u.active_sid), is_online: isOnline,
               last_login_ist: u.last_login_ist || "", last_device: act?.device || u.last_device || "",
@@ -2148,9 +2258,12 @@ module.exports = async (req, res) => {
         if (uname.length < 3) return res.status(400).json({ ok: false, error: "Username must be 3+ chars." });
         if (pw.length < 4) return res.status(400).json({ ok: false, error: "Password must be 4+ chars." });
         const ph = normPhone10(b.phone), ma = normMarketAccess(b.market_access);
+        const fullName = String(b.full_name || "").trim().slice(0, 80);
+        const address = String(b.address || "").trim().slice(0, 220);
+        const pincode = normPin6(b.pincode);
         const mut = await ghMutateJsonArray(USERS_FILE, list => {
           if (list.some(x => String(x.username).toLowerCase() === uname.toLowerCase())) return { abort: true, status: 400, error: "Username already exists." };
-          list.push({ username: uname, password_hash: hashPassword(pw), active: true, expiry, market_access: ma, phone: ph, is_trial: false, active_sid: "", last_login_ist: "", last_device: "", note: String(b.note || "").trim(), created_at: istNow().display });
+          list.push({ username: uname, password_hash: hashPassword(pw), active: true, expiry, market_access: ma, phone: ph, full_name: fullName, address, pincode, last_loc: "", last_lat: null, last_lng: null, last_geo_src: "", last_maps_url: "", is_trial: false, active_sid: "", last_login_ist: "", last_device: "", note: String(b.note || "").trim(), created_at: istNow().display });
           return { next: list };
         }, `Add user ${uname} [skip ci]`);
         if (mut.abort) return res.status(400).json({ ok: false, error: mut.error });
@@ -2171,6 +2284,9 @@ module.exports = async (req, res) => {
           if (typeof b.expiry === "string") u.expiry = b.expiry.trim();
           if (typeof b.note === "string") u.note = b.note.trim();
           if (typeof b.phone === "string") u.phone = normPhone10(b.phone);
+          if (typeof b.full_name === "string") u.full_name = b.full_name.trim().slice(0, 80);
+          if (typeof b.address === "string") u.address = b.address.trim().slice(0, 220);
+          if (typeof b.pincode === "string") u.pincode = normPin6(b.pincode);
           if (b.market_access !== undefined) u.market_access = normMarketAccess(b.market_access);
           if (b.new_password && String(b.new_password).trim().length >= 4) { u.password_hash = hashPassword(String(b.new_password).trim()); u.active_sid = ""; }
           return { next: list };
@@ -2274,7 +2390,7 @@ module.exports = async (req, res) => {
       if (b.action === "send_telegram") {
         const sigs = Array.isArray(b.signals) ? b.signals : [];
         if (!sigs.length) return res.status(400).json({ ok: false, error: "No signals." });
-        const lines = [`📤 *MoneyFlow v24.7 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
+        const lines = [`📤 *MoneyFlow Pro v24.9 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
         for (const s of sigs) {
           lines.push(`${s.Side === "BUY" ? "🟢" : "🔴"} *${escMd(s.Symbol)}* — *${escMd(s.Side)}* @ \`${s.Entry_Price_5EMA || s.Signal_Price || s.LTP}\` | SL: \`${s.SL}\` | TP1: \`${s.TP1}\``);
         }
@@ -2326,7 +2442,7 @@ module.exports = async (req, res) => {
         ]);
         const bundle = {
           exported_at_ist: istNow().display,
-          version: "24.7",
+          version: "24.9",
           portal_users: safeJsonParse(uGot.text, []),
           portal_config: safeJsonParse(cGot.text, {}),
           signup_requests: safeJsonParse(rGot.text, []),
@@ -2334,11 +2450,11 @@ module.exports = async (req, res) => {
           support_tickets: safeJsonParse(sGot.text, []),
           trade_journal_csv: jGot.text || ""
         };
-        const fname = `MoneyFlow3D_Backup_${istTodayIso()}.json`;
+        const fname = `MoneyFlowPro_Backup_${istTodayIso()}.json`;
         const sent = await sendAdminDocument(
           JSON.stringify(bundle, null, 2),
           fname,
-          `💾 MoneyFlow v24.7 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
+          `💾 MoneyFlow Pro v24.9 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
         );
         if (sent.ok) await appendAuditLog("MANUAL_BACKUP", fname, "Sent to Private Admin TG");
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `✅ Backup ${fname} sent to Private Admin Telegram!` } : sent);
@@ -2369,6 +2485,7 @@ module.exports = async (req, res) => {
           referral_bonus_days: cfg.referral_bonus_days || 5,
           tg_bot_username: TG_BOT_USERNAME,
           has_active_coupons: hasActiveCoupons,
+          geo_mode: cfg.geo_mode || "GPS_IP",
           verified_stats: verifiedStats
         });
       }
