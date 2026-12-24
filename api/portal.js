@@ -2787,7 +2787,7 @@ module.exports = async (req, res) => {
         if (!data) {
           return res.status(200).json({
             ready: false, holiday_info: getTodayHolidayInfo(cfg), config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
-            role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess, permissions: auth.role === "manager" ? auth.permissions : undefined, permissions: auth.role === "manager" ? auth.permissions : undefined,
+            role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess, permissions: auth.role === "manager" ? auth.permissions : undefined,
             tg_bot_username: isAdmin ? TG_BOT_USERNAME : undefined,
             admin_tg_separate: isAdmin ? Boolean(ADMIN_TG_CHAT && ADMIN_TG_CHAT !== TG_CHAT) : undefined,
             admin_tg_configured: isAdmin ? Boolean(ADMIN_TG_CHAT) : undefined,
@@ -2817,7 +2817,7 @@ module.exports = async (req, res) => {
         maybeTriggerDowntimeAlert(data, cfg);
         return res.status(200).json({
           ready: true, ...payload, holiday_info: getTodayHolidayInfo(cfg), data_ver: getPortalDataVer(payload), config: safeCfg, tv_signals: safeTv, tv_ver: tv.ver,
-          role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess,
+          role: auth.role, username: auth.username, expiry: auth.expiry || "", market_access: mAccess, permissions: auth.role === "manager" ? auth.permissions : undefined,
           referral_code: auth.referral_code || "", referral_count: auth.referral_count || 0, referral_bonus_days: auth.referral_bonus_days || 0,
           gemini_connected: isAdmin ? Boolean(GEMINI_API_KEY) : undefined,
           tg_bot_username: isAdmin ? TG_BOT_USERNAME : undefined,
