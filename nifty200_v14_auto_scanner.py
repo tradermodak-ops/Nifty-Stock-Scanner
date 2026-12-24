@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MoneyFlow 3D Portal v24.6 — Dual Directional Option Chain S/R (Broker Total OI + Intraday OI Change) + Global ADX/R-Vol
+MoneyFlow 3D Portal v24.7 — Intraday Cutoff & Auto Square-Off Guard + Option Chain Prev-Close Chg% + Dual S/R
 Upgrades in v22.7:
 - CLI synced with auto_scan.yml (`--mode scan_5m|scan_1h_nse`, `--force`)
 - Market-hours guard (skips off-hours runs; MCX evening runs skip NSE equity fetches)
@@ -50,7 +50,7 @@ except Exception:
     Fernet = None
 
 # ==================== CONSTANTS & PATHS ====================
-VERSION = "24.6"
+VERSION = "24.7"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TG_TOKEN         = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -415,8 +415,12 @@ def load_portal_config():
     cfg.setdefault("min_rvol", 1.5)
     cfg["nse_open"] = norm_hhmm(cfg.get("nse_open"), "09:15")
     cfg["nse_close"] = norm_hhmm(cfg.get("nse_close"), "15:30")
+    cfg["nse_no_new_entry"] = norm_hhmm(cfg.get("nse_no_new_entry"), "14:45")
+    cfg["nse_square_off"] = norm_hhmm(cfg.get("nse_square_off"), "15:15")
     cfg["mcx_open"] = norm_hhmm(cfg.get("mcx_open"), "09:00")
     cfg["mcx_close"] = norm_hhmm(cfg.get("mcx_close"), "23:55")
+    cfg["mcx_no_new_entry"] = norm_hhmm(cfg.get("mcx_no_new_entry"), "23:00")
+    cfg["mcx_square_off"] = norm_hhmm(cfg.get("mcx_square_off"), "23:25")
     cfg.setdefault("nse_tp1_rr", float(cfg.get("tp1_rr", 2.0)))
     cfg.setdefault("nse_early_be_rr", float(cfg.get("early_be_rr", 1.0)))
     cfg.setdefault("mcx_tp1_rr", 1.5)
@@ -1037,7 +1041,7 @@ def calc_supertrend(df, period=10, mult=3.0):
     return pd.Series(trend, index=df.index)
 
 # ==================== TRADE LIFECYCLE SIMULATOR (NO SAME-CANDLE FAKE EXIT) ====================
-def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr, ema10_exit_after_be):
+def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr, ema10_exit_after_be, square_off_hhmm=""):
     risk = abs(entry_price - sl_price)
     if risk <= 0:
         return None
@@ -1055,7 +1059,7 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
     eod_pnl = ""
     dist_tp1_before_sl = ""
 
-    for _, row in df_after.iterrows():
+    for bar_ts, row in df_after.iterrows():
         hi, lo, cl, e10 = float(row["High"]), float(row["Low"]), float(row["Close"]), float(row["EMA10"])
         fav = (hi - entry_price) if is_buy else (entry_price - lo)
         if fav > max_move:
@@ -1098,6 +1102,12 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
                     status = "TP 2 HIT" if tp2_hit else ("TP 1 HIT" if tp1_hit else ("EMA10 EXIT" if pnl > 0 else "BE EXIT"))
                     break
 
+        if square_off_hhmm and hasattr(bar_ts, "strftime") and bar_ts.strftime("%H:%M") >= square_off_hhmm:
+            pnl = (cl - entry_price) if is_buy else (entry_price - cl)
+            eod_pnl = round(pnl, 2)
+            status = "TP 2 HIT" if tp2_hit else ("TP 1 HIT" if tp1_hit else "EOD CLOSED")
+            break
+
     if eod_pnl == "" and not df_after.empty:
         last_cl = float(df_after.iloc[-1]["Close"])
         eod_pnl = round((last_cl - entry_price) if is_buy else (entry_price - last_cl), 2)
@@ -1123,6 +1133,8 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
     be_rr = float(strat_cfg.get("be_rr", cfg.get("mcx_early_be_rr" if is_mcx else "nse_early_be_rr", 1.0)))
     tp1_rr = float(cfg.get("mcx_tp1_rr" if is_mcx else "nse_tp1_rr", 2.0))
     ema10_exit = bool(strat_cfg.get("ema10_exit_after_be", True))
+    no_entry_hhmm = norm_hhmm(cfg.get("mcx_no_new_entry" if is_mcx else "nse_no_new_entry"), "23:00" if is_mcx else "14:45")
+    sq_off_hhmm = norm_hhmm(cfg.get("mcx_square_off" if is_mcx else "nse_square_off"), "23:25" if is_mcx else "15:15")
 
     n = len(today_df)
     i = start_pos
@@ -1190,7 +1202,10 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
 
         if trig_idx is not None:
             trig_ts = today_df.index[trig_idx]
-            sim = simulate_intraday_trade(today_df.iloc[trig_idx + 1:], side, entry_lvl, sl_lvl, tp1_rr, be_rr, ema10_exit)
+            if no_entry_hhmm and trig_ts.strftime("%H:%M") > no_entry_hhmm:
+                i = trig_idx + 1
+                continue
+            sim = simulate_intraday_trade(today_df.iloc[trig_idx + 1:], side, entry_lvl, sl_lvl, tp1_rr, be_rr, ema10_exit, square_off_hhmm=sq_off_hhmm)
             if sim:
                 if sim["Entry_Status"] == "SL HIT":
                     sl_count += 1
@@ -1207,6 +1222,9 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
         else:
             if retest_idx >= n - 2:
                 r_ts = today_df.index[retest_idx]
+                if no_entry_hhmm and r_ts.strftime("%H:%M") > no_entry_hhmm:
+                    i = retest_idx + 1
+                    continue
                 tp1 = entry_lvl + tp1_rr * risk if side == "BUY" else entry_lvl - tp1_rr * risk
                 tp2 = entry_lvl + (tp1_rr + 1.0) * risk if side == "BUY" else entry_lvl - (tp1_rr + 1.0) * risk
                 results.append({
@@ -1831,6 +1849,25 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
     ts_lbl = fmt_ist_short()
     mcx_opt_contracts = mcx_opt_contracts or {}
 
+    # Single batched quote call for all OC underlyings to capture exact Previous Day Close & % Change
+    spot_pc_map = {}
+    uniq_ukeys = sorted({uk for _, uk, _, _ in oc_targets if uk})
+    if uniq_ukeys:
+        qj_u, _ = http_get_json(
+            f"https://api.upstox.com/v2/market-quote/quotes?instrument_key={requests.utils.quote(','.join(uniq_ukeys), safe='')}",
+            headers=hdr, timeout=12, retries=2
+        )
+        if qj_u and isinstance(qj_u.get("data"), dict):
+            for it in qj_u["data"].values():
+                if not isinstance(it, dict) or not it.get("instrument_token"):
+                    continue
+                lp = float(it.get("last_price") or 0.0)
+                nc = it.get("net_change")
+                ohlc_c = float((it.get("ohlc") or {}).get("close") or 0.0)
+                pc = (lp - float(nc)) if (nc is not None and lp > 0) else ohlc_c
+                if pc > 0:
+                    spot_pc_map[it["instrument_token"]] = round(pc, 2)
+
     for disp, ukey, exp, is_mcx in oc_targets:
         if not ukey or not exp:
             continue
@@ -2020,6 +2057,8 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
             "spot_ikey": ukey,
             "expiry": exp,
             "spot": round(spot, 2),
+            "prev_close": spot_pc_map.get(ukey) or (prev_oc_bias or {}).get(disp, {}).get("prev_close"),
+            "chg_pct": round(((spot - float(spot_pc_map.get(ukey) or (prev_oc_bias or {}).get(disp, {}).get("prev_close"))) / float(spot_pc_map.get(ukey) or (prev_oc_bias or {}).get(disp, {}).get("prev_close"))) * 100.0, 2) if (spot > 0 and float(spot_pc_map.get(ukey) or (prev_oc_bias or {}).get(disp, {}).get("prev_close") or 0) > 0) else (prev_oc_bias or {}).get(disp, {}).get("chg_pct"),
             "atm_strike": atm_strike,
             "pcr": pcr,
             "total_pcr": pcr,
