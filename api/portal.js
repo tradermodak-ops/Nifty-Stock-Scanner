@@ -1,4 +1,4 @@
-// MoneyFlow Portal v24.5 — Global Min ADX (5M + 1D Swing) & Min R-Vol Filters + Full Broker Option Chain
+// MoneyFlow Portal v24.6 — Dual Directional Option Chain S/R (Broker Total OI + Intraday OI Change) + Global ADX/R-Vol
 // Upgrades in v22.7:
 //   - Dedicated `data` Branch Persistence (DATA_BRANCH="data") -> Zero Vercel rebuilds from auto-scans or user activity!
 //   - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
@@ -543,7 +543,7 @@ function decryptUpstoxVault(encStr) {
 
 // ==================== GITHUB PERSISTENCE (DATA BRANCH + SAFE 404 / 409 / >1MB RAW) ====================
 function ghHdr(extra = {}) {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.5", ...extra };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.6", ...extra };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -870,7 +870,7 @@ function maybeTriggerDowntimeAlert(data, cfg) {
     const ageMin = Math.floor((Date.now() - Number(data.updated_ms)) / 60000);
     if (ageMin >= 15) {
       lastDowntimeTgMs = Date.now();
-      sendAdminTelegram(`🚨 *MoneyFlow v24.5 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
+      sendAdminTelegram(`🚨 *MoneyFlow v24.6 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
     }
   } catch (e) {}
 }
@@ -1114,6 +1114,54 @@ function calcMaxPainJs(rows) {
   }
   return best;
 }
+function calcDualSrLevelsJs(rows, atmIdx, spot) {
+  if (!Array.isArray(rows) || !rows.length) {
+    return { supRow: null, resRow: null, intraSupRow: null, intraResRow: null, supPeakRow: null, resPeakRow: null };
+  }
+  const safeAtm = (atmIdx >= 0 && atmIdx < rows.length) ? atmIdx : Math.floor(rows.length / 2);
+  const srWin = rows.slice(Math.max(0, safeAtm - 10), Math.min(rows.length, safeAtm + 11));
+  const resPool = spot > 0 ? srWin.filter(r => Number(r.strike) >= spot) : srWin;
+  const supPool = spot > 0 ? srWin.filter(r => Number(r.strike) <= spot) : srWin;
+  const rP = resPool.length ? resPool : srWin;
+  const sP = supPool.length ? supPool : srWin;
+
+  // Method 1: Standard Broker Total OI (R >= spot, S <= spot)
+  let resRow = rP.reduce((a, b) => (Number(b.ce_oi || 0) > Number(a?.ce_oi ?? -1) ? b : a), rP[0]);
+  let supRow = sP.reduce((a, b) => (Number(b.pe_oi || 0) > Number(a?.pe_oi ?? -1) ? b : a), sP[0]);
+  if (resRow && supRow && resRow.strike === supRow.strike && spot > 0 && srWin.length >= 2) {
+    const strictSup = sP.filter(r => Number(r.strike) < spot);
+    const strictRes = rP.filter(r => Number(r.strike) > spot);
+    if (Number(resRow.ce_oi || 0) >= Number(supRow.pe_oi || 0) && strictSup.length) {
+      supRow = strictSup.reduce((a, b) => (Number(b.pe_oi || 0) > Number(a?.pe_oi ?? -1) ? b : a), strictSup[0]);
+    } else if (strictRes.length) {
+      resRow = strictRes.reduce((a, b) => (Number(b.ce_oi || 0) > Number(a?.ce_oi ?? -1) ? b : a), strictRes[0]);
+    }
+  }
+
+  // Method 2: Intraday OI Change / Today's Writing (R >= spot max +ce_chg, S <= spot max +pe_chg)
+  const posCe = rP.filter(r => Number(r.ce_chg || 0) > 0);
+  const posPe = sP.filter(r => Number(r.pe_chg || 0) > 0);
+  const cPool = posCe.length ? posCe : rP;
+  const pPool = posPe.length ? posPe : sP;
+  let intraResRow = cPool.reduce((a, b) => (Number(b.ce_chg || 0) > Number(a?.ce_chg ?? -Infinity) ? b : a), cPool[0]);
+  let intraSupRow = pPool.reduce((a, b) => (Number(b.pe_chg || 0) > Number(a?.pe_chg ?? -Infinity) ? b : a), pPool[0]);
+  if (intraResRow && intraSupRow && intraResRow.strike === intraSupRow.strike && spot > 0 && srWin.length >= 2) {
+    const strictSup = pPool.filter(r => Number(r.strike) < spot);
+    const strictRes = cPool.filter(r => Number(r.strike) > spot);
+    if (Number(intraResRow.ce_chg || 0) >= Number(intraSupRow.pe_chg || 0) && strictSup.length) {
+      intraSupRow = strictSup.reduce((a, b) => (Number(b.pe_chg || 0) > Number(a?.pe_chg ?? -Infinity) ? b : a), strictSup[0]);
+    } else if (strictRes.length) {
+      intraResRow = strictRes.reduce((a, b) => (Number(b.ce_chg || 0) > Number(a?.ce_chg ?? -Infinity) ? b : a), strictRes[0]);
+    }
+  }
+
+  // Unwinding trap peak check across ATM +-5 (catches ATM/ITM unwinding too)
+  const trapWin = rows.slice(Math.max(0, safeAtm - 5), Math.min(rows.length, safeAtm + 6));
+  const tW = trapWin.length ? trapWin : srWin;
+  const resPeakRow = tW.reduce((a, b) => (Number(b.ce_peak_oi || 0) > Number(a?.ce_peak_oi ?? -1) ? b : a), tW[0]);
+  const supPeakRow = tW.reduce((a, b) => (Number(b.pe_peak_oi || 0) > Number(a?.pe_peak_oi ?? -1) ? b : a), tW[0]);
+  return { supRow, resRow, intraSupRow, intraResRow, supPeakRow, resPeakRow };
+}
 async function fetchUpstoxOptionChainFull(ukey, exp, tok) {
   if (!ukey || !exp || !tok) return null;
   try {
@@ -1254,10 +1302,7 @@ async function fetchLiveOptionChains1m(tok, force = false) {
     const atmIvChgPct = (atmIv != null && openIv && openIv > 0) ? +(((atmIv - openIv) / openIv) * 100).toFixed(1) : (oc.atm_iv_chg_pct ?? null);
     const ivAlert = atmIvChgPct != null && atmIvChgPct >= 12 ? "IV_SPIKE" : (atmIvChgPct != null && atmIvChgPct <= -12 ? "IV_CRUSH" : "");
 
-    const supRow = win.reduce((a, b) => (b.pe_oi > (a?.pe_oi ?? -1) ? b : a), win[0]);
-    const resRow = win.reduce((a, b) => (b.ce_oi > (a?.ce_oi ?? -1) ? b : a), win[0]);
-    const resPeakRow = win.reduce((a, b) => (b.ce_peak_oi > (a?.ce_peak_oi ?? -1) ? b : a), win[0]);
-    const supPeakRow = win.reduce((a, b) => (b.pe_peak_oi > (a?.pe_peak_oi ?? -1) ? b : a), win[0]);
+    const { supRow, resRow, intraSupRow, intraResRow, supPeakRow, resPeakRow } = calcDualSrLevelsJs(parsed, atmIdx, spot);
     const callUnwind = Boolean(resPeakRow && resPeakRow.ce_peak_oi > 0 && resPeakRow.ce_fade_pct >= 15);
     const putUnwind  = Boolean(supPeakRow && supPeakRow.pe_peak_oi > 0 && supPeakRow.pe_fade_pct >= 15);
     let trapAlert = "", trapNote = "";
@@ -1279,6 +1324,8 @@ async function fetchLiveOptionChains1m(tok, force = false) {
       ce_oi_chg_total: Math.round(allCeChg), pe_oi_chg_total: Math.round(allPeChg), bias,
       support_strike: supRow?.strike ?? atmStrike, support_oi: supRow?.pe_oi ?? 0, support_open_oi: supRow?.pe_open_oi ?? 0, support_peak_oi: supRow?.pe_peak_oi ?? 0, support_fade_pct: supRow?.pe_fade_pct ?? 0,
       resistance_strike: resRow?.strike ?? atmStrike, resistance_oi: resRow?.ce_oi ?? 0, resistance_open_oi: resRow?.ce_open_oi ?? 0, resistance_peak_oi: resRow?.ce_peak_oi ?? 0, resistance_fade_pct: resRow?.ce_fade_pct ?? 0,
+      intraday_support_strike: intraSupRow?.strike ?? atmStrike, intraday_support_chg: intraSupRow?.pe_chg ?? 0, intraday_support_oi: intraSupRow?.pe_oi ?? 0,
+      intraday_resistance_strike: intraResRow?.strike ?? atmStrike, intraday_resistance_chg: intraResRow?.ce_chg ?? 0, intraday_resistance_oi: intraResRow?.ce_oi ?? 0,
       call_unwinding: callUnwind, put_unwinding: putUnwind, trap_alert: trapAlert, trap_note: trapNote, timestamp_ist: tsIst, strikes: parsed.filter((r, i) => r.ce_oi > 0 || r.pe_oi > 0 || r.ce_ltp > 0 || r.pe_ltp > 0 || Math.abs(i - atmIdx) <= 10)
     };
   }
@@ -1327,10 +1374,8 @@ async function fetchLiveOptionChains1m(tok, force = false) {
         for (const s of nextStrikes) { const d = Math.abs(s.strike - spot); if (d < bestDist) { bestDist = d; atmStrike = s.strike; } }
         nextStrikes.forEach(s => { s.is_atm = (s.strike === atmStrike); });
       }
-      const supRow = nextStrikes.reduce((a, b) => (b.pe_oi > (a?.pe_oi ?? -1) ? b : a), nextStrikes[0]);
-      const resRow = nextStrikes.reduce((a, b) => (b.ce_oi > (a?.ce_oi ?? -1) ? b : a), nextStrikes[0]);
-      const resPeakRow = nextStrikes.reduce((a, b) => (b.ce_peak_oi > (a?.ce_peak_oi ?? -1) ? b : a), nextStrikes[0]);
-      const supPeakRow = nextStrikes.reduce((a, b) => (b.pe_peak_oi > (a?.pe_peak_oi ?? -1) ? b : a), nextStrikes[0]);
+      const atmIdxFb = Math.max(0, nextStrikes.findIndex(s => s.is_atm));
+      const { supRow, resRow, intraSupRow, intraResRow, supPeakRow, resPeakRow } = calcDualSrLevelsJs(nextStrikes, atmIdxFb, spot);
       const callUnwind = Boolean(resPeakRow && resPeakRow.ce_peak_oi > 0 && resPeakRow.ce_fade_pct >= 15);
       const putUnwind  = Boolean(supPeakRow && supPeakRow.pe_peak_oi > 0 && supPeakRow.pe_fade_pct >= 15);
       let trapAlert = "", trapNote = "";
@@ -1353,6 +1398,8 @@ async function fetchLiveOptionChains1m(tok, force = false) {
         ce_oi_chg_total: Math.round(ceChgTot), pe_oi_chg_total: Math.round(peChgTot), bias,
         support_strike: supRow?.strike ?? atmStrike, support_oi: supRow?.pe_oi ?? 0, support_open_oi: supRow?.pe_open_oi ?? 0, support_peak_oi: supRow?.pe_peak_oi ?? 0, support_fade_pct: supRow?.pe_fade_pct ?? 0,
         resistance_strike: resRow?.strike ?? atmStrike, resistance_oi: resRow?.ce_oi ?? 0, resistance_open_oi: resRow?.ce_open_oi ?? 0, resistance_peak_oi: resRow?.ce_peak_oi ?? 0, resistance_fade_pct: resRow?.ce_fade_pct ?? 0,
+        intraday_support_strike: intraSupRow?.strike ?? atmStrike, intraday_support_chg: intraSupRow?.pe_chg ?? 0, intraday_support_oi: intraSupRow?.pe_oi ?? 0,
+        intraday_resistance_strike: intraResRow?.strike ?? atmStrike, intraday_resistance_chg: intraResRow?.ce_chg ?? 0, intraday_resistance_oi: intraResRow?.ce_oi ?? 0,
         call_unwinding: callUnwind, put_unwinding: putUnwind, trap_alert: trapAlert, trap_note: trapNote, timestamp_ist: tsIst, strikes: nextStrikes
       };
     }
@@ -1414,7 +1461,7 @@ function buildFallbackPostMortem(stats, lang) {
 async function runGeminiPostMortem(stats, aiBrain, lang) {
   if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
   const prompt = [
-    `Institutional risk coach auditing MoneyFlow v24.5 trade journal (${stats.market_scope}).`,
+    `Institutional risk coach auditing MoneyFlow v24.6 trade journal (${stats.market_scope}).`,
     lang === "EN" ? "Write concisely in English (max 300 words)." : "Write clearly in Bengali (বাংলা, max 320 words), keeping SL/TP1/ADX/RVOL/BE in English.",
     "Use 4 short markdown sections: ### 1. Top SL Causes, ### 2. Near-Miss & TP1 Audit, ### 3. Parameter Suggestions, ### 4. Next Session Rules.",
     JSON.stringify(stats), aiBrain ? JSON.stringify(aiBrain) : ""
@@ -1854,7 +1901,7 @@ module.exports = async (req, res) => {
 
       if (b.action === "test_admin_tg") {
         if (!ADMIN_TG_CHAT) return res.status(400).json({ ok: false, error: "ADMIN_TELEGRAM_CHAT_ID missing in Vercel Env." });
-        const sent = await sendAdminTelegram(`✅ *MoneyFlow v24.5 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
+        const sent = await sendAdminTelegram(`✅ *MoneyFlow v24.6 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` } : sent);
       }
 
@@ -2192,7 +2239,7 @@ module.exports = async (req, res) => {
       if (b.action === "send_telegram") {
         const sigs = Array.isArray(b.signals) ? b.signals : [];
         if (!sigs.length) return res.status(400).json({ ok: false, error: "No signals." });
-        const lines = [`📤 *MoneyFlow v24.5 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
+        const lines = [`📤 *MoneyFlow v24.6 Manual ${escMd(b.timeframe || "Active")} Signal*`, `🕒 ${istNow().display}`, "━━━━━━━━━━━━━━━━━━━━"];
         for (const s of sigs) {
           lines.push(`${s.Side === "BUY" ? "🟢" : "🔴"} *${escMd(s.Symbol)}* — *${escMd(s.Side)}* @ \`${s.Entry_Price_5EMA || s.Signal_Price || s.LTP}\` | SL: \`${s.SL}\` | TP1: \`${s.TP1}\``);
         }
@@ -2244,7 +2291,7 @@ module.exports = async (req, res) => {
         ]);
         const bundle = {
           exported_at_ist: istNow().display,
-          version: "24.5",
+          version: "24.6",
           portal_users: safeJsonParse(uGot.text, []),
           portal_config: safeJsonParse(cGot.text, {}),
           signup_requests: safeJsonParse(rGot.text, []),
@@ -2256,7 +2303,7 @@ module.exports = async (req, res) => {
         const sent = await sendAdminDocument(
           JSON.stringify(bundle, null, 2),
           fname,
-          `💾 MoneyFlow v24.5 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
+          `💾 MoneyFlow v24.6 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
         );
         if (sent.ok) await appendAuditLog("MANUAL_BACKUP", fname, "Sent to Private Admin TG");
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `✅ Backup ${fname} sent to Private Admin Telegram!` } : sent);
