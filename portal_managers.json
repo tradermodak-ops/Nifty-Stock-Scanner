@@ -1,0 +1,31 @@
+[
+  {
+    "username": "Barik",
+    "full_name": "Anupam Barik",
+    "phone": "9733655155",
+    "password_hash": "2a7642c340033912554bb2850a98b083:fdfbb5b5cca1e59060378b3c3800f4eacc369c6ae94d85bc31fb2b8ad8bfe2ba",
+    "active": true,
+    "expiry": "",
+    "permissions": {
+      "approve_requests": true,
+      "manage_users": true,
+      "delete_users": false,
+      "view_revenue": false,
+      "support_inbox": true,
+      "broadcast_notice": true,
+      "trigger_scan": false,
+      "view_journal": true,
+      "send_telegram": false
+    },
+    "active_sid": "",
+    "last_login_ist": "",
+    "last_device": "",
+    "last_loc": "",
+    "last_lat": null,
+    "last_lng": null,
+    "last_geo_src": "",
+    "last_maps_url": "",
+    "note": "",
+    "created_at": "24-Dec-2026 07:12 PM IST"
+  }
+]
