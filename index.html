@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>MoneyFlow Pro v24.13 — Market Terminal</title>
+  <title>MoneyFlow Pro v24.14 — Market Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -402,7 +402,7 @@
       .side-hover-zone,.side-edge-hint{display:none!important}.mob-nav{display:flex}.toast{bottom:78px;right:12px;left:12px;text-align:center}
     }
 
-    /* v24.13 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
+    /* v24.14 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
     .kv,.tkp,.oc-bstrike,td{font-variant-numeric:tabular-nums}
     .bar-toggle{display:inline-flex;gap:4px;background:rgba(2,6,23,.85);padding:3px;border-radius:9px;border:1px solid rgba(0,240,255,.28)}
     .bt-btn{border:none;background:transparent;color:#94a3b8;padding:4px 8px;border-radius:6px;font-size:.69rem;font-weight:800;cursor:pointer}
@@ -422,7 +422,7 @@
       .sig-cards.card-mode{display:grid}
     }
 
-    /* ==================== v24.13 PRO FEATURES CSS ==================== */
+    /* ==================== v24.14 PRO FEATURES CSS ==================== */
     .pulse-brief{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 13px;border-radius:13px;margin-bottom:11px;background:linear-gradient(90deg,rgba(14,165,233,.14),rgba(10,18,36,.92),rgba(16,185,129,.12));border:1px solid rgba(0,240,255,.35);font-size:.75rem;color:#e2e8f0;box-shadow:0 4px 0 #020617}
     .pulse-sep{color:rgba(148,163,184,.45);font-weight:900}
     .pb-chip{display:inline-flex;align-items:center;gap:4px;font-weight:700}
@@ -475,7 +475,7 @@
     body.pro-dark .ht{box-shadow:none!important}
     body.pro-dark .sidenav,body.pro-dark .mob-nav{background:#0f172a!important;border-color:#263246!important;backdrop-filter:none!important}
 
-    /* ==================== v24.13 HEADER DROPDOWN, SHIMMER, OFFLINE, EVENTS, TIME MATRIX ==================== */
+    /* ==================== v24.14 HEADER DROPDOWN, SHIMMER, OFFLINE, EVENTS, TIME MATRIX ==================== */
     .offline-bar{position:fixed;top:0;left:0;right:0;z-index:1300;background:linear-gradient(90deg,#be123c,#e11d48);color:#fff;text-align:center;font-size:.77rem;font-weight:800;padding:7px 12px;display:none;box-shadow:0 4px 16px rgba(225,29,72,.55)}
     .offline-bar.show{display:block}
     .tab-dd-wrap{position:relative;z-index:960;display:inline-flex;align-items:center}
@@ -505,7 +505,7 @@
     .div-pill.bu{background:rgba(0,255,157,.24);color:#a7f3d0;border:1px solid #00ff9d;box-shadow:0 0 10px rgba(0,255,157,.3)}
     .div-pill.be{background:rgba(255,56,100,.26);color:#fecdd3;border:1px solid #ff3864;box-shadow:0 0 10px rgba(255,56,100,.3)}
 
-    /* v24.13 UNIFIED BROKER-STYLE OPTION CHAIN (MOBILE + DESKTOP CLEAN) */
+    /* v24.14 UNIFIED BROKER-STYLE OPTION CHAIN (MOBILE + DESKTOP CLEAN) */
     .oc-topstrip{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;border-radius:13px 13px 0 0;background:rgba(6,12,28,.95);border:1px solid rgba(0,240,255,.28);border-bottom:none}
     .oc-side-lbl{font-size:.78rem;font-weight:900;letter-spacing:.03em;display:inline-flex;align-items:center;gap:5px}
     .oc-side-lbl.ce{color:#ff5c8a}.oc-side-lbl.pe{color:#00ff9d}
@@ -719,6 +719,13 @@
     body.light-theme [style*="background:rgba(2,6,23"]{background:#f8fafc!important;border-color:#cbd5e1!important;color:#0f172a!important}
     body.light-theme #adm-strats .cfg-grid[style*="background:rgba(2,6,23"]{background:#fffbeb!important;border-color:#f59e0b!important;color:#0f172a!important}
     body.light-theme .health-box[style*="rgba(0,240,255,.14)"]{background:#e0f2fe!important;border-color:#0284c7!important}
+    .mgr-perm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:7px;margin:8px 0 10px}
+    .mgr-perm-lbl{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:10px;background:rgba(2,6,23,.76);border:1px solid rgba(0,240,255,.24);font-size:.74rem;color:#e2e8f0;cursor:pointer}
+    .mgr-perm-lbl:hover{border-color:var(--cyan)}
+    .mgr-perm-lbl input{accent-color:#00ff9d}
+    body.light-theme .mgr-perm-lbl{background:#f8fafc!important;border-color:#cbd5e1!important;color:#0f172a!important}
+    body.light-theme .mgr-perm-lbl:hover{border-color:#0284c7!important}
+    .mgr-perm-tags{display:flex;flex-wrap:wrap;gap:4px;max-width:300px;white-space:normal}
   </style>
 </head>
 <body>
@@ -737,7 +744,7 @@
   </div>
 </div>
 
-<!-- ==================== 1-CLICK POSITION SIZE & RISK CALCULATOR MODAL (v24.13) ==================== -->
+<!-- ==================== 1-CLICK POSITION SIZE & RISK CALCULATOR MODAL (v24.14) ==================== -->
 <div id="calcModal" class="modal-bg" onclick="if(event.target===this) closeCalcModal()">
   <div class="modal-card wide-m">
     <div class="ct" style="margin-bottom:10px">
@@ -892,7 +899,7 @@
   </div>
 </div>
 
-<!-- ==================== IN-APP SUPPORT / BUG REPORT MODAL (v24.13) ==================== -->
+<!-- ==================== IN-APP SUPPORT / BUG REPORT MODAL (v24.14) ==================== -->
 <div id="supportModal" class="modal-bg" onclick="if(event.target===this) closeSupportModal()">
   <div class="modal-card">
     <div class="ct" style="margin-bottom:10px">
@@ -919,13 +926,29 @@
   </div>
 </div>
 
+<!-- ==================== MASTER ADMIN: EDIT MANAGER PERMISSIONS MODAL (v24.14) ==================== -->
+<div id="mgrPermModal" class="modal-bg" onclick="if(event.target===this) closeMgrPermModal()">
+  <div class="modal-card wide-m">
+    <div class="ct" style="margin-bottom:10px">
+      <span>🔧 Edit Manager Permissions — <b id="mpTitleUser" style="color:var(--cyan)">—</b></span>
+      <button class="ib" style="padding:3px 8px" onclick="closeMgrPermModal()">✕</button>
+    </div>
+    <div style="font-size:.73rem;color:var(--muted);margin-bottom:8px">Select exactly which features this Manager can access. Master-only sections (UPI, Plans, Coupons, Upstox Token, Strategies, Risk, Stealth AI, CSV Exports, Audit Log &amp; Backups) always remain locked.</div>
+    <div id="mpCheckGrid" class="mgr-perm-grid"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px">
+      <button class="ib" onclick="closeMgrPermModal()">Cancel</button>
+      <button id="btnSaveMgrPerms" class="btn btn-g" onclick="saveMgrPermsModal()">💾 Save Permissions</button>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== CYBER-3D LOGIN, SIGN-UP, FREE TRIAL & OTP ==================== -->
 <div id="loginScreen" class="login-wrap">
   <div class="login-brand-hd">
     <img src="/icon.svg" alt="MF" class="brand-logo" style="width:52px;height:52px;margin-bottom:6px"/>
     <h1>MONEYFLOW PRO</h1>
     <div class="login-subbar">
-      <span class="pill">v24.13</span>
+      <span class="pill">v24.14</span>
       <span>Market Analytics Terminal • Created by R.Modak</span>
       <span class="pill open">🔒 SECURE SSL TERMINAL</span>
       <button id="btnInstallAppLogin" class="btn btn-g" style="display:none;padding:4px 10px;font-size:.71rem" onclick="triggerPwaInstall()">📲 Install App</button>
@@ -1023,7 +1046,7 @@
 <!-- ==================== POST-LOGIN 3D MARKET HUB ==================== -->
 <div id="marketHub" class="hub-wrap" style="display:none">
   <div class="hub-topstrip">
-    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PRO v24.13</b></div>
+    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PRO v24.14</b></div>
     <div class="row"><span class="pill open">● LIVE 5s</span><span id="hubClock" class="clock-pill">🕒 --:--:-- IST</span><button id="hubThemeBtn" class="ib" style="padding:4px 9px;font-size:.71rem" onclick="toggleTheme()" title="Switch Theme">🌗 Auto</button><span class="pill">🔒 SESSION SECURE</span></div>
   </div>
 
@@ -1094,7 +1117,7 @@
     </div>
   </div>
 
-  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Pro v24.13 — Created by R.Modak, Chandrakona Town</div>
+  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Pro v24.14 — Created by R.Modak, Chandrakona Town</div>
 </div>
 
 <!-- ==================== AUTO-HIDE SIDE MENU ==================== -->
@@ -1122,7 +1145,7 @@
   <button id="btnInstallAppSn" class="btn btn-g" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();triggerPwaInstall()">📲 Install App</button>
   <button id="snChangePw" class="ib" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();openPwModal()">🔑 Change Password</button>
   <button id="snSwitchMkt" class="ib swm" style="display:none;justify-content:center;width:100%" onclick="openMarketHub()">🔄 Switch Market Hub</button>
-  <div class="sn-foot">MoneyFlow Pro v24.13 • Created by R.Modak</div>
+  <div class="sn-foot">MoneyFlow Pro v24.14 • Created by R.Modak</div>
 </aside>
 
 <!-- ==================== MOBILE BOTTOM BAR ==================== -->
@@ -1575,7 +1598,7 @@
   </section>
 
 
-  <!-- ==================== TAB 4B: SIGNAL HISTORY & ANALYTICS (v24.13) ==================== -->
+  <!-- ==================== TAB 4B: SIGNAL HISTORY & ANALYTICS (v24.14) ==================== -->
   <section id="tab-hist" class="tp">
     <div class="card">
       <div class="ct">
@@ -1661,52 +1684,56 @@
   <section id="tab-admin" class="tp">
     <div id="unmappedBox" style="display:none"></div>
 
-    <!-- BUTTON-BASED ADMIN NAVIGATION BAR -->
+    <!-- BUTTON-BASED ADMIN / MANAGER NAVIGATION BAR -->
     <div class="adm-nav" id="admNavBar">
       <button class="adm-tab on" data-adm="overview" onclick="swAdm('overview',this)"><span>📊 Overview &amp; Requests</span><span id="admPendBadge" class="sn-cnt" style="display:none;color:#00ff9d;border-color:#00ff9d">0</span></button>
       <button class="adm-tab" data-adm="users" onclick="swAdm('users',this)">👥 Users &amp; Online</button>
+      <button class="adm-tab" data-adm="managers" onclick="swAdm('managers',this)">👮 Managers</button>
+      <button class="adm-tab" data-adm="notice" style="display:none" onclick="swAdm('notice',this)">📢 Broadcast Notice</button>
       <button class="adm-tab" data-adm="strats" onclick="swAdm('strats',this)">🎯 Strategies (5M)</button>
       <button class="adm-tab" data-adm="trial" onclick="swAdm('trial',this)">🎁 Trial, OTP &amp; Coupons</button>
       <button class="adm-tab" data-adm="plans" onclick="swAdm('plans',this)">📦 Plans &amp; UPI</button>
       <button class="adm-tab" data-adm="global" onclick="swAdm('global',this)">🎛️ Risk, Notice &amp; Webhook</button>
       <button class="adm-tab" data-adm="ai" onclick="swAdm('ai',this)">🧠 Stealth AI &amp; Post-Mortem</button>
       <button class="adm-tab" data-adm="journal" onclick="swAdm('journal',this)">📓 Trade Journal</button>
-      <button class="adm-tab" data-adm="gov" onclick="swAdm('gov',this)"><span>🛡️ Audit, Support &amp; Backup</span><span id="admSupBadge" class="sn-cnt" style="display:none;color:#fbbf24;border-color:#fbbf24">0</span></button>
+      <button class="adm-tab" data-adm="gov" onclick="swAdm('gov',this)"><span id="admGovTabLbl">🛡️ Audit, Support &amp; Backup</span><span id="admSupBadge" class="sn-cnt" style="display:none;color:#fbbf24;border-color:#fbbf24">0</span></button>
     </div>
 
     <!-- ADMIN PANE 1: OVERVIEW, REVENUE, REQUESTS, TOKEN & JOURNAL DONUT -->
     <div id="adm-overview" class="adm-pane on">
-      <div class="card pay-card">
-        <div class="ct"><span>💼 Business &amp; Revenue Overview (Live)</span><button class="ib" onclick="refreshAdminDash()">🔄 Refresh Metrics</button></div>
+      <div id="admRevCard" class="card pay-card">
+        <div class="ct"><span id="admRevCardTitle">💼 Business &amp; Revenue Overview (Live)</span><button class="ib" onclick="refreshAdminDash()">🔄 Refresh Metrics</button></div>
         <div class="g4" style="margin-bottom:6px">
-          <div class="kpi"><div class="kl">💰 This Month Revenue</div><div id="revMonthVal" class="kv up">₹0</div><div id="revTotalSub" class="ks">Total All-Time: ₹0</div></div>
+          <div id="revMoneyKpi" class="kpi"><div class="kl">💰 This Month Revenue</div><div id="revMonthVal" class="kv up">₹0</div><div id="revTotalSub" class="ks">Total All-Time: ₹0</div></div>
           <div class="kpi"><div class="kl">👥 Active Users</div><div id="revActiveVal" class="kv" style="color:var(--cyan)">0</div><div id="revOnlineSub" class="ks">🟢 0 Online Now</div></div>
           <div class="kpi"><div class="kl">⏳ Expiring ≤ 7 Days</div><div id="revExpVal" class="kv nt">0</div><div class="ks">1-click WA reminders below</div></div>
-          <div class="kpi"><div class="kl">💳 Pending Requests</div><div id="revPendVal" class="kv" style="color:#e9d5ff">0</div><div class="ks">Paid &amp; Trial approvals</div></div>
+          <div id="revPendKpi" class="kpi"><div class="kl">💳 Pending Requests</div><div id="revPendVal" class="kv" style="color:#e9d5ff">0</div><div class="ks">Paid &amp; Trial approvals</div></div>
         </div>
         <div id="expSoonList" class="exp-soon-wrap"></div>
       </div>
 
-      <div class="card pay-card">
-        <div class="ct"><span>💳 Pending Payment &amp; Trial Requests <span id="pendReqBadge" class="pill open">0 Pending</span></span><div class="row"><button class="btn" style="padding:5px 9px;font-size:.72rem" onclick="expReqsCsv()">📥 Export Revenue CSV</button><button class="ib" onclick="loadSignupReqs()">🔄 Refresh</button></div></div>
+      <div id="admReqsCard" class="card pay-card">
+        <div class="ct"><span>💳 Pending Payment &amp; Trial Requests <span id="pendReqBadge" class="pill open">0 Pending</span></span><div class="row"><button id="btnExpReqsCsv" class="btn" style="padding:5px 9px;font-size:.72rem" onclick="expReqsCsv()">📥 Export Revenue CSV</button><button class="ib" onclick="loadSignupReqs()">🔄 Refresh</button></div></div>
         <div class="tw"><table><thead><tr><th>Status</th><th>Type</th><th>Username / Name</th><th>Phone</th><th>Address / Location</th><th>Plan</th><th>Days</th><th>Paid ₹</th><th>Coupon</th><th>UTR / Verify</th><th>Time</th><th>Actions</th></tr></thead><tbody id="reqsBody"></tbody></table></div>
       </div>
 
-      <div class="ag">
-        <div class="card" style="margin-bottom:0">
-          <div class="ct"><span>🔑 Upstox Token &amp; Live Scanner</span><button class="ib" style="padding:4px 8px;font-size:.69rem" onclick="loadScanStatus(true)">🔄 Scan Status</button></div>
-          <div id="tokInfo" style="font-size:.77rem;color:var(--muted);margin-bottom:8px">Checking...</div>
-          <textarea id="tokIn" class="ibx" rows="2" placeholder="Paste 1-year Upstox Analytics Token..."></textarea>
+      <div id="admOvBottomGrid" class="ag">
+        <div id="admTokScanCard" class="card" style="margin-bottom:0">
+          <div class="ct"><span id="admTokScanTitle">🔑 Upstox Token &amp; Live Scanner</span><button class="ib" style="padding:4px 8px;font-size:.69rem" onclick="loadScanStatus(true)">🔄 Scan Status</button></div>
+          <div id="admTokOnlyBox">
+            <div id="tokInfo" style="font-size:.77rem;color:var(--muted);margin-bottom:8px">Checking...</div>
+            <textarea id="tokIn" class="ibx" rows="2" placeholder="Paste 1-year Upstox Analytics Token..."></textarea>
+          </div>
           <div class="row" style="margin-top:9px">
-            <button class="btn btn-b" onclick="saveTok()">💾 Save Token</button>
+            <button id="btnSaveTok" class="btn btn-b" onclick="saveTok()">💾 Save Token</button>
             <button class="btn" onclick="trigScan('scan_5m',true)">⚡ Force 5M Scan</button>
             <button class="btn" onclick="trigScan('scan_1h_nse',true)">🚀 Force 1D Swing</button>
           </div>
           <div id="scanStatusBox" class="scan-box">Click 🔄 Scan Status to check GitHub Actions.</div>
           <div id="scanHealthBox" class="scan-box" style="margin-top:8px;display:none"></div>
         </div>
-        <div class="card" style="margin-bottom:0">
-          <div class="ct"><span>📊 Journal Analytics</span><div class="row"><button class="btn" onclick="loadJ()">🔄</button><button class="btn" onclick="swAdm('journal')">📓 Full Table</button><button class="btn" onclick="expJ()">📥 CSV</button><button class="btn btn-r" onclick="clrJ()">🗑️</button></div></div>
+        <div id="admJDonutCard" class="card" style="margin-bottom:0">
+          <div class="ct"><span>📊 Journal Analytics</span><div class="row"><button class="btn" onclick="loadJ()">🔄</button><button class="btn" onclick="swAdm('journal')">📓 Full Table</button><button id="btnJDonutCsv" class="btn" onclick="expJ()">📥 CSV</button><button id="btnJDonutClr" class="btn btn-r" onclick="clrJ()">🗑️</button></div></div>
           <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
             <div style="width:112px;height:112px"><canvas id="donut"></canvas></div>
             <div style="flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:7px">
@@ -1725,7 +1752,7 @@
     <!-- ADMIN PANE 2: USER ACCESS MANAGER -->
     <div id="adm-users" class="adm-pane">
       <div class="card">
-        <div class="ct"><span>👥 User Access Manager (Online • Last Seen • Duration • Reset PW • Auto-Kick • WA)</span><div class="row"><button class="btn" style="padding:5px 9px;font-size:.72rem" onclick="expUsersCsv()">📥 Export Users CSV</button><button class="ib" onclick="loadUsers()">🔄 Refresh Users</button></div></div>
+        <div class="ct"><span>👥 User Access Manager (Online • Last Seen • Duration • Reset PW • Auto-Kick • WA)</span><div class="row"><button id="btnExpUsersCsv" class="btn" style="padding:5px 9px;font-size:.72rem" onclick="expUsersCsv()">📥 Export Users CSV</button><button class="ib" onclick="loadUsers()">🔄 Refresh Users</button></div></div>
         <div class="cfg-grid" style="margin-bottom:10px">
           <div class="fld"><label>Username</label><input id="nuName" class="ibx" placeholder="trader01"/></div>
           <div class="fld"><label>Full Name</label><input id="nuFullName" class="ibx" placeholder="Full Name"/></div>
@@ -1741,6 +1768,45 @@
         <div class="tw"><table><thead><tr>
           <th>Username / Name</th><th>Status</th><th>Online / Last Seen</th><th>Address &amp; Live Location</th><th>Duration (Last / Today)</th><th>Access</th><th>Expiry</th><th>Note</th><th>Actions</th>
         </tr></thead><tbody id="usersBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ADMIN PANE 2B: MANAGER / SUB-ADMIN ACCESS CONTROL (MASTER ADMIN ONLY) -->
+    <div id="adm-managers" class="adm-pane">
+      <div class="card pay-card">
+        <div class="ct"><span>👮 Manager (Sub-Admin) Management — Role-Based Permissions</span><button class="ib" onclick="loadManagersList()">🔄 Refresh Managers</button></div>
+        <div style="font-size:.74rem;color:var(--muted);margin-bottom:10px;line-height:1.5">
+          • Managers log in seamlessly via standard <b>👤 Login</b> (Username + Password) with single-device session lock.<br/>
+          • Every Manager action is recorded in <b>Audit Log</b> with their name and sent live to your <b>Private Admin Telegram Channel</b>.<br/>
+          • <b>Master-Locked Forever:</b> UPI, Plans, Coupons, Upstox Token, Strategies, Risk Filters, Stealth AI, CSV Exports, Audit Log &amp; Backups.
+        </div>
+        <div class="cfg-grid" style="margin-bottom:8px">
+          <div class="fld"><label>Manager Username</label><input id="nmUser" class="ibx" placeholder="mgr_rahul"/></div>
+          <div class="fld"><label>Full Name</label><input id="nmFullName" class="ibx" placeholder="Rahul Roy"/></div>
+          <div class="fld"><label>Password</label><input id="nmPass" class="ibx" placeholder="Min 4 chars"/></div>
+          <div class="fld"><label>Phone (WhatsApp)</label><input id="nmPhone" class="ibx" placeholder="10-digit"/></div>
+          <div class="fld"><label>Expiry Date (Optional)</label><input id="nmExp" type="date" class="ibx"/></div>
+          <div class="fld"><label>Note</label><input id="nmNote" class="ibx" placeholder="Shift / role note"/></div>
+        </div>
+        <div style="font-size:.71rem;color:#7dd3fc;font-weight:800;margin-top:4px;text-transform:uppercase">Select Permissions for New Manager:</div>
+        <div id="nmPermGrid" class="mgr-perm-grid"></div>
+        <button id="btnAddMgr" class="btn btn-g" style="padding:9px 16px;margin-bottom:14px" onclick="addManager()">➕ Create Manager Account</button>
+
+        <div class="tw"><table><thead><tr>
+          <th>Manager</th><th>Status</th><th>Online / Last Seen</th><th>Allowed Permissions</th><th>Expiry</th><th>Note</th><th>Actions</th>
+        </tr></thead><tbody id="managersBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- MANAGER DEDICATED BROADCAST NOTICE PANE -->
+    <div id="adm-notice" class="adm-pane">
+      <div class="card">
+        <div class="ct"><span>📢 Broadcast Notice Banner (All Users)</span><button id="btnSaveMgrNotice" class="btn btn-g" onclick="saveNoticeOnly()">💾 Update Broadcast Notice</button></div>
+        <div class="chk-row">
+          <label><input id="mNotEn" type="checkbox"/><span><b>Show Broadcast Notice Banner to All Users</b></span></label>
+          <select id="mNotType" class="srch"><option value="INFO">ℹ️ Info (Blue)</option><option value="WARN">⚠️ Warning (Yellow)</option><option value="ALERT">🚨 Alert (Red)</option></select>
+        </div>
+        <input id="mNotTxt" class="ibx" placeholder="Notice message (e.g. Holiday alert / Update note)..."/>
       </div>
     </div>
 
@@ -1889,7 +1955,7 @@
     <!-- ADMIN PANE 8: FULL TRADE JOURNAL & SECTOR PERFORMANCE -->
     <div id="adm-journal" class="adm-pane">
       <div class="card">
-        <div class="ct"><span>🏆 Sector-Wise Journal Performance</span><div class="row"><button class="btn" onclick="loadJ()">🔄 Refresh</button><button class="btn" onclick="expJ()">📥 CSV</button></div></div>
+        <div class="ct"><span>🏆 Sector-Wise Journal Performance</span><div class="row"><button class="btn" onclick="loadJ()">🔄 Refresh</button><button id="btnJExpCsv" class="btn" onclick="expJ()">📥 CSV</button></div></div>
         <div class="tw"><table><thead><tr><th>Sector</th><th>Signals</th><th>Entered</th><th>TP Hit</th><th>SL Hit</th><th>Win %</th><th>Avg Max Move</th></tr></thead><tbody id="secPerfBody"></tbody></table></div>
       </div>
       <div class="card">
@@ -1951,9 +2017,9 @@
       </div>
     </div>
 
-    <!-- ADMIN PANE 9: AUDIT LOG, SUPPORT INBOX & MANUAL BACKUP (v24.13) -->
+    <!-- ADMIN PANE 9: AUDIT LOG, SUPPORT INBOX & MANUAL BACKUP (v24.14) -->
     <div id="adm-gov" class="adm-pane">
-      <div class="card pay-card">
+      <div id="admBackupCard" class="card pay-card">
         <div class="ct">
           <span>💾 Data Backup &amp; Watchdog Governance</span>
           <div class="row">
@@ -1962,31 +2028,47 @@
           </div>
         </div>
         <div style="font-size:.76rem;color:#cbd5e1;line-height:1.55">
-          • <b>Weekly Auto-Backup:</b> Scanner automatically zips Users, Config, Journal, Requests, Audit Log &amp; Support Tickets every Friday after 3:35 PM IST and sends to Private Admin Telegram.<br/>
+          • <b>Weekly Auto-Backup:</b> Scanner automatically zips Users, Managers, Config, Journal, Requests, Audit Log &amp; Support Tickets every Friday after 3:35 PM IST and sends to Private Admin Telegram.<br/>
           • <b>Automated Expiry Reminder &amp; Token/PAT Watchdog:</b> Runs daily after 8:45 AM IST. Scanner Downtime Alert fires if live market scan stalls &gt;15 mins.
         </div>
       </div>
 
-      <div class="card">
+      <div id="admSupportCard" class="card">
         <div class="ct"><span>🆘 In-App Support &amp; Bug Reports Inbox</span><button class="ib" onclick="loadSupportTickets()">🔄 Refresh</button></div>
         <div class="tw"><table><thead><tr><th>Status</th><th>ID</th><th>User</th><th>Category</th><th>Message</th><th>Created</th><th>Actions</th></tr></thead><tbody id="supInboxBody"></tbody></table></div>
       </div>
 
-      <div class="card">
-        <div class="ct"><span>📜 Admin Audit Log (Last 250 Actions)</span><button class="ib" onclick="loadAuditLog()">🔄 Refresh</button></div>
-        <div class="tw"><table><thead><tr><th>Time (IST)</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="auditLogBody"></tbody></table></div>
+      <div id="admAuditCard" class="card">
+        <div class="ct"><span>📜 Admin &amp; Manager Audit Log (Last 250 Actions)</span><button class="ib" onclick="loadAuditLog()">🔄 Refresh</button></div>
+        <div class="tw"><table><thead><tr><th>Time (IST)</th><th>By (Actor)</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="auditLogBody"></tbody></table></div>
       </div>
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Pro v24.13 — Created by R.Modak, Chandrakona Town • <span class="sl" onclick="openSupportModal()">🆘 Support / Report Bug</span></footer>
+  <footer class="foot">MoneyFlow Pro v24.14 — Created by R.Modak, Chandrakona Town • <span class="sl" onclick="openSupportModal()">🆘 Support / Report Bug</span></footer>
 </div>
 <div id="toast" class="toast"></div>
 <script>
 let sess = JSON.parse(sessionStorage.getItem("mf_sess16") || "null");
 let curMarket = sessionStorage.getItem("mf_mkt20") || "";
 let loginMode = "user", suType = "NEW", pubPlans = null, selPlanId = "", appliedCpn = null;
-let adminPlans = [], adminCoupons = [], adminStrats = {}, adminUsersCache = [], adminReqsCache = [];
+let adminPlans = [], adminCoupons = [], adminStrats = {}, adminUsersCache = [], adminReqsCache = [], adminManagersCache = [], editMgrTarget = "";
+const MGR_PERM_DEFS = [
+  { key: "approve_requests", label: "💳 Approve / Reject Requests", def: true },
+  { key: "manage_users",     label: "👥 Manage Users (Add/Edit/PW/Reset)", def: true },
+  { key: "delete_users",     label: "🗑️ Delete Users Permanently", def: false },
+  { key: "view_revenue",     label: "💰 View Revenue Stats (₹)", def: false },
+  { key: "support_inbox",    label: "🆘 Support Inbox (View/Resolve)", def: true },
+  { key: "broadcast_notice", label: "📢 Broadcast Notice Banner", def: true },
+  { key: "trigger_scan",     label: "⚡ Trigger Manual Scan & Status", def: false },
+  { key: "view_journal",     label: "📓 View Trade Journal (Read-Only)", def: false },
+  { key: "send_telegram",    label: "📤 Send Manual Telegram Signals", def: false }
+];
+const isMasterAdmin = () => sess?.role === "admin";
+const isManagerRole = () => sess?.role === "manager";
+const hasPerm = k => isMasterAdmin() || Boolean(isManagerRole() && sess?.permissions && sess.permissions[k]);
+const hasAnyMgrPanelPerm = () => isMasterAdmin() || (isManagerRole() && ["approve_requests","manage_users","view_revenue","support_inbox","broadcast_notice","trigger_scan","view_journal"].some(hasPerm));
+const canAccessAdminTab = () => isMasterAdmin() || hasAnyMgrPanelPerm();
 let P = null, Q = {}, PQ = {}, C = null, lastCfgVer = 0, lastTvVer = 0, lastDataVer = "", lastAutoSyncMs = 0, autoSyncing = false, admFormHydrated = false;
 let drillSec = null, drillMode = "SECTOR", lastTkSig = "", qLoaded = false, lastTickIst = "--";
 let J = [], H = [], barMode = (localStorage.getItem("mf_sec_sort241") || "pct") === "pct" ? "chg" : "flow", prevScanRunId = null, secChart = null, mfTrendChart = null, donut = null, histRChart = null, jRChart = null, curSecs = [], selectedOcSym = "", ocStrikeRange = Number(localStorage.getItem("mf_oc_rng243") ?? 0), ocShowGreeks = localStorage.getItem("mf_oc_grk243") === "1", ocCenteredSym = "", sideCloseTimer = null;
@@ -2131,7 +2213,7 @@ function renderScanHealth() {
   if (!el || sess?.role !== "admin") return;
   if (!P?.health) {
     el.style.display = "block";
-    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v24.13)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
+    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v24.14)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
     return;
   }
   const h = P.health;
@@ -2140,7 +2222,7 @@ function renderScanHealth() {
     ? `<div style="margin-top:7px;padding:6px 8px;border-radius:8px;background:rgba(244,63,94,.14);border:1px solid rgba(255,56,100,.4);color:#fecdd3;font-size:.69rem;word-break:break-word"><b>⚠️ Errors (${errs.length}):</b> ${errs.map(escHtml).join(" • ")}</div>`
     : `<div style="margin-top:6px;font-size:.69rem;color:#6ee7b7">✅ Zero scanner errors in last run</div>`;
   el.style.display = "block";
-  el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v${escHtml(h.version || "24.13")})</div>
+  el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v${escHtml(h.version || "24.14")})</div>
     <div class="health-grid">
       <div class="health-box">NSE Fetched<b>${Number(h.nse_eq_fetched || 0)}</b></div>
       <div class="health-box">Failed<b>${Number(h.nse_eq_failed || 0)}</b></div>
@@ -2195,7 +2277,7 @@ async function loadSignalHistory(force = false) {
     if (tb) tb.innerHTML = `<tr><td colspan="19" style="text-align:center;color:var(--red);padding:16px">Network error loading history.</td></tr>`;
   }
 }
-// ==================== SHARED P&L POINTS, NET R & R-CURVE ENGINE (v24.13) ====================
+// ==================== SHARED P&L POINTS, NET R & R-CURVE ENGINE (v24.14) ====================
 function calcPnlAnalytics(rows) {
   let netPts = 0, grossWinPts = 0, grossLossPts = 0, pnlCount = 0;
   let netR = 0, grossWinR = 0, grossLossR = 0, rCount = 0;
@@ -2340,7 +2422,7 @@ function setJChartMode(m) {
   renderJ();
 }
 
-// ==================== v24.13 DUAL THEME, BROKER LAUNCH, PROGRESS BAR & MODALS ====================
+// ==================== v24.14 DUAL THEME, BROKER LAUNCH, PROGRESS BAR & MODALS ====================
 function resolveDeviceTheme() {
   try {
     if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
@@ -2831,7 +2913,7 @@ function renderQuickSearch() {
 // ==================== 👤 MY ACCOUNT, PLAN & BROKER MODAL ====================
 function openAcctModal() {
   if (!sess) return;
-  const isAdm = sess.role === "admin";
+  const isAdm = isMasterAdmin(), isMgr = isManagerRole();
   const mAcc = getMarketAccess();
   let expHtml = `<span class="tag ga">∞ Admin Unlimited</span>`;
   if (!isAdm) {
@@ -2849,7 +2931,7 @@ function openAcctModal() {
   const refBonus = C?.referral_bonus_days || 5;
   const refLink = refCode ? `${location.origin}/?ref=${encodeURIComponent(refCode)}` : location.origin;
   const refMsg = `Join MoneyFlow Pro Terminal using my Referral Code ${refCode} and we both get +${refBonus} FREE bonus days! ${refLink}`;
-  const refBoxHtml = (!isAdm && C?.referral_enabled !== false && refCode) ? `
+  const refBoxHtml = (!isAdm && !isMgr && C?.referral_enabled !== false && refCode) ? `
       <div class="kpi" style="border-color:rgba(0,255,157,.45)">
         <div class="kl"><span>🎁 Refer &amp; Earn (+${refBonus} Free Days)</span><span>${Number(P?.referral_count || 0)} Joined</span></div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px">
@@ -2863,7 +2945,7 @@ function openAcctModal() {
       </div>` : "";
   acctBody.innerHTML = `
     <div style="display:grid;gap:11px">
-      <div class="kpi"><div class="kl">Logged-in Account</div><div class="kv" style="font-size:1.05rem">${isAdm ? "🔐 Administrator" : "👤 " + escHtml(sess.username)}</div><div class="ks">Market Access: <b>${mAcc}</b> • Theme: <b>${getThemeLabel(curThemePref)}</b></div></div>
+      <div class="kpi"><div class="kl">Logged-in Account</div><div class="kv" style="font-size:1.05rem">${isAdm ? "🔐 Master Admin" : (isMgr ? "👮 Manager: " + escHtml(sess.username) : "👤 " + escHtml(sess.username))}</div><div class="ks">Market Access: <b>${mAcc}</b> • Theme: <b>${getThemeLabel(curThemePref)}</b></div></div>
       <div class="kpi"><div class="kl">Subscription Validity</div><div style="margin-top:5px">${expHtml}</div></div>
       ${refBoxHtml}
       <div class="fld">
@@ -2881,8 +2963,8 @@ function openAcctModal() {
       </div>
       <div class="row" style="justify-content:space-between">
         ${!isAdm ? `<button class="btn btn-b" onclick="closeAcctModal();openPwModal()">🔑 Password</button>` : `<button class="btn btn-p" onclick="closeAcctModal();swTab('admin')">⚙️ Admin</button>`}
-        <button class="ib" onclick="closeAcctModal();openSupportModal()">🆘 Support</button>
-        ${!isAdm ? `<button class="btn btn-g" onclick="closeAcctModal();logout('');setLoginMode('signup');setSuType('RENEW');suUser.value='${safeJsArg(sess.username)}'">🔄 Renew</button>` : `<button class="ib" onclick="toggleTheme();openAcctModal()">🎨 Theme</button>`}
+        ${isMgr && canAccessAdminTab() ? `<button class="btn btn-p" onclick="closeAcctModal();swTab('admin')">👮 Manager</button>` : `<button class="ib" onclick="closeAcctModal();openSupportModal()">🆘 Support</button>`}
+        ${(!isAdm && !isMgr) ? `<button class="btn btn-g" onclick="closeAcctModal();logout('');setLoginMode('signup');setSuType('RENEW');suUser.value='${safeJsArg(sess.username)}'">🔄 Renew</button>` : `<button class="ib" onclick="toggleTheme();openAcctModal()">🎨 Theme</button>`}
       </div>
     </div>`;
   acctModal.classList.add("open");
@@ -2903,7 +2985,7 @@ function saveAlertPrefs() {
   try { localStorage.setItem("mf_alert_pref23", JSON.stringify(alertPrefs)); } catch (e) {}
 }
 
-// ==================== v24.13 LIVE 5s SECTOR % (VS PREV CLOSE), SORT TOGGLE & TOTAL PCR HELPERS ====================
+// ==================== v24.14 LIVE 5s SECTOR % (VS PREV CLOSE), SORT TOGGLE & TOTAL PCR HELPERS ====================
 function getLiveSectorChg(s) {
   const sec = s?.Sector || "";
   const idxSym = P?.sector_index_map?.[sec] || SECTOR_IDX_FALLBACK[sec] || "";
@@ -3302,7 +3384,7 @@ function exportPerfCardPng(src) {
 
   // Header
   ctx.fillStyle = "#00f0ff"; ctx.font = "800 34px Orbitron, Segoe UI, sans-serif";
-  ctx.fillText("MONEYFLOW PRO  v24.13", 54, 82);
+  ctx.fillText("MONEYFLOW PRO  v24.14", 54, 82);
   ctx.fillStyle = "#94a3b8"; ctx.font = "600 18px Segoe UI, sans-serif";
   ctx.fillText(scopeTitle, 54, 114);
   ctx.fillStyle = "#00ff9d"; ctx.font = "700 16px Segoe UI, sans-serif";
@@ -3375,7 +3457,7 @@ function expReqsCsv() {
     Created_IST: x.created_at, Reviewed_IST: x.reviewed_at || "", Approved_Expiry: x.approved_expiry || ""
   })));
 }
-// ==================== v24.13 DESKTOP TAB DROPDOWN, PWA, OFFLINE, SUPPORT, TIME MATRIX, TAKEN TRADES, ROTATION, EVENTS & GOVERNANCE ====================
+// ==================== v24.14 DESKTOP TAB DROPDOWN, PWA, OFFLINE, SUPPORT, TIME MATRIX, TAKEN TRADES, ROTATION, EVENTS & GOVERNANCE ====================
 function updateTabDropdown(activeTab) {
   if (window.curTabBadge) curTabBadge.textContent = getTabLabel(activeTab) + " ▾";
   const menu = document.getElementById("tabDdMenu");
@@ -3388,7 +3470,7 @@ function updateTabDropdown(activeTab) {
     { id: "oc",     lbl: "📐 Option Chain" },
     { id: "hist",   lbl: "📜 Signal History" }
   ];
-  if (sess?.role === "admin") tabs.push({ id: "admin", lbl: "⚙️ Admin & Journal" });
+  if (canAccessAdminTab()) tabs.push({ id: "admin", lbl: isMasterAdmin() ? "⚙️ Admin & Journal" : "👮 Manager Panel" });
   menu.innerHTML = tabs.map(t => `<button class="tab-dd-item ${t.id === activeTab ? "on" : ""}" onclick="swTab('${t.id}');document.getElementById('tabDdWrap')?.classList.remove('open')"><span>${t.lbl}</span>${t.id === activeTab ? "<span>●</span>" : ""}</button>`).join("");
 }
 
@@ -3584,7 +3666,7 @@ function sharePerfText(src, platform) {
   rows.forEach(r => { const st = String(r.Entry_Status || "").toUpperCase(); if (st.includes("TP") || st === "EMA10 EXIT") tp++; else if (st === "SL HIT") sl++; });
   const dec = tp + sl, wr = dec ? ((tp / dec) * 100).toFixed(1) : "0.0";
   const a = calcPnlAnalytics(rows);
-  const txt = `📊 *${label}*\n✅ Win Rate: *${wr}%* (${tp}W / ${sl}L)\n📐 Net R: *${a.netR >= 0 ? "+" : ""}${a.netR.toFixed(2)}R* | PF: *${a.rCount ? (a.pf >= 9.99 ? "MAX" : a.pf.toFixed(2)) : "—"}*\n🎯 Net Points: *${a.netPts >= 0 ? "+" : ""}${a.netPts.toFixed(1)} pts* (${rows.length} signals)\n_Paper Analytics • MoneyFlow Pro v24.13_`;
+  const txt = `📊 *${label}*\n✅ Win Rate: *${wr}%* (${tp}W / ${sl}L)\n📐 Net R: *${a.netR >= 0 ? "+" : ""}${a.netR.toFixed(2)}R* | PF: *${a.rCount ? (a.pf >= 9.99 ? "MAX" : a.pf.toFixed(2)) : "—"}*\n🎯 Net Points: *${a.netPts >= 0 ? "+" : ""}${a.netPts.toFixed(1)} pts* (${rows.length} signals)\n_Paper Analytics • MoneyFlow Pro v24.14_`;
   const url = platform === "wa"
     ? `https://wa.me/?text=${encodeURIComponent(txt)}`
     : `https://t.me/share/url?url=${encodeURIComponent(location.origin)}&text=${encodeURIComponent(txt)}`;
@@ -3628,26 +3710,37 @@ async function loadSupportTickets() {
       <td><span class="tag tv">${escHtml(t.category)}</span></td>
       <td style="white-space:normal;min-width:220px;max-width:360px">${escHtml(t.message)}</td>
       <td class="ts-col">${escHtml(t.created_at)}</td>
-      <td class="row"><button class="btn btn-g" style="padding:3px 7px;font-size:.69rem" onclick="resolveTicket('${t.id}',false)">${t.status === "OPEN" ? "✅ Resolve" : "↩ Reopen"}</button><button class="ib" style="padding:3px 6px;color:#fda4af" onclick="resolveTicket('${t.id}',true)">🗑️</button></td>
+      <td class="row"><button class="btn btn-g" style="padding:3px 7px;font-size:.69rem" onclick="resolveTicket('${t.id}',false)">${t.status === "OPEN" ? "✅ Resolve" : "↩ Reopen"}</button>${isMasterAdmin() ? `<button class="ib" style="padding:3px 6px;color:#fda4af" onclick="resolveTicket('${t.id}',true)">🗑️</button>` : ""}</td>
     </tr>`).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:14px">No support tickets yet.</td></tr>`;
   }
 }
 async function resolveTicket(tid, del) {
   await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "resolve_support_ticket", ticket_id: tid, delete: del }) });
-  loadSupportTickets(); loadAuditLog();
+  loadSupportTickets(); if (isMasterAdmin()) loadAuditLog();
 }
 async function loadAuditLog() {
+  if (!isMasterAdmin()) return;
   const { r, j } = await apiFetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "list_audit_log" }) });
   if (!r.ok || !j.ok || !window.auditLogBody) return;
   const logs = j.logs || [];
-  auditLogBody.innerHTML = logs.map(l => `<tr>
-    <td class="ts-col">${escHtml(l.at_ist)}</td>
-    <td><span class="tag gb">${escHtml(l.action)}</span></td>
-    <td><b>${escHtml(l.target || "—")}</b></td>
-    <td style="white-space:normal;max-width:380px">${escHtml(l.detail || "—")}</td>
-  </tr>`).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:14px">No audit logs recorded yet.</td></tr>`;
+  auditLogBody.innerHTML = logs.map(l => {
+    const actr = String(l.actor || "Admin");
+    const isMgrAct = actr.toLowerCase().startsWith("manager");
+    return `<tr>
+      <td class="ts-col">${escHtml(l.at_ist)}</td>
+      <td><span class="tag ${isMgrAct ? "tv" : "ga"}">${isMgrAct ? "👮 " : "🔐 "}${escHtml(actr)}</span></td>
+      <td><span class="tag gb">${escHtml(l.action)}</span></td>
+      <td><b>${escHtml(l.target || "—")}</b></td>
+      <td style="white-space:normal;max-width:360px">${escHtml(l.detail || "—")}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px">No audit logs recorded yet.</td></tr>`;
 }
-async function loadGovPanels() { await Promise.all([loadSupportTickets(), loadAuditLog()]); }
+async function loadGovPanels() {
+  const jobs = [];
+  if (hasPerm("support_inbox")) jobs.push(loadSupportTickets());
+  if (isMasterAdmin()) jobs.push(loadAuditLog());
+  await Promise.all(jobs);
+}
 async function triggerManualBackup() {
   btnBackupNow.disabled = true; btnBackupNow.textContent = "⏳ Backing up...";
   try {
@@ -4061,8 +4154,8 @@ function isMcxItem(it) {
   return /^(GOLD|GOLDM|CRUDEOIL|CRUDEOILM|NATURALGAS|NATGASMINI)(\s|\(|$|\d)/.test(sym);
 }
 function isMcxOc(k, v) { return String(v?.category||"").toUpperCase() === "MCX" || String(k||"").toUpperCase().includes("(MCX)"); }
-function getMarketAccess() { return sess?.role === "admin" ? "BOTH" : (sess?.market_access || "BOTH"); }
-function getTabLabel(n) { return n==="sector" ? (curMarket==="MCX"?"🛢️ MCX Dashboard":"💰 Smart Money Flow") : n==="movers" ? "🎯 Top Movers" : n==="active" ? "⚡ Active Signals" : n==="swing" ? "🚀 Swing Signal (1D)" : n==="oc" ? "📐 Option Chain" : n==="hist" ? "📜 Signal History" : "⚙️ Admin & Journal"; }
+function getMarketAccess() { return (sess?.role === "admin" || sess?.role === "manager") ? "BOTH" : (sess?.market_access || "BOTH"); }
+function getTabLabel(n) { return n==="sector" ? (curMarket==="MCX"?"🛢️ MCX Dashboard":"💰 Smart Money Flow") : n==="movers" ? "🎯 Top Movers" : n==="active" ? "⚡ Active Signals" : n==="swing" ? "🚀 Swing Signal (1D)" : n==="oc" ? "📐 Option Chain" : n==="hist" ? "📜 Signal History" : (isMasterAdmin() ? "⚙️ Admin & Journal" : "👮 Manager Panel"); }
 const toastMsg = (m, ms = 3500) => { toast.textContent = m; toast.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => toast.style.display = "none", ms); };
 const escHtml = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" })[m]);
 const waUrl = (ph, msg) => { let d = String(ph||"").replace(/\D/g,""); if (!d) return ""; if (d.length === 10) d = "91" + d; return `https://wa.me/${d}?text=${encodeURIComponent(msg)}`; };
@@ -4311,7 +4404,7 @@ function renderGeoCell(addr, pin, locLbl, lat, lng, src, mapsUrl, acc) {
 
 // --- USER HEARTBEAT (ONLINE / LAST SEEN / DURATION + SILENT GEO) ---
 async function sendUserHeartbeat(ev = "ping") {
-  if (!sess?.token || sess.role !== "user") return;
+  if (!sess?.token || (sess.role !== "user" && sess.role !== "manager")) return;
   let geo = {};
   if (ev === "unload") {
     geo = (cachedClientGeo.data && (Date.now() - cachedClientGeo.ts) < 600000) ? cachedClientGeo.data : {};
@@ -4401,17 +4494,113 @@ document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.ke
   else if (k === "t") toggleTheme();
 });
 
+function getFirstAllowedAdmPane() {
+  if (isMasterAdmin()) return "overview";
+  const order = ["overview", "users", "notice", "journal", "gov"];
+  for (const p of order) {
+    const b = document.querySelector(`.adm-tab[data-adm="${p}"]`);
+    if (b && b.style.display !== "none") return p;
+  }
+  return "overview";
+}
+function applyRoleUI() {
+  if (!sess) return;
+  const master = isMasterAdmin(), mgr = isManagerRole();
+  const canPanel = canAccessAdminTab();
+  const panelLbl = master ? "⚙️ Admin & Journal" : "👮 Manager Panel";
+  if (window.adminTabBtn) { adminTabBtn.style.display = canPanel ? "flex" : "none"; const sp = adminTabBtn.querySelector("span:first-child"); if (sp) sp.textContent = panelLbl; }
+  if (window.mobAdminBtn) { mobAdminBtn.style.display = canPanel ? "flex" : "none"; const sp = mobAdminBtn.querySelector("span:nth-child(2)"); if (sp) sp.textContent = master ? "Admin" : "Mgr"; }
+  if (window.wtAdminBtn) { wtAdminBtn.style.display = canPanel ? "inline-flex" : "none"; const sp = wtAdminBtn.querySelector("span:first-child"); if (sp) sp.textContent = panelLbl; }
+  if (window.hubAdminBtn) { hubAdminBtn.style.display = canPanel ? "inline-flex" : "none"; hubAdminBtn.textContent = panelLbl; }
+  if (window.btnActTg) btnActTg.style.display = hasPerm("send_telegram") ? "inline-flex" : "none";
+  if (window.btnSwgTg) btnSwgTg.style.display = hasPerm("send_telegram") ? "inline-flex" : "none";
+  if (window.btnClrTv) btnClrTv.style.display = master ? "inline-flex" : "none";
+  if (window.userPill) userPill.textContent = master ? "🔐 Admin" : (mgr ? `👮 ${sess.username}` : `👤 ${sess.username}`);
+
+  const showOv = master || hasPerm("approve_requests") || hasPerm("view_revenue") || hasPerm("trigger_scan") || hasPerm("view_journal");
+  const tabVis = {
+    overview: showOv,
+    users:    hasPerm("manage_users"),
+    managers: master,
+    notice:   mgr && hasPerm("broadcast_notice"),
+    strats:   master,
+    trial:    master,
+    plans:    master,
+    global:   master,
+    ai:       master,
+    journal:  hasPerm("view_journal"),
+    gov:      master || hasPerm("support_inbox")
+  };
+  for (const [k, vis] of Object.entries(tabVis)) {
+    const tb = document.querySelector(`.adm-tab[data-adm="${k}"]`);
+    if (tb) tb.style.display = vis ? "inline-flex" : "none";
+  }
+  if (window.admGovTabLbl) admGovTabLbl.textContent = master ? "🛡️ Audit, Support & Backup" : "🆘 Support Inbox";
+
+  // Sub-cards inside Overview
+  const showRevCard = master || hasPerm("view_revenue") || hasPerm("manage_users") || hasPerm("approve_requests");
+  if (window.admRevCard) admRevCard.style.display = showRevCard ? "block" : "none";
+  if (window.admRevCardTitle) admRevCardTitle.textContent = hasPerm("view_revenue") ? "💼 Business & Revenue Overview (Live)" : "📊 Active Users & Expiry Overview (Live)";
+  if (window.revMoneyKpi) revMoneyKpi.style.display = hasPerm("view_revenue") ? "block" : "none";
+  if (window.revPendKpi) revPendKpi.style.display = (hasPerm("approve_requests") || hasPerm("view_revenue")) ? "block" : "none";
+
+  const showReqsCard = hasPerm("approve_requests") || hasPerm("view_revenue");
+  if (window.admReqsCard) admReqsCard.style.display = showReqsCard ? "block" : "none";
+  if (window.btnExpReqsCsv) btnExpReqsCsv.style.display = master ? "inline-flex" : "none";
+
+  const showScanCard = master || hasPerm("trigger_scan");
+  const showJCard = master || hasPerm("view_journal");
+  if (window.admOvBottomGrid) admOvBottomGrid.style.display = (showScanCard || showJCard) ? "grid" : "none";
+  if (window.admTokScanCard) admTokScanCard.style.display = showScanCard ? "block" : "none";
+  if (window.admTokScanTitle) admTokScanTitle.textContent = master ? "🔑 Upstox Token & Live Scanner" : "⚡ Live Scanner Trigger & Status";
+  if (window.admTokOnlyBox) admTokOnlyBox.style.display = master ? "block" : "none";
+  if (window.btnSaveTok) btnSaveTok.style.display = master ? "inline-flex" : "none";
+  if (window.scanHealthBox && !master) scanHealthBox.style.display = "none";
+
+  if (window.admJDonutCard) admJDonutCard.style.display = showJCard ? "block" : "none";
+  if (window.btnJDonutCsv) btnJDonutCsv.style.display = master ? "inline-flex" : "none";
+  if (window.btnJDonutClr) btnJDonutClr.style.display = master ? "inline-flex" : "none";
+  if (window.btnJExpCsv) btnJExpCsv.style.display = master ? "inline-flex" : "none";
+  if (window.btnExpUsersCsv) btnExpUsersCsv.style.display = master ? "inline-flex" : "none";
+
+  // Sub-cards inside Governance
+  if (window.admBackupCard) admBackupCard.style.display = master ? "block" : "none";
+  if (window.admSupportCard) admSupportCard.style.display = hasPerm("support_inbox") ? "block" : "none";
+  if (window.admAuditCard) admAuditCard.style.display = master ? "block" : "none";
+
+  // Hydrate manager notice box from C
+  if (mgr && hasPerm("broadcast_notice") && C && window.mNotEn) {
+    mNotEn.checked = Boolean(C.notice_enabled);
+    mNotType.value = C.notice_type || "INFO";
+    mNotTxt.value = C.notice_text || "";
+  }
+}
 function swAdm(pane, btn) {
+  applyRoleUI();
+  let targetBtn = btn || document.querySelector(`.adm-tab[data-adm="${pane}"]`);
+  if (!targetBtn || targetBtn.style.display === "none") {
+    pane = getFirstAllowedAdmPane();
+    targetBtn = document.querySelector(`.adm-tab[data-adm="${pane}"]`);
+  }
   document.querySelectorAll(".adm-pane").forEach(el => el.classList.remove("on"));
   document.querySelectorAll(".adm-tab").forEach(el => el.classList.remove("on"));
   const target = document.getElementById("adm-" + pane);
   if (target) target.classList.add("on");
-  (btn || document.querySelector(`.adm-tab[data-adm="${pane}"]`))?.classList.add("on");
-  if (pane === "overview") { refreshAdminDash(); loadScanStatus(false); renderScanHealth(); if (!J.length) loadJ(); }
-  else if (pane === "users") loadUsers();
-  else if (pane === "journal") { if (!J.length) loadJ(); else renderJ(); setTimeout(() => jRChart?.resize(), 80); }
-  else if (pane === "ai") renderAiBrainPanel();
-  else if (pane === "trial") renderTgAdminStatus();
+  targetBtn?.classList.add("on");
+  if (pane === "overview") {
+    refreshAdminDash();
+    if (hasPerm("trigger_scan")) loadScanStatus(false);
+    if (isMasterAdmin()) renderScanHealth();
+    if (hasPerm("view_journal") && !J.length) loadJ();
+  }
+  else if (pane === "users") { if (hasPerm("manage_users")) loadUsers(); }
+  else if (pane === "managers") { if (isMasterAdmin()) { renderNewMgrPermGrid(); loadManagersList(); } }
+  else if (pane === "notice") {
+    if (C && window.mNotEn) { mNotEn.checked = Boolean(C.notice_enabled); mNotType.value = C.notice_type || "INFO"; mNotTxt.value = C.notice_text || ""; }
+  }
+  else if (pane === "journal") { if (hasPerm("view_journal")) { if (!J.length) loadJ(); else renderJ(); setTimeout(() => jRChart?.resize(), 80); } }
+  else if (pane === "ai") { if (isMasterAdmin()) renderAiBrainPanel(); }
+  else if (pane === "trial") { if (isMasterAdmin()) renderTgAdminStatus(); }
   else if (pane === "gov") loadGovPanels();
 }
 
@@ -4548,7 +4737,7 @@ async function doLogin() {
     const r = await fetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(p) });
     const j = await r.json();
     if (r.ok && j.ok) {
-      sess = { token:j.session_token, role:j.role, username:j.username, expiry:j.expiry||"", market_access:j.market_access||"BOTH" };
+      sess = { token:j.session_token, role:j.role, username:j.username, expiry:j.expiry||"", market_access:j.market_access||"BOTH", permissions:j.permissions||null };
       curMarket=""; lastDataVer=""; admFormHydrated=false; sessionStorage.removeItem("mf_mkt20"); sessionStorage.setItem("mf_sess16", JSON.stringify(sess));
       lPass.value=""; lPin.value=""; loginErr.textContent=""; afterLoginFlow();
     } else loginErr.textContent = j.error || "Login failed.";
@@ -4561,7 +4750,7 @@ async function logout(msg="", notify=true) {
   sideHoverZone.style.display="none"; sideEdgeHint.style.display="none"; mobNav.style.display="none";
   appWrap.style.display="none"; marketHub.style.display="none"; loginScreen.style.display="flex";
   if (msg) { loginErr.style.color="var(--red)"; loginErr.textContent=msg; }
-  if (notify && pt && pr==="user") fetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json",Authorization:`Bearer ${pt}`}, body:JSON.stringify({action:"logout_user"}) }).catch(()=>{});
+  if (notify && pt && (pr==="user" || pr==="manager")) fetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json",Authorization:`Bearer ${pt}`}, body:JSON.stringify({action:"logout_user"}) }).catch(()=>{});
 }
 async function apiFetch(url, opts={}) {
   if (!sess?.token) { logout("",false); throw new Error("No session"); }
@@ -4580,7 +4769,7 @@ function openMarketHub() {
   closeSideNav(); appWrap.style.display="none"; sideHoverZone.style.display="none"; sideEdgeHint.style.display="none"; mobNav.style.display="none";
   marketHub.style.display="flex"; const acc = getMarketAccess();
   hubWelcome.textContent=`Welcome, ${sess?.username||"Trader"} • Choose your dedicated market terminal`;
-  hubAdminBtn.style.display=sess?.role==="admin"?"inline-flex":"none";
+  hubAdminBtn.style.display=canAccessAdminTab()?"inline-flex":"none"; hubAdminBtn.textContent=isMasterAdmin()?"⚙️ Admin & Journal":"👮 Manager Panel";
   hubNseCard.classList.toggle("locked",acc==="MCX"); hubMcxCard.classList.toggle("locked",acc==="NSE");
   hubNseAct.textContent = acc==="MCX" ? "🔒 No Access" : "Enter NSE →";
   hubMcxAct.textContent = acc==="NSE" ? "🔒 No Access" : "Enter MCX →";
@@ -4593,7 +4782,7 @@ function selectMarket(m) {
   if (P) { renderAll(); pollQ(); } else loadData(false);
   if (document.getElementById("tab-hist")?.classList.contains("on")) loadSignalHistory(false);
 }
-function openAdminFromHub() { if (sess?.role!=="admin") return; if (!curMarket) curMarket="NSE"; enterWorkspace(); swTab("admin"); }
+function openAdminFromHub() { if (!canAccessAdminTab()) return; if (!curMarket) curMarket="NSE"; enterWorkspace(); swTab("admin"); }
 function enterWorkspace() {
   marketHub.style.display="none"; appWrap.style.display="block"; sideHoverZone.style.display="block"; sideEdgeHint.style.display="flex"; mobNav.style.display="";
   updateVoiceBtn(); updateNotifBtn(); tickLiveIstClock();
@@ -4606,10 +4795,8 @@ function enterWorkspace() {
   wtOvLbl.textContent=curMarket==="MCX"?"🛢️ MCX Dashboard":"💰 Dashboard";
   mobOvIco.textContent=curMarket==="MCX"?"🛢️":"💰"; mobOvLbl.textContent=curMarket==="MCX"?"MCX":"Flow";
   nseOverview.style.display=curMarket==="NSE"?"block":"none"; mcxOverview.style.display=curMarket==="MCX"?"block":"none";
-  adminTabBtn.style.display=isAdmin?"flex":"none"; mobAdminBtn.style.display=isAdmin?"flex":"none"; wtAdminBtn.style.display=isAdmin?"inline-flex":"none";
   statusStrip.style.display="none"; if (window.tokBadge) tokBadge.style.display=isAdmin?"inline-block":"none";
-  btnActTg.style.display=isAdmin?"inline-flex":"none"; btnSwgTg.style.display=isAdmin?"inline-flex":"none"; btnClrTv.style.display=isAdmin?"inline-flex":"none";
-  userPill.textContent=isAdmin?"🔐 Admin":`👤 ${sess.username}`; updateTabDropdown("sector");
+  applyRoleUI(); updateTabDropdown("sector");
   updBadges(); loadData(false);
 }
 
@@ -4679,7 +4866,7 @@ function renderUnmappedAlert() {
   const unm = Array.isArray(P.unmapped_others) ? P.unmapped_others : [];
   unmappedBox.style.display = "block";
   unmappedBox.innerHTML = !unm.length
-    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v24.13</span></div>`
+    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v24.14</span></div>`
     : `<div class="unmap-bar warn"><span>⚠️ <b>Unmapped F&amp;O Stocks (${unm.length}):</b> <code>${escHtml(unm.join(", "))}</code></span><span>Map in SECTOR_STOCKS</span></div>`;
   if (window.whUrlBox) whUrlBox.textContent = `${location.origin}/api/portal?action=tv_webhook&secret=YOUR_WEBHOOK_SECRET`;
 }
@@ -4776,7 +4963,8 @@ async function loadData(manual = false) {
   try {
     const { r, j } = await apiFetch(`/api/portal?action=data${manual ? "&force=1" : ""}&t=${Date.now()}`);
     if (!r.ok) return; P = j; if (window.shimmerWrap) shimmerWrap.style.display = "none";
-    if (j.expiry && sess.role==="user") sess.expiry = j.expiry;
+    if (j.expiry && (sess.role==="user" || sess.role==="manager")) sess.expiry = j.expiry;
+    if (j.permissions && sess.role==="manager") { sess.permissions = j.permissions; sessionStorage.setItem("mf_sess16", JSON.stringify(sess)); applyRoleUI(); }
     if (j.config) { C = j.config; lastCfgVer = C.config_version||1; populateAdminConfigForm(manual); renderBanners(); } else renderHolidayBanner();
     if (j.tv_ver != null) lastTvVer = j.tv_ver;
     if (j.data_ver != null) lastDataVer = String(j.data_ver);
@@ -4837,7 +5025,7 @@ async function pollQ() {
       (P.stock_flows||[]).filter(x => drillMode==="SECTOR" ? x.Sector===drillSec : (drillMode==="ADV" ? +x.Chg_Pct>0 : +x.Chg_Pct<0)).slice(0, 35).forEach(s=>syms.add(s.Symbol));
     }
   }
-  if (sess.role==="admin" && document.getElementById("tab-admin")?.classList.contains("on")) J.slice(0,30).forEach(r=>syms.add(r.Symbol));
+  if (hasPerm("view_journal") && document.getElementById("tab-admin")?.classList.contains("on")) J.slice(0,30).forEach(r=>syms.add(r.Symbol));
   const km=P?.instrument_keys||{}, mp=Array.from(syms).filter(Boolean).map(s=>`${s}::${km[s]||""}`).join(","); if (!mp) return;
   try {
     const { r, j } = await apiFetch(`/api/portal?action=quotes&map=${encodeURIComponent(mp)}&t=${Date.now()}`);
@@ -4861,7 +5049,7 @@ async function pollQ() {
       if (document.getElementById("tab-movers")?.classList.contains("on")) renderTopMovers();
       renderMarketPulse(); checkPriceAlerts(); if (watchModal.classList.contains("open")) renderWatchModal(); if (searchModal.classList.contains("open")) renderQuickSearch();
       renderActive(); renderSwing();
-      if (sess.role==="admin" && document.getElementById("adm-journal")?.classList.contains("on")) renderJ();
+      if (hasPerm("view_journal") && document.getElementById("adm-journal")?.classList.contains("on")) renderJ();
     }
   } catch (e) {}
 }
@@ -5452,7 +5640,7 @@ function renderSwing() {
 
 // --- ADMIN REVENUE, REQUESTS, USERS, TELEGRAM, AI & JOURNAL ---
 function renderRevenueDashboard() {
-  if (sess?.role !== "admin") return;
+  if (!canAccessAdminTab()) return;
   const todayIso = new Date(Date.now() + 5.5*3600000).toISOString().slice(0,10), curMonth = todayIso.slice(0,7);
   const todayMs = Date.parse(todayIso + "T00:00:00Z");
   let monthRev = 0, totalRev = 0, pendCnt = 0;
@@ -5485,7 +5673,13 @@ function renderRevenueDashboard() {
       }).join("")
     : `<span style="font-size:.73rem;color:var(--muted)">✅ No active accounts expiring in the next 7 days.</span>`;
 }
-async function refreshAdminDash() { await Promise.all([loadSignupReqs(), loadUsers()]); renderRevenueDashboard(); }
+async function refreshAdminDash() {
+  const jobs = [];
+  if (hasPerm("approve_requests") || hasPerm("view_revenue")) jobs.push(loadSignupReqs());
+  if (hasPerm("manage_users") || hasPerm("approve_requests") || hasPerm("view_revenue")) jobs.push(loadUsers());
+  await Promise.all(jobs);
+  renderRevenueDashboard();
+}
 
 async function setupTgWebhook() {
   btnSetupHook.disabled = true; tgActionMsg.textContent = "Activating Telegram OTP Webhook...";
@@ -5514,7 +5708,7 @@ async function saveGlobalConfig() {
     trial_enabled:gTrialEn.checked, trial_require_tg_otp:gTrialOtp.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
     ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:aPmLang.value
   };
-  toastMsg("Saving v24.13 config...");
+  toastMsg("Saving v24.14 config...");
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_config", config }) });
   if (r.ok && j.ok) { C=j.config; lastCfgVer=C.config_version; populateAdminConfigForm(true); renderBanners(); renderAll(); toastMsg("✅ Saved & synced globally!"); }
   else toastMsg("Error: " + (j.error||"Failed"));
@@ -5530,11 +5724,15 @@ async function loadSignupReqs() {
   reqsBody.innerHTML = reqs.map(x => {
     const msg = `Hi ${x.username}, your MoneyFlow Pro (${x.plan_name} - ${x.market_access}) is active! Portal: ${location.origin} | Valid till: ${x.approved_expiry||x.days+" days"}`;
     const wa = x.phone ? `<a class="ib wa" style="padding:4px 7px;font-size:.69rem" target="_blank" href="${waUrl(x.phone,msg)}">💬 WA</a>` : "";
-    const acts = x.status==="PENDING" ? `<button class="btn btn-g" style="padding:4px 8px;font-size:.7rem" onclick="approveReq('${x.id}')">✅</button><button class="btn btn-r" style="padding:4px 8px;font-size:.7rem" onclick="rejectReq('${x.id}')">❌</button>${wa}` : `${wa}<button class="ib" style="padding:3px 6px" onclick="delReq('${x.id}')">🗑️</button>`;
-    const cpnCell = x.coupon_code ? `<span class="tag buy">${escHtml(x.coupon_code)} (-₹${x.discount||0})</span>` : "—";
+    const canApp = hasPerm("approve_requests"), canDelR = isMasterAdmin();
+    const acts = x.status==="PENDING"
+      ? `${canApp ? `<button class="btn btn-g" style="padding:4px 8px;font-size:.7rem" onclick="approveReq('${x.id}')">✅</button><button class="btn btn-r" style="padding:4px 8px;font-size:.7rem" onclick="rejectReq('${x.id}')">❌</button>` : ""}${wa}`
+      : `${wa}${canDelR ? `<button class="ib" style="padding:3px 6px" onclick="delReq('${x.id}')">🗑️</button>` : ""}`;
+    const cpnCell = x.coupon_code ? `<span class="tag buy">${escHtml(x.coupon_code)}${x._rev_hidden ? "" : " (-₹" + (x.discount||0) + ")"}</span>` : "—";
+    const priceCell = x._rev_hidden ? `<span class="ts-col">🔒</span>` : `<b class="up">₹${x.price}</b>`;
     const utrCell = x.utr === "TG-OTP-VERIFIED" ? `<span class="tag ga">✅ TG OTP</span>` : `<code>${escHtml(x.utr)}</code>`;
     const geoCell = renderGeoCell(x.address, x.pincode, x.geo_loc, x.geo_lat, x.geo_lng, x.geo_src, x.maps_url, x.geo_acc);
-    return `<tr><td><span class="tag ${x.status==="PENDING"?"run":x.status==="APPROVED"?"buy":"slx"}">${x.status}</span></td><td><span class="tag ${x.req_type==="TRIAL"?"ga":x.req_type==="RENEW"?"gb":"tv"}">${x.req_type}</span></td><td><b>${escHtml(x.username)}</b>${x.full_name?`<div class="ts-col">${escHtml(x.full_name)}</div>`:""}</td><td>${escHtml(x.phone)}</td><td>${geoCell}</td><td>${escHtml(x.plan_name)}</td><td>${x.days}d</td><td><b class="up">₹${x.price}</b></td><td>${cpnCell}</td><td>${utrCell}</td><td class="ts-col">${x.created_at}</td><td class="row">${acts}</td></tr>`;
+    return `<tr><td><span class="tag ${x.status==="PENDING"?"run":x.status==="APPROVED"?"buy":"slx"}">${x.status}</span></td><td><span class="tag ${x.req_type==="TRIAL"?"ga":x.req_type==="RENEW"?"gb":"tv"}">${x.req_type}</span></td><td><b>${escHtml(x.username)}</b>${x.full_name?`<div class="ts-col">${escHtml(x.full_name)}</div>`:""}</td><td>${escHtml(x.phone)}</td><td>${geoCell}</td><td>${escHtml(x.plan_name)}</td><td>${x.days}d</td><td>${priceCell}</td><td>${cpnCell}</td><td>${utrCell}</td><td class="ts-col">${x.created_at}</td><td class="row">${acts}</td></tr>`;
   }).join("") || `<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:14px">No requests yet.</td></tr>`;
   renderRevenueDashboard();
 }
@@ -5563,7 +5761,7 @@ async function loadUsers() {
       <td><select class="srch" onchange="updUser('${un}',{market_access:this.value})"><option value="BOTH" ${ma==="BOTH"?"selected":""}>Both</option><option value="NSE" ${ma==="NSE"?"selected":""}>NSE</option><option value="MCX" ${ma==="MCX"?"selected":""}>MCX</option></select></td>
       <td><input type="date" class="srch" value="${u.expiry||""}" onchange="updUser('${un}',{expiry:this.value})"/></td>
       <td>${escHtml(u.note||"—")}</td>
-      <td class="row">${waBtn}<button class="ib" style="color:#a7f3d0" onclick="editUserProfile('${un}')" title="Edit Name, Address &amp; PIN">✏️</button><button class="ib" style="color:#7dd3fc" onclick="resetUserPw('${un}')" title="Reset Password">🔑</button><button class="ib" style="color:#fde68a" onclick="resetUserSess('${un}')" title="Reset Session">🔓</button><button class="ib" onclick="updUser('${un}',{active:${!u.active}})">${u.active?"Blk":"Unb"}</button><button class="ib" style="color:#fda4af" onclick="delUser('${un}')">Del</button></td>
+      <td class="row">${waBtn}<button class="ib" style="color:#a7f3d0" onclick="editUserProfile('${un}')" title="Edit Name, Address &amp; PIN">✏️</button><button class="ib" style="color:#7dd3fc" onclick="resetUserPw('${un}')" title="Reset Password">🔑</button><button class="ib" style="color:#fde68a" onclick="resetUserSess('${un}')" title="Reset Session">🔓</button><button class="ib" onclick="updUser('${un}',{active:${!u.active}})">${u.active?"Blk":"Unb"}</button>${hasPerm("delete_users") ? `<button class="ib" style="color:#fda4af" onclick="delUser('${un}')">Del</button>` : ""}</td>
     </tr>`;
   }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px">No users yet.</td></tr>`;
   renderRevenueDashboard();
@@ -5585,6 +5783,135 @@ async function editUserProfile(un) {
 }
 async function updUser(u, patch) { await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"update_user", username:u, ...patch }) }); loadUsers(); }
 async function delUser(u) { if (!confirm(`Delete ${u}?`)) return; await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"delete_user", username:u }) }); loadUsers(); }
+
+// ==================== 👮 MANAGER (SUB-ADMIN) MANAGEMENT & SAFE NOTICE ====================
+function renderPermCheckboxes(containerId, valsMap = null) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = MGR_PERM_DEFS.map(d => {
+    const chk = valsMap ? Boolean(valsMap[d.key]) : Boolean(d.def);
+    return `<label class="mgr-perm-lbl"><input type="checkbox" data-pkey="${d.key}" ${chk ? "checked" : ""}/><span>${d.label}</span></label>`;
+  }).join("");
+}
+function readPermCheckboxes(containerId) {
+  const out = {};
+  document.querySelectorAll(`#${containerId} input[data-pkey]`).forEach(cb => { out[cb.getAttribute("data-pkey")] = cb.checked; });
+  return out;
+}
+function renderNewMgrPermGrid() {
+  if (window.nmPermGrid && !nmPermGrid.children.length) renderPermCheckboxes("nmPermGrid", null);
+}
+async function loadManagersList() {
+  if (!isMasterAdmin()) return;
+  const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"list_managers" }) });
+  if (!r.ok || !j.ok || !window.managersBody) return;
+  adminManagersCache = j.managers || [];
+  const pLabels = Object.fromEntries(MGR_PERM_DEFS.map(d => [d.key, d.label.split(" ").slice(0, 3).join(" ")]));
+  managersBody.innerHTML = adminManagersCache.map(m => {
+    const un = safeJsArg(m.username);
+    const onlHtml = m.is_online
+      ? `<span class="tag buy">🟢 Online (${escHtml(m.last_device || "Web")})</span><div class="ts-col">Seen: ${escHtml(m.last_seen_ist || "Now")}</div>`
+      : `<span class="tag exp">⚪ Offline</span><div class="ts-col">${m.last_seen_ist ? "Last: " + escHtml(m.last_seen_ist) : "Never logged in"}</div>`;
+    const activePerms = MGR_PERM_DEFS.filter(d => m.permissions && m.permissions[d.key]);
+    const permTags = activePerms.length
+      ? activePerms.map(d => `<span class="tag gb" style="font-size:.6rem">${escHtml(pLabels[d.key] || d.key)}</span>`).join("")
+      : `<span class="tag slx" style="font-size:.6rem">No Permissions</span>`;
+    const locTxt = m.last_loc ? `<div class="ts-col">📍 ${escHtml(m.last_loc)}</div>` : "";
+    return `<tr>
+      <td><b>👮 ${escHtml(m.username)}</b>${m.full_name ? `<div class="ts-col">${escHtml(m.full_name)}</div>` : ""}${m.phone ? `<div class="ts-col">📱 ${escHtml(m.phone)}</div>` : ""}</td>
+      <td><span class="tag ${!m.active ? "slx" : m.expired ? "run" : "buy"}">${!m.active ? "Blocked" : m.expired ? "Expired" : "Active"}</span></td>
+      <td>${onlHtml}${locTxt}</td>
+      <td><div class="mgr-perm-tags">${permTags}</div></td>
+      <td><input type="date" class="srch" value="${m.expiry || ""}" onchange="updManager('${un}',{expiry:this.value})"/></td>
+      <td>${escHtml(m.note || "—")}</td>
+      <td class="row">
+        <button class="btn btn-b" style="padding:4px 8px;font-size:.69rem" onclick="openMgrPermModal('${un}')">🔧 Perms</button>
+        <button class="ib" style="color:#7dd3fc" onclick="resetMgrPw('${un}')" title="Reset Password">🔑</button>
+        <button class="ib" style="color:#fde68a" onclick="resetMgrSess('${un}')" title="Reset Session">🔓</button>
+        <button class="ib" onclick="updManager('${un}',{active:${!m.active}})">${m.active ? "Blk" : "Unb"}</button>
+        <button class="ib" style="color:#fda4af" onclick="delManager('${un}')">Del</button>
+      </td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px">No Manager accounts created yet. Create one above and pick their exact permissions.</td></tr>`;
+}
+async function addManager() {
+  if (!isMasterAdmin()) return;
+  const uname = (nmUser.value || "").trim(), pw = (nmPass.value || "").trim();
+  if (uname.length < 3) { toastMsg("Manager username must be 3+ chars."); return; }
+  if (pw.length < 4) { toastMsg("Password must be 4+ chars."); return; }
+  const perms = readPermCheckboxes("nmPermGrid");
+  btnAddMgr.disabled = true;
+  try {
+    const { r, j } = await apiFetch("/api/portal", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        action:"add_manager", username:uname, full_name:(nmFullName.value||"").trim(),
+        password:pw, phone:(nmPhone.value||"").trim(), expiry:(nmExp.value||"").trim(),
+        note:(nmNote.value||"").trim(), permissions:perms
+      })
+    });
+    if (r.ok && j.ok) {
+      nmUser.value = nmFullName.value = nmPass.value = nmPhone.value = nmExp.value = nmNote.value = "";
+      renderPermCheckboxes("nmPermGrid", null);
+      toastMsg(`✅ Manager "${uname}" created!`);
+      loadManagersList();
+    } else toastMsg(j.error || "Failed to create manager");
+  } finally { btnAddMgr.disabled = false; }
+}
+function openMgrPermModal(uname) {
+  const m = (adminManagersCache || []).find(x => x.username === uname);
+  if (!m) return;
+  editMgrTarget = m.username;
+  mpTitleUser.textContent = m.username;
+  renderPermCheckboxes("mpCheckGrid", m.permissions || {});
+  mgrPermModal.classList.add("open");
+}
+function closeMgrPermModal() { mgrPermModal.classList.remove("open"); }
+async function saveMgrPermsModal() {
+  if (!editMgrTarget) return;
+  btnSaveMgrPerms.disabled = true;
+  try {
+    const perms = readPermCheckboxes("mpCheckGrid");
+    const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"update_manager", username:editMgrTarget, permissions:perms }) });
+    if (r.ok && j.ok) { toastMsg(`✅ Permissions updated for ${editMgrTarget}!`); closeMgrPermModal(); loadManagersList(); }
+    else toastMsg(j.error || "Update failed");
+  } finally { btnSaveMgrPerms.disabled = false; }
+}
+async function updManager(u, patch) {
+  const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"update_manager", username:u, ...patch }) });
+  if (r.ok && j.ok) loadManagersList(); else toastMsg(j.error || "Failed");
+}
+async function resetMgrPw(u) {
+  const np = prompt(`Set new password for Manager ${u} (min 4 chars):`);
+  if (!np) return;
+  if (np.trim().length < 4) { toastMsg("Min 4 chars required."); return; }
+  await updManager(u, { new_password: np.trim() });
+  toastMsg(`🔑 Password reset for Manager ${u}!`);
+}
+async function resetMgrSess(u) {
+  const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"reset_manager_session", username:u }) });
+  if (r.ok && j.ok) { toastMsg(`Session cleared for Manager ${u}!`); loadManagersList(); }
+}
+async function delManager(u) {
+  if (!confirm(`Permanently delete Manager "${u}"?`)) return;
+  const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"delete_manager", username:u }) });
+  if (r.ok && j.ok) { toastMsg(`Deleted Manager ${u}`); loadManagersList(); }
+}
+async function saveNoticeOnly() {
+  if (!hasPerm("broadcast_notice")) { toastMsg("Permission denied."); return; }
+  btnSaveMgrNotice.disabled = true;
+  try {
+    const { r, j } = await apiFetch("/api/portal", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({ action:"save_notice", notice_enabled:mNotEn.checked, notice_type:mNotType.value, notice_text:(mNotTxt.value||"").trim() })
+    });
+    if (r.ok && j.ok) {
+      if (j.config) { C = j.config; lastCfgVer = C.config_version || Date.now(); }
+      renderBanners();
+      toastMsg("✅ Broadcast Notice updated!");
+    } else toastMsg(j.error || "Failed to update notice");
+  } finally { btnSaveMgrNotice.disabled = false; }
+}
 
 async function saveTok() {
   const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_upstox", upstox_token:tokIn.value.trim() }) });
@@ -5642,7 +5969,7 @@ async function sendPmTelegram() { await apiFetch("/api/portal",{ method:"POST", 
 async function loadJ() {
   const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"get_journal" }) });
   if (!r.ok||!j.ok) return; J=j.rows||[];
-  tokInfo.innerHTML = j.token_active ? `<span class="up">Upstox Active</span> • ${j.token_meta?.updated_at_ist||""} (${j.token_meta?.days_left??"?"}d left)` : `<span class="dn">Yahoo Fallback</span>`;
+  if (isMasterAdmin() && window.tokInfo && j.token_active !== undefined) tokInfo.innerHTML = j.token_active ? `<span class="up">Upstox Active</span> • ${j.token_meta?.updated_at_ist||""} (${j.token_meta?.days_left??"?"}d left)` : `<span class="dn">Yahoo Fallback</span>`;
   jfDate.innerHTML=`<option value="ALL">All Dates</option>`+[...new Set(J.map(x=>x.Date_IST).filter(Boolean))].sort((a,b)=>(parseDateIstMs(b)||0)-(parseDateIstMs(a)||0)).map(d=>`<option>${d}</option>`).join("");
   jfSec.innerHTML=`<option value="ALL">All Sectors</option>`+[...new Set(J.map(x=>x.Sector).filter(Boolean))].sort().map(s=>`<option>${s}</option>`).join("");
   renderJ();
@@ -5717,7 +6044,7 @@ function renderJ() {
     const cSlv = r.Initial_SL || r.SL || "";
     return `<tr>
       <td>${r.Date_IST}</td><td class="ts-col">${r.Candle_Time_IST}</td><td><b>${r.Timeframe}</b></td>
-      <td><button class="tag tag-btn ${tg==="Taken"?"ga":"gc"}" onclick="toggleTradeTag('${sid}','${tg}')">${tg}</button></td>
+      <td>${isMasterAdmin() ? `<button class="tag tag-btn ${tg==="Taken"?"ga":"gc"}" onclick="toggleTradeTag('${sid}','${tg}')">${tg}</button>` : `<span class="tag ${tg==="Taken"?"ga":"gc"}">${tg}</span>`}</td>
       <td>${gradeTag(r.Setup_Grade,r.Setup_Score)}</td><td>${sec}</td>
       <td>${starBtnHtml(r.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(r.Symbol)}','${safeJsArg(r.Type)}','${r.Timeframe==="1D"?"D":"5"}')">${escHtml(r.Symbol)}↗</span></td>
       <td><span class="tag ${r.Side==="BUY"?"buy":"sell"}">${r.Side}</span></td>
@@ -5789,7 +6116,7 @@ function dlCsv(fn, rows) { if (!rows.length) return; const c=Object.keys(rows[0]
 const expSigs = tf => dlCsv(`mf_${curMarket}_${tf}.csv`, tf==="Active"?getUnifiedActiveSignals():getMarketSwingSignals()), expJ = () => dlCsv("mf_journal.csv", filtJ());
 
 function swTab(n, btn) {
-  if (n==="admin" && sess?.role!=="admin") return;
+  if (n==="admin" && !canAccessAdminTab()) return;
   document.querySelectorAll(".tp").forEach(x=>x.classList.remove("on"));
   document.querySelectorAll(".snav-btn,.mob-btn,.wtab").forEach(x=>x.classList.remove("on"));
   document.getElementById("tab-"+n).classList.add("on");
@@ -5797,7 +6124,12 @@ function swTab(n, btn) {
   document.querySelector(`.mob-btn[data-tab="${n}"]`)?.classList.add("on");
   document.querySelector(`.wtab[data-tab="${n}"]`)?.classList.add("on");
   updateTabDropdown(n); closeSideNav();
-  if (n==="admin" && sess?.role==="admin") { populateAdminConfigForm(false); refreshAdminDash(); loadScanStatus(false); renderScanHealth(); if (!J.length) loadJ(); }
+  if (n==="admin" && canAccessAdminTab()) {
+    applyRoleUI();
+    if (isMasterAdmin()) populateAdminConfigForm(false);
+    const curAdmPane = document.querySelector(".adm-pane.on")?.id?.replace("adm-", "") || getFirstAllowedAdmPane();
+    swAdm(curAdmPane);
+  }
   if (n==="movers") { renderTopMovers(); pollQ(); }
   if (n==="oc") { ocCenteredSym = ""; renderOcControls(); setTimeout(() => { ocPcrChart?.resize(); scrollOcToSpot(false); }, 70); }
   if (n==="hist") { loadSignalHistory(false); setTimeout(() => histRChart?.resize(), 80); }
@@ -5807,7 +6139,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.13",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.14",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
@@ -5824,7 +6156,7 @@ setInterval(()=>{ if (sess?.token) { updBadges(); updateStaleBadge(); } }, 30000
 setInterval(()=>{ if (sess?.token && curMarket && (C?.live_5s_default !== false)) pollQ(); }, 5000);
 setInterval(()=>{ if (sess?.token && curMarket && !document.hidden && isMarketOpenNow(curMarket)) pollLiveOi(false); }, 60000);
 setInterval(()=>{ if (sess?.token) loadData(false); }, 60000);
-setInterval(()=>{ if (sess?.token && sess.role==="user" && !document.hidden) sendUserHeartbeat("ping"); }, 180000);
+setInterval(()=>{ if (sess?.token && (sess.role==="user" || sess.role==="manager") && !document.hidden) sendUserHeartbeat("ping"); }, 180000);
 
 // ==================== CLIENT-SIDE SOURCE & RIGHT-CLICK PROTECTION ====================
 (function () {
