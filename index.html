@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>MoneyFlow Pro v24.8 — Market Terminal</title>
+  <title>MoneyFlow Pro v24.9 — Market Terminal</title>
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
@@ -282,6 +282,10 @@
     .sr-open{position:absolute;top:-1px;bottom:-1px;width:2px;background:#fde047;z-index:3}
     .sr-intra-row{margin-top:6px;padding:4px 7px;border-radius:8px;background:rgba(2,6,23,.68);border:1px dashed rgba(0,240,255,.26);font-size:.67rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;color:#cbd5e1}
     .sr-intra-lbl{color:#7dd3fc;font-weight:800;letter-spacing:.02em}
+    .geo-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:7px;font-size:.66rem;font-weight:800;text-decoration:none;border:1px solid rgba(0,240,255,.4);background:rgba(14,165,233,.14);color:#7dd3fc;margin-top:3px}
+    .geo-pill:hover{border-color:#00f0ff;color:#fff;background:rgba(0,240,255,.26)}
+    .geo-pill.gps{border-color:rgba(0,255,157,.58);background:rgba(16,185,129,.18);color:#6ee7b7}
+    .addr-cell{white-space:normal;min-width:170px;max-width:250px;font-size:.72rem;line-height:1.38}
     .oc-chg-pill{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:6px;font-size:.66rem;font-weight:800;margin-left:4px;vertical-align:middle}
     .oc-chg-pill.bu{background:rgba(0,255,157,.16);color:#00ff9d;border:1px solid rgba(0,255,157,.45)}
     .oc-chg-pill.be{background:rgba(255,56,100,.18);color:#ff5c8a;border:1px solid rgba(255,56,100,.5)}
@@ -397,7 +401,7 @@
       .side-hover-zone,.side-edge-hint{display:none!important}.mob-nav{display:flex}.toast{bottom:78px;right:12px;left:12px;text-align:center}
     }
 
-    /* v24.8 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
+    /* v24.9 CRYSTAL-CLEAR 3D GLASS & MOBILE CARD VIEW */
     .kv,.tkp,.oc-bstrike,td{font-variant-numeric:tabular-nums}
     .bar-toggle{display:inline-flex;gap:4px;background:rgba(2,6,23,.85);padding:3px;border-radius:9px;border:1px solid rgba(0,240,255,.28)}
     .bt-btn{border:none;background:transparent;color:#94a3b8;padding:4px 8px;border-radius:6px;font-size:.69rem;font-weight:800;cursor:pointer}
@@ -417,7 +421,7 @@
       .sig-cards.card-mode{display:grid}
     }
 
-    /* ==================== v24.8 PRO FEATURES CSS ==================== */
+    /* ==================== v24.9 PRO FEATURES CSS ==================== */
     .pulse-brief{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 13px;border-radius:13px;margin-bottom:11px;background:linear-gradient(90deg,rgba(14,165,233,.14),rgba(10,18,36,.92),rgba(16,185,129,.12));border:1px solid rgba(0,240,255,.35);font-size:.75rem;color:#e2e8f0;box-shadow:0 4px 0 #020617}
     .pulse-sep{color:rgba(148,163,184,.45);font-weight:900}
     .pb-chip{display:inline-flex;align-items:center;gap:4px;font-weight:700}
@@ -470,7 +474,7 @@
     body.pro-dark .ht{box-shadow:none!important}
     body.pro-dark .sidenav,body.pro-dark .mob-nav{background:#0f172a!important;border-color:#263246!important;backdrop-filter:none!important}
 
-    /* ==================== v24.8 HEADER DROPDOWN, SHIMMER, OFFLINE, EVENTS, TIME MATRIX ==================== */
+    /* ==================== v24.9 HEADER DROPDOWN, SHIMMER, OFFLINE, EVENTS, TIME MATRIX ==================== */
     .offline-bar{position:fixed;top:0;left:0;right:0;z-index:1300;background:linear-gradient(90deg,#be123c,#e11d48);color:#fff;text-align:center;font-size:.77rem;font-weight:800;padding:7px 12px;display:none;box-shadow:0 4px 16px rgba(225,29,72,.55)}
     .offline-bar.show{display:block}
     .tab-dd-wrap{position:relative;display:inline-flex;align-items:center}
@@ -500,7 +504,7 @@
     .div-pill.bu{background:rgba(0,255,157,.24);color:#a7f3d0;border:1px solid #00ff9d;box-shadow:0 0 10px rgba(0,255,157,.3)}
     .div-pill.be{background:rgba(255,56,100,.26);color:#fecdd3;border:1px solid #ff3864;box-shadow:0 0 10px rgba(255,56,100,.3)}
 
-    /* v24.8 UNIFIED BROKER-STYLE OPTION CHAIN (MOBILE + DESKTOP CLEAN) */
+    /* v24.9 UNIFIED BROKER-STYLE OPTION CHAIN (MOBILE + DESKTOP CLEAN) */
     .oc-topstrip{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;border-radius:13px 13px 0 0;background:rgba(6,12,28,.95);border:1px solid rgba(0,240,255,.28);border-bottom:none}
     .oc-side-lbl{font-size:.78rem;font-weight:900;letter-spacing:.03em;display:inline-flex;align-items:center;gap:5px}
     .oc-side-lbl.ce{color:#ff5c8a}.oc-side-lbl.pe{color:#00ff9d}
@@ -663,6 +667,8 @@
     body.light-theme .oc-card b[style*="#fff"],body.light-theme .calc-box b{color:#0f172a!important}
     body.light-theme .sr-intra-row{background:#f8fafc!important;border-color:#cbd5e1!important;color:#334155!important}
     body.light-theme .sr-intra-lbl{color:#0284c7!important}
+    body.light-theme .geo-pill{background:#e0f2fe;border-color:#7dd3fc;color:#0369a1}
+    body.light-theme .geo-pill.gps{background:#dcfce7;border-color:#86efac;color:#166534}
     body.light-theme .oc-chg-pill.bu{background:#dcfce7;color:#166534;border-color:#86efac}
     body.light-theme .oc-chg-pill.be{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
     body.light-theme .oc-picker-bar{background:#f8fafc!important;border-color:#cbd5e1!important;color:#0f172a!important}
@@ -696,7 +702,7 @@
   </div>
 </div>
 
-<!-- ==================== 1-CLICK POSITION SIZE & RISK CALCULATOR MODAL (v24.8) ==================== -->
+<!-- ==================== 1-CLICK POSITION SIZE & RISK CALCULATOR MODAL (v24.9) ==================== -->
 <div id="calcModal" class="modal-bg" onclick="if(event.target===this) closeCalcModal()">
   <div class="modal-card wide-m">
     <div class="ct" style="margin-bottom:10px">
@@ -851,7 +857,7 @@
   </div>
 </div>
 
-<!-- ==================== IN-APP SUPPORT / BUG REPORT MODAL (v24.8) ==================== -->
+<!-- ==================== IN-APP SUPPORT / BUG REPORT MODAL (v24.9) ==================== -->
 <div id="supportModal" class="modal-bg" onclick="if(event.target===this) closeSupportModal()">
   <div class="modal-card">
     <div class="ct" style="margin-bottom:10px">
@@ -884,7 +890,7 @@
     <img src="/icon.svg" alt="MF" class="brand-logo" style="width:52px;height:52px;margin-bottom:6px"/>
     <h1>MONEYFLOW PRO</h1>
     <div class="login-subbar">
-      <span class="pill">v24.8</span>
+      <span class="pill">v24.9</span>
       <span>Market Analytics Terminal • Created by R.Modak</span>
       <span class="pill open">🔒 SECURE SSL TERMINAL</span>
       <button id="btnInstallAppLogin" class="btn btn-g" style="display:none;padding:4px 10px;font-size:.71rem" onclick="triggerPwaInstall()">📲 Install App</button>
@@ -962,13 +968,16 @@
 
         <div style="font-size:.71rem;color:#7dd3fc;font-weight:800;text-align:left;letter-spacing:.05em;margin:8px 0 6px">STEP 2: ACCOUNT &amp; VERIFICATION DETAILS</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px">
+          <input id="suFullName" class="ibx" placeholder="Full Name (e.g. Amit Das)" autocomplete="name"/>
           <input id="suUser" class="ibx" placeholder="Desired Username (no spaces)"/>
           <input id="suPass" type="password" class="ibx" placeholder="Create Password (min 4 chars)"/>
-          <input id="suPhone" class="ibx" placeholder="WhatsApp / Mobile (10 digits)"/>
+          <input id="suPhone" class="ibx" placeholder="WhatsApp / Mobile (10 digits)" inputmode="numeric"/>
+          <input id="suPin" class="ibx" placeholder="6-Digit PIN Code" maxlength="6" inputmode="numeric"/>
           <input id="suUtr" class="ibx" placeholder="12-Digit UPI UTR / Ref No."/>
           <input id="suRef" class="ibx" style="display:none;text-transform:uppercase" placeholder="🎁 Referral Code (Optional)"/>
         </div>
-        <label class="disc-lbl"><input id="suDisc" type="checkbox" style="margin-top:2px"/><span>I understand MoneyFlow Pro is an <b>educational market analytics &amp; technical scanner software</b>, not SEBI-registered investment advice.</span></label>
+        <input id="suAddr" class="ibx" style="margin-top:8px" placeholder="Full Address (Vill/Street, City, District, State)"/>
+        <label class="disc-lbl"><input id="suDisc" type="checkbox" style="margin-top:2px"/><span>I understand MoneyFlow Pro is an <b>educational market analytics &amp; technical scanner software</b>, not SEBI-registered investment advice, and consent to location/device verification for single-device account security.</span></label>
         <button id="btnSubmitSu" class="btn btn-g su-cta" onclick="submitSignup()">✅ Submit Payment &amp; Request Access →</button>
       </div>
     </div>
@@ -979,7 +988,7 @@
 <!-- ==================== POST-LOGIN 3D MARKET HUB ==================== -->
 <div id="marketHub" class="hub-wrap" style="display:none">
   <div class="hub-topstrip">
-    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PRO v24.8</b></div>
+    <div class="row"><img src="/icon.svg" alt="" style="width:24px;height:24px;border-radius:6px"/><b style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:.05em">MONEYFLOW PRO v24.9</b></div>
     <div class="row"><span class="pill open">● LIVE 5s</span><span id="hubClock" class="clock-pill">🕒 --:--:-- IST</span><button id="hubThemeBtn" class="ib" style="padding:4px 9px;font-size:.71rem" onclick="toggleTheme()" title="Switch Theme">🌗 Auto</button><span class="pill">🔒 SESSION SECURE</span></div>
   </div>
 
@@ -1050,7 +1059,7 @@
     </div>
   </div>
 
-  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Pro v24.8 — Created by R.Modak, Chandrakona Town</div>
+  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Pro v24.9 — Created by R.Modak, Chandrakona Town</div>
 </div>
 
 <!-- ==================== AUTO-HIDE SIDE MENU ==================== -->
@@ -1078,7 +1087,7 @@
   <button id="btnInstallAppSn" class="btn btn-g" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();triggerPwaInstall()">📲 Install App</button>
   <button id="snChangePw" class="ib" style="display:none;justify-content:center;width:100%" onclick="closeSideNav();openPwModal()">🔑 Change Password</button>
   <button id="snSwitchMkt" class="ib swm" style="display:none;justify-content:center;width:100%" onclick="openMarketHub()">🔄 Switch Market Hub</button>
-  <div class="sn-foot">MoneyFlow Pro v24.8 • Created by R.Modak</div>
+  <div class="sn-foot">MoneyFlow Pro v24.9 • Created by R.Modak</div>
 </aside>
 
 <!-- ==================== MOBILE BOTTOM BAR ==================== -->
@@ -1531,7 +1540,7 @@
   </section>
 
 
-  <!-- ==================== TAB 4B: SIGNAL HISTORY & ANALYTICS (v24.8) ==================== -->
+  <!-- ==================== TAB 4B: SIGNAL HISTORY & ANALYTICS (v24.9) ==================== -->
   <section id="tab-hist" class="tp">
     <div class="card">
       <div class="ct">
@@ -1645,7 +1654,7 @@
 
       <div class="card pay-card">
         <div class="ct"><span>💳 Pending Payment &amp; Trial Requests <span id="pendReqBadge" class="pill open">0 Pending</span></span><div class="row"><button class="btn" style="padding:5px 9px;font-size:.72rem" onclick="expReqsCsv()">📥 Export Revenue CSV</button><button class="ib" onclick="loadSignupReqs()">🔄 Refresh</button></div></div>
-        <div class="tw"><table><thead><tr><th>Status</th><th>Type</th><th>Username</th><th>Phone</th><th>Plan</th><th>Days</th><th>Paid ₹</th><th>Coupon</th><th>UTR / Verify</th><th>Time</th><th>Actions</th></tr></thead><tbody id="reqsBody"></tbody></table></div>
+        <div class="tw"><table><thead><tr><th>Status</th><th>Type</th><th>Username / Name</th><th>Phone</th><th>Address / Location</th><th>Plan</th><th>Days</th><th>Paid ₹</th><th>Coupon</th><th>UTR / Verify</th><th>Time</th><th>Actions</th></tr></thead><tbody id="reqsBody"></tbody></table></div>
       </div>
 
       <div class="ag">
@@ -1684,15 +1693,18 @@
         <div class="ct"><span>👥 User Access Manager (Online • Last Seen • Duration • Reset PW • Auto-Kick • WA)</span><div class="row"><button class="btn" style="padding:5px 9px;font-size:.72rem" onclick="expUsersCsv()">📥 Export Users CSV</button><button class="ib" onclick="loadUsers()">🔄 Refresh Users</button></div></div>
         <div class="cfg-grid" style="margin-bottom:10px">
           <div class="fld"><label>Username</label><input id="nuName" class="ibx" placeholder="trader01"/></div>
+          <div class="fld"><label>Full Name</label><input id="nuFullName" class="ibx" placeholder="Full Name"/></div>
           <div class="fld"><label>Password</label><input id="nuPass" class="ibx" placeholder="Min 4 chars"/></div>
           <div class="fld"><label>Phone (WhatsApp)</label><input id="nuPhone" class="ibx" placeholder="10-digit"/></div>
+          <div class="fld"><label>Full Address</label><input id="nuAddr" class="ibx" placeholder="City, Dist, State"/></div>
+          <div class="fld"><label>PIN Code</label><input id="nuPin" class="ibx" maxlength="6" placeholder="6-digit PIN"/></div>
           <div class="fld"><label>Access</label><select id="nuMkt" class="ibx"><option value="BOTH">🌐 Both (NSE + MCX)</option><option value="NSE">🇮🇳 NSE Only</option><option value="MCX">🛢️ MCX Only</option></select></div>
           <div class="fld"><label>Expiry Date</label><input id="nuExp" type="date" class="ibx"/></div>
           <div class="fld"><label>Note</label><input id="nuNote" class="ibx" placeholder="Optional note"/></div>
           <div class="fld" style="display:flex;align-items:flex-end"><button class="btn btn-g" style="width:100%;justify-content:center" onclick="addUser()">➕ Add User</button></div>
         </div>
         <div class="tw"><table><thead><tr>
-          <th>Username</th><th>Status</th><th>Online / Last Seen</th><th>Duration (Last / Today)</th><th>Access</th><th>Expiry</th><th>Note</th><th>Actions</th>
+          <th>Username / Name</th><th>Status</th><th>Online / Last Seen</th><th>Address &amp; Live Location</th><th>Duration (Last / Today)</th><th>Access</th><th>Expiry</th><th>Note</th><th>Actions</th>
         </tr></thead><tbody id="usersBody"></tbody></table></div>
       </div>
     </div>
@@ -1775,6 +1787,7 @@
           <div class="fld"><label>🔥 Min R-Vol (Stocks • 0 = OFF)</label><input id="gRvol" type="number" step="0.1" min="0" max="10" class="ibx" value="1.5" oninput="syncQualInputs('g')"/></div>
           <div class="fld"><label>Default Risk / Trade (₹)</label><input id="gRiskRs" type="number" step="100" min="100" class="ibx" value="1000"/></div>
           <div class="fld"><label>Data Source</label><select id="gDataSrc" class="ibx"><option value="AUTO">AUTO (Upstox → Yahoo)</option><option value="UPSTOX">UPSTOX ONLY</option><option value="YAHOO">YAHOO ONLY</option></select></div>
+          <div class="fld"><label>📍 User Location Mode</label><select id="gGeoMode" class="ibx"><option value="GPS_IP">📍 Exact GPS + Auto IP Fallback</option><option value="IP_ONLY">🌐 Auto IP Only (No Popup)</option></select></div>
           <div class="fld"><label>NSE Open</label><input id="gNseO" class="ibx"/></div><div class="fld"><label>NSE Close</label><input id="gNseC" class="ibx"/></div>
           <div class="fld"><label>🛑 NSE No New Entry</label><input id="gNseCutoff" class="ibx" placeholder="14:45"/></div><div class="fld"><label>⏱️ NSE Auto Square-Off</label><input id="gNseSqOff" class="ibx" placeholder="15:15"/></div>
           <div class="fld"><label>MCX Open</label><input id="gMcxO" class="ibx"/></div><div class="fld"><label>MCX Close</label><input id="gMcxC" class="ibx"/></div>
@@ -1903,7 +1916,7 @@
       </div>
     </div>
 
-    <!-- ADMIN PANE 9: AUDIT LOG, SUPPORT INBOX & MANUAL BACKUP (v24.8) -->
+    <!-- ADMIN PANE 9: AUDIT LOG, SUPPORT INBOX & MANUAL BACKUP (v24.9) -->
     <div id="adm-gov" class="adm-pane">
       <div class="card pay-card">
         <div class="ct">
@@ -1931,7 +1944,7 @@
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Pro v24.8 — Created by R.Modak, Chandrakona Town • <span class="sl" onclick="openSupportModal()">🆘 Support / Report Bug</span></footer>
+  <footer class="foot">MoneyFlow Pro v24.9 — Created by R.Modak, Chandrakona Town • <span class="sl" onclick="openSupportModal()">🆘 Support / Report Bug</span></footer>
 </div>
 <div id="toast" class="toast"></div>
 <script>
@@ -2083,7 +2096,7 @@ function renderScanHealth() {
   if (!el || sess?.role !== "admin") return;
   if (!P?.health) {
     el.style.display = "block";
-    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v24.8)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
+    el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v24.9)</div><div style="font-size:.72rem;color:var(--muted)">Waiting for scanner health data from data branch...</div>`;
     return;
   }
   const h = P.health;
@@ -2092,7 +2105,7 @@ function renderScanHealth() {
     ? `<div style="margin-top:7px;padding:6px 8px;border-radius:8px;background:rgba(244,63,94,.14);border:1px solid rgba(255,56,100,.4);color:#fecdd3;font-size:.69rem;word-break:break-word"><b>⚠️ Errors (${errs.length}):</b> ${errs.map(escHtml).join(" • ")}</div>`
     : `<div style="margin-top:6px;font-size:.69rem;color:#6ee7b7">✅ Zero scanner errors in last run</div>`;
   el.style.display = "block";
-  el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v${escHtml(h.version || "24.8")})</div>
+  el.innerHTML = `<div style="font-weight:800;color:var(--cyan);margin-bottom:4px">🩺 Scanner Health (v${escHtml(h.version || "24.9")})</div>
     <div class="health-grid">
       <div class="health-box">NSE Fetched<b>${Number(h.nse_eq_fetched || 0)}</b></div>
       <div class="health-box">Failed<b>${Number(h.nse_eq_failed || 0)}</b></div>
@@ -2147,7 +2160,7 @@ async function loadSignalHistory(force = false) {
     if (tb) tb.innerHTML = `<tr><td colspan="19" style="text-align:center;color:var(--red);padding:16px">Network error loading history.</td></tr>`;
   }
 }
-// ==================== SHARED P&L POINTS, NET R & R-CURVE ENGINE (v24.8) ====================
+// ==================== SHARED P&L POINTS, NET R & R-CURVE ENGINE (v24.9) ====================
 function calcPnlAnalytics(rows) {
   let netPts = 0, grossWinPts = 0, grossLossPts = 0, pnlCount = 0;
   let netR = 0, grossWinR = 0, grossLossR = 0, rCount = 0;
@@ -2292,7 +2305,7 @@ function setJChartMode(m) {
   renderJ();
 }
 
-// ==================== v24.8 DUAL THEME, BROKER LAUNCH, PROGRESS BAR & MODALS ====================
+// ==================== v24.9 DUAL THEME, BROKER LAUNCH, PROGRESS BAR & MODALS ====================
 function resolveDeviceTheme() {
   try {
     if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
@@ -2854,7 +2867,7 @@ function saveAlertPrefs() {
   try { localStorage.setItem("mf_alert_pref23", JSON.stringify(alertPrefs)); } catch (e) {}
 }
 
-// ==================== v24.8 LIVE 5s SECTOR % (VS PREV CLOSE), SORT TOGGLE & TOTAL PCR HELPERS ====================
+// ==================== v24.9 LIVE 5s SECTOR % (VS PREV CLOSE), SORT TOGGLE & TOTAL PCR HELPERS ====================
 function getLiveSectorChg(s) {
   const sec = s?.Sector || "";
   const idxSym = P?.sector_index_map?.[sec] || SECTOR_IDX_FALLBACK[sec] || "";
@@ -3252,7 +3265,7 @@ function exportPerfCardPng(src) {
 
   // Header
   ctx.fillStyle = "#00f0ff"; ctx.font = "800 34px Orbitron, Segoe UI, sans-serif";
-  ctx.fillText("MONEYFLOW PRO  v24.8", 54, 82);
+  ctx.fillText("MONEYFLOW PRO  v24.9", 54, 82);
   ctx.fillStyle = "#94a3b8"; ctx.font = "600 18px Segoe UI, sans-serif";
   ctx.fillText(scopeTitle, 54, 114);
   ctx.fillStyle = "#00ff9d"; ctx.font = "700 16px Segoe UI, sans-serif";
@@ -3317,13 +3330,15 @@ function exportPerfCardPng(src) {
 function expReqsCsv() {
   if (!adminReqsCache?.length) { toastMsg("No payment requests to export."); return; }
   dlCsv(`mf_revenue_requests_${getTodayDispIst()}.csv`, adminReqsCache.map(x => ({
-    ID: x.id, Status: x.status, Type: x.req_type, Username: x.username, Phone: x.phone,
+    ID: x.id, Status: x.status, Type: x.req_type, Username: x.username, Full_Name: x.full_name || "", Phone: x.phone,
+    Address: x.address || "", PIN: x.pincode || "", Geo_Source: x.geo_src || "", Location: x.geo_loc || "",
+    Lat_Lng: (x.geo_lat != null && x.geo_lng != null) ? `${x.geo_lat},${x.geo_lng}` : "", Maps_Link: x.maps_url || "",
     Plan: x.plan_name, Market: x.market_access, Days: x.days, Paid_INR: x.price,
     Coupon: x.coupon_code || "", Discount: x.discount || 0, UTR: x.utr,
     Created_IST: x.created_at, Reviewed_IST: x.reviewed_at || "", Approved_Expiry: x.approved_expiry || ""
   })));
 }
-// ==================== v24.8 DESKTOP TAB DROPDOWN, PWA, OFFLINE, SUPPORT, TIME MATRIX, TAKEN TRADES, ROTATION, EVENTS & GOVERNANCE ====================
+// ==================== v24.9 DESKTOP TAB DROPDOWN, PWA, OFFLINE, SUPPORT, TIME MATRIX, TAKEN TRADES, ROTATION, EVENTS & GOVERNANCE ====================
 function updateTabDropdown(activeTab) {
   if (window.curTabBadge) curTabBadge.textContent = getTabLabel(activeTab) + " ▾";
   const menu = document.getElementById("tabDdMenu");
@@ -3532,7 +3547,7 @@ function sharePerfText(src, platform) {
   rows.forEach(r => { const st = String(r.Entry_Status || "").toUpperCase(); if (st.includes("TP") || st === "EMA10 EXIT") tp++; else if (st === "SL HIT") sl++; });
   const dec = tp + sl, wr = dec ? ((tp / dec) * 100).toFixed(1) : "0.0";
   const a = calcPnlAnalytics(rows);
-  const txt = `📊 *${label}*\n✅ Win Rate: *${wr}%* (${tp}W / ${sl}L)\n📐 Net R: *${a.netR >= 0 ? "+" : ""}${a.netR.toFixed(2)}R* | PF: *${a.rCount ? (a.pf >= 9.99 ? "MAX" : a.pf.toFixed(2)) : "—"}*\n🎯 Net Points: *${a.netPts >= 0 ? "+" : ""}${a.netPts.toFixed(1)} pts* (${rows.length} signals)\n_Paper Analytics • MoneyFlow Pro v24.8_`;
+  const txt = `📊 *${label}*\n✅ Win Rate: *${wr}%* (${tp}W / ${sl}L)\n📐 Net R: *${a.netR >= 0 ? "+" : ""}${a.netR.toFixed(2)}R* | PF: *${a.rCount ? (a.pf >= 9.99 ? "MAX" : a.pf.toFixed(2)) : "—"}*\n🎯 Net Points: *${a.netPts >= 0 ? "+" : ""}${a.netPts.toFixed(1)} pts* (${rows.length} signals)\n_Paper Analytics • MoneyFlow Pro v24.9_`;
   const url = platform === "wa"
     ? `https://wa.me/?text=${encodeURIComponent(txt)}`
     : `https://t.me/share/url?url=${encodeURIComponent(location.origin)}&text=${encodeURIComponent(txt)}`;
@@ -3616,9 +3631,12 @@ function toggleMovExtra(mode) {
 function expUsersCsv() {
   if (!adminUsersCache?.length) { toastMsg("No users to export."); return; }
   dlCsv(`mf_users_${getTodayDispIst()}.csv`, adminUsersCache.map(u => ({
-    Username: u.username, Status: !u.active ? "Blocked" : (u.expired ? "Expired" : "Active"),
+    Username: u.username, Full_Name: u.full_name || "", Status: !u.active ? "Blocked" : (u.expired ? "Expired" : "Active"),
     Trial: u.is_trial ? "Yes" : "No", Market_Access: u.market_access, Expiry: u.expiry,
-    Phone: u.phone || "", Online: u.is_online ? "Yes" : "No", Last_Seen_IST: u.last_seen_ist || "",
+    Phone: u.phone || "", Address: u.address || "", PIN: u.pincode || "",
+    Geo_Source: u.last_geo_src || "", Live_Location: u.last_loc || "",
+    Lat_Lng: (u.last_lat != null && u.last_lng != null) ? `${u.last_lat},${u.last_lng}` : "", Maps_Link: u.last_maps_url || "",
+    Online: u.is_online ? "Yes" : "No", Last_Seen_IST: u.last_seen_ist || "",
     Today_Min: u.today_min || 0, Note: u.note || "", Created_IST: u.created_at || ""
   })));
 }
@@ -4203,13 +4221,71 @@ function trackSignalNotifications(sigs, ocMap) {
   if (freshMsgs.length) { beep(); speakAlert(freshMsgs.slice(0,2).join(" ")); }
 }
 
-// --- USER HEARTBEAT (ONLINE / LAST SEEN / DURATION) ---
-function sendUserHeartbeat(ev = "ping") {
-  if (!sess?.token || sess.role !== "user") return;
-  const payload = JSON.stringify({ action: "heartbeat", event: ev, session_token: sess.token });
-  if (ev === "unload" && navigator.sendBeacon) {
-    try { navigator.sendBeacon("/api/portal", new Blob([payload], { type: "application/json" })); return; } catch (e) {}
+// --- HYBRID EXACT GPS + AUTO IP FALLBACK HELPER ---
+let cachedClientGeo = { data: null, ts: 0 };
+async function captureGeoCoords(allowPrompt = true, timeoutMs = 4500) {
+  const mode = String(C?.geo_mode || pubPlans?.geo_mode || "GPS_IP").toUpperCase();
+  if (mode === "IP_ONLY") return {};
+  if (cachedClientGeo.data && (Date.now() - cachedClientGeo.ts) < 300000) return cachedClientGeo.data;
+  if (!("geolocation" in navigator)) return {};
+  if (!allowPrompt) {
+    if (!navigator.permissions?.query) return {};
+    try {
+      const perm = await navigator.permissions.query({ name: "geolocation" });
+      if (perm.state !== "granted") return {};
+    } catch (e) { return {}; }
   }
+  return new Promise(resolve => {
+    let settled = false;
+    const done = val => { if (!settled) { settled = true; resolve(val || {}); } };
+    const timer = setTimeout(() => done({}), timeoutMs + 300);
+    try {
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          clearTimeout(timer);
+          const lat = pos?.coords?.latitude, lng = pos?.coords?.longitude, acc = pos?.coords?.accuracy;
+          if (typeof lat === "number" && typeof lng === "number" && isFinite(lat) && isFinite(lng)) {
+            const out = { geo_lat: +lat.toFixed(6), geo_lng: +lng.toFixed(6), geo_acc: acc ? Math.round(acc) : null };
+            cachedClientGeo = { data: out, ts: Date.now() };
+            done(out);
+          } else done({});
+        },
+        () => { clearTimeout(timer); done({}); },
+        { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 300000 }
+      );
+    } catch (e) { clearTimeout(timer); done({}); }
+  });
+}
+function renderGeoCell(addr, pin, locLbl, lat, lng, src, mapsUrl, acc) {
+  const addrParts = [];
+  if (addr) addrParts.push(escHtml(addr));
+  if (pin) addrParts.push(`<b>PIN ${escHtml(pin)}</b>`);
+  const addrLine = addrParts.length ? `<div>🏠 ${addrParts.join(" • ")}</div>` : "";
+  const url = mapsUrl || (lat != null && lng != null ? `https://www.google.com/maps?q=${lat},${lng}` : "");
+  const isGps = String(src || "").toUpperCase() === "GPS";
+  const coordTxt = (lat != null && lng != null) ? `${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)}` : "";
+  const accTip = (isGps && acc) ? ` (±${acc}m)` : "";
+  const mapBtn = url
+    ? `<a class="geo-pill ${isGps ? "gps" : ""}" target="_blank" rel="noopener noreferrer" href="${escHtml(url)}" title="${isGps ? "Exact GPS" : "Auto IP"}: ${lat}, ${lng}${accTip}"><span>${isGps ? "📍 GPS" : "🌐 IP"}</span><span>Map ↗</span></a>`
+    : (locLbl ? `<span class="tag gb" style="font-size:.6rem">🌐 ${escHtml(locLbl)}</span>` : "");
+  const locMeta = (locLbl || coordTxt) ? `<div class="ts-col" style="margin-top:2px">${locLbl ? escHtml(locLbl) : ""}${locLbl && coordTxt ? " • " : ""}${coordTxt}</div>` : "";
+  return `<div class="addr-cell">${addrLine}${mapBtn}${locMeta}${!addrLine && !mapBtn && !locMeta ? '<span class="ts-col">—</span>' : ""}</div>`;
+}
+
+// --- USER HEARTBEAT (ONLINE / LAST SEEN / DURATION + SILENT GEO) ---
+async function sendUserHeartbeat(ev = "ping") {
+  if (!sess?.token || sess.role !== "user") return;
+  let geo = {};
+  if (ev === "unload") {
+    geo = (cachedClientGeo.data && (Date.now() - cachedClientGeo.ts) < 600000) ? cachedClientGeo.data : {};
+    const payload = JSON.stringify({ action: "heartbeat", event: ev, session_token: sess.token, ...geo });
+    if (navigator.sendBeacon) {
+      try { navigator.sendBeacon("/api/portal", new Blob([payload], { type: "application/json" })); return; } catch (e) {}
+    }
+  } else {
+    geo = await captureGeoCoords(false, 2200);
+  }
+  const payload = JSON.stringify({ action: "heartbeat", event: ev, session_token: sess.token, ...geo });
   fetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${sess.token}` }, body: payload, keepalive: true }).catch(() => {});
 }
 window.addEventListener("pagehide", () => sendUserHeartbeat("unload"));
@@ -4316,6 +4392,10 @@ function setSuType(t) {
   suUser.placeholder = t==="RENEW" ? "Your Existing Username" : "Desired Username (no spaces)";
   suPass.placeholder = t==="RENEW" ? "New Password (Optional)" : "Create Password (min 4 chars)";
   suPhone.placeholder = t==="TRIAL" ? "Same 10-Digit Telegram Mobile" : "WhatsApp / Mobile (10 digits)";
+  const showKyc = (t !== "RENEW");
+  if (window.suFullName) suFullName.style.display = showKyc ? "" : "none";
+  if (window.suAddr) suAddr.style.display = showKyc ? "" : "none";
+  if (window.suPin) suPin.style.display = showKyc ? "" : "none";
   renderPublicSignupUI();
 }
 async function loadPublicPlans() {
@@ -4392,13 +4472,21 @@ async function applyCouponCode() {
 }
 function copyUpiId() { if (pubPlans?.upi_id) navigator.clipboard?.writeText(pubPlans.upi_id).then(() => toastMsg("UPI ID copied!")); }
 async function submitSignup() {
-  btnSubmitSu.disabled = true; loginErr.textContent = "";
+  const fn = (window.suFullName?.value || "").trim(), ad = (window.suAddr?.value || "").trim(), pn = (window.suPin?.value || "").replace(/\D/g, "").slice(0, 6);
+  if (suType !== "RENEW") {
+    if (fn.length < 2) { loginErr.style.color = "var(--red)"; loginErr.textContent = "Please enter your Full Name."; return; }
+    if (ad.length < 5) { loginErr.style.color = "var(--red)"; loginErr.textContent = "Please enter your Full Address (City, District, State)."; return; }
+    if (pn.length !== 6) { loginErr.style.color = "var(--red)"; loginErr.textContent = "Please enter a valid 6-digit PIN Code."; return; }
+  }
+  btnSubmitSu.disabled = true; loginErr.style.color = "var(--muted)"; loginErr.textContent = "Verifying details & location...";
   try {
+    const geo = await captureGeoCoords(true, 4500);
     const r = await fetch("/api/portal", {
       method:"POST", headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
         action:"submit_signup_request", req_type:suType, plan_id:selPlanId,
         coupon_code: appliedCpn ? appliedCpn.code : "", referral_code: (window.suRef?.value || "").trim().toUpperCase(), tg_otp: (suTgOtp.value || "").trim(), device_id: getOrCreateDeviceId(),
+        full_name: fn, address: ad, pincode: pn, ...geo,
         username:suUser.value.trim(), password:suPass.value.trim(), phone:suPhone.value.trim(), utr:suUtr.value.trim(), disclaimer_accepted:suDisc.checked
       })
     });
@@ -4406,7 +4494,7 @@ async function submitSignup() {
     loginErr.style.color = (r.ok && j.ok) ? "#00ff9d" : "var(--red)"; loginErr.textContent = j.message || j.error || "Done";
     if (r.ok && j.ok) {
       const createdU = suUser.value.trim();
-      suUser.value=""; suPass.value=""; suPhone.value=""; suUtr.value=""; suTgOtp.value=""; suDisc.checked=false; appliedCpn=null;
+      suUser.value=""; suPass.value=""; suPhone.value=""; suUtr.value=""; suTgOtp.value=""; if (window.suFullName) suFullName.value=""; if (window.suAddr) suAddr.value=""; if (window.suPin) suPin.value=""; suDisc.checked=false; appliedCpn=null;
       if (j.auto_activated) setTimeout(() => { setLoginMode("user"); lUser.value = createdU; loginErr.style.color="#00ff9d"; loginErr.textContent = j.message; }, 1400);
     }
   } catch (e) { loginErr.style.color = "var(--red)"; loginErr.textContent = "Network error."; }
@@ -4415,8 +4503,10 @@ async function submitSignup() {
 
 // --- AUTH & WORKSPACE ROUTING ---
 async function doLogin() {
-  loginErr.style.color="var(--red)"; loginErr.textContent="Verifying...";
-  const p = loginMode==="admin" ? { action:"login", login_type:"admin", pin:lPin.value.trim() } : { action:"login", login_type:"user", username:lUser.value.trim(), password:lPass.value };
+  loginErr.style.color="var(--muted)"; loginErr.textContent="Verifying...";
+  let geo = {};
+  if (loginMode !== "admin") geo = await captureGeoCoords(true, 4000);
+  const p = loginMode==="admin" ? { action:"login", login_type:"admin", pin:lPin.value.trim() } : { action:"login", login_type:"user", username:lUser.value.trim(), password:lPass.value, ...geo };
   try {
     const r = await fetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(p) });
     const j = await r.json();
@@ -4552,7 +4642,7 @@ function renderUnmappedAlert() {
   const unm = Array.isArray(P.unmapped_others) ? P.unmapped_others : [];
   unmappedBox.style.display = "block";
   unmappedBox.innerHTML = !unm.length
-    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v24.8</span></div>`
+    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v24.9</span></div>`
     : `<div class="unmap-bar warn"><span>⚠️ <b>Unmapped F&amp;O Stocks (${unm.length}):</b> <code>${escHtml(unm.join(", "))}</code></span><span>Map in SECTOR_STOCKS</span></div>`;
   if (window.whUrlBox) whUrlBox.textContent = `${location.origin}/api/portal?action=tv_webhook&secret=YOUR_WEBHOOK_SECRET`;
 }
@@ -4586,7 +4676,7 @@ function populateAdminConfigForm(force = false) {
   admFormHydrated = true;
   gNotEn.checked=Boolean(C.notice_enabled); gNotType.value=C.notice_type||"INFO"; gNotTxt.value=C.notice_text||"";
   gNseTp1.value=C.nse_tp1_rr??2.0; gNseBe.value=C.nse_early_be_rr??1.0; gMcxTp1.value=C.mcx_tp1_rr??1.5; gMcxBe.value=C.mcx_early_be_rr??1.0;
-  gSent.value=C.sentiment_mode||"ALL"; gTopN.value=String(C.top_sectors||5); if (window.gAdx) gAdx.value=C.min_adx??20; if (window.sAdx) sAdx.value=C.min_adx??20; gRvol.value=C.min_rvol??1.5; if (window.sRvol) sRvol.value=C.min_rvol??1.5; gDataSrc.value=C.data_source_pref||"AUTO"; if (window.gRiskRs) gRiskRs.value=C.risk_per_trade??1000; if (window.jRiskSim && !jRiskSim.dataset.edited) jRiskSim.value=C.risk_per_trade??1000;
+  gSent.value=C.sentiment_mode||"ALL"; gTopN.value=String(C.top_sectors||5); if (window.gAdx) gAdx.value=C.min_adx??20; if (window.sAdx) sAdx.value=C.min_adx??20; gRvol.value=C.min_rvol??1.5; if (window.sRvol) sRvol.value=C.min_rvol??1.5; gDataSrc.value=C.data_source_pref||"AUTO"; if (window.gGeoMode) gGeoMode.value=C.geo_mode||"GPS_IP"; if (window.gRiskRs) gRiskRs.value=C.risk_per_trade??1000; if (window.jRiskSim && !jRiskSim.dataset.edited) jRiskSim.value=C.risk_per_trade??1000;
   gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:30"; if (window.gNseCutoff) gNseCutoff.value=C.nse_no_new_entry||"14:45"; if (window.gNseSqOff) gNseSqOff.value=C.nse_square_off||"15:15"; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; if (window.gMcxCutoff) gMcxCutoff.value=C.mcx_no_new_entry||"23:00"; if (window.gMcxSqOff) gMcxSqOff.value=C.mcx_square_off||"23:25"; gTvLay.value=C.tv_layout||"";
   gLinkSec.checked=Boolean(C.link_sectors); gLive5s.checked=Boolean(C.live_5s_default); gAudio.checked=Boolean(C.default_audio_alert); gHeadsUp.checked=Boolean(C.send_headsup_alerts); gStAlert.checked=Boolean(C.send_status_alerts); gEodSum.checked=Boolean(C.send_eod_summary); if (window.gShowUserPnl) gShowUserPnl.checked=C.show_user_pnl!==false; if (window.gShowLoginStats) gShowLoginStats.checked=C.show_login_stats!==false; if (window.gRefEn) gRefEn.checked=C.referral_enabled!==false; if (window.gDowntimeEn) gDowntimeEn.checked=C.downtime_alert_enabled!==false; if (window.gRefDays) gRefDays.value=C.referral_bonus_days??5; if (window.gPatExp) gPatExp.value=C.pat_expiry_date||""; if (window.gEventTxt) gEventTxt.value=C.event_alert_text||""; if (window.gSpecialDt) gSpecialDt.value=C.special_trading_date||""; if (window.gSpecialLbl) gSpecialLbl.value=C.special_trading_label||"";
   gSignupEn.checked=C.signup_enabled!==false; gUpiId.value=C.upi_id||""; gUpiName.value=C.upi_payee_name||"MoneyFlow Analytics"; gSupCon.value=C.support_contact||"";
@@ -5380,14 +5470,14 @@ async function saveGlobalConfig() {
   const config = {
     sentiment_mode:gSent.value, top_sectors:+gTopN.value, min_adx:Math.max(0, Number(gAdx?.value ?? 20)), min_rvol:Math.max(0, Number(gRvol?.value ?? 1.5)), risk_per_trade:Math.max(100,+(window.gRiskRs?.value)||1000),
     nse_tp1_rr:+gNseTp1.value||2, nse_early_be_rr:+gNseBe.value||0, mcx_tp1_rr:+gMcxTp1.value||1.5, mcx_early_be_rr:+gMcxBe.value||0,
-    data_source_pref:gDataSrc.value, nse_open:gNseO.value, nse_close:gNseC.value, nse_no_new_entry:window.gNseCutoff?.value||"14:45", nse_square_off:window.gNseSqOff?.value||"15:15", mcx_open:gMcxO.value, mcx_close:gMcxC.value, mcx_no_new_entry:window.gMcxCutoff?.value||"23:00", mcx_square_off:window.gMcxSqOff?.value||"23:25", tv_layout:gTvLay.value.trim(),
+    data_source_pref:gDataSrc.value, geo_mode:window.gGeoMode?.value||"GPS_IP", nse_open:gNseO.value, nse_close:gNseC.value, nse_no_new_entry:window.gNseCutoff?.value||"14:45", nse_square_off:window.gNseSqOff?.value||"15:15", mcx_open:gMcxO.value, mcx_close:gMcxC.value, mcx_no_new_entry:window.gMcxCutoff?.value||"23:00", mcx_square_off:window.gMcxSqOff?.value||"23:25", tv_layout:gTvLay.value.trim(),
     link_sectors:gLinkSec.checked, live_5s_default:gLive5s.checked, default_audio_alert:gAudio.checked, send_headsup_alerts:gHeadsUp.checked, send_status_alerts:gStAlert.checked, send_eod_summary:gEodSum.checked, show_user_pnl:window.gShowUserPnl ? gShowUserPnl.checked : true, show_login_stats:window.gShowLoginStats ? gShowLoginStats.checked : true, referral_enabled:window.gRefEn ? gRefEn.checked : true, referral_bonus_days:Math.min(60,Math.max(1,+(window.gRefDays?.value)||5)), pat_expiry_date:(window.gPatExp?.value||"").trim(), event_alert_text:(window.gEventTxt?.value||"").trim(), special_trading_date:(window.gSpecialDt?.value||"").trim(), special_trading_label:(window.gSpecialLbl?.value||"").trim(), downtime_alert_enabled:window.gDowntimeEn ? gDowntimeEn.checked : true,
     notice_enabled:gNotEn.checked, notice_type:gNotType.value, notice_text:gNotTxt.value.trim(),
     strategies:adminStrats, signup_enabled:gSignupEn.checked, upi_id:gUpiId.value.trim(), upi_payee_name:gUpiName.value.trim(), support_contact:gSupCon.value.trim(), plans:adminPlans,
     trial_enabled:gTrialEn.checked, trial_require_tg_otp:gTrialOtp.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
     ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:aPmLang.value
   };
-  toastMsg("Saving v24.8 config...");
+  toastMsg("Saving v24.9 config...");
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_config", config }) });
   if (r.ok && j.ok) { C=j.config; lastCfgVer=C.config_version; populateAdminConfigForm(true); renderBanners(); renderAll(); toastMsg("✅ Saved & synced globally!"); }
   else toastMsg("Error: " + (j.error||"Failed"));
@@ -5406,8 +5496,9 @@ async function loadSignupReqs() {
     const acts = x.status==="PENDING" ? `<button class="btn btn-g" style="padding:4px 8px;font-size:.7rem" onclick="approveReq('${x.id}')">✅</button><button class="btn btn-r" style="padding:4px 8px;font-size:.7rem" onclick="rejectReq('${x.id}')">❌</button>${wa}` : `${wa}<button class="ib" style="padding:3px 6px" onclick="delReq('${x.id}')">🗑️</button>`;
     const cpnCell = x.coupon_code ? `<span class="tag buy">${escHtml(x.coupon_code)} (-₹${x.discount||0})</span>` : "—";
     const utrCell = x.utr === "TG-OTP-VERIFIED" ? `<span class="tag ga">✅ TG OTP</span>` : `<code>${escHtml(x.utr)}</code>`;
-    return `<tr><td><span class="tag ${x.status==="PENDING"?"run":x.status==="APPROVED"?"buy":"slx"}">${x.status}</span></td><td><span class="tag ${x.req_type==="TRIAL"?"ga":x.req_type==="RENEW"?"gb":"tv"}">${x.req_type}</span></td><td><b>${escHtml(x.username)}</b></td><td>${escHtml(x.phone)}</td><td>${escHtml(x.plan_name)}</td><td>${x.days}d</td><td><b class="up">₹${x.price}</b></td><td>${cpnCell}</td><td>${utrCell}</td><td class="ts-col">${x.created_at}</td><td class="row">${acts}</td></tr>`;
-  }).join("") || `<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:14px">No requests yet.</td></tr>`;
+    const geoCell = renderGeoCell(x.address, x.pincode, x.geo_loc, x.geo_lat, x.geo_lng, x.geo_src, x.maps_url, x.geo_acc);
+    return `<tr><td><span class="tag ${x.status==="PENDING"?"run":x.status==="APPROVED"?"buy":"slx"}">${x.status}</span></td><td><span class="tag ${x.req_type==="TRIAL"?"ga":x.req_type==="RENEW"?"gb":"tv"}">${x.req_type}</span></td><td><b>${escHtml(x.username)}</b>${x.full_name?`<div class="ts-col">${escHtml(x.full_name)}</div>`:""}</td><td>${escHtml(x.phone)}</td><td>${geoCell}</td><td>${escHtml(x.plan_name)}</td><td>${x.days}d</td><td><b class="up">₹${x.price}</b></td><td>${cpnCell}</td><td>${utrCell}</td><td class="ts-col">${x.created_at}</td><td class="row">${acts}</td></tr>`;
+  }).join("") || `<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:14px">No requests yet.</td></tr>`;
   renderRevenueDashboard();
 }
 async function approveReq(rid) { if (!confirm("Approve request?")) return; const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"approve_signup_request", request_id:rid }) }); if (r.ok&&j.ok) { toastMsg(`Approved ${j.username} till ${j.expiry}!`); refreshAdminDash(); } }
@@ -5427,21 +5518,34 @@ async function loadUsers() {
       ? `<span class="tag buy">🟢 Online (${escHtml(u.last_device||"Web")})</span><div class="ts-col">Seen: ${escHtml(u.last_seen_ist||"Now")}</div>`
       : `<span class="tag exp">⚪ Offline</span><div class="ts-col">${u.last_seen_ist ? "Last: " + escHtml(u.last_seen_ist) : "Never logged in"}</div>`;
     const durHtml = `<div>Last: <b style="color:var(--cyan)">${fmtDur(u.last_session_min)}</b></div><div class="ts-col">Today: <b>${fmtDur(u.today_min)}</b></div>`;
+    const geoCell = renderGeoCell(u.address, u.pincode, u.last_loc, u.last_lat, u.last_lng, u.last_geo_src, u.last_maps_url, u.last_geo_acc);
     return `<tr>
-      <td><b>${escHtml(u.username)}</b>${u.is_trial?` <span class="tag ga" style="font-size:.58rem">TRIAL</span>`:""}</td>
+      <td><b>${escHtml(u.username)}</b>${u.is_trial?` <span class="tag ga" style="font-size:.58rem">TRIAL</span>`:""}${u.full_name?`<div class="ts-col">${escHtml(u.full_name)}</div>`:""}${ph?`<div class="ts-col">📱 ${escHtml(ph)}</div>`:""}</td>
       <td><span class="tag ${!u.active?"slx":u.expired?"run":"buy"}">${!u.active?"Blocked":u.expired?"Expired":"Active"}</span></td>
-      <td>${onlHtml}</td><td>${durHtml}</td>
+      <td>${onlHtml}</td><td>${geoCell}</td><td>${durHtml}</td>
       <td><select class="srch" onchange="updUser('${un}',{market_access:this.value})"><option value="BOTH" ${ma==="BOTH"?"selected":""}>Both</option><option value="NSE" ${ma==="NSE"?"selected":""}>NSE</option><option value="MCX" ${ma==="MCX"?"selected":""}>MCX</option></select></td>
       <td><input type="date" class="srch" value="${u.expiry||""}" onchange="updUser('${un}',{expiry:this.value})"/></td>
       <td>${escHtml(u.note||"—")}</td>
-      <td class="row">${waBtn}<button class="ib" style="color:#7dd3fc" onclick="resetUserPw('${un}')" title="Reset Password">🔑</button><button class="ib" style="color:#fde68a" onclick="resetUserSess('${un}')" title="Reset Session">🔓</button><button class="ib" onclick="updUser('${un}',{active:${!u.active}})">${u.active?"Blk":"Unb"}</button><button class="ib" style="color:#fda4af" onclick="delUser('${un}')">Del</button></td>
+      <td class="row">${waBtn}<button class="ib" style="color:#a7f3d0" onclick="editUserProfile('${un}')" title="Edit Name, Address &amp; PIN">✏️</button><button class="ib" style="color:#7dd3fc" onclick="resetUserPw('${un}')" title="Reset Password">🔑</button><button class="ib" style="color:#fde68a" onclick="resetUserSess('${un}')" title="Reset Session">🔓</button><button class="ib" onclick="updUser('${un}',{active:${!u.active}})">${u.active?"Blk":"Unb"}</button><button class="ib" style="color:#fda4af" onclick="delUser('${un}')">Del</button></td>
     </tr>`;
-  }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px">No users yet.</td></tr>`;
+  }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px">No users yet.</td></tr>`;
   renderRevenueDashboard();
 }
 async function resetUserPw(u) { const np = prompt(`Set new password for ${u} (min 4 chars):`); if (!np) return; if (np.trim().length < 4) { toastMsg("Min 4 chars required."); return; } await updUser(u, { new_password: np.trim() }); toastMsg(`Password updated for ${u}!`); }
 async function resetUserSess(u) { const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"reset_user_session", username:u }) }); if (r.ok&&j.ok) { toastMsg("Session reset!"); loadUsers(); } }
-async function addUser() { const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"add_user", username:nuName.value.trim(), password:nuPass.value.trim(), phone:nuPhone.value.trim(), market_access:nuMkt.value, expiry:nuExp.value, note:nuNote.value.trim() }) }); if (r.ok&&j.ok) { nuName.value=nuPass.value=nuPhone.value=nuExp.value=nuNote.value=""; toastMsg("User added!"); loadUsers(); } else toastMsg(j.error); }
+async function addUser() {
+  const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"add_user", username:nuName.value.trim(), full_name:window.nuFullName?.value.trim()||"", address:window.nuAddr?.value.trim()||"", pincode:window.nuPin?.value.trim()||"", password:nuPass.value.trim(), phone:nuPhone.value.trim(), market_access:nuMkt.value, expiry:nuExp.value, note:nuNote.value.trim() }) });
+  if (r.ok&&j.ok) { nuName.value=nuPass.value=nuPhone.value=nuExp.value=nuNote.value=""; if (window.nuFullName) nuFullName.value=""; if (window.nuAddr) nuAddr.value=""; if (window.nuPin) nuPin.value=""; toastMsg("User added!"); loadUsers(); } else toastMsg(j.error);
+}
+async function editUserProfile(un) {
+  const u = (adminUsersCache || []).find(x => x.username === un);
+  if (!u) return;
+  const fn = prompt(`Full Name for ${un}:`, u.full_name || ""); if (fn === null) return;
+  const ad = prompt(`Full Address for ${un}:`, u.address || ""); if (ad === null) return;
+  const pn = prompt(`6-Digit PIN Code for ${un}:`, u.pincode || ""); if (pn === null) return;
+  await updUser(un, { full_name: fn.trim(), address: ad.trim(), pincode: pn.trim() });
+  toastMsg(`Updated profile for ${un}`);
+}
 async function updUser(u, patch) { await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"update_user", username:u, ...patch }) }); loadUsers(); }
 async function delUser(u) { if (!confirm(`Delete ${u}?`)) return; await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"delete_user", username:u }) }); loadUsers(); }
 
@@ -5666,7 +5770,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.8",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.9",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
