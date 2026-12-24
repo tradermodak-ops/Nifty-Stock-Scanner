@@ -1,8 +1,8 @@
 {
   "version": "24.8",
   "ready": true,
-  "updated_at_ist": "24-Dec-2026 11:56 PM IST",
-  "updated_ms": 1798136808148,
+  "updated_at_ist": "24-Dec-2026 11:57 PM IST",
+  "updated_ms": 1798136843260,
   "date_iso": "2026-12-24",
   "sectors": [
     {
@@ -7958,43 +7958,6 @@
       "AI_Stealth_Block": true
     },
     {
-      "Signal_ID": "RED_BAR|GOLDM 124500 PE (MCX)|SELL|20261224_1045",
-      "Strategy_Key": "red_bar",
-      "Strategy": "Red Bar Strategy",
-      "Source": "Red Bar Strategy",
-      "Symbol": "GOLDM 124500 PE (MCX)",
-      "Type": "OPTION",
-      "Option_Category": "MCX",
-      "Sector": "GOLDM (MCX)",
-      "Side": "SELL",
-      "Timeframe": "5M",
-      "LTP": 878.0,
-      "Signal_Price": 935.5,
-      "Entry_Price_5EMA": 935.5,
-      "Entry_Time_IST": "24-Dec 10:45",
-      "Entry_Status": "SL HIT",
-      "SL": 973.5,
-      "Initial_SL": 973.5,
-      "TP1": 859.5,
-      "TP2": 821.5,
-      "Breakeven_SL": "No",
-      "Max_Move_Pts": 26.5,
-      "Dist_To_TP1_Before_SL": 49.5,
-      "EOD_PnL_Pts": -38.0,
-      "R_Factor": "",
-      "ADX": 69.4,
-      "Setup_Score": 68,
-      "Setup_Grade": "B",
-      "Date_IST": "24-Dec-2026",
-      "Candle_IST": "24-Dec 10:45",
-      "Timestamp_IST": "24-Dec 10:45 AM IST",
-      "Created_TS": 1798089300000,
-      "Alert_Note": "Red Bar Strategy (30m Red 09:00 Fib 1356.7/1408.8)",
-      "AI_Win_Prob": 50,
-      "AI_Risk_Note": "Balanced setup",
-      "AI_Stealth_Block": true
-    },
-    {
       "Signal_ID": "EARLY_BIRD|GOLDM 124500 CE (MCX)|BUY|20261224_1045",
       "Strategy_Key": "early_bird",
       "Strategy": "Early Bird Strategy",
@@ -8027,6 +7990,43 @@
       "Timestamp_IST": "24-Dec 10:45 AM IST",
       "Created_TS": 1798089300000,
       "Alert_Note": "Early Bird Strategy (5m Red 09:10 1052.5-1093.0)",
+      "AI_Win_Prob": 50,
+      "AI_Risk_Note": "Balanced setup",
+      "AI_Stealth_Block": true
+    },
+    {
+      "Signal_ID": "RED_BAR|GOLDM 124500 PE (MCX)|SELL|20261224_1045",
+      "Strategy_Key": "red_bar",
+      "Strategy": "Red Bar Strategy",
+      "Source": "Red Bar Strategy",
+      "Symbol": "GOLDM 124500 PE (MCX)",
+      "Type": "OPTION",
+      "Option_Category": "MCX",
+      "Sector": "GOLDM (MCX)",
+      "Side": "SELL",
+      "Timeframe": "5M",
+      "LTP": 878.0,
+      "Signal_Price": 935.5,
+      "Entry_Price_5EMA": 935.5,
+      "Entry_Time_IST": "24-Dec 10:45",
+      "Entry_Status": "SL HIT",
+      "SL": 973.5,
+      "Initial_SL": 973.5,
+      "TP1": 859.5,
+      "TP2": 821.5,
+      "Breakeven_SL": "No",
+      "Max_Move_Pts": 26.5,
+      "Dist_To_TP1_Before_SL": 49.5,
+      "EOD_PnL_Pts": -38.0,
+      "R_Factor": "",
+      "ADX": 69.4,
+      "Setup_Score": 68,
+      "Setup_Grade": "B",
+      "Date_IST": "24-Dec-2026",
+      "Candle_IST": "24-Dec 10:45",
+      "Timestamp_IST": "24-Dec 10:45 AM IST",
+      "Created_TS": 1798089300000,
+      "Alert_Note": "Red Bar Strategy (30m Red 09:00 Fib 1356.7/1408.8)",
       "AI_Win_Prob": 50,
       "AI_Risk_Note": "Balanced setup",
       "AI_Stealth_Block": true
@@ -8698,6 +8698,43 @@
       "AI_Stealth_Block": true
     },
     {
+      "Signal_ID": "EARLY_BIRD|GOLDM 124500 CE (MCX)|BUY|20261224_1020",
+      "Strategy_Key": "early_bird",
+      "Strategy": "Early Bird Strategy",
+      "Source": "Early Bird Strategy",
+      "Symbol": "GOLDM 124500 CE (MCX)",
+      "Type": "OPTION",
+      "Option_Category": "MCX",
+      "Sector": "GOLDM (MCX)",
+      "Side": "BUY",
+      "Timeframe": "5M",
+      "LTP": 978.5,
+      "Signal_Price": 1159.0,
+      "Entry_Price_5EMA": 1163.0,
+      "Entry_Time_IST": "24-Dec 10:20",
+      "Entry_Status": "TP 2 HIT",
+      "SL": 1227.11,
+      "Initial_SL": 1123.0,
+      "TP1": 1243.0,
+      "TP2": 1283.0,
+      "Breakeven_SL": "Yes",
+      "Max_Move_Pts": 144.0,
+      "Dist_To_TP1_Before_SL": "",
+      "EOD_PnL_Pts": 64.11,
+      "R_Factor": "",
+      "ADX": 47.0,
+      "Setup_Score": 74,
+      "Setup_Grade": "A",
+      "Date_IST": "24-Dec-2026",
+      "Candle_IST": "24-Dec 10:20",
+      "Timestamp_IST": "24-Dec 10:20 AM IST",
+      "Created_TS": 1798087800000,
+      "Alert_Note": "Early Bird Strategy (5m Red 09:10 1052.5-1093.0)",
+      "AI_Win_Prob": 53,
+      "AI_Risk_Note": "Balanced setup",
+      "AI_Stealth_Block": true
+    },
+    {
       "Signal_ID": "RED_BAR|GOLDM 124500 PE (MCX)|SELL|20261224_1020",
       "Strategy_Key": "red_bar",
       "Strategy": "Red Bar Strategy",
@@ -8768,43 +8805,6 @@
       "Created_TS": 1798087800000,
       "Alert_Note": "Early Bird Strategy (5m Red 09:20 1214.0-1253.5)",
       "AI_Win_Prob": 55,
-      "AI_Risk_Note": "Balanced setup",
-      "AI_Stealth_Block": true
-    },
-    {
-      "Signal_ID": "EARLY_BIRD|GOLDM 124500 CE (MCX)|BUY|20261224_1020",
-      "Strategy_Key": "early_bird",
-      "Strategy": "Early Bird Strategy",
-      "Source": "Early Bird Strategy",
-      "Symbol": "GOLDM 124500 CE (MCX)",
-      "Type": "OPTION",
-      "Option_Category": "MCX",
-      "Sector": "GOLDM (MCX)",
-      "Side": "BUY",
-      "Timeframe": "5M",
-      "LTP": 978.5,
-      "Signal_Price": 1159.0,
-      "Entry_Price_5EMA": 1163.0,
-      "Entry_Time_IST": "24-Dec 10:20",
-      "Entry_Status": "TP 2 HIT",
-      "SL": 1227.11,
-      "Initial_SL": 1123.0,
-      "TP1": 1243.0,
-      "TP2": 1283.0,
-      "Breakeven_SL": "Yes",
-      "Max_Move_Pts": 144.0,
-      "Dist_To_TP1_Before_SL": "",
-      "EOD_PnL_Pts": 64.11,
-      "R_Factor": "",
-      "ADX": 47.0,
-      "Setup_Score": 74,
-      "Setup_Grade": "A",
-      "Date_IST": "24-Dec-2026",
-      "Candle_IST": "24-Dec 10:20",
-      "Timestamp_IST": "24-Dec 10:20 AM IST",
-      "Created_TS": 1798087800000,
-      "Alert_Note": "Early Bird Strategy (5m Red 09:10 1052.5-1093.0)",
-      "AI_Win_Prob": 53,
       "AI_Risk_Note": "Balanced setup",
       "AI_Stealth_Block": true
     },
@@ -10498,45 +10498,6 @@
       "AI_Stealth_Block": true
     },
     {
-      "Signal_ID": "SWING1D|SRF|SELL|2026-12-22",
-      "Symbol": "SRF",
-      "Type": "STOCK",
-      "Option_Category": "NSE",
-      "Sector": "Chemicals",
-      "Side": "SELL",
-      "Timeframe": "1D",
-      "Strategy": "MoneyFlow Pro 1D",
-      "Source": "MoneyFlow Pro 1D",
-      "LTP": 2430.9,
-      "Signal_Price": 2506.1,
-      "Entry_Price_5EMA": 2609.14,
-      "Entry_Status": "WAIT 5 EMA",
-      "Entry_Time_IST": "",
-      "SL": 2652.26,
-      "Initial_SL": 2652.26,
-      "TP1": 2522.89,
-      "TP2": 2479.77,
-      "Breakeven_SL": "No",
-      "Max_Move_Pts": 0.0,
-      "Live_PnL_Pts": 0.0,
-      "Live_PnL_Pct": 0.0,
-      "ADX": 25.3,
-      "Setup_Score": 86,
-      "Setup_Grade": "A+",
-      "Candle_Date": "2026-12-22",
-      "Date_IST": "22-Dec-2026",
-      "Days_Waiting": 2,
-      "Candle_IST": "22-Dec 1D",
-      "Timestamp_IST": "22-Dec 09:15 AM IST",
-      "Closed_Date": "",
-      "Alert_Note": "1D MoneyFlow Pro (RSI 41.4)",
-      "Entry_Date": "",
-      "Entry_5m_Locked": false,
-      "AI_Win_Prob": 57,
-      "AI_Risk_Note": "Choppy window (16.7%)",
-      "AI_Stealth_Block": true
-    },
-    {
       "Signal_ID": "SWING1D|PNBHOUSING|SELL|2026-12-22",
       "Symbol": "PNBHOUSING",
       "Type": "STOCK",
@@ -10611,6 +10572,45 @@
       "Entry_Date": "2026-12-23",
       "Entry_5m_Locked": true,
       "AI_Win_Prob": 51,
+      "AI_Risk_Note": "Choppy window (16.7%)",
+      "AI_Stealth_Block": true
+    },
+    {
+      "Signal_ID": "SWING1D|SRF|SELL|2026-12-22",
+      "Symbol": "SRF",
+      "Type": "STOCK",
+      "Option_Category": "NSE",
+      "Sector": "Chemicals",
+      "Side": "SELL",
+      "Timeframe": "1D",
+      "Strategy": "MoneyFlow Pro 1D",
+      "Source": "MoneyFlow Pro 1D",
+      "LTP": 2430.9,
+      "Signal_Price": 2506.1,
+      "Entry_Price_5EMA": 2609.14,
+      "Entry_Status": "WAIT 5 EMA",
+      "Entry_Time_IST": "",
+      "SL": 2652.26,
+      "Initial_SL": 2652.26,
+      "TP1": 2522.89,
+      "TP2": 2479.77,
+      "Breakeven_SL": "No",
+      "Max_Move_Pts": 0.0,
+      "Live_PnL_Pts": 0.0,
+      "Live_PnL_Pct": 0.0,
+      "ADX": 25.3,
+      "Setup_Score": 86,
+      "Setup_Grade": "A+",
+      "Candle_Date": "2026-12-22",
+      "Date_IST": "22-Dec-2026",
+      "Days_Waiting": 2,
+      "Candle_IST": "22-Dec 1D",
+      "Timestamp_IST": "22-Dec 09:15 AM IST",
+      "Closed_Date": "",
+      "Alert_Note": "1D MoneyFlow Pro (RSI 41.4)",
+      "Entry_Date": "",
+      "Entry_5m_Locked": false,
+      "AI_Win_Prob": 57,
       "AI_Risk_Note": "Choppy window (16.7%)",
       "AI_Stealth_Block": true
     },
@@ -11083,45 +11083,6 @@
       "AI_Stealth_Block": true
     },
     {
-      "Signal_ID": "SWING1D|SBICARD|SELL|2026-12-22",
-      "Symbol": "SBICARD",
-      "Type": "STOCK",
-      "Option_Category": "NSE",
-      "Sector": "Financial Services",
-      "Side": "SELL",
-      "Timeframe": "1D",
-      "Strategy": "MoneyFlow Pro 1D",
-      "Source": "MoneyFlow Pro 1D",
-      "LTP": 537.9,
-      "Signal_Price": 538.2,
-      "Entry_Price_5EMA": 549.48,
-      "Entry_Status": "WAIT 5 EMA",
-      "Entry_Time_IST": "",
-      "SL": 557.51,
-      "Initial_SL": 557.51,
-      "TP1": 533.42,
-      "TP2": 525.4,
-      "Breakeven_SL": "No",
-      "Max_Move_Pts": 0.0,
-      "Live_PnL_Pts": 0.0,
-      "Live_PnL_Pct": 0.0,
-      "ADX": 18.2,
-      "Setup_Score": 80,
-      "Setup_Grade": "A",
-      "Candle_Date": "2026-12-22",
-      "Date_IST": "22-Dec-2026",
-      "Days_Waiting": 2,
-      "Candle_IST": "22-Dec 1D",
-      "Timestamp_IST": "22-Dec 09:15 AM IST",
-      "Closed_Date": "",
-      "Alert_Note": "1D MoneyFlow Pro (RSI 36.8)",
-      "Entry_Date": "",
-      "Entry_5m_Locked": false,
-      "AI_Win_Prob": 49,
-      "AI_Risk_Note": "SL-prone sector (31.2%) • Choppy window (16.7%)",
-      "AI_Stealth_Block": true
-    },
-    {
       "Signal_ID": "SWING1D|TVSMOTOR|SELL|2026-12-22",
       "Symbol": "TVSMOTOR",
       "Type": "STOCK",
@@ -11197,6 +11158,45 @@
       "Entry_5m_Locked": false,
       "AI_Win_Prob": 58,
       "AI_Risk_Note": "SL-prone sector (37.5%) • Choppy window (16.7%)",
+      "AI_Stealth_Block": true
+    },
+    {
+      "Signal_ID": "SWING1D|SBICARD|SELL|2026-12-22",
+      "Symbol": "SBICARD",
+      "Type": "STOCK",
+      "Option_Category": "NSE",
+      "Sector": "Financial Services",
+      "Side": "SELL",
+      "Timeframe": "1D",
+      "Strategy": "MoneyFlow Pro 1D",
+      "Source": "MoneyFlow Pro 1D",
+      "LTP": 537.9,
+      "Signal_Price": 538.2,
+      "Entry_Price_5EMA": 549.48,
+      "Entry_Status": "WAIT 5 EMA",
+      "Entry_Time_IST": "",
+      "SL": 557.51,
+      "Initial_SL": 557.51,
+      "TP1": 533.42,
+      "TP2": 525.4,
+      "Breakeven_SL": "No",
+      "Max_Move_Pts": 0.0,
+      "Live_PnL_Pts": 0.0,
+      "Live_PnL_Pct": 0.0,
+      "ADX": 18.2,
+      "Setup_Score": 80,
+      "Setup_Grade": "A",
+      "Candle_Date": "2026-12-22",
+      "Date_IST": "22-Dec-2026",
+      "Days_Waiting": 2,
+      "Candle_IST": "22-Dec 1D",
+      "Timestamp_IST": "22-Dec 09:15 AM IST",
+      "Closed_Date": "",
+      "Alert_Note": "1D MoneyFlow Pro (RSI 36.8)",
+      "Entry_Date": "",
+      "Entry_5m_Locked": false,
+      "AI_Win_Prob": 49,
+      "AI_Risk_Note": "SL-prone sector (31.2%) • Choppy window (16.7%)",
       "AI_Stealth_Block": true
     },
     {
@@ -38018,11 +38018,6 @@
       "pcr_chg": -0.34,
       "pcr_history": [
         {
-          "time": "18:46",
-          "spot": 125635.0,
-          "pcr": 0.9
-        },
-        {
           "time": "18:47",
           "spot": 125622.0,
           "pcr": 0.89
@@ -38616,6 +38611,11 @@
           "time": "23:56",
           "spot": 125390.0,
           "pcr": 0.81
+        },
+        {
+          "time": "23:57",
+          "spot": 125390.0,
+          "pcr": 0.81
         }
       ],
       "total_strikes": 41,
@@ -38652,7 +38652,7 @@
       "trap_alert": "CALL_UNWINDING",
       "trap_note": "125000 CE -18.2% from Peak",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "24-Dec 11:56 PM IST",
+      "timestamp_ist": "24-Dec 11:57 PM IST",
       "strikes": [
         {
           "strike": 117000,
@@ -39643,11 +39643,6 @@
       "pcr_chg": 0.07,
       "pcr_history": [
         {
-          "time": "18:46",
-          "spot": 124853.0,
-          "pcr": 0.91
-        },
-        {
           "time": "18:47",
           "spot": 124835.0,
           "pcr": 0.91
@@ -40241,6 +40236,11 @@
           "time": "23:56",
           "spot": 124622.0,
           "pcr": 0.79
+        },
+        {
+          "time": "23:57",
+          "spot": 124622.0,
+          "pcr": 0.79
         }
       ],
       "total_strikes": 41,
@@ -40277,7 +40277,7 @@
       "trap_alert": "PUT_UNWINDING",
       "trap_note": "125000 PE -58.2% from Peak",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "24-Dec 11:56 PM IST",
+      "timestamp_ist": "24-Dec 11:57 PM IST",
       "strikes": [
         {
           "strike": 114500,
@@ -41403,11 +41403,6 @@
       "pcr_chg": -0.08,
       "pcr_history": [
         {
-          "time": "18:46",
-          "spot": 7509.0,
-          "pcr": 0.92
-        },
-        {
           "time": "18:47",
           "spot": 7510.0,
           "pcr": 0.92
@@ -42001,6 +41996,11 @@
           "time": "23:56",
           "spot": 7529.0,
           "pcr": 0.93
+        },
+        {
+          "time": "23:57",
+          "spot": 7529.0,
+          "pcr": 0.93
         }
       ],
       "total_strikes": 41,
@@ -42037,7 +42037,7 @@
       "trap_alert": "CALL_UNWINDING",
       "trap_note": "7500 CE -41.5% from Peak",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "24-Dec 11:56 PM IST",
+      "timestamp_ist": "24-Dec 11:57 PM IST",
       "strikes": [
         {
           "strike": 6550,
@@ -43163,11 +43163,6 @@
       "pcr_chg": -0.15,
       "pcr_history": [
         {
-          "time": "18:46",
-          "spot": 7511.0,
-          "pcr": 0.95
-        },
-        {
           "time": "18:47",
           "spot": 7511.0,
           "pcr": 0.95
@@ -43761,6 +43756,11 @@
           "time": "23:56",
           "spot": 7526.0,
           "pcr": 0.95
+        },
+        {
+          "time": "23:57",
+          "spot": 7526.0,
+          "pcr": 0.95
         }
       ],
       "total_strikes": 41,
@@ -43797,7 +43797,7 @@
       "trap_alert": "CALL_UNWINDING",
       "trap_note": "7500 CE -55.7% from Peak",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "24-Dec 11:56 PM IST",
+      "timestamp_ist": "24-Dec 11:57 PM IST",
       "strikes": [
         {
           "strike": 6600,
@@ -44896,11 +44896,6 @@
       "pcr_chg": -0.29,
       "pcr_history": [
         {
-          "time": "18:46",
-          "spot": 290.4,
-          "pcr": 1.22
-        },
-        {
           "time": "18:47",
           "spot": 290.3,
           "pcr": 1.22
@@ -45494,6 +45489,11 @@
           "time": "23:56",
           "spot": 292.0,
           "pcr": 1.0
+        },
+        {
+          "time": "23:57",
+          "spot": 292.0,
+          "pcr": 1.0
         }
       ],
       "total_strikes": 41,
@@ -45530,7 +45530,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "24-Dec 11:56 PM IST",
+      "timestamp_ist": "24-Dec 11:57 PM IST",
       "strikes": [
         {
           "strike": 190,
@@ -46575,11 +46575,6 @@
       "pcr_chg": -0.23,
       "pcr_history": [
         {
-          "time": "18:46",
-          "spot": 290.4,
-          "pcr": 1.39
-        },
-        {
           "time": "18:47",
           "spot": 290.3,
           "pcr": 1.39
@@ -47173,6 +47168,11 @@
           "time": "23:56",
           "spot": 292.0,
           "pcr": 1.25
+        },
+        {
+          "time": "23:57",
+          "spot": 292.0,
+          "pcr": 1.25
         }
       ],
       "total_strikes": 41,
@@ -47209,7 +47209,7 @@
       "trap_alert": "CALL_UNWINDING",
       "trap_note": "290 CE -53.9% from Peak",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "24-Dec 11:56 PM IST",
+      "timestamp_ist": "24-Dec 11:57 PM IST",
       "strikes": [
         {
           "strike": 190,
@@ -48866,7 +48866,7 @@
         "count": 193
       }
     ],
-    "updated_at_ist": "24-Dec 11:56 PM IST"
+    "updated_at_ist": "24-Dec 11:57 PM IST"
   },
   "gemini_connected": false,
   "eod_summary_sent_date": "2026-12-24",
@@ -48898,6 +48898,6 @@
     "closed_candle_cutoff": "23:50 IST",
     "errors_sample": [],
     "skipped_off_hours": false,
-    "duration_sec": 11.7
+    "duration_sec": 11.8
   }
 }
