@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MoneyFlow 3D Portal v24.7 — Intraday Cutoff & Auto Square-Off Guard + Option Chain Prev-Close Chg% + Dual S/R
+MoneyFlow Pro Portal v24.8 — 1D Swing Exact 5M Entry Timestamp + Signal Date/Time + Intraday Cutoff/SqOff
 Upgrades in v22.7:
 - CLI synced with auto_scan.yml (`--mode scan_5m|scan_1h_nse`, `--force`)
 - Market-hours guard (skips off-hours runs; MCX evening runs skip NSE equity fetches)
@@ -50,7 +50,7 @@ except Exception:
     Fernet = None
 
 # ==================== CONSTANTS & PATHS ====================
-VERSION = "24.7"
+VERSION = "24.8"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TG_TOKEN         = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -1531,9 +1531,30 @@ def evaluate_daily_moneyflow_pro(df_1d, min_adx=20.0, min_rvol=1.5, asset_type="
         "SL": round(sl, 2), "Risk": risk, "ADX": round(float(cur["ADX"]), 1), "R_Factor": rvol_1d if rvol_1d is not None else "", "RSI": round(float(cur["RSI"]), 1),
         "Setup_Score": score, "Setup_Grade": "A+" if score >= 82 else ("A" if score >= 70 else "B"),
         "Candle_Date": c_dt.strftime("%Y-%m-%d"), "Date_IST": c_dt.strftime("%d-%b-%Y"),
-        "Candle_IST": c_dt.strftime("%d-%b 1D"), "Timestamp_IST": fmt_ist_short(c_dt),
+        "Candle_IST": c_dt.strftime("%d-%b 1D"), "Timestamp_IST": f"{c_dt.strftime('%d-%b')} • {now_ist().strftime('%I:%M %p')}",
+        "Signal_Time_IST": f"{c_dt.strftime('%d-%b')} • {now_ist().strftime('%I:%M %p')}",
         "Latest_Close": sig_price,
     }
+
+def _find_5m_entry_time_ist(symbol, ikey, token, pref, entry_date_iso, ep, is_buy):
+    """Find the exact first 5-minute candle timestamp on entry_date_iso where 5 EMA Entry filled."""
+    try:
+        ed = datetime.strptime(entry_date_iso, "%Y-%m-%d").date()
+        if (now_ist().date() - ed).days > 6:
+            return ""
+        df_5m, _ = get_candles(symbol, ikey, token, pref=pref, interval="5m", days_back=6)
+        if df_5m.empty:
+            return ""
+        day_df = df_5m[df_5m.index.strftime("%Y-%m-%d") == entry_date_iso]
+        if day_df.empty:
+            return ""
+        for ts5, r5 in day_df.iterrows():
+            hi5, lo5 = float(r5["High"]), float(r5["Low"])
+            if (lo5 <= ep <= hi5) or (is_buy and lo5 <= ep) or ((not is_buy) and hi5 >= ep):
+                return ts5.strftime("%d-%b • %I:%M %p")
+    except Exception:
+        pass
+    return ""
 
 def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
     state = safe_load_json(SWING_STATE_FILE, [])
@@ -1580,6 +1601,8 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                         "ADX": res["ADX"], "R_Factor": res.get("R_Factor", ""), "Setup_Score": res["Setup_Score"], "Setup_Grade": res["Setup_Grade"],
                         "Candle_Date": res["Candle_Date"], "Date_IST": res["Date_IST"], "Days_Waiting": 0,
                         "Candle_IST": res["Candle_IST"], "Timestamp_IST": res["Timestamp_IST"],
+                        "Signal_Time_IST": res.get("Signal_Time_IST", res["Timestamp_IST"]),
+                        "Entry_Date": "", "Entry_5m_Locked": False,
                         "Closed_Date": "", "Alert_Note": f"1D MoneyFlow Pro (RSI {res['RSI']})"
                     })
                     open_syms.add((sym, res["Side"]))
@@ -1621,7 +1644,8 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
             tp1, tp2 = float(tr["TP1"]), float(tr["TP2"])
             cur_st, active_sl, be_flag = "WAIT 5 EMA", init_sl, False
             max_mv, wait_days, last_pnl = 0.0, 0, 0.0
-            entry_dt_lbl, closed_dt = tr.get("Entry_Time_IST", ""), ""
+            entry_dt_lbl, entry_date_iso, closed_dt = tr.get("Entry_Time_IST", ""), tr.get("Entry_Date", ""), ""
+            entry_5m_locked = bool(tr.get("Entry_5m_Locked", False))
             for bar_ts, bar in bars_after.iterrows():
                 hi, lo, cl = float(bar["High"]), float(bar["Low"]), float(bar["Close"])
                 b_iso = bar_ts.strftime("%Y-%m-%d")
@@ -1630,8 +1654,15 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                     filled = (lo <= ep <= hi) or (is_buy and lo <= ep) or ((not is_buy) and hi >= ep)
                     if filled:
                         cur_st = "ENTERED"
-                        if not entry_dt_lbl:
-                            entry_dt_lbl = bar_ts.strftime("%d-%b 1D")
+                        entry_date_iso = b_iso
+                        needs_exact = (not entry_dt_lbl) or (not entry_5m_locked and ("1D" in str(entry_dt_lbl) or "•" not in str(entry_dt_lbl)))
+                        if needs_exact:
+                            exact_5m = _find_5m_entry_time_ist(tr["Symbol"], ikey_lookup.get(tr["Symbol"], ""), token, pref, b_iso, ep, is_buy)
+                            if exact_5m:
+                                entry_dt_lbl = exact_5m
+                                entry_5m_locked = True
+                            elif not entry_dt_lbl:
+                                entry_dt_lbl = bar_ts.strftime("%d-%b (1D)")
                         max_mv = max(max_mv, max(0.0, (hi - ep) if is_buy else (ep - lo)))
                         last_pnl = (cl - ep) if is_buy else (ep - cl)
                         if (is_buy and cl <= active_sl) or ((not is_buy) and cl >= active_sl):
@@ -1670,6 +1701,8 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
             tr["Breakeven_SL"] = "Yes" if be_flag else "No"
             tr["Days_Waiting"] = wait_days
             tr["Entry_Time_IST"] = entry_dt_lbl
+            tr["Entry_Date"] = entry_date_iso
+            tr["Entry_5m_Locked"] = entry_5m_locked
             tr["Max_Move_Pts"] = round(max_mv, 2)
             tr["Live_PnL_Pts"] = round(last_pnl, 2)
             tr["Live_PnL_Pct"] = round((last_pnl / ep) * 100.0, 2) if ep > 0 else 0.0
@@ -2721,7 +2754,7 @@ def maybe_run_admin_automation(cfg, tok_meta, token):
                     zf.write(bf, arcname=bf)
                     backed.append(bf)
         if backed:
-            fname = f"MoneyFlow3D_Backup_{today_iso}.zip"
+            fname = f"MoneyFlowPro_Backup_{today_iso}.zip"
             cap = f"💾 MoneyFlow v{VERSION} Weekly Auto-Backup ({today_iso})\nFiles ({len(backed)}): " + ", ".join(backed)
             if send_admin_document(buf.getvalue(), fname, cap):
                 state["backup_week"] = iso_week
@@ -2734,7 +2767,7 @@ def maybe_run_admin_automation(cfg, tok_meta, token):
 
 # ==================== MAIN SCANNER ENTRY POINT ====================
 def main():
-    parser = argparse.ArgumentParser(description=f"MoneyFlow 3D v{VERSION} Scanner")
+    parser = argparse.ArgumentParser(description=f"MoneyFlow Pro v{VERSION} Scanner")
     parser.add_argument("--mode", default=os.getenv("SCAN_MODE", "scan_5m"))
     parser.add_argument("--force", action="store_true", help="Run even outside NSE/MCX market hours")
     args = parser.parse_args()
