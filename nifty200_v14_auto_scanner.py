@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MoneyFlow 3D Portal v24.5 — Global Min ADX (5M + 1D Swing) & Min R-Vol Filters + Full Broker Option Chain
+MoneyFlow 3D Portal v24.6 — Dual Directional Option Chain S/R (Broker Total OI + Intraday OI Change) + Global ADX/R-Vol
 Upgrades in v22.7:
 - CLI synced with auto_scan.yml (`--mode scan_5m|scan_1h_nse`, `--force`)
 - Market-hours guard (skips off-hours runs; MCX evening runs skip NSE equity fetches)
@@ -50,7 +50,7 @@ except Exception:
     Fernet = None
 
 # ==================== CONSTANTS & PATHS ====================
-VERSION = "24.5"
+VERSION = "24.6"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TG_TOKEN         = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -1691,6 +1691,52 @@ def calc_max_pain(strike_oi_list):
             best_strike = cand
     return best_strike
 
+def calc_dual_sr_levels(parsed, atm_idx, spot):
+    """Dual Directional S/R within ATM +-10 strikes:
+    1) Standard Broker Total OI (R >= spot max CE OI, S <= spot max PE OI)
+    2) Intraday OI Change / Writing (R >= spot max +CE ΔOI, S <= spot max +PE ΔOI)
+    """
+    sr_win = parsed[max(0, atm_idx - 10): min(len(parsed), atm_idx + 11)]
+    if not sr_win:
+        return parsed[0], parsed[0], parsed[0], parsed[0], parsed[0], parsed[0]
+
+    res_pool = [r for r in sr_win if float(r["strike"]) >= spot] if spot > 0 else list(sr_win)
+    sup_pool = [r for r in sr_win if float(r["strike"]) <= spot] if spot > 0 else list(sr_win)
+    if not res_pool:
+        res_pool = list(sr_win)
+    if not sup_pool:
+        sup_pool = list(sr_win)
+
+    # Method 1: Standard Broker Total OI
+    res_row = max(res_pool, key=lambda x: x["ce_oi"])
+    sup_row = max(sup_pool, key=lambda x: x["pe_oi"])
+    if res_row["strike"] == sup_row["strike"] and spot > 0 and len(sr_win) >= 2:
+        strict_sup = [r for r in sup_pool if float(r["strike"]) < spot]
+        strict_res = [r for r in res_pool if float(r["strike"]) > spot]
+        if res_row["ce_oi"] >= sup_row["pe_oi"] and strict_sup:
+            sup_row = max(strict_sup, key=lambda x: x["pe_oi"])
+        elif strict_res:
+            res_row = max(strict_res, key=lambda x: x["ce_oi"])
+
+    # Method 2: Intraday OI Change (Today's Call Writing / Put Writing)
+    pos_ce = [r for r in res_pool if int(r.get("ce_chg") or 0) > 0]
+    pos_pe = [r for r in sup_pool if int(r.get("pe_chg") or 0) > 0]
+    intra_res_row = max(pos_ce or res_pool, key=lambda x: int(x.get("ce_chg") or 0))
+    intra_sup_row = max(pos_pe or sup_pool, key=lambda x: int(x.get("pe_chg") or 0))
+    if intra_res_row["strike"] == intra_sup_row["strike"] and spot > 0 and len(sr_win) >= 2:
+        s_sup = [r for r in (pos_pe or sup_pool) if float(r["strike"]) < spot]
+        s_res = [r for r in (pos_ce or res_pool) if float(r["strike"]) > spot]
+        if int(intra_res_row.get("ce_chg") or 0) >= int(intra_sup_row.get("pe_chg") or 0) and s_sup:
+            intra_sup_row = max(s_sup, key=lambda x: int(x.get("pe_chg") or 0))
+        elif s_res:
+            intra_res_row = max(s_res, key=lambda x: int(x.get("ce_chg") or 0))
+
+    # Peak rows across ATM +-5 for unwinding trap detection (includes ATM/ITM unwinding)
+    trap_win = parsed[max(0, atm_idx - 5): min(len(parsed), atm_idx + 6)] or sr_win
+    res_pk_row = max(trap_win, key=lambda x: x["ce_peak_oi"])
+    sup_pk_row = max(trap_win, key=lambda x: x["pe_peak_oi"])
+    return sup_row, res_row, intra_sup_row, intra_res_row, sup_pk_row, res_pk_row
+
 def _fetch_mcx_oc_from_quotes(ukey, contracts, hdr, sym_state=None):
     if not ukey or not contracts:
         return []
@@ -1903,10 +1949,7 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
         win_ce_oi = sum(r["ce_oi"] for r in win)
         win_pe_oi = sum(r["pe_oi"] for r in win)
 
-        sup_row = max(win, key=lambda x: x["pe_oi"])
-        res_row = max(win, key=lambda x: x["ce_oi"])
-        res_pk_row = max(win, key=lambda x: x["ce_peak_oi"])
-        sup_pk_row = max(win, key=lambda x: x["pe_peak_oi"])
+        sup_row, res_row, intra_sup_row, intra_res_row, sup_pk_row, res_pk_row = calc_dual_sr_levels(parsed, atm_idx, spot)
 
         pcr = round(pe_oi_tot / ce_oi_tot, 2) if ce_oi_tot > 0 else 1.0
         atm_pcr = round(win_pe_oi / win_ce_oi, 2) if win_ce_oi > 0 else pcr
@@ -2007,6 +2050,12 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
             "resistance_open_oi": res_row["ce_open_oi"],
             "resistance_peak_oi": res_row["ce_peak_oi"],
             "resistance_fade_pct": res_row["ce_fade_pct"],
+            "intraday_support_strike": intra_sup_row["strike"],
+            "intraday_support_chg": intra_sup_row["pe_chg"],
+            "intraday_support_oi": intra_sup_row["pe_oi"],
+            "intraday_resistance_strike": intra_res_row["strike"],
+            "intraday_resistance_chg": intra_res_row["ce_chg"],
+            "intraday_resistance_oi": intra_res_row["ce_oi"],
             "call_unwinding": call_unwind,
             "put_unwinding": put_unwind,
             "trap_alert": trap_alert,
