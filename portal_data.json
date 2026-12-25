@@ -1,8 +1,8 @@
 {
   "version": "24.15",
   "ready": true,
-  "updated_at_ist": "25-Dec-2026 11:31 AM IST",
-  "updated_ms": 1798178496418,
+  "updated_at_ist": "25-Dec-2026 11:46 AM IST",
+  "updated_ms": 1798179382883,
   "date_iso": "2026-12-25",
   "sectors": [
     {
@@ -10307,45 +10307,6 @@
       "AI_Stealth_Block": true
     },
     {
-      "Signal_ID": "SWING1D|BLUESTARCO|SELL|2026-12-23",
-      "Symbol": "BLUESTARCO",
-      "Type": "STOCK",
-      "Option_Category": "NSE",
-      "Sector": "Consumer Durables",
-      "Side": "SELL",
-      "Timeframe": "1D",
-      "Strategy": "MoneyFlow Pro 1D",
-      "Source": "MoneyFlow Pro 1D",
-      "LTP": 1615.0,
-      "Signal_Price": 1629.6,
-      "Entry_Price_5EMA": 1691.3,
-      "Entry_Status": "WAIT 5 EMA",
-      "Entry_Time_IST": "",
-      "SL": 1725.72,
-      "Initial_SL": 1725.72,
-      "TP1": 1622.47,
-      "TP2": 1588.05,
-      "Breakeven_SL": "No",
-      "Max_Move_Pts": 0.0,
-      "Live_PnL_Pts": 0.0,
-      "Live_PnL_Pct": 0.0,
-      "ADX": 24.0,
-      "Setup_Score": 86,
-      "Setup_Grade": "A+",
-      "Candle_Date": "2026-12-23",
-      "Date_IST": "23-Dec-2026",
-      "Days_Waiting": 1,
-      "Candle_IST": "23-Dec 1D",
-      "Timestamp_IST": "23-Dec 12:00 AM IST",
-      "Closed_Date": "",
-      "Alert_Note": "1D MoneyFlow Pro (RSI 39.2)",
-      "Entry_Date": "",
-      "Entry_5m_Locked": false,
-      "AI_Win_Prob": 56,
-      "AI_Risk_Note": "Choppy window (16.7%)",
-      "AI_Stealth_Block": true
-    },
-    {
       "Signal_ID": "SWING1D|PETRONET|BUY|2026-12-23",
       "Symbol": "PETRONET",
       "Type": "STOCK",
@@ -10381,6 +10342,45 @@
       "Entry_Date": "",
       "Entry_5m_Locked": false,
       "AI_Win_Prob": 53,
+      "AI_Risk_Note": "Choppy window (16.7%)",
+      "AI_Stealth_Block": true
+    },
+    {
+      "Signal_ID": "SWING1D|BLUESTARCO|SELL|2026-12-23",
+      "Symbol": "BLUESTARCO",
+      "Type": "STOCK",
+      "Option_Category": "NSE",
+      "Sector": "Consumer Durables",
+      "Side": "SELL",
+      "Timeframe": "1D",
+      "Strategy": "MoneyFlow Pro 1D",
+      "Source": "MoneyFlow Pro 1D",
+      "LTP": 1615.0,
+      "Signal_Price": 1629.6,
+      "Entry_Price_5EMA": 1691.3,
+      "Entry_Status": "WAIT 5 EMA",
+      "Entry_Time_IST": "",
+      "SL": 1725.72,
+      "Initial_SL": 1725.72,
+      "TP1": 1622.47,
+      "TP2": 1588.05,
+      "Breakeven_SL": "No",
+      "Max_Move_Pts": 0.0,
+      "Live_PnL_Pts": 0.0,
+      "Live_PnL_Pct": 0.0,
+      "ADX": 24.0,
+      "Setup_Score": 86,
+      "Setup_Grade": "A+",
+      "Candle_Date": "2026-12-23",
+      "Date_IST": "23-Dec-2026",
+      "Days_Waiting": 1,
+      "Candle_IST": "23-Dec 1D",
+      "Timestamp_IST": "23-Dec 12:00 AM IST",
+      "Closed_Date": "",
+      "Alert_Note": "1D MoneyFlow Pro (RSI 39.2)",
+      "Entry_Date": "",
+      "Entry_5m_Locked": false,
+      "AI_Win_Prob": 56,
       "AI_Risk_Note": "Choppy window (16.7%)",
       "AI_Stealth_Block": true
     },
@@ -10810,45 +10810,6 @@
       "AI_Stealth_Block": true
     },
     {
-      "Signal_ID": "SWING1D|ADANIPORTS|SELL|2026-12-22",
-      "Symbol": "ADANIPORTS",
-      "Type": "STOCK",
-      "Option_Category": "NSE",
-      "Sector": "Infra & Capital Goods",
-      "Side": "SELL",
-      "Timeframe": "1D",
-      "Strategy": "MoneyFlow Pro 1D",
-      "Source": "MoneyFlow Pro 1D",
-      "LTP": 1797.3,
-      "Signal_Price": 1803.6,
-      "Entry_Price_5EMA": 1823.03,
-      "Entry_Status": "ENTERED",
-      "Entry_Time_IST": "23-Dec • 09:15 AM",
-      "SL": 1848.0,
-      "Initial_SL": 1848.0,
-      "TP1": 1773.09,
-      "TP2": 1748.11,
-      "Breakeven_SL": "No",
-      "Max_Move_Pts": 40.63,
-      "Live_PnL_Pts": 25.73,
-      "Live_PnL_Pct": 1.41,
-      "ADX": 17.7,
-      "Setup_Score": 80,
-      "Setup_Grade": "A",
-      "Candle_Date": "2026-12-22",
-      "Date_IST": "22-Dec-2026",
-      "Days_Waiting": 1,
-      "Candle_IST": "22-Dec 1D",
-      "Timestamp_IST": "22-Dec 12:00 AM IST",
-      "Closed_Date": "",
-      "Alert_Note": "1D MoneyFlow Pro (RSI 34.2)",
-      "Entry_Date": "2026-12-23",
-      "Entry_5m_Locked": true,
-      "AI_Win_Prob": 54,
-      "AI_Risk_Note": "Choppy window (16.7%)",
-      "AI_Stealth_Block": true
-    },
-    {
       "Signal_ID": "SWING1D|PNBHOUSING|SELL|2026-12-22",
       "Symbol": "PNBHOUSING",
       "Type": "STOCK",
@@ -10885,6 +10846,45 @@
       "Entry_5m_Locked": false,
       "AI_Win_Prob": 49,
       "AI_Risk_Note": "SL-prone sector (31.2%) • Choppy window (16.7%)",
+      "AI_Stealth_Block": true
+    },
+    {
+      "Signal_ID": "SWING1D|ADANIPORTS|SELL|2026-12-22",
+      "Symbol": "ADANIPORTS",
+      "Type": "STOCK",
+      "Option_Category": "NSE",
+      "Sector": "Infra & Capital Goods",
+      "Side": "SELL",
+      "Timeframe": "1D",
+      "Strategy": "MoneyFlow Pro 1D",
+      "Source": "MoneyFlow Pro 1D",
+      "LTP": 1797.3,
+      "Signal_Price": 1803.6,
+      "Entry_Price_5EMA": 1823.03,
+      "Entry_Status": "ENTERED",
+      "Entry_Time_IST": "23-Dec • 09:15 AM",
+      "SL": 1848.0,
+      "Initial_SL": 1848.0,
+      "TP1": 1773.09,
+      "TP2": 1748.11,
+      "Breakeven_SL": "No",
+      "Max_Move_Pts": 40.63,
+      "Live_PnL_Pts": 25.73,
+      "Live_PnL_Pct": 1.41,
+      "ADX": 17.7,
+      "Setup_Score": 80,
+      "Setup_Grade": "A",
+      "Candle_Date": "2026-12-22",
+      "Date_IST": "22-Dec-2026",
+      "Days_Waiting": 1,
+      "Candle_IST": "22-Dec 1D",
+      "Timestamp_IST": "22-Dec 12:00 AM IST",
+      "Closed_Date": "",
+      "Alert_Note": "1D MoneyFlow Pro (RSI 34.2)",
+      "Entry_Date": "2026-12-23",
+      "Entry_5m_Locked": true,
+      "AI_Win_Prob": 54,
+      "AI_Risk_Note": "Choppy window (16.7%)",
       "AI_Stealth_Block": true
     },
     {
@@ -11701,6 +11701,11 @@
           "time": "11:30",
           "spot": 25280.4,
           "pcr": 0.65
+        },
+        {
+          "time": "11:45",
+          "spot": 25280.4,
+          "pcr": 0.65
         }
       ],
       "total_strikes": 185,
@@ -11737,7 +11742,7 @@
       "trap_alert": "PUT_UNWINDING",
       "trap_note": "25500 PE -31.7% from Peak",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "25-Dec 11:30 AM IST",
+      "timestamp_ist": "25-Dec 11:45 AM IST",
       "strikes": [
         {
           "strike": 15000,
@@ -16784,6 +16789,11 @@
           "time": "11:30",
           "spot": 62977.1,
           "pcr": 0.85
+        },
+        {
+          "time": "11:45",
+          "spot": 62977.1,
+          "pcr": 0.85
         }
       ],
       "total_strikes": 228,
@@ -16820,7 +16830,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "25-Dec 11:30 AM IST",
+      "timestamp_ist": "25-Dec 11:45 AM IST",
       "strikes": [
         {
           "strike": 46500,
@@ -23028,6 +23038,11 @@
           "time": "11:30",
           "spot": 28273.35,
           "pcr": 0.78
+        },
+        {
+          "time": "11:45",
+          "spot": 28273.35,
+          "pcr": 0.78
         }
       ],
       "total_strikes": 168,
@@ -23064,7 +23079,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "25-Dec 11:30 AM IST",
+      "timestamp_ist": "25-Dec 11:45 AM IST",
       "strikes": [
         {
           "strike": 21500,
@@ -26086,6 +26101,11 @@
           "time": "11:30",
           "spot": 14182.95,
           "pcr": 0.65
+        },
+        {
+          "time": "11:45",
+          "spot": 14182.95,
+          "pcr": 0.65
         }
       ],
       "total_strikes": 183,
@@ -26122,7 +26142,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "25-Dec 11:30 AM IST",
+      "timestamp_ist": "25-Dec 11:45 AM IST",
       "strikes": [
         {
           "strike": 11500,
@@ -29981,6 +30001,11 @@
           "time": "11:30",
           "spot": 82179.2,
           "pcr": 0.75
+        },
+        {
+          "time": "11:45",
+          "spot": 82179.2,
+          "pcr": 0.75
         }
       ],
       "total_strikes": 268,
@@ -30017,7 +30042,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "25-Dec 11:30 AM IST",
+      "timestamp_ist": "25-Dec 11:45 AM IST",
       "strikes": [
         {
           "strike": 64600,
@@ -34281,6 +34306,11 @@
           "time": "11:30",
           "spot": 125390.0,
           "pcr": 0.81
+        },
+        {
+          "time": "11:45",
+          "spot": 125390.0,
+          "pcr": 0.81
         }
       ],
       "total_strikes": 41,
@@ -34317,7 +34347,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "25-Dec 11:30 AM IST",
+      "timestamp_ist": "25-Dec 11:45 AM IST",
       "strikes": [
         {
           "strike": 117000,
@@ -35341,6 +35371,11 @@
           "time": "11:30",
           "spot": 124622.0,
           "pcr": 0.79
+        },
+        {
+          "time": "11:45",
+          "spot": 124622.0,
+          "pcr": 0.79
         }
       ],
       "total_strikes": 41,
@@ -35377,7 +35412,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "25-Dec 11:30 AM IST",
+      "timestamp_ist": "25-Dec 11:45 AM IST",
       "strikes": [
         {
           "strike": 114500,
@@ -36536,6 +36571,11 @@
           "time": "11:30",
           "spot": 7529.0,
           "pcr": 0.93
+        },
+        {
+          "time": "11:45",
+          "spot": 7529.0,
+          "pcr": 0.93
         }
       ],
       "total_strikes": 41,
@@ -36572,7 +36612,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "25-Dec 11:30 AM IST",
+      "timestamp_ist": "25-Dec 11:45 AM IST",
       "strikes": [
         {
           "strike": 6550,
@@ -37731,6 +37771,11 @@
           "time": "11:31",
           "spot": 7526.0,
           "pcr": 0.95
+        },
+        {
+          "time": "11:45",
+          "spot": 7526.0,
+          "pcr": 0.95
         }
       ],
       "total_strikes": 41,
@@ -37767,7 +37812,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "25-Dec 11:30 AM IST",
+      "timestamp_ist": "25-Dec 11:45 AM IST",
       "strikes": [
         {
           "strike": 6600,
@@ -38899,6 +38944,11 @@
           "time": "11:31",
           "spot": 292.0,
           "pcr": 1.0
+        },
+        {
+          "time": "11:45",
+          "spot": 292.0,
+          "pcr": 1.0
         }
       ],
       "total_strikes": 41,
@@ -38935,7 +38985,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "25-Dec 11:30 AM IST",
+      "timestamp_ist": "25-Dec 11:45 AM IST",
       "strikes": [
         {
           "strike": 190,
@@ -40013,6 +40063,11 @@
           "time": "11:31",
           "spot": 292.0,
           "pcr": 1.25
+        },
+        {
+          "time": "11:45",
+          "spot": 292.0,
+          "pcr": 1.25
         }
       ],
       "total_strikes": 41,
@@ -40049,7 +40104,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "25-Dec 11:30 AM IST",
+      "timestamp_ist": "25-Dec 11:45 AM IST",
       "strikes": [
         {
           "strike": 190,
@@ -41706,7 +41761,7 @@
         "count": 193
       }
     ],
-    "updated_at_ist": "25-Dec 11:31 AM IST"
+    "updated_at_ist": "25-Dec 11:46 AM IST"
   },
   "gemini_connected": false,
   "eod_summary_sent_date": "2026-12-24",
@@ -41738,6 +41793,6 @@
     "closed_candle_cutoff": "",
     "errors_sample": [],
     "skipped_off_hours": false,
-    "duration_sec": 42.0
+    "duration_sec": 39.7
   }
 }
