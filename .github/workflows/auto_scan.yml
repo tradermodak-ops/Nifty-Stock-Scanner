@@ -1,4 +1,4 @@
-name: MoneyFlow 3D Auto Scanner (v24.2)
+name: MoneyFlow 3D Auto Scanner (v24.17)
 
 on:
   repository_dispatch:
@@ -14,79 +14,177 @@ on:
           - scan_5m
           - scan_1h_nse
       force:
-        description: "Force run even outside NSE/MCX market hours"
+        description: "Force run even on Holiday / Weekend / Off-Hours"
         required: false
-        default: false
+        default: true
         type: boolean
   schedule:
-    # Daily 1D Swing EOD scan at 4:05 PM IST (10:35 UTC), Mon-Fri
-    - cron: "35 10 * * 1-5"
+    # 1D Daily Swing EOD Scan: 3:40 PM IST (10:10 UTC) Mon-Fri
+    - cron: "10 10 * * 1-5"
 
 permissions:
   contents: write
 
 concurrency:
-  group: moneyflow-scanner-data
-  cancel-in-progress: false
+  group: moneyflow-scanner-${{ github.event.action || inputs.mode || (github.event.schedule == '10 10 * * 1-5' && 'scan_1h_nse') || 'scan_5m' }}
+  cancel-in-progress: true
 
 jobs:
-  run-scanner:
+  scan:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-
     steps:
-      - name: Checkout main branch (Scanner Code)
+      - name: Checkout code (main)
         uses: actions/checkout@v4
         with:
-          ref: main
+          fetch-depth: 1
+
+      - name: Checkout persistent data branch
+        uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data_branch
+          fetch-depth: 2
+
+      - name: Fast Holiday & Market-Hours Gate (Before Pip Install)
+        id: gate
+        env:
+          EV_NAME: ${{ github.event_name }}
+          EV_ACTION: ${{ github.event.action }}
+          EV_SCHED: ${{ github.event.schedule }}
+          IN_MODE: ${{ inputs.mode }}
+          IN_FORCE: ${{ inputs.force }}
+          PAYLOAD_FORCE: ${{ github.event.client_payload.force }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, re
+          from datetime import datetime, timedelta, timezone
+
+          IST = timezone(timedelta(hours=5, minutes=30))
+          now = datetime.now(IST)
+          today_iso = now.strftime("%Y-%m-%d")
+          hhmm = now.strftime("%H:%M")
+
+          ev = os.getenv("EV_NAME", "")
+          if ev == "repository_dispatch":
+              mode = "scan_1h_nse" if os.getenv("EV_ACTION", "") == "scan_1h_nse" else "scan_5m"
+              force = str(os.getenv("PAYLOAD_FORCE", "")).strip().lower() in ("true", "1", "yes")
+          elif ev == "workflow_dispatch":
+              mode = "scan_1h_nse" if os.getenv("IN_MODE", "") == "scan_1h_nse" else "scan_5m"
+              force = str(os.getenv("IN_FORCE", "")).strip().lower() in ("true", "1", "yes")
+          else:
+              mode = "scan_1h_nse" if os.getenv("EV_SCHED", "").strip() == "10 10 * * 1-5" else "scan_5m"
+              force = False
+
+          MARKET_HOLIDAYS = {
+              "2026-01-26": ("Republic Day", "FULL"),
+              "2026-03-03": ("Holi", "NSE_ONLY"),
+              "2026-03-26": ("Shri Ram Navami", "NSE_ONLY"),
+              "2026-03-31": ("Shri Mahavir Jayanti", "NSE_ONLY"),
+              "2026-04-03": ("Good Friday", "FULL"),
+              "2026-04-14": ("Dr. Baba Saheb Ambedkar Jayanti", "NSE_ONLY"),
+              "2026-05-01": ("Maharashtra Day", "NSE_ONLY"),
+              "2026-05-28": ("Bakri Id", "NSE_ONLY"),
+              "2026-06-26": ("Muharram", "NSE_ONLY"),
+              "2026-09-14": ("Ganesh Chaturthi", "NSE_ONLY"),
+              "2026-10-02": ("Mahatma Gandhi Jayanti", "FULL"),
+              "2026-10-20": ("Dussehra", "NSE_ONLY"),
+              "2026-11-10": ("Diwali Balipratipada", "NSE_ONLY"),
+              "2026-11-24": ("Prakash Gurpurb Sri Guru Nanak Dev", "NSE_ONLY"),
+              "2026-12-25": ("Christmas", "FULL"),
+              "2027-01-26": ("Republic Day", "FULL"),
+              "2027-03-22": ("Holi", "NSE_ONLY"),
+              "2027-03-26": ("Good Friday", "FULL"),
+              "2027-04-14": ("Dr. Baba Saheb Ambedkar Jayanti", "NSE_ONLY"),
+              "2027-04-15": ("Shri Ram Navami", "NSE_ONLY"),
+              "2027-04-19": ("Shri Mahavir Jayanti", "NSE_ONLY"),
+              "2027-05-17": ("Bakri Id", "NSE_ONLY"),
+              "2027-06-15": ("Muharram", "NSE_ONLY"),
+              "2027-10-02": ("Mahatma Gandhi Jayanti", "FULL"),
+              "2027-10-11": ("Dussehra", "NSE_ONLY"),
+              "2027-10-29": ("Diwali Balipratipada", "NSE_ONLY"),
+              "2027-11-15": ("Guru Nanak Jayanti", "NSE_ONLY"),
+              "2027-12-25": ("Christmas", "FULL"),
+          }
+
+          def load_json(path):
+              try:
+                  with open(path, "r", encoding="utf-8") as f:
+                      return json.load(f)
+              except Exception:
+                  return {}
+
+          def norm_hhmm(val, fb):
+              m = re.match(r"^(\d{1,2}):(\d{2})$", str(val or "").strip())
+              return f"{int(m.group(1)):02d}:{int(m.group(2)):02d}" if m else fb
+
+          cfg = load_json("data_branch/portal_config.json")
+          prev = load_json("data_branch/portal_data.json")
+          portal_ready = bool(isinstance(prev, dict) and prev.get("ready"))
+
+          sp_date = str(cfg.get("special_trading_date") or "").strip()
+          special = bool(sp_date and sp_date == today_iso)
+          hol = MARKET_HOLIDAYS.get(today_iso)
+
+          nse_o = norm_hhmm(cfg.get("nse_open"), "09:15")
+          nse_c = max(norm_hhmm(cfg.get("nse_close"), "15:30"), "16:45")
+          mcx_o = norm_hhmm(cfg.get("mcx_open"), "09:00")
+          mcx_c = max(norm_hhmm(cfg.get("mcx_close"), "23:55"), "23:59")
+
+          should_run = True
+          reason = "Active market window"
+
+          if force:
+              should_run = True
+              reason = "Forced run"
+          elif not portal_ready:
+              should_run = True
+              reason = "Initial bootstrap (portal_data.json not ready)"
+          elif special:
+              if mode == "scan_5m":
+                  should_run = (nse_o <= hhmm <= max(nse_c, "20:30")) or (mcx_o <= hhmm <= mcx_c)
+              reason = f"Special Trading Day ({cfg.get('special_trading_label') or today_iso})"
+          elif now.weekday() >= 5:
+              should_run = False
+              reason = f"Weekend ({now.strftime('%A')})"
+          elif hol:
+              h_name, h_type = hol
+              if h_type == "FULL":
+                  should_run = False
+                  reason = f"Full Market Holiday ({h_name})"
+              elif h_type == "NSE_ONLY":
+                  should_run = ("17:00" <= hhmm <= mcx_c)
+                  reason = f"NSE Holiday ({h_name}) — MCX Evening only 17:00-{mcx_c} IST"
+          elif mode == "scan_5m":
+              should_run = (nse_o <= hhmm <= nse_c) or (mcx_o <= hhmm <= mcx_c)
+              if not should_run:
+                  reason = f"Outside NSE ({nse_o}-{nse_c}) & MCX ({mcx_o}-{mcx_c}) hours"
+
+          print(f"[Gate] IST={today_iso} {hhmm} | Mode={mode} | Force={force} | Run={should_run} | {reason}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"mode={mode}\n")
+              out.write(f"force={'true' if force else 'false'}\n")
+              out.write(f"should_run={'true' if should_run else 'false'}\n")
+          PYEOF
 
       - name: Setup Python 3.11
+        if: steps.gate.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install Python Dependencies
+      - name: Install dependencies
+        if: steps.gate.outputs.should_run == 'true'
         run: |
-          python -m pip install --upgrade pip
-          pip install requests numpy pandas cryptography
-
-      - name: Sync Latest State & Governance Files from data Branch
-        run: |
-          set -e
-          git fetch origin data || true
-          if git show-ref --verify --quiet refs/remotes/origin/data; then
-            git worktree add -B data /tmp/data_branch origin/data
+          if [ -f requirements.txt ]; then
+            pip install --quiet -r requirements.txt
           else
-            mkdir -p /tmp/data_branch
-            cd /tmp/data_branch
-            git init
-            git checkout -b data
-            git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
-            cd "$GITHUB_WORKSPACE"
+            pip install --quiet requests numpy pandas cryptography
           fi
 
-          # Pull scanner state + read-only governance files (for Expiry Reminder & Weekly Zip Auto-Backup)
-          for f in \
-            portal_data.json \
-            portal_config.json \
-            upstox_token.enc \
-            trade_journal.csv \
-            swing_active_trades.json \
-            oi_intraday_state.json \
-            avg_vol_20d.json \
-            eod_state.json \
-            instruments_today.json \
-            hist_5m_cache.json \
-            portal_users.json \
-            signup_requests.json \
-            audit_log.json \
-            support_tickets.json; do
-            if [ -f "/tmp/data_branch/$f" ]; then
-              cp "/tmp/data_branch/$f" "./$f"
-            fi
-          done
-
-      - name: Run MoneyFlow 3D v24.2 Scanner
+      - name: Run MoneyFlow Pro Scanner
+        if: steps.gate.outputs.should_run == 'true'
+        working-directory: data_branch
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -94,77 +192,32 @@ jobs:
           UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
           ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PORTAL_URL: ${{ vars.PORTAL_URL || 'https://moneyflowportal.vercel.app' }}
+          SCAN_MODE: ${{ steps.gate.outputs.mode }}
         run: |
-          set -e
-          MODE="scan_5m"
           FORCE_FLAG=""
-
-          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
-            if [ "${{ github.event.action }}" = "scan_1h_nse" ]; then
-              MODE="scan_1h_nse"
-            fi
-            if [ "${{ github.event.client_payload.force }}" = "true" ]; then
-              FORCE_FLAG="--force"
-            fi
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            MODE="${{ inputs.mode }}"
-            if [ "${{ inputs.force }}" = "true" ]; then
-              FORCE_FLAG="--force"
-            fi
-          elif [ "${{ github.event_name }}" = "schedule" ]; then
-            if [ "${{ github.event.schedule }}" = "35 10 * * 1-5" ]; then
-              MODE="scan_1h_nse"
-            fi
+          if [ "${{ steps.gate.outputs.force }}" = "true" ]; then
+            FORCE_FLAG="--force"
           fi
+          python ../nifty200_v14_auto_scanner.py --mode "${{ steps.gate.outputs.mode }}" $FORCE_FLAG
 
-          echo "Running scanner: mode=$MODE force=$FORCE_FLAG"
-          python nifty200_v14_auto_scanner.py --mode "$MODE" $FORCE_FLAG
-
-      - name: Commit & Push Scanner Outputs to data Branch (Conflict-Safe)
+      - name: Commit & Push Scanner Data (data branch)
+        if: steps.gate.outputs.should_run == 'true'
+        working-directory: data_branch
         run: |
-          set -e
-          SCANNER_FILES="portal_data.json trade_journal.csv swing_active_trades.json oi_intraday_state.json avg_vol_20d.json eod_state.json instruments_today.json hist_5m_cache.json"
-
-          # Stage outputs to a temporary folder so rebase/reset never wipes them
-          mkdir -p /tmp/scan_out
-          for f in $SCANNER_FILES; do
-            if [ -f "./$f" ]; then
-              cp "./$f" "/tmp/scan_out/$f"
-            fi
+          git config user.name "MoneyFlow Auto Scanner"
+          git config user.email "bot@moneyflowpro.local"
+          for f in portal_data.json trade_journal.csv swing_active_trades.json oi_intraday_state.json avg_vol_20d.json eod_state.json instruments_today.json hist_5m_cache.json; do
+            [ -f "$f" ] && git add "$f"
           done
-
-          cd /tmp/data_branch
-          git config user.name "MoneyFlow Bot"
-          git config user.email "actions@github.com"
-
-          for attempt in 1 2 3 4; do
-            if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
-              git fetch origin data
-              git reset --hard origin/data
-            fi
-
-            # Copy ONLY scanner-owned files (never overwrites portal_users.json, portal_config.json, etc.)
-            for f in $SCANNER_FILES; do
-              if [ -f "/tmp/scan_out/$f" ]; then
-                cp "/tmp/scan_out/$f" "./$f"
-                git add "$f"
-              fi
-            done
-
-            if git diff --cached --quiet; then
-              echo "No scanner changes to commit (e.g., skipped off-hours)."
-              exit 0
-            fi
-
-            git commit -m "Auto scan v24.2 (${{ github.event.action || inputs.mode || 'scheduled' }}) [skip ci]"
-            if git push origin data; then
-              echo "Successfully pushed scanner outputs to data branch."
-              exit 0
-            fi
-
-            echo "Push conflict on attempt $attempt, retrying..."
-            sleep $((attempt * 2))
+          if git diff --cached --quiet; then
+            echo "No scanner data changes to commit."
+            exit 0
+          fi
+          git commit -m "Auto-scan (${{ steps.gate.outputs.mode }}) [skip ci]"
+          for i in 1 2 3 4; do
+            git pull --rebase --autostash origin data && git push origin data && exit 0
+            echo "Push conflict (attempt $i), retrying..."
+            sleep $((i * 2))
           done
-
-          echo "Failed to push to data branch after 4 attempts."
           exit 1
