@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MoneyFlow Pro Portal v24.8 — 1D Swing Exact 5M Entry Timestamp + Signal Date/Time + Intraday Cutoff/SqOff
+MoneyFlow Pro Portal v24.17 — 1D Swing Exact 5M Entry Timestamp + Signal Date/Time + Intraday Cutoff/SqOff
 Upgrades in v22.7:
 - CLI synced with auto_scan.yml (`--mode scan_5m|scan_1h_nse`, `--force`)
 - Market-hours guard (skips off-hours runs; MCX evening runs skip NSE equity fetches)
@@ -51,7 +51,7 @@ except Exception:
     Fernet = None
 
 # ==================== CONSTANTS & PATHS ====================
-VERSION = "24.15"
+VERSION = "24.17"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TG_TOKEN         = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -2877,7 +2877,14 @@ def maybe_run_admin_automation(cfg, tok_meta, token):
         dirty = True
 
     # 3. Weekly Auto-Backup (.zip via Telegram sendDocument — Friday >= 15:35 IST or catch-up)
-    should_backup = (state.get("backup_week") != iso_week) and ((now.weekday() == 4 and hhmm >= "15:35") or (now.weekday() == 0 and hhmm >= "09:15" and not state.get("backup_week")))
+    prev_bk_iso = str(state.get("last_backup_date") or "").strip()
+    bk_overdue = True
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", prev_bk_iso):
+        try:
+            bk_overdue = (now.date() - datetime.strptime(prev_bk_iso, "%Y-%m-%d").date()).days >= 6
+        except Exception:
+            bk_overdue = True
+    should_backup = (state.get("backup_week") != iso_week) and ((now.weekday() == 4 and hhmm >= "15:35") or (now.weekday() == 0 and hhmm >= "09:15" and bk_overdue))
     if should_backup:
         buf = io.BytesIO()
         backed = []
@@ -2892,6 +2899,7 @@ def maybe_run_admin_automation(cfg, tok_meta, token):
             cap = f"💾 MoneyFlow v{VERSION} Weekly Auto-Backup ({today_iso})\nFiles ({len(backed)}): " + ", ".join(backed)
             if send_admin_document(buf.getvalue(), fname, cap):
                 state["backup_week"] = iso_week
+                state["last_backup_date"] = today_iso
                 state["last_backup_ist"] = fmt_ist_short(now)
                 dirty = True
                 print(f"[Backup] Sent weekly backup {fname} ({len(backed)} files)")
@@ -2929,9 +2937,15 @@ def main():
         "closed_candle_cutoff": "", "errors_sample": [], "skipped_off_hours": False, "duration_sec": 0.0,
     }
 
-    if not args.force and args.mode == "scan_5m" and prev_portal.get("ready") and not (nse_active or mcx_active):
-        print(f"[MoneyFlow v{VERSION}] Skipped scan_5m ({now_dt.strftime('%a %H:%M IST')} | Holiday={hol_info.get('name') or 'None'}). Use --force or Special Trading Date to override.")
-        return
+    if not args.force and prev_portal.get("ready"):
+        if args.mode == "scan_5m" and not (nse_active or mcx_active):
+            print(f"[MoneyFlow v{VERSION}] Skipped scan_5m ({now_dt.strftime('%a %H:%M IST')} | Holiday={hol_info.get('name') or 'None'}). Use --force or Special Trading Date to override.")
+            return
+        if args.mode == "scan_1h_nse" and not hol_info.get("special_override"):
+            hhmm_now = now_dt.strftime("%H:%M")
+            if now_dt.weekday() >= 5 or hol_info.get("type") == "FULL" or (hol_info.get("type") == "NSE_ONLY" and hhmm_now < "17:00"):
+                print(f"[MoneyFlow v{VERSION}] Skipped scan_1h_nse ({now_dt.strftime('%a %H:%M IST')} | Holiday={hol_info.get('name') or 'Weekend'}). Use --force or Special Trading Date to override.")
+                return
 
     print(f"[MoneyFlow v{VERSION}] Mode={args.mode} | Source={pref} | Token={'ON' if token else 'OFF'} | NSE={nse_active} | MCX={mcx_active} | Force={args.force}")
     nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys = load_upstox_instruments(token, health, force_refresh=args.force)
