@@ -1,8 +1,8 @@
 {
   "version": "24.15",
   "ready": true,
-  "updated_at_ist": "25-Dec-2026 01:01 PM IST",
-  "updated_ms": 1798183888224,
+  "updated_at_ist": "25-Dec-2026 01:16 PM IST",
+  "updated_ms": 1798184784535,
   "date_iso": "2026-12-25",
   "sectors": [
     {
@@ -11731,6 +11731,11 @@
           "time": "13:00",
           "spot": 25280.4,
           "pcr": 0.65
+        },
+        {
+          "time": "13:15",
+          "spot": 25280.4,
+          "pcr": 0.65
         }
       ],
       "total_strikes": 185,
@@ -11767,7 +11772,7 @@
       "trap_alert": "PUT_UNWINDING",
       "trap_note": "25500 PE -31.7% from Peak",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "25-Dec 01:00 PM IST",
+      "timestamp_ist": "25-Dec 01:15 PM IST",
       "strikes": [
         {
           "strike": 15000,
@@ -16844,6 +16849,11 @@
           "time": "13:00",
           "spot": 62977.1,
           "pcr": 0.85
+        },
+        {
+          "time": "13:15",
+          "spot": 62977.1,
+          "pcr": 0.85
         }
       ],
       "total_strikes": 228,
@@ -16880,7 +16890,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "25-Dec 01:00 PM IST",
+      "timestamp_ist": "25-Dec 01:15 PM IST",
       "strikes": [
         {
           "strike": 46500,
@@ -23118,6 +23128,11 @@
           "time": "13:00",
           "spot": 28273.35,
           "pcr": 0.78
+        },
+        {
+          "time": "13:15",
+          "spot": 28273.35,
+          "pcr": 0.78
         }
       ],
       "total_strikes": 168,
@@ -23154,7 +23169,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "25-Dec 01:00 PM IST",
+      "timestamp_ist": "25-Dec 01:15 PM IST",
       "strikes": [
         {
           "strike": 21500,
@@ -26206,6 +26221,11 @@
           "time": "13:00",
           "spot": 14182.95,
           "pcr": 0.65
+        },
+        {
+          "time": "13:15",
+          "spot": 14182.95,
+          "pcr": 0.65
         }
       ],
       "total_strikes": 183,
@@ -26242,7 +26262,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "25-Dec 01:00 PM IST",
+      "timestamp_ist": "25-Dec 01:15 PM IST",
       "strikes": [
         {
           "strike": 11500,
@@ -30131,6 +30151,11 @@
           "time": "13:00",
           "spot": 82179.2,
           "pcr": 0.75
+        },
+        {
+          "time": "13:15",
+          "spot": 82179.2,
+          "pcr": 0.75
         }
       ],
       "total_strikes": 268,
@@ -30167,7 +30192,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "prev_day",
-      "timestamp_ist": "25-Dec 01:00 PM IST",
+      "timestamp_ist": "25-Dec 01:15 PM IST",
       "strikes": [
         {
           "strike": 64600,
@@ -34461,6 +34486,11 @@
           "time": "13:00",
           "spot": 125390.0,
           "pcr": 0.81
+        },
+        {
+          "time": "13:15",
+          "spot": 125390.0,
+          "pcr": 0.81
         }
       ],
       "total_strikes": 41,
@@ -34497,7 +34527,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "25-Dec 01:00 PM IST",
+      "timestamp_ist": "25-Dec 01:15 PM IST",
       "strikes": [
         {
           "strike": 117000,
@@ -35551,6 +35581,11 @@
           "time": "13:00",
           "spot": 124622.0,
           "pcr": 0.79
+        },
+        {
+          "time": "13:15",
+          "spot": 124622.0,
+          "pcr": 0.79
         }
       ],
       "total_strikes": 41,
@@ -35587,7 +35622,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "25-Dec 01:00 PM IST",
+      "timestamp_ist": "25-Dec 01:15 PM IST",
       "strikes": [
         {
           "strike": 114500,
@@ -36776,6 +36811,11 @@
           "time": "13:00",
           "spot": 7529.0,
           "pcr": 0.93
+        },
+        {
+          "time": "13:15",
+          "spot": 7529.0,
+          "pcr": 0.93
         }
       ],
       "total_strikes": 41,
@@ -36812,7 +36852,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "25-Dec 01:00 PM IST",
+      "timestamp_ist": "25-Dec 01:15 PM IST",
       "strikes": [
         {
           "strike": 6550,
@@ -38001,6 +38041,11 @@
           "time": "13:00",
           "spot": 7526.0,
           "pcr": 0.95
+        },
+        {
+          "time": "13:15",
+          "spot": 7526.0,
+          "pcr": 0.95
         }
       ],
       "total_strikes": 41,
@@ -38037,7 +38082,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "25-Dec 01:00 PM IST",
+      "timestamp_ist": "25-Dec 01:15 PM IST",
       "strikes": [
         {
           "strike": 6600,
@@ -39199,6 +39244,11 @@
           "time": "13:00",
           "spot": 292.0,
           "pcr": 1.0
+        },
+        {
+          "time": "13:15",
+          "spot": 292.0,
+          "pcr": 1.0
         }
       ],
       "total_strikes": 41,
@@ -39235,7 +39285,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "25-Dec 01:00 PM IST",
+      "timestamp_ist": "25-Dec 01:15 PM IST",
       "strikes": [
         {
           "strike": 190,
@@ -40343,6 +40393,11 @@
           "time": "13:00",
           "spot": 292.0,
           "pcr": 1.25
+        },
+        {
+          "time": "13:15",
+          "spot": 292.0,
+          "pcr": 1.25
         }
       ],
       "total_strikes": 41,
@@ -40379,7 +40434,7 @@
       "trap_alert": "",
       "trap_note": "",
       "delta_oi_basis": "intraday_open",
-      "timestamp_ist": "25-Dec 01:00 PM IST",
+      "timestamp_ist": "25-Dec 01:15 PM IST",
       "strikes": [
         {
           "strike": 190,
@@ -42036,7 +42091,7 @@
         "count": 193
       }
     ],
-    "updated_at_ist": "25-Dec 01:01 PM IST"
+    "updated_at_ist": "25-Dec 01:16 PM IST"
   },
   "gemini_connected": false,
   "eod_summary_sent_date": "2026-12-24",
@@ -42068,6 +42123,6 @@
     "closed_candle_cutoff": "",
     "errors_sample": [],
     "skipped_off_hours": false,
-    "duration_sec": 42.4
+    "duration_sec": 41.5
   }
 }
