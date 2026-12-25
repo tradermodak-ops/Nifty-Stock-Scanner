@@ -1,63 +1,143 @@
 {
   "ok": true,
-  "generated_at_ist": "24-Dec-2026 11:30 AM IST",
+  "generated_at_ist": "25-Dec-2026 06:28 PM IST",
   "engine": "Gemini AI (gemini-3.8-flash)",
   "gemini_connected": true,
-  "lookback_days": 1,
-  "market_scope": "NSE",
+  "lookback_days": 7,
+  "market_scope": "ALL",
   "lang": "BN",
   "stats": {
-    "market_scope": "NSE",
-    "lookback_days": 1,
-    "total_signals": 80,
-    "closed_trades": 29,
-    "tp_hits": 17,
-    "sl_hits": 4,
-    "win_rate_pct": 81,
-    "near_miss_sl_count": 0,
-    "avg_max_r_on_sl": 0.2,
+    "market_scope": "ALL",
+    "lookback_days": 7,
+    "total_signals": 1339,
+    "closed_trades": 896,
+    "tp_hits": 321,
+    "sl_hits": 344,
+    "win_rate_pct": 48.3,
+    "near_miss_sl_count": 64,
+    "avg_max_r_on_sl": 0.45,
     "recent_sl_samples": [
       {
         "date": "24-Dec-2026",
-        "time": "24-Dec 10:55",
-        "sym": "ASTRAL",
-        "sector": "Infra & Capital Goods",
+        "time": "24-Dec 14:00",
+        "sym": "SENSEX",
+        "sector": "Index",
         "side": "SELL",
-        "adx": "30.6",
-        "rvol": "4.64",
+        "adx": "16.0",
+        "rvol": "",
         "max_move": "0.0"
       },
       {
         "date": "24-Dec-2026",
-        "time": "24-Dec 10:10",
-        "sym": "NIFTY PHARMA",
-        "sector": "Index",
-        "side": "SELL",
-        "adx": "25.0",
-        "rvol": "",
-        "max_move": "15.65"
-      },
-      {
-        "date": "24-Dec-2026",
-        "time": "24-Dec 10:05",
-        "sym": "FIN NIFTY 28250 PE",
-        "sector": "FIN NIFTY",
-        "side": "SELL",
-        "adx": "23.7",
-        "rvol": "",
-        "max_move": "0.7"
-      },
-      {
-        "date": "24-Dec-2026",
-        "time": "24-Dec 09:50",
+        "time": "24-Dec 14:00",
         "sym": "NIFTY PSU BANK",
         "sector": "Index",
         "side": "SELL",
-        "adx": "33.8",
+        "adx": "19.2",
         "rvol": "",
         "max_move": "0.0"
+      },
+      {
+        "date": "24-Dec-2026",
+        "time": "24-Dec 13:55",
+        "sym": "NIFTY FUT",
+        "sector": "Index Future",
+        "side": "SELL",
+        "adx": "15.0",
+        "rvol": "",
+        "max_move": "8.3"
+      },
+      {
+        "date": "24-Dec-2026",
+        "time": "24-Dec 12:15",
+        "sym": "MIDCAP NIFTY 14175 CE",
+        "sector": "MIDCAP NIFTY",
+        "side": "SELL",
+        "adx": "15.6",
+        "rvol": "",
+        "max_move": "4.8"
+      },
+      {
+        "date": "24-Dec-2026",
+        "time": "24-Dec 10:55",
+        "sym": "FIN NIFTY",
+        "sector": "Index",
+        "side": "SELL",
+        "adx": "15.4",
+        "rvol": "",
+        "max_move": "7.8"
+      },
+      {
+        "date": "24-Dec-2026",
+        "time": "24-Dec 13:40",
+        "sym": "GOLD 125000 PE (MCX)",
+        "sector": "GOLD (MCX)",
+        "side": "SELL",
+        "adx": "39.7",
+        "rvol": "",
+        "max_move": "6.5"
+      },
+      {
+        "date": "24-Dec-2026",
+        "time": "24-Dec 12:40",
+        "sym": "GOLD 125000 CE (MCX)",
+        "sector": "GOLD (MCX)",
+        "side": "SELL",
+        "adx": "36.1",
+        "rvol": "",
+        "max_move": "5.0"
+      },
+      {
+        "date": "24-Dec-2026",
+        "time": "24-Dec 10:55",
+        "sym": "GOLD 125000 PE (MCX)",
+        "sector": "GOLD (MCX)",
+        "side": "SELL",
+        "adx": "70.1",
+        "rvol": "",
+        "max_move": "0.0"
+      },
+      {
+        "date": "24-Dec-2026",
+        "time": "24-Dec 16:15",
+        "sym": "NATGASMINI 285 PE (MCX)",
+        "sector": "NATGASMINI (MCX)",
+        "side": "BUY",
+        "adx": "20.0",
+        "rvol": "",
+        "max_move": "0.2"
+      },
+      {
+        "date": "24-Dec-2026",
+        "time": "24-Dec 15:05",
+        "sym": "NATGASMINI 285 CE (MCX)",
+        "sector": "NATGASMINI (MCX)",
+        "side": "SELL",
+        "adx": "49.9",
+        "rvol": "",
+        "max_move": "0.0"
+      },
+      {
+        "date": "24-Dec-2026",
+        "time": "24-Dec 14:05",
+        "sym": "NATURALGAS 285 CE (MCX)",
+        "sector": "NATURALGAS (MCX)",
+        "side": "SELL",
+        "adx": "57.7",
+        "rvol": "",
+        "max_move": "0.45"
+      },
+      {
+        "date": "24-Dec-2026",
+        "time": "24-Dec 09:30",
+        "sym": "CRUDEOILM 7450 CE (MCX)",
+        "sector": "CRUDEOILM (MCX)",
+        "side": "SELL",
+        "adx": "24.0",
+        "rvol": "",
+        "max_move": "6.05"
       }
     ]
   },
-  "report": "### 1. Top SL Causes\n* **ওপেনিং সেশন ভলাটিলিটি:** সাম্প্রতিক সব SL সকাল ০৯:৫০ থেকে ১০:৫৫-এর মধ্যে ঘটেছে। ইঞ্জিন ডেটা অনুযায়ী ০৯:১৫–১০:৩০ স্লটে উইন-রেট মাত্র ৪৪.২%।\n* **হাই মোমেন্টামে কাউন্টার-ট্রেন্ড এন্ট্রি:** ASTRAL (RVOL ৪.৬৪, ADX ৩০.৬) এবং NIFTY PSU BANK (ADX ৩৩.৮)-এ শক্তিশালী মোমেন্টামের বিপরীতে SELL সিগন্যালে ইনস্ট্যান্ট রিভার্সাল ও SL হিট হয়েছে।\n* **ঝুঁকিপূর্ণ সেক্টর:** দীর্ঘমেয়াদে Financial Services (৩১.২% WR) এবং Private Bank (২৫.৮% WR) চরম SL-প্রবণ।\n\n### 2. Near-Miss & TP1 Audit\n* আজকের সেশনে Near-Miss শূন্য এবং SL ট্রেডগুলোতে Avg Max R ছিল মাত্র ০.২, অর্থাৎ এন্ট্রি সরাসরি ফেইল করেছে।\n* তবে সামগ্রিক ৭৪৮টি ট্রেডে ১৮.৬% Near-Miss এবং SL ট্রেডে গড় Max R ছিল ০.৪৫।\n* বর্তমান সার্বিক উইন-রেট ৪৯.৫%। প্রস্তাবিত TP1 RR ২.০ ব্যবহার করলে এবং ট্রেড ফেভারে যাওয়ার পর দ্রুত রিস্ক ফ্রি করলে ক্যাপিটাল ড্র-ডাউন উল্লেখযোগ্যভাবে কমবে।\n\n### 3. Parameter Suggestions\n* **ADX & RVOL ফিল্টার:** RVOL > ৩.০ এবং ADX > ২৫ থাকলে ট্রেন্ডের বিপরীতে কাউন্টার এন্ট্রি স্বয়ংক্রিয়ভাবে ব্লক করুন। \n* **সেক্টর ব্ল্যাকলিস্ট/টিউনিং:** Financial Services এবং Private Bank-এ ট্রেড করতে `min_win_prob` ৬৫% থেকে বাড়িয়ে ৭৫% করুন।\n* **টাইম উইন্ডো ফিল্টার:** সকাল ০৯:১৫–১০:০০ এবং দুপুর ১৩:৩০–১৫:৩০ সময়ে এন্ট্রি সাইজ অর্ধেক করুন অথবা ফিল্টার কঠোর করুন।\n\n### 4. Next Session Rules\n* ট্রেড +০.৫R মুভ করলেই দ্রুত SL মডিফাই করে BE-তে আনুন, যাতে ১৮.৬% Near-Miss লোকসানে রূপ না নেয়।\n* প্রাইভেট ব্যাংক ও ফিনান্সিয়াল সেক্টরে ট্রেন্ড রিভার্সাল বা SELL সেটআপ কঠোরভাবে এড়িয়ে চলুন।\n* হাই RVOL যুক্ত কোনো ব্রেকআউটের বিপরীতে কাউন্টার ট্রেড সম্পূর্ণ নিষিদ্ধ রাখুন এবং TP1 অর্জিত হলে আংশিক প্রফিট বুক করুন।"
+  "report": "### 1. Top SL Causes\n* **দুর্বল মোমেন্টাম (Low ADX):** সাম্প্রতিক বহু ব্যর্থ ট্রেডে (যেমন SENSEX, NIFTY FUT) ADX ছিল ২০-এর নিচে (১৫-১৬), যা ট্রেন্ডহীন ও চপি বাজারে ভুল এন্ট্রির স্পষ্ট লক্ষণ।\n* **ঝুঁকিপূর্ণ সেক্টর নির্বাচন:** Private Bank (WR ২৫.৮%) এবং Financial Services (WR ৩১.২%) সেক্টরে ট্রেড নেওয়ায় সর্বাধিক ক্ষতি হয়েছে।\n* **সেশন টাইমিং:** বিশেষ করে ১৩:৩০-১৫:৩০ স্লটে সর্বোচ্চ ১০৩টি SL হিট (WR মাত্র ৪০.৫%) হয়েছে, যা লেট-সেশন রিভার্সাল নির্দেশ করে।\n\n### 2. Near-Miss & TP1 Audit\n* মোট SL-এর ১৮.৬% (৬৪টি ট্রেড) ছিল Near-Miss; রিভার্স করার আগে ট্রেডগুলি গড়ে ০.৪৫ R ফেভারে মুভ করেছিল।\n* TP1 অনেক দূরে থাকায় এবং পজিশন প্রোটেকশন না থাকায় সম্ভাব্য উইনিং ট্রেডগুলো বড় লসে পরিণত হয়েছে।\n* আংশিক প্রফিট বুকিং বা পজিশন ডিফেন্স ছাড়া ওপেন রিস্ক রাখা ক্যাপিটালের বড় ক্ষতি করছে।\n\n### 3. Parameter Suggestions\n* **ADX ফিল্টারিং:** শক্ত ট্রেন্ড নিশ্চিত করতে এন্ট্রির জন্য ন্যূনতম ADX ≥ ২৫ নির্ধারণ করুন; ADX < ২০ হলে অ্যালগো ব্লক রাখুন।\n* **RVOL ফিল্টার:** লিকুইডিটি নিশ্চিত করতে ভলিউম ব্রেকআউটে ন্যূনতম RVOL > ১.৫x বাধ্যতামূলক করুন।\n* **অটোমেটেড BE রুল:** ট্রেড +০.৪০R থেকে +০.৪৫R পজিটিভে গেলেই তাৎক্ষণিকভাবে SL মডিফাই করে BE-তে আনুন।\n* **TP1 অ্যাডজাস্টমেন্ট:**"
 }
