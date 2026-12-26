@@ -38,20 +38,20 @@
   "utpal": {
     "username": "Utpal",
     "today_iso": "2026-12-26",
-    "today_min": 3,
-    "last_session_min": 3,
+    "today_min": 10,
+    "last_session_min": 10,
     "session_start_ts": 1798306538211,
-    "last_ping_ts": 1798306693857,
-    "last_seen_ts": 1798306693857,
-    "last_seen_ist": "26-Dec 11:08 PM IST",
+    "last_ping_ts": 1798307113579,
+    "last_seen_ts": 1798307113579,
+    "last_seen_ist": "26-Dec 11:15 PM IST",
     "online": true,
     "device": "Mobile",
     "last_loc": "Shyamnagar, WB, IN",
     "last_lat": 22.780281,
-    "last_lng": 87.805305,
+    "last_lng": 87.805306,
     "last_geo_src": "GPS",
-    "last_geo_acc": 21,
-    "last_maps_url": "https://www.google.com/maps?q=22.780281,87.805305"
+    "last_geo_acc": 20,
+    "last_maps_url": "https://www.google.com/maps?q=22.780281,87.805306"
   },
   "barik": {
     "username": "Barik",
