@@ -1,5 +1,14 @@
 [
   {
+    "id": "AUD-MY45233Q",
+    "ts": 1798272569654,
+    "at_ist": "26-Dec 01:39 PM IST",
+    "actor": "Admin",
+    "action": "SAVE_CONFIG",
+    "target": "Global",
+    "detail": "Mode=AUTO ADX>=15 RVOL>=1.5 Ref=ON"
+  },
+  {
     "id": "AUD-MY2PWMOS",
     "ts": 1798186654684,
     "at_ist": "25-Dec 01:47 PM IST",
