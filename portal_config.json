@@ -1,5 +1,5 @@
 {
-  "config_version": 1798186653342,
+  "config_version": 1798272568507,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_adx": 15,
@@ -136,7 +136,7 @@
   ],
   "trial_enabled": true,
   "trial_mode": "AUTO",
-  "trial_days": 3,
+  "trial_days": 7,
   "trial_market_access": "NSE",
   "trial_require_tg_otp": true,
   "coupons": [
