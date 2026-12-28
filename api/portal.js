@@ -1,4 +1,4 @@
-// MoneyFlow Pro Portal v24.17 — User Verification (Full Name, Address, PIN) + Hybrid Exact GPS & Auto IP Location + Google Maps
+// MoneyFlow Pro Portal v24.18 — User Verification (Full Name, Address, PIN) + Hybrid Exact GPS & Auto IP Location + Google Maps
 // Upgrades in v22.7:
 //   - Dedicated `data` Branch Persistence (DATA_BRANCH="data") -> Zero Vercel rebuilds from auto-scans or user activity!
 //   - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
@@ -22,7 +22,7 @@ const DATA_BRANCH     = (process.env.DATA_BRANCH || "data").trim();
 const ENCRYPTION_KEY  = (process.env.ENCRYPTION_KEY || "").trim();
 const SESSION_SECRET  = (process.env.SESSION_SECRET || `${ADMIN_PIN}|${WEBHOOK_SECRET}|${ENCRYPTION_KEY || TG_TOKEN}|mf_v227_secret`).trim();
 const GEMINI_API_KEY  = (process.env.GEMINI_API_KEY || "").trim();
-const PORTAL_VERSION  = "24.17";
+const PORTAL_VERSION  = "24.18";
 const PORTAL_URL      = (process.env.PORTAL_URL || "https://moneyflowportal.vercel.app").trim().replace(/\/+$/, "");
 
 const JOURNAL_FILE     = "trade_journal.csv";
@@ -692,7 +692,7 @@ function decryptUpstoxVault(encStr) {
 
 // ==================== GITHUB PERSISTENCE (DATA BRANCH + SAFE 404 / 409 / >1MB RAW) ====================
 function ghHdr(extra = {}) {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.17", ...extra };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.18", ...extra };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -830,12 +830,13 @@ function formatMsToIst(ms) {
   const d = new Date(ms + 5.5 * 3600000);
   const mo = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const dd = String(d.getUTCDate()).padStart(2, "0"), yy = d.getUTCFullYear();
-  let hr = d.getUTCHours(); const mn = String(d.getUTCMinutes()).padStart(2, "0"), ap = hr >= 12 ? "PM" : "AM"; hr = hr % 12 || 12;
+  let hr = d.getUTCHours(); const mn = String(d.getUTCMinutes()).padStart(2, "0"), sc = String(d.getUTCSeconds()).padStart(2, "0"), ap = hr >= 12 ? "PM" : "AM"; hr = hr % 12 || 12;
   return {
     display: `${dd}-${mo[d.getUTCMonth()]}-${yy} ${String(hr).padStart(2, "0")}:${mn} ${ap} IST`,
     short: `${dd}-${mo[d.getUTCMonth()]} ${String(hr).padStart(2, "0")}:${mn} ${ap} IST`,
+    shortSec: `${dd}-${mo[d.getUTCMonth()]} ${String(hr).padStart(2, "0")}:${mn}:${sc} ${ap} IST`,
     candle: `${dd}-${mo[d.getUTCMonth()]} ${String(d.getUTCHours()).padStart(2, "0")}:${mn}`,
-    iso: `${yy}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${dd}T${String(d.getUTCHours()).padStart(2, "0")}:${mn}:${String(d.getUTCSeconds()).padStart(2, "0")}+05:30`
+    iso: `${yy}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${dd}T${String(d.getUTCHours()).padStart(2, "0")}:${mn}:${sc}+05:30`
   };
 }
 function istNow() { return formatMsToIst(Date.now()); }
@@ -1033,7 +1034,7 @@ function maybeTriggerDowntimeAlert(data, cfg) {
     const ageMin = Math.floor((Date.now() - Number(data.updated_ms)) / 60000);
     if (ageMin >= 15) {
       lastDowntimeTgMs = Date.now();
-      sendAdminTelegram(`🚨 *MoneyFlow Pro v24.17 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
+      sendAdminTelegram(`🚨 *MoneyFlow Pro v24.18 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
     }
   } catch (e) {}
 }
@@ -1390,7 +1391,7 @@ async function fetchUpstoxOptionChainFull(ukey, exp, tok, retries = 3) {
   }
   return null;
 }
-async function fetchLiveOptionChains1m(tok, force = false, prioritySym = "", fastSymsRaw = "") {
+async function fetchLiveOptionChains1m(tok, force = false, prioritySym = "", fastSymsRaw = "", marketScope = "ALL") {
   const todayIso = istTodayIso();
   if (liveOiPeaks.date_iso !== todayIso) liveOiPeaks = { date_iso: todayIso, peaks: {}, opens: {}, openPcr: {}, pcrHist: {} };
   if (cachedLiveOiSym.date_iso !== todayIso) cachedLiveOiSym = { date_iso: todayIso, map: {} };
@@ -1409,67 +1410,59 @@ async function fetchLiveOptionChains1m(tok, force = false, prioritySym = "", fas
     return merged;
   };
 
-  const fastSyms = String(fastSymsRaw || "").split(",").map(s => s.trim()).filter(Boolean).slice(0, 2);
-  const isFastMode = fastSyms.length > 0;
+  const scope = ["NSE", "MCX"].includes(String(marketScope || "ALL").trim().toUpperCase()) ? String(marketScope).trim().toUpperCase() : "ALL";
+  const fastSyms = String(fastSymsRaw || "").split(",").map(s => s.trim()).filter(Boolean).slice(0, 6);
+  const isPartial = fastSyms.length > 0 || scope !== "ALL";
   const nowMs = Date.now();
-
-  if (isFastMode && !force) {
-    const hitOut = {};
-    let allFresh = true, latestTsIst = "";
-    for (const fs of fastSyms) {
-      const rec = cachedLiveOiSym.map[fs];
-      if (rec && (nowMs - rec.ts) < 12000 && rec.data) {
-        hitOut[fs] = rec.data;
-        latestTsIst = rec.updated_at_ist || latestTsIst;
-      } else {
-        allFresh = false;
-      }
-    }
-    if (allFresh && Object.keys(hitOut).length) {
-      return { ok: true, fast: true, partial: true, option_chain_bias: hitOut, updated_at_ist: latestTsIst || istNow().short, source: "Upstox 15s Cache", cached: true };
-    }
-  }
-  if (!isFastMode && !force && cachedLiveOi.data && cachedLiveOi.date_iso === todayIso && (nowMs - cachedLiveOi.ts) < 50000) {
-    return { ok: true, option_chain_bias: cachedLiveOi.data, updated_at_ist: cachedLiveOi.updated_at_ist, source: "Upstox 1m Cache", cached: true };
-  }
+  const CACHE_TTL_MS = 12000;
 
   const baseData = await loadPortalBase(false), baseOc = baseData?.option_chain_bias;
   if (!baseOc || typeof baseOc !== "object" || !Object.keys(baseOc).length) return { ok: false, error: "Base option chain not ready." };
-  if (!tok) {
-    if (isFastMode) {
-      const sub = {};
-      for (const fs of fastSyms) if (baseOc[fs]) sub[fs] = baseOc[fs];
-      return { ok: true, fast: true, partial: true, option_chain_bias: sub, updated_at_ist: baseData.updated_at_ist || istNow().short, source: "Snapshot", cached: true };
-    }
-    return { ok: true, option_chain_bias: baseOc, updated_at_ist: baseData.updated_at_ist || istNow().short, source: "Snapshot", cached: true };
-  }
 
-  const ikMap = baseData.instrument_keys || {}, tsIst = istNow().short, updated = {};
-  let entries = Object.entries(baseOc).filter(([, oc]) => oc && typeof oc === "object");
-  if (isFastMode) {
+  let targetEntries = Object.entries(baseOc).filter(([, oc]) => oc && typeof oc === "object");
+  if (scope === "NSE") targetEntries = targetEntries.filter(([sym, oc]) => !isMcxOcEntry(sym, oc));
+  else if (scope === "MCX") targetEntries = targetEntries.filter(([sym, oc]) => isMcxOcEntry(sym, oc));
+  if (fastSyms.length) {
     const fastSet = new Set(fastSyms);
-    entries = entries.filter(([sym]) => fastSet.has(sym));
-    if (!entries.length) return { ok: false, error: "Requested symbol not in option chain." };
-    // Keep already-fresh symbols from per-symbol cache and fetch only stale ones
-    const toFetch = [];
-    for (const [sym, oc] of entries) {
-      const rec = cachedLiveOiSym.map[sym];
-      if (!force && rec && (nowMs - rec.ts) < 12000 && rec.data) {
-        updated[sym] = rec.data;
-      } else {
-        toFetch.push([sym, oc]);
-      }
-    }
-    entries = toFetch;
+    targetEntries = targetEntries.filter(([sym]) => fastSet.has(sym));
+  }
+  if (!targetEntries.length) return { ok: false, error: "No option chain symbols matched scope." };
+
+  if (!tok) {
+    const sub = {};
+    for (const [sym, oc] of targetEntries) sub[sym] = oc;
+    return { ok: true, fast: true, partial: isPartial, option_chain_bias: sub, updated_at_ist: baseData.updated_at_ist || istNow().shortSec, full_ok_count: Object.keys(sub).length, source: "Snapshot", cached: true };
   }
 
-  // Step 1: Rate-limit protected throttled fetch (selected index FIRST, micro-batches of 2 with 220ms stagger -> zero HTTP 429)
-  const orderedEntries = [...entries];
+  const ikMap = baseData.instrument_keys || {}, tsIst = istNow().shortSec, updated = {};
+  const toFetch = [];
+  let cachedHitCount = 0, latestCachedTs = "";
+  for (const [sym, oc] of targetEntries) {
+    const rec = cachedLiveOiSym.map[sym];
+    if (!force && rec && (nowMs - rec.ts) < CACHE_TTL_MS && rec.data) {
+      updated[sym] = rec.data;
+      cachedHitCount++;
+      latestCachedTs = rec.updated_at_ist || latestCachedTs;
+    } else {
+      toFetch.push([sym, oc]);
+    }
+  }
+  if (!toFetch.length && cachedHitCount > 0) {
+    return {
+      ok: true, fast: true, partial: isPartial,
+      option_chain_bias: updated, updated_at_ist: latestCachedTs || tsIst,
+      full_ok_count: cachedHitCount, fallback_count: 0,
+      source: `Upstox 15s Cache (${cachedHitCount})`, cached: true
+    };
+  }
+
+  // Step 1: Rate-limit protected throttled fetch (selected index FIRST, micro-batches of 2 with 180ms stagger -> zero HTTP 429)
+  const orderedEntries = [...toFetch];
   if (prioritySym) {
     orderedEntries.sort((a, b) => (a[0] === prioritySym ? -1 : (b[0] === prioritySym ? 1 : 0)));
   }
   const fullResults = [];
-  let fullOkCount = 0;
+  let fullOkCount = cachedHitCount;
   for (let i = 0; i < orderedEntries.length; i += 2) {
     const chunk = orderedEntries.slice(i, i + 2);
     const batchRes = await Promise.all(chunk.map(async ([sym, oc]) => {
@@ -1479,7 +1472,7 @@ async function fetchLiveOptionChains1m(tok, force = false, prioritySym = "", fas
       return [sym, oc, spotKey, rows];
     }));
     fullResults.push(...batchRes);
-    if (i + 2 < orderedEntries.length) await sleep(220);
+    if (i + 2 < orderedEntries.length) await sleep(180);
   }
 
   const fallbackList = [], fallbackKeys = [];
@@ -1683,19 +1676,19 @@ async function fetchLiveOptionChains1m(tok, force = false, prioritySym = "", fas
   for (const [symKey, ocObj] of Object.entries(updated)) {
     cachedLiveOiSym.map[symKey] = { data: ocObj, ts: saveTs, updated_at_ist: tsIst };
   }
-  if (isFastMode) {
-    if (cachedLiveOi.data && cachedLiveOi.date_iso === todayIso) {
-      Object.assign(cachedLiveOi.data, updated);
-    }
-    return {
-      ok: true, fast: true, partial: true,
-      option_chain_bias: updated, updated_at_ist: tsIst,
-      full_ok_count: fullOkCount, fallback_count: fallbackList.length,
-      source: `Upstox 15s Fast (${Object.keys(updated).length})`, cached: false
-    };
+  if (!cachedLiveOi.data || cachedLiveOi.date_iso !== todayIso) {
+    cachedLiveOi = { data: { ...baseOc, ...updated }, ts: saveTs, date_iso: todayIso, updated_at_ist: tsIst };
+  } else {
+    Object.assign(cachedLiveOi.data, updated);
+    cachedLiveOi.ts = saveTs;
+    cachedLiveOi.updated_at_ist = tsIst;
   }
-  cachedLiveOi = { data: updated, ts: saveTs, date_iso: todayIso, updated_at_ist: tsIst };
-  return { ok: true, option_chain_bias: updated, updated_at_ist: tsIst, full_ok_count: fullOkCount, fallback_count: fallbackList.length, source: `Upstox 1m (${fullOkCount}/${entries.length} Full)`, cached: false };
+  return {
+    ok: true, fast: true, partial: isPartial,
+    option_chain_bias: updated, updated_at_ist: tsIst,
+    full_ok_count: fullOkCount, fallback_count: fallbackList.length,
+    source: `Upstox 15s Live (${fullOkCount}/${targetEntries.length} Full)`, cached: false
+  };
 }
 
 async function yfQuotes(syms) {
@@ -1750,7 +1743,7 @@ function buildFallbackPostMortem(stats, lang) {
 async function runGeminiPostMortem(stats, aiBrain, lang) {
   if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
   const prompt = [
-    `Institutional risk coach auditing MoneyFlow Pro v24.17 trade journal (${stats.market_scope}).`,
+    `Institutional risk coach auditing MoneyFlow Pro v24.18 trade journal (${stats.market_scope}).`,
     lang === "EN" ? "Write concisely in English (max 300 words)." : "Write clearly in Bengali (বাংলা, max 320 words), keeping SL/TP1/ADX/RVOL/BE in English.",
     "Use 4 short markdown sections: ### 1. Top SL Causes, ### 2. Near-Miss & TP1 Audit, ### 3. Parameter Suggestions, ### 4. Next Session Rules.",
     JSON.stringify(stats), aiBrain ? JSON.stringify(aiBrain) : ""
@@ -2396,7 +2389,7 @@ module.exports = async (req, res) => {
       if (b.action === "test_admin_tg") {
         if (!isMaster) return deny("Master Admin permission required.");
         if (!ADMIN_TG_CHAT) return res.status(400).json({ ok: false, error: "ADMIN_TELEGRAM_CHAT_ID missing in Vercel Env." });
-        const sent = await sendAdminTelegram(`✅ *MoneyFlow Pro v24.17 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
+        const sent = await sendAdminTelegram(`✅ *MoneyFlow Pro v24.18 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` } : sent);
       }
 
@@ -2888,7 +2881,7 @@ module.exports = async (req, res) => {
         ]);
         const bundle = {
           exported_at_ist: istNow().display,
-          version: "24.17",
+          version: "24.18",
           portal_users: safeJsonParse(uGot.text, []),
           portal_managers: safeJsonParse(mGot.text, []),
           portal_config: safeJsonParse(cGot.text, {}),
@@ -2901,7 +2894,7 @@ module.exports = async (req, res) => {
         const sent = await sendAdminDocument(
           JSON.stringify(bundle, null, 2),
           fname,
-          `💾 MoneyFlow Pro v24.17 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
+          `💾 MoneyFlow Pro v24.18 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
         );
         if (sent.ok) await appendAuditLog("MANUAL_BACKUP", fname, "Sent to Private Admin TG");
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `✅ Backup ${fname} sent to Private Admin Telegram!` } : sent);
@@ -3033,7 +3026,8 @@ module.exports = async (req, res) => {
       if (act === "live_oi") {
         const [cfg, tokState] = await Promise.all([loadConfig(false), loadToken()]);
         const fastSymsRaw = String(req.query.syms || "").trim();
-        const result = await fetchLiveOptionChains1m(cfg.data_source_pref === "YAHOO" ? null : tokState.token, req.query.force === "1", String(req.query.sym || "").trim(), fastSymsRaw);
+        const reqMkt = String(req.query.market || "ALL").trim().toUpperCase();
+        const result = await fetchLiveOptionChains1m(cfg.data_source_pref === "YAHOO" ? null : tokState.token, req.query.force === "1", String(req.query.sym || "").trim(), fastSymsRaw, reqMkt);
         if (result.ok && auth.role !== "admin") result.option_chain_bias = filterOcByAccess(result.option_chain_bias, auth.market_access);
         return res.status(result.ok ? 200 : 500).json(result);
       }
