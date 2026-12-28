@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MoneyFlow Pro Portal v24.17 — 1D Swing Exact 5M Entry Timestamp + Signal Date/Time + Intraday Cutoff/SqOff
+MoneyFlow Pro Portal v24.19 — 1D Swing Exact 5M Entry Timestamp + Signal Date/Time + Intraday Cutoff/SqOff
 Upgrades in v22.7:
 - CLI synced with auto_scan.yml (`--mode scan_5m|scan_1h_nse`, `--force`)
 - Market-hours guard (skips off-hours runs; MCX evening runs skip NSE equity fetches)
@@ -51,7 +51,7 @@ except Exception:
     Fernet = None
 
 # ==================== CONSTANTS & PATHS ====================
-VERSION = "24.17"
+VERSION = "24.19"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TG_TOKEN         = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -76,6 +76,7 @@ SIGNUP_REQ_FILE        = "signup_requests.json"
 AUDIT_LOG_FILE         = "audit_log.json"
 SUPPORT_FILE           = "support_tickets.json"
 MANAGERS_FILE          = "portal_managers.json"
+SENTIMENT_HISTORY_FILE = "sentiment_history.json"
 
 JOURNAL_COLUMNS = [
     "Signal_ID","Date_IST","Candle_Time_IST","Logged_At_IST","Timeframe","Type","Sector","Symbol","Side",
@@ -2350,15 +2351,136 @@ def compute_sector_and_stock_flows(eq_df_map, fno_symbols, avg_vol_20d, cfg, pre
 
     tot = inflow + outflow
     bull_pct = round((inflow / tot) * 100.0, 1) if tot > 0 else 50.0
-    mf_hist = list(prev_portal.get("moneyflow_history") or []) if prev_date == today_iso else []
-    cur_hhmm = now_ist().strftime("%H:%M")
-    if not mf_hist or mf_hist[-1].get("time") != cur_hhmm:
-        mf_hist.append({"time": cur_hhmm, "bull_pct": bull_pct})
-        mf_hist = mf_hist[-120:]
-    else:
-        mf_hist[-1]["bull_pct"] = bull_pct
+    now_mf = now_ist()
+    hol_mf = get_holiday_info(now_mf, cfg)
+    cur_hhmm = now_mf.strftime("%H:%M")
+    nse_o_mf = norm_hhmm(cfg.get("nse_open"), "09:15")
+    nse_c_mf = norm_hhmm(cfg.get("nse_close"), "15:30")
+    max_hhmm_mf = max(nse_c_mf, "20:30") if hol_mf.get("special_override") else nse_c_mf
+    raw_mf_hist = list(prev_portal.get("moneyflow_history") or []) if prev_date == today_iso else []
+    # Strip any legacy post-close spikes beyond NSE closing time
+    mf_hist = [x for x in raw_mf_hist if isinstance(x, dict) and nse_o_mf <= str(x.get("time") or "") <= max_hhmm_mf]
+    in_nse_hist_win = (nse_o_mf <= cur_hhmm <= max_hhmm_mf) and (hol_mf.get("special_override") or (now_mf.weekday() < 5 and not hol_mf.get("is_holiday")))
+    if in_nse_hist_win:
+        if not mf_hist or mf_hist[-1].get("time") != cur_hhmm:
+            mf_hist.append({"time": cur_hhmm, "bull_pct": bull_pct})
+            mf_hist = mf_hist[-120:]
+        else:
+            mf_hist[-1]["bull_pct"] = bull_pct
+    elif not mf_hist:
+        mf_hist = [{"time": min(cur_hhmm, max_hhmm_mf) if cur_hhmm >= nse_o_mf else nse_o_mf, "bull_pct": bull_pct}]
 
     return sectors, stock_flows, top_rvol_movers, top_bull, top_bear, bull_pct, unmapped_others, rvol_lookup, mf_hist, sec_flow_hist
+
+def fetch_index_chg_map(token, sec_idx_keys, oc_bias):
+    """Single batched Upstox quote call for 5 Major Equity Indices + 14 Official NSE Sectoral Indices (% Chg vs Prev Close)."""
+    chg_map = {}
+    major_eq = ["NIFTY 50", "BANK NIFTY", "FIN NIFTY", "MIDCAP NIFTY", "SENSEX"]
+    sym_to_key = {}
+    for sym in major_eq:
+        ik = (MAJOR_INDICES.get(sym) or {}).get("ikey")
+        if ik:
+            sym_to_key[sym] = ik
+        oc = (oc_bias or {}).get(sym)
+        if isinstance(oc, dict) and oc.get("chg_pct") is not None:
+            try:
+                chg_map[sym] = round(float(oc["chg_pct"]), 2)
+            except Exception:
+                pass
+    for _sec, _meta in SECTOR_INDEX_DEFAULTS.items():
+        isym = _meta["sym"]
+        ik = (sec_idx_keys or {}).get(isym) or _meta["ikey"]
+        if ik:
+            sym_to_key[isym] = ik
+
+    if token and sym_to_key:
+        uniq_keys = sorted(set(sym_to_key.values()))
+        hdr = {"Accept": "application/json", "Authorization": f"Bearer {token}"}
+        qj, _ = http_get_json(
+            f"https://api.upstox.com/v2/market-quote/quotes?instrument_key={requests.utils.quote(','.join(uniq_keys), safe='')}",
+            headers=hdr, timeout=12, retries=2
+        )
+        if qj and isinstance(qj.get("data"), dict):
+            key_to_chg = {}
+            for it in qj["data"].values():
+                if not isinstance(it, dict) or not it.get("instrument_token"):
+                    continue
+                ltp = float(it.get("last_price") or 0.0)
+                nc = it.get("net_change")
+                ohlc_c = float((it.get("ohlc") or {}).get("close") or 0.0)
+                pc = (ltp - float(nc)) if (nc is not None and ltp > 0) else ohlc_c
+                if pc > 0 and ltp > 0:
+                    key_to_chg[it["instrument_token"]] = round(((ltp - pc) / pc) * 100.0, 2)
+            for sym, ik in sym_to_key.items():
+                if ik in key_to_chg:
+                    chg_map[sym] = key_to_chg[ik]
+    return chg_map
+
+def update_sentiment_history(now_dt, cfg, hol_info, sectors, idx_chg_map, max_days=30):
+    """Append compact 5-minute snapshot (5 Major Indices + 17 Sectors % Chg, ₹ Cr, ₹/Stk) to sentiment_history.json (30 trading days)."""
+    if not sectors:
+        return 0
+    today_iso = now_dt.strftime("%Y-%m-%d")
+    hhmm = now_dt.strftime("%H:%M")
+    nse_o = norm_hhmm(cfg.get("nse_open"), "09:15")
+    nse_c = norm_hhmm(cfg.get("nse_close"), "15:30")
+    is_special = bool(hol_info.get("special_override"))
+    is_trading_day = is_special or (now_dt.weekday() < 5 and not hol_info.get("is_holiday"))
+
+    hist = safe_load_json(SENTIMENT_HISTORY_FILE, {})
+    if not isinstance(hist, dict) or not isinstance(hist.get("days"), dict):
+        hist = {"version": VERSION, "max_days": max_days, "days": {}}
+    days_map = hist["days"]
+
+    if not is_trading_day:
+        return len(days_map.get(today_iso) or [])
+
+    max_rec_hhmm = max(nse_c, "20:30") if is_special else nse_c
+    if hhmm < nse_o:
+        return len(days_map.get(today_iso) or [])
+    if hhmm > max_rec_hhmm:
+        # Allow a single EOD closing snapshot at 15:30 if scan ran right after close (up to 16:15)
+        if hhmm <= "16:15":
+            slot_hhmm = max_rec_hhmm
+        else:
+            return len(days_map.get(today_iso) or [])
+    else:
+        slot_min = (now_dt.minute // 5) * 5
+        slot_hhmm = f"{now_dt.hour:02d}:{slot_min:02d}"
+        if slot_hhmm < nse_o:
+            slot_hhmm = nse_o
+
+    major_eq = ["NIFTY 50", "BANK NIFTY", "FIN NIFTY", "MIDCAP NIFTY", "SENSEX"]
+    idx_snap = {sym: round(float(idx_chg_map.get(sym, 0.0)), 2) for sym in major_eq}
+    sec_snap = {}
+    for s in sectors:
+        sec_name = s.get("Sector")
+        if not sec_name:
+            continue
+        isym = (SECTOR_INDEX_DEFAULTS.get(sec_name) or {}).get("sym")
+        chg_v = idx_chg_map.get(isym) if (isym and isym in idx_chg_map) else s.get("Avg_Chg_Pct", 0.0)
+        flow_v = s.get("Net_Money_Flow_Cr", 0.0)
+        per_v = s.get("Avg_Flow_Per_Stock_Cr", 0.0)
+        sec_snap[sec_name] = [round(float(chg_v or 0.0), 2), round(float(flow_v or 0.0), 1), round(float(per_v or 0.0), 2)]
+
+    snap = {"t": slot_hhmm, "i": idx_snap, "s": sec_snap}
+    day_list = [x for x in (days_map.get(today_iso) or []) if isinstance(x, dict) and x.get("t")]
+    by_t = {x["t"]: x for x in day_list}
+    by_t[slot_hhmm] = snap
+    sorted_snaps = [by_t[k] for k in sorted(by_t.keys()) if nse_o <= k <= max_rec_hhmm]
+    days_map[today_iso] = sorted_snaps
+
+    # Retain strictly the latest 30 trading days
+    all_dates = sorted(days_map.keys())
+    if len(all_dates) > max_days:
+        for old_d in all_dates[:-max_days]:
+            days_map.pop(old_d, None)
+
+    hist["version"] = VERSION
+    hist["max_days"] = max_days
+    hist["updated_at_ist"] = fmt_ist_short(now_dt)
+    safe_save_json(SENTIMENT_HISTORY_FILE, hist, compact=True)
+    return len(sorted_snaps)
 
 # ==================== JOURNAL LOAD / SAVE (BACKFILL, REAL DATE, DEDUP, INITIAL_SL) ====================
 def _infer_strategy_name(row):
@@ -3090,6 +3212,9 @@ def main():
         sectors, stock_flows, top_rvol_movers, top_bull, top_bear, bull_pct, unmapped_others, rvol_lookup, mf_hist, sec_flow_hist = (
             compute_sector_and_stock_flows(eq_df_map, fno_symbols, avg_vol_20d, cfg, prev_portal)
         )
+        idx_chg_map = fetch_index_chg_map(token, sec_idx_keys, oc_bias)
+        sent_snaps_today = update_sentiment_history(now_dt, cfg, hol_info, sectors, idx_chg_map, max_days=30)
+        health["sentiment_snaps_today"] = sent_snaps_today
         nse_signals_5m = []
         for sym, df in eq_df_map.items():
             nse_signals_5m.extend(
