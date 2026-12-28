@@ -1,4 +1,4 @@
-// MoneyFlow Pro Portal v24.18 — User Verification (Full Name, Address, PIN) + Hybrid Exact GPS & Auto IP Location + Google Maps
+// MoneyFlow Pro Portal v24.19 — User Verification (Full Name, Address, PIN) + Hybrid Exact GPS & Auto IP Location + Google Maps
 // Upgrades in v22.7:
 //   - Dedicated `data` Branch Persistence (DATA_BRANCH="data") -> Zero Vercel rebuilds from auto-scans or user activity!
 //   - Hardened Security: No hardcoded PIN/public-channel fallbacks, timingSafeEqual, X-Telegram-Bot-Api-Secret-Token, Rate Limiting
@@ -22,7 +22,7 @@ const DATA_BRANCH     = (process.env.DATA_BRANCH || "data").trim();
 const ENCRYPTION_KEY  = (process.env.ENCRYPTION_KEY || "").trim();
 const SESSION_SECRET  = (process.env.SESSION_SECRET || `${ADMIN_PIN}|${WEBHOOK_SECRET}|${ENCRYPTION_KEY || TG_TOKEN}|mf_v227_secret`).trim();
 const GEMINI_API_KEY  = (process.env.GEMINI_API_KEY || "").trim();
-const PORTAL_VERSION  = "24.18";
+const PORTAL_VERSION  = "24.19";
 const PORTAL_URL      = (process.env.PORTAL_URL || "https://moneyflowportal.vercel.app").trim().replace(/\/+$/, "");
 
 const JOURNAL_FILE     = "trade_journal.csv";
@@ -37,6 +37,7 @@ const AI_PM_FILE       = "ai_postmortem_last.json";
 const AUDIT_LOG_FILE   = "audit_log.json";
 const SUPPORT_FILE     = "support_tickets.json";
 const MANAGERS_FILE    = "portal_managers.json";
+const SENTIMENT_HIST_FILE = "sentiment_history.json";
 
 const MANAGER_PERM_KEYS = [
   "approve_requests", "manage_users", "delete_users", "view_revenue",
@@ -214,6 +215,7 @@ let cachedTv         = { data: [], ver: 0, ts: 0 };
 let cachedPortalBase = { data: null, ts: 0 };
 let cachedPm         = { data: null, ts: 0 };
 let cachedJournal    = { rows: null, ts: 0 };
+let cachedSentHist   = { data: null, ts: 0 };
 let cachedLiveOi     = { data: null, ts: 0, date_iso: "", updated_at_ist: "" };
 let cachedLiveOiSym  = { date_iso: "", map: {} };
 let liveOiPeaks      = { date_iso: "", peaks: {} };
@@ -692,7 +694,7 @@ function decryptUpstoxVault(encStr) {
 
 // ==================== GITHUB PERSISTENCE (DATA BRANCH + SAFE 404 / 409 / >1MB RAW) ====================
 function ghHdr(extra = {}) {
-  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.18", ...extra };
+  const h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoneyFlow-v24.19", ...extra };
   if (GITHUB_TOKEN) h.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return h;
 }
@@ -1034,7 +1036,7 @@ function maybeTriggerDowntimeAlert(data, cfg) {
     const ageMin = Math.floor((Date.now() - Number(data.updated_ms)) / 60000);
     if (ageMin >= 15) {
       lastDowntimeTgMs = Date.now();
-      sendAdminTelegram(`🚨 *MoneyFlow Pro v24.18 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
+      sendAdminTelegram(`🚨 *MoneyFlow Pro v24.19 Scanner Downtime Alert*\n⏳ Last scan was *${ageMin} minutes ago* (\`${data.updated_at_ist || "Unknown"}\`)!\nPlease check GitHub Actions & cron-job.org immediately.`).catch(() => {});
     }
   } catch (e) {}
 }
@@ -1187,6 +1189,21 @@ async function loadJournalCached(fresh = false) {
   const rows = got.text ? parseCsv(got.text) : [];
   cachedJournal = { rows, ts: Date.now() };
   return rows;
+}
+async function loadSentimentHistory(fresh = false) {
+  if (!fresh && cachedSentHist.data && (Date.now() - cachedSentHist.ts) < 20000) return cachedSentHist.data;
+  const got = await ghGet(SENTIMENT_HIST_FILE, fresh);
+  if (!got.ok && cachedSentHist.data) return cachedSentHist.data;
+  if (got.unchanged && cachedSentHist.data) {
+    cachedSentHist.ts = Date.now();
+    return cachedSentHist.data;
+  }
+  const parsed = safeJsonParse(got.text, null);
+  const out = (parsed && typeof parsed === "object" && parsed.days && typeof parsed.days === "object")
+    ? parsed
+    : { version: PORTAL_VERSION, max_days: 30, days: {} };
+  cachedSentHist = { data: out, ts: Date.now() };
+  return out;
 }
 function isUserExpired(u) { return Boolean(u?.expiry && String(u.expiry).trim() && istTodayIso() > String(u.expiry).trim()); }
 
@@ -1743,7 +1760,7 @@ function buildFallbackPostMortem(stats, lang) {
 async function runGeminiPostMortem(stats, aiBrain, lang) {
   if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
   const prompt = [
-    `Institutional risk coach auditing MoneyFlow Pro v24.18 trade journal (${stats.market_scope}).`,
+    `Institutional risk coach auditing MoneyFlow Pro v24.19 trade journal (${stats.market_scope}).`,
     lang === "EN" ? "Write concisely in English (max 300 words)." : "Write clearly in Bengali (বাংলা, max 320 words), keeping SL/TP1/ADX/RVOL/BE in English.",
     "Use 4 short markdown sections: ### 1. Top SL Causes, ### 2. Near-Miss & TP1 Audit, ### 3. Parameter Suggestions, ### 4. Next Session Rules.",
     JSON.stringify(stats), aiBrain ? JSON.stringify(aiBrain) : ""
@@ -2389,7 +2406,7 @@ module.exports = async (req, res) => {
       if (b.action === "test_admin_tg") {
         if (!isMaster) return deny("Master Admin permission required.");
         if (!ADMIN_TG_CHAT) return res.status(400).json({ ok: false, error: "ADMIN_TELEGRAM_CHAT_ID missing in Vercel Env." });
-        const sent = await sendAdminTelegram(`✅ *MoneyFlow Pro v24.18 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
+        const sent = await sendAdminTelegram(`✅ *MoneyFlow Pro v24.19 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` } : sent);
       }
 
@@ -2881,7 +2898,7 @@ module.exports = async (req, res) => {
         ]);
         const bundle = {
           exported_at_ist: istNow().display,
-          version: "24.18",
+          version: "24.19",
           portal_users: safeJsonParse(uGot.text, []),
           portal_managers: safeJsonParse(mGot.text, []),
           portal_config: safeJsonParse(cGot.text, {}),
@@ -2894,7 +2911,7 @@ module.exports = async (req, res) => {
         const sent = await sendAdminDocument(
           JSON.stringify(bundle, null, 2),
           fname,
-          `💾 MoneyFlow Pro v24.18 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
+          `💾 MoneyFlow Pro v24.19 Manual Full Backup (${istNow().display})\nUsers: ${bundle.portal_users.length} • Reqs: ${bundle.signup_requests.length}`
         );
         if (sent.ok) await appendAuditLog("MANUAL_BACKUP", fname, "Sent to Private Admin TG");
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `✅ Backup ${fname} sent to Private Admin Telegram!` } : sent);
@@ -3021,6 +3038,28 @@ module.exports = async (req, res) => {
         const total = rows.length;
         rows = rows.slice(0, isAdmin ? 2500 : 1200).map(r => sanitizeJournalRowForUser(r, isAdmin ? null : cfg.strategies));
         return res.status(200).json({ ok: true, total, rows });
+      }
+
+      if (act === "sentiment_history") {
+        const isAdmin = auth.role === "admin";
+        const mAccess = isAdmin ? "BOTH" : normMarketAccess(auth.market_access);
+        if (mAccess === "MCX") return res.status(403).json({ ok: false, error: "NSE access required for Sentiment Replay." });
+        const hist = await loadSentimentHistory(req.query.force === "1");
+        const daysObj = (hist && hist.days && typeof hist.days === "object") ? hist.days : {};
+        const dates = Object.keys(daysObj).filter(d => Array.isArray(daysObj[d]) && daysObj[d].length > 0).sort().slice(-30);
+        const tf = String(req.query.tf || "5M").trim().toUpperCase();
+        if (tf === "1D") {
+          const daily = dates.map(d => {
+            const arr = daysObj[d];
+            const lastSnap = arr[arr.length - 1];
+            return { d, t: lastSnap.t || "15:30", i: lastSnap.i || {}, s: lastSnap.s || {}, snaps: arr.length };
+          });
+          return res.status(200).json({ ok: true, tf: "1D", dates, daily, max_days: 30, updated_at_ist: hist.updated_at_ist || "" });
+        }
+        const reqDate = String(req.query.date || "").trim();
+        const targetDate = (reqDate && daysObj[reqDate]) ? reqDate : (dates[dates.length - 1] || istTodayIso());
+        const snapshots = Array.isArray(daysObj[targetDate]) ? daysObj[targetDate] : [];
+        return res.status(200).json({ ok: true, tf, date: targetDate, dates, snapshots, max_days: 30, updated_at_ist: hist.updated_at_ist || "" });
       }
 
       if (act === "live_oi") {
