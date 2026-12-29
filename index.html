@@ -910,6 +910,21 @@
     .drill-idx-only{display:none}
     .drill-idx-mode .drill-idx-only{display:table-cell}
     .drill-idx-mode .drill-sec-only{display:none}
+
+    /* ==================== v24.19 INDEX & SECTOR DONUT CHART (WEIGHT + IMPACT) ==================== */
+    .donut-layout{display:grid;grid-template-columns:minmax(275px,350px) 1fr;gap:14px;align-items:start}
+    .donut-panel{background:rgba(2,6,23,.82);border:1px solid rgba(0,240,255,.26);border-radius:14px;padding:12px;display:grid;gap:8px}
+    .donut-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+    .donut-canvas-wrap{position:relative;height:230px;width:100%}
+    .donut-drivers{display:grid;gap:5px;font-size:.7rem}
+    .donut-drv-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;border-radius:8px;background:rgba(15,23,42,.86);border:1px solid rgba(0,240,255,.16)}
+    .idx-m-donut-wrap{display:none;background:rgba(2,6,23,.82);border:1px solid rgba(0,240,255,.24);border-radius:13px;padding:9px;margin-bottom:8px}
+    .idx-m-donut-wrap.open{display:block}
+    .idx-m-donut-canvas{position:relative;height:195px;width:100%}
+    body.pro-dark .donut-panel,body.pro-dark .idx-m-donut-wrap,body.pro-dark .donut-drv-row{background:#0f172a!important;border-color:#263246!important}
+    body.light-theme .donut-panel,body.light-theme .idx-m-donut-wrap{background:#f8fafc!important;border-color:#cbd5e1!important}
+    body.light-theme .donut-drv-row{background:#ffffff!important;border-color:#e2e8f0!important}
+    @media(max-width:880px){.donut-layout{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -1048,6 +1063,17 @@
       </div>
     </div>
     <div id="idxMBreadth" class="idx-breadth-box"></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:7px;gap:6px">
+      <button id="idxMDonutToggle" class="tkf on" onclick="toggleIdxModalDonut()">🍩 Donut: ON</button>
+      <div class="bar-toggle">
+        <button id="dnModeWt" class="bt-btn on" onclick="setDonutMode('weight')">⚖️ Wt + Color</button>
+        <button id="dnModeImp" class="bt-btn" onclick="setDonutMode('impact')">🎯 Pull/Drag</button>
+      </div>
+    </div>
+    <div id="idxMDonutWrap" class="idx-m-donut-wrap open">
+      <div class="idx-m-donut-canvas"><canvas id="idxMDonutChart"></canvas></div>
+      <div id="idxMDrivers" class="donut-drivers" style="margin-top:6px"></div>
+    </div>
     <div class="chips" style="margin-bottom:8px">
       <button class="chip on" data-ifilt="ALL" onclick="setIdxFilter('ALL')">All</button>
       <button class="chip" data-ifilt="GAIN" onclick="setIdxFilter('GAIN')">🟢 Gainers</button>
@@ -1632,7 +1658,19 @@
           <button class="chip" data-ifilt="RVOL" onclick="setIdxFilter('RVOL')">🔥 RVOL 2x+</button>
           <button class="chip" data-ifilt="WT" onclick="setIdxFilter('WT')">⚖️ Heavyweight</button>
         </div>
-        <div class="tw"><table id="drillTable"><thead><tr>
+        <div id="drillSplitWrap" class="donut-layout">
+          <div id="drillDonutPanel" class="donut-panel" style="display:none">
+            <div class="donut-hd">
+              <span style="font-size:.76rem;font-weight:800;color:var(--cyan)">🍩 Weight &amp; Impact</span>
+              <div class="bar-toggle">
+                <button id="dnPcWt" class="bt-btn on" onclick="setDonutMode('weight')">⚖️ Wt</button>
+                <button id="dnPcImp" class="bt-btn" onclick="setDonutMode('impact')">🎯 Imp</button>
+              </div>
+            </div>
+            <div class="donut-canvas-wrap"><canvas id="drillDonutChart"></canvas></div>
+            <div id="drillDrivers" class="donut-drivers"></div>
+          </div>
+          <div class="tw" style="min-width:0"><table id="drillTable"><thead><tr>
           <th onclick="setSort('dr','Symbol')">Symbol</th>
           <th class="drill-sec-only" onclick="setSort('dr','Sector')">Sector</th>
           <th class="drill-idx-only" onclick="setSort('dr','_wt')">~Wt %</th>
@@ -1646,6 +1684,7 @@
           <th>IST</th>
           <th class="drill-idx-only">Trade</th>
         </tr></thead><tbody id="drillBody"></tbody></table></div>
+        </div>
         <div id="drillIdxFoot" style="display:none;margin-top:6px;font-size:.66rem;color:var(--muted)">~Snapshot weightages (approx., Dec 2026). Est. impact ≈ Wt% × Chg% — directional guide, not exact exchange pts.</div>
       </div>
     </div>
@@ -2440,6 +2479,25 @@ const canAccessAdminTab = () => isMasterAdmin() || hasAnyMgrPanelPerm();
 let P = null, Q = {}, PQ = {}, C = null, lastCfgVer = 0, lastTvVer = 0, lastDataVer = "", lastAutoSyncMs = 0, autoSyncing = false, admFormHydrated = false;
 let drillSec = null, drillMode = "SECTOR", lastTkSig = "", qLoaded = false, lastTickIst = "--";
 let drillIndex = "", idxModalSym = "", idxConstFilter = "ALL";
+let donutMode = localStorage.getItem("mf_donut_mode24") || "weight";
+let idxModalDonutOpen = localStorage.getItem("mf_donut_mob24") !== "0";
+let drillDonutChart = null, idxMDonutChart = null;
+const SECTOR_CONSTITUENT_WEIGHTS = {
+  "IT": [{sym:"TCS",wt:26.5},{sym:"INFY",wt:25.5},{sym:"HCLTECH",wt:11.0},{sym:"WIPRO",wt:8.5},{sym:"TECHM",wt:8.0},{sym:"PERSISTENT",wt:6.0},{sym:"COFORGE",wt:5.5},{sym:"LTM",wt:6.0}],
+  "Private Bank": [{sym:"HDFCBANK",wt:38.0},{sym:"ICICIBANK",wt:25.0},{sym:"AXISBANK",wt:13.0},{sym:"KOTAKBANK",wt:12.5},{sym:"INDUSINDBK",wt:5.5},{sym:"FEDERALBNK",wt:3.5},{sym:"IDFCFIRSTB",wt:2.5}],
+  "PSU Bank": [{sym:"SBIN",wt:36.0},{sym:"BANKBARODA",wt:15.5},{sym:"PNB",wt:13.5},{sym:"CANBK",wt:13.0},{sym:"UNIONBANK",wt:10.0},{sym:"INDIANB",wt:7.5},{sym:"BANKINDIA",wt:4.5}],
+  "Auto": [{sym:"M&M",wt:24.5},{sym:"MARUTI",wt:19.0},{sym:"BAJAJ-AUTO",wt:13.5},{sym:"TMPV",wt:12.0},{sym:"EICHERMOT",wt:10.0},{sym:"TVSMOTOR",wt:8.5},{sym:"HEROMOTOCO",wt:6.5}],
+  "Pharma & Health": [{sym:"SUNPHARMA",wt:27.5},{sym:"CIPLA",wt:13.0},{sym:"DRREDDY",wt:12.0},{sym:"DIVISLAB",wt:11.5},{sym:"APOLLOHOSP",wt:11.0},{sym:"LUPIN",wt:8.5},{sym:"MAXHEALTH",wt:8.0},{sym:"AUROPHARMA",text_skip:1,wt:8.5}],
+  "Metal & Mining": [{sym:"TATASTEEL",wt:22.0},{sym:"HINDALCO",wt:19.5},{sym:"JSWSTEEL",wt:18.0},{sym:"VEDL",wt:14.0},{sym:"COALINDIA",wt:12.5},{sym:"JINDALSTEL",wt:11.0},{sym:"NMDC",wt:9.0}],
+  "FMCG": [{sym:"ITC",wt:31.5},{sym:"HINDUNILVR",wt:23.0},{sym:"NESTLEIND",wt:11.5},{sym:"TATACONSUM",wt:9.5},{sym:"VBL",wt:8.5},{sym:"BRITANNIA",wt:6.5},{sym:"GODREJCP",wt:6.5},{sym:"DABUR",wt:6.0}],
+  "Energy & Power": [{sym:"NTPC",wt:26.0},{sym:"POWERGRID",wt:24.5},{sym:"TATAPOWER",wt:12.5},{sym:"ADANIGREEN",wt:10.5},{sym:"ADANIPOWER",wt:10.0},{sym:"JSWENERGY",wt:8.5},{sym:"NHPC",wt:8.0}],
+  "Oil & Gas": [{sym:"RELIANCE",wt:46.0},{sym:"ONGC",wt:16.5},{sym:"IOC",wt:10.5},{sym:"BPCL",wt:10.0},{sym:"GAIL",wt:9.5},{sym:"HINDPETRO",wt:7.5}],
+  "Infra & Capital Goods": [{sym:"LT",wt:26.0},{sym:"HAL",wt:16.5},{sym:"BEL",wt:15.0},{sym:"ADANIPORTS",wt:12.0},{sym:"SIEMENS",wt:10.5},{sym:"ABB",wt:10.0},{sym:"CGPOWER",wt:10.0}],
+  "Financial Services": [{sym:"HDFCBANK",wt:24.0},{sym:"ICICIBANK",wt:18.0},{sym:"BAJFINANCE",wt:14.0},{sym:"BAJAJFINSV",wt:8.5},{sym:"SBIN",wt:8.0},{sym:"KOTAKBANK",wt:7.5},{sym:"AXISBANK",wt:7.5},{sym:"JIOFIN",wt:6.5},{sym:"SHRIRAMFIN",wt:6.0}],
+  "Consumer Durables": [{sym:"TITAN",wt:36.0},{sym:"DIXON",wt:17.5},{sym:"HAVELLS",wt:14.5},{sym:"VOLTAS",wt:10.0},{sym:"ASIANPAINT",wt:12.0},{sym:"PGEL",wt:10.0}],
+  "Realty": [{sym:"DLF",wt:25.0},{sym:"GODREJPROP",wt:21.0},{sym:"LODHA",wt:19.5},{sym:"OBEROIRLTY",wt:14.0},{sym:"PRESTIGE",wt:11.0},{sym:"PHOENIXLTD",wt:9.5}],
+  "Consumer & Retail": [{sym:"TRENT",wt:27.0},{sym:"INDIGO",wt:20.0},{sym:"ETERNAL",wt:18.5},{sym:"DMART",wt:14.5},{sym:"SWIGGY",wt:11.0},{sym:"IRCTC",wt:9.0}]
+};
 const INDEX_CONSTITUENTS = {"NIFTY 50":[{"sym":"HDFCBANK","wt":11.7},{"sym":"ICICIBANK","wt":8.4},{"sym":"RELIANCE","wt":8.2},{"sym":"INFY","wt":5.6},{"sym":"BHARTIARTL","wt":4.3},{"sym":"LT","wt":4.0},{"sym":"ITC","wt":3.8},{"sym":"TCS","wt":3.5},{"sym":"AXISBANK","wt":3.0},{"sym":"KOTAKBANK","wt":2.8},{"sym":"SBIN","wt":2.8},{"sym":"M&M","wt":2.3},{"sym":"HINDUNILVR","wt":2.0},{"sym":"BAJFINANCE","wt":2.0},{"sym":"SUNPHARMA","wt":1.8},{"sym":"NTPC","wt":1.6},{"sym":"MARUTI","wt":1.5},{"sym":"HCLTECH","wt":1.5},{"sym":"ULTRACEMCO","wt":1.4},{"sym":"TITAN","wt":1.4},{"sym":"TATACONSUM","wt":0.7},{"sym":"POWERGRID","wt":1.3},{"sym":"TATASTEEL","wt":1.1},{"sym":"TRENT","wt":1.2},{"sym":"BAJAJFINSV","wt":1.0},{"sym":"BEL","wt":1.0},{"sym":"ETERNAL","wt":1.1},{"sym":"INDIGO","wt":1.0},{"sym":"JIOFIN","wt":0.9},{"sym":"ASIANPAINT","wt":1.0},{"sym":"ONGC","wt":1.0},{"sym":"TMPV","wt":1.1},{"sym":"ADANIPORTS","wt":0.9},{"sym":"GRASIM","wt":0.9},{"sym":"COALINDIA","wt":0.9},{"sym":"BAJAJ-AUTO","wt":0.9},{"sym":"TECHM","wt":0.8},{"sym":"JSWSTEEL","wt":0.8},{"sym":"NESTLEIND","wt":0.8},{"sym":"SBILIFE","wt":0.7},{"sym":"HDFCLIFE","wt":0.7},{"sym":"CIPLA","wt":0.8},{"sym":"DRREDDY","wt":0.7},{"sym":"EICHERMOT","wt":0.7},{"sym":"APOLLOHOSP","wt":0.7},{"sym":"SHRIRAMFIN","wt":0.8},{"sym":"HINDALCO","wt":0.9},{"sym":"ADANIENT","wt":0.7},{"sym":"BSE","wt":0.7},{"sym":"MAXHEALTH","wt":0.6}],"BANK NIFTY":[{"sym":"HDFCBANK","wt":20.0},{"sym":"ICICIBANK","wt":15.0},{"sym":"SBIN","wt":10.0},{"sym":"KOTAKBANK","wt":9.0},{"sym":"AXISBANK","wt":8.8},{"sym":"INDUSINDBK","wt":5.8},{"sym":"BANKBARODA","wt":4.8},{"sym":"FEDERALBNK","wt":4.4},{"sym":"PNB","wt":4.2},{"sym":"AUBANK","wt":4.0},{"sym":"CANBK","wt":3.8},{"sym":"IDFCFIRSTB","wt":3.8},{"sym":"UNIONBANK","wt":3.4},{"sym":"YESBANK","wt":3.0}],"FIN NIFTY":[{"sym":"HDFCBANK","wt":20.0},{"sym":"ICICIBANK","wt":16.0},{"sym":"KOTAKBANK","wt":8.5},{"sym":"AXISBANK","wt":8.0},{"sym":"SBIN","wt":7.0},{"sym":"BAJFINANCE","wt":7.0},{"sym":"BAJAJFINSV","wt":4.2},{"sym":"JIOFIN","wt":3.2},{"sym":"SHRIRAMFIN","wt":3.1},{"sym":"CHOLAFIN","wt":2.5},{"sym":"SBILIFE","wt":2.4},{"sym":"HDFCLIFE","wt":2.2},{"sym":"ICICIGI","wt":2.1},{"sym":"ICICILIFE","wt":1.8},{"sym":"PFC","wt":2.2},{"sym":"RECLTD","wt":2.0},{"sym":"MUTHOOTFIN","wt":2.0},{"sym":"SBICARD","wt":1.8},{"sym":"BSE","wt":2.0},{"sym":"HDFCAMC","wt":2.0}],"MIDCAP NIFTY":[{"sym":"PERSISTENT","wt":6.2},{"sym":"DIXON","wt":5.8},{"sym":"COFORGE","wt":5.2},{"sym":"FEDERALBNK","wt":5.0},{"sym":"AUROPHARMA","wt":4.6},{"sym":"LUPIN","wt":4.6},{"sym":"POLYCAB","wt":4.5},{"sym":"YESBANK","wt":4.2},{"sym":"IDFCFIRSTB","wt":4.2},{"sym":"AUBANK","wt":4.2},{"sym":"MPHASIS","wt":4.0},{"sym":"PIIND","wt":3.9},{"sym":"ASHOKLEY","wt":3.8},{"sym":"INDHOTEL","wt":3.8},{"sym":"CUMMINSIND","wt":3.7},{"sym":"BHEL","wt":3.7},{"sym":"HINDPETRO","wt":3.6},{"sym":"MARICO","wt":3.4},{"sym":"PRESTIGE","wt":3.3},{"sym":"PAGEIND","wt":3.2},{"sym":"COLPAL","wt":3.2},{"sym":"VOLTAS","wt":3.1},{"sym":"NMDC","wt":3.0},{"sym":"SAIL","wt":2.9},{"sym":"GODREJPROP","wt":2.9}],"SENSEX":[{"sym":"HDFCBANK","wt":14.5},{"sym":"ICICIBANK","wt":9.6},{"sym":"RELIANCE","wt":9.4},{"sym":"INFY","wt":6.6},{"sym":"BHARTIARTL","wt":5.0},{"sym":"LT","wt":4.6},{"sym":"ITC","wt":4.4},{"sym":"TCS","wt":4.1},{"sym":"AXISBANK","wt":3.6},{"sym":"KOTAKBANK","wt":3.3},{"sym":"SBIN","wt":3.3},{"sym":"M&M","wt":2.8},{"sym":"HINDUNILVR","wt":2.5},{"sym":"BAJFINANCE","wt":2.4},{"sym":"SUNPHARMA","wt":2.2},{"sym":"NTPC","wt":1.9},{"sym":"MARUTI","wt":1.8},{"sym":"HCLTECH","wt":1.7},{"sym":"ULTRACEMCO","wt":1.6},{"sym":"TITAN","wt":1.6},{"sym":"POWERGRID","wt":1.5},{"sym":"TATASTEEL","wt":1.3},{"sym":"BAJAJFINSV","wt":1.2},{"sym":"BEL","wt":1.2},{"sym":"ETERNAL","wt":1.4},{"sym":"INDIGO","wt":1.3},{"sym":"ASIANPAINT","wt":1.3},{"sym":"TECHM","wt":1.2},{"sym":"ADANIPORTS","wt":1.3},{"sym":"SHRIRAMFIN","wt":1.4}]};
 let J = [], H = [], barMode = (localStorage.getItem("mf_sec_sort241") || "pct") === "pct" ? "chg" : "flow", prevScanRunId = null, secChart = null, mfTrendChart = null, donut = null, histRChart = null, jRChart = null, curSecs = [], selectedOcSym = "", ocStrikeRange = Number(localStorage.getItem("mf_oc_rng243") ?? 0), ocShowGreeks = localStorage.getItem("mf_oc_grk243") === "1", ocCenteredSym = "", sideCloseTimer = null;
 let ocPicker = { on: true, side: "BOTH", minLtp: 40, maxLtp: 150, minDel: 0.35, maxDel: 0.65 };
@@ -6263,12 +6321,152 @@ function openIndexConstituents(sym) {
 }
 function closeIdxModal() {
   document.getElementById("idxConstModal")?.classList.remove("open");
+  if (idxMDonutChart) { idxMDonutChart.destroy(); idxMDonutChart = null; }
 }
 function openIdxModalOc() {
   const s = idxModalSym;
   closeIdxModal();
   if (s) openOcDetail(s);
 }
+
+function getEntityConstituentsData(entityKey, isSector = false) {
+  if (!isSector) return getIndexConstituentsData(entityKey);
+  const flowMap = {};
+  (P?.stock_flows || []).forEach(x => { flowMap[String(x.Symbol || "").toUpperCase()] = x; });
+  const secList = (P?.stock_flows || []).filter(x => x.Sector === entityKey);
+  const preset = SECTOR_CONSTITUENT_WEIGHTS[entityKey];
+  const defs = preset
+    ? preset.map(p => ({ sym: String(p.sym).toUpperCase(), wt: Number(p.wt || 0) }))
+    : secList.map(x => ({ sym: String(x.Symbol || "").toUpperCase(), wt: Math.max(1, Number(x.Turnover_Cr || 1)) }));
+  const rawWtSum = defs.reduce((a, b) => a + (b.wt > 0 ? b.wt : 0), 0) || 100;
+  const secObj = (P?.sectors || []).find(s => s.Sector === entityKey);
+  const idxChg = getLiveSectorChg(secObj || { Sector: entityKey, Avg_Chg_Pct: 0 }).chg;
+
+  let adv = 0, dec = 0, flat = 0, totalFlow = 0, estPctImp = 0, matched = 0, liveCnt = 0;
+  const rows = defs.map(d => {
+    const base = flowMap[d.sym] || null;
+    const q = Q[d.sym];
+    const ltp = (q && q.ltp > 0) ? +q.ltp : (base ? +base.LTP : 0);
+    const chg = (q && q.chg_pct != null && !isNaN(Number(q.chg_pct))) ? +q.chg_pct : (base ? +base.Chg_Pct : null);
+    const rvol = base ? Number(base.RVOL || 0) : null;
+    const nf = base ? Number(base.Net_Flow_Cr || 0) : null;
+    const isLive = Boolean(q && q.ltp > 0);
+    const normWt = (d.wt > 0 ? d.wt : 0) * (100 / rawWtSum);
+    const impPct = chg != null ? +((normWt / 100) * chg).toFixed(4) : null;
+    if (base || isLive) matched++;
+    if (isLive) liveCnt++;
+    if (chg != null) { if (chg > 0) adv++; else if (chg < 0) dec++; else flat++; estPctImp += impPct || 0; }
+    if (nf != null) totalFlow += nf;
+    return { Symbol: d.sym, Sector: entityKey, _ltp: ltp, _chg: chg ?? 0, _hasChg: chg != null, _live: isLive, RVOL: rvol ?? 0, _hasRvol: rvol != null, Net_Flow_Cr: nf ?? 0, _hasFlow: nf != null, _wt: +normWt.toFixed(1), _impPct: impPct ?? 0, _hasImp: impPct != null };
+  });
+  return { idxSym: entityKey, idxSpot: 0, idxChg, idxLive: false, rows, total: defs.length, matched, liveCnt, adv, dec, flat, totalFlow: +totalFlow.toFixed(1), estPctImp: +estPctImp.toFixed(2), estIdxPts: null };
+}
+
+function buildDonutSlicePayload(d) {
+  const valid = (d.rows || []).filter(r => r._hasChg);
+  const sorted = [...valid].sort((a, b) => donutMode === "impact" ? (Math.abs(b._impPct) - Math.abs(a._impPct)) : (b._wt - a._wt));
+  const top = sorted.slice(0, 8), rest = sorted.slice(8);
+  const items = top.map(r => ({
+    label: r.Symbol,
+    value: donutMode === "impact" ? Math.max(0.01, Math.abs(r._impPct)) : Math.max(0.1, r._wt),
+    color: r._chg >= 0 ? (isLightTheme() ? "#059669" : "#00ff9d") : (isLightTheme() ? "#dc2626" : "#ff3864"),
+    wt: r._wt, chg: r._chg, imp: r._impPct
+  }));
+  if (rest.length) {
+    const restWt = rest.reduce((a, b) => a + b._wt, 0);
+    const restImp = rest.reduce((a, b) => a + b._impPct, 0);
+    const restAvg = rest.reduce((a, b) => a + b._chg, 0) / rest.length;
+    items.push({
+      label: `Others (${rest.length})`,
+      value: donutMode === "impact" ? Math.max(0.01, Math.abs(restImp)) : Math.max(0.1, restWt),
+      color: restImp >= 0 ? (isLightTheme() ? "#10b981" : "#34d399") : (isLightTheme() ? "#e11d48" : "#fb7185"),
+      wt: restWt, chg: restAvg, imp: restImp
+    });
+  }
+  const pullers = [...valid].filter(r => r._impPct > 0).sort((a, b) => b._impPct - a._impPct).slice(0, 2);
+  const draggers = [...valid].filter(r => r._impPct < 0).sort((a, b) => a._impPct - b._impPct).slice(0, 2);
+  return { items, pullers, draggers };
+}
+
+function renderDonutIntoCanvas(canvasId, chartRefName, driversElId, d) {
+  const cv = document.getElementById(canvasId);
+  const drvEl = document.getElementById(driversElId);
+  if (!cv) return;
+  const { items, pullers, draggers } = buildDonutSlicePayload(d);
+  if (drvEl) {
+    const pTxt = pullers.map(x => `${escHtml(x.Symbol)} (+${x._impPct.toFixed(2)}%)`).join(", ") || "None";
+    const dTxt = draggers.map(x => `${escHtml(x.Symbol)} (${x._impPct.toFixed(2)}%)`).join(", ") || "None";
+    drvEl.innerHTML = `<div class="donut-drv-row"><span>🟢 <b>Pullers:</b> ${pTxt}</span></div><div class="donut-drv-row"><span>🔴 <b>Draggers:</b> ${dTxt}</span></div>`;
+  }
+  const prev = chartRefName === "drill" ? drillDonutChart : idxMDonutChart;
+  if (prev) prev.destroy();
+  const lt = isLightTheme();
+  const centerPlugin = {
+    id: "donutCenterText_" + canvasId,
+    afterDraw(chart) {
+      const { ctx, chartArea } = chart;
+      if (!chartArea) return;
+      const cx = (chartArea.left + chartArea.right) / 2, cy = (chartArea.top + chartArea.bottom) / 2;
+      ctx.save();
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = lt ? "#0f172a" : "#f8fafc";
+      ctx.font = "800 12px -apple-system,sans-serif";
+      ctx.fillText(shortSec(d.idxSym).slice(0, 14), cx, cy - 15);
+      ctx.fillStyle = d.idxChg >= 0 ? (lt ? "#059669" : "#00ff9d") : (lt ? "#dc2626" : "#ff4d79");
+      ctx.font = "900 14px Orbitron,sans-serif";
+      ctx.fillText(`${d.idxChg >= 0 ? "+" : ""}${Number(d.idxChg || 0).toFixed(2)}%`, cx, cy + 2);
+      ctx.fillStyle = lt ? "#475569" : "#94a3b8";
+      ctx.font = "700 10px -apple-system,sans-serif";
+      ctx.fillText(`${d.adv}▲ / ${d.dec}▼`, cx, cy + 19);
+      ctx.restore();
+    }
+  };
+  const ch = new Chart(cv, {
+    type: "doughnut",
+    data: {
+      labels: items.map(x => x.label),
+      datasets: [{ data: items.map(x => x.value), backgroundColor: items.map(x => x.color), borderColor: lt ? "#ffffff" : "#030712", borderWidth: 2, hoverOffset: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: "63%",
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: c => {
+              const it = items[c.dataIndex];
+              if (!it) return "";
+              return ` ~Wt ${it.wt.toFixed(1)}% • Chg ${it.chg >= 0 ? "+" : ""}${it.chg.toFixed(2)}% • Imp ${it.imp >= 0 ? "+" : ""}${it.imp.toFixed(2)}%`;
+            }
+          }
+        }
+      }
+    },
+    plugins: [centerPlugin]
+  });
+  if (chartRefName === "drill") drillDonutChart = ch; else idxMDonutChart = ch;
+}
+
+function syncDonutModeButtons() {
+  [["dnModeWt", "weight"], ["dnPcWt", "weight"]].forEach(([id, k]) => document.getElementById(id)?.classList.toggle("on", donutMode === k));
+  [["dnModeImp", "impact"], ["dnPcImp", "impact"]].forEach(([id, k]) => document.getElementById(id)?.classList.toggle("on", donutMode === k));
+}
+function setDonutMode(m) {
+  donutMode = m === "impact" ? "impact" : "weight";
+  try { localStorage.setItem("mf_donut_mode24", donutMode); } catch (e) {}
+  syncDonutModeButtons();
+  if (document.getElementById("idxConstModal")?.classList.contains("open")) renderIdxModal();
+  if (drillMode === "INDEX" || drillMode === "SECTOR") renderDrill();
+}
+function toggleIdxModalDonut() {
+  idxModalDonutOpen = !idxModalDonutOpen;
+  try { localStorage.setItem("mf_donut_mob24", idxModalDonutOpen ? "1" : "0"); } catch (e) {}
+  const btn = document.getElementById("idxMDonutToggle"), wrap = document.getElementById("idxMDonutWrap");
+  if (btn) { btn.classList.toggle("on", idxModalDonutOpen); btn.textContent = idxModalDonutOpen ? "🍩 Donut: ON" : "🍩 Donut: OFF"; }
+  if (wrap) wrap.classList.toggle("open", idxModalDonutOpen);
+  if (idxModalDonutOpen && document.getElementById("idxConstModal")?.classList.contains("open")) renderIdxModal();
+}
+
 function renderIdxModal() {
   const modal = document.getElementById("idxConstModal");
   if (!modal || !idxModalSym || !P) return;
@@ -6280,6 +6478,9 @@ function renderIdxModal() {
   }
   const brEl = document.getElementById("idxMBreadth");
   if (brEl) brEl.innerHTML = buildIdxBreadthHtml(d);
+  syncDonutModeButtons();
+  const mWrap = document.getElementById("idxMDonutWrap"); const mBtn = document.getElementById("idxMDonutToggle"); if (mWrap) mWrap.classList.toggle("open", idxModalDonutOpen); if (mBtn) { mBtn.classList.toggle("on", idxModalDonutOpen); mBtn.textContent = idxModalDonutOpen ? "🍩 Donut: ON" : "🍩 Donut: OFF"; }
+  if (idxModalDonutOpen) renderDonutIntoCanvas("idxMDonutChart", "modal", "idxMDrivers", d);
   syncIdxFilterChips();
   const q = (document.getElementById("qIdxModal")?.value || "").trim().toUpperCase();
   const list = filterAndSortIndexRows(d.rows, q, false);
@@ -6361,6 +6562,7 @@ function renderDrill() {
   const ocBtn = document.getElementById("drillOcBtn");
   const ftBox = document.getElementById("drillIdxFoot");
   const isIdx = drillMode === "INDEX" && Boolean(drillIndex);
+  const dPanel = document.getElementById("drillDonutPanel");
   if (tbl) tbl.classList.toggle("drill-idx-mode", isIdx);
   if (brBox) brBox.style.display = isIdx ? "grid" : "none";
   if (chBox) chBox.style.display = isIdx ? "flex" : "none";
@@ -6400,7 +6602,18 @@ function renderDrill() {
         <td class="drill-idx-only"><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(x.Symbol)}','${x._chg >= 0 ? "BUY" : "SELL"}','${x._ltp > 0 ? x._ltp.toFixed(2) : ""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(x.Symbol)}')" title="Open in Broker">🚀</button></span></td>
       </tr>`;
     }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px">No constituent stocks match filter.</td></tr>`;
+    syncDonutModeButtons();
+    if (dPanel) dPanel.style.display = "grid";
+    renderDonutIntoCanvas("drillDonutChart", "drill", "drillDrivers", d);
     return;
+  }
+  if (drillMode === "SECTOR" && drillSec) {
+    const sd = getEntityConstituentsData(drillSec, true);
+    syncDonutModeButtons();
+    if (dPanel) dPanel.style.display = "grid";
+    renderDonutIntoCanvas("drillDonutChart", "drill", "drillDrivers", sd);
+  } else if (dPanel) {
+    dPanel.style.display = "none";
   }
 
   const list=(drillMode==="ADV"?stks.filter(x=>+x.Chg_Pct>0):drillMode==="DEC"?stks.filter(x=>+x.Chg_Pct<0):stks.filter(x=>x.Sector===drillSec)).filter(x=>!q||String(x.Symbol).includes(q)).map(attachLivePrice);
@@ -7452,7 +7665,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r5",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r6",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
