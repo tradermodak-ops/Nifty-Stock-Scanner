@@ -2112,21 +2112,92 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
         atm_iv_chg_pct = round(((atm_iv - open_iv) / open_iv) * 100.0, 1) if (atm_iv is not None and open_iv and open_iv > 0) else None
         iv_alert = "IV_SPIKE" if (atm_iv_chg_pct is not None and atm_iv_chg_pct >= 12.0) else ("IV_CRUSH" if (atm_iv_chg_pct is not None and atm_iv_chg_pct <= -12.0) else "")
 
-        call_unwind = bool(res_pk_row["ce_peak_oi"] > 0 and res_pk_row["ce_fade_pct"] >= 15.0)
-        put_unwind  = bool(sup_pk_row["pe_peak_oi"] > 0 and sup_pk_row["pe_fade_pct"] >= 15.0)
-        trap_alert, trap_note = "", ""
-        if call_unwind and (not put_unwind or res_pk_row["ce_fade_pct"] >= sup_pk_row["pe_fade_pct"]):
-            trap_alert = "CALL_UNWINDING"
-            trap_note = f"{res_pk_row['strike']} CE -{res_pk_row['ce_fade_pct']}% from Peak"
-        elif put_unwind:
-            trap_alert = "PUT_UNWINDING"
-            trap_note = f"{sup_pk_row['strike']} PE -{sup_pk_row['pe_fade_pct']}% from Peak"
+        _prev_cl_val = spot_pc_map.get(ukey) or (prev_oc_bias or {}).get(disp, {}).get("prev_close")
+        _spot_chg_pct = (
+            round(((spot - float(_prev_cl_val)) / float(_prev_cl_val)) * 100.0, 2)
+            if (spot > 0 and _prev_cl_val and float(_prev_cl_val) > 0)
+            else float((prev_oc_bias or {}).get(disp, {}).get("chg_pct") or 0.0)
+        )
+        _now_oc = now_ist()
+        _today_iso_oc = _now_oc.strftime("%Y-%m-%d")
+        _hhmm_oc = _now_oc.strftime("%H:%M")
+        _is_exp_today = bool(exp and str(exp)[:10] == _today_iso_oc)
+        _is_exp_late = _is_exp_today and _hhmm_oc >= "13:30"
+        _fade_min = 25.0 if _is_exp_late else 15.0
+
+        _raw_call_fade = bool(res_pk_row["ce_peak_oi"] > 0 and float(res_pk_row["ce_fade_pct"] or 0) >= _fade_min)
+        _raw_put_fade  = bool(sup_pk_row["pe_peak_oi"] > 0 and float(sup_pk_row["pe_fade_pct"] or 0) >= _fade_min)
+        _ce_write_dom = ce_chg_tot > 0 and (pe_chg_tot <= 0 or ce_chg_tot >= pe_chg_tot * 1.5)
+        _pe_write_dom = pe_chg_tot > 0 and (ce_chg_tot <= 0 or pe_chg_tot >= ce_chg_tot * 1.5)
+        _call_roll_dn = bool(float(intra_res_row["strike"]) < float(res_pk_row["strike"]) and float(intra_res_row.get("ce_chg") or 0) > 0)
+        _put_roll_up  = bool(float(intra_sup_row["strike"]) > float(sup_pk_row["strike"]) and float(intra_sup_row.get("pe_chg") or 0) > 0)
+
+        _ce_ltp_chg = res_pk_row.get("ce_ltp_chg")
+        _pe_ltp_chg = sup_pk_row.get("pe_ltp_chg")
+        _ce_ltp_fall = _ce_ltp_chg is not None and float(_ce_ltp_chg) < 0
+        _ce_ltp_rise = _ce_ltp_chg is not None and float(_ce_ltp_chg) > 0
+        _pe_ltp_fall = _pe_ltp_chg is not None and float(_pe_ltp_chg) < 0
+        _pe_ltp_rise = _pe_ltp_chg is not None and float(_pe_ltp_chg) > 0
+
+        _call_cand = None
+        if _raw_call_fade:
+            _false_call = (
+                (_ce_write_dom and _spot_chg_pct <= -0.25)
+                or (_ce_ltp_fall and (_ce_write_dom or _call_roll_dn or _spot_chg_pct <= -0.15 or pcr <= 0.85 or _is_exp_today))
+                or (_is_exp_late and _call_roll_dn and pcr <= 0.90)
+            )
+            if _false_call:
+                _cn = (
+                    f"{res_pk_row['strike']} CE -{res_pk_row['ce_fade_pct']}% → Roll {intra_res_row['strike']} CE"
+                    if _call_roll_dn else f"{res_pk_row['strike']} CE -{res_pk_row['ce_fade_pct']}% (Profit Book)"
+                )
+                _call_cand = ("CALL_SHIFT", False, float(res_pk_row["ce_fade_pct"] or 0), _cn)
+            else:
+                _cn = f"{res_pk_row['strike']} CE -{res_pk_row['ce_fade_pct']}% from Peak{' (LTP ▲)' if _ce_ltp_rise else ''}"
+                _call_cand = ("CALL_UNWINDING", True, float(res_pk_row["ce_fade_pct"] or 0), _cn)
+
+        _put_cand = None
+        if _raw_put_fade:
+            _false_put = (
+                (_pe_write_dom and _spot_chg_pct >= 0.25)
+                or (_pe_ltp_fall and (_pe_write_dom or _put_roll_up or _spot_chg_pct >= 0.15 or pcr >= 1.15 or _is_exp_today))
+                or (_is_exp_late and _put_roll_up and pcr >= 1.10)
+            )
+            if _false_put:
+                _pn = (
+                    f"{sup_pk_row['strike']} PE -{sup_pk_row['pe_fade_pct']}% → Roll {intra_sup_row['strike']} PE"
+                    if _put_roll_up else f"{sup_pk_row['strike']} PE -{sup_pk_row['pe_fade_pct']}% (Profit Book)"
+                )
+                _put_cand = ("PUT_SHIFT", False, float(sup_pk_row["pe_fade_pct"] or 0), _pn)
+            else:
+                _pn = f"{sup_pk_row['strike']} PE -{sup_pk_row['pe_fade_pct']}% from Peak{' (LTP ▲)' if _pe_ltp_rise else ''}"
+                _put_cand = ("PUT_UNWINDING", True, float(sup_pk_row["pe_fade_pct"] or 0), _pn)
+
+        if _call_cand and _put_cand:
+            if _call_cand[1] and not _put_cand[1]:
+                _chosen_trap = _call_cand
+            elif _put_cand[1] and not _call_cand[1]:
+                _chosen_trap = _put_cand
+            else:
+                _chosen_trap = _call_cand if _call_cand[2] >= _put_cand[2] else _put_cand
+        else:
+            _chosen_trap = _call_cand or _put_cand
+
+        trap_alert = _chosen_trap[0] if _chosen_trap else ""
+        trap_note  = _chosen_trap[3] if _chosen_trap else ""
+        call_unwind = bool(_call_cand and _call_cand[1])
+        put_unwind  = bool(_put_cand and _put_cand[1])
+
+        _ext_bear_veto = ce_chg_tot > 0 and ce_chg_tot >= max(1, pe_chg_tot) * 1.5 and pcr <= 0.80 and _spot_chg_pct <= -0.25
+        _ext_bull_veto = pe_chg_tot > 0 and pe_chg_tot >= max(1, ce_chg_tot) * 1.5 and pcr >= 1.25 and _spot_chg_pct >= 0.25
+        _bull_trap_ok = trap_alert == "CALL_UNWINDING" and (not _ext_bear_veto) and (pcr >= 0.85 or pe_chg_tot >= ce_chg_tot or _spot_chg_pct >= 0.15)
+        _bear_trap_ok = trap_alert == "PUT_UNWINDING"  and (not _ext_bull_veto) and (pcr <= 1.15 or ce_chg_tot >= pe_chg_tot or _spot_chg_pct <= -0.15)
 
         pe_strong = pe_chg_tot > 0 and (ce_chg_tot <= 0 or pe_chg_tot > ce_chg_tot * 1.25)
         ce_strong = ce_chg_tot > 0 and (pe_chg_tot <= 0 or ce_chg_tot > pe_chg_tot * 1.25)
-        if trap_alert == "CALL_UNWINDING" or (pcr >= 1.15 and pe_chg_tot >= ce_chg_tot) or (pe_strong and pcr >= 0.90):
+        if _bull_trap_ok or (pcr >= 1.15 and pe_chg_tot >= ce_chg_tot) or (pe_strong and pcr >= 0.90):
             bias = "BULLISH"
-        elif trap_alert == "PUT_UNWINDING" or (pcr <= 0.85 and ce_chg_tot >= pe_chg_tot) or (ce_strong and pcr <= 1.10):
+        elif _bear_trap_ok or (pcr <= 0.85 and ce_chg_tot >= pe_chg_tot) or (ce_strong and pcr <= 1.10):
             bias = "BEARISH"
         else:
             bias = "NEUTRAL"
