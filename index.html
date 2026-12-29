@@ -769,14 +769,18 @@
     .winback-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(244,63,94,.14);border:1px solid rgba(255,56,100,.45);border-radius:10px;padding:5px 9px;font-size:.73rem}
     body.light-theme .winback-chip{background:#fee2e2!important;border-color:#f87171!important;color:#991b1b!important}
 
-    /* MARKET REGIME BADGE */
+    /* MARKET REGIME BADGE (4-COLOR DIRECTIONAL: BULL GREEN / BEAR RED / CHOP AMBER / HIGH-VIX PURPLE / MIXED CYAN) */
     .reg-pill{padding:2px 8px;border-radius:999px;font-size:.69rem;font-weight:800;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-    .reg-pill.trend{background:rgba(0,255,157,.18);color:#6ee7b7;border:1px solid rgba(0,255,157,.55)}
+    .reg-pill.trend,.reg-pill.trend-bull{background:rgba(0,255,157,.18);color:#6ee7b7;border:1px solid rgba(0,255,157,.55)}
+    .reg-pill.trend-bear{background:rgba(255,56,100,.2);color:#fda4af;border:1px solid rgba(255,56,100,.6)}
+    .reg-pill.trend-mix{background:rgba(14,165,233,.2);color:#7dd3fc;border:1px solid rgba(56,189,248,.6)}
     .reg-pill.chop{background:rgba(251,191,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.55)}
-    .reg-pill.vol{background:rgba(255,56,100,.2);color:#fda4af;border:1px solid rgba(255,56,100,.6)}
-    body.light-theme .reg-pill.trend{background:#dcfce7;color:#166534;border-color:#22c55e}
+    .reg-pill.vol{background:rgba(168,85,247,.24);color:#e9d5ff;border:1px solid rgba(192,132,252,.65)}
+    body.light-theme .reg-pill.trend,body.light-theme .reg-pill.trend-bull{background:#dcfce7;color:#166534;border-color:#22c55e}
+    body.light-theme .reg-pill.trend-bear{background:#fee2e2;color:#991b1b;border-color:#ef4444}
+    body.light-theme .reg-pill.trend-mix{background:#e0f2fe;color:#0369a1;border-color:#0284c7}
     body.light-theme .reg-pill.chop{background:#fef3c7;color:#92400e;border-color:#f59e0b}
-    body.light-theme .reg-pill.vol{background:#fee2e2;color:#991b1b;border-color:#ef4444}
+    body.light-theme .reg-pill.vol{background:#f3e8ff;color:#6b21a8;border-color:#9333ea}
 
     /* MOBILE COMPACT TOPBAR LAYOUT */
     @media(max-width:880px){
@@ -4090,25 +4094,53 @@ function computeMarketRegime(bp, vixLtp) {
   const adxVals = actSigs.map(s => Number(s.ADX || 0)).filter(v => v > 0);
   const avgAdx = adxVals.length ? (adxVals.reduce((a, b) => a + b, 0) / adxVals.length) : 0;
   if (curMarket === "MCX") {
-    const chgs = getMcxList().map(w => Math.abs(Number(Q[w.sym]?.chg_pct || 0))).filter(v => v > 0);
-    const maxMove = chgs.length ? Math.max(...chgs) : 0;
+    const getMcxChg = sym => {
+      if (Q[sym] && Q[sym].chg_pct != null && !isNaN(Number(Q[sym].chg_pct))) return Number(Q[sym].chg_pct);
+      const oc = P?.option_chain_bias?.[sym];
+      return (oc && oc.chg_pct != null && !isNaN(Number(oc.chg_pct))) ? Number(oc.chg_pct) : null;
+    };
+    const allSigned = getMcxList().map(w => getMcxChg(w.sym)).filter(v => v != null);
+    const coreSigned = ["GOLD (MCX)", "CRUDEOIL (MCX)", "NATURALGAS (MCX)"].map(getMcxChg).filter(v => v != null);
+    const dirPool = coreSigned.length ? coreSigned : allSigned;
+    const maxMove = allSigned.length ? Math.max(...allSigned.map(Math.abs)) : 0;
     const isTrend = maxMove >= 1.1 || avgAdx >= 26;
-    const tip = `MCX Max Move: ${maxMove.toFixed(2)}%${avgAdx ? ` | Avg ADX: ${avgAdx.toFixed(1)}` : ""}`;
-    return isTrend
-      ? `<span class="reg-pill trend" title="${escHtml(tip)}">🟢 TRENDING MCX — Full Size</span>`
-      : `<span class="reg-pill chop" title="${escHtml(tip)}">🟡 RANGEBOUND MCX — Light Qty</span>`;
+    const upCnt = dirPool.filter(v => v >= 0.35).length;
+    const dnCnt = dirPool.filter(v => v <= -0.35).length;
+    const avgChg = dirPool.length ? (dirPool.reduce((a, b) => a + b, 0) / dirPool.length) : 0;
+    const tip = `MCX Max Move: ${maxMove.toFixed(2)}% | Core Avg: ${avgChg >= 0 ? "+" : ""}${avgChg.toFixed(2)}% (${upCnt}▲ / ${dnCnt}▼)${avgAdx ? ` | Avg ADX: ${avgAdx.toFixed(1)}` : ""}`;
+    if (!isTrend) {
+      return `<span class="reg-pill chop" title="${escHtml(tip)}">🟡 RANGEBOUND MCX — Light Qty</span>`;
+    }
+    if ((upCnt > 0 && dnCnt === 0) || (avgChg >= 0.45 && upCnt > dnCnt)) {
+      return `<span class="reg-pill trend-bull" title="${escHtml(tip)}">📈 BULLISH MCX — Full Size</span>`;
+    }
+    if ((dnCnt > 0 && upCnt === 0) || (avgChg <= -0.45 && dnCnt > upCnt)) {
+      return `<span class="reg-pill trend-bear" title="${escHtml(tip)}">📉 BEARISH MCX — Full Size</span>`;
+    }
+    return `<span class="reg-pill trend-mix" title="${escHtml(tip)}">🔀 MIXED TREND MCX — Selective</span>`;
   }
   const stks = P?.stock_flows || [];
-  const advN = stks.filter(x => +x.Chg_Pct > 0).length;
-  const decN = stks.filter(x => +x.Chg_Pct < 0).length;
+  let advN = 0, decN = 0;
+  for (const x of stks) {
+    const ch = (Q[x.Symbol] && Q[x.Symbol].chg_pct != null) ? Number(Q[x.Symbol].chg_pct) : Number(x.Chg_Pct || 0);
+    if (ch > 0) advN++;
+    else if (ch < 0) decN++;
+  }
   const breadth = (advN + decN) > 0 ? (advN / (advN + decN)) * 100 : 50;
-  const skew = Math.abs(Number(bp || 50) - 50);
-  const tip = `India VIX: ${vixLtp > 0 ? vixLtp.toFixed(2) : "—"} | Breadth: ${breadth.toFixed(0)}% Adv | Flow Skew: ${skew.toFixed(1)}%${avgAdx ? ` | Avg Signal ADX: ${avgAdx.toFixed(1)}` : ""}`;
+  const bpNum = Number(bp ?? 50);
+  const skew = Math.abs(bpNum - 50);
+  const tip = `India VIX: ${vixLtp > 0 ? vixLtp.toFixed(2) : "—"} | Breadth: ${breadth.toFixed(0)}% Adv (${advN}▲/${decN}▼) | Sentiment: ${bpNum.toFixed(1)}%${avgAdx ? ` | Avg Signal ADX: ${avgAdx.toFixed(1)}` : ""}`;
   if (vixLtp >= 20) {
-    return `<span class="reg-pill vol" title="${escHtml(tip)}">🔴 HIGH VOLATILITY — Caution</span>`;
+    return `<span class="reg-pill vol" title="${escHtml(tip)}">⚡ HIGH VIX — Caution / Half Qty</span>`;
   }
   if (breadth >= 66 || breadth <= 34 || skew >= 14 || (avgAdx >= 27 && skew >= 7)) {
-    return `<span class="reg-pill trend" title="${escHtml(tip)}">🟢 TRENDING DAY — Full Size</span>`;
+    if (bpNum >= 55 || (bpNum > 50 && breadth >= 55) || (bpNum >= 48 && breadth >= 64)) {
+      return `<span class="reg-pill trend-bull" title="${escHtml(tip)}">📈 BULLISH TREND — Full Size</span>`;
+    }
+    if (bpNum <= 45 || (bpNum < 50 && breadth <= 45) || (bpNum <= 52 && breadth <= 36)) {
+      return `<span class="reg-pill trend-bear" title="${escHtml(tip)}">📉 BEARISH TREND — Full Size</span>`;
+    }
+    return `<span class="reg-pill trend-mix" title="${escHtml(tip)}">🔀 MIXED TREND — Selective</span>`;
   }
   return `<span class="reg-pill chop" title="${escHtml(tip)}">🟡 CHOPPY / SIDEWAYS — Light Qty</span>`;
 }
@@ -7051,7 +7083,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r2",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
