@@ -296,8 +296,11 @@
     .oc-pick-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:9px;background:rgba(15,23,42,.92);border:1px solid rgba(0,240,255,.38);font-size:.7rem;font-weight:700}
     .oc-pick-chip.ce{border-color:rgba(255,56,100,.58)}.oc-pick-chip.pe{border-color:rgba(0,255,157,.58)}
     .oc-ucell.pick-hi{box-shadow:inset 0 0 0 1.5px #fbbf24;background:rgba(251,191,36,.12)!important}
-    .trap-pill{margin-top:6px;display:inline-flex;align-items:center;gap:4px;font-size:.67rem;font-weight:800;padding:2px 8px;border-radius:999px}
-    .trap-pill.cu{background:rgba(0,255,157,.18);color:#6ee7b7;border:1px solid rgba(0,255,157,.5)}.trap-pill.pu{background:rgba(255,56,100,.2);color:#fda4af;border:1px solid rgba(255,56,100,.55)}
+    .trap-pill{margin-top:6px;display:inline-flex;align-items:center;gap:4px;font-size:.67rem;font-weight:800;padding:2px 8px;border-radius:999px;flex-wrap:wrap}
+    .trap-pill.cu{background:rgba(0,255,157,.18);color:#6ee7b7;border:1px solid rgba(0,255,157,.5)}
+    .trap-pill.pu{background:rgba(255,56,100,.2);color:#fda4af;border:1px solid rgba(255,56,100,.55)}
+    .trap-pill.cw{background:rgba(244,63,94,.16);color:#fda4af;border:1px solid rgba(255,56,100,.48)}
+    .trap-pill.pw{background:rgba(16,185,129,.16);color:#6ee7b7;border:1px solid rgba(0,255,157,.48)}
     .oc-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:.71rem;color:var(--muted);margin-bottom:10px;padding:7px 11px;background:rgba(2,6,23,.65);border:1px solid rgba(0,240,255,.18);border-radius:10px}
     .lg-dot{display:inline-block;width:12px;height:8px;border-radius:3px;vertical-align:middle;margin-right:4px}
     .oc-bars-box{background:rgba(2,6,23,.76);border:1px solid rgba(0,240,255,.25);border-radius:14px;padding:11px 13px;margin-bottom:13px;overflow-x:auto}
@@ -643,8 +646,8 @@
     body.light-theme .ht .ht-bias.be{background:rgba(136,19,55,.82)!important;color:#ffffff!important;border-color:#fda4af!important}
     body.light-theme .ht .div-pill.bu{background:rgba(6,78,59,.9)!important;color:#bbf7d0!important}
     body.light-theme .ht .div-pill.be{background:rgba(136,19,55,.9)!important;color:#fecdd3!important}
-    body.light-theme .trap-pill.cu{background:#dcfce7!important;color:#065f46!important;border:1px solid #16a34a!important}
-    body.light-theme .trap-pill.pu{background:#fee2e2!important;color:#991b1b!important;border:1px solid #dc2626!important}
+    body.light-theme .trap-pill.cu,body.light-theme .trap-pill.pw{background:#dcfce7!important;color:#065f46!important;border:1px solid #16a34a!important}
+    body.light-theme .trap-pill.pu,body.light-theme .trap-pill.cw{background:#fee2e2!important;color:#991b1b!important;border:1px solid #dc2626!important}
     body.light-theme .gr{background:#f8fafc!important;border-color:#cbd5e1!important;box-shadow:none!important}
     body.light-theme .tv-arc-glow,body.light-theme #needle{filter:none!important}
     body.light-theme .tv-tk-maj{stroke:#64748b}
@@ -6204,12 +6207,33 @@ function matchesStrikePicker(ltp, delta, side) {
   return true;
 }
 function openOcDetail(sym) { selectedOcSym = sym; swTab("oc"); renderOcControls(); }
+function getOcWritingSummary(o, sr) {
+  const ceTot = Number(o?.ce_oi_chg_total ?? 0), peTot = Number(o?.pe_oi_chg_total ?? 0);
+  const rChg = Number(sr?.intraResChg || 0), sChg = Number(sr?.intraSupChg || 0);
+  if (rChg <= 0 && sChg <= 0 && ceTot <= 0 && peTot <= 0) return null;
+  if (ceTot > peTot * 1.12 && rChg > 0) {
+    return { side: "CALL", cls: "cw", icon: "✍️", label: `Heavy Call Writing • ${sr.intraResStrike} CE (${fmtSignedShortOi(rChg)})` };
+  }
+  if (peTot > ceTot * 1.12 && sChg > 0) {
+    return { side: "PUT", cls: "pw", icon: "✍️", label: `Heavy Put Writing • ${sr.intraSupStrike} PE (${fmtSignedShortOi(sChg)})` };
+  }
+  if (rChg >= sChg && rChg > 0) {
+    return { side: "CALL", cls: "cw", icon: "✍️", label: `Call Writing • ${sr.intraResStrike} CE (${fmtSignedShortOi(rChg)})` };
+  }
+  if (sChg > 0) {
+    return { side: "PUT", cls: "pw", icon: "✍️", label: `Put Writing • ${sr.intraSupStrike} PE (${fmtSignedShortOi(sChg)})` };
+  }
+  return null;
+}
 function buildOcCardsHtml(entries) {
   return entries.map(o => {
     const isMcx = isMcxOc(o.key, o), ceChg = o.ce_oi_chg_total ?? 0, peChg = o.pe_oi_chg_total ?? 0, sr = enrichOcRow(o, o.key), mx = Math.max(1, sr.supOi, sr.supPeak, sr.supOpen, sr.resOi, sr.resPeak, sr.resOpen);
     const liveSpot = Number(Q[o.key]?.ltp || o.spot || 0);
     const trapCls = o.trap_alert === "CALL_UNWINDING" ? "trap-c" : (o.trap_alert === "PUT_UNWINDING" ? "trap-p" : "");
-    const tb = o.trap_alert === "CALL_UNWINDING" ? `<div class="trap-pill cu">🔥 Call Unwinding • ${escHtml(o.trap_note || "")}</div>` : (o.trap_alert === "PUT_UNWINDING" ? `<div class="trap-pill pu">⚠️ Put Unwinding • ${escHtml(o.trap_note || "")}</div>` : "");
+    const tbUnw = o.trap_alert === "CALL_UNWINDING" ? `<div class="trap-pill cu">🔥 Call Unwinding • ${escHtml(o.trap_note || "")}</div>` : (o.trap_alert === "PUT_UNWINDING" ? `<div class="trap-pill pu">⚠️ Put Unwinding • ${escHtml(o.trap_note || "")}</div>` : "");
+    const wrInfo = getOcWritingSummary(o, sr);
+    const tbWrite = wrInfo ? `<div class="trap-pill ${wrInfo.cls}">${wrInfo.icon} ${escHtml(wrInfo.label)}</div>` : "";
+    const tb = (tbUnw || tbWrite) ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:2px">${tbUnw}${tbWrite}</div>` : "";
     const chgP = getOcChgPct(o.key, o);
     const chgBadge = chgP != null ? `<span class="oc-chg-pill ${chgP >= 0 ? "bu" : "be"}" title="Bullish/Bearish % vs Previous Day Close">${chgP >= 0 ? "▲ +" : "▼ "}${chgP.toFixed(2)}%</span>` : "";
     return `<div class="oc-card ${isMcx ? "mcx" : ""} ${trapCls}" onclick="openOcDetail('${o.key.replace(/'/g, "\\'")}')"><div class="ct" style="margin-bottom:5px;font-size:.82rem"><span>${starBtnHtml(o.key)}${isMcx ? "🛢️" : "📊"} <span class="sl" onclick="event.stopPropagation();openTv('${safeJsArg(o.key)}','${isMcx?"COMMODITY":"INDEX"}','5')" title="Open ${escHtml(o.key)} 5M Chart in TradingView">${escHtml(o.key)}↗</span>${chgBadge}</span><span class="tag ${o.bias === "BULLISH" ? "buy" : (o.bias === "BEARISH" ? "sell" : "gb")}">${o.bias}</span></div><div style="font-size:.72rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px"><span>Spot: <b style="color:#fff">${liveSpot > 0 ? liveSpot.toFixed(2) : o.spot}</b></span><span>PCR: <b class="${getOcPcrVals(o).tot>=1?"up":"dn"}">${getOcPcrVals(o).tot.toFixed(2)}</b>${fmtPcrArrow(o)}${getOcPcrVals(o).atm!=null?`<span class="pcr-atm-mini">ATM ${getOcPcrVals(o).atm.toFixed(2)}</span>`:""}</span><span>MP: <b style="color:var(--cyan)">${o.max_pain}</b></span></div><div class="sr-mini"><div class="sr-row" title="Standard Broker Resistance (Max Total CE OI >= Spot)"><span class="dn"><b>R ${sr.resStrike}</b></span><div class="sr-track"><div class="sr-peak r" style="width:${Math.min(100,sr.resPeak/mx*100).toFixed(1)}%"></div><div class="sr-cur r" style="width:${Math.min(100,sr.resOi/mx*100).toFixed(1)}%"></div><div class="sr-open" style="left:${Math.min(99,sr.resOpen/mx*100).toFixed(1)}%"></div></div><span class="dn" style="text-align:right">${sr.resFade >= 5 ? "-" + sr.resFade + "%" : fmtShortOi(sr.resOi)}</span></div><div class="sr-row" title="Standard Broker Support (Max Total PE OI <= Spot)"><span class="up"><b>S ${sr.supStrike}</b></span><div class="sr-track"><div class="sr-peak s" style="width:${Math.min(100,sr.supPeak/mx*100).toFixed(1)}%"></div><div class="sr-cur s" style="width:${Math.min(100,sr.supOi/mx*100).toFixed(1)}%"></div><div class="sr-open" style="left:${Math.min(99,sr.supOpen/mx*100).toFixed(1)}%"></div></div><span class="up" style="text-align:right">${sr.supFade >= 5 ? "-" + sr.supFade + "%" : fmtShortOi(sr.supOi)}</span></div></div><div class="sr-intra-row" title="Today's Highest Fresh Call Writing (R) &amp; Put Writing (S)"><span class="sr-intra-lbl">⚡ Today ΔOI</span><span class="dn"><b>R ${sr.intraResStrike}</b> (${fmtSignedShortOi(sr.intraResChg)})</span><span class="up"><b>S ${sr.intraSupStrike}</b> (${fmtSignedShortOi(sr.intraSupChg)})</span></div><div style="font-size:.7rem;color:var(--muted);display:flex;gap:9px;margin-top:5px"><span>CE ΔOI: <b class="dn">${fmtOi(ceChg)}</b></span><span>PE ΔOI: <b class="up">${fmtOi(peChg)}</b></span></div>${tb}<div style="font-size:.63rem;color:#64748b;margin-top:4px">Exp: ${o.expiry || "—"} • ${o.timestamp_ist || P?.updated_at_ist || ""}</div></div>`;
@@ -6286,8 +6310,16 @@ function renderOcTable() {
   const o = P?.option_chain_bias?.[sym]; if (!o) return;
   syncOcToolbarUi(); syncOcPickerUi();
   const ceChg = o.ce_oi_chg_total ?? 0, peChg = o.pe_oi_chg_total ?? 0, sr = enrichOcRow(o, sym);
-  ocTrapBanner.style.display = o.trap_alert ? "block" : "none";
-  if (o.trap_alert) ocTrapBanner.innerHTML = `<div class="bn ${o.trap_alert === "CALL_UNWINDING" ? "bu" : "be"}">${o.trap_alert === "CALL_UNWINDING" ? "⚡ CALL UNWINDING (BREAKOUT)" : "⚠️ PUT UNWINDING (BREAKDOWN)"} — <b>${escHtml(o.trap_note || "")}</b> (15%+ OI fade from intraday peak)</div>`;
+  const wrDet = getOcWritingSummary(o, sr);
+  const bParts = [];
+  if (o.trap_alert) {
+    bParts.push(`<div class="bn ${o.trap_alert === "CALL_UNWINDING" ? "bu" : "be"}">${o.trap_alert === "CALL_UNWINDING" ? "⚡ CALL UNWINDING (BREAKOUT)" : "⚠️ PUT UNWINDING (BREAKDOWN)"} — <b>${escHtml(o.trap_note || "")}</b> (15%+ OI fade from intraday peak)</div>`);
+  }
+  if (wrDet) {
+    bParts.push(`<div class="bn ${wrDet.side === "PUT" ? "bu" : "be"}" style="margin-top:${bParts.length ? "6px" : "0"}">${wrDet.icon} <b>${escHtml(wrDet.label)}</b> — Dominant Intraday Option Writing</div>`);
+  }
+  ocTrapBanner.style.display = bParts.length ? "block" : "none";
+  ocTrapBanner.innerHTML = bParts.join("");
   const allRows = Array.isArray(o.strikes) ? o.strikes : [];
   const spNum = Number(Q[sym]?.ltp || o.spot || 0);
   let atmIdx = allRows.findIndex(r => r.is_atm);
@@ -7083,7 +7115,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r2",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r3",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
