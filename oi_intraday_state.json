@@ -42,7 +42,7 @@
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 438.0,
-        "pe_peak_oi": 450.0
+        "pe_peak_oi": 477.0
       },
       "118500": {
         "ce_open_oi": 0.0,
@@ -60,7 +60,7 @@
         "ce_open_oi": 1.0,
         "ce_peak_oi": 1.0,
         "pe_open_oi": 3.0,
-        "pe_peak_oi": 8.0
+        "pe_peak_oi": 9.0
       },
       "120000": {
         "ce_open_oi": 94.0,
@@ -100,25 +100,25 @@
       },
       "123000": {
         "ce_open_oi": 75.0,
-        "ce_peak_oi": 147.0,
+        "ce_peak_oi": 153.0,
         "pe_open_oi": 233.0,
         "pe_peak_oi": 678.0
       },
       "123500": {
         "ce_open_oi": 2.0,
-        "ce_peak_oi": 15.0,
+        "ce_peak_oi": 25.0,
         "pe_open_oi": 27.0,
         "pe_peak_oi": 230.0
       },
       "124000": {
         "ce_open_oi": 97.0,
-        "ce_peak_oi": 802.0,
+        "ce_peak_oi": 806.0,
         "pe_open_oi": 252.0,
         "pe_peak_oi": 768.0
       },
       "124500": {
         "ce_open_oi": 21.0,
-        "ce_peak_oi": 231.0,
+        "ce_peak_oi": 236.0,
         "pe_open_oi": 19.0,
         "pe_peak_oi": 173.0
       },
@@ -196,7 +196,7 @@
       },
       "131000": {
         "ce_open_oi": 98.0,
-        "ce_peak_oi": 209.0,
+        "ce_peak_oi": 215.0,
         "pe_open_oi": 12.0,
         "pe_peak_oi": 12.0
       },
@@ -360,31 +360,31 @@
       },
       "121500": {
         "ce_open_oi": 65.0,
-        "ce_peak_oi": 450.0,
+        "ce_peak_oi": 490.0,
         "pe_open_oi": 3613.0,
         "pe_peak_oi": 15752.0
       },
       "122000": {
         "ce_open_oi": 478.0,
-        "ce_peak_oi": 3055.0,
+        "ce_peak_oi": 3086.0,
         "pe_open_oi": 6316.0,
-        "pe_peak_oi": 44774.0
+        "pe_peak_oi": 48245.0
       },
       "122500": {
         "ce_open_oi": 263.0,
-        "ce_peak_oi": 8102.0,
+        "ce_peak_oi": 8922.0,
         "pe_open_oi": 3337.0,
-        "pe_peak_oi": 56978.0
+        "pe_peak_oi": 60436.0
       },
       "123000": {
         "ce_open_oi": 2208.0,
-        "ce_peak_oi": 24140.0,
+        "ce_peak_oi": 25065.0,
         "pe_open_oi": 6317.0,
         "pe_peak_oi": 64906.0
       },
       "123500": {
         "ce_open_oi": 1501.0,
-        "ce_peak_oi": 34076.0,
+        "ce_peak_oi": 35529.0,
         "pe_open_oi": 3602.0,
         "pe_peak_oi": 54369.0
       },
@@ -644,7 +644,7 @@
       },
       "7350": {
         "ce_open_oi": 124.0,
-        "ce_peak_oi": 191.0,
+        "ce_peak_oi": 197.0,
         "pe_open_oi": 1004.0,
         "pe_peak_oi": 1545.0
       },
@@ -916,13 +916,13 @@
       },
       "7400": {
         "ce_open_oi": 4014.0,
-        "ce_peak_oi": 7157.0,
+        "ce_peak_oi": 7275.0,
         "pe_open_oi": 9311.0,
         "pe_peak_oi": 14061.0
       },
       "7450": {
         "ce_open_oi": 3486.0,
-        "ce_peak_oi": 7277.0,
+        "ce_peak_oi": 7377.0,
         "pe_open_oi": 5892.0,
         "pe_peak_oi": 11242.0
       },
@@ -1254,7 +1254,7 @@
       },
       "305": {
         "ce_open_oi": 927.0,
-        "ce_peak_oi": 1009.0,
+        "ce_peak_oi": 1010.0,
         "pe_open_oi": 167.0,
         "pe_peak_oi": 167.0
       },
@@ -7860,11 +7860,6 @@
   "pcr_hist": {
     "GOLD (MCX)": [
       {
-        "time": "13:06",
-        "spot": 125520.0,
-        "pcr": 0.96
-      },
-      {
         "time": "13:11",
         "spot": 125484.0,
         "pcr": 0.95
@@ -8458,14 +8453,14 @@
         "time": "22:41",
         "spot": 123678.0,
         "pcr": 0.91
+      },
+      {
+        "time": "22:46",
+        "spot": 123748.0,
+        "pcr": 0.92
       }
     ],
     "GOLDM (MCX)": [
-      {
-        "time": "13:06",
-        "spot": 124755.0,
-        "pcr": 0.92
-      },
       {
         "time": "13:11",
         "spot": 124763.0,
@@ -9060,14 +9055,14 @@
         "time": "22:41",
         "spot": 122826.0,
         "pcr": 1.04
+      },
+      {
+        "time": "22:46",
+        "spot": 122875.0,
+        "pcr": 1.05
       }
     ],
     "CRUDEOIL (MCX)": [
-      {
-        "time": "13:06",
-        "spot": 7530.0,
-        "pcr": 0.83
-      },
       {
         "time": "13:11",
         "spot": 7526.0,
@@ -9662,14 +9657,14 @@
         "time": "22:41",
         "spot": 7450.0,
         "pcr": 0.83
+      },
+      {
+        "time": "22:46",
+        "spot": 7437.0,
+        "pcr": 0.82
       }
     ],
     "CRUDEOILM (MCX)": [
-      {
-        "time": "13:06",
-        "spot": 7530.0,
-        "pcr": 1.11
-      },
       {
         "time": "13:11",
         "spot": 7527.0,
@@ -10264,14 +10259,14 @@
         "time": "22:41",
         "spot": 7450.0,
         "pcr": 1.0
+      },
+      {
+        "time": "22:46",
+        "spot": 7436.0,
+        "pcr": 0.99
       }
     ],
     "NATURALGAS (MCX)": [
-      {
-        "time": "13:06",
-        "spot": 259.9,
-        "pcr": 1.07
-      },
       {
         "time": "13:11",
         "spot": 260.2,
@@ -10866,14 +10861,14 @@
         "time": "22:41",
         "spot": 262.0,
         "pcr": 1.04
+      },
+      {
+        "time": "22:46",
+        "spot": 261.6,
+        "pcr": 1.04
       }
     ],
     "NATGASMINI (MCX)": [
-      {
-        "time": "13:06",
-        "spot": 260.0,
-        "pcr": 1.26
-      },
       {
         "time": "13:11",
         "spot": 260.2,
@@ -11468,6 +11463,11 @@
         "time": "22:41",
         "spot": 262.0,
         "pcr": 1.26
+      },
+      {
+        "time": "22:46",
+        "spot": 261.6,
+        "pcr": 1.27
       }
     ],
     "NIFTY 50": [
