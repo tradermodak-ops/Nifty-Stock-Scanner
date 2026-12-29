@@ -1385,6 +1385,95 @@ function calcDualSrLevelsJs(rows, atmIdx, spot) {
   const supPeakRow = tW.reduce((a, b) => (Number(b.pe_peak_oi || 0) > Number(a?.pe_peak_oi ?? -1) ? b : a), tW[0]);
   return { supRow, resRow, intraSupRow, intraResRow, supPeakRow, resPeakRow };
 }
+
+function evaluateOcTrapAndBiasJs({ resPeakRow, supPeakRow, intraResRow, intraSupRow, totalPcr, ceChgTot, peChgTot, spotChgPct, expiry }) {
+  const ist = new Date(Date.now() + 5.5 * 3600000);
+  const todayIso = ist.toISOString().slice(0, 10);
+  const hhmm = ist.toISOString().slice(11, 16);
+  const isExpiryToday = Boolean(expiry && String(expiry).slice(0, 10) === todayIso);
+  const isExpLate = isExpiryToday && hhmm >= "13:30";
+  const fadeMin = isExpLate ? 25 : 15;
+
+  const spChg = Number(spotChgPct || 0);
+  const ceTot = Number(ceChgTot || 0), peTot = Number(peChgTot || 0);
+  const pcr = Number(totalPcr ?? 1.0);
+
+  const rawCallFade = Boolean(resPeakRow && resPeakRow.ce_peak_oi > 0 && Number(resPeakRow.ce_fade_pct || 0) >= fadeMin);
+  const rawPutFade  = Boolean(supPeakRow && supPeakRow.pe_peak_oi > 0 && Number(supPeakRow.pe_fade_pct || 0) >= fadeMin);
+
+  const ceWritingDom = ceTot > 0 && (peTot <= 0 || ceTot >= peTot * 1.5);
+  const peWritingDom = peTot > 0 && (ceTot <= 0 || peTot >= ceTot * 1.5);
+
+  const callRollDown = Boolean(resPeakRow && intraResRow && Number(intraResRow.strike) < Number(resPeakRow.strike) && Number(intraResRow.ce_chg || 0) > 0);
+  const putRollUp    = Boolean(supPeakRow && intraSupRow && Number(intraSupRow.strike) > Number(supPeakRow.strike) && Number(intraSupRow.pe_chg || 0) > 0);
+
+  const ceLtpChg = (resPeakRow?.ce_ltp_chg != null && resPeakRow.ce_ltp_chg !== "" && !isNaN(Number(resPeakRow.ce_ltp_chg))) ? Number(resPeakRow.ce_ltp_chg) : null;
+  const peLtpChg = (supPeakRow?.pe_ltp_chg != null && supPeakRow.pe_ltp_chg !== "" && !isNaN(Number(supPeakRow.pe_ltp_chg))) ? Number(supPeakRow.pe_ltp_chg) : null;
+  const ceLtpFalling = ceLtpChg !== null && ceLtpChg < 0;
+  const ceLtpRising  = ceLtpChg !== null && ceLtpChg > 0;
+  const peLtpFalling = peLtpChg !== null && peLtpChg < 0;
+  const peLtpRising  = peLtpChg !== null && peLtpChg > 0;
+
+  let callCand = null;
+  if (rawCallFade) {
+    const falseCallTrap =
+      (ceWritingDom && spChg <= -0.25) ||
+      (ceLtpFalling && (ceWritingDom || callRollDown || spChg <= -0.15 || pcr <= 0.85 || isExpiryToday)) ||
+      (isExpLate && callRollDown && pcr <= 0.90);
+    if (falseCallTrap) {
+      const note = callRollDown
+        ? `${resPeakRow.strike} CE -${resPeakRow.ce_fade_pct}% → Roll ${intraResRow.strike} CE`
+        : `${resPeakRow.strike} CE -${resPeakRow.ce_fade_pct}% (Profit Book)`;
+      callCand = { type: "CALL_SHIFT", genuine: false, fade: Number(resPeakRow.ce_fade_pct || 0), note };
+    } else {
+      callCand = { type: "CALL_UNWINDING", genuine: true, fade: Number(resPeakRow.ce_fade_pct || 0), note: `${resPeakRow.strike} CE -${resPeakRow.ce_fade_pct}% from Peak${ceLtpRising ? " (LTP ▲)" : ""}` };
+    }
+  }
+
+  let putCand = null;
+  if (rawPutFade) {
+    const falsePutTrap =
+      (peWritingDom && spChg >= 0.25) ||
+      (peLtpFalling && (peWritingDom || putRollUp || spChg >= 0.15 || pcr >= 1.15 || isExpiryToday)) ||
+      (isExpLate && putRollUp && pcr >= 1.10);
+    if (falsePutTrap) {
+      const note = putRollUp
+        ? `${supPeakRow.strike} PE -${supPeakRow.pe_fade_pct}% → Roll ${intraSupRow.strike} PE`
+        : `${supPeakRow.strike} PE -${supPeakRow.pe_fade_pct}% (Profit Book)`;
+      putCand = { type: "PUT_SHIFT", genuine: false, fade: Number(supPeakRow.pe_fade_pct || 0), note };
+    } else {
+      putCand = { type: "PUT_UNWINDING", genuine: true, fade: Number(supPeakRow.pe_fade_pct || 0), note: `${supPeakRow.strike} PE -${supPeakRow.pe_fade_pct}% from Peak${peLtpRising ? " (LTP ▲)" : ""}` };
+    }
+  }
+
+  let chosen = null;
+  if (callCand && putCand) {
+    if (callCand.genuine && !putCand.genuine) chosen = callCand;
+    else if (putCand.genuine && !callCand.genuine) chosen = putCand;
+    else chosen = callCand.fade >= putCand.fade ? callCand : putCand;
+  } else {
+    chosen = callCand || putCand;
+  }
+
+  const trapAlert = chosen ? chosen.type : "";
+  const trapNote  = chosen ? chosen.note : "";
+  const callUnwind = Boolean(callCand && callCand.genuine);
+  const putUnwind  = Boolean(putCand && putCand.genuine);
+
+  // Confluence Guard + Extreme Delta Veto
+  const extremeBearVeto = ceTot > 0 && ceTot >= Math.max(1, peTot) * 1.5 && pcr <= 0.80 && spChg <= -0.25;
+  const extremeBullVeto = peTot > 0 && peTot >= Math.max(1, ceTot) * 1.5 && pcr >= 1.25 && spChg >= 0.25;
+  const bullTrapOk = trapAlert === "CALL_UNWINDING" && !extremeBearVeto && (pcr >= 0.85 || peTot >= ceTot || spChg >= 0.15);
+  const bearTrapOk = trapAlert === "PUT_UNWINDING"  && !extremeBullVeto && (pcr <= 1.15 || ceTot >= peTot || spChg <= -0.15);
+
+  const peStrong = peTot > 0 && (ceTot <= 0 || peTot > ceTot * 1.25);
+  const ceStrong = ceTot > 0 && (peTot <= 0 || ceTot > peTot * 1.25);
+  let bias = "NEUTRAL";
+  if (bullTrapOk || (pcr >= 1.15 && peTot >= ceTot) || (peStrong && pcr >= 0.90)) bias = "BULLISH";
+  else if (bearTrapOk || (pcr <= 0.85 && ceTot >= peTot) || (ceStrong && pcr <= 1.10)) bias = "BEARISH";
+
+  return { callUnwind, putUnwind, trapAlert, trapNote, bias };
+}
 async function fetchUpstoxOptionChainFull(ukey, exp, tok, retries = 3) {
   if (!ukey || !exp || !tok) return null;
   const url = `https://api.upstox.com/v2/option/chain?instrument_key=${encodeURIComponent(ukey)}&expiry_date=${encodeURIComponent(exp)}`;
@@ -1587,17 +1676,11 @@ async function fetchLiveOptionChains1m(tok, force = false, prioritySym = "", fas
     const ivAlert = atmIvChgPct != null && atmIvChgPct >= 12 ? "IV_SPIKE" : (atmIvChgPct != null && atmIvChgPct <= -12 ? "IV_CRUSH" : "");
 
     const { supRow, resRow, intraSupRow, intraResRow, supPeakRow, resPeakRow } = calcDualSrLevelsJs(parsed, atmIdx, spot);
-    const callUnwind = Boolean(resPeakRow && resPeakRow.ce_peak_oi > 0 && resPeakRow.ce_fade_pct >= 15);
-    const putUnwind  = Boolean(supPeakRow && supPeakRow.pe_peak_oi > 0 && supPeakRow.pe_fade_pct >= 15);
-    let trapAlert = "", trapNote = "";
-    if (callUnwind && (!putUnwind || resPeakRow.ce_fade_pct >= supPeakRow.pe_fade_pct)) { trapAlert = "CALL_UNWINDING"; trapNote = `${resPeakRow.strike} CE -${resPeakRow.ce_fade_pct}% from Peak`; }
-    else if (putUnwind) { trapAlert = "PUT_UNWINDING"; trapNote = `${supPeakRow.strike} PE -${supPeakRow.pe_fade_pct}% from Peak`; }
-
-    const peStrong = allPeChg > 0 && (allCeChg <= 0 || allPeChg > allCeChg * 1.25);
-    const ceStrong = allCeChg > 0 && (allPeChg <= 0 || allCeChg > allPeChg * 1.25);
-    let bias = "NEUTRAL";
-    if (trapAlert === "CALL_UNWINDING" || (totalPcr >= 1.15 && allPeChg >= allCeChg) || (peStrong && totalPcr >= 0.90)) bias = "BULLISH";
-    else if (trapAlert === "PUT_UNWINDING" || (totalPcr <= 0.85 && allCeChg >= allPeChg) || (ceStrong && totalPcr <= 1.10)) bias = "BEARISH";
+    const spotChgPct = (spot > 0 && Number(oc.prev_close || 0) > 0) ? +(((spot - Number(oc.prev_close)) / Number(oc.prev_close)) * 100).toFixed(2) : Number(oc.chg_pct || 0);
+    const { callUnwind, putUnwind, trapAlert, trapNote, bias } = evaluateOcTrapAndBiasJs({
+      resPeakRow, supPeakRow, intraResRow, intraSupRow,
+      totalPcr, ceChgTot: allCeChg, peChgTot: allPeChg, spotChgPct, expiry: oc.expiry
+    });
 
     updated[sym] = {
       ...oc, spot: +spot.toFixed(2), prev_close: oc.prev_close ?? null, chg_pct: (spot > 0 && Number(oc.prev_close || 0) > 0) ? +(((spot - Number(oc.prev_close)) / Number(oc.prev_close)) * 100).toFixed(2) : (oc.chg_pct ?? null), atm_strike: atmStrike,
@@ -1660,21 +1743,15 @@ async function fetchLiveOptionChains1m(tok, force = false, prioritySym = "", fas
       }
       const atmIdxFb = Math.max(0, nextStrikes.findIndex(s => s.is_atm));
       const { supRow, resRow, intraSupRow, intraResRow, supPeakRow, resPeakRow } = calcDualSrLevelsJs(nextStrikes, atmIdxFb, spot);
-      const callUnwind = Boolean(resPeakRow && resPeakRow.ce_peak_oi > 0 && resPeakRow.ce_fade_pct >= 15);
-      const putUnwind  = Boolean(supPeakRow && supPeakRow.pe_peak_oi > 0 && supPeakRow.pe_fade_pct >= 15);
-      let trapAlert = "", trapNote = "";
-      if (callUnwind && (!putUnwind || resPeakRow.ce_fade_pct >= supPeakRow.pe_fade_pct)) { trapAlert = "CALL_UNWINDING"; trapNote = `${resPeakRow.strike} CE -${resPeakRow.ce_fade_pct}% from Peak`; }
-      else if (putUnwind) { trapAlert = "PUT_UNWINDING"; trapNote = `${supPeakRow.strike} PE -${supPeakRow.pe_fade_pct}% from Peak`; }
       const atmPcr = ceOiTot > 0 ? +(peOiTot / ceOiTot).toFixed(2) : 1.0;
       const totalPcr = oc.total_pcr != null && Number(oc.total_strikes || 0) > nextStrikes.length ? Number(oc.total_pcr) : atmPcr;
       const openPcr = Number(oc.open_pcr || totalPcr);
       const pcrChg = +(totalPcr - openPcr).toFixed(2);
-
-      const peStrong = peChgTot > 0 && (ceChgTot <= 0 || peChgTot > ceChgTot * 1.25);
-      const ceStrong = ceChgTot > 0 && (peChgTot <= 0 || ceChgTot > peChgTot * 1.25);
-      let bias = "NEUTRAL";
-      if (trapAlert === "CALL_UNWINDING" || (totalPcr >= 1.15 && peChgTot >= ceChgTot) || (peStrong && totalPcr >= 0.90)) bias = "BULLISH";
-      else if (trapAlert === "PUT_UNWINDING" || (totalPcr <= 0.85 && ceChgTot >= peChgTot) || (ceStrong && totalPcr <= 1.10)) bias = "BEARISH";
+      const spotChgPctFb = (sq && sq.chg_pct != null) ? Number(sq.chg_pct) : ((spot > 0 && Number(oc.prev_close || 0) > 0) ? +(((spot - Number(oc.prev_close)) / Number(oc.prev_close)) * 100).toFixed(2) : Number(oc.chg_pct || 0));
+      const { callUnwind, putUnwind, trapAlert, trapNote, bias } = evaluateOcTrapAndBiasJs({
+        resPeakRow, supPeakRow, intraResRow, intraSupRow,
+        totalPcr, ceChgTot, peChgTot, spotChgPct: spotChgPctFb, expiry: oc.expiry
+      });
 
       updated[sym] = {
         ...oc, spot, prev_close: oc.prev_close ?? null, chg_pct: (sq && sq.chg_pct != null) ? sq.chg_pct : ((spot > 0 && Number(oc.prev_close || 0) > 0) ? +(((spot - Number(oc.prev_close)) / Number(oc.prev_close)) * 100).toFixed(2) : (oc.chg_pct ?? null)), atm_strike: atmStrike, pcr: totalPcr, total_pcr: totalPcr, atm_pcr: atmPcr, open_pcr: +openPcr.toFixed(2), pcr_chg: pcrChg, pcr_history: mergePcrHist(sym, oc.pcr_history, spot, totalPcr),
