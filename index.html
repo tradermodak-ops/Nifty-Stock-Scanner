@@ -358,6 +358,8 @@
     tr.atm-row td{background:rgba(0,240,255,.15)!important;border-top:1px solid var(--cyan);border-bottom:1px solid var(--cyan);font-weight:700}
     tr.new-row td{background:rgba(0,255,157,.12)!important}
     tr.stealth-blk td{opacity:.62}
+    .sig-card.stealth-blk{opacity:.62;border-style:dashed;border-color:rgba(255,56,100,.68)}
+    .sig-card-vis{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px;padding-bottom:6px;border-bottom:1px dashed rgba(148,163,184,.24);font-size:.66rem}
     .new-badge{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:5px;font-size:.6rem;font-weight:900;background:#00ff9d;color:#020617}
     .sl{color:var(--cyan);font-weight:800;cursor:pointer}.sl:hover{text-decoration:underline}
     .ts-col{color:#94a3b8;font-size:.72rem}.delta-col{color:#fde68a;font-size:.73rem;font-weight:700}.iv-col{color:#c4b5fd;font-size:.73rem}
@@ -371,6 +373,9 @@
     .tag.tv{background:rgba(168,85,247,.25);color:#e9d5ff;border:1px solid rgba(168,85,247,.55)}
     .tag.mcx{background:rgba(245,158,11,.22);color:#fcd34d;border:1px solid rgba(245,158,11,.45)}
     .tag.hid{background:rgba(255,56,100,.25);color:#fda4af;border:1px dashed rgba(255,56,100,.7);font-size:.6rem;margin-left:4px}
+    .tag.vis-live{background:rgba(0,255,157,.2);color:#6ee7b7;border:1px solid rgba(0,255,157,.62);font-size:.62rem}
+    .tag.vis-port{background:rgba(14,165,233,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.52);font-size:.62rem}
+    .tag.vis-hid{background:rgba(255,56,100,.24);color:#fda4af;border:1px dashed rgba(255,56,100,.72);font-size:.62rem}
     .rvhot{color:#fde047;font-weight:800}
 
     /* ADMIN BOXES & INPUTS */
@@ -699,6 +704,10 @@
     body.light-theme .tag.tv{background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe}
     body.light-theme .tag.run,body.light-theme .tag.mcx{background:#fef3c7;color:#92400e;border-color:#fcd34d}
     body.light-theme .tag.gc,body.light-theme .tag.exp{background:#e2e8f0;color:#475569;border-color:#cbd5e1}
+    body.light-theme .tag.vis-live{background:#dcfce7;color:#166534;border-color:#22c55e}
+    body.light-theme .tag.vis-port{background:#e0f2fe;color:#0369a1;border-color:#38bdf8}
+    body.light-theme .tag.vis-hid,body.light-theme .tag.hid{background:#fee2e2;color:#991b1b;border-color:#ef4444}
+    body.light-theme .sig-card.stealth-blk{background:#fff1f2!important;border-color:#ef4444!important}
     body.light-theme .toast{background:#0f172a;color:#ffffff;border-color:#0284c7}
     body.light-theme .calc-btn{background:#e0f2fe;color:#0369a1;border-color:#7dd3fc}
     body.light-theme .brk-btn{background:#dcfce7;color:#166534;border-color:#86efac}
@@ -1849,6 +1858,7 @@
         <button class="chip" data-chip="entered" onclick="toggleChip('entered',this)">🎯 Live Entered</button>
         <button class="chip" data-chip="last15" onclick="toggleChip('last15',this)">⏱️ Last 15 Min</button>
         <button class="chip" data-chip="itmOtm" onclick="toggleChip('itmOtm',this)">📐 Options Only</button>
+        <button id="chipVisOnly" class="chip" data-chip="visOnly" style="display:none" onclick="toggleChip('visOnly',this)">👁️ Visible Only</button>
         <button id="chipAiPass" class="chip ai-ch" data-chip="aiPass" style="display:none" onclick="toggleChip('aiPass',this)">🤖 AI High Prob</button>
         <button id="chipAiBlk" class="chip ai-ch" data-chip="aiBlk" style="display:none" onclick="toggleChip('aiBlk',this)">🚫 Stealth Hidden</button>
         <button class="chip clr" id="clrChipsBtn" style="display:none" onclick="clearAllChips()">✕ Reset Filters</button>
@@ -1857,6 +1867,7 @@
       <div class="tw act-tbl-wrap card-mode"><table><thead><tr>
         <th onclick="setSort('act','Created_TS')">Time Stamp (IST)</th><th onclick="setSort('act','Symbol')">Symbol</th>
         <th onclick="setSort('act','Type')">Type</th><th onclick="setSort('act','Setup_Score')">Grade</th>
+        <th id="thActVis" style="display:none" onclick="setSort('act','_visKey')">User View</th>
         <th id="thActAi1" style="display:none;color:#d8b4fe" onclick="setSort('act','AI_Win_Prob')">🤖 AI Win %</th>
         <th id="thActAi2" style="display:none;color:#d8b4fe">AI Note</th>
         <th onclick="setSort('act','Sector')">Sector</th><th onclick="setSort('act','Side')">Side</th>
@@ -1882,6 +1893,7 @@
       <div class="tw"><table><thead><tr>
         <th onclick="setSort('swg','Candle_Date')">Signal Date / Time</th><th onclick="setSort('swg','Symbol')">Symbol</th>
         <th onclick="setSort('swg','Type')">Type</th><th onclick="setSort('swg','Setup_Score')">Grade</th>
+        <th id="thSwgVis" style="display:none" onclick="setSort('swg','_visKey')">User View</th>
         <th id="thSwgAi1" style="display:none;color:#d8b4fe" onclick="setSort('swg','AI_Win_Prob')">🤖 AI Win %</th>
         <th id="thSwgAi2" style="display:none;color:#d8b4fe">AI Note</th>
         <th onclick="setSort('swg','Sector')">Sector</th><th onclick="setSort('swg','Side')">Side</th>
@@ -2353,6 +2365,7 @@
           <select id="jfSec" class="ib" onchange="renderJ()"><option value="ALL">All Sectors</option></select>
           <select id="jfGr" class="ib" onchange="renderJ()"><option value="ALL">All Grades</option><option value="A+">A+</option><option value="A">A</option><option value="B">B</option></select>
           <select id="jfTag" class="ib" onchange="renderJ()"><option value="ALL">All Tags</option><option value="Taken">Taken</option><option value="Paper">Paper</option></select>
+          <select id="jfVis" class="ib" style="display:none" onchange="renderJ()" title="Filter by User Portal Visibility"><option value="ALL">All User Views</option><option value="LIVE_TG">👁️ Live + TG</option><option value="PORTAL_ONLY">🌐 Portal Only</option><option value="HIDDEN">🚫 Stealth Hidden</option></select>
         </div>
         <div class="g4" style="margin-bottom:10px">
           <div class="kpi"><div class="kl"><span>🎯 Net P&amp;L Points</span><span>pts</span></div><div id="jNetPts" class="kv">0</div><div id="jPtsSub" class="ks" style="color:var(--muted)">Gross +0 / -0</div></div>
@@ -2381,6 +2394,7 @@
         <div class="tw"><table><thead><tr>
           <th onclick="setSort('j','Date_IST')">Date</th><th onclick="setSort('j','Candle_Time_IST')">Time</th>
           <th onclick="setSort('j','Timeframe')">TF</th><th onclick="setSort('j','Trade_Tag')">Tag</th>
+          <th id="thJVis" style="display:none" onclick="setSort('j','_visKey')">User View</th>
           <th onclick="setSort('j','Setup_Score')">Grade</th><th onclick="setSort('j','Sector')">Sector</th>
           <th onclick="setSort('j','Symbol')">Symbol</th><th onclick="setSort('j','Side')">Side</th>
           <th>Signal</th><th>5 EMA</th><th onclick="setSort('j','Entry_Status')">Status</th><th>Live LTP</th>
@@ -2595,7 +2609,7 @@ const BROKERS = {
   groww:  { name: "Groww",        url: "https://groww.in/stocks",        hint: "Paste symbol in Groww search bar to place order" },
   fyers:  { name: "Fyers Web",    url: "https://trade.fyers.in/",        hint: "Paste symbol in Fyers Web search to trade on chart" }
 };
-let actTypeTab = "ALL", actChips = { topGrade:false, entered:false, last15:false, itmOtm:false, aiPass:false, aiBlk:false };
+let actTypeTab = "ALL", actChips = { topGrade:false, entered:false, last15:false, itmOtm:false, visOnly:false, aiPass:false, aiBlk:false };
 let voiceEnabled = localStorage.getItem("mf_voice17") === "1";
 let notifEnabled = localStorage.getItem("mf_notif22") === "1";
 let hydratedOnce = false, lastPmRaw = "", scanPollTimer = null, scanPollLeft = 0;
@@ -5532,6 +5546,60 @@ window.addEventListener("pagehide", () => sendUserHeartbeat("unload"));
 function showAiCols() { return Boolean(sess?.role === "admin" && C?.ai_ml_enabled); }
 function isStealthHiddenRow(s) { return showAiCols() && String(C?.ai_ml_mode||"").toUpperCase()==="STEALTH_FILTER" && (s.AI_Stealth_Block===true || (s.AI_Win_Prob!=null && Number(s.AI_Win_Prob)<Number(C?.ai_min_win_prob??55))); }
 function aiProbBadge(s) { if (s.AI_Win_Prob==null || s.AI_Win_Prob==="") return "—"; const p = Number(s.AI_Win_Prob), thr = Number(C?.ai_min_win_prob??55); return `<span class="tag ${p>=thr+10?"ga":p>=thr?"gb":"slx"}">${p}%</span>${isStealthHiddenRow(s)?`<span class="tag hid">HID</span>`:""}`; }
+function userVisBadge(s) {
+  if (!isMasterAdmin()) return "";
+  if (isStealthHiddenRow(s)) {
+    return `<span class="tag vis-hid" title="Hidden from Users &amp; Telegram by Stealth AI Filter (AI Win % below threshold)">🚫 HIDDEN</span>`;
+  }
+  const mkt = isMcxItem(s) ? "MCX" : "NSE";
+  const isTv = Boolean(s?._isTv || String(s?.Entry_Status || "").toUpperCase() === "INDICATOR");
+  const tip = isTv
+    ? `Visible to ${mkt}/BOTH Users on Portal (TV Webhook — no auto Telegram)`
+    : `Visible to ${mkt}/BOTH Users on Portal`;
+  return `<span class="tag vis-live" title="${escHtml(tip)}">👁️ USER LIVE</span>`;
+}
+function getJournalVisInfo(r) {
+  const note = String(r?.Alert_Note || "");
+  const tgRaw = String(r?.Telegram_Sent || "").trim().toUpperCase();
+  const isBlk = note.includes("[STEALTH_BLOCK]");
+  const tgSent = tgRaw.startsWith("SENT:");
+  const mkt = isMcxItem(r) ? "MCX" : "NSE";
+  if (isBlk) {
+    return {
+      key: "HIDDEN",
+      cls: "vis-hid",
+      lbl: "🚫 Stealth Hidden",
+      tip: `Blocked from Users & Signal History ([STEALTH_BLOCK])${tgSent ? " • TG sent earlier: " + tgRaw : " • Not sent to TG"}`
+    };
+  }
+  if (tgSent) {
+    return {
+      key: "LIVE_TG",
+      cls: "vis-live",
+      lbl: "👁️ Live + TG",
+      tip: `Visible to ${mkt}/BOTH Users in Signal History & sent to Telegram (${tgRaw})`
+    };
+  }
+  return {
+    key: "PORTAL_ONLY",
+    cls: "vis-port",
+    lbl: "🌐 Portal Only",
+    tip: `Not sent to Telegram yet (e.g. WAIT/PENDING or filtered). Visible on Active/Swing only if ADX/RVOL pass (${mkt}/BOTH).`
+  };
+}
+function journalVisBadge(r) {
+  if (!isMasterAdmin()) return "";
+  const v = getJournalVisInfo(r);
+  return `<span class="tag ${v.cls}" title="${escHtml(v.tip)}">${v.lbl}</span>`;
+}
+function stratVisHint(s) {
+  if (!isMasterAdmin()) return "";
+  const sk = String(s?.Strategy_Key || "").toLowerCase();
+  if (sk && C?.strategies?.[sk] && C.strategies[sk].show_name_to_users === false) {
+    return ` title="Users see: Active Signal (TG: Pro Setup)"`;
+  }
+  return "";
+}
 
 function renderBanners() {
   if (C?.notice_enabled && C?.notice_text) {
@@ -5670,6 +5738,11 @@ function applyRoleUI() {
   if (window.btnJDonutClr) btnJDonutClr.style.display = master ? "inline-flex" : "none";
   if (window.btnJExpCsv) btnJExpCsv.style.display = master ? "inline-flex" : "none";
   if (window.btnExpUsersCsv) btnExpUsersCsv.style.display = master ? "inline-flex" : "none";
+  if (window.thActVis) thActVis.style.display = master ? "" : "none";
+  if (window.thSwgVis) thSwgVis.style.display = master ? "" : "none";
+  if (window.chipVisOnly) chipVisOnly.style.display = master ? "inline-flex" : "none";
+  if (window.jfVis) jfVis.style.display = master ? "" : "none";
+  if (window.thJVis) thJVis.style.display = master ? "" : "none";
 
   // Sub-cards inside Governance
   if (window.admBackupCard) admBackupCard.style.display = master ? "block" : "none";
@@ -7329,7 +7402,7 @@ function renderOcTable() {
 
 // --- 5M ACTIVE & 1D SWING ---
 function setActType(k) { actTypeTab=k; renderActive(); }
-function toggleChip(k, btn) { actChips[k]=!actChips[k]; if (btn) btn.classList.toggle("on",actChips[k]); if (k==="itmOtm" && actChips[k]) actTypeTab="OPTION"; clrChipsBtn.style.display=Object.values(actChips).some(Boolean)?"inline-flex":"none"; renderActive(); }
+function toggleChip(k, btn) { actChips[k]=!actChips[k]; if (btn) btn.classList.toggle("on",actChips[k]); if (k==="visOnly" && actChips.visOnly) { actChips.aiBlk=false; document.getElementById("chipAiBlk")?.classList.remove("on"); } if (k==="aiBlk" && actChips.aiBlk) { actChips.visOnly=false; document.getElementById("chipVisOnly")?.classList.remove("on"); } if (k==="itmOtm" && actChips[k]) actTypeTab="OPTION"; clrChipsBtn.style.display=Object.values(actChips).some(Boolean)?"inline-flex":"none"; renderActive(); }
 function clearAllChips() { Object.keys(actChips).forEach(k=>actChips[k]=false); document.querySelectorAll("#actChips .chip[data-chip]").forEach(el=>el.classList.remove("on")); clrChipsBtn.style.display="none"; renderActive(); }
 function mvHtml(bp, lp, side) { if (lp==null||isNaN(lp)||!bp) return "—"; const d=side==="BUY"?(lp-bp):(bp-lp); return `<span class="${d>=0?"up":"dn"}"><b>${d>=0?"+":""}${d.toFixed(2)} (${(d/bp*100).toFixed(2)}%)</b></span>`; }
 
@@ -7350,7 +7423,14 @@ function matchesStrategyScope(x, scope) {
 
 function renderActive() {
   if (!P || !C || !curMarket) return;
-  const aiVis = showAiCols(); thActAi1.style.display=thActAi2.style.display=aiVis?"":"none"; chipAiPass.style.display=aiVis?"inline-flex":"none"; chipAiBlk.style.display=(aiVis&&C.ai_ml_mode==="STEALTH_FILTER")?"inline-flex":"none";
+  const isMaster = isMasterAdmin();
+  const aiVis = showAiCols();
+  thActAi1.style.display=thActAi2.style.display=aiVis?"":"none";
+  if (window.thActVis) thActVis.style.display=isMaster?"":"none";
+  if (window.chipVisOnly) chipVisOnly.style.display=isMaster?"inline-flex":"none";
+  chipAiPass.style.display=aiVis?"inline-flex":"none";
+  chipAiBlk.style.display=(aiVis&&C.ai_ml_mode==="STEALTH_FILTER")?"inline-flex":"none";
+  if (!isMaster) { actChips.visOnly=false; actChips.aiBlk=false; }
   const q=(qAct.value||"").toUpperCase(), unified=getUnifiedActiveSignals();
   const scopeBase = unified.filter(x => matchesStrategyScope(x, scAct.value));
   const subDefs = curMarket==="MCX"?MCX_SUBTABS:NSE_SUBTABS; if (!subDefs.some(t=>t.key===actTypeTab)) actTypeTab="ALL";
@@ -7363,17 +7443,27 @@ function renderActive() {
   if (actChips.last15) base=base.filter(x=>Number(x.Created_TS||x.ts||0) >= (now - 15 * 60000));
   if (actChips.itmOtm) base=base.filter(x=>String(x.Type||"").toUpperCase()==="OPTION");
   if (aiVis && actChips.aiPass) base=base.filter(x=>x.AI_Win_Prob!=null&&Number(x.AI_Win_Prob)>=Number(C.ai_min_win_prob??55));
+  if (isMaster) {
+    const hidCnt = base.filter(isStealthHiddenRow).length;
+    const visCnt = base.length - hidCnt;
+    if (window.chipVisOnly) chipVisOnly.textContent = `👁️ Visible Only (${visCnt})`;
+    if (window.chipAiBlk && aiVis && C.ai_ml_mode==="STEALTH_FILTER") chipAiBlk.textContent = `🚫 Stealth Hidden (${hidCnt})`;
+  }
+  if (isMaster && actChips.visOnly) base=base.filter(x=>!isStealthHiddenRow(x));
   if (aiVis && actChips.aiBlk) base=base.filter(isStealthHiddenRow);
-  const list = sortArr(base,"act");
+  const sortBase = isMaster ? base.map(x => ({ ...x, _visKey: isStealthHiddenRow(x) ? "HIDDEN" : "USER_LIVE" })) : base;
+  const list = sortArr(sortBase,"act");
   const actCardsEl = document.getElementById("actCards");
   if (actCardsEl) {
     actCardsEl.innerHTML = list.map(s => {
-      const lq = Q[s.Symbol], isBuy = s.Side === "BUY";
+      const lq = Q[s.Symbol], isBuy = s.Side === "BUY", isBlk = isMaster && isStealthHiddenRow(s);
       const cEp = s.Entry_Price_5EMA || s.Signal_Price || s.LTP, cLtp = lq ? +lq.ltp : +s.LTP;
       const tp3V = s.TP3 || calcTp3Val(s.TP1, s.TP2) || "";
       const mvInf = liveMaxMoveInfo(s, cEp, cLtp);
-      return `<div class="sig-card ${isBuy?"buy":"sell"}">
+      const visRow = isMaster ? `<div class="sig-card-vis"><span>${userVisBadge(s)}</span><span style="color:var(--muted)">${aiVis && s.AI_Win_Prob!=null && s.AI_Win_Prob!=="" ? `AI: ${aiProbBadge(s)}` : escHtml(s.Strategy||s.Source||"Active")}</span></div>` : "";
+      return `<div class="sig-card ${isBuy?"buy":"sell"} ${isBlk?"stealth-blk":""}">
         <div class="sig-card-hd"><span>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')"><b>${escHtml(s.Symbol)}↗</b></span></span><span><button class="calc-btn" style="margin-right:3px" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${cEp||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')">🧮</button><button class="brk-btn" style="margin-right:4px" onclick="openBroker('${safeJsArg(s.Symbol)}')">🚀</button><span class="tag ${isBuy?"buy":"sell"}">${s.Side}</span> ${gradeTag(s.Setup_Grade,s.Setup_Score)}</span></div>
+        ${visRow}
         <div class="sig-card-grid">
           <div><span>Entry</span><b>${s.Entry_Price_5EMA||"—"}</b></div>
           <div><span>SL (TSL)</span><b>${slTrailHtml(s, cEp)}</b></div>
@@ -7403,23 +7493,27 @@ function renderActive() {
   bAct.innerHTML = list.map(s => {
     const uid = s.Signal_ID || s.id || `${s.Symbol}|${s.Side}|${s.Candle_IST}`, isNew = (newSigUntil.get(uid)||0) > now, isBlk = isStealthHiddenRow(s);
     const lq=Q[s.Symbol], ep=+(s.Entry_Price_5EMA||s.Signal_Price||s.LTP);
+    const visCol = isMaster ? `<td>${userVisBadge(s)}</td>` : "";
     const aiCols = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.71rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note||"—")}</td>` : "";
     const liveP = lq ? +lq.ltp : +s.LTP;
     const tp3V = s.TP3 || calcTp3Val(s.TP1, s.TP2) || "";
     const mvInf = liveMaxMoveInfo(s, ep, liveP);
-    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td class="ts-col">${s.Timestamp_IST||"—"}${isNew?`<span class="new-badge">NEW</span>`:""}</td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}</td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}${tradeProgBar(s.Side,ep,s.Initial_SL||s.SL,s.TP1,s.TP2,liveP,s.Entry_Status,tp3V,s.Trade_Open,mvInf.best,s.SL)}</td><td class="up" title="${escHtml(mvInf.tip)}">${mvInf.best>0?"+"+mvInf.best.toFixed(2):"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${s.TP1||"—"}</td><td>${s.TP2||"—"}</td><td>${tp3V||"—"}</td><td><span class="tag tv">${escHtml(s.Strategy||s.Source||"Active")}</span></td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
-  }).join("") || `<tr><td colspan="${aiVis?22:20}" style="text-align:center;padding:18px;color:var(--muted)">No ${curMarket} strategy signals match filters.</td></tr>`;
+    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td class="ts-col">${s.Timestamp_IST||"—"}${isNew?`<span class="new-badge">NEW</span>`:""}</td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${visCol}${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}</td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}${tradeProgBar(s.Side,ep,s.Initial_SL||s.SL,s.TP1,s.TP2,liveP,s.Entry_Status,tp3V,s.Trade_Open,mvInf.best,s.SL)}</td><td class="up" title="${escHtml(mvInf.tip)}">${mvInf.best>0?"+"+mvInf.best.toFixed(2):"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${s.TP1||"—"}</td><td>${s.TP2||"—"}</td><td>${tp3V||"—"}</td><td><span class="tag tv"${stratVisHint(s)}>${escHtml(s.Strategy||s.Source||"Active")}</span></td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
+  }).join("") || `<tr><td colspan="${20+(aiVis?2:0)+(isMaster?1:0)}" style="text-align:center;padding:18px;color:var(--muted)">No ${curMarket} strategy signals match filters.</td></tr>`;
 }
 
 function renderSwing() {
   if (!P || !C || !curMarket) return;
+  const isMaster = isMasterAdmin();
   const aiVis = showAiCols(); thSwgAi1.style.display=thSwgAi2.style.display=aiVis?"":"none";
+  if (window.thSwgVis) thSwgVis.style.display = isMaster ? "" : "none";
   const allSwg = getMarketSwingSignals();
   const q=(qSwg.value||"").toUpperCase(), sc=scSwg.value;
   let base = allSwg.filter(x => !q || String(x.Symbol).toUpperCase().includes(q));
   if (sc==="entered") base=base.filter(x=>{ const u=String(x.Entry_Status).toUpperCase(); return u.startsWith("TP ") || ["ENTERED","TSL EXIT","EMA10 EXIT"].includes(u); });
   if (sc==="wait") base=base.filter(x=>String(x.Entry_Status).toUpperCase()==="WAIT 5 EMA");
-  const list = sortArr(base,"swg");
+  const sortBase = isMaster ? base.map(x => ({ ...x, _visKey: isStealthHiddenRow(x) ? "HIDDEN" : "USER_LIVE" })) : base;
+  const list = sortArr(sortBase,"swg");
   cSwg.textContent = mcSwg.textContent = wcSwg.textContent = `${allSwg.length}`;
   if (curMarket==="MCX") mkSwg.textContent = allSwg.length;
   bSwg.innerHTML = list.map(s => {
@@ -7432,9 +7526,10 @@ function renderSwing() {
     const entTimeHtml = isEntered
       ? `<td class="ts-col"><b style="color:var(--green)">${escHtml(s.Entry_Time_IST || s.Entry_Date || "Entered")}</b></td>`
       : (stU === "EXPIRED" ? `<td class="ts-col">Expired</td>` : `<td class="ts-col" style="color:var(--amber)">Waiting...</td>`);
+    const visCol = isMaster ? `<td>${userVisBadge(s)}</td>` : "";
     const aiCols = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.71rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note||"—")}</td>` : "";
-    return `<tr class="${isStealthHiddenRow(s)?"stealth-blk":""}"><td class="ts-col"><b>${escHtml(sigTimeTxt)}</b></td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','D')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${ep}</b></td>${entTimeHtml}<td>${stBadge(s.Entry_Status)}</td><td><b>${ltp?ltp.toFixed(2):"—"}</b></td><td>${isEntered?(mvHtml(ep,ltp,s.Side)+tradeProgBar(s.Side,ep,s.Initial_SL||s.SL,s.TP1,s.TP2,ltp,s.Entry_Status,tp3V,s.Trade_Open,mvInf.best,s.SL)):`<span class="ts-col">Wait ${ep}</span>`}</td><td class="up" title="${escHtml(mvInf.tip)}">${mvInf.best>0?"+"+mvInf.best.toFixed(2):"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${s.TP1}</td><td>${s.TP2}</td><td>${tp3V||"—"}</td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
-  }).join("") || `<tr><td colspan="${aiVis?22:20}" style="text-align:center;padding:18px;color:var(--muted)">No 1D Swing signals yet.</td></tr>`;
+    return `<tr class="${isMaster&&isStealthHiddenRow(s)?"stealth-blk":""}"><td class="ts-col"><b>${escHtml(sigTimeTxt)}</b></td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','D')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${visCol}${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${ep}</b></td>${entTimeHtml}<td>${stBadge(s.Entry_Status)}</td><td><b>${ltp?ltp.toFixed(2):"—"}</b></td><td>${isEntered?(mvHtml(ep,ltp,s.Side)+tradeProgBar(s.Side,ep,s.Initial_SL||s.SL,s.TP1,s.TP2,ltp,s.Entry_Status,tp3V,s.Trade_Open,mvInf.best,s.SL)):`<span class="ts-col">Wait ${ep}</span>`}</td><td class="up" title="${escHtml(mvInf.tip)}">${mvInf.best>0?"+"+mvInf.best.toFixed(2):"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${s.TP1}</td><td>${s.TP2}</td><td>${tp3V||"—"}</td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
+  }).join("") || `<tr><td colspan="${20+(aiVis?2:0)+(isMaster?1:0)}" style="text-align:center;padding:18px;color:var(--muted)">No 1D Swing signals yet.</td></tr>`;
 }
 
 // --- ADMIN REVENUE, REQUESTS, USERS, TELEGRAM, AI & JOURNAL ---
@@ -7829,6 +7924,7 @@ function resetJournalFilters() {
   if (window.jfSec) jfSec.value = "ALL";
   if (window.jfGr) jfGr.value = "ALL";
   if (window.jfTag) jfTag.value = "ALL";
+  if (window.jfVis) jfVis.value = "ALL";
   renderJ();
 }
 function filtJ(ignoreType = false) {
@@ -7841,16 +7937,24 @@ function filtJ(ignoreType = false) {
     (jfTf.value === "ALL" || r.Timeframe === jfTf.value) &&
     (jfSec.value === "ALL" || r.Sector === jfSec.value) &&
     (jfGr.value === "ALL" || r.Setup_Grade === jfGr.value) &&
-    (jfTag.value === "ALL" || (r.Trade_Tag || "Paper") === jfTag.value)
+    (jfTag.value === "ALL" || (r.Trade_Tag || "Paper") === jfTag.value) &&
+    (!isMasterAdmin() || !window.jfVis || jfVis.value === "ALL" || getJournalVisInfo(r).key === jfVis.value)
   );
 }
 function renderJ() {
-  const rows = sortArr(filtJ(false), "j");
+  const isMaster = isMasterAdmin();
+  if (window.jfVis) jfVis.style.display = isMaster ? "" : "none";
+  if (window.thJVis) thJVis.style.display = isMaster ? "" : "none";
+  const rawRows = filtJ(false);
+  const sortRows = isMaster ? rawRows.map(r => ({ ...r, _visKey: getJournalVisInfo(r).key })) : rawRows;
+  const rows = sortArr(sortRows, "j");
   const typeScoped = filtJ(true);
   let tp = 0, sl = 0, ent = 0, rrSum = 0, rrN = 0;
   const sp = {};
   jb.innerHTML = rows.map(r => {
     const st = String(r.Entry_Status || ""), tg = r.Trade_Tag || "Paper", sid = String(r.Signal_ID || "").replace(/'/g, "\\'");
+    const visCol = isMaster ? `<td>${journalVisBadge(r)}</td>` : "";
+    const isHidRow = isMaster && r._visKey === "HIDDEN";
     const isE = st.toUpperCase().startsWith("TP ") || ["ENTERED","SL HIT","BE EXIT","TSL EXIT","EMA10 EXIT","EOD CLOSED"].includes(st.toUpperCase());
     const pnl = r.EOD_PnL_Pts !== "" && r.EOD_PnL_Pts != null ? Number(r.EOD_PnL_Pts) : null;
     const ep = r.Entry_Price_5EMA ? +r.Entry_Price_5EMA : +r.Signal_Price, rk = Math.abs(ep - +(r.Initial_SL || r.SL)), mv = parseFloat(r.Max_Move_Pts);
@@ -7860,9 +7964,10 @@ function renderJ() {
     const lq = Q[r.Symbol];
     const cEp = r.Entry_Price_5EMA || r.Signal_Price || "";
     const cSlv = r.Initial_SL || r.SL || "";
-    return `<tr>
+    return `<tr class="${isHidRow?"stealth-blk":""}">
       <td>${r.Date_IST}</td><td class="ts-col">${r.Candle_Time_IST}</td><td><b>${r.Timeframe}</b></td>
-      <td>${isMasterAdmin() ? `<button class="tag tag-btn ${tg==="Taken"?"ga":"gc"}" onclick="toggleTradeTag('${sid}','${tg}')">${tg}</button>` : `<span class="tag ${tg==="Taken"?"ga":"gc"}">${tg}</span>`}</td>
+      <td>${isMaster ? `<button class="tag tag-btn ${tg==="Taken"?"ga":"gc"}" onclick="toggleTradeTag('${sid}','${tg}')">${tg}</button>` : `<span class="tag ${tg==="Taken"?"ga":"gc"}">${tg}</span>`}</td>
+      ${visCol}
       <td>${gradeTag(r.Setup_Grade,r.Setup_Score)}</td><td>${sec}</td>
       <td>${starBtnHtml(r.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(r.Symbol)}','${safeJsArg(r.Type)}','${r.Timeframe==="1D"?"D":"5"}')">${escHtml(r.Symbol)}↗</span></td>
       <td><span class="tag ${r.Side==="BUY"?"buy":"sell"}">${r.Side}</span></td>
@@ -7875,7 +7980,7 @@ function renderJ() {
       <td>${slTrailHtml(r, cEp)}</td><td>${r.TP1}</td><td>${r.TP2}</td><td>${r.TP3 || calcTp3Val(r.TP1, r.TP2) || "—"}</td>
       <td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}','${r.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}')" title="Open in Broker">🚀</button></span></td>
     </tr>`;
-  }).join("") || `<tr><td colspan="22" style="text-align:center;padding:16px;color:var(--muted)">No journal rows match filters.</td></tr>`;
+  }).join("") || `<tr><td colspan="${isMaster?23:22}" style="text-align:center;padding:16px;color:var(--muted)">No journal rows match filters.</td></tr>`;
 
   const wrStr = (tp + sl) ? `${(tp / (tp + sl) * 100).toFixed(1)}%` : "0%";
   jt.textContent = rows.length; jtp.textContent = tp; jsl.textContent = sl; jw.textContent = wrStr; jf.textContent = rows.length ? `${(ent / rows.length * 100).toFixed(1)}%` : "0%"; jr.textContent = rrN ? `1:${(rrSum / rrN).toFixed(2)}` : "—";
@@ -7958,7 +8063,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r10",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r11",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
