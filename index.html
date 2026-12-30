@@ -1045,6 +1045,52 @@
     body.light-theme .donut-drv-row{background:#ffffff!important;border-color:#e2e8f0!important}
     @media(max-width:880px){.donut-layout{grid-template-columns:1fr}}
 
+    /* ==================== EDUCATIONAL MARQUEE NOTICE (REPLACES TOP INDEX TICKER) ==================== */
+    .edu-mq-wrap{position:relative;z-index:2;width:100%;overflow:hidden;margin-bottom:10px;border-radius:12px;background:linear-gradient(90deg,rgba(245,158,11,.16),rgba(15,23,42,.92) 18%,rgba(15,23,42,.92) 82%,rgba(255,56,100,.16));border:1px solid rgba(251,191,36,.48);padding:7px 0;box-shadow:0 4px 0 #020617}
+    .edu-mq-track{display:inline-flex;align-items:center;white-space:nowrap;width:max-content;gap:48px;padding-left:100%;animation:eduMarquee 26s linear infinite;font-size:.77rem;font-weight:800;letter-spacing:.02em;color:#fde68a}
+    .edu-mq-wrap:hover .edu-mq-track,.edu-mq-wrap:active .edu-mq-track{animation-play-state:paused}
+    @keyframes eduMarquee{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-100%,0,0)}}
+    @media(prefers-reduced-motion:reduce){.edu-mq-track{animation:none;padding-left:14px;white-space:normal;text-align:center;display:block;width:100%}}
+    body.pro-dark .edu-mq-wrap{background:#111827!important;border-color:#d97706!important;box-shadow:none!important}
+    body.light-theme .edu-mq-wrap{background:#fef3c7!important;border-color:#f59e0b!important;box-shadow:none!important}
+    body.light-theme .edu-mq-track{color:#92400e!important}
+
+    /* ==================== DONUT CHART CLICK-TO-HIGHLIGHT ==================== */
+    tr.donut-hi td{background:rgba(0,240,255,.2)!important;border-top:1.5px solid #00f0ff!important;border-bottom:1.5px solid #00f0ff!important;scroll-margin-top:46px}
+    tr.donut-hi td:first-child{border-left:3.5px solid #00ff9d!important}
+    .idx-m-row.donut-hi{outline:2px solid #00f0ff!important;background:rgba(0,240,255,.16)!important;box-shadow:0 0 18px rgba(0,240,255,.38)!important;scroll-margin-top:14px}
+    body.light-theme tr.donut-hi td{background:#dbeafe!important;border-top-color:#0284c7!important;border-bottom-color:#0284c7!important}
+    body.light-theme tr.donut-hi td:first-child{border-left-color:#059669!important}
+    body.light-theme .idx-m-row.donut-hi{outline-color:#0284c7!important;background:#e0f2fe!important;box-shadow:0 0 0 2px rgba(2,132,199,.25)!important}
+    .dn-clr-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(0,240,255,.18);border:1px solid #00f0ff;color:#e0f2fe;font-size:.67rem;font-weight:800;cursor:pointer;margin-top:3px}
+    .dn-clr-chip:hover{background:rgba(255,56,100,.24);border-color:#ff3864;color:#fecdd3}
+    body.light-theme .dn-clr-chip{background:#e0f2fe;border-color:#0284c7;color:#0369a1}
+
+    /* ==================== APEX PULSE MULTI-INDEX PULL/DRAG PILLS & BREAKDOWN ==================== */
+    .ap-imp-wrap{display:flex;flex-wrap:wrap;gap:4px;max-width:255px;white-space:normal}
+    .ap-imp-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:6px;font-size:.61rem;font-weight:800;cursor:pointer;border:1px solid rgba(0,240,255,.32);background:rgba(2,6,23,.82);color:#cbd5e1;transition:transform .12s ease,border-color .15s ease}
+    .ap-imp-pill:hover{transform:translateY(-1px);border-color:#00f0ff}
+    .ap-imp-pill.pull{border-color:rgba(0,255,157,.52);background:rgba(6,78,59,.32);color:#6ee7b7}
+    .ap-imp-pill.drag{border-color:rgba(255,56,100,.52);background:rgba(136,19,55,.32);color:#fda4af}
+    .ap-bd-panel{display:none;margin-top:6px;padding:7px 9px;border-radius:9px;background:rgba(2,6,23,.94);border:1px solid rgba(0,240,255,.42);font-size:.66rem;line-height:1.45;white-space:normal;max-width:340px;box-shadow:0 8px 22px rgba(0,0,0,.6)}
+    .ap-bd-panel.open{display:block}
+    .ap-bd-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 0;border-bottom:1px dashed rgba(148,163,184,.16)}
+    .ap-bd-row:last-child{border-bottom:none}
+    .ap-watch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:8px}
+    .ap-watch-card{background:rgba(2,6,23,.76);border:1px solid rgba(251,191,36,.32);border-radius:11px;padding:8px 10px;font-size:.71rem}
+    .leg-pill{display:inline-block;padding:1px 6px;border-radius:5px;font-size:.58rem;font-weight:800;margin-top:2px}
+    .leg-pill.long{background:rgba(0,255,157,.16);color:#6ee7b7;border:1px solid rgba(0,255,157,.45)}
+    .leg-pill.short{background:rgba(245,158,11,.18);color:#fde68a;border:1px solid rgba(251,191,36,.52)}
+    .leg-pill.idx{background:rgba(14,165,233,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.48)}
+    body.light-theme .ap-imp-pill{background:#f1f5f9;border-color:#cbd5e1;color:#334155}
+    body.light-theme .ap-imp-pill.pull{background:#dcfce7;border-color:#22c55e;color:#166534}
+    body.light-theme .ap-imp-pill.drag{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+    body.light-theme .ap-bd-panel{background:#ffffff!important;border-color:#0284c7!important;color:#0f172a!important;box-shadow:0 6px 18px rgba(15,23,42,.14)!important}
+    body.light-theme .ap-watch-card{background:#fffbeb!important;border-color:#f59e0b!important;color:#0f172a!important}
+    body.light-theme .leg-pill.long{background:#dcfce7;color:#166534;border-color:#22c55e}
+    body.light-theme .leg-pill.short{background:#fef3c7;color:#92400e;border-color:#f59e0b}
+    body.light-theme .leg-pill.idx{background:#e0f2fe;color:#0369a1;border-color:#38bdf8}
+
     /* ==================== FLOATING BACK-TO-TOP BUTTON WITH SCROLL PROGRESS RING ==================== */
     .btt-btn{position:fixed;right:22px;bottom:24px;z-index:965;width:44px;height:44px;border-radius:50%;border:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:linear-gradient(155deg,rgba(10,20,42,.95),rgba(3,7,18,.97));color:#00f0ff;box-shadow:0 6px 20px rgba(0,0,0,.65),0 0 18px rgba(0,240,255,.32);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transform:translateY(14px) scale(.88);transition:opacity .24s ease,transform .24s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,color .2s ease}
     .btt-btn.show{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
@@ -1557,7 +1603,7 @@
     </div>
   </div>
 
-  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Pro v24.19 — Created by R.Modak, Chandrakona Town</div>
+  <div style="font-size:.72rem;color:var(--muted)">MoneyFlow Pro v24.19 — Created by R. Modak</div>
 </div>
 
 <!-- ==================== AUTO-HIDE SIDE MENU ==================== -->
@@ -1570,6 +1616,7 @@
     <button class="snav-btn on" data-tab="sector" onclick="swTab('sector',this)"><span id="snOverviewLbl">💰 Smart Money Flow</span></button>
     <button class="snav-btn" data-tab="movers" onclick="swTab('movers',this)"><span>🎯 Top Movers</span><span id="cMov" class="sn-cnt">0</span></button>
     <button class="snav-btn" data-tab="active" onclick="swTab('active',this)"><span>⚡ Active Signals</span><span id="cAct" class="sn-cnt">0</span></button>
+    <button class="snav-btn" id="snApexBtn" data-tab="apex" onclick="swTab('apex',this)"><span>🔥 Apex Pulse</span><span id="cApex" class="sn-cnt">0</span></button>
     <button class="snav-btn" data-tab="swing" onclick="swTab('swing',this)"><span>🚀 Swing Signal (1D)</span><span id="cSwg" class="sn-cnt">0</span></button>
     <button class="snav-btn" data-tab="oc" onclick="swTab('oc',this)"><span>📐 Option Chain</span><span id="cOc" class="sn-cnt" style="display:none">0</span></button>
     <button class="snav-btn" id="histTabBtn" data-tab="hist" onclick="swTab('hist',this)"><span>📜 Signal History</span><span id="cHist" class="sn-cnt">0</span></button>
@@ -1579,7 +1626,7 @@
   <button class="ib" style="justify-content:center;width:100%" onclick="closeSideNav();openWatchModal()">⭐ Watchlist &amp; Alerts (<span id="wlCntBadge">0</span>)</button>
   <button class="ib" style="justify-content:center;width:100%" onclick="closeSideNav();openCalcModal()">🧮 Risk Calculator</button>
   <button id="snSwitchMkt" class="ib swm" style="display:none;justify-content:center;width:100%" onclick="openMarketHub()">🔄 Switch Market Hub</button>
-  <div class="sn-foot">MoneyFlow Pro v24.19 • Created by R.Modak</div>
+  <div class="sn-foot">MoneyFlow Pro v24.19 • Created by R. Modak</div>
 </aside>
 
 <!-- ==================== MOBILE BOTTOM BAR ==================== -->
@@ -1587,6 +1634,7 @@
   <button class="mob-btn on" data-tab="sector" onclick="swTab('sector')"><span id="mobOvIco" class="mi">💰</span><span id="mobOvLbl">Flow</span></button>
   <button class="mob-btn" data-tab="movers" onclick="swTab('movers')"><span class="mi">🎯</span><span>Movers</span><span id="mcMov" class="mb">0</span></button>
   <button class="mob-btn" data-tab="active" onclick="swTab('active')"><span class="mi">⚡</span><span>Signals</span><span id="mcAct" class="mb">0</span></button>
+  <button class="mob-btn" id="mobApexBtn" data-tab="apex" onclick="swTab('apex')"><span class="mi">🔥</span><span>Apex</span><span id="mcApex" class="mb">0</span></button>
   <button class="mob-btn" data-tab="swing" onclick="swTab('swing')"><span class="mi">🚀</span><span>1D Swg</span><span id="mcSwg" class="mb">0</span></button>
   <button class="mob-btn" data-tab="oc" onclick="swTab('oc')"><span class="mi">📐</span><span>Chain</span><span id="mcOc" class="mb" style="display:none">0</span></button>
   <button class="mob-btn" id="mobHistBtn" data-tab="hist" onclick="swTab('hist')"><span class="mi">📜</span><span>History</span></button>
@@ -1640,15 +1688,19 @@
     <button class="wtab on" data-tab="sector" onclick="swTab('sector')"><span id="wtOvLbl">💰 Dashboard</span></button>
     <button class="wtab" data-tab="movers" onclick="swTab('movers')"><span>🎯 Top Movers</span><span id="wcMov" class="wc">0</span></button>
     <button class="wtab" data-tab="active" onclick="swTab('active')"><span>⚡ Active Signals</span><span id="wcAct" class="wc">0</span></button>
+    <button class="wtab" id="wtApexBtn" data-tab="apex" onclick="swTab('apex')"><span>🔥 Apex Pulse</span><span id="wcApex" class="wc">0</span></button>
     <button class="wtab" data-tab="swing" onclick="swTab('swing')"><span>🚀 1D Swing Signals</span><span id="wcSwg" class="wc">0</span></button>
     <button class="wtab" data-tab="oc" onclick="swTab('oc')"><span>📐 Option Chain</span><span id="wcOc" class="wc" style="display:none">0</span></button>
     <button class="wtab" id="wtHistBtn" data-tab="hist" onclick="swTab('hist')"><span>📜 Signal History</span><span id="wcHist" class="wc">0</span></button>
     <button class="wtab" id="wtAdminBtn" data-tab="admin" style="display:none" onclick="swTab('admin')"><span>⚙️ Admin &amp; Journal</span><span id="wcPendReq" class="wc" style="display:none;color:#00ff9d;border-color:#00ff9d">0</span></button>
   </div>
 
-  <div id="tickerSection">
-    <div class="tk-head" style="justify-content:flex-end"><span id="tkHeadTitle" style="display:none">⚡ <b>Live Ticker</b></span><span id="tickTime">Syncing...</span></div>
-    <div class="tk-vp"><div id="tickerGrid" class="tk-tr"></div></div>
+  <div id="tickerSection" class="edu-mq-wrap" role="status" aria-label="Educational Disclaimer Notice">
+    <span id="tickTime" style="display:none">Syncing...</span>
+    <div class="edu-mq-track">
+      <span>⚠️ EDUCATIONAL PURPOSE ONLY — This portal is built strictly for educational and market analytics purposes. Do NOT take live trades or investment decisions based on this portal.</span>
+      <span>⚠️ STRICT DISCLAIMER — MoneyFlow Pro is an analytical study tool only (not SEBI-registered advisory). Do NOT place real trades based on signals shown here.</span>
+    </div>
   </div>
 
   <div id="statusStrip" class="status-strip" style="display:none!important"><div class="row" id="activeCfgBadges"></div><span style="color:var(--cyan);font-weight:700">🔒 Locked by Admin</span></div>
@@ -1986,11 +2038,13 @@
         <div class="row">
           <input id="qAct" class="srch" placeholder="Search symbol / sector..." oninput="renderActive()"/>
           <select id="scAct" class="ib" onchange="renderActive()">
-            <option value="all" selected>All Strategies</option>
+            <option value="all" selected>All Triggers &amp; Strategies</option>
+            <option value="oi_unwinding">🔥 OI Unwinding</option>
+            <option value="oi_writing">✍️ OI Writing</option>
+            <option value="hitting_level">🎯 Hitting Level</option>
             <option value="red_bar">🟥 Red Bar Only</option>
             <option value="early_bird">🐦 Early Bird Only</option>
             <option value="mid_day">☀️ Mid-Day Only</option>
-            <option value="eligible">🔥 Top Sectors Only</option>
             <option value="tv">📡 Webhook Only</option>
           </select>
           <button id="btnActTg" class="btn btn-g" style="display:none" onclick="sendTg('Active')">📤 Send Telegram</button>
@@ -2037,6 +2091,83 @@
         <th>Live / Booked P&amp;L</th><th onclick="setSort('act','Max_Move_Pts')">Max Move</th><th onclick="setSort('act','R_Factor')">RVOL 🔥</th><th onclick="setSort('act','ADX')">ADX</th>
         <th>SL (TSL)</th><th>TP 1</th><th>TP 2</th><th>TP 3</th><th onclick="setSort('act','Strategy')">Strategy</th><th>Trade</th>
       </tr></thead><tbody id="bAct"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2B: APEX PULSE (22 INDICES × TOP 5 UNIQUE • ATR(5) TSL) ==================== -->
+  <section id="tab-apex" class="tp">
+    <div class="g4" style="margin-bottom:10px">
+      <div class="kpi"><div class="kl"><span>🏛️ Universe (De-Duplicated)</span><span>🔥</span></div><div id="apKpiUni" class="kv" style="color:var(--cyan)">86 Stocks</div><div id="apKpiUniSub" class="ks">22 Indices × Top 5 Heavyweights</div></div>
+      <div class="kpi"><div class="kl"><span>⚡ Apex Signals Today</span><span>5M</span></div><div id="apKpiSig" class="kv up">0</div><div id="apKpiSigSub" class="ks">0 BUY • 0 SELL • 1/Stock/Day</div></div>
+      <div class="kpi"><div class="kl"><span>⏱️ Cutoff / Auto Sq-Off</span><span>IST</span></div><div id="apKpiTime" class="kv nt">12:00 / 15:15</div><div id="apKpiAtr" class="ks">1:2 TP1 • 1:1 BE + ATR(5) × 1.2</div></div>
+      <div class="kpi"><div class="kl"><span>👁️ Watching Red Candle</span><span>LIVE</span></div><div id="apKpiWatch" class="kv" style="color:#e9d5ff">0</div><div id="apKpiWatchSub" class="ks">09:20+ First Red H/L Marked</div></div>
+    </div>
+
+    <div class="card">
+      <div class="ct">
+        <span>🔥 Apex Pulse — Heavyweight First-Red-Candle Breakout (5M OHLC • ATR5 TSL)</span>
+        <div class="row">
+          <input id="qApex" class="srch" placeholder="Search stock / index..." oninput="renderApexPulse()"/>
+          <select id="apIdxFilter" class="ib" onchange="renderApexPulse()"><option value="ALL">🌐 All 22 Indices</option></select>
+          <select id="apSortMode" class="ib" onchange="renderApexPulse()">
+            <option value="latest">🕒 Latest Signal</option>
+            <option value="pull">🟢 Top Pullers (Index Impact)</option>
+            <option value="drag">🔴 Top Draggers (Index Impact)</option>
+            <option value="rvol">🔥 Highest RVOL</option>
+            <option value="maxmv">📈 Highest Max Move</option>
+          </select>
+          <select id="apSideFilter" class="ib" onchange="renderApexPulse()">
+            <option value="ALL">All Sides</option>
+            <option value="BUY">🟢 BUY</option>
+            <option value="SELL">🔴 SELL</option>
+          </select>
+          <button class="btn btn-g" style="padding:6px 10px;font-size:.73rem" onclick="openSummaryShare('apex')" title="Share ALL Apex Pulse Signals as HD Image Card(s)">🖼️ Share All</button>
+          <button class="btn" style="padding:6px 10px;font-size:.73rem" onclick="expApexCsv()">📥 CSV</button>
+        </div>
+      </div>
+
+      <div id="apPnlStrip" class="pnl-strip" style="display:none">
+        <div class="pnl-strip-hd">
+          <span id="apPnlTitle" class="pnl-title">💰 Today's Apex Pulse P&amp;L (Paper Est.)</span>
+          <div class="pnl-ctrls">
+            <div class="pnl-mode-grp" role="group" aria-label="P&amp;L Sizing Mode">
+              <button type="button" class="pnl-mbtn pnl-mode-risk on" onclick="setUserPnlMode('risk')">⚖️ Fixed Risk (₹)</button>
+              <button type="button" class="pnl-mbtn pnl-mode-lot" onclick="setUserPnlMode('lot')">📦 1-Lot Mode</button>
+            </div>
+            <label class="pnl-in-lbl pnl-risk-wrap">Risk ₹:<input id="apRiskIn" type="number" min="50" step="100" class="srch pnl-in" value="1000" oninput="onUserRiskInput(this.value)"/></label>
+            <label class="pnl-in-lbl pnl-eq-wrap" style="display:none">Eq Qty:<input id="apEqQtyIn" type="number" min="1" step="1" class="srch pnl-in" value="1" oninput="onUserEqQtyInput(this.value)"/></label>
+          </div>
+        </div>
+        <div id="apPnlGrid" class="pnl-grid"></div>
+        <div id="apPnlNote" class="pnl-note"></div>
+      </div>
+
+      <div id="apCards" class="sig-cards card-mode"></div>
+      <div class="tw act-tbl-wrap card-mode"><table><thead><tr>
+        <th>Sig / Entry / Exit / Hold</th>
+        <th>Symbol</th>
+        <th>Index Pull / Drag (Tap/Hover)</th>
+        <th>Side</th>
+        <th>Ref Red H/L</th>
+        <th>Entry</th>
+        <th>SL / ATR(5) TSL</th>
+        <th>Status</th>
+        <th>Live LTP</th>
+        <th>Live / Booked P&amp;L</th>
+        <th>Max Move</th>
+        <th>RVOL 🔥</th>
+        <th>TP 1 (1:2)</th>
+        <th>TP 2 / TP 3</th>
+        <th>Trade</th>
+      </tr></thead><tbody id="bApex"></tbody></table></div>
+
+      <div id="apWatchWrap" style="display:none;margin-top:12px;padding-top:10px;border-top:1px dashed rgba(251,191,36,.35)">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:.76rem;font-weight:800;color:#fde68a">👁️ Pre-Cutoff Watching — First Red 5M Candle Marked (Waiting for Breakout Close)</span>
+          <button id="apWatchToggleBtn" class="ib" style="padding:3px 9px;font-size:.69rem" onclick="toggleApexWatchBox()">Hide</button>
+        </div>
+        <div id="apWatchGrid" class="ap-watch-grid"></div>
+      </div>
     </div>
   </section>
 
@@ -2468,6 +2599,9 @@
           <div class="fld"><label>📍 User Location Mode</label><select id="gGeoMode" class="ibx"><option value="GPS_IP">📍 Exact GPS + Auto IP Fallback</option><option value="IP_ONLY">🌐 Auto IP Only (No Popup)</option></select></div>
           <div class="fld"><label>NSE Open</label><input id="gNseO" class="ibx"/></div><div class="fld"><label>NSE Close</label><input id="gNseC" class="ibx"/></div>
           <div class="fld"><label>🛑 NSE No New Entry</label><input id="gNseCutoff" class="ibx" placeholder="14:45"/></div><div class="fld"><label>⏱️ NSE Auto Square-Off</label><input id="gNseSqOff" class="ibx" placeholder="15:15"/></div>
+          <div class="fld"><label>🔥 Apex Cutoff (IST)</label><input id="gApexCutoff" class="ibx" placeholder="12:00"/></div><div class="fld"><label>🔥 Apex Square-Off (IST)</label><input id="gApexSqOff" class="ibx" placeholder="15:15"/></div>
+          <div class="fld"><label>🔥 Apex ATR(5) Mult</label><input id="gApexAtrMult" type="number" step="0.1" min="0.5" max="4.0" class="ibx" value="1.2"/></div><div class="fld"><label>🔥 Apex Min RVOL</label><input id="gApexMinRvol" type="number" step="0.1" min="0" max="5.0" class="ibx" value="1.2"/></div>
+          <div class="fld"><label>🔥 Apex Min Red %</label><input id="gApexMinPct" type="number" step="0.05" min="0.05" max="1.0" class="ibx" value="0.15"/></div><div class="fld"><label>🔥 Apex Max Red %</label><input id="gApexMaxPct" type="number" step="0.1" min="0.5" max="5.0" class="ibx" value="1.5"/></div>
           <div class="fld"><label>MCX Open</label><input id="gMcxO" class="ibx"/></div><div class="fld"><label>MCX Close</label><input id="gMcxC" class="ibx"/></div>
           <div class="fld"><label>🛑 MCX No New Entry</label><input id="gMcxCutoff" class="ibx" placeholder="23:00"/></div><div class="fld"><label>⏱️ MCX Auto Square-Off</label><input id="gMcxSqOff" class="ibx" placeholder="23:25"/></div>
           <div class="fld"><label>TradingView Layout ID</label><input id="gTvLay" class="ibx"/></div>
@@ -2625,7 +2759,7 @@
     </div>
   </section>
 
-  <footer class="foot">MoneyFlow Pro v24.19 — Created by R.Modak, Chandrakona Town • <span class="sl" onclick="openSupportModal()">🆘 Support / Report Bug</span></footer>
+  <footer class="foot">Created by R. Modak • <span class="sl" onclick="openSupportModal()">🆘 Support / Report Bug</span></footer>
 </div>
 <div id="toast" class="toast"></div>
 <button id="backToTopBtn" class="btt-btn" type="button" onclick="scrollToTopSmooth()" title="Back to Top" aria-label="Back to Top">
@@ -2702,7 +2836,7 @@ function consumePendingDeepLink() {
     history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search);
   } catch (e) {}
 
-  const validTabs = new Set(["sector", "movers", "active", "swing", "oc", "hist"]);
+  const validTabs = new Set(["sector", "movers", "active", "apex", "swing", "oc", "hist"]);
   const tgtTab = validTabs.has(dl.tab) ? dl.tab : (dl.sym ? "active" : "");
   if (tgtTab) swTab(tgtTab);
 
@@ -2809,7 +2943,7 @@ let hydratedOnce = false, lastPmRaw = "", scanPollTimer = null, scanPollLeft = 0
 const seenSigStatus = new Map(), newSigUntil = new Map(), seenTraps = new Map();
 let sorts = { rv:{k:"RVOL",d:-1}, dr:{k:"RVOL",d:-1}, mov:{k:"RVOL",d:-1}, act:{k:"Created_TS",d:-1}, swg:{k:"Candle_Date",d:-1}, j:{k:"Date_IST",d:-1} };
 
-const NSE_SUBTABS = [{ key:"ALL",label:"🌐 All NSE" },{ key:"STOCK",label:"📈 Stocks" },{ key:"INDEX",label:"🏛️ Indices" },{ key:"FUTURE",label:"📊 Futures" },{ key:"OPTION",label:"📐 Options" }];
+const NSE_SUBTABS = [{ key:"ALL",label:"🌐 All Major 5" },{ key:"INDEX",label:"🏛️ Major Indices" },{ key:"OPTION",label:"📐 Options (CE/PE)" },{ key:"OI_UNWINDING",label:"🔥 OI Unwinding" },{ key:"OI_WRITING",label:"✍️ OI Writing" },{ key:"HITTING_LEVEL",label:"🎯 Hitting Level" }];
 const MCX_SUBTABS = [{ key:"ALL",label:"🌐 All MCX" },{ key:"COMMODITY",label:"🛢️ Futures" },{ key:"OPTION",label:"📐 Options" }];
 const ALLOWED_MCX = new Set(["GOLD (MCX)","GOLDM (MCX)","CRUDEOIL (MCX)","CRUDEOILM (MCX)","NATURALGAS (MCX)","NATGASMINI (MCX)"]);
 const ALL_INSTS = ["STOCK","INDEX","FUTURE","OPTION","COMMODITY"];
@@ -2818,7 +2952,8 @@ const IDX = ["NIFTY 50","BANK NIFTY","FIN NIFTY","MIDCAP NIFTY","SENSEX","INDIA 
 const MON_MAP = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11 };
 
 // ==================== SIGNAL IMAGE CARD SHARE ENGINE (HD PNG • NO TEXT DUMP) ====================
-const sigShareBuckets = { act: [], actCard: [], swg: [], hist: [], j: [], calc: null };
+const sigShareBuckets = { act: [], actCard: [], apex: [], apexCard: [], swg: [], hist: [], j: [], calc: null };
+let selectedDonutSym = "", apWatchVisible = true;
 const SIG_SHARE_PAGE_SIZE = 12;
 const SIG_SHARE_MAX_LONG_H = 14500;
 let sigShareState = null, sigShareBlob = null, sigShareDataUrl = "", sigShareFileName = "MoneyFlowPro_Signal.png", sigShareBusy = false;
@@ -3530,7 +3665,7 @@ function renderSingleSignalCardCanvas(s, opts = {}) {
   ctx.beginPath(); ctx.moveTo(56, fyDiv); ctx.lineTo(1024, fyDiv); ctx.stroke();
   ctx.textAlign = "left";
   ctx.fillStyle = "#e2e8f0"; ctx.font = "800 19px Segoe UI, Arial, sans-serif";
-  ctx.fillText("Created by R.Modak, Chandrakona Town", 56, fyDiv + 36);
+  ctx.fillText("Created by R. Modak", 56, fyDiv + 36);
   ctx.fillStyle = "#38bdf8"; ctx.font = "600 16px Segoe UI, Arial, sans-serif";
   ctx.fillText(_getShareRefOrigin().replace(/^https?:\/\//i, ""), 56, fyDiv + 66);
   ctx.textAlign = "right";
@@ -3729,7 +3864,9 @@ function renderSummarySignalCardCanvas(allList, marketLbl, opts = {}) {
 
       ctx.font = "700 12.5px Segoe UI, Arial, sans-serif";
       ctx.fillStyle = bk.cls === "prof" ? "#6ee7b7" : (bk.cls === "loss" ? "#fda4af" : "#7dd3fc");
-      ctx.fillText(_canvasFitText(ctx, `${bk.lbl}${holdLbl ? `  •  ⏱ ${holdLbl}` : ""}`, 396), 414, ry + 62);
+      const rvMini = s.R_Factor ? ` • RV ${s.R_Factor}x` : "";
+      const pkMini = mvInf.best > 0 ? ` • Max +${mvInf.best.toFixed(1)}` : "";
+      ctx.fillText(_canvasFitText(ctx, `${bk.lbl}${holdLbl ? ` • ⏱ ${holdLbl}` : ""}${rvMini}${pkMini}`, 396), 414, ry + 62);
 
       // Right: P&L or Grade
       ctx.textAlign = "right";
@@ -3828,7 +3965,7 @@ function renderSummarySignalCardCanvas(allList, marketLbl, opts = {}) {
   ctx.beginPath(); ctx.moveTo(56, H - 84); ctx.lineTo(1024, H - 84); ctx.stroke();
   ctx.textAlign = "left";
   ctx.fillStyle = "#e2e8f0"; ctx.font = "800 18px Segoe UI, Arial, sans-serif";
-  ctx.fillText("Created by R.Modak, Chandrakona Town", 56, H - 50);
+  ctx.fillText("Created by R. Modak", 56, H - 50);
   ctx.textAlign = "right";
   ctx.fillStyle = "#94a3b8"; ctx.font = "600 15px Segoe UI, Arial, sans-serif";
   ctx.fillText("Educational Analytics • Paper metrics excl. brokerage & slippage", 1024, H - 50);
@@ -3849,7 +3986,7 @@ function _syncSigSharePageUI() {
   }
 
   const mktGrp = document.getElementById("ssMktGrp");
-  const canBoth = isSum && getMarketAccess() === "BOTH";
+  const canBoth = isSum && sigShareState?.bucket !== "apex" && getMarketAccess() === "BOTH";
   if (mktGrp) {
     mktGrp.style.display = canBoth ? "inline-flex" : "none";
     if (canBoth) {
@@ -3978,6 +4115,11 @@ function _buildSummaryDataset(bucket, scope) {
     const ft = document.getElementById("hfType")?.value || "ALL";
     if (ft !== "ALL") filterLbl = ft;
     if (histTakenOnly) filterLbl = (filterLbl ? filterLbl + " • " : "") + "My Taken";
+  } else if (bucket === "apex") {
+    raw = sigShareBuckets.apex || [];
+    marketLbl = "APEX PULSE (ATR5)";
+    const af = document.getElementById("apIdxFilter")?.value || "ALL";
+    if (af !== "ALL") filterLbl = af;
   } else if (bucket === "j") {
     const jd = document.getElementById("jfDate")?.value || "ALL";
     if (useAll) {
@@ -5100,7 +5242,7 @@ function toggleWatch(sym) {
   if (searchModal.classList.contains("open")) renderQuickSearch();
   if (document.getElementById("idxConstModal")?.classList.contains("open")) renderIdxModal();
   if (curMarket === "NSE") { renderTopRvol(); renderDrill(); }
-  renderTopMovers(); renderActive(); renderSwing();
+  renderTopMovers(); renderActive(); renderApexPulse(); renderSwing();
   pollQ();
 }
 function openWatchModal() { renderWatchModal(); watchModal.classList.add("open"); pollQ(); }
@@ -6313,7 +6455,7 @@ function exportPerfCardPng(src) {
 
   // Footer
   ctx.fillStyle = "#94a3b8"; ctx.font = "600 14px Segoe UI, sans-serif";
-  ctx.fillText("Created by R.Modak, Chandrakona Town • MoneyFlow Pro Terminal", 54, 550);
+  ctx.fillText("Created by R. Modak • MoneyFlow Pro Terminal", 54, 550);
   ctx.textAlign = "right";
   ctx.fillStyle = "#64748b";
   ctx.fillText("Educational Technical Analytics • Paper Metrics Excl. Brokerage & Slippage", 1024, 550);
@@ -6346,6 +6488,7 @@ function updateTabDropdown(activeTab) {
     { id: "sector", lbl: curMarket === "MCX" ? "🛢️ MCX Dashboard" : "💰 Smart Money Flow" },
     { id: "movers", lbl: "🎯 Top Movers" },
     { id: "active", lbl: "⚡ Active Signals" },
+    { id: "apex",   lbl: "🔥 Apex Pulse" },
     { id: "swing",  lbl: "🚀 Swing Signal (1D)" },
     { id: "oc",     lbl: "📐 Option Chain" },
     { id: "hist",   lbl: "📜 Signal History" }
@@ -7061,7 +7204,7 @@ function isMcxItem(it) {
 }
 function isMcxOc(k, v) { return String(v?.category||"").toUpperCase() === "MCX" || String(k||"").toUpperCase().includes("(MCX)"); }
 function getMarketAccess() { return (sess?.role === "admin" || sess?.role === "manager") ? "BOTH" : (sess?.market_access || "BOTH"); }
-function getTabLabel(n) { return n==="sector" ? (curMarket==="MCX"?"🛢️ MCX Dashboard":"💰 Smart Money Flow") : n==="movers" ? "🎯 Top Movers" : n==="active" ? "⚡ Active Signals" : n==="swing" ? "🚀 Swing Signal (1D)" : n==="oc" ? "📐 Option Chain" : n==="hist" ? "📜 Signal History" : (isMasterAdmin() ? "⚙️ Admin & Journal" : "👮 Manager Panel"); }
+function getTabLabel(n) { return n==="sector" ? (curMarket==="MCX"?"🛢️ MCX Dashboard":"💰 Smart Money Flow") : n==="movers" ? "🎯 Top Movers" : n==="active" ? "⚡ Active Signals" : n==="apex" ? "🔥 Apex Pulse" : n==="swing" ? "🚀 Swing Signal (1D)" : n==="oc" ? "📐 Option Chain" : n==="hist" ? "📜 Signal History" : (isMasterAdmin() ? "⚙️ Admin & Journal" : "👮 Manager Panel"); }
 const toastMsg = (m, ms = 3500) => { toast.textContent = m; toast.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => toast.style.display = "none", ms); };
 const escHtml = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" })[m]);
 const waUrl = (ph, msg) => { let d = String(ph||"").replace(/\D/g,""); if (!d) return ""; if (d.length === 10) d = "91" + d; return `https://wa.me/${d}?text=${encodeURIComponent(msg)}`; };
@@ -7258,11 +7401,11 @@ function syncUserPnlControls() {
   document.querySelectorAll(".pnl-risk-wrap").forEach(el => el.style.display = isLot ? "none" : "inline-flex");
   document.querySelectorAll(".pnl-eq-wrap").forEach(el => el.style.display = isLot ? "inline-flex" : "none");
   const rk = String(getEffectiveRiskRs()), eq = String(getEffectiveEqQty());
-  ["actRiskIn", "swgRiskIn", "histRiskIn"].forEach(id => {
+  ["actRiskIn", "apRiskIn", "swgRiskIn", "histRiskIn"].forEach(id => {
     const el = document.getElementById(id);
     if (el && document.activeElement !== el) el.value = rk;
   });
-  ["actEqQtyIn", "swgEqQtyIn", "histEqQtyIn"].forEach(id => {
+  ["actEqQtyIn", "apEqQtyIn", "swgEqQtyIn", "histEqQtyIn"].forEach(id => {
     const el = document.getElementById(id);
     if (el && document.activeElement !== el) el.value = eq;
   });
@@ -7271,7 +7414,7 @@ function setUserPnlMode(mode) {
   userPnlMode = (mode === "lot") ? "lot" : "risk";
   try { localStorage.setItem("mf_pnl_mode24", userPnlMode); } catch (e) {}
   syncUserPnlControls();
-  if (P && C && curMarket) { renderActive(); renderSwing(); }
+  if (P && C && curMarket) { renderActive(); renderApexPulse(); renderSwing(); }
   if (H.length || document.getElementById("tab-hist")?.classList.contains("on")) renderHistory();
 }
 function onUserRiskInput(val) {
@@ -7279,7 +7422,7 @@ function onUserRiskInput(val) {
   if (!isFinite(n) || n < 50) return;
   try { localStorage.setItem("mf_risk_rs22", String(n)); } catch (e) {}
   syncUserPnlControls();
-  if (P && C && curMarket) { renderActive(); renderSwing(); }
+  if (P && C && curMarket) { renderActive(); renderApexPulse(); renderSwing(); }
   if (H.length || document.getElementById("tab-hist")?.classList.contains("on")) renderHistory();
 }
 function onUserEqQtyInput(val) {
@@ -7287,7 +7430,7 @@ function onUserEqQtyInput(val) {
   if (!isFinite(n) || n < 1) return;
   try { localStorage.setItem("mf_eq_qty24", String(n)); } catch (e) {}
   syncUserPnlControls();
-  if (P && C && curMarket) { renderActive(); renderSwing(); }
+  if (P && C && curMarket) { renderActive(); renderApexPulse(); renderSwing(); }
   if (H.length || document.getElementById("tab-hist")?.classList.contains("on")) renderHistory();
 }
 function getTradeLotMeta(r) {
@@ -8135,10 +8278,27 @@ function enterWorkspace() {
 }
 
 // --- SIGNAL & OC SCOPING ---
+function isMajor5IndexOrOption(s) {
+  if (!s || isMcxItem(s)) return false;
+  const tp = String(s.Type || "").toUpperCase();
+  if (tp !== "INDEX" && tp !== "OPTION") return false;
+  const sym = String(s.Symbol || "").toUpperCase();
+  const und = String(s.Underlying || s.Sector || "").toUpperCase();
+  if (MAJOR_HM_INDICES.some(idx => sym === idx || und === idx)) return true;
+  if (tp === "OPTION" && /^(NIFTY|BANKNIFTY|BANK NIFTY|FINNIFTY|FIN NIFTY|MIDCAP|MIDCPNIFTY|SENSEX)\b/.test(sym)) return true;
+  return false;
+}
 function getAllUnifiedSignalsRaw() {
+  const oi = (P?.oi_signals||[]).map(s => ({ ...s, _isTv:false, _isOi:true, Created_TS:Number(s.Created_TS||s.ts||0), Timestamp_IST:s.Timestamp_IST||s.Signal_Time_IST||s.Candle_IST||"—", Source:s.Strategy||s.Source||"OI Signal" }));
   const s5 = (P?.signals_5m||[]).map(s => ({ ...s, _isTv:false, Created_TS:Number(s.Created_TS||s.ts||0), Timestamp_IST:s.Timestamp_IST||s.Candle_IST||"—", Source:s.Strategy||s.Source||"Active" }));
   const tv = (P?.tv_signals||[]).map(s => ({ _isTv:true, id:s.id, ts:s.ts, Created_TS:Number(s.ts||0), Symbol:s.Symbol||"", Type:s.Type||"STOCK", Sector:s.Sector||"Indicator", Side:s.Side||"BUY", Signal_Price:s.Signal_Price??0, LTP:s.LTP??0, Entry_Price_5EMA:s.Entry_Price_5EMA??null, Entry_Status:"INDICATOR", R_Factor:s.R_Factor??null, SL:s.SL??"", TP1:s.TP1??"", TP2:s.TP2??"", Setup_Grade:"TV", Timestamp_IST:s.Timestamp_IST||"—", Source:"Webhook", Strategy:"Webhook", Strategy_Key:"tv" }));
-  return [...tv, ...s5];
+  const seen = new Set(), merged = [];
+  for (const x of [...oi, ...tv, ...s5]) {
+    const k = x.Signal_ID || x.id || `${x.Symbol}|${x.Side}|${x.Created_TS}`;
+    if (seen.has(k)) continue;
+    seen.add(k); merged.push(x);
+  }
+  return merged;
 }
 function syncQualInputs(src) {
   if (src === "s") {
@@ -8164,7 +8324,7 @@ function passesQualityFilter(s) {
   }
   return true;
 }
-function getUnifiedActiveSignals() { const a = getAllUnifiedSignalsRaw().filter(passesQualityFilter); return curMarket==="MCX" ? a.filter(isMcxItem) : a.filter(x => !isMcxItem(x)); }
+function getUnifiedActiveSignals() { const a = getAllUnifiedSignalsRaw().filter(passesQualityFilter); return curMarket==="MCX" ? a.filter(isMcxItem) : a.filter(isMajor5IndexOrOption); }
 function getMarketSwingSignals() { const a = (P?.signals_1h||[]).filter(passesQualityFilter); return curMarket==="MCX" ? a.filter(isMcxItem) : a.filter(x => !isMcxItem(x)); }
 function getOcMapForMarket() { const ob=P?.option_chain_bias||{}, out={}; for (const [k,v] of Object.entries(ob)) { if (!v) continue; const m=isMcxOc(k,v); if ((curMarket==="MCX"&&m&&ALLOWED_MCX.has(k))||(curMarket==="NSE"&&!m)) out[k]=v; } return out; }
 function getOcEntries() { return Object.entries(getOcMapForMarket()).map(([k,v]) => ({ key:k, ...v })); }
@@ -8172,7 +8332,7 @@ function getOcEntries() { return Object.entries(getOcMapForMarket()).map(([k,v])
 function updHubCounts() {
   if (!P) return;
   const a = getAllUnifiedSignalsRaw();
-  hubNseCnt.textContent = `Active: ${a.filter(x=>!isMcxItem(x)).length}`;
+  hubNseCnt.textContent = `Active: ${a.filter(isMajor5IndexOrOption).length} • Apex: ${(P?.apex_pulse_signals||[]).length}`;
   hubMcxCnt.textContent = `Active: ${a.filter(isMcxItem).length}`;
   const n50 = Q["NIFTY 50"], bn = Q["BANK NIFTY"], gd = Q["GOLD (MCX)"], cr = Q["CRUDEOIL (MCX)"];
   if (n50 || bn) hubNseLive.innerHTML = `${n50?`NIFTY 50: <b>${(+n50.ltp).toLocaleString("en-IN")}</b> <span class="${+n50.chg_pct>=0?"up":"dn"}">(${(+n50.chg_pct>=0?"+":"")+(+n50.chg_pct).toFixed(2)}%)</span>`:""}${bn?` • BANKNIFTY: <b>${(+bn.ltp).toLocaleString("en-IN")}</b>`:""}`;
@@ -8378,7 +8538,7 @@ function populateAdminConfigForm(force = false) {
   gNotEn.checked=Boolean(C.notice_enabled); gNotType.value=C.notice_type||"INFO"; gNotTxt.value=C.notice_text||"";
   gNseTp1.value=C.nse_tp1_rr??2.0; gNseBe.value=C.nse_early_be_rr??1.0; gMcxTp1.value=C.mcx_tp1_rr??1.5; gMcxBe.value=C.mcx_early_be_rr??1.0;
   gSent.value=C.sentiment_mode||"ALL"; gTopN.value=String(C.top_sectors||5); if (window.gAdx) gAdx.value=C.min_adx??20; if (window.sAdx) sAdx.value=C.min_adx??20; gRvol.value=C.min_rvol??1.5; if (window.sRvol) sRvol.value=C.min_rvol??1.5; gDataSrc.value=C.data_source_pref||"AUTO"; if (window.gGeoMode) gGeoMode.value=C.geo_mode||"GPS_IP"; if (window.gRiskRs) gRiskRs.value=C.risk_per_trade??1000; if (window.jRiskSim && !jRiskSim.dataset.edited) jRiskSim.value=C.risk_per_trade??1000;
-  gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:30"; if (window.gNseCutoff) gNseCutoff.value=C.nse_no_new_entry||"14:45"; if (window.gNseSqOff) gNseSqOff.value=C.nse_square_off||"15:15"; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; if (window.gMcxCutoff) gMcxCutoff.value=C.mcx_no_new_entry||"23:00"; if (window.gMcxSqOff) gMcxSqOff.value=C.mcx_square_off||"23:25"; gTvLay.value=C.tv_layout||"";
+  gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:30"; if (window.gNseCutoff) gNseCutoff.value=C.nse_no_new_entry||"14:45"; if (window.gNseSqOff) gNseSqOff.value=C.nse_square_off||"15:15"; if (window.gApexCutoff) gApexCutoff.value=C.apex_cutoff_ist||"12:00"; if (window.gApexSqOff) gApexSqOff.value=C.apex_squareoff_ist||"15:15"; if (window.gApexAtrMult) gApexAtrMult.value=C.apex_atr_mult??1.2; if (window.gApexMinPct) gApexMinPct.value=C.apex_min_candle_pct??0.15; if (window.gApexMaxPct) gApexMaxPct.value=C.apex_max_candle_pct??1.5; if (window.gApexMinRvol) gApexMinRvol.value=C.apex_min_rvol??1.2; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; if (window.gMcxCutoff) gMcxCutoff.value=C.mcx_no_new_entry||"23:00"; if (window.gMcxSqOff) gMcxSqOff.value=C.mcx_square_off||"23:25"; gTvLay.value=C.tv_layout||"";
   gLinkSec.checked=Boolean(C.link_sectors); gLive5s.checked=Boolean(C.live_5s_default); gAudio.checked=Boolean(C.default_audio_alert); gHeadsUp.checked=Boolean(C.send_headsup_alerts); gStAlert.checked=Boolean(C.send_status_alerts); gEodSum.checked=Boolean(C.send_eod_summary); if (window.gShowUserPnl) gShowUserPnl.checked=C.show_user_pnl!==false; if (window.gShowLoginStats) gShowLoginStats.checked=C.show_login_stats!==false; if (window.gRefEn) gRefEn.checked=C.referral_enabled!==false; if (window.gDowntimeEn) gDowntimeEn.checked=C.downtime_alert_enabled!==false; if (window.gRefDays) gRefDays.value=C.referral_bonus_days??5; if (window.gPatExp) gPatExp.value=C.pat_expiry_date||""; if (window.gEventTxt) gEventTxt.value=C.event_alert_text||""; if (window.gSpecialDt) gSpecialDt.value=C.special_trading_date||""; if (window.gSpecialLbl) gSpecialLbl.value=C.special_trading_label||"";
   gSignupEn.checked=C.signup_enabled!==false; gUpiId.value=C.upi_id||""; gUpiName.value=C.upi_payee_name||"MoneyFlow Analytics"; gSupCon.value=C.support_contact||"";
   gTrialEn.checked=C.trial_enabled!==false; gTrialOtp.checked=C.trial_require_tg_otp!==false;
@@ -8528,6 +8688,8 @@ async function pollQ() {
   myPriceAlerts.filter(a => !a.fired).forEach(a => syms.add(a.sym));
   if (P) {
     getUnifiedActiveSignals().forEach(s=>syms.add(s.Symbol));
+    (P.apex_pulse_signals||[]).forEach(s=>syms.add(s.Symbol));
+    (P.apex_pulse_meta?.watching||[]).slice(0,20).forEach(s=>syms.add(s.Symbol));
     getMarketSwingSignals().forEach(s=>syms.add(s.Symbol));
     if (curMarket==="NSE") {
       Object.values(SECTOR_IDX_FALLBACK).forEach(s => syms.add(s));
@@ -8572,29 +8734,14 @@ async function pollQ() {
       renderOcSummary();
       if (document.getElementById("tab-movers")?.classList.contains("on")) renderTopMovers();
       renderMarketPulse(); checkPriceAlerts(); if (watchModal.classList.contains("open")) renderWatchModal(); if (searchModal.classList.contains("open")) renderQuickSearch(); if (document.getElementById("idxConstModal")?.classList.contains("open")) renderIdxModal();
-      renderActive(); renderSwing();
+      renderActive(); renderApexPulse(); renderSwing();
       if (hasPerm("view_journal") && document.getElementById("adm-journal")?.classList.contains("on")) renderJ();
     }
   } catch (e) {}
 }
 
 function renderTk() {
-  const list = getWL(), sig = curMarket + "|" + list.map(w=>w.sym).join(","), st = lastTickIst.includes(" ")?lastTickIst.split(" ").slice(1).join(" "):lastTickIst;
-  if (!list.length) return;
-  if (lastTkSig !== sig || !tickerGrid.children.length) {
-    lastTkSig = sig;
-    const h = list.map(w => { const q=Q[w.sym], ch=q?+q.chg_pct:0; return `<div class="tkc ${w.mcx?"mcx":""}" data-s="${w.sym}" data-c="${w.c}" onclick="openTv('${safeJsArg(w.sym)}','${safeJsArg(w.t)}','5')"><div class="tkt"><span>${starBtnHtml(w.sym)}${w.lbl}</span><span>${w.mcx?"MCX":"IDX"}↗</span></div><div class="tkp">${q?w.c+(+q.ltp).toLocaleString("en-IN",{minimumFractionDigits:2}):"—"}</div><div class="tkch ${!q?"fl":ch>=0?"up":"dn"}">${q?(ch>=0?"▲ +":"▼ ")+ch.toFixed(2)+"%":"..."}</div><div class="tkpcr-slot">${buildTickerPcrHtml(w.sym)}</div><div class="tkts">${st}</div></div>`; }).join("");
-    tickerGrid.innerHTML = h + h; tickerGrid.style.animationDuration = Math.max(24, list.length * 3.0) + "s"; bind3DTilt(); return;
-  }
-  tickerGrid.querySelectorAll(".tkc").forEach(el => {
-    const s = el.getAttribute("data-s"), q = Q[s], prev = PQ[s], c = el.getAttribute("data-c") || "";
-    const ps = el.querySelector(".tkpcr-slot"); if (ps) ps.innerHTML = buildTickerPcrHtml(s);
-    if (!q) return;
-    el.querySelector(".tkp").textContent = c + (+q.ltp).toLocaleString("en-IN", { minimumFractionDigits:2 });
-    const ce = el.querySelector(".tkch"); ce.textContent = (+q.chg_pct>=0?"▲ +":"▼ ") + (+q.chg_pct).toFixed(2) + "%"; ce.className = "tkch " + (+q.chg_pct>=0?"up":"dn");
-    const te = el.querySelector(".tkts"); if (te) te.textContent = st;
-    if (prev != null && +q.ltp !== +prev) { el.classList.remove("fu","fd"); void el.offsetWidth; el.classList.add(+q.ltp > +prev ? "fu" : "fd"); }
-  });
+  if (window.tickTime) tickTime.textContent = lastTickIst !== "--" ? `Live • ${lastTickIst}` : "Syncing...";
 }
 
 // --- MCX 6-CARD CYBER MATRIX WITH INLINE SPARKLINE ---
@@ -8872,9 +9019,12 @@ function renderDonutIntoCanvas(canvasId, chartRefName, driversElId, d, forceRecr
 
   const { items, pullers, draggers } = buildDonutSlicePayload(d);
   if (drvEl) {
-    const pTxt = pullers.map(x => `${escHtml(x.Symbol)} (+${x._impPct.toFixed(2)}%)`).join(", ") || "None";
-    const dTxt = draggers.map(x => `${escHtml(x.Symbol)} (${x._impPct.toFixed(2)}%)`).join(", ") || "None";
-    drvEl.innerHTML = `<div class="donut-drv-row"><span>🟢 <b>Pullers:</b> ${pTxt}</span></div><div class="donut-drv-row"><span>🔴 <b>Draggers:</b> ${dTxt}</span></div>`;
+    const pTxt = pullers.map(x => `<span class="sl" onclick="toggleDonutHighlight('${safeJsArg(x.Symbol)}','${chartRefName==="modal"?"mobile":"desktop"}')">${escHtml(x.Symbol)}</span> (+${x._impPct.toFixed(2)}%)`).join(", ") || "None";
+    const dTxt = draggers.map(x => `<span class="sl" onclick="toggleDonutHighlight('${safeJsArg(x.Symbol)}','${chartRefName==="modal"?"mobile":"desktop"}')">${escHtml(x.Symbol)}</span> (${x._impPct.toFixed(2)}%)`).join(", ") || "None";
+    const hiChip = selectedDonutSym
+      ? `<div><button type="button" class="dn-clr-chip" onclick="clearDonutHighlight('${chartRefName==="modal"?"mobile":"desktop"}')">🎯 Highlighted: <b>${escHtml(selectedDonutSym)}</b> ✕ Clear</button></div>`
+      : `<div style="font-size:.62rem;color:var(--muted)">💡 Click any slice to highlight stock in list</div>`;
+    drvEl.innerHTML = `<div class="donut-drv-row"><span>🟢 <b>Pullers:</b> ${pTxt}</span></div><div class="donut-drv-row"><span>🔴 <b>Draggers:</b> ${dTxt}</span></div>${hiChip}`;
   }
 
   // Zero-flicker in-place update when entity, mode & theme are unchanged
@@ -8919,6 +9069,13 @@ function renderDonutIntoCanvas(canvasId, chartRefName, driversElId, d, forceRecr
     },
     options: {
       responsive: true, maintainAspectRatio: false, cutout: "63%", animation: { duration: 280 },
+      onClick: (evt, els, chart) => {
+        if (!els || !els.length) return;
+        const list = (chart._mfDonut && chart._mfDonut.items) || items;
+        const it = list[els[0].index];
+        if (!it || !it.label || it.label.startsWith("Others")) return;
+        toggleDonutHighlight(it.label, chartRefName === "modal" ? "mobile" : "desktop");
+      },
       plugins: {
         legend: { display: false },
         tooltip: {
@@ -8938,6 +9095,46 @@ function renderDonutIntoCanvas(canvasId, chartRefName, driversElId, d, forceRecr
   ch._mfDonut = { d, items, lt };
   lk.entity = d.idxSym; lk.mode = donutMode; lk.lt = lt;
   if (chartRefName === "drill") drillDonutChart = ch; else idxMDonutChart = ch;
+}
+
+function toggleDonutHighlight(sym, target = "desktop") {
+  const s = String(sym || "").trim();
+  if (!s) return;
+  selectedDonutSym = (selectedDonutSym === s) ? "" : s;
+  donutLockState.drill.lockUntil = 0; donutLockState.modal.lockUntil = 0;
+  if (selectedDonutSym) {
+    if (target === "mobile") {
+      const qEl = document.getElementById("qIdxModal");
+      if (idxConstFilter !== "ALL" || (qEl && qEl.value.trim())) {
+        idxConstFilter = "ALL";
+        if (qEl) qEl.value = "";
+      }
+      renderIdxModal();
+      setTimeout(() => {
+        const el = document.querySelector(`#idxMBody [data-dn-sym="${CSS.escape(selectedDonutSym)}"]`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 40);
+    } else {
+      const qEl = document.getElementById("qDrill");
+      if (idxConstFilter !== "ALL" || (qEl && qEl.value.trim())) {
+        idxConstFilter = "ALL";
+        if (qEl) qEl.value = "";
+      }
+      renderDrill();
+      setTimeout(() => {
+        const el = document.querySelector(`#drillBody [data-dn-sym="${CSS.escape(selectedDonutSym)}"]`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 40);
+    }
+    toastMsg(`🎯 Highlighted ${selectedDonutSym} (click again to clear)`, 2400);
+  } else {
+    if (target === "mobile") renderIdxModal(); else renderDrill();
+  }
+}
+function clearDonutHighlight(target = "desktop") {
+  selectedDonutSym = "";
+  donutLockState.drill.lockUntil = 0; donutLockState.modal.lockUntil = 0;
+  if (target === "mobile") renderIdxModal(); else renderDrill();
 }
 
 function syncDonutModeButtons() {
@@ -8990,7 +9187,8 @@ function renderIdxModal() {
     const flTxt = x._hasFlow ? `₹${x.Net_Flow_Cr >= 0 ? "+" : ""}${x.Net_Flow_Cr.toFixed(1)} Cr` : "—";
     const impTxt = x._hasImp ? `${x._impPct >= 0 ? "+" : ""}${x._impPct.toFixed(2)}%${x._impPts != null ? ` (${x._impPts >= 0 ? "+" : ""}${x._impPts.toFixed(0)}pt)` : ""}` : "—";
     const rowCls = !x._hasChg ? "" : (x._chg >= 0 ? "g" : "r");
-    return `<div class="idx-m-row ${rowCls}">
+    const dnHi = selectedDonutSym && x.Symbol === selectedDonutSym ? " donut-hi" : "";
+    return `<div class="idx-m-row ${rowCls}${dnHi}" data-dn-sym="${escHtml(x.Symbol)}">
       <div class="idx-m-hd">
         <div>${starBtnHtml(x.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(x.Symbol)}','STOCK','5')"><b>${escHtml(x.Symbol)}↗</b></span><span class="idx-wt-pill" title="Approx. snapshot weight">~${x._wt.toFixed(1)}%</span></div>
         <div style="text-align:right"><b>${ltpTxt}</b> <span class="${chgCls}" style="font-weight:800;font-size:.78rem;margin-left:4px">${chgTxt}</span></div>
@@ -9007,7 +9205,7 @@ function renderIdxModal() {
   }).join("") || `<div style="text-align:center;color:var(--muted);padding:16px;font-size:.78rem">No constituent stocks match filter.</div>`;
 }
 function focusDrill() { const c = document.getElementById("drillCard"); c.scrollIntoView({ behavior:"smooth", block:"start" }); c.classList.add("focus"); setTimeout(() => c.classList.remove("focus"), 1400); }
-function jumpSec(name) { drillMode="SECTOR"; drillSec=name; renderAll(); pollQ(); focusDrill(); }
+function jumpSec(name) { selectedDonutSym=""; drillMode="SECTOR"; drillSec=name; renderAll(); pollQ(); focusDrill(); }
 function openAdvDec(m) { drillMode=m; renderAll(); pollQ(); focusDrill(); }
 function resetDrillToSector() { drillMode="SECTOR"; if (sorts.dr) { sorts.dr.k="RVOL"; sorts.dr.d=-1; sorts.dr._idxCustom=false; } renderAll(); pollQ(); }
 
@@ -9034,7 +9232,7 @@ function renderAll() {
     renderSectorBarChart();
     renderTopRvol(); renderDrill();
   } else renderMcxDashboard();
-  renderMarketPulse(); renderEventAlertStrip(); renderSectorRotationChart(); renderOcSummary(); renderOcControls(); renderTk(); renderTopMovers(); renderActive(); renderSwing(); bind3DTilt();
+  renderMarketPulse(); renderEventAlertStrip(); renderSectorRotationChart(); renderOcSummary(); renderOcControls(); renderTk(); renderTopMovers(); renderActive(); renderApexPulse(); renderSwing(); bind3DTilt();
 }
 
 // --- TOP RVOL & SECTOR DRILL (LIVE 5s LTP) ---
@@ -9081,7 +9279,8 @@ function renderDrill() {
       const impTxt = x._hasImp ? `${x._impPct >= 0 ? "+" : ""}${x._impPct.toFixed(2)}%${x._impPts != null ? ` (${x._impPts >= 0 ? "+" : ""}${x._impPts.toFixed(0)}pt)` : ""}` : "—";
       const rvTxt = x._hasRvol ? (x.RVOL >= 1.5 ? `<span class="rvhot">${x.RVOL.toFixed(2)}x🔥</span>` : `${x.RVOL.toFixed(2)}x`) : "—";
       const flTxt = x._hasFlow ? `₹${x.Net_Flow_Cr >= 0 ? "+" : ""}${x.Net_Flow_Cr.toFixed(1)} Cr` : "—";
-      return `<tr>
+      const dnHi = selectedDonutSym && x.Symbol === selectedDonutSym ? "donut-hi" : "";
+      return `<tr class="${dnHi}" data-dn-sym="${escHtml(x.Symbol)}">
         <td>${starBtnHtml(x.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(x.Symbol)}','STOCK','5')">${escHtml(x.Symbol)}↗</span></td>
         <td class="drill-sec-only">${escHtml(x.Sector)}</td>
         <td class="drill-idx-only"><span class="idx-wt-pill" style="margin-left:0">~${x._wt.toFixed(1)}%</span></td>
@@ -9112,7 +9311,7 @@ function renderDrill() {
 
   const list=(drillMode==="ADV"?stks.filter(x=>+x.Chg_Pct>0):drillMode==="DEC"?stks.filter(x=>+x.Chg_Pct<0):stks.filter(x=>x.Sector===drillSec)).filter(x=>!q||String(x.Symbol).includes(q)).map(attachLivePrice);
   drillTitle.textContent = drillMode==="ADV"?"🟢 Advancing Stocks":drillMode==="DEC"?"🔴 Declining Stocks":`🔍 ${drillSec||"Sector"} — Constituents`;
-  drillBody.innerHTML=sortArr(list,"dr").map(x=>`<tr><td>${starBtnHtml(x.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(x.Symbol)}','STOCK','5')">${escHtml(x.Symbol)}↗</span></td><td class="drill-sec-only">${x.Sector}</td><td class="drill-idx-only">—</td><td class="drill-idx-only">—</td><td><b>₹${x._ltp.toFixed(2)}</b></td><td class="${x._chg>=0?"up":"dn"}"><b>${x._chg>=0?"+":""}${x._chg.toFixed(2)}%</b></td><td>${(+x.RVOL)>=1.5?`<span class="rvhot">${(+x.RVOL).toFixed(2)}x🔥</span>`:(+x.RVOL).toFixed(2)+"x"}</td><td class="drill-sec-only">₹${(+x.Turnover_Cr).toFixed(1)} Cr</td><td class="${+x.Net_Flow_Cr>=0?"up":"dn"}">₹${+x.Net_Flow_Cr>=0?"+":""}${(+x.Net_Flow_Cr).toFixed(1)} Cr</td><td class="drill-sec-only">${(+x.Volume).toLocaleString("en-IN")}</td><td class="ts-col">${escHtml(x.First_Seen_IST || x.Timestamp_IST || "—")}</td><td class="drill-idx-only">—</td></tr>`).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px">No stocks.</td></tr>`;
+  drillBody.innerHTML=sortArr(list,"dr").map(x=>`<tr class="${selectedDonutSym&&x.Symbol===selectedDonutSym?"donut-hi":""}" data-dn-sym="${escHtml(x.Symbol)}"><td>${starBtnHtml(x.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(x.Symbol)}','STOCK','5')">${escHtml(x.Symbol)}↗</span></td><td class="drill-sec-only">${x.Sector}</td><td class="drill-idx-only">—</td><td class="drill-idx-only">—</td><td><b>₹${x._ltp.toFixed(2)}</b></td><td class="${x._chg>=0?"up":"dn"}"><b>${x._chg>=0?"+":""}${x._chg.toFixed(2)}%</b></td><td>${(+x.RVOL)>=1.5?`<span class="rvhot">${(+x.RVOL).toFixed(2)}x🔥</span>`:(+x.RVOL).toFixed(2)+"x"}</td><td class="drill-sec-only">₹${(+x.Turnover_Cr).toFixed(1)} Cr</td><td class="${+x.Net_Flow_Cr>=0?"up":"dn"}">₹${+x.Net_Flow_Cr>=0?"+":""}${(+x.Net_Flow_Cr).toFixed(1)} Cr</td><td class="drill-sec-only">${(+x.Volume).toLocaleString("en-IN")}</td><td class="ts-col">${escHtml(x.First_Seen_IST || x.Timestamp_IST || "—")}</td><td class="drill-idx-only">—</td></tr>`).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px">No stocks.</td></tr>`;
 }
 
 // --- OPTION CHAIN (3-LAYER S/R MINI CARDS + FULL 3-LAYER BARS + DELTA/IV) ---
@@ -9552,6 +9751,9 @@ function matchesStrategyScope(x, scope) {
   if (scope === "red_bar") return sk === "red_bar" || sn.includes("red bar");
   if (scope === "early_bird") return sk === "early_bird" || sn.includes("early bird");
   if (scope === "mid_day") return sk === "mid_day" || sn.includes("mid-day") || sn.includes("mid day");
+  if (scope === "oi_unwinding") return String(x.OI_Trigger || "").toUpperCase() === "OI_UNWINDING";
+  if (scope === "oi_writing") return String(x.OI_Trigger || "").toUpperCase() === "OI_WRITING";
+  if (scope === "hitting_level") return String(x.OI_Trigger || "").toUpperCase() === "HITTING_LEVEL";
   return true;
 }
 
@@ -9568,10 +9770,14 @@ function renderActive() {
   const q=(qAct.value||"").toUpperCase(), unified=getUnifiedActiveSignals();
   const scopeBase = unified.filter(x => matchesStrategyScope(x, scAct.value));
   const subDefs = curMarket==="MCX"?MCX_SUBTABS:NSE_SUBTABS; if (!subDefs.some(t=>t.key===actTypeTab)) actTypeTab="ALL";
-  const cnt={ ALL:scopeBase.length, STOCK:0, INDEX:0, FUTURE:0, OPTION:0, COMMODITY:0 }; scopeBase.forEach(x=>{ const t=String(x.Type||"STOCK").toUpperCase(); if (cnt[t]!=null) cnt[t]++; });
+  const cnt={ ALL:scopeBase.length, STOCK:0, INDEX:0, FUTURE:0, OPTION:0, COMMODITY:0, OI_UNWINDING:0, OI_WRITING:0, HITTING_LEVEL:0 };
+  scopeBase.forEach(x=>{ const t=String(x.Type||"STOCK").toUpperCase(); if (cnt[t]!=null) cnt[t]++; const ot=String(x.OI_Trigger||"").toUpperCase(); if (cnt[ot]!=null) cnt[ot]++; });
   actSubTabs.innerHTML = subDefs.map(t=>`<button class="stab ${actTypeTab===t.key?"on":""}" onclick="setActType('${t.key}')">${t.label} <span class="sc">${cnt[t.key]||0}</span></button>`).join("");
   const now = Date.now();
-  let base = scopeBase.filter(x => (actTypeTab==="ALL"||String(x.Type).toUpperCase()===actTypeTab) && (!q||String(x.Symbol).toUpperCase().includes(q)||String(x.Sector).toUpperCase().includes(q)));
+  let base = scopeBase.filter(x => {
+    const tOk = actTypeTab==="ALL" || String(x.Type).toUpperCase()===actTypeTab || String(x.OI_Trigger||"").toUpperCase()===actTypeTab;
+    return tOk && (!q||String(x.Symbol).toUpperCase().includes(q)||String(x.Sector).toUpperCase().includes(q)||String(x.Alert_Note||"").toUpperCase().includes(q));
+  });
   if (actChips.topGrade) base=base.filter(x=>["A+","A","TV"].includes(String(x.Setup_Grade).toUpperCase()));
   if (actChips.entered) base=base.filter(x=>{ const u=String(x.Entry_Status).toUpperCase(); return u.startsWith("TP ") || ["ENTERED","EMA10 EXIT","TSL EXIT","INDICATOR"].includes(u); });
   if (actChips.last15) base=base.filter(x=>Number(x.Created_TS||x.ts||0) >= (now - 15 * 60000));
@@ -9639,7 +9845,7 @@ function renderActive() {
   const todayUnified = unified.filter(isTodaySig);
   const buC = todayUnified.filter(x=>x.Side==="BUY").length, beC = todayUnified.length - buC;
   cAct.textContent = mcAct.textContent = wcAct.textContent = `${todayUnified.length}`;
-  if (curMarket==="NSE") { kAct.textContent = `${todayUnified.length} Today`; kActSub.textContent = `${buC} Bullish • ${beC} Bearish`; }
+  if (curMarket==="NSE") { kAct.textContent = `${todayUnified.length} Today`; kActSub.textContent = `Major 5 & Options • ${buC} BUY • ${beC} SELL`; if (window.actCardTitle) actCardTitle.textContent = "⚡ Active Signals — Major 5 Indices & Options (OI Unwinding / Writing / Levels)"; } else if (window.actCardTitle) { actCardTitle.textContent = "⚡ Active Signal (MCX)"; }
   else { mkAct.textContent = todayUnified.length; mkActSub.textContent = `${buC} Bullish / ${beC} Bearish`; }
   bAct.innerHTML = list.map((s, shKeyA) => {
     const uid = s.Signal_ID || s.id || `${s.Symbol}|${s.Side}|${s.Candle_IST}`, isNew = (newSigUntil.get(uid)||0) > now, isBlk = isStealthHiddenRow(s);
@@ -9649,8 +9855,263 @@ function renderActive() {
     const liveP = lq ? +lq.ltp : +s.LTP;
     const tp3V = s.TP3 || calcTp3Val(s.TP1, s.TP2) || "";
     const mvInf = liveMaxMoveInfo(s, ep, liveP);
-    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td>${timeStackHtml(s, isNew, "5M")}</td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${visCol}${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}<span class="bk-lbl ${getBookedReasonInfo(s).cls}" style="display:table;margin-top:2px">${escHtml(getBookedReasonInfo(s).lbl)}</span></td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${liveOrBookedCellHtml(s, ep, liveP, tp3V, mvInf.best)}</td><td>${maxMoveCellHtml(s,ep,liveP)}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${tpCellHtml(s.TP1,ep,s.Side,mvInf.best,mvInf.peakTp,1)}</td><td>${tpCellHtml(s.TP2,ep,s.Side,mvInf.best,mvInf.peakTp,2)}</td><td>${tpCellHtml(tp3V,ep,s.Side,mvInf.best,mvInf.peakTp,3)}</td><td><span class="tag tv"${stratVisHint(s)}>${escHtml(s.Strategy||s.Source||"Active")}</span></td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button><button class="img-btn" onclick="openSigShare('act',${shKeyA})" title="Share Signal as Image">🖼️</button></span></td></tr>`;
+    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td>${timeStackHtml(s, isNew, "5M")}</td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')">${escHtml(s.Symbol)}↗</span>${s.Option_Leg_Type ? `<br/><span class="leg-pill ${s.Option_Leg_Type.includes('Long')?'long':(s.Option_Leg_Type.includes('Short')?'short':'idx')}">${escHtml(s.Option_Leg_Type)}${s.Expiry ? ' • ' + escHtml(String(s.Expiry).slice(5)) : ''}</span>` : ''}</td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${visCol}${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}<span class="bk-lbl ${getBookedReasonInfo(s).cls}" style="display:table;margin-top:2px">${escHtml(getBookedReasonInfo(s).lbl)}</span></td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${liveOrBookedCellHtml(s, ep, liveP, tp3V, mvInf.best)}</td><td>${maxMoveCellHtml(s,ep,liveP)}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${tpCellHtml(s.TP1,ep,s.Side,mvInf.best,mvInf.peakTp,1)}</td><td>${tpCellHtml(s.TP2,ep,s.Side,mvInf.best,mvInf.peakTp,2)}</td><td>${tpCellHtml(tp3V,ep,s.Side,mvInf.best,mvInf.peakTp,3)}</td><td><span class="tag tv"${stratVisHint(s)}>${escHtml(s.Strategy||s.Source||"Active")}</span></td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button><button class="img-btn" onclick="openSigShare('act',${shKeyA})" title="Share Signal as Image">🖼️</button></span></td></tr>`;
   }).join("") || `<tr><td colspan="${20+(aiVis?2:0)+(isMaster?1:0)}" style="text-align:center;padding:18px;color:var(--muted)">No ${curMarket} strategy signals match filters.</td></tr>`;
+}
+
+
+// ==================== APEX PULSE ENGINE UI (22 INDICES × TOP 5 UNIQUE • PULL/DRAG BREAKDOWN) ====================
+const APEX_22_INDEX_LIST = [
+  "NIFTY 50","BANK NIFTY","FIN NIFTY","MIDCAP NIFTY","SENSEX",
+  "Private Bank","PSU Bank","Financial Services","IT","Auto","Pharma & Health",
+  "Metal & Mining","FMCG","Energy & Power","Oil & Gas","Infra & Capital Goods",
+  "Cement","Consumer Durables","Telecom","Realty","Chemicals","Consumer & Retail"
+];
+const _apOpenBreakdowns = new Set();
+
+function toggleApexWatchBox() {
+  apWatchVisible = !apWatchVisible;
+  const g = document.getElementById("apWatchGrid"), b = document.getElementById("apWatchToggleBtn");
+  if (g) g.style.display = apWatchVisible ? "grid" : "none";
+  if (b) b.textContent = apWatchVisible ? "Hide" : "Show";
+}
+
+function toggleApexBreakdown(key) {
+  if (_apOpenBreakdowns.has(key)) _apOpenBreakdowns.delete(key);
+  else _apOpenBreakdowns.add(key);
+  const el = document.getElementById("apbd_" + key);
+  if (el) el.classList.toggle("open", _apOpenBreakdowns.has(key));
+}
+
+function computeLiveApexImpacts(s) {
+  const lq = Q?.[s.Symbol];
+  const chg = (lq && lq.chg_pct != null) ? Number(lq.chg_pct) : Number(s.Chg_Pct || 0);
+  const list = Array.isArray(s.Index_Impacts) ? s.Index_Impacts : [];
+  return list.map(m => {
+    const wt = Number(m.wt || 0);
+    const imp = +((wt / 100) * chg).toFixed(3);
+    return { ...m, wt, chg, imp };
+  });
+}
+
+function apexImpactMetric(s, filterIdx) {
+  const imps = computeLiveApexImpacts(s);
+  if (filterIdx && filterIdx !== "ALL") {
+    const hit = imps.find(m => m.idx === filterIdx);
+    return hit ? hit.imp : 0;
+  }
+  return imps.reduce((acc, m) => acc + m.imp, 0);
+}
+
+function buildApexImpactHtml(s, keySlug, filterIdx) {
+  const imps = computeLiveApexImpacts(s);
+  if (!imps.length) return `<span class="ts-col">—</span>`;
+  const ordered = [...imps].sort((a, b) => {
+    if (filterIdx && filterIdx !== "ALL") {
+      if (a.idx === filterIdx) return -1;
+      if (b.idx === filterIdx) return 1;
+    }
+    return Math.abs(b.imp) - Math.abs(a.imp);
+  });
+  const top3 = ordered.slice(0, 3);
+  const more = ordered.length - top3.length;
+  const pills = top3.map(m => {
+    const cls = m.imp > 0 ? "pull" : (m.imp < 0 ? "drag" : "");
+    const sg = m.imp >= 0 ? "+" : "";
+    return `<span class="ap-imp-pill ${cls}" title="${escHtml(m.idx)}: ~Wt ${m.wt.toFixed(1)}% × ${m.chg>=0?"+":""}${m.chg.toFixed(2)}% = ${sg}${m.imp.toFixed(2)}% (${m.imp>=0?"Pull":"Drag"})" onclick="event.stopPropagation();toggleApexBreakdown('${keySlug}')">${escHtml(m.short)} ${sg}${m.imp.toFixed(2)}%</span>`;
+  }).join("") + (more > 0 ? `<span class="ap-imp-pill" onclick="event.stopPropagation();toggleApexBreakdown('${keySlug}')" title="Tap to see all ${ordered.length} indices">+${more}</span>` : "");
+
+  const isOpen = _apOpenBreakdowns.has(keySlug);
+  const totImp = ordered.reduce((a, b) => a + b.imp, 0);
+  const rowsHtml = ordered.map(m => {
+    const c = m.imp > 0 ? "up" : (m.imp < 0 ? "dn" : "fl");
+    return `<div class="ap-bd-row"><span><b>${escHtml(m.idx)}</b> <span class="ts-col">(~${m.wt.toFixed(1)}%)</span></span><span class="${c}"><b>${m.imp >= 0 ? "▲ +" : "▼ "}${m.imp.toFixed(3)}%</b></span></div>`;
+  }).join("");
+  const panel = `<div id="apbd_${keySlug}" class="ap-bd-panel ${isOpen ? "open" : ""}">
+    <div style="font-weight:800;color:var(--cyan);margin-bottom:4px;display:flex;justify-content:space-between"><span>📊 ${escHtml(s.Symbol)} Multi-Index Impact</span><span class="${totImp>=0?"up":"dn"}">${totImp>=0?"Pull":"Drag"} ${totImp>=0?"+":""}${totImp.toFixed(2)}%</span></div>
+    ${rowsHtml}
+    <div style="font-size:.59rem;color:var(--muted);margin-top:4px">Live Chg: ${ordered[0].chg >= 0 ? "+" : ""}${ordered[0].chg.toFixed(2)}% • ~Snapshot weightage guide</div>
+  </div>`;
+  return `<div class="ap-imp-wrap" onmouseenter="document.getElementById('apbd_${keySlug}')?.classList.add('open')" onmouseleave="if(!_apOpenBreakdowns.has('${keySlug}'))document.getElementById('apbd_${keySlug}')?.classList.remove('open')">${pills}</div>${panel}`;
+}
+
+function populateApexIndexDropdown() {
+  const sel = document.getElementById("apIdxFilter");
+  if (!sel || sel.options.length > 2) return;
+  const opts = [`<option value="ALL">🌐 All 22 Indices</option>`];
+  opts.push(`<optgroup label="Major 5 Indices">`);
+  APEX_22_INDEX_LIST.slice(0, 5).forEach(n => opts.push(`<option value="${escHtml(n)}">🏛️ ${escHtml(n)}</option>`));
+  opts.push(`</optgroup><optgroup label="17 Sector Indices">`);
+  APEX_22_INDEX_LIST.slice(5).forEach(n => opts.push(`<option value="${escHtml(n)}">🔥 ${escHtml(n)}</option>`));
+  opts.push(`</optgroup>`);
+  sel.innerHTML = opts.join("");
+}
+
+function renderApexPulse() {
+  const showAp = curMarket !== "MCX";
+  ["snApexBtn", "mobApexBtn", "wtApexBtn"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = showAp ? "" : "none";
+  });
+  if (!P || !C || !showAp) return;
+  populateApexIndexDropdown();
+
+  const rawAll = Array.isArray(P.apex_pulse_signals) ? P.apex_pulse_signals : [];
+  const meta = P.apex_pulse_meta || {};
+  const cutTxt = meta.cutoff_ist || C.apex_cutoff_ist || "12:00";
+  const sqTxt  = meta.squareoff_ist || C.apex_squareoff_ist || "15:15";
+  const atrM   = meta.atr_mult ?? C.apex_atr_mult ?? 1.2;
+  const watching = Array.isArray(meta.watching) ? meta.watching : [];
+
+  const buyCnt = rawAll.filter(x => x.Side === "BUY").length;
+  const sellCnt = rawAll.length - buyCnt;
+  if (window.cApex) cApex.textContent = `${rawAll.length}`;
+  if (window.mcApex) mcApex.textContent = `${rawAll.length}`;
+  if (window.wcApex) wcApex.textContent = `${rawAll.length}`;
+  if (window.apKpiUni) apKpiUni.textContent = `${meta.unique_stocks_count || 86} Stocks`;
+  if (window.apKpiUniSub) apKpiUniSub.textContent = `${meta.indices_count || 22} Indices × Top 5 (De-Duplicated)`;
+  if (window.apKpiSig) apKpiSig.textContent = `${rawAll.length} Today`;
+  if (window.apKpiSigSub) apKpiSigSub.textContent = `${buyCnt} BUY • ${sellCnt} SELL • Max 1/Stock`;
+  if (window.apKpiTime) apKpiTime.textContent = `${cutTxt} / ${sqTxt}`;
+  if (window.apKpiAtr) apKpiAtr.textContent = `1:2 TP1 • 1:1 BE + ATR(5) × ${atrM}`;
+  if (window.apKpiWatch) apKpiWatch.textContent = `${watching.length}`;
+
+  const q = (document.getElementById("qApex")?.value || "").trim().toUpperCase();
+  const fIdx = document.getElementById("apIdxFilter")?.value || "ALL";
+  const fSide = document.getElementById("apSideFilter")?.value || "ALL";
+  const sMode = document.getElementById("apSortMode")?.value || "latest";
+
+  let list = rawAll.filter(s => {
+    if (fSide !== "ALL" && String(s.Side || "").toUpperCase() !== fSide) return false;
+    if (fIdx !== "ALL" && !(Array.isArray(s.Index_Impacts) && s.Index_Impacts.some(m => m.idx === fIdx))) return false;
+    if (q) {
+      const idxHit = (s.Index_Impacts || []).some(m => String(m.idx || "").toUpperCase().includes(q) || String(m.short || "").toUpperCase().includes(q));
+      if (!String(s.Symbol || "").toUpperCase().includes(q) && !String(s.Sector || "").toUpperCase().includes(q) && !idxHit) return false;
+    }
+    return true;
+  });
+
+  list = [...list].sort((a, b) => {
+    if (sMode === "pull") return apexImpactMetric(b, fIdx) - apexImpactMetric(a, fIdx);
+    if (sMode === "drag") return apexImpactMetric(a, fIdx) - apexImpactMetric(b, fIdx);
+    if (sMode === "rvol") return Number(b.R_Factor || 0) - Number(a.R_Factor || 0);
+    if (sMode === "maxmv") return Number(b.Max_Move_Pts || 0) - Number(a.Max_Move_Pts || 0);
+    return Number(b.Created_TS || 0) - Number(a.Created_TS || 0);
+  });
+
+  sigShareBuckets.apex = list;
+  sigShareBuckets.apexCard = [];
+
+  const apStrip = document.getElementById("apPnlStrip");
+  if (apStrip) {
+    const showP = canShowUserPnl();
+    apStrip.style.display = showP ? "block" : "none";
+    if (showP) {
+      syncUserPnlControls();
+      renderPnlStripHtml("apPnlGrid", "apPnlNote", "apPnlTitle", "💰 Today's Apex Pulse P&amp;L", list, ` <span class="pill" style="padding:1px 6px;font-size:.6rem">ATR(5) × ${atrM}</span>`);
+    }
+  }
+
+  const cardsEl = document.getElementById("apCards");
+  if (cardsEl) {
+    cardsEl.innerHTML = list.map((s, idx) => {
+      const shKey = regShareSig("apexCard", s);
+      const lq = Q[s.Symbol], isBuy = s.Side === "BUY";
+      const ep = Number(s.Entry_Price_5EMA || s.Signal_Price || s.LTP || 0);
+      const liveP = lq ? +lq.ltp : Number(s.LTP || 0);
+      const tp3V = s.TP3 || calcTp3Val(s.TP1, s.TP2) || "";
+      const mvInf = liveMaxMoveInfo(s, ep, liveP);
+      const bk = getBookedReasonInfo(s);
+      const kSlug = `c_${idx}_${String(s.Symbol||"").replace(/[^A-Za-z0-9]/g,"")}`;
+      return `<div class="sig-card ${isBuy ? "buy" : "sell"}">
+        <div class="sig-card-hd">
+          <span>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','STOCK','5')"><b>${escHtml(s.Symbol)}↗</b></span></span>
+          <span>
+            <button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Calculator">🧮</button>
+            <button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Broker">🚀</button>
+            <button class="img-btn" onclick="openSigShare('apexCard',${shKey})" title="Share Image">🖼️</button>
+            <span class="tag ${isBuy ? "buy" : "sell"}">${s.Side}</span>
+          </span>
+        </div>
+        <div class="sig-card-tm">
+          <span>Sig: <b>${escHtml(shortClockTxt(s.Signal_Time_IST||s.Timestamp_IST)||"—")}</b>${s.Entry_Time_IST ? ` → Ent: <b style="color:var(--cyan)">${escHtml(shortClockTxt(s.Entry_Time_IST))}</b>` : ""}${s.Exit_Time_IST ? ` → Exit: <b>${escHtml(shortClockTxt(s.Exit_Time_IST))}</b>` : ""}</span>
+          <span>RVOL <b class="rvhot">${s.R_Factor || "—"}x</b>${getDisplayHoldTxt(s) ? ` <span class="tm-hold">⏱ ${escHtml(getDisplayHoldTxt(s))}</span>` : ""}</span>
+        </div>
+        <div style="margin-bottom:6px">${buildApexImpactHtml(s, kSlug, fIdx)}</div>
+        <div class="sig-card-grid">
+          <div><span>Entry / Red H-L</span><b>${ep || "—"}</b><span style="font-size:.58rem">${s.Ref_Red_Low || "—"}–${s.Ref_Red_High || "—"}</span></div>
+          <div><span>SL / ATR5 TSL</span><b>${slTrailHtml(s, ep)}</b><span style="font-size:.58rem">ATR5: ${s.ATR5 || "—"}</span></div>
+          <div><span>TP 1 / 2 / 3</span><b style="font-size:.66rem">${s.TP1||"—"} / ${s.TP2||"—"} / ${tp3V||"—"}</b></div>
+          <div><span>Live LTP</span><b>${liveP > 0 ? "₹" + liveP.toFixed(2) : "—"}</b></div>
+          <div><span>Max / Peak</span>${maxMoveCellHtml(s, ep, liveP)}</div>
+          <div><span>Status</span>${stBadge(s.Entry_Status)}<span class="bk-lbl ${bk.cls}" style="display:table;margin-top:3px">${escHtml(bk.lbl)}</span></div>
+        </div>
+        ${mobileCardPnlHtml(s, ep, liveP)}
+        ${tradeProgBar(s.Side, ep, s.Initial_SL||s.SL, s.TP1, s.TP2, liveP, s.Entry_Status, tp3V, s.Trade_Open, mvInf.best, s.SL)}
+      </div>`;
+    }).join("") || `<div style="text-align:center;color:var(--muted);padding:16px">No Apex Pulse breakout signals yet (09:20+ First Red 5M Candle • Cutoff ${escHtml(cutTxt)} IST).</div>`;
+  }
+
+  const tbody = document.getElementById("bApex");
+  if (tbody) {
+    tbody.innerHTML = list.map((s, idx) => {
+      const lq = Q[s.Symbol], ep = Number(s.Entry_Price_5EMA || s.Signal_Price || s.LTP || 0);
+      const liveP = lq ? +lq.ltp : Number(s.LTP || 0);
+      const tp3V = s.TP3 || calcTp3Val(s.TP1, s.TP2) || "";
+      const mvInf = liveMaxMoveInfo(s, ep, liveP);
+      const bk = getBookedReasonInfo(s);
+      const kSlug = `t_${idx}_${String(s.Symbol||"").replace(/[^A-Za-z0-9]/g,"")}`;
+      return `<tr>
+        <td>${timeStackHtml(s, false, "5M")}</td>
+        <td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','STOCK','5')"><b>${escHtml(s.Symbol)}↗</b></span><br/><span class="ts-col">${escHtml(s.Sector || "")}</span></td>
+        <td>${buildApexImpactHtml(s, kSlug, fIdx)}</td>
+        <td><span class="tag ${s.Side === "BUY" ? "buy" : "sell"}">${s.Side}</span></td>
+        <td style="font-size:.71rem"><div>H: <b>${s.Ref_Red_High || "—"}</b></div><div>L: <b>${s.Ref_Red_Low || "—"}</b></div><div class="ts-col">${escHtml(s.Ref_Red_Time_IST || "")} (${s.Ref_Red_Range_Pct || "—"}%)</div></td>
+        <td><b>${ep || "—"}</b></td>
+        <td>${slTrailHtml(s, ep)}<div class="ts-col">ATR5: ${s.ATR5 || "—"}</div></td>
+        <td>${stBadge(s.Entry_Status)}<span class="bk-lbl ${bk.cls}" style="display:table;margin-top:2px">${escHtml(bk.lbl)}</span></td>
+        <td><b>${liveP > 0 ? liveP.toFixed(2) : "—"}</b></td>
+        <td>${liveOrBookedCellHtml(s, ep, liveP, tp3V, mvInf.best)}</td>
+        <td>${maxMoveCellHtml(s, ep, liveP)}</td>
+        <td class="rvhot">${s.R_Factor ? s.R_Factor + "x" : "—"}</td>
+        <td>${tpCellHtml(s.TP1, ep, s.Side, mvInf.best, mvInf.peakTp, 1)}</td>
+        <td style="font-size:.71rem">${tpCellHtml(s.TP2, ep, s.Side, mvInf.best, mvInf.peakTp, 2)}<div style="margin-top:2px">${tpCellHtml(tp3V, ep, s.Side, mvInf.best, mvInf.peakTp, 3)}</div></td>
+        <td><span class="act-btns">
+          <button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Calculator">🧮</button>
+          <button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Broker">🚀</button>
+          <button class="img-btn" onclick="openSigShare('apex',${idx})" title="Share Signal as Image">🖼️</button>
+        </span></td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="15" style="text-align:center;padding:18px;color:var(--muted)">No Apex Pulse breakout signals yet (09:20+ First Red 5M Candle • Cutoff ${escHtml(cutTxt)} IST).</td></tr>`;
+  }
+
+  const wWrap = document.getElementById("apWatchWrap"), wGrid = document.getElementById("apWatchGrid");
+  if (wWrap && wGrid) {
+    const wFilt = watching.filter(w => fIdx === "ALL" || (w.Index_Impacts || []).some(m => m.idx === fIdx));
+    if (wFilt.length) {
+      wWrap.style.display = "block";
+      wGrid.style.display = apWatchVisible ? "grid" : "none";
+      wGrid.innerHTML = wFilt.slice(0, 12).map((w, wi) => {
+        const lq = Q[w.Symbol], lp = lq ? +lq.ltp : Number(w.LTP || 0);
+        const ch = (lq && lq.chg_pct != null) ? +lq.chg_pct : Number(w.Chg_Pct || 0);
+        const kW = `w_${wi}_${String(w.Symbol||"").replace(/[^A-Za-z0-9]/g,"")}`;
+        return `<div class="ap-watch-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span>${starBtnHtml(w.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(w.Symbol)}','STOCK','5')"><b>${escHtml(w.Symbol)}↗</b></span></span>
+            <span class="${ch>=0?"up":"dn"}" style="font-weight:800">₹${lp.toFixed(2)} (${ch>=0?"+":""}${ch.toFixed(2)}%)</span>
+          </div>
+          <div style="margin:4px 0;color:var(--muted);font-size:.66rem">Red ${escHtml(w.Ref_Red_Time_IST||"")} • Buy &gt; <b class="up">${w.Ref_Red_High}</b> • Sell &lt; <b class="dn">${w.Ref_Red_Low}</b> • RV <b class="rvhot">${w.R_Factor||"—"}x</b></div>
+          ${buildApexImpactHtml(w, kW, fIdx)}
+        </div>`;
+      }).join("");
+    } else {
+      wWrap.style.display = "none";
+    }
+  }
+}
+
+function expApexCsv() {
+  dlCsv(`mf_apex_pulse_${getTodayDispIst()}.csv`, sigShareBuckets.apex || []);
 }
 
 function renderSwing() {
@@ -9773,10 +10234,23 @@ async function testAdminTg() {
   } finally { btnTestAdmTg.disabled = false; }
 }
 async function saveGlobalConfig() {
+  const _apCut = (window.gApexCutoff?.value || "12:00").trim();
+  const _apSq  = (window.gApexSqOff?.value || "15:15").trim();
+  const _nseCl = (gNseC?.value || "15:30").trim();
+  const _apMinP = Number(window.gApexMinPct?.value ?? 0.15);
+  const _apMaxP = Number(window.gApexMaxPct?.value ?? 1.5);
+  if (!/^\d{2}:\d{2}$/.test(_apCut) || !/^\d{2}:\d{2}$/.test(_apSq) || !(_apCut < _apSq && _apSq <= _nseCl)) {
+    toastMsg(`⚠️ Invalid Apex Pulse Times: Cutoff (${_apCut}) must be < Square-Off (${_apSq}) ≤ NSE Close (${_nseCl})`, 5200);
+    return;
+  }
+  if (!(_apMinP > 0 && _apMinP < _apMaxP)) {
+    toastMsg(`⚠️ Invalid Apex Pulse Candle Range: Min % (${_apMinP}) must be < Max % (${_apMaxP})`, 4800);
+    return;
+  }
   const config = {
     sentiment_mode:gSent.value, top_sectors:+gTopN.value, min_adx:Math.max(0, Number(gAdx?.value ?? 20)), min_rvol:Math.max(0, Number(gRvol?.value ?? 1.5)), risk_per_trade:Math.max(100,+(window.gRiskRs?.value)||1000),
     nse_tp1_rr:+gNseTp1.value||2, nse_early_be_rr:+gNseBe.value||0, mcx_tp1_rr:+gMcxTp1.value||1.5, mcx_early_be_rr:+gMcxBe.value||0,
-    data_source_pref:gDataSrc.value, geo_mode:window.gGeoMode?.value||"GPS_IP", nse_open:gNseO.value, nse_close:gNseC.value, nse_no_new_entry:window.gNseCutoff?.value||"14:45", nse_square_off:window.gNseSqOff?.value||"15:15", mcx_open:gMcxO.value, mcx_close:gMcxC.value, mcx_no_new_entry:window.gMcxCutoff?.value||"23:00", mcx_square_off:window.gMcxSqOff?.value||"23:25", tv_layout:gTvLay.value.trim(),
+    data_source_pref:gDataSrc.value, geo_mode:window.gGeoMode?.value||"GPS_IP", nse_open:gNseO.value, nse_close:gNseC.value, nse_no_new_entry:window.gNseCutoff?.value||"14:45", nse_square_off:window.gNseSqOff?.value||"15:15", apex_cutoff_ist:_apCut, apex_squareoff_ist:_apSq, apex_atr_mult:Math.max(0.5,Math.min(4.0,Number(window.gApexAtrMult?.value??1.2)||1.2)), apex_min_candle_pct:_apMinP, apex_max_candle_pct:_apMaxP, apex_min_rvol:Math.max(0,Math.min(5.0,Number(window.gApexMinRvol?.value??1.2))), mcx_open:gMcxO.value, mcx_close:gMcxC.value, mcx_no_new_entry:window.gMcxCutoff?.value||"23:00", mcx_square_off:window.gMcxSqOff?.value||"23:25", tv_layout:gTvLay.value.trim(),
     link_sectors:gLinkSec.checked, live_5s_default:gLive5s.checked, default_audio_alert:gAudio.checked, send_headsup_alerts:gHeadsUp.checked, send_status_alerts:gStAlert.checked, send_eod_summary:gEodSum.checked, show_user_pnl:window.gShowUserPnl ? gShowUserPnl.checked : true, show_login_stats:window.gShowLoginStats ? gShowLoginStats.checked : true, referral_enabled:window.gRefEn ? gRefEn.checked : true, referral_bonus_days:Math.min(60,Math.max(1,+(window.gRefDays?.value)||5)), pat_expiry_date:(window.gPatExp?.value||"").trim(), event_alert_text:(window.gEventTxt?.value||"").trim(), special_trading_date:(window.gSpecialDt?.value||"").trim(), special_trading_label:(window.gSpecialLbl?.value||"").trim(), downtime_alert_enabled:window.gDowntimeEn ? gDowntimeEn.checked : true,
     notice_enabled:gNotEn.checked, notice_type:gNotType.value, notice_text:gNotTxt.value.trim(),
     strategies:adminStrats, signup_enabled:gSignupEn.checked, upi_id:gUpiId.value.trim(), upi_payee_name:gUpiName.value.trim(), support_contact:gSupCon.value.trim(), plans:adminPlans,
@@ -10217,7 +10691,8 @@ function swTab(n, btn) {
   document.querySelector(`.mob-btn[data-tab="${n}"]`)?.classList.add("on");
   document.querySelector(`.wtab[data-tab="${n}"]`)?.classList.add("on");
   updateTabDropdown(n); closeSideNav();
-  if (window.tickerSection) tickerSection.style.display = (n === "sector") ? "block" : "none";
+  if (window.tickerSection) tickerSection.style.display = "block";
+  if (n === "apex") { renderApexPulse(); pollQ(); }
   if (n==="admin" && canAccessAdminTab()) {
     applyRoleUI();
     if (isMasterAdmin()) populateAdminConfigForm(false);
@@ -10233,7 +10708,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r17",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r18",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
