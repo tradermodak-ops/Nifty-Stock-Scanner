@@ -4908,7 +4908,7 @@ function renderTopMovers() {
         <td class="rvhot">${(+x.RVOL).toFixed(2)}x🔥</td>
         <td class="${+x.Net_Flow_Cr >= 0 ? "up" : "dn"}">₹${+x.Net_Flow_Cr >= 0 ? "+" : ""}${(+x.Net_Flow_Cr).toFixed(1)} Cr</td>
         <td>₹${(+x.Turnover_Cr).toFixed(1)} Cr</td>
-        <td class="ts-col">${x._live && lastTickIst !== "--" ? lastTickIst.split(" ").slice(1).join(" ") : (x.Timestamp_IST || "—")}</td>
+        <td class="ts-col">${escHtml((movMinRvol >= 3 && x.First_Seen_3x_IST) ? x.First_Seen_3x_IST : (x.First_Seen_IST || x.Timestamp_IST || "—"))}</td>
         <td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(x.Symbol)}','${x._biasType === "BULL" ? "BUY" : "SELL"}','${x._ltp.toFixed(2)}')">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(x.Symbol)}')" title="Open in Broker">🚀</button></span></td>
       </tr>`;
     }).join("") || `<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:18px">No stocks match RVOL &ge; ${movMinRvol}x${movAlignedOnly ? " (Sector-Aligned)" : ""}. <button class="ib" style="margin-left:8px;padding:4px 9px" onclick="setMovRvol(1.5)">⚡ Try 1.5x+</button> ${movAlignedOnly ? `<button class="ib" style="margin-left:4px;padding:4px 9px" onclick="toggleMovAligned()">Include Contra</button>` : ""}</td></tr>`;
@@ -6388,36 +6388,74 @@ function buildDonutSlicePayload(d) {
   return { items, pullers, draggers };
 }
 
-function renderDonutIntoCanvas(canvasId, chartRefName, driversElId, d) {
+const donutLockState = {
+  drill: { hover: false, lockUntil: 0, entity: "", mode: "", lt: null },
+  modal: { hover: false, lockUntil: 0, entity: "", mode: "", lt: null }
+};
+function bindDonutInteractionLock(cv, key) {
+  if (!cv || cv.dataset.dnLockBound === "1") return;
+  cv.dataset.dnLockBound = "1";
+  const st = donutLockState[key];
+  cv.addEventListener("pointerenter", () => { st.hover = true; });
+  cv.addEventListener("pointerleave", () => { st.hover = false; });
+  cv.addEventListener("touchstart", () => { st.lockUntil = Date.now() + 6000; }, { passive: true });
+  cv.addEventListener("touchend", () => { st.lockUntil = Date.now() + 5000; }, { passive: true });
+  cv.addEventListener("click", () => { st.lockUntil = Date.now() + 5000; });
+}
+function renderDonutIntoCanvas(canvasId, chartRefName, driversElId, d, forceRecreate = false) {
   const cv = document.getElementById(canvasId);
   const drvEl = document.getElementById(driversElId);
   if (!cv) return;
+  const lk = donutLockState[chartRefName] || donutLockState.drill;
+  bindDonutInteractionLock(cv, chartRefName);
+
+  const prev = chartRefName === "drill" ? drillDonutChart : idxMDonutChart;
+  const lt = isLightTheme();
+  const sameView = Boolean(prev && lk.entity === d.idxSym && lk.mode === donutMode && lk.lt === lt);
+
+  // Solution 3: Interaction Lock — never interrupt/reload while hovering or within 5s of mobile touch/tap
+  if (!forceRecreate && sameView && (lk.hover || Date.now() < lk.lockUntil)) {
+    return;
+  }
+
   const { items, pullers, draggers } = buildDonutSlicePayload(d);
   if (drvEl) {
     const pTxt = pullers.map(x => `${escHtml(x.Symbol)} (+${x._impPct.toFixed(2)}%)`).join(", ") || "None";
     const dTxt = draggers.map(x => `${escHtml(x.Symbol)} (${x._impPct.toFixed(2)}%)`).join(", ") || "None";
     drvEl.innerHTML = `<div class="donut-drv-row"><span>🟢 <b>Pullers:</b> ${pTxt}</span></div><div class="donut-drv-row"><span>🔴 <b>Draggers:</b> ${dTxt}</span></div>`;
   }
-  const prev = chartRefName === "drill" ? drillDonutChart : idxMDonutChart;
+
+  // Zero-flicker in-place update when entity, mode & theme are unchanged
+  if (!forceRecreate && sameView && prev) {
+    prev._mfDonut = { d, items, lt };
+    prev.data.labels = items.map(x => x.label);
+    prev.data.datasets[0].data = items.map(x => x.value);
+    prev.data.datasets[0].backgroundColor = items.map(x => x.color);
+    prev.data.datasets[0].borderColor = lt ? "#ffffff" : "#030712";
+    prev.update("none");
+    return;
+  }
+
   if (prev) prev.destroy();
-  const lt = isLightTheme();
   const centerPlugin = {
     id: "donutCenterText_" + canvasId,
     afterDraw(chart) {
       const { ctx, chartArea } = chart;
       if (!chartArea) return;
+      const meta = chart._mfDonut || { d, lt };
+      const dd = meta.d, isLt = meta.lt;
       const cx = (chartArea.left + chartArea.right) / 2, cy = (chartArea.top + chartArea.bottom) / 2;
       ctx.save();
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillStyle = lt ? "#0f172a" : "#f8fafc";
+      ctx.fillStyle = isLt ? "#0f172a" : "#f8fafc";
       ctx.font = "800 12px -apple-system,sans-serif";
-      ctx.fillText(shortSec(d.idxSym).slice(0, 14), cx, cy - 15);
-      ctx.fillStyle = d.idxChg >= 0 ? (lt ? "#059669" : "#00ff9d") : (lt ? "#dc2626" : "#ff4d79");
+      ctx.fillText(shortSec(dd.idxSym).slice(0, 14), cx, cy - 15);
+      ctx.fillStyle = dd.idxChg >= 0 ? (isLt ? "#059669" : "#00ff9d") : (isLt ? "#dc2626" : "#ff4d79");
       ctx.font = "900 14px Orbitron,sans-serif";
-      ctx.fillText(`${d.idxChg >= 0 ? "+" : ""}${Number(d.idxChg || 0).toFixed(2)}%`, cx, cy + 2);
-      ctx.fillStyle = lt ? "#475569" : "#94a3b8";
+      ctx.fillText(`${dd.idxChg >= 0 ? "+" : ""}${Number(dd.idxChg || 0).toFixed(2)}%`, cx, cy + 2);
+      ctx.fillStyle = isLt ? "#475569" : "#94a3b8";
       ctx.font = "700 10px -apple-system,sans-serif";
-      ctx.fillText(`${d.adv}▲ / ${d.dec}▼`, cx, cy + 19);
+      ctx.fillText(`${dd.adv}▲ / ${dd.dec}▼`, cx, cy + 19);
       ctx.restore();
     }
   };
@@ -6428,13 +6466,14 @@ function renderDonutIntoCanvas(canvasId, chartRefName, driversElId, d) {
       datasets: [{ data: items.map(x => x.value), backgroundColor: items.map(x => x.color), borderColor: lt ? "#ffffff" : "#030712", borderWidth: 2, hoverOffset: 6 }]
     },
     options: {
-      responsive: true, maintainAspectRatio: false, cutout: "63%",
+      responsive: true, maintainAspectRatio: false, cutout: "63%", animation: { duration: 280 },
       plugins: {
         legend: { display: false },
         tooltip: {
           callbacks: {
             label: c => {
-              const it = items[c.dataIndex];
+              const list = (c.chart._mfDonut && c.chart._mfDonut.items) || items;
+              const it = list[c.dataIndex];
               if (!it) return "";
               return ` ~Wt ${it.wt.toFixed(1)}% • Chg ${it.chg >= 0 ? "+" : ""}${it.chg.toFixed(2)}% • Imp ${it.imp >= 0 ? "+" : ""}${it.imp.toFixed(2)}%`;
             }
@@ -6444,6 +6483,8 @@ function renderDonutIntoCanvas(canvasId, chartRefName, driversElId, d) {
     },
     plugins: [centerPlugin]
   });
+  ch._mfDonut = { d, items, lt };
+  lk.entity = d.idxSym; lk.mode = donutMode; lk.lt = lt;
   if (chartRefName === "drill") drillDonutChart = ch; else idxMDonutChart = ch;
 }
 
@@ -6453,6 +6494,7 @@ function syncDonutModeButtons() {
 }
 function setDonutMode(m) {
   donutMode = m === "impact" ? "impact" : "weight";
+  donutLockState.drill.lockUntil = 0; donutLockState.modal.lockUntil = 0;
   try { localStorage.setItem("mf_donut_mode24", donutMode); } catch (e) {}
   syncDonutModeButtons();
   if (document.getElementById("idxConstModal")?.classList.contains("open")) renderIdxModal();
@@ -6551,7 +6593,7 @@ function attachLivePrice(x) {
 function renderTopRvol() {
   if (!P || curMarket!=="NSE") return; const q=(qRvol.value||"").toUpperCase();
   const base=(P.top_rvol_movers||[]).filter(x=>!q||String(x.Symbol).includes(q)).map(attachLivePrice);
-  rvBody.innerHTML=sortArr(base,"rv").map(x=>`<tr><td>${starBtnHtml(x.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(x.Symbol)}','STOCK','5')">${escHtml(x.Symbol)}↗</span></td><td>${x.Sector}</td><td><b>₹${x._ltp.toFixed(2)}</b></td><td class="${x._chg>=0?"up":"dn"}"><b>${x._chg>=0?"+":""}${x._chg.toFixed(2)}%</b></td><td class="rvhot">${(+x.RVOL).toFixed(2)}x🔥</td><td>₹${(+x.Turnover_Cr).toFixed(1)} Cr</td><td class="${+x.Net_Flow_Cr>=0?"up":"dn"}">₹${+x.Net_Flow_Cr>=0?"+":""}${(+x.Net_Flow_Cr).toFixed(1)} Cr</td><td class="ts-col">${x._live && lastTickIst!=="--"?lastTickIst.split(" ").slice(1).join(" "):(x.Timestamp_IST||"—")}</td></tr>`).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted)">No movers.</td></tr>`;
+  rvBody.innerHTML=sortArr(base,"rv").map(x=>`<tr><td>${starBtnHtml(x.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(x.Symbol)}','STOCK','5')">${escHtml(x.Symbol)}↗</span></td><td>${x.Sector}</td><td><b>₹${x._ltp.toFixed(2)}</b></td><td class="${x._chg>=0?"up":"dn"}"><b>${x._chg>=0?"+":""}${x._chg.toFixed(2)}%</b></td><td class="rvhot">${(+x.RVOL).toFixed(2)}x🔥</td><td>₹${(+x.Turnover_Cr).toFixed(1)} Cr</td><td class="${+x.Net_Flow_Cr>=0?"up":"dn"}">₹${+x.Net_Flow_Cr>=0?"+":""}${(+x.Net_Flow_Cr).toFixed(1)} Cr</td><td class="ts-col">${escHtml(x.First_Seen_IST || x.Timestamp_IST || "—")}</td></tr>`).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted)">No movers.</td></tr>`;
 }
 function renderDrill() {
   if (!P || curMarket!=="NSE") return;
@@ -6598,7 +6640,7 @@ function renderDrill() {
         <td class="drill-sec-only">—</td>
         <td class="${flCls}">${flTxt}</td>
         <td class="drill-sec-only">—</td>
-        <td class="ts-col">${x._live ? tmNow : (x.Timestamp_IST || "—")}</td>
+        <td class="ts-col">${escHtml(x.First_Seen_IST || x.Timestamp_IST || "—")}</td>
         <td class="drill-idx-only"><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(x.Symbol)}','${x._chg >= 0 ? "BUY" : "SELL"}','${x._ltp > 0 ? x._ltp.toFixed(2) : ""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(x.Symbol)}')" title="Open in Broker">🚀</button></span></td>
       </tr>`;
     }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px">No constituent stocks match filter.</td></tr>`;
@@ -6618,7 +6660,7 @@ function renderDrill() {
 
   const list=(drillMode==="ADV"?stks.filter(x=>+x.Chg_Pct>0):drillMode==="DEC"?stks.filter(x=>+x.Chg_Pct<0):stks.filter(x=>x.Sector===drillSec)).filter(x=>!q||String(x.Symbol).includes(q)).map(attachLivePrice);
   drillTitle.textContent = drillMode==="ADV"?"🟢 Advancing Stocks":drillMode==="DEC"?"🔴 Declining Stocks":`🔍 ${drillSec||"Sector"} — Constituents`;
-  drillBody.innerHTML=sortArr(list,"dr").map(x=>`<tr><td>${starBtnHtml(x.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(x.Symbol)}','STOCK','5')">${escHtml(x.Symbol)}↗</span></td><td class="drill-sec-only">${x.Sector}</td><td class="drill-idx-only">—</td><td class="drill-idx-only">—</td><td><b>₹${x._ltp.toFixed(2)}</b></td><td class="${x._chg>=0?"up":"dn"}"><b>${x._chg>=0?"+":""}${x._chg.toFixed(2)}%</b></td><td>${(+x.RVOL)>=1.5?`<span class="rvhot">${(+x.RVOL).toFixed(2)}x🔥</span>`:(+x.RVOL).toFixed(2)+"x"}</td><td class="drill-sec-only">₹${(+x.Turnover_Cr).toFixed(1)} Cr</td><td class="${+x.Net_Flow_Cr>=0?"up":"dn"}">₹${+x.Net_Flow_Cr>=0?"+":""}${(+x.Net_Flow_Cr).toFixed(1)} Cr</td><td class="drill-sec-only">${(+x.Volume).toLocaleString("en-IN")}</td><td class="ts-col">${x._live && lastTickIst!=="--"?lastTickIst.split(" ").slice(1).join(" "):(x.Timestamp_IST||"—")}</td><td class="drill-idx-only">—</td></tr>`).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px">No stocks.</td></tr>`;
+  drillBody.innerHTML=sortArr(list,"dr").map(x=>`<tr><td>${starBtnHtml(x.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(x.Symbol)}','STOCK','5')">${escHtml(x.Symbol)}↗</span></td><td class="drill-sec-only">${x.Sector}</td><td class="drill-idx-only">—</td><td class="drill-idx-only">—</td><td><b>₹${x._ltp.toFixed(2)}</b></td><td class="${x._chg>=0?"up":"dn"}"><b>${x._chg>=0?"+":""}${x._chg.toFixed(2)}%</b></td><td>${(+x.RVOL)>=1.5?`<span class="rvhot">${(+x.RVOL).toFixed(2)}x🔥</span>`:(+x.RVOL).toFixed(2)+"x"}</td><td class="drill-sec-only">₹${(+x.Turnover_Cr).toFixed(1)} Cr</td><td class="${+x.Net_Flow_Cr>=0?"up":"dn"}">₹${+x.Net_Flow_Cr>=0?"+":""}${(+x.Net_Flow_Cr).toFixed(1)} Cr</td><td class="drill-sec-only">${(+x.Volume).toLocaleString("en-IN")}</td><td class="ts-col">${escHtml(x.First_Seen_IST || x.Timestamp_IST || "—")}</td><td class="drill-idx-only">—</td></tr>`).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px">No stocks.</td></tr>`;
 }
 
 // --- OPTION CHAIN (3-LAYER S/R MINI CARDS + FULL 3-LAYER BARS + DELTA/IV) ---
@@ -7665,7 +7707,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r6",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r7",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
