@@ -77,6 +77,7 @@ AUDIT_LOG_FILE         = "audit_log.json"
 SUPPORT_FILE           = "support_tickets.json"
 MANAGERS_FILE          = "portal_managers.json"
 SENTIMENT_HISTORY_FILE = "sentiment_history.json"
+SECTOR_MAP_DYNAMIC_FILE = "sector_map_dynamic.json"
 
 JOURNAL_COLUMNS = [
     "Signal_ID","Date_IST","Candle_Time_IST","Logged_At_IST","Timeframe","Type","Sector","Symbol","Side",
@@ -236,6 +237,227 @@ LEGACY_SYMBOL_SECTORS = {
 
 STOCK_TO_SECTOR = {sym: sec for sec, syms in SECTOR_STOCKS.items() for sym in syms}
 STOCK_TO_SECTOR.update(LEGACY_SYMBOL_SECTORS)
+VALID_SECTORS = list(SECTOR_STOCKS.keys())
+STATIC_STOCK_TO_SECTOR = dict(STOCK_TO_SECTOR)
+
+SECTOR_KEYWORD_RULES = [
+    ("PSU Bank", ["state bank", "bank of baroda", "punjab national", "canara bank", "union bank", "indian bank", "bank of india", "bank of maharashtra", "indian overseas", "uco bank", "central bank of india", "punjab & sind"]),
+    ("Private Bank", ["bank", "small finance"]),
+    ("Financial Services", ["finance", "finserv", "capital", "insurance", "life", "amc", "asset management", "housing", "securities", "broking", "exchange", "depository", "credit", "microfinance", "holding", "invest", "wealth", "fintech", "payment", "rating", "reinsur", "general insur", "mutual fund"]),
+    ("IT", ["software", "infotech", "technologies", "tech", "systems", "digital", "it services", "data", "cloud", "cyber", "analytics", "semiconductor", "computer", "consultancy"]),
+    ("Pharma & Health", ["pharma", "health", "hospital", "diagnostic", "labs", "laborator", "med", "bio", "drug", "lifesciences", "life sciences", "healthcare", "clinic", "therapeut", "surgical"]),
+    ("Auto", ["motor", "auto", "tyre", "tire", "wheels", "tractor", "scooter", "electric vehicle", "mobility", "forging", "axle", "battery", "batteries", "gear", "bearing", "ancillar", "component"]),
+    ("Metal & Mining", ["steel", "aluminium", "aluminum", "copper", "zinc", "metal", "mining", "mineral", "coal", "iron", "ore", "alloy", "smelt", "tubes", "pipes", "sponge", "ferro"]),
+    ("Oil & Gas", ["petro", "oil", "gas", "refiner", "lubricant", "hydrocarbon", "lng", "cng", "pipeline"]),
+    ("Energy & Power", ["power", "energy", "solar", "wind", "renewable", "grid", "ntpc", "nhpc", "hydro", "green energy", "electric", "utility", "utilities"]),
+    ("Cement", ["cement", "clinker", "concrete", "refractor"]),
+    ("Telecom", ["telecom", "airtel", "tower", "communication", "broadband", "wireless", "5g", "optic", "fiber"]),
+    ("Realty", ["realty", "real estate", "propert", "developer", "housing", "estate", "reit", "buildtech", "dlf", "lodha", "brigade", "sobha", "prestige"]),
+    ("Chemicals", ["chem", "fertiliz", "agro", "pesticide", "fluor", "alkali", "acid", "resin", "polymer", "pigment", "dye", "specialty", "crop", "carbon black", "soda ash", "urea"]),
+    ("FMCG", ["consumer", "foods", "food", "beverag", "brewer", "distiller", "spirit", "dairy", "sugar", "edible", "personal care", "tobacco", "tea", "coffee", "biscuit", "noodle", "agro food", "fmcg", "soap", "detergent", "beauty", "cosmetic"]),
+    ("Consumer Durables", ["paint", "jewel", "gold", "watch", "eyewear", "appliance", "cooling", "air condition", "fan", "light", "electrical", "cable", "wire", "footwear", "shoe", "luggage", "plywood", "tile", "ceramic", "sanitary", "electronic", "ems", "kitchen", "mattress"]),
+    ("Consumer & Retail", ["retail", "mart", "hotel", "resort", "aviation", "airline", "travel", "tourism", "restaurant", "qsr", "pizza", "burger", "media", "entertain", "cinema", "music", "fashion", "apparel", "textile", "garment", "ecommerce", "e-commerce", "delivery", "swiggy", "zomato", "eternal", "nykaa", "matrimony"]),
+    ("Infra & Capital Goods", ["infra", "engineering", "construct", "defence", "defense", "aerospace", "shipyard", "ship", "port", "logistics", "rail", "turbine", "transformer", "switchgear", "pump", "compressor", "machinery", "industrial", "capital goods", "heavy", "epc", "highway", "road", "airport", "container", "courier"]),
+]
+
+def _extract_isin_from_ikey(ikey):
+    s = str(ikey or "").strip().upper()
+    if "|" in s:
+        cand = s.split("|", 1)[1].strip()
+        if cand.startswith("INE") and len(cand) >= 10:
+            return cand
+    return ""
+
+def _classify_by_keywords(text):
+    low = str(text or "").lower()
+    if not low:
+        return None
+    for sec, kws in SECTOR_KEYWORD_RULES:
+        for kw in kws:
+            if kw in low:
+                return sec
+    return None
+
+def _classify_batch_gemini(items_list):
+    """Single batched Gemini Flash call for newly listed unmapped NSE F&O stocks."""
+    gem_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not gem_key or not items_list:
+        return {}
+    lines = [f"- {sym}: {name or sym}" for sym, name in items_list[:40]]
+    prompt = (
+        "Classify each Indian NSE stock into EXACTLY ONE sector from this allowed list:\n"
+        + json.dumps(VALID_SECTORS)
+        + "\n\nStocks to classify:\n"
+        + "\n".join(lines)
+        + "\n\nReturn ONLY a raw valid JSON object mapping SYMBOL -> exact sector name from the allowed list. "
+        'No markdown, no explanation. Example: {"INFY": "IT"}'
+    )
+    valid_set = set(VALID_SECTORS)
+    for model in ("gemini-2.5-flash", "gemini-2.0-flash"):
+        try:
+            r = SESSION.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                headers={"Content-Type": "application/json", "x-goog-api-key": gem_key},
+                json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.0, "maxOutputTokens": 1024}},
+                timeout=18,
+            )
+            if r.status_code != 200:
+                continue
+            j = r.json()
+            parts = (((j.get("candidates") or [{}])[0].get("content") or {}).get("parts") or [])
+            raw_txt = "".join(p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought")).strip()
+            m = re.search(r"\{[\s\S]*\}", raw_txt)
+            if not m:
+                continue
+            parsed = json.loads(m.group(0))
+            if isinstance(parsed, dict):
+                out = {}
+                for k, v in parsed.items():
+                    ku = str(k).strip().upper()
+                    vs = str(v).strip()
+                    if vs in valid_set:
+                        out[ku] = vs
+                if out:
+                    return out
+        except Exception:
+            continue
+    return {}
+
+def _classify_yahoo_fallback(sym, company_name=""):
+    """Fallback classifier via Yahoo Finance search + keyword rules."""
+    url = f"https://query1.finance.yahoo.com/v1/finance/search?q={requests.utils.quote(sym + '.NS', safe='')}&quotesCount=3&newsCount=0"
+    j, _ = http_get_json(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10, retries=1)
+    if j and isinstance(j.get("quotes"), list):
+        for q in j["quotes"]:
+            if not isinstance(q, dict):
+                continue
+            qsym = str(q.get("symbol") or "").upper()
+            if qsym in (f"{sym}.NS", f"{sym}.BO", sym):
+                blob = " ".join(str(q.get(k) or "") for k in ("sectorDisp", "sector", "industryDisp", "industry", "longname", "shortname"))
+                sec = _classify_by_keywords(blob)
+                if sec:
+                    return sec, "AUTO_YAHOO"
+    sec_kw = _classify_by_keywords(f"{sym} {company_name}")
+    if sec_kw:
+        return sec_kw, "AUTO_KEYWORD"
+    return None, ""
+
+def load_and_sync_dynamic_sector_map(fno_symbols, nse_eq, nse_eq_meta, health=None):
+    """3-Tier Auto-Mapping: 1) Admin Locked Override -> 2) ISIN Rename Match -> 3) Gemini Batch + Yahoo/Keyword Fallback."""
+    dyn = safe_load_json(SECTOR_MAP_DYNAMIC_FILE, {})
+    if not isinstance(dyn, dict):
+        dyn = {}
+    symbols_map = dyn.get("symbols") if isinstance(dyn.get("symbols"), dict) else {}
+    isin_map = dyn.get("isin_map") if isinstance(dyn.get("isin_map"), dict) else {}
+    valid_set = set(VALID_SECTORS)
+    ts_lbl = fmt_ist_short()
+    dirty = False
+
+    # Build clean effective map starting from static dictionary
+    STOCK_TO_SECTOR.clear()
+    STOCK_TO_SECTOR.update(STATIC_STOCK_TO_SECTOR)
+
+    # Apply saved dynamic entries (locked Admin overrides always win; unlocked entries fill missing)
+    for sym_k, rec in list(symbols_map.items()):
+        if not isinstance(rec, dict):
+            continue
+        su = str(sym_k).strip().upper()
+        sec = str(rec.get("sector") or "").strip()
+        if sec not in valid_set:
+            continue
+        if rec.get("locked") is True or su not in STOCK_TO_SECTOR:
+            STOCK_TO_SECTOR[su] = sec
+        rec_isin = str(rec.get("isin") or "").strip().upper()
+        if rec_isin and isin_map.get(rec_isin) != sec:
+            isin_map[rec_isin] = sec
+            dirty = True
+
+    # Seed ISIN map for all currently known F&O symbols so future symbol renames auto-resolve in 0ms
+    for sym in sorted(fno_symbols):
+        sec = STOCK_TO_SECTOR.get(sym)
+        if not sec or sec not in valid_set:
+            continue
+        meta = (nse_eq_meta or {}).get(sym) or {}
+        isin = str(meta.get("isin") or "").strip().upper() or _extract_isin_from_ikey((nse_eq or {}).get(sym, ""))
+        if isin and isin_map.get(isin) != sec:
+            isin_map[isin] = sec
+            dirty = True
+
+    missing = sorted([s for s in fno_symbols if s not in STOCK_TO_SECTOR])
+    newly_mapped = []
+
+    if missing:
+        still_need_ai = []
+        # Tier 1: Instant ISIN match (handles company ticker renames like ZOMATO -> ETERNAL automatically!)
+        for sym in missing:
+            meta = (nse_eq_meta or {}).get(sym) or {}
+            isin = str(meta.get("isin") or "").strip().upper() or _extract_isin_from_ikey((nse_eq or {}).get(sym, ""))
+            cname = str(meta.get("name") or "").strip()
+            if isin and isin in isin_map and isin_map[isin] in valid_set:
+                sec = isin_map[isin]
+                STOCK_TO_SECTOR[sym] = sec
+                symbols_map[sym] = {
+                    "sector": sec, "source": "AUTO_ISIN", "locked": False,
+                    "isin": isin, "company_name": cname, "updated_at_ist": ts_lbl
+                }
+                newly_mapped.append((sym, sec, "AUTO_ISIN"))
+                dirty = True
+            else:
+                still_need_ai.append((sym, cname, isin))
+
+        # Tier 2: Single Batched Gemini Flash call for genuinely new F&O listings
+        if still_need_ai:
+            gem_res = _classify_batch_gemini([(s, cn) for s, cn, _ in still_need_ai])
+            rem_after_gem = []
+            for sym, cname, isin in still_need_ai:
+                sec = gem_res.get(sym)
+                if sec and sec in valid_set:
+                    STOCK_TO_SECTOR[sym] = sec
+                    symbols_map[sym] = {
+                        "sector": sec, "source": "AUTO_GEMINI", "locked": False,
+                        "isin": isin, "company_name": cname, "updated_at_ist": ts_lbl
+                    }
+                    if isin:
+                        isin_map[isin] = sec
+                    newly_mapped.append((sym, sec, "AUTO_GEMINI"))
+                    dirty = True
+                else:
+                    rem_after_gem.append((sym, cname, isin))
+
+            # Tier 3: Yahoo Finance + Company Name Keyword fallback
+            for sym, cname, isin in rem_after_gem:
+                sec, src_lbl = _classify_yahoo_fallback(sym, cname)
+                if sec and sec in valid_set:
+                    STOCK_TO_SECTOR[sym] = sec
+                    symbols_map[sym] = {
+                        "sector": sec, "source": src_lbl, "locked": False,
+                        "isin": isin, "company_name": cname, "updated_at_ist": ts_lbl
+                    }
+                    if isin:
+                        isin_map[isin] = sec
+                    newly_mapped.append((sym, sec, src_lbl))
+                    dirty = True
+
+    if dirty or not os.path.exists(SECTOR_MAP_DYNAMIC_FILE):
+        dyn_out = {
+            "version": VERSION,
+            "updated_at_ist": ts_lbl,
+            "symbols": symbols_map,
+            "isin_map": isin_map,
+        }
+        safe_save_json(SECTOR_MAP_DYNAMIC_FILE, dyn_out)
+
+    if newly_mapped:
+        print(f"[AutoMap] Auto-mapped {len(newly_mapped)} new F&O stock(s): {newly_mapped}")
+        if health is not None:
+            health["auto_mapped_count"] = len(newly_mapped)
+        lines = [f"🧩 *Auto-Mapped New F&O Stocks ({len(newly_mapped)})*", f"🕒 `{ts_lbl}`", ""]
+        for sym, sec, src in newly_mapped[:25]:
+            lines.append(f"• `{esc_md(sym)}` → *{esc_md(sec)}* (`{src}`)")
+        lines.append("\n_You can adjust or lock any stock's sector in 1 click from Admin → Sector Mapping._")
+        send_admin_telegram("\n".join(lines))
+
+    return {"symbols": symbols_map, "count": len(symbols_map), "auto_mapped_now": [x[0] for x in newly_mapped]}
 
 MAJOR_INDICES = {
     "NIFTY 50":       {"ikey": "NSE_INDEX|Nifty 50",          "yf": "^NSEI",                "oc": True},
@@ -658,11 +880,11 @@ def _record_err(health, msg):
 # ==================== UPSTOX MASTER & CANDLE FETCHERS ====================
 def load_upstox_instruments(token, health, force_refresh=False):
     nse_eq, nse_fut, mcx_fut, fno_symbols = {}, {}, {}, set()
-    oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys = {}, {}, {}, {}
+    oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta = {}, {}, {}, {}, {}
     for _sec, _meta in SECTOR_INDEX_DEFAULTS.items():
         sec_idx_keys[_meta["sym"]] = _meta["ikey"]
     if not token:
-        return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys
+        return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta
 
     today_dt = now_ist()
     today_iso = today_dt.strftime("%Y-%m-%d")
@@ -688,6 +910,7 @@ def load_upstox_instruments(token, health, force_refresh=False):
                 cached.get("mcx_opt_underlyings") or {},
                 cached.get("mcx_opt_contracts") or {},
                 cached.get("sec_idx_keys") or sec_idx_keys,
+                cached.get("nse_eq_meta") or {},
             )
 
     if health is not None:
@@ -710,7 +933,7 @@ def load_upstox_instruments(token, health, force_refresh=False):
     bse_list = fetch_gz_json("https://assets.upstox.com/market-quote/instruments/exchange/BSE.json.gz")
     mcx_list = fetch_gz_json("https://assets.upstox.com/market-quote/instruments/exchange/MCX.json.gz")
 
-    eq_map, fut_candidates, raw_fno, idx_exp = {}, {}, set(), {}
+    eq_map, eq_meta_all, fut_candidates, raw_fno, idx_exp = {}, {}, {}, set(), {}
 
     nse_index_rows = []
     for row in nse_list:
@@ -722,6 +945,10 @@ def load_upstox_instruments(token, health, force_refresh=False):
             nse_index_rows.append((str(row.get("name") or tsym or ikey).lower(), str(tsym).lower(), ikey))
         if seg == "NSE_EQ" and itype == "EQ" and tsym and ikey:
             eq_map[tsym] = ikey
+            eq_meta_all[tsym] = {
+                "isin": str(row.get("isin") or "").strip().upper() or _extract_isin_from_ikey(ikey),
+                "name": str(row.get("name") or "").strip(),
+            }
         elif seg == "NSE_FO" and itype == "FUT":
             usym = str(row.get("underlying_symbol", "")).upper().strip()
             exp = int(row.get("expiry") or 0)
@@ -745,6 +972,8 @@ def load_upstox_instruments(token, health, force_refresh=False):
     for sym in raw_fno:
         if sym in eq_map:
             nse_eq[sym] = eq_map[sym]
+            if sym in eq_meta_all:
+                nse_eq_meta[sym] = eq_meta_all[sym]
             fno_symbols.add(sym)
 
     idx_fut_map = {"NIFTY": "NIFTY FUT", "BANKNIFTY": "BANKNIFTY FUT", "FINNIFTY": "FINNIFTY FUT"}
@@ -832,10 +1061,11 @@ def load_upstox_instruments(token, health, force_refresh=False):
             "mcx_opt_underlyings": mcx_opt_underlyings,
             "mcx_opt_contracts": mcx_opt_contracts,
             "sec_idx_keys": sec_idx_keys,
+            "nse_eq_meta": nse_eq_meta,
         }, compact=True)
         print(f"[Cache] Saved {INSTRUMENTS_CACHE_FILE} for {today_iso} ({len(nse_eq)} NSE F&O stocks, {len(sec_idx_keys)} sector indices)")
 
-    return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys
+    return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta
 
 def _candles_to_df(candles):
     if not candles:
@@ -3137,7 +3367,7 @@ def maybe_run_admin_automation(cfg, tok_meta, token):
     if should_backup:
         buf = io.BytesIO()
         backed = []
-        backup_files = [USERS_FILE, MANAGERS_FILE, CONFIG_FILE, JOURNAL_FILE, SIGNUP_REQ_FILE, AUDIT_LOG_FILE, SUPPORT_FILE, EOD_STATE_FILE]
+        backup_files = [USERS_FILE, MANAGERS_FILE, CONFIG_FILE, JOURNAL_FILE, SIGNUP_REQ_FILE, AUDIT_LOG_FILE, SUPPORT_FILE, EOD_STATE_FILE, SECTOR_MAP_DYNAMIC_FILE]
         with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             for bf in backup_files:
                 if os.path.exists(bf):
@@ -3197,9 +3427,10 @@ def main():
                 return
 
     print(f"[MoneyFlow v{VERSION}] Mode={args.mode} | Source={pref} | Token={'ON' if token else 'OFF'} | NSE={nse_active} | MCX={mcx_active} | Force={args.force}")
-    nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys = load_upstox_instruments(token, health, force_refresh=args.force)
+    nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta = load_upstox_instruments(token, health, force_refresh=args.force)
     if not fno_symbols:
         fno_symbols = set(STOCK_TO_SECTOR.keys()) - EXCLUDED_FNO_TOKENS
+    dyn_sector_info = load_and_sync_dynamic_sector_map(fno_symbols, nse_eq, nse_eq_meta, health=health)
 
     oc_targets = []
     if args.force or nse_active or args.mode == "scan_1h_nse" or not prev_portal.get("option_chain_bias"):
@@ -3457,7 +3688,7 @@ def main():
         "moneyflow_history": mf_hist, "sector_flow_history": sec_flow_hist,
         "stock_flows": stock_flows, "top_rvol_movers": top_rvol_movers,
         "rvol_first_seen": rvol_first_seen, "movers3x_first_seen": movers3x_first_seen,
-        "unmapped_others": unmapped_others, "signals_5m": signals_5m, "signals_1h": signals_1h,
+        "unmapped_others": unmapped_others, "dynamic_sector_map": dyn_sector_info.get("symbols") or {}, "signals_5m": signals_5m, "signals_1h": signals_1h,
         "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "sector_index_map": sector_index_map, "holiday_info": hol_info,
         "mcx_ticker_symbols": [d for d, _ in MCX_TARGETS], "mcx_history": mcx_history,
         "ai_brain": ai_brain,
