@@ -384,6 +384,11 @@
     .unmap-bar{margin-bottom:12px;padding:9px 12px;border-radius:11px;font-size:.76rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
     .unmap-bar.ok{background:rgba(0,255,157,.1);border:1px solid rgba(0,255,157,.35);color:#6ee7b7}
     .unmap-bar.warn{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);color:#fde68a}
+    .unmap-quick-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;width:100%}
+    .unmap-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:9px;background:rgba(2,6,23,.82);border:1px solid rgba(251,191,36,.48);font-size:.73rem}
+    body.light-theme .unmap-bar.ok{background:#ecfdf5;border-color:#22c55e;color:#166534}
+    body.light-theme .unmap-bar.warn{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+    body.light-theme .unmap-chip{background:#ffffff!important;border-color:#f59e0b!important;color:#0f172a!important}
 
     .ibx,.srch{background:#020617;border:1px solid rgba(0,240,255,.32);color:var(--text);border-radius:9px;padding:8px 10px;font-size:.82rem;font-family:inherit}
     select,select.ib,select.ibx,select.srch{background-color:#0f172a;color:#f8fafc;color-scheme:dark}
@@ -1173,6 +1178,34 @@
       <button class="ib" onclick="closeMgrPermModal()">Cancel</button>
       <button id="btnSaveMgrPerms" class="btn btn-g" onclick="saveMgrPermsModal()">💾 Save Permissions</button>
     </div>
+  </div>
+</div>
+
+<!-- ==================== MASTER ADMIN: AUTO SECTOR MAPPING & 1-CLICK OVERRIDE MODAL ==================== -->
+<div id="sectorMapModal" class="modal-bg" onclick="if(event.target===this) closeSectorMapModal()">
+  <div class="modal-card guide-m">
+    <div class="ct" style="margin-bottom:10px">
+      <span>🧩 Auto Sector Mapping &amp; 1-Click Manual Override</span>
+      <div class="row" style="gap:5px">
+        <button class="ib" style="padding:4px 8px;font-size:.7rem" onclick="loadSectorMapModal()">🔄 Refresh</button>
+        <button class="ib" style="padding:3px 8px" onclick="closeSectorMapModal()">✕</button>
+      </div>
+    </div>
+    <div style="font-size:.73rem;color:var(--muted);margin-bottom:10px;line-height:1.5">
+      • <b>Auto-Mapper (3-Tier):</b> New/renamed F&amp;O stocks auto-map via <code>ISIN</code> → <code>Gemini AI</code> → <code>Yahoo/Keywords</code> and persist to <code>sector_map_dynamic.json</code>.<br/>
+      • <b>1-Click Manual Lock:</b> Pick any stock &amp; sector below to override immediately. Locked entries are never overwritten by Auto-Mapper.
+    </div>
+    <div class="row" style="margin-bottom:11px;padding:10px;border-radius:12px;background:rgba(2,6,23,.76);border:1px solid rgba(0,240,255,.28)">
+      <input id="smSymIn" list="smSymList" class="srch" style="flex:1;min-width:130px;text-transform:uppercase" placeholder="Stock Symbol (e.g. PREMIERENE)"/>
+      <datalist id="smSymList"></datalist>
+      <select id="smSecSel" class="srch" style="flex:1;min-width:155px"></select>
+      <button id="btnSmSave" class="btn btn-g" style="padding:7px 12px;font-size:.74rem" onclick="saveSectorOverrideFromForm()">🔒 Save &amp; Lock</button>
+    </div>
+    <div id="smUnmappedSec" style="margin-bottom:10px"></div>
+    <div style="font-size:.73rem;font-weight:800;color:#7dd3fc;margin-bottom:6px">📋 Dynamic Auto-Mapped &amp; Admin-Locked Stocks (Change Sector in 1 Click):</div>
+    <div class="tw" style="max-height:44vh"><table><thead><tr>
+      <th>Symbol</th><th>Sector (1-Click Change)</th><th>Source</th><th>ISIN</th><th>Updated</th><th>Del</th>
+    </tr></thead><tbody id="smDynBody"></tbody></table></div>
   </div>
 </div>
 
@@ -5887,14 +5920,157 @@ function updTokPill(ts) {
 }
 
 // --- ADMIN DIAGNOSTICS, FORM LOCK & EDITORS ---
+const PORTAL_SECTORS_17 = [
+  "Private Bank", "PSU Bank", "Financial Services", "IT", "Auto",
+  "Pharma & Health", "Metal & Mining", "FMCG", "Energy & Power", "Oil & Gas",
+  "Infra & Capital Goods", "Cement", "Consumer Durables", "Telecom", "Realty",
+  "Chemicals", "Consumer & Retail"
+];
+let sectorMapCache = { symbols: {}, unmapped_others: [], stock_sectors: {} };
+
+function buildSectorOptsHtml(selectedSec = "") {
+  const head = selectedSec ? "" : `<option value="">-- Select Sector --</option>`;
+  return head + PORTAL_SECTORS_17.map(s => `<option value="${escHtml(s)}" ${s === selectedSec ? "selected" : ""}>${escHtml(s)}</option>`).join("");
+}
+
 function renderUnmappedAlert() {
   if (sess?.role !== "admin" || !P) { unmappedBox.style.display="none"; return; }
   const unm = Array.isArray(P.unmapped_others) ? P.unmapped_others : [];
+  const dynObj = (P.dynamic_sector_map && typeof P.dynamic_sector_map === "object") ? P.dynamic_sector_map : {};
+  const dynCnt = Object.keys(dynObj).length;
   unmappedBox.style.display = "block";
-  unmappedBox.innerHTML = !unm.length
-    ? `<div class="unmap-bar ok"><span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others".</span><span style="font-size:.7rem">v24.19</span></div>`
-    : `<div class="unmap-bar warn"><span>⚠️ <b>Unmapped F&amp;O Stocks (${unm.length}):</b> <code>${escHtml(unm.join(", "))}</code></span><span>Map in SECTOR_STOCKS</span></div>`;
+  if (!unm.length) {
+    unmappedBox.innerHTML = `<div class="unmap-bar ok">
+      <span>✅ <b>Sector Mapping Clean:</b> 0 unmapped NSE F&amp;O stocks in "Others"${dynCnt ? ` • 🧩 <b>${dynCnt}</b> Auto/Locked` : ""}.</span>
+      <button class="ib" style="padding:4px 9px;font-size:.71rem" onclick="openSectorMapModal()">🧩 Edit / Override Sectors</button>
+    </div>`;
+  } else {
+    const chips = unm.map((sym, i) => `<div class="unmap-chip">
+      <b>${escHtml(sym)}</b>
+      <select id="uqSec_${i}" class="srch" style="padding:3px 6px;font-size:.7rem">${buildSectorOptsHtml("")}</select>
+      <button class="btn btn-g" style="padding:3px 7px;font-size:.69rem" onclick="quickMapUnmapped('${safeJsArg(sym)}', 'uqSec_${i}')">🔒 Lock</button>
+    </div>`).join("");
+    unmappedBox.innerHTML = `<div class="unmap-bar warn">
+      <div style="display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px;flex-wrap:wrap">
+        <span>⚠️ <b>Unmapped F&amp;O Stocks (${unm.length}):</b> Auto-maps next scan, or lock in 1 click below:</span>
+        <button class="ib" style="padding:4px 9px;font-size:.71rem" onclick="openSectorMapModal()">🧩 Sector Manager (${dynCnt})</button>
+      </div>
+      <div class="unmap-quick-list">${chips}</div>
+    </div>`;
+  }
   if (window.whUrlBox) whUrlBox.textContent = `${location.origin}/api/portal?action=tv_webhook&secret=YOUR_WEBHOOK_SECRET`;
+}
+
+async function quickMapUnmapped(sym, selId) {
+  const sec = document.getElementById(selId)?.value || "";
+  if (!sec) { toastMsg(`Select a sector for ${sym} first.`); return; }
+  await saveSectorOverrideApi(sym, sec, false);
+}
+
+function openSectorMapModal() {
+  if (!isMasterAdmin()) return;
+  if (window.smSecSel) smSecSel.innerHTML = buildSectorOptsHtml("");
+  if (window.smSymIn) smSymIn.value = "";
+  const allSyms = new Set([...(P?.unmapped_others || []), ...(P?.stock_flows || []).map(x => x.Symbol)]);
+  if (window.smSymList) smSymList.innerHTML = [...allSyms].sort().map(s => `<option value="${escHtml(s)}">`).join("");
+  sectorMapModal.classList.add("open");
+  loadSectorMapModal();
+}
+function closeSectorMapModal() { sectorMapModal.classList.remove("open"); }
+
+async function loadSectorMapModal() {
+  if (!isMasterAdmin()) return;
+  if (window.smDynBody) smDynBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:14px">Loading dynamic sector map...</td></tr>`;
+  const { r, j } = await apiFetch("/api/portal", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "list_sector_map" })
+  });
+  if (!r.ok || !j.ok) {
+    if (window.smDynBody) smDynBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--red);padding:14px">${escHtml(j.error || "Failed to load")}</td></tr>`;
+    return;
+  }
+  sectorMapCache = j;
+  renderSectorMapModalBody();
+}
+
+function renderSectorMapModalBody() {
+  const unm = Array.isArray(sectorMapCache.unmapped_others) ? sectorMapCache.unmapped_others : [];
+  if (window.smUnmappedSec) {
+    if (!unm.length) {
+      smUnmappedSec.innerHTML = `<div class="unmap-bar ok" style="margin-bottom:0"><span>✅ 0 unmapped stocks remaining.</span></div>`;
+    } else {
+      const chips = unm.map((sym, i) => `<div class="unmap-chip">
+        <b>${escHtml(sym)}</b>
+        <select id="smUnmSel_${i}" class="srch" style="padding:3px 6px;font-size:.7rem">${buildSectorOptsHtml("")}</select>
+        <button class="btn btn-g" style="padding:3px 7px;font-size:.69rem" onclick="quickMapUnmapped('${safeJsArg(sym)}','smUnmSel_${i}')">🔒 Lock</button>
+      </div>`).join("");
+      smUnmappedSec.innerHTML = `<div class="unmap-bar warn" style="margin-bottom:0"><div><b>⚠️ Unmapped (${unm.length}) — 1-Click Map:</b></div><div class="unmap-quick-list">${chips}</div></div>`;
+    }
+  }
+  const entries = Object.entries(sectorMapCache.symbols || {}).sort((a, b) => {
+    const la = a[1]?.locked ? 0 : 1, lb = b[1]?.locked ? 0 : 1;
+    return la !== lb ? la - lb : a[0].localeCompare(b[0]);
+  });
+  if (window.smDynBody) {
+    smDynBody.innerHTML = entries.map(([sym, rec]) => {
+      const isLk = Boolean(rec?.locked);
+      const src = String(rec?.source || "AUTO");
+      const badgeCls = isLk ? "ga" : (src === "AUTO_ISIN" ? "gb" : "tv");
+      return `<tr>
+        <td><b>${escHtml(sym)}</b>${rec?.company_name ? `<div class="ts-col" style="font-size:.63rem">${escHtml(rec.company_name.slice(0, 28))}</div>` : ""}</td>
+        <td><select class="srch" style="padding:3px 6px;font-size:.72rem" onchange="saveSectorOverrideApi('${safeJsArg(sym)}',this.value,false)">${buildSectorOptsHtml(rec?.sector || "")}</select></td>
+        <td><span class="tag ${badgeCls}">${isLk ? "🔒 ADMIN" : escHtml(src)}</span></td>
+        <td class="ts-col">${escHtml(rec?.isin || "—")}</td>
+        <td class="ts-col">${escHtml(rec?.updated_at_ist || "—")}</td>
+        <td><button class="ib" style="padding:3px 7px;color:#fda4af" onclick="saveSectorOverrideApi('${safeJsArg(sym)}','',true)" title="Remove override / re-detect">🗑️</button></td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:14px">No dynamic/override entries yet. Any new F&amp;O stock auto-maps on next scan, or add an override above.</td></tr>`;
+  }
+}
+
+async function saveSectorOverrideFromForm() {
+  const sym = (smSymIn?.value || "").trim().toUpperCase();
+  const sec = smSecSel?.value || "";
+  if (!sym) { toastMsg("Enter a stock symbol."); return; }
+  if (!sec) { toastMsg("Select a sector."); return; }
+  if (window.btnSmSave) btnSmSave.disabled = true;
+  try {
+    const ok = await saveSectorOverrideApi(sym, sec, false);
+    if (ok && window.smSymIn) smSymIn.value = "";
+  } finally {
+    if (window.btnSmSave) btnSmSave.disabled = false;
+  }
+}
+
+async function saveSectorOverrideApi(sym, sector, remove = false) {
+  toastMsg(remove ? `🔓 Removing override for ${sym}...` : `💾 Locking ${sym} → ${sector}...`);
+  const { r, j } = await apiFetch("/api/portal", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "save_sector_override", symbol: sym, sector, locked: true, remove })
+  });
+  if (!r.ok || !j.ok) {
+    toastMsg(`❌ ${j.error || "Failed to save sector mapping"}`, 4500);
+    return false;
+  }
+  toastMsg(j.message || "Saved!", 3500);
+  if (P) {
+    P.dynamic_sector_map = j.symbols || {};
+    if (!remove && Array.isArray(P.unmapped_others)) {
+      P.unmapped_others = P.unmapped_others.filter(x => String(x).toUpperCase() !== sym.toUpperCase());
+    }
+    if (!remove && Array.isArray(P.stock_flows)) {
+      for (const sf of P.stock_flows) {
+        if (sf && String(sf.Symbol || "").toUpperCase() === sym.toUpperCase()) sf.Sector = sector;
+      }
+    }
+  }
+  renderUnmappedAlert();
+  if (sectorMapModal?.classList.contains("open")) {
+    sectorMapCache.symbols = j.symbols || {};
+    if (!remove) sectorMapCache.unmapped_others = (sectorMapCache.unmapped_others || []).filter(x => String(x).toUpperCase() !== sym.toUpperCase());
+    renderSectorMapModalBody();
+  }
+  return true;
 }
 function syncAiControlPreview() { if (sess?.role !== "admin") return; btnRunPm.disabled = !aPmEn.checked; pmOffHint.style.display = aPmEn.checked ? "none" : "block"; }
 function renderAiBrainPanel() {
@@ -7707,7 +7883,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r7",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r8",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
