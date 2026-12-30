@@ -807,20 +807,21 @@ def send_admin_telegram(text):
             ok_all = False
     return ok_all
 
-def send_admin_document(file_bytes, filename, caption=""):
-    if not TG_TOKEN or not ADMIN_TG_CHAT or not file_bytes:
+def send_admin_document(file_bytes, filename, caption="", mime="application/zip", chat_id=None):
+    target_chat = chat_id or ADMIN_TG_CHAT
+    if not TG_TOKEN or not target_chat or not file_bytes:
         return False
     url = f"https://api.telegram.org/bot{TG_TOKEN}/sendDocument"
     try:
         r = SESSION.post(
             url,
-            data={"chat_id": ADMIN_TG_CHAT, "caption": caption[:900]},
-            files={"document": (filename, io.BytesIO(file_bytes), "application/zip")},
+            data={"chat_id": target_chat, "caption": caption[:900]},
+            files={"document": (filename, io.BytesIO(file_bytes), mime)},
             timeout=30,
         )
         return r.status_code == 200
     except Exception as e:
-        print(f"[Backup] Telegram sendDocument error: {e}")
+        print(f"[TelegramDoc] sendDocument error: {e}")
         return False
 
 # Official Indian Market Holidays (2026 & 2027): FULL = NSE & MCX closed; NSE_ONLY = NSE closed, MCX Evening open 17:00-23:55 IST
@@ -1200,6 +1201,29 @@ def fetch_candles_upstox(ikey, token, interval="5m", days_back=6, prior_bars_cac
         if j2:
             candles.extend((j2.get("data") or {}).get("candles") or [])
     return _candles_to_df(candles), False
+
+def fetch_candles_upstox_range(ikey, token, to_date_iso, from_date_iso, interval="5m"):
+    """Fetch exact historical candles for any target date range from Upstox V3 (used by Apex Backtest)."""
+    if not token or not ikey:
+        return pd.DataFrame()
+    hdr = {"Accept": "application/json", "Authorization": f"Bearer {token}"}
+    enc = requests.utils.quote(ikey, safe="")
+    candles = []
+    if interval == "5m":
+        j1, _ = http_get_json(
+            f"https://api.upstox.com/v3/historical-candle/{enc}/minutes/5/{to_date_iso}/{from_date_iso}",
+            headers=hdr, timeout=16, retries=4
+        )
+        if j1:
+            candles.extend((j1.get("data") or {}).get("candles") or [])
+        if to_date_iso == now_ist().strftime("%Y-%m-%d"):
+            j2, _ = http_get_json(
+                f"https://api.upstox.com/v3/historical-candle/intraday/{enc}/minutes/5",
+                headers=hdr, timeout=14, retries=3
+            )
+            if j2:
+                candles.extend((j2.get("data") or {}).get("candles") or [])
+    return _candles_to_df(candles)
 
 def fetch_candles_yahoo(yf_sym, interval="5m", range_str="5d"):
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{requests.utils.quote(yf_sym, safe='')}?range={range_str}&interval={interval}"
@@ -2378,6 +2402,306 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
         "min_rvol": min_rv
     }
     return out_sigs, meta
+
+
+
+def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
+    """
+    Zero-lookahead Apex Pulse historical evaluator for a single trading date (target_date_obj):
+      - All 22 Indices × Top 5 Heavyweights (86 unique de-duplicated stocks)
+      - Skips 09:15-09:20 candle; finds first closed Red 5M candle >= 09:20 and <= apex_cutoff_ist
+      - Filters ref red candle range % (apex_min_candle_pct .. apex_max_candle_pct)
+      - Point-in-time RVOL at exact breakout candle (no EOD volume look-ahead!)
+      - Breakout volume > Ref Red volume AND RVOL >= apex_min_rvol
+      - Simulates full session till apex_squareoff_ist (1:2 TP1, 1:1 BE + ATR(5) trailing SL)
+    """
+    ap_cut = norm_hhmm(cfg.get("apex_cutoff_ist"), "12:00")
+    ap_sq  = norm_hhmm(cfg.get("apex_squareoff_ist"), "15:15")
+    atr_m  = float(cfg.get("apex_atr_mult", 1.2) or 1.2)
+    min_pc = float(cfg.get("apex_min_candle_pct", 0.15) or 0.15)
+    max_pc = float(cfg.get("apex_max_candle_pct", 1.5) or 1.5)
+    min_rv = float(cfg.get("apex_min_rvol", 1.2) or 1.2)
+
+    results = []
+    stats = {"fetched": 0, "has_day": 0, "red_found": 0, "range_ok": 0}
+
+    for sym in APEX_UNIQUE_STOCKS:
+        df = eq_df_map.get(sym)
+        if df is None or df.empty or len(df) < 6:
+            continue
+        stats["fetched"] += 1
+        df_upto = df[df.index.date <= target_date_obj]
+        t_df = df_upto[df_upto.index.date == target_date_obj]
+        if len(t_df) < 3:
+            continue
+        stats["has_day"] += 1
+        p_df = df_upto[df_upto.index.date < target_date_obj]
+
+        atr5_all = calc_atr(df_upto, period=5)
+        adx_all = calc_adx(df_upto, period=14)
+        avg20 = float((avg_vol_20d or {}).get(sym) or 0.0)
+
+        # Find first closed Red 5M candle >= 09:20 and <= ap_cut
+        ref_pos = None
+        for idx_p in range(len(t_df)):
+            b_hh = t_df.index[idx_p].strftime("%H:%M")
+            if b_hh < "09:20":
+                continue
+            if b_hh > ap_cut:
+                break
+            if float(t_df.iloc[idx_p]["Close"]) < float(t_df.iloc[idx_p]["Open"]):
+                ref_pos = idx_p
+                break
+        if ref_pos is None:
+            continue
+        stats["red_found"] += 1
+
+        ref_ts = t_df.index[ref_pos]
+        ref_row = t_df.iloc[ref_pos]
+        ref_hi = float(ref_row["High"])
+        ref_lo = float(ref_row["Low"])
+        ref_vol = float(ref_row["Volume"] or 0.0)
+        if ref_hi <= ref_lo or ref_lo <= 0:
+            continue
+        ref_rng_pct = round(((ref_hi - ref_lo) / ref_lo) * 100.0, 2)
+        if ref_rng_pct < min_pc or ref_rng_pct > max_pc:
+            continue
+        stats["range_ok"] += 1
+
+        # Scan subsequent 5M candles <= ap_cut with point-in-time RVOL
+        ent_pos = None
+        side = None
+        ent_rvol = 0.0
+        for j in range(ref_pos + 1, len(t_df)):
+            j_ts = t_df.index[j]
+            j_hh = j_ts.strftime("%H:%M")
+            if j_hh > ap_cut:
+                break
+            j_row = t_df.iloc[j]
+            j_cl = float(j_row["Close"])
+            j_vol = float(j_row["Volume"] or 0.0)
+            if j_cl <= ref_hi and j_cl >= ref_lo:
+                continue
+
+            # Point-in-time RVOL at exact breakout candle j (zero look-ahead!)
+            cum_v = float(t_df.iloc[:j + 1]["Volume"].sum())
+            mins_el = max(5, (j_ts.hour * 60 + j_ts.minute) - (9 * 60 + 15) + 5)
+            el_frac = max(0.05, min(1.0, mins_el / 375.0))
+            if avg20 > 0:
+                rv_j = cum_v / max(1.0, avg20 * el_frac)
+            else:
+                avg_now = float(t_df.iloc[:j + 1]["Volume"].mean())
+                p_slot = p_df[p_df.index.strftime("%H:%M") <= j_hh] if not p_df.empty else p_df
+                avg_prev = float(p_slot["Volume"].mean()) if not p_slot.empty else (float(p_df["Volume"].mean()) if not p_df.empty else 0.0)
+                rv_j = (avg_now / avg_prev) if avg_prev > 0 else 1.0
+            rv_j = round(max(0.05, min(25.0, rv_j)), 2)
+
+            vol_ok = (ref_vol <= 0 or j_vol > ref_vol) and (min_rv <= 0 or rv_j >= min_rv)
+            if not vol_ok:
+                continue
+            ent_pos = j
+            side = "BUY" if j_cl > ref_hi else "SELL"
+            ent_rvol = rv_j
+            break
+
+        if ent_pos is None:
+            continue
+
+        ent_ts = t_df.index[ent_pos]
+        entry_px = round(float(t_df.iloc[ent_pos]["Close"]), 2)
+        init_sl = round(ref_lo if side == "BUY" else ref_hi, 2)
+        risk_pts = round(abs(entry_px - init_sl), 2)
+        if risk_pts <= 0:
+            continue
+
+        sim = simulate_apex_pulse_trade(
+            t_df.iloc[ent_pos + 1:], side, entry_px, init_sl,
+            atr5_all, atr_mult=atr_m, square_off_hhmm=ap_sq, entry_ts=ent_ts
+        )
+        if not sim:
+            continue
+
+        pnl_pts = float(sim.get("EOD_PnL_Pts") or 0.0)
+        r_mult = round(pnl_pts / risk_pts, 2) if risk_pts > 0 else 0.0
+        memberships = APEX_UNIQUE_MEMBERSHIPS.get(sym, [])
+        idx_tags = "/".join(m["short"] for m in memberships[:4])
+        results.append({
+            "Date": target_date_obj.strftime("%d-%b-%Y"),
+            "Symbol": sym,
+            "Sector": STOCK_TO_SECTOR.get(sym, "Others"),
+            "Indices": idx_tags,
+            "Side": side,
+            "Ref_Red_Time": ref_ts.strftime("%H:%M"),
+            "Ref_Red_High": round(ref_hi, 2),
+            "Ref_Red_Low": round(ref_lo, 2),
+            "Ref_Red_Pct": ref_rng_pct,
+            "Entry_Time": ent_ts.strftime("%H:%M"),
+            "Exit_Time": _short_hhmm(sim.get("Exit_Time_IST") or "") or ap_sq,
+            "Hold": sim.get("Hold_Duration") or "—",
+            "Entry_Price": entry_px,
+            "Initial_SL": init_sl,
+            "Final_SL": sim.get("SL"),
+            "TP1_1to2": sim.get("TP1"),
+            "TP2_1to3": sim.get("TP2"),
+            "Exit_Price": sim.get("Exit_Price") if sim.get("Exit_Price") != "" else round(float(t_df.iloc[-1]["Close"]), 2),
+            "RVOL": ent_rvol,
+            "ATR5": round(float(atr5_all.get(ent_ts, 0.0) or 0.0), 2),
+            "ADX": round(float(adx_all.get(ent_ts, 0.0) or 0.0), 1),
+            "Risk_Pts": risk_pts,
+            "Max_Move_Pts": sim.get("Max_Move_Pts", 0.0),
+            "Peak_TP": sim.get("Peak_TP") or "—",
+            "PnL_Pts": round(pnl_pts, 2),
+            "R_Multiple": r_mult,
+            "Status": sim.get("Entry_Status") or "",
+            "Exit_Reason": sim.get("Exit_Reason") or "",
+            "Breakeven": sim.get("Breakeven_SL") or "No",
+            "TSL_Active": sim.get("TSL_Active") or "No",
+        })
+
+    results.sort(key=lambda x: (x["Entry_Time"], x["Symbol"]))
+    return results, stats
+
+
+def run_apex_pulse_backtest_date(target_date_iso, token, cfg, prev_portal, send_public=False):
+    """Fetches real 5M historical data for target_date_iso, runs Apex Pulse backtest, sends Telegram report + CSV."""
+    t0 = time.time()
+    try:
+        tgt_dt = datetime.strptime(str(target_date_iso).strip(), "%Y-%m-%d").replace(tzinfo=IST)
+    except Exception:
+        err_msg = f"❌ Invalid backtest date `{target_date_iso}`. Use `YYYY-MM-DD` (e.g. `2026-12-30`)."
+        print(err_msg)
+        send_admin_telegram(err_msg)
+        return []
+
+    tgt_date = tgt_dt.date()
+    from_iso = (tgt_dt - timedelta(days=7)).strftime("%Y-%m-%d")
+    to_iso = tgt_dt.strftime("%Y-%m-%d")
+    date_lbl = tgt_dt.strftime("%d-%b-%Y (%a)")
+    pref = cfg.get("data_source_pref", "AUTO")
+    print(f"[ApexBacktest] Running real 5M backtest for {to_iso} ({len(APEX_UNIQUE_STOCKS)} unique heavyweight stocks)...")
+
+    # Resolve instrument keys from prev_portal / instruments cache (fast!)
+    ikey_map = dict(prev_portal.get("instrument_keys") or {})
+    missing_keys = [s for s in APEX_UNIQUE_STOCKS if not ikey_map.get(s)]
+    if missing_keys and token:
+        nse_eq, *_ = load_upstox_instruments(token, None, force_refresh=False)
+        ikey_map.update(nse_eq)
+
+    avg_vol_cache = safe_load_json(AVG_VOL_FILE, {})
+    avg_vol_20d = dict(avg_vol_cache.get("vols") or {}) if isinstance(avg_vol_cache, dict) else {}
+
+    eq_df_map = {}
+    up_hits, yf_hits, fail_cnt = 0, 0, 0
+
+    def _fetch_hist_one(sym):
+        ik = ikey_map.get(sym, "")
+        df = pd.DataFrame()
+        src = None
+        if pref != "YAHOO" and token and ik:
+            df = fetch_candles_upstox_range(ik, token, to_iso, from_iso, interval="5m")
+            if not df.empty:
+                src = "UPSTOX"
+        if df.empty and pref != "UPSTOX":
+            days_ago = (now_ist().date() - tgt_date).days
+            if 0 <= days_ago <= 55:
+                rng_str = "5d" if days_ago <= 3 else ("1mo" if days_ago <= 25 else "60d")
+                df = fetch_candles_yahoo(f"{sym}.NS", interval="5m", range_str=rng_str)
+                if not df.empty:
+                    src = "YAHOO"
+        return sym, df, src
+
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        for fut in as_completed([ex.submit(_fetch_hist_one, s) for s in APEX_UNIQUE_STOCKS]):
+            try:
+                sym, df, src = fut.result()
+                if not df.empty:
+                    eq_df_map[sym] = df
+                    if src == "UPSTOX":
+                        up_hits += 1
+                    elif src == "YAHOO":
+                        yf_hits += 1
+                else:
+                    fail_cnt += 1
+            except Exception:
+                fail_cnt += 1
+
+    results, st = evaluate_apex_pulse_on_date(eq_df_map, tgt_date, avg_vol_20d, cfg)
+    dur = round(time.time() - t0, 1)
+
+    ap_cut = cfg.get("apex_cutoff_ist", "12:00")
+    ap_sq  = cfg.get("apex_squareoff_ist", "15:15")
+    atr_m  = cfg.get("apex_atr_mult", 1.2)
+    min_pc = cfg.get("apex_min_candle_pct", 0.15)
+    max_pc = cfg.get("apex_max_candle_pct", 1.5)
+    min_rv = cfg.get("apex_min_rvol", 1.2)
+
+    tot = len(results)
+    wins = sum(1 for r in results if r["PnL_Pts"] > 0)
+    losses = sum(1 for r in results if r["PnL_Pts"] < 0)
+    bes = sum(1 for r in results if r["PnL_Pts"] == 0)
+    decided = wins + losses
+    wr = round((wins / decided) * 100.0, 1) if decided > 0 else 0.0
+    gross_p = round(sum(r["PnL_Pts"] for r in results if r["PnL_Pts"] > 0), 2)
+    gross_l = round(sum(abs(r["PnL_Pts"]) for r in results if r["PnL_Pts"] < 0), 2)
+    net_pts = round(sum(r["PnL_Pts"] for r in results), 2)
+    net_r = round(sum(r["R_Multiple"] for r in results), 2)
+    tot_peak = round(sum(float(r["Max_Move_Pts"] or 0) for r in results), 2)
+    tp1_plus = sum(1 for r in results if str(r["Peak_TP"]).startswith("TP"))
+
+    header = (
+        f"📊 *Apex Pulse — Real 5M Backtest Report*\n"
+        f"📅 Date: `{date_lbl}` | Runtime: `{dur}s`\n"
+        f"⚙️ Rules: 22 Idx × Top 5 (`{len(APEX_UNIQUE_STOCKS)}` Unique) | Red `{min_pc}%–{max_pc}%` | RVOL `≥{min_rv}x` | Cut `{ap_cut}` | SqOff `{ap_sq}` | `ATR(5)×{atr_m}`\n"
+        f"📡 Data: `{st['has_day']}/{len(APEX_UNIQUE_STOCKS)}` stocks loaded (`Upstox:{up_hits} Yahoo:{yf_hits}`)\n"
+        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"• Total Signals: *{tot}* (BUY: *{sum(1 for r in results if r['Side']=='BUY')}* | SELL: *{sum(1 for r in results if r['Side']=='SELL')}*)\n"
+        f"• Profit: *{wins}* | Loss: *{losses}* | BE: *{bes}* | Win Rate: *{wr}%*\n"
+        f"• Reached TP1 (1:2)+: *{tp1_plus}* | Total Peak Move: `+{tot_peak:.2f} pts`\n"
+        f"• Gross Profit: `+{gross_p:.2f} pts` | Gross Loss: `-{gross_l:.2f} pts`\n"
+        f"• *Net P&L:* `{net_pts:+.2f} pts` (`{net_r:+.2f}R`)"
+    )
+
+    if st["has_day"] == 0:
+        report_txt = header + f"\n\n⚠️ *No 5-minute market data found for `{to_iso}`* (Weekend / Market Holiday / Token expired)."
+    elif not results:
+        report_txt = header + f"\n\nℹ️ *0 signals qualified* on `{to_iso}` after Red-Candle range (`{min_pc}%–{max_pc}%`), Volume, RVOL (`≥{min_rv}x`) & `{ap_cut}` cutoff filters."
+    else:
+        lines = [header, "\n📋 *Signal-Wise Breakdown:*"]
+        for i, r in enumerate(results, 1):
+            emo = "🟢" if r["Side"] == "BUY" else "🔴"
+            res_ico = "✅" if r["PnL_Pts"] > 0 else ("🛑" if r["PnL_Pts"] < 0 else "⚪")
+            pk_tag = f" ({r['Peak_TP']})" if r["Peak_TP"] != "—" else ""
+            lines.append(
+                f"{i}. {emo} *{esc_md(r['Symbol'])}* — *{r['Side']}* `[{esc_md(r['Indices'])}]`\n"
+                f"   Red `{r['Ref_Red_Time']}` (`{r['Ref_Red_Low']}-{r['Ref_Red_High']}`) | Ent `{r['Entry_Time']}` → Exit `{r['Exit_Time']}` (`{r['Hold']}`)\n"
+                f"   Entry: `{r['Entry_Price']}` | SL→TSL: `{r['Initial_SL']}→{r['Final_SL']}` | TP1: `{r['TP1_1to2']}` | RV: `{r['RVOL']}x`\n"
+                f"   Peak: `+{r['Max_Move_Pts']} pts`{pk_tag} | {res_ico} *{esc_md(r['Exit_Reason'])}:* `{r['PnL_Pts']:+.2f} pts` (`{r['R_Multiple']:+.2f}R`)"
+            )
+        report_txt = "\n".join(lines)
+
+    print(report_txt)
+
+    # Always send to Private Admin Telegram; optionally to Public TG if explicitly requested
+    sent_ok = False
+    if ADMIN_TG_CHAT:
+        sent_ok = send_admin_telegram(report_txt)
+    if send_public and TG_CHAT and TG_CHAT != ADMIN_TG_CHAT:
+        send_telegram(report_txt, button_url=f"{PORTAL_URL}/?tab=apex", button_text="🔥 Open Apex Pulse")
+
+    # Also build & send detailed CSV attachment to Private Admin Telegram
+    if results:
+        csv_buf = io.StringIO()
+        cols = list(results[0].keys())
+        w = csv.DictWriter(csv_buf, fieldnames=cols)
+        w.writeheader()
+        w.writerows(results)
+        csv_bytes = csv_buf.getvalue().encode("utf-8")
+        fname = f"ApexPulse_Backtest_{to_iso}.csv"
+        if ADMIN_TG_CHAT:
+            send_admin_document(csv_bytes, fname, caption=f"📄 Apex Pulse 5M Backtest CSV — {date_lbl} ({tot} signals | Net {net_pts:+.2f} pts / {net_r:+.2f}R)", mime="text/csv")
+
+    print(f"[ApexBacktest] Done {to_iso} in {dur}s | Signals={tot} | WR={wr}% | Net={net_pts:+.2f} pts ({net_r:+.2f}R) | TG_Sent={sent_ok}")
+    return results
 
 
 def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg):
@@ -4523,9 +4847,17 @@ def main():
     parser = argparse.ArgumentParser(description=f"MoneyFlow Pro v{VERSION} Scanner")
     parser.add_argument("--mode", default=os.getenv("SCAN_MODE", "scan_5m"))
     parser.add_argument("--force", action="store_true", help="Run even outside NSE/MCX market hours")
+    parser.add_argument("--backtest-date", default=os.getenv("BACKTEST_DATE", ""), help="Run Apex Pulse historical 5M backtest for YYYY-MM-DD and send Telegram report")
+    parser.add_argument("--send-public", action="store_true", help="Also post backtest report to public Telegram channel")
     args = parser.parse_args()
     raw_mode = str(args.mode or "scan_5m").strip().lower()
-    args.mode = "scan_1h_nse" if raw_mode in ("scan_1h_nse", "1h_nse", "swing") else "scan_5m"
+    bt_date = str(args.backtest_date or "").strip()
+    if raw_mode in ("apex_backtest", "backtest") or bt_date:
+        args.mode = "apex_backtest"
+    elif raw_mode in ("scan_1h_nse", "1h_nse", "swing"):
+        args.mode = "scan_1h_nse"
+    else:
+        args.mode = "scan_5m"
 
     t0 = time.time()
     now_dt = now_ist()
@@ -4535,6 +4867,16 @@ def main():
     prev_portal = safe_load_json(PORTAL_DATA_FILE, {})
     if not isinstance(prev_portal, dict):
         prev_portal = {}
+
+    if args.mode == "apex_backtest":
+        if not bt_date:
+            d_prev = now_dt - timedelta(days=1)
+            while d_prev.weekday() >= 5:
+                d_prev -= timedelta(days=1)
+            bt_date = d_prev.strftime("%Y-%m-%d")
+        send_pub = bool(args.send_public or str(os.getenv("SEND_PUBLIC", "")).strip().lower() in ("1", "true", "yes"))
+        run_apex_pulse_backtest_date(bt_date, token, cfg, prev_portal, send_public=send_pub)
+        return
 
     hol_info = get_holiday_info(now_dt, cfg)
     nse_active, mcx_active = check_market_windows(now_dt, cfg)
