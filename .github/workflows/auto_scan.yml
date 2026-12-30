@@ -207,7 +207,7 @@ jobs:
         run: |
           git config user.name "MoneyFlow Auto Scanner"
           git config user.email "bot@moneyflowpro.local"
-          for f in portal_data.json trade_journal.csv swing_active_trades.json oi_intraday_state.json avg_vol_20d.json eod_state.json instruments_today.json hist_5m_cache.json sentiment_history.json; do
+          for f in portal_data.json trade_journal.csv swing_active_trades.json oi_intraday_state.json avg_vol_20d.json eod_state.json instruments_today.json hist_5m_cache.json sentiment_history.json sector_map_dynamic.json; do
             [ -f "$f" ] && git add "$f"
           done
           if git diff --cached --quiet; then
