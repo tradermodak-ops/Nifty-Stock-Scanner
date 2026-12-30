@@ -74,7 +74,8 @@ const JOURNAL_COLUMNS = [
   "Strategy","Setup_Score","Setup_Grade","Signal_Price","Entry_Status","Entry_Price_5EMA","Entry_Time_IST",
   "SL","Initial_SL","TP1","TP2","Breakeven_SL","Max_Move_Pts","Dist_To_TP1_Before_SL","EOD_PnL_Pts",
   "R_Factor","ADX","Telegram_Sent","Trade_Tag","Alert_Note",
-  "TP3","Peak_TP","Exit_Time_IST","EOD_Max_Move_Pts","Trade_Open","TSL_Active"
+  "TP3","Peak_TP","Exit_Time_IST","EOD_Max_Move_Pts","Trade_Open","TSL_Active",
+  "Signal_Time_IST","Exit_Reason","Hold_Minutes","Hold_Duration","TP_Hits_Pts"
 ];
 
 const DEFAULT_PLANS = [
@@ -629,7 +630,12 @@ function sanitizeJournalRowForUser(r, strategies) {
     TP2: r.TP2 || "",
     TP3: r.TP3 || "",
     Peak_TP: r.Peak_TP || "",
+    Signal_Time_IST: r.Signal_Time_IST || r.Candle_Time_IST || "",
     Exit_Time_IST: r.Exit_Time_IST || "",
+    Exit_Reason: r.Exit_Reason || "",
+    Hold_Minutes: r.Hold_Minutes || "",
+    Hold_Duration: r.Hold_Duration || "",
+    TP_Hits_Pts: r.TP_Hits_Pts || "",
     Trade_Open: r.Trade_Open || "",
     TSL_Active: r.TSL_Active || "No",
     Breakeven_SL: r.Breakeven_SL || "No",
@@ -1893,6 +1899,19 @@ function parseCsv(txt) {
     if (!o.TP3 && _t1 > 0 && _t2 > 0) o.TP3 = String(+(_t2 + (_t2 - _t1)).toFixed(2));
     if (!o.EOD_Max_Move_Pts) o.EOD_Max_Move_Pts = o.Max_Move_Pts || "";
     if (!o.TSL_Active) o.TSL_Active = "No";
+    if (!o.Signal_Time_IST) o.Signal_Time_IST = o.Candle_Time_IST || "";
+    if (!o.Exit_Reason) {
+      const _stU = String(o.Entry_Status || "").toUpperCase();
+      const _pN = o.EOD_PnL_Pts !== "" && o.EOD_PnL_Pts != null ? Number(o.EOD_PnL_Pts) : NaN;
+      const _isOp = String(o.Trade_Open || "").toLowerCase() !== "no" && !["SL HIT","BE EXIT","TSL EXIT","EMA10 EXIT","EOD CLOSED","EXPIRED"].includes(_stU);
+      if (_stU === "WAIT 5 EMA" || _stU === "PENDING_5EMA") o.Exit_Reason = "Waiting Entry";
+      else if (_stU === "EXPIRED") o.Exit_Reason = "Expired (No Fill)";
+      else if (_isOp) o.Exit_Reason = _stU.startsWith("TP ") ? "Running (TSL)" : (o.Breakeven_SL === "Yes" ? "Running (BE)" : "Running");
+      else if (_stU === "EOD CLOSED") o.Exit_Reason = !isNaN(_pN) && _pN > 0 ? "EOD Profit Booked" : (!isNaN(_pN) && _pN < 0 ? "EOD Loss Booked" : "EOD Flat (0 pts)");
+      else if (_stU === "SL HIT") o.Exit_Reason = "SL Loss Booked";
+      else if (_stU === "BE EXIT") o.Exit_Reason = "BE Exit (0 pts)";
+      else if (_stU.startsWith("TP ") || _stU === "TSL EXIT" || _stU === "EMA10 EXIT") o.Exit_Reason = !isNaN(_pN) && _pN > 0 ? `${_stU.startsWith("TP ") ? _stU.replace(" HIT","") + " • " : ""}TSL Profit Booked` : "BE Exit (0 pts)";
+    }
     return o;
   });
 }
