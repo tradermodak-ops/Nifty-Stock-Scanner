@@ -3020,6 +3020,25 @@ module.exports = async (req, res) => {
         if (r.ok || r.status === 204) { if (!isMaster) { await appendAuditLog("TRIGGER_SCAN", ev, forceRun ? "force" : "normal", actActor); await notifyManagerAction(auth, "Triggered Manual Scan", ev, forceRun ? "--force" : ""); } return res.status(200).json({ ok: true, message: `${ev}${forceRun ? " (--force)" : ""} triggered!` }); }
         return res.status(500).json({ ok: false, error: `HTTP ${r.status}` });
       }
+      if (b.action === "trigger_apex_backtest") {
+        if (!hasPerm(auth, "trigger_scan")) return deny("Trigger Scan permission required.");
+        const btDate = String(b.backtest_date || "").trim();
+        if (btDate && !/^\d{4}-\d{2}-\d{2}$/.test(btDate)) {
+          return res.status(400).json({ ok: false, error: "Invalid date format. Use YYYY-MM-DD (e.g. 2026-12-30)." });
+        }
+        const sendPub = Boolean(b.send_public);
+        const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/dispatches`, {
+          method: "POST", headers: ghHdr({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ event_type: "apex_backtest", client_payload: { backtest_date: btDate, send_public: sendPub } })
+        });
+        if (r.ok || r.status === 204) {
+          const dLbl = btDate || "Prev Trading Day";
+          await appendAuditLog("APEX_BACKTEST", dLbl, sendPub ? "Admin + Public TG" : "Private Admin TG", actActor);
+          if (!isMaster) await notifyManagerAction(auth, "Triggered Apex Backtest", dLbl, sendPub ? "Public+Admin TG" : "Admin TG");
+          return res.status(200).json({ ok: true, message: `📊 Apex Pulse Backtest (${dLbl}) started! Report + CSV will arrive on Telegram in ~25–40s.` });
+        }
+        return res.status(500).json({ ok: false, error: `GitHub Dispatch HTTP ${r.status}` });
+      }
       if (b.action === "list_audit_log") {
         if (!isMaster) return deny("Master Admin permission required.");
         const got = await ghGet(AUDIT_LOG_FILE, true);
