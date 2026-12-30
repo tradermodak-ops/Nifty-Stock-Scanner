@@ -154,7 +154,7 @@ const DEFAULT_CONFIG = {
   special_trading_date: "",
   special_trading_label: "",
   data_source_pref: "AUTO",
-  geo_mode: "GPS_IP",
+  geo_mode: "GPS_REQUIRED",
   notice_enabled: false,
   notice_text: "",
   notice_type: "INFO",
@@ -1088,7 +1088,8 @@ async function loadConfig(fresh = false) {
   merged.trial_days = Math.min(30, Math.max(1, Math.round(Number(merged.trial_days || 3)) || 3));
   merged.trial_market_access = normMarketAccess(merged.trial_market_access || "NSE");
   merged.trial_require_tg_otp = merged.trial_require_tg_otp !== false;
-  merged.geo_mode = String(merged.geo_mode || "GPS_IP").toUpperCase() === "IP_ONLY" ? "IP_ONLY" : "GPS_IP";
+  const _gmLoad = String(merged.geo_mode || "GPS_REQUIRED").toUpperCase();
+  merged.geo_mode = ["GPS_REQUIRED", "GPS_IP", "IP_ONLY"].includes(_gmLoad) ? _gmLoad : "GPS_REQUIRED";
   merged.nse_open         = normHHMM(merged.nse_open, "09:15");
   merged.nse_close        = normHHMM(merged.nse_close, "15:30");
   merged.nse_no_new_entry = normHHMM(merged.nse_no_new_entry, "14:45");
@@ -2086,6 +2087,9 @@ module.exports = async (req, res) => {
         const pincode = normPin6(b.pincode);
         const geo = extractGeoLocation(req, b);
         const geoTgLine = formatGeoTgLine(geo);
+        if (cfg.geo_mode === "GPS_REQUIRED" && geo.geo_src !== "GPS") {
+          return res.status(403).json({ ok: false, gps_required: true, error: "📍 GPS Location permission is required to sign up or claim Free Trial. Please allow Location access in your browser and try again." });
+        }
 
         if (!uname || uname.length < 3 || !/^[A-Za-z0-9._-]+$/.test(uname)) return res.status(400).json({ ok: false, error: "Username must be 3+ chars (letters/numbers, no spaces)." });
         if ((reqType === "NEW" || reqType === "TRIAL") && pw.length < 4) return res.status(400).json({ ok: false, error: "Password must be at least 4 characters." });
@@ -2276,6 +2280,10 @@ module.exports = async (req, res) => {
         const newSid = crypto.randomBytes(12).toString("hex");
         const dev = detectDevice(req.headers["user-agent"]), loginIst = istNow().short;
         const geo = extractGeoLocation(req, b);
+        const loginCfg = await loadConfig(false);
+        if (loginCfg.geo_mode === "GPS_REQUIRED" && geo.geo_src !== "GPS") {
+          return res.status(403).json({ ok: false, gps_required: true, error: "📍 GPS Location permission is required to log in. Please allow Location access in your browser and try again." });
+        }
 
         // Check Manager (Sub-Admin) accounts first (seamless unified login)
         const mgrCheck = await loadManagers(false);
@@ -2763,7 +2771,7 @@ module.exports = async (req, res) => {
           special_trading_date: inc.special_trading_date !== undefined ? (/^\d{4}-\d{2}-\d{2}$/.test(String(inc.special_trading_date).trim()) ? String(inc.special_trading_date).trim() : "") : String(cur.special_trading_date || ""),
           special_trading_label: inc.special_trading_label !== undefined ? String(inc.special_trading_label).trim().slice(0, 60) : String(cur.special_trading_label || ""),
           data_source_pref: ["AUTO", "UPSTOX", "YAHOO"].includes(String(inc.data_source_pref).toUpperCase()) ? String(inc.data_source_pref).toUpperCase() : cur.data_source_pref,
-          geo_mode: ["GPS_IP", "IP_ONLY"].includes(String(inc.geo_mode || "").toUpperCase()) ? String(inc.geo_mode).toUpperCase() : (cur.geo_mode || "GPS_IP"),
+          geo_mode: ["GPS_REQUIRED", "GPS_IP", "IP_ONLY"].includes(String(inc.geo_mode || "").toUpperCase()) ? String(inc.geo_mode).toUpperCase() : (cur.geo_mode || "GPS_REQUIRED"),
           notice_enabled: inc.notice_enabled !== undefined ? Boolean(inc.notice_enabled) : Boolean(cur.notice_enabled),
           notice_text: inc.notice_text !== undefined ? String(inc.notice_text).trim().slice(0, 260) : String(cur.notice_text || ""),
           notice_type: ["INFO", "WARN", "ALERT"].includes(String(inc.notice_type || cur.notice_type || "INFO").toUpperCase()) ? String(inc.notice_type || cur.notice_type || "INFO").toUpperCase() : "INFO",
@@ -3179,7 +3187,7 @@ module.exports = async (req, res) => {
           referral_bonus_days: cfg.referral_bonus_days || 5,
           tg_bot_username: TG_BOT_USERNAME,
           has_active_coupons: hasActiveCoupons,
-          geo_mode: cfg.geo_mode || "GPS_IP",
+          geo_mode: cfg.geo_mode || "GPS_REQUIRED",
           verified_stats: verifiedStats
         });
       }
