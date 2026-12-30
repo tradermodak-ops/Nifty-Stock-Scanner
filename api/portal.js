@@ -73,7 +73,8 @@ const JOURNAL_COLUMNS = [
   "Signal_ID","Date_IST","Candle_Time_IST","Logged_At_IST","Timeframe","Type","Sector","Symbol","Side",
   "Strategy","Setup_Score","Setup_Grade","Signal_Price","Entry_Status","Entry_Price_5EMA","Entry_Time_IST",
   "SL","Initial_SL","TP1","TP2","Breakeven_SL","Max_Move_Pts","Dist_To_TP1_Before_SL","EOD_PnL_Pts",
-  "R_Factor","ADX","Telegram_Sent","Trade_Tag","Alert_Note"
+  "R_Factor","ADX","Telegram_Sent","Trade_Tag","Alert_Note",
+  "TP3","Peak_TP","Exit_Time_IST","EOD_Max_Move_Pts","Trade_Open","TSL_Active"
 ];
 
 const DEFAULT_PLANS = [
@@ -626,8 +627,14 @@ function sanitizeJournalRowForUser(r, strategies) {
     Initial_SL: r.Initial_SL || r.SL || "",
     TP1: r.TP1 || "",
     TP2: r.TP2 || "",
+    TP3: r.TP3 || "",
+    Peak_TP: r.Peak_TP || "",
+    Exit_Time_IST: r.Exit_Time_IST || "",
+    Trade_Open: r.Trade_Open || "",
+    TSL_Active: r.TSL_Active || "No",
     Breakeven_SL: r.Breakeven_SL || "No",
     Max_Move_Pts: r.Max_Move_Pts || "",
+    EOD_Max_Move_Pts: r.EOD_Max_Move_Pts || r.Max_Move_Pts || "",
     EOD_PnL_Pts: r.EOD_PnL_Pts || "",
     R_Factor: r.R_Factor || "",
     ADX: r.ADX || ""
@@ -960,7 +967,7 @@ async function computePublicVerifiedStats(cfg) {
     let tp = 0, sl = 0, netR = 0, rCnt = 0;
     for (const r of recent) {
       const st = String(r.Entry_Status || "").toUpperCase();
-      if (st.includes("TP") || st === "EMA10 EXIT") tp++;
+      if (st.includes("TP") || st === "EMA10 EXIT" || st === "TSL EXIT") tp++;
       else if (st === "SL HIT") sl++;
       const pnl = r.EOD_PnL_Pts !== "" && r.EOD_PnL_Pts != null ? Number(r.EOD_PnL_Pts) : NaN;
       const ep = Number(r.Entry_Price_5EMA || r.Signal_Price || 0);
@@ -1819,9 +1826,9 @@ function summarizeJournalForPostMortem(allRows, lookbackDays = 7, marketScope = 
     if (lookbackDays >= 999) return true;
     const ms = parseDispDateMs(r.Date_IST); return ms == null || ms >= cutoff;
   });
-  const closed = rows.filter(r => ["SL HIT","TP 1 HIT","TP 2 HIT","BE EXIT","EMA10 EXIT","EOD CLOSED"].includes(String(r.Entry_Status || "").toUpperCase()));
+  const closed = rows.filter(r => { const u = String(r.Entry_Status || "").toUpperCase(); return u.startsWith("TP ") || ["SL HIT","BE EXIT","TSL EXIT","EMA10 EXIT","EOD CLOSED"].includes(u); });
   const slRows = closed.filter(r => String(r.Entry_Status || "").toUpperCase() === "SL HIT");
-  const tpRows = closed.filter(r => String(r.Entry_Status || "").toUpperCase().includes("TP") || String(r.Entry_Status || "").toUpperCase() === "EMA10 EXIT");
+  const tpRows = closed.filter(r => { const u = String(r.Entry_Status || "").toUpperCase(); return u.includes("TP") || u === "EMA10 EXIT" || u === "TSL EXIT"; });
   let nearMissCount = 0, avgMaxR = 0, maxRCount = 0;
   for (const r of slRows) {
     const ep = parseFloat(r.Entry_Price_5EMA || r.Signal_Price), slBase = parseFloat(r.Initial_SL || r.SL);
@@ -1882,6 +1889,10 @@ function parseCsv(txt) {
     hs.forEach((h, i) => o[h] = (v[i] || "").trim());
     if (!o.Trade_Tag) o.Trade_Tag = "Paper";
     if (!o.Initial_SL) o.Initial_SL = o.SL || "";
+    const _t1 = Number(o.TP1), _t2 = Number(o.TP2);
+    if (!o.TP3 && _t1 > 0 && _t2 > 0) o.TP3 = String(+(_t2 + (_t2 - _t1)).toFixed(2));
+    if (!o.EOD_Max_Move_Pts) o.EOD_Max_Move_Pts = o.Max_Move_Pts || "";
+    if (!o.TSL_Active) o.TSL_Active = "No";
     return o;
   });
 }
