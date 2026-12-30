@@ -1091,6 +1091,18 @@
     body.light-theme .leg-pill.short{background:#fef3c7;color:#92400e;border-color:#f59e0b}
     body.light-theme .leg-pill.idx{background:#e0f2fe;color:#0369a1;border-color:#38bdf8}
 
+    /* ==================== MANDATORY GPS LOCATION GATE (LOGIN + SESSION LOCK) ==================== */
+    .gps-gate-box{padding:9px 11px;border-radius:11px;font-size:.73rem;line-height:1.45;text-align:left;background:rgba(245,158,11,.14);border:1px solid rgba(251,191,36,.55);color:#fde68a;display:flex;flex-direction:column;gap:6px}
+    .gps-gate-box.ok{background:rgba(16,185,129,.16);border-color:rgba(0,255,157,.58);color:#a7f3d0}
+    .gps-gate-box.err{background:rgba(244,63,94,.18);border-color:rgba(255,56,100,.68);color:#fecdd3}
+    .gps-lock-ov{position:fixed;inset:0;z-index:1250;background:rgba(2,6,23,.94);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:18px}
+    .gps-lock-ov.open{display:flex}
+    .gps-lock-card{width:100%;max-width:420px;background:linear-gradient(160deg,rgba(14,24,48,.98),rgba(4,9,22,.99));border:1.5px solid rgba(251,191,36,.72);border-radius:18px;padding:22px;text-align:center;box-shadow:0 12px 0 #020617,0 0 42px rgba(251,191,36,.24)}
+    body.light-theme .gps-gate-box{background:#fef3c7!important;border-color:#f59e0b!important;color:#92400e!important}
+    body.light-theme .gps-gate-box.ok{background:#dcfce7!important;border-color:#22c55e!important;color:#166534!important}
+    body.light-theme .gps-gate-box.err{background:#fee2e2!important;border-color:#ef4444!important;color:#991b1b!important}
+    body.light-theme .gps-lock-card{background:#ffffff!important;border-color:#d97706!important;color:#0f172a!important;box-shadow:0 10px 30px rgba(15,23,42,.22)!important}
+
     /* ==================== FLOATING BACK-TO-TOP BUTTON WITH SCROLL PROGRESS RING ==================== */
     .btt-btn{position:fixed;right:22px;bottom:24px;z-index:965;width:44px;height:44px;border-radius:50%;border:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:linear-gradient(155deg,rgba(10,20,42,.95),rgba(3,7,18,.97));color:#00f0ff;box-shadow:0 6px 20px rgba(0,0,0,.65),0 0 18px rgba(0,240,255,.32);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transform:translateY(14px) scale(.88);transition:opacity .24s ease,transform .24s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,color .2s ease}
     .btt-btn.show{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
@@ -1112,6 +1124,23 @@
 </head>
 <body>
 <div id="offlineBar" class="offline-bar">🔴 Offline — Connection Lost. Waiting to reconnect...</div>
+<!-- ==================== MANDATORY GPS LOCK OVERLAY (ACTIVE SESSION GUARD) ==================== -->
+<div id="gpsLockOverlay" class="gps-lock-ov" role="dialog" aria-modal="true" aria-label="GPS Location Required">
+  <div class="gps-lock-card">
+    <div style="font-size:2.2rem;margin-bottom:6px">📍</div>
+    <h3 style="font-family:'Orbitron',sans-serif;font-size:1rem;color:#fbbf24;margin-bottom:8px">GPS LOCATION REQUIRED</h3>
+    <div id="gpsLockMsg" style="font-size:.79rem;color:#cbd5e1;line-height:1.55;margin-bottom:14px">
+      এই পোর্টালটি ব্যবহার করার জন্য আপনার <b>GPS Location (Allow)</b> চালু থাকা বাধ্যতামূলক। লোকেশন এলাউ না করা পর্যন্ত পোর্টালটি আনলক হবে না।
+    </div>
+    <div style="display:grid;gap:8px">
+      <button id="btnUnlockGps" class="btn btn-g" style="width:100%;justify-content:center;padding:11px;font-size:.84rem" onclick="retryUnlockGpsGate()">📍 Allow GPS &amp; Unlock Portal</button>
+      <button class="ib" style="width:100%;justify-content:center;padding:9px;border-color:rgba(255,56,100,.55);color:#fda4af" onclick="logout('Logged out: GPS Location permission required.')">🚪 Logout</button>
+    </div>
+    <div style="font-size:.67rem;color:var(--muted);margin-top:11px;line-height:1.45">
+      Chrome-এ ব্লক থাকলে: অ্যাড্রেস বারের <b>🔒 / 🎛️</b> আইকনে ট্যাপ → <b>Permissions</b> → <b>Location</b> → <b>Allow</b> করুন এবং ফোনের <b>GPS</b> চালু রাখুন।
+    </div>
+  </div>
+</div>
 <!-- ==================== CHANGE PASSWORD MODAL ==================== -->
 <!-- ==================== SIGNAL IMAGE CARD SHARE MODAL (WHATSAPP / PNG) ==================== -->
 <div id="sigShareModal" class="modal-bg" onclick="if(event.target===this) closeSigShareModal()">
@@ -1451,9 +1480,13 @@
     </div>
 
     <div id="userLoginForm" style="display:grid;gap:10px">
+      <div id="loginGpsBox" class="gps-gate-box" style="display:none">
+        <div id="loginGpsTxt">📍 <b>GPS Location Mandatory:</b> পোর্টালে লগইন করার আগে ব্রাউজারে <b>Location Allow</b> করতে হবে।</div>
+        <button id="btnPreAllowGps" type="button" class="btn btn-g" style="justify-content:center;padding:7px 10px;font-size:.75rem" onclick="preVerifyLoginGps()">📍 Allow GPS Location</button>
+      </div>
       <input id="lUser" class="ibx" placeholder="Username" autocomplete="username"/>
       <input id="lPass" type="password" class="ibx" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()"/>
-      <button class="btn btn-b" style="width:100%;justify-content:center;margin-top:4px;padding:11px;font-size:.84rem" onclick="doLogin()">🔓 Login to Terminal</button>
+      <button id="btnUserLogin" class="btn btn-b" style="width:100%;justify-content:center;margin-top:4px;padding:11px;font-size:.84rem" onclick="doLogin()">🔓 Login to Terminal</button>
     </div>
 
     <div id="adminLoginForm" style="display:none;gap:10px">
@@ -2596,7 +2629,7 @@
           <div class="fld"><label>🔥 Min R-Vol (Stocks • 0 = OFF)</label><input id="gRvol" type="number" step="0.1" min="0" max="10" class="ibx" value="1.5" oninput="syncQualInputs('g')"/></div>
           <div class="fld"><label>Default Risk / Trade (₹)</label><input id="gRiskRs" type="number" step="100" min="100" class="ibx" value="1000"/></div>
           <div class="fld"><label>Data Source</label><select id="gDataSrc" class="ibx"><option value="AUTO">AUTO (Upstox → Yahoo)</option><option value="UPSTOX">UPSTOX ONLY</option><option value="YAHOO">YAHOO ONLY</option></select></div>
-          <div class="fld"><label>📍 User Location Mode</label><select id="gGeoMode" class="ibx"><option value="GPS_IP">📍 Exact GPS + Auto IP Fallback</option><option value="IP_ONLY">🌐 Auto IP Only (No Popup)</option></select></div>
+          <div class="fld"><label>📍 User Location Mode</label><select id="gGeoMode" class="ibx"><option value="GPS_REQUIRED">🔒 Mandatory GPS (Block Login if Denied)</option><option value="GPS_IP">📍 Exact GPS + Auto IP Fallback</option><option value="IP_ONLY">🌐 Auto IP Only (No Popup)</option></select></div>
           <div class="fld"><label>NSE Open</label><input id="gNseO" class="ibx"/></div><div class="fld"><label>NSE Close</label><input id="gNseC" class="ibx"/></div>
           <div class="fld"><label>🛑 NSE No New Entry</label><input id="gNseCutoff" class="ibx" placeholder="14:45"/></div><div class="fld"><label>⏱️ NSE Auto Square-Off</label><input id="gNseSqOff" class="ibx" placeholder="15:15"/></div>
           <div class="fld"><label>🔥 Apex Cutoff (IST)</label><input id="gApexCutoff" class="ibx" placeholder="12:00"/></div><div class="fld"><label>🔥 Apex Square-Off (IST)</label><input id="gApexSqOff" class="ibx" placeholder="15:15"/></div>
@@ -7750,40 +7783,133 @@ function trackSignalNotifications(sigs, ocMap) {
   if (freshMsgs.length) { beep(); speakAlert(freshMsgs.slice(0,2).join(" ")); }
 }
 
-// --- HYBRID EXACT GPS + AUTO IP FALLBACK HELPER ---
+// --- HYBRID / MANDATORY GPS LOCATION HELPER (WITH INDOOR FALLBACK) ---
 let cachedClientGeo = { data: null, ts: 0 };
-async function captureGeoCoords(allowPrompt = true, timeoutMs = 4500) {
-  const mode = String(C?.geo_mode || pubPlans?.geo_mode || "GPS_IP").toUpperCase();
+function getActiveGeoMode() {
+  return String(C?.geo_mode || pubPlans?.geo_mode || "GPS_REQUIRED").toUpperCase();
+}
+function isGpsRequiredMode() {
+  return getActiveGeoMode() === "GPS_REQUIRED";
+}
+function hasValidGpsCoords(g) {
+  return Boolean(g && typeof g.geo_lat === "number" && typeof g.geo_lng === "number" && isFinite(g.geo_lat) && isFinite(g.geo_lng) && !(g.geo_lat === 0 && g.geo_lng === 0));
+}
+function gpsErrorTextBn(code) {
+  if (code === "DENIED") return "📍 GPS Location পারমিশন Block/Deny করা আছে! Chrome-এ অ্যাড্রেস বারের 🔒 / 🎛️ আইকনে ট্যাপ → Permissions → Location → Allow করুন, তারপর আবার চেষ্টা করুন।";
+  if (code === "UNSUPPORTED") return "📍 আপনার ব্রাউজার GPS Location সাপোর্ট করে না। দয়া করে Chrome বা Safari ব্যবহার করুন।";
+  if (code === "OFF") return "📍 আপনার ফোনের GPS / Location বন্ধ আছে অথবা লোকেশন পাওয়া যাচ্ছে না। ফোনের Location চালু করে Allow করুন।";
+  return "📍 GPS Location পাওয়া যায়নি (Timeout)। ফোনের Location চালু রেখে Allow করুন এবং আবার চেষ্টা করুন।";
+}
+function updateLoginGpsBanner(state = "idle", msg = "") {
+  const box = document.getElementById("loginGpsBox");
+  const txt = document.getElementById("loginGpsTxt");
+  const btn = document.getElementById("btnPreAllowGps");
+  if (!box) return;
+  if (!isGpsRequiredMode()) { box.style.display = "none"; return; }
+  box.style.display = "flex";
+  box.classList.remove("ok", "err");
+  if (state === "ok" || (state === "idle" && hasValidGpsCoords(cachedClientGeo.data) && (Date.now() - cachedClientGeo.ts) < 300000)) {
+    box.classList.add("ok");
+    if (txt) txt.innerHTML = "✅ <b>GPS Location Verified!</b> এখন আপনি নিশ্চিন্তে পোর্টালে লগইন করতে পারবেন।";
+    if (btn) btn.style.display = "none";
+  } else if (state === "err") {
+    box.classList.add("err");
+    if (txt) txt.innerHTML = escHtml(msg || gpsErrorTextBn("DENIED"));
+    if (btn) { btn.style.display = "inline-flex"; btn.textContent = "📍 Allow GPS & Retry"; }
+  } else {
+    if (txt) txt.innerHTML = "📍 <b>GPS Location Mandatory:</b> পোর্টালে লগইন করতে ব্রাউজারে <b>Location Allow</b> করা বাধ্যতামূলক।";
+    if (btn) { btn.style.display = "inline-flex"; btn.textContent = "📍 Allow GPS Location"; }
+  }
+}
+async function captureGeoCoords(allowPrompt = true, timeoutMs = 6000, returnErr = false) {
+  const mode = getActiveGeoMode();
   if (mode === "IP_ONLY") return {};
-  if (cachedClientGeo.data && (Date.now() - cachedClientGeo.ts) < 300000) return cachedClientGeo.data;
-  if (!("geolocation" in navigator)) return {};
+  if (hasValidGpsCoords(cachedClientGeo.data) && (Date.now() - cachedClientGeo.ts) < 300000) return cachedClientGeo.data;
+  if (!("geolocation" in navigator)) return returnErr ? { _geoErr: "UNSUPPORTED" } : {};
   if (!allowPrompt) {
-    if (!navigator.permissions?.query) return {};
+    if (!navigator.permissions?.query) return returnErr ? { _geoErr: "DENIED" } : {};
     try {
       const perm = await navigator.permissions.query({ name: "geolocation" });
-      if (perm.state !== "granted") return {};
-    } catch (e) { return {}; }
+      if (perm.state !== "granted") return returnErr ? { _geoErr: perm.state === "denied" ? "DENIED" : "PROMPT" } : {};
+    } catch (e) { return returnErr ? { _geoErr: "DENIED" } : {}; }
   }
-  return new Promise(resolve => {
+  const askOnce = (highAcc, ms) => new Promise(resolve => {
     let settled = false;
     const done = val => { if (!settled) { settled = true; resolve(val || {}); } };
-    const timer = setTimeout(() => done({}), timeoutMs + 300);
+    const timer = setTimeout(() => done({ _geoErr: "TIMEOUT" }), ms + 400);
     try {
       navigator.geolocation.getCurrentPosition(
         pos => {
           clearTimeout(timer);
           const lat = pos?.coords?.latitude, lng = pos?.coords?.longitude, acc = pos?.coords?.accuracy;
-          if (typeof lat === "number" && typeof lng === "number" && isFinite(lat) && isFinite(lng)) {
+          if (typeof lat === "number" && typeof lng === "number" && isFinite(lat) && isFinite(lng) && !(lat === 0 && lng === 0)) {
             const out = { geo_lat: +lat.toFixed(6), geo_lng: +lng.toFixed(6), geo_acc: acc ? Math.round(acc) : null };
             cachedClientGeo = { data: out, ts: Date.now() };
             done(out);
-          } else done({});
+          } else done({ _geoErr: "OFF" });
         },
-        () => { clearTimeout(timer); done({}); },
-        { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 300000 }
+        err => {
+          clearTimeout(timer);
+          const code = err?.code === 1 ? "DENIED" : (err?.code === 2 ? "OFF" : "TIMEOUT");
+          done({ _geoErr: code });
+        },
+        { enableHighAccuracy: highAcc, timeout: ms, maximumAge: highAcc ? 180000 : 300000 }
       );
-    } catch (e) { clearTimeout(timer); done({}); }
+    } catch (e) { clearTimeout(timer); done({ _geoErr: "OFF" }); }
   });
+
+  let res = await askOnce(true, timeoutMs);
+  if (!hasValidGpsCoords(res) && res._geoErr !== "DENIED") {
+    res = await askOnce(false, Math.max(5000, timeoutMs));
+  }
+  if (hasValidGpsCoords(res)) return res;
+  return returnErr ? res : {};
+}
+async function preVerifyLoginGps() {
+  const btn = document.getElementById("btnPreAllowGps");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Checking GPS..."; }
+  const res = await captureGeoCoords(true, 7500, true);
+  if (btn) btn.disabled = false;
+  if (hasValidGpsCoords(res)) {
+    updateLoginGpsBanner("ok");
+    if (window.loginErr) { loginErr.style.color = "#00ff9d"; loginErr.textContent = "✅ GPS Verified! এবার Login বাটনে ক্লিক করুন।"; }
+  } else {
+    const m = gpsErrorTextBn(res._geoErr);
+    updateLoginGpsBanner("err", m);
+    if (window.loginErr) { loginErr.style.color = "var(--red)"; loginErr.textContent = m; }
+  }
+}
+let gpsGateChecking = false;
+async function enforceActiveSessionGps() {
+  if (!sess?.token || sess.role === "admin" || !isGpsRequiredMode() || gpsGateChecking) return true;
+  if (hasValidGpsCoords(cachedClientGeo.data) && (Date.now() - cachedClientGeo.ts) < 300000) {
+    document.getElementById("gpsLockOverlay")?.classList.remove("open");
+    return true;
+  }
+  gpsGateChecking = true;
+  try {
+    const res = await captureGeoCoords(true, 7000, true);
+    const ov = document.getElementById("gpsLockOverlay");
+    const msgEl = document.getElementById("gpsLockMsg");
+    if (hasValidGpsCoords(res)) {
+      if (ov) ov.classList.remove("open");
+      sendUserHeartbeat("ping");
+      return true;
+    }
+    if (msgEl) msgEl.textContent = gpsErrorTextBn(res._geoErr);
+    if (ov) ov.classList.add("open");
+    return false;
+  } finally {
+    gpsGateChecking = false;
+  }
+}
+async function retryUnlockGpsGate() {
+  const btn = document.getElementById("btnUnlockGps");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Verifying GPS Location..."; }
+  cachedClientGeo = { data: null, ts: 0 };
+  const ok = await enforceActiveSessionGps();
+  if (btn) { btn.disabled = false; btn.textContent = "📍 Allow GPS & Unlock Portal"; }
+  if (ok) toastMsg("✅ GPS Location Verified — Portal Unlocked!");
 }
 function renderGeoCell(addr, pin, locLbl, lat, lng, src, mapsUrl, acc) {
   const addrParts = [];
@@ -8100,6 +8226,7 @@ async function loadPublicPlans() {
       loginStatsStrip.innerHTML = `<span>🏆 <b>Last ${vs.days}D Verified:</b></span><span><b>${vs.win_rate}%</b> Win Rate (${vs.tp_hits}W/${vs.sl_hits}L)</span><span>•</span><span><b>${vs.net_r >= 0 ? "+" : ""}${vs.net_r}R</b> Net</span><span>•</span><span>${vs.stocks_tracked} NSE F&amp;O + MCX</span>`;
     } else if (window.loginStatsStrip) loginStatsStrip.style.display = "none";
     renderPublicSignupUI();
+    updateLoginGpsBanner();
   } catch (e) {}
 }
 function selectPubPlan(id) { selPlanId = id; appliedCpn = null; suCouponMsg.textContent = ""; renderPublicSignupUI(); }
@@ -8176,7 +8303,13 @@ async function submitSignup() {
   }
   btnSubmitSu.disabled = true; loginErr.style.color = "var(--muted)"; loginErr.textContent = "Verifying details & location...";
   try {
-    const geo = await captureGeoCoords(true, 4500);
+    const geoRaw = await captureGeoCoords(true, 7500, true);
+    if (isGpsRequiredMode() && !hasValidGpsCoords(geoRaw)) {
+      loginErr.style.color = "var(--red)";
+      loginErr.textContent = gpsErrorTextBn(geoRaw._geoErr);
+      return;
+    }
+    const geo = hasValidGpsCoords(geoRaw) ? geoRaw : {};
     const r = await fetch("/api/portal", {
       method:"POST", headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
@@ -8199,9 +8332,23 @@ async function submitSignup() {
 
 // --- AUTH & WORKSPACE ROUTING ---
 async function doLogin() {
-  loginErr.style.color="var(--muted)"; loginErr.textContent="Verifying...";
+  loginErr.style.color="var(--muted)"; loginErr.textContent = (loginMode !== "admin" && isGpsRequiredMode()) ? "📍 Checking GPS Location permission..." : "Verifying...";
   let geo = {};
-  if (loginMode !== "admin") geo = await captureGeoCoords(true, 4000);
+  if (loginMode !== "admin") {
+    const geoRaw = await captureGeoCoords(true, 7500, true);
+    if (isGpsRequiredMode() && !hasValidGpsCoords(geoRaw)) {
+      const m = gpsErrorTextBn(geoRaw._geoErr);
+      updateLoginGpsBanner("err", m);
+      loginErr.style.color = "var(--red)";
+      loginErr.textContent = m;
+      return;
+    }
+    if (hasValidGpsCoords(geoRaw)) {
+      geo = geoRaw;
+      updateLoginGpsBanner("ok");
+    }
+    loginErr.style.color="var(--muted)"; loginErr.textContent="Verifying credentials...";
+  }
   const p = loginMode==="admin" ? { action:"login", login_type:"admin", pin:lPin.value.trim() } : { action:"login", login_type:"user", username:lUser.value.trim(), password:lPass.value, ...geo };
   try {
     const r = await fetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(p) });
@@ -8210,7 +8357,7 @@ async function doLogin() {
       sess = { token:j.session_token, role:j.role, username:j.username, expiry:j.expiry||"", market_access:j.market_access||"BOTH", permissions:j.permissions||null };
       curMarket=""; lastDataVer=""; admFormHydrated=false; sessionStorage.removeItem("mf_mkt20"); sessionStorage.setItem("mf_sess16", JSON.stringify(sess));
       lPass.value=""; lPin.value=""; loginErr.textContent=""; afterLoginFlow();
-    } else loginErr.textContent = j.error || "Login failed.";
+    } else { loginErr.style.color="var(--red)"; loginErr.textContent = j.error || "Login failed."; if (j.gps_required) { cachedClientGeo={data:null,ts:0}; updateLoginGpsBanner("err", j.error); } }
   } catch (e) { loginErr.textContent = "Network error."; }
 }
 async function logout(msg="", notify=true) {
@@ -8218,7 +8365,8 @@ async function logout(msg="", notify=true) {
   clearInterval(scanPollTimer); scanPollTimer=null; stopReplayPlay(); replayState.active=false; replayState.frames=[]; closeIdxModal(); drillIndex=""; if (drillMode==="INDEX") drillMode="SECTOR";
   sessionStorage.removeItem("mf_sess16"); sessionStorage.removeItem("mf_mkt20"); closeSideNav();
   sideHoverZone.style.display="none"; sideEdgeHint.style.display="none"; mobNav.style.display="none";
-  appWrap.style.display="none"; marketHub.style.display="none"; loginScreen.style.display="flex";
+  document.getElementById("gpsLockOverlay")?.classList.remove("open");
+  appWrap.style.display="none"; marketHub.style.display="none"; loginScreen.style.display="flex"; updateLoginGpsBanner();
   if (msg) { loginErr.style.color="var(--red)"; loginErr.textContent=msg; }
   if (notify && pt && (pr==="user" || pr==="manager")) fetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json",Authorization:`Bearer ${pt}`}, body:JSON.stringify({action:"logout_user"}) }).catch(()=>{});
 }
@@ -8537,7 +8685,7 @@ function populateAdminConfigForm(force = false) {
   admFormHydrated = true;
   gNotEn.checked=Boolean(C.notice_enabled); gNotType.value=C.notice_type||"INFO"; gNotTxt.value=C.notice_text||"";
   gNseTp1.value=C.nse_tp1_rr??2.0; gNseBe.value=C.nse_early_be_rr??1.0; gMcxTp1.value=C.mcx_tp1_rr??1.5; gMcxBe.value=C.mcx_early_be_rr??1.0;
-  gSent.value=C.sentiment_mode||"ALL"; gTopN.value=String(C.top_sectors||5); if (window.gAdx) gAdx.value=C.min_adx??20; if (window.sAdx) sAdx.value=C.min_adx??20; gRvol.value=C.min_rvol??1.5; if (window.sRvol) sRvol.value=C.min_rvol??1.5; gDataSrc.value=C.data_source_pref||"AUTO"; if (window.gGeoMode) gGeoMode.value=C.geo_mode||"GPS_IP"; if (window.gRiskRs) gRiskRs.value=C.risk_per_trade??1000; if (window.jRiskSim && !jRiskSim.dataset.edited) jRiskSim.value=C.risk_per_trade??1000;
+  gSent.value=C.sentiment_mode||"ALL"; gTopN.value=String(C.top_sectors||5); if (window.gAdx) gAdx.value=C.min_adx??20; if (window.sAdx) sAdx.value=C.min_adx??20; gRvol.value=C.min_rvol??1.5; if (window.sRvol) sRvol.value=C.min_rvol??1.5; gDataSrc.value=C.data_source_pref||"AUTO"; if (window.gGeoMode) gGeoMode.value=C.geo_mode||"GPS_REQUIRED"; if (window.gRiskRs) gRiskRs.value=C.risk_per_trade??1000; if (window.jRiskSim && !jRiskSim.dataset.edited) jRiskSim.value=C.risk_per_trade??1000;
   gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:30"; if (window.gNseCutoff) gNseCutoff.value=C.nse_no_new_entry||"14:45"; if (window.gNseSqOff) gNseSqOff.value=C.nse_square_off||"15:15"; if (window.gApexCutoff) gApexCutoff.value=C.apex_cutoff_ist||"12:00"; if (window.gApexSqOff) gApexSqOff.value=C.apex_squareoff_ist||"15:15"; if (window.gApexAtrMult) gApexAtrMult.value=C.apex_atr_mult??1.2; if (window.gApexMinPct) gApexMinPct.value=C.apex_min_candle_pct??0.15; if (window.gApexMaxPct) gApexMaxPct.value=C.apex_max_candle_pct??1.5; if (window.gApexMinRvol) gApexMinRvol.value=C.apex_min_rvol??1.2; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; if (window.gMcxCutoff) gMcxCutoff.value=C.mcx_no_new_entry||"23:00"; if (window.gMcxSqOff) gMcxSqOff.value=C.mcx_square_off||"23:25"; gTvLay.value=C.tv_layout||"";
   gLinkSec.checked=Boolean(C.link_sectors); gLive5s.checked=Boolean(C.live_5s_default); gAudio.checked=Boolean(C.default_audio_alert); gHeadsUp.checked=Boolean(C.send_headsup_alerts); gStAlert.checked=Boolean(C.send_status_alerts); gEodSum.checked=Boolean(C.send_eod_summary); if (window.gShowUserPnl) gShowUserPnl.checked=C.show_user_pnl!==false; if (window.gShowLoginStats) gShowLoginStats.checked=C.show_login_stats!==false; if (window.gRefEn) gRefEn.checked=C.referral_enabled!==false; if (window.gDowntimeEn) gDowntimeEn.checked=C.downtime_alert_enabled!==false; if (window.gRefDays) gRefDays.value=C.referral_bonus_days??5; if (window.gPatExp) gPatExp.value=C.pat_expiry_date||""; if (window.gEventTxt) gEventTxt.value=C.event_alert_text||""; if (window.gSpecialDt) gSpecialDt.value=C.special_trading_date||""; if (window.gSpecialLbl) gSpecialLbl.value=C.special_trading_label||"";
   gSignupEn.checked=C.signup_enabled!==false; gUpiId.value=C.upi_id||""; gUpiName.value=C.upi_payee_name||"MoneyFlow Analytics"; gSupCon.value=C.support_contact||"";
@@ -8627,7 +8775,7 @@ async function loadData(manual = false) {
     if (!r.ok) return; P = j; if (window.shimmerWrap) shimmerWrap.style.display = "none";
     if (j.expiry && (sess.role==="user" || sess.role==="manager")) sess.expiry = j.expiry;
     if (j.permissions && sess.role==="manager") { sess.permissions = j.permissions; sessionStorage.setItem("mf_sess16", JSON.stringify(sess)); applyRoleUI(); }
-    if (j.config) { C = j.config; lastCfgVer = C.config_version||1; populateAdminConfigForm(manual); renderBanners(); } else renderHolidayBanner();
+    if (j.config) { C = j.config; lastCfgVer = C.config_version||1; populateAdminConfigForm(manual); renderBanners(); if (sess?.role !== "admin" && isGpsRequiredMode()) enforceActiveSessionGps(); else document.getElementById("gpsLockOverlay")?.classList.remove("open"); } else renderHolidayBanner();
     if (j.tv_ver != null) lastTvVer = j.tv_ver;
     if (j.data_ver != null) lastDataVer = String(j.data_ver);
     lastScanTime.textContent = j.ready ? `Last Scan: ${j.updated_at_ist||"--"}` : "Waiting for scan...";
@@ -10250,7 +10398,7 @@ async function saveGlobalConfig() {
   const config = {
     sentiment_mode:gSent.value, top_sectors:+gTopN.value, min_adx:Math.max(0, Number(gAdx?.value ?? 20)), min_rvol:Math.max(0, Number(gRvol?.value ?? 1.5)), risk_per_trade:Math.max(100,+(window.gRiskRs?.value)||1000),
     nse_tp1_rr:+gNseTp1.value||2, nse_early_be_rr:+gNseBe.value||0, mcx_tp1_rr:+gMcxTp1.value||1.5, mcx_early_be_rr:+gMcxBe.value||0,
-    data_source_pref:gDataSrc.value, geo_mode:window.gGeoMode?.value||"GPS_IP", nse_open:gNseO.value, nse_close:gNseC.value, nse_no_new_entry:window.gNseCutoff?.value||"14:45", nse_square_off:window.gNseSqOff?.value||"15:15", apex_cutoff_ist:_apCut, apex_squareoff_ist:_apSq, apex_atr_mult:Math.max(0.5,Math.min(4.0,Number(window.gApexAtrMult?.value??1.2)||1.2)), apex_min_candle_pct:_apMinP, apex_max_candle_pct:_apMaxP, apex_min_rvol:Math.max(0,Math.min(5.0,Number(window.gApexMinRvol?.value??1.2))), mcx_open:gMcxO.value, mcx_close:gMcxC.value, mcx_no_new_entry:window.gMcxCutoff?.value||"23:00", mcx_square_off:window.gMcxSqOff?.value||"23:25", tv_layout:gTvLay.value.trim(),
+    data_source_pref:gDataSrc.value, geo_mode:window.gGeoMode?.value||"GPS_REQUIRED", nse_open:gNseO.value, nse_close:gNseC.value, nse_no_new_entry:window.gNseCutoff?.value||"14:45", nse_square_off:window.gNseSqOff?.value||"15:15", apex_cutoff_ist:_apCut, apex_squareoff_ist:_apSq, apex_atr_mult:Math.max(0.5,Math.min(4.0,Number(window.gApexAtrMult?.value??1.2)||1.2)), apex_min_candle_pct:_apMinP, apex_max_candle_pct:_apMaxP, apex_min_rvol:Math.max(0,Math.min(5.0,Number(window.gApexMinRvol?.value??1.2))), mcx_open:gMcxO.value, mcx_close:gMcxC.value, mcx_no_new_entry:window.gMcxCutoff?.value||"23:00", mcx_square_off:window.gMcxSqOff?.value||"23:25", tv_layout:gTvLay.value.trim(),
     link_sectors:gLinkSec.checked, live_5s_default:gLive5s.checked, default_audio_alert:gAudio.checked, send_headsup_alerts:gHeadsUp.checked, send_status_alerts:gStAlert.checked, send_eod_summary:gEodSum.checked, show_user_pnl:window.gShowUserPnl ? gShowUserPnl.checked : true, show_login_stats:window.gShowLoginStats ? gShowLoginStats.checked : true, referral_enabled:window.gRefEn ? gRefEn.checked : true, referral_bonus_days:Math.min(60,Math.max(1,+(window.gRefDays?.value)||5)), pat_expiry_date:(window.gPatExp?.value||"").trim(), event_alert_text:(window.gEventTxt?.value||"").trim(), special_trading_date:(window.gSpecialDt?.value||"").trim(), special_trading_label:(window.gSpecialLbl?.value||"").trim(), downtime_alert_enabled:window.gDowntimeEn ? gDowntimeEn.checked : true,
     notice_enabled:gNotEn.checked, notice_type:gNotType.value, notice_text:gNotTxt.value.trim(),
     strategies:adminStrats, signup_enabled:gSignupEn.checked, upi_id:gUpiId.value.trim(), upi_payee_name:gUpiName.value.trim(), support_contact:gSupCon.value.trim(), plans:adminPlans,
@@ -10708,7 +10856,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r18",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r19",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
