@@ -400,6 +400,45 @@
     body.light-theme .bk-lbl.flat{background:#e2e8f0;color:#475569;border-color:#94a3b8}
     body.light-theme .bk-lbl.run{background:#e0f2fe;color:#0369a1;border-color:#38bdf8}
     body.light-theme .sig-card-tm{background:#f8fafc!important;border-color:#cbd5e1!important;color:#334155!important}
+    .pnl-strip{margin-bottom:11px;padding:10px 12px;border-radius:13px;background:linear-gradient(145deg,rgba(9,19,38,.94),rgba(3,8,20,.96));border:1px solid rgba(0,240,255,.36);box-shadow:0 5px 0 #020617}
+    .pnl-strip-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+    .pnl-title{font-size:.76rem;font-weight:800;color:#e0f2fe;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .pnl-ctrls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+    .pnl-mode-grp{display:inline-flex;gap:3px;background:rgba(2,6,23,.88);padding:3px;border-radius:9px;border:1px solid rgba(0,240,255,.28)}
+    .pnl-mbtn{border:none;background:transparent;color:#94a3b8;padding:4px 9px;border-radius:6px;font-size:.69rem;font-weight:800;cursor:pointer;white-space:nowrap}
+    .pnl-mbtn:hover{color:#fff;background:rgba(0,240,255,.12)}
+    .pnl-mbtn.on{background:linear-gradient(180deg,rgba(0,240,255,.3),rgba(14,116,144,.48));color:#fff;box-shadow:0 0 10px rgba(0,240,255,.32)}
+    .pnl-in-lbl{display:inline-flex;align-items:center;gap:4px;font-size:.68rem;color:var(--muted);font-weight:700;white-space:nowrap}
+    .pnl-in{width:76px!important;padding:4px 6px!important;font-size:.72rem!important;text-align:center}
+    .pnl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    .pnl-kpi{background:rgba(2,6,23,.78);border:1px solid rgba(0,240,255,.22);border-radius:11px;padding:8px 10px;min-width:0}
+    .pnl-kpi .pl{font-size:.62rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pnl-kpi .pv{font-size:1.03rem;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pnl-kpi .ps{font-size:.62rem;color:#cbd5e1;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.25}
+    .pnl-note{font-size:.61rem;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+    .pnl-inr-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:.66rem;font-weight:800;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .pnl-exit-tag{font-size:.6rem;color:#94a3b8;font-weight:700;white-space:nowrap}
+    .pnl-unit-tag{font-size:.56rem;padding:0 4px;border-radius:4px;background:rgba(148,163,184,.16);color:#cbd5e1;font-weight:700}
+    .sig-card-pnl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;margin:7px 0 6px;padding:6px 8px;border-radius:8px;font-size:.69rem;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(2,6,23,.68);border:1px solid rgba(0,240,255,.2)}
+    .sig-card-pnl.prof{border-color:rgba(0,255,157,.5);border-left:3px solid #00ff9d;background:rgba(6,78,59,.24)}
+    .sig-card-pnl.loss{border-color:rgba(255,56,100,.5);border-left:3px solid #ff3864;background:rgba(136,19,55,.24)}
+    .sig-card-pnl.flat{border-color:rgba(148,163,184,.4);border-left:3px solid #94a3b8}
+    .sig-card-pnl.live{border-color:rgba(0,240,255,.42);border-left:3px solid #00f0ff}
+    @media(max-width:760px){.pnl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pnl-kpi .pv{font-size:.94rem}}
+    body.pro-dark .pnl-strip{background:#111827!important;border-color:#263246!important;box-shadow:0 2px 8px rgba(0,0,0,.35)!important}
+    body.pro-dark .pnl-kpi{background:#0f172a!important;border-color:#263246!important}
+    body.light-theme .pnl-strip{background:#f8fafc!important;border-color:#cbd5e1!important;box-shadow:none!important}
+    body.light-theme .pnl-title{color:#0f172a!important}
+    body.light-theme .pnl-mode-grp{background:#e2e8f0!important;border-color:#cbd5e1!important}
+    body.light-theme .pnl-mbtn{color:#475569}
+    body.light-theme .pnl-mbtn.on{background:#0284c7!important;color:#fff!important;box-shadow:none!important}
+    body.light-theme .pnl-kpi{background:#ffffff!important;border-color:#cbd5e1!important}
+    body.light-theme .pnl-kpi .ps,body.light-theme .pnl-exit-tag{color:#475569!important}
+    body.light-theme .pnl-unit-tag{background:#e2e8f0!important;color:#334155!important}
+    body.light-theme .sig-card-pnl{background:#f8fafc!important;border-color:#cbd5e1!important;color:#0f172a!important}
+    body.light-theme .sig-card-pnl.prof{background:#ecfdf5!important;border-color:#22c55e!important}
+    body.light-theme .sig-card-pnl.loss{background:#fff1f2!important;border-color:#ef4444!important}
+    body.light-theme .sig-card-pnl.live{background:#f0f9ff!important;border-color:#0284c7!important}
     .rvhot{color:#fde047;font-weight:800}
 
     /* ADMIN BOXES & INPUTS */
@@ -1887,6 +1926,21 @@
         <button id="chipAiBlk" class="chip ai-ch" data-chip="aiBlk" style="display:none" onclick="toggleChip('aiBlk',this)">🚫 Stealth Hidden</button>
         <button class="chip clr" id="clrChipsBtn" style="display:none" onclick="clearAllChips()">✕ Reset Filters</button>
       </div>
+      <div id="actPnlStrip" class="pnl-strip" style="display:none">
+        <div class="pnl-strip-hd">
+          <span id="actPnlTitle" class="pnl-title">💰 Today's P&amp;L (Paper Est.)</span>
+          <div class="pnl-ctrls">
+            <div class="pnl-mode-grp" role="group" aria-label="P&amp;L Sizing Mode">
+              <button type="button" class="pnl-mbtn pnl-mode-risk on" onclick="setUserPnlMode('risk')">⚖️ Fixed Risk (₹)</button>
+              <button type="button" class="pnl-mbtn pnl-mode-lot" onclick="setUserPnlMode('lot')">📦 1-Lot Mode</button>
+            </div>
+            <label class="pnl-in-lbl pnl-risk-wrap">Risk ₹:<input id="actRiskIn" type="number" min="50" step="100" class="srch pnl-in" value="1000" oninput="onUserRiskInput(this.value)" title="Simulated Risk per Trade (₹) for Fixed Risk Mode"/></label>
+            <label class="pnl-in-lbl pnl-eq-wrap" style="display:none">Eq Qty:<input id="actEqQtyIn" type="number" min="1" step="1" class="srch pnl-in" value="1" oninput="onUserEqQtyInput(this.value)" title="Share quantity for Cash Stocks in 1-Lot Mode (Options/MCX auto-use built-in lot size)"/></label>
+          </div>
+        </div>
+        <div id="actPnlGrid" class="pnl-grid"></div>
+        <div id="actPnlNote" class="pnl-note"></div>
+      </div>
       <div id="actCards" class="sig-cards card-mode"></div>
       <div class="tw act-tbl-wrap card-mode"><table><thead><tr>
         <th onclick="setSort('act','Created_TS')">Sig / Entry / Hold</th><th onclick="setSort('act','Symbol')">Symbol</th>
@@ -1896,7 +1950,7 @@
         <th id="thActAi2" style="display:none;color:#d8b4fe">AI Note</th>
         <th onclick="setSort('act','Sector')">Sector</th><th onclick="setSort('act','Side')">Side</th>
         <th>Signal</th><th>5 EMA Entry</th><th onclick="setSort('act','Entry_Status')">Status</th><th>Live LTP</th>
-        <th>Live Move</th><th onclick="setSort('act','Max_Move_Pts')">Max Move</th><th onclick="setSort('act','R_Factor')">RVOL 🔥</th><th onclick="setSort('act','ADX')">ADX</th>
+        <th>Live / Booked P&amp;L</th><th onclick="setSort('act','Max_Move_Pts')">Max Move</th><th onclick="setSort('act','R_Factor')">RVOL 🔥</th><th onclick="setSort('act','ADX')">ADX</th>
         <th>SL (TSL)</th><th>TP 1</th><th>TP 2</th><th>TP 3</th><th onclick="setSort('act','Strategy')">Strategy</th><th>Trade</th>
       </tr></thead><tbody id="bAct"></tbody></table></div>
     </div>
@@ -1914,6 +1968,21 @@
           <button class="btn" onclick="expSigs('Swing')">📥 CSV</button>
         </div>
       </div>
+      <div id="swgPnlStrip" class="pnl-strip" style="display:none">
+        <div class="pnl-strip-hd">
+          <span id="swgPnlTitle" class="pnl-title">💰 1D Swing P&amp;L (Paper Est.)</span>
+          <div class="pnl-ctrls">
+            <div class="pnl-mode-grp" role="group" aria-label="P&amp;L Sizing Mode">
+              <button type="button" class="pnl-mbtn pnl-mode-risk on" onclick="setUserPnlMode('risk')">⚖️ Fixed Risk (₹)</button>
+              <button type="button" class="pnl-mbtn pnl-mode-lot" onclick="setUserPnlMode('lot')">📦 1-Lot Mode</button>
+            </div>
+            <label class="pnl-in-lbl pnl-risk-wrap">Risk ₹:<input id="swgRiskIn" type="number" min="50" step="100" class="srch pnl-in" value="1000" oninput="onUserRiskInput(this.value)"/></label>
+            <label class="pnl-in-lbl pnl-eq-wrap" style="display:none">Eq Qty:<input id="swgEqQtyIn" type="number" min="1" step="1" class="srch pnl-in" value="1" oninput="onUserEqQtyInput(this.value)"/></label>
+          </div>
+        </div>
+        <div id="swgPnlGrid" class="pnl-grid"></div>
+        <div id="swgPnlNote" class="pnl-note"></div>
+      </div>
       <div class="tw"><table><thead><tr>
         <th onclick="setSort('swg','Candle_Date')">Signal Date / Time</th><th onclick="setSort('swg','Symbol')">Symbol</th>
         <th onclick="setSort('swg','Type')">Type</th><th onclick="setSort('swg','Setup_Score')">Grade</th>
@@ -1922,7 +1991,7 @@
         <th id="thSwgAi2" style="display:none;color:#d8b4fe">AI Note</th>
         <th onclick="setSort('swg','Sector')">Sector</th><th onclick="setSort('swg','Side')">Side</th>
         <th>Signal Close</th><th>5 EMA Entry</th><th onclick="setSort('swg','Entry_Time_IST')">Entry Date / Time</th><th onclick="setSort('swg','Entry_Status')">Status</th>
-        <th>Live LTP</th><th>Live P&amp;L</th><th onclick="setSort('swg','Max_Move_Pts')">Max Move</th><th onclick="setSort('swg','R_Factor')">RVOL 🔥</th><th onclick="setSort('swg','ADX')">ADX</th>
+        <th>Live LTP</th><th>Live / Booked P&amp;L</th><th onclick="setSort('swg','Max_Move_Pts')">Max Move</th><th onclick="setSort('swg','R_Factor')">RVOL 🔥</th><th onclick="setSort('swg','ADX')">ADX</th>
         <th>SL (TSL)</th><th>TP 1</th><th>TP 2</th><th>TP 3</th><th>Trade</th>
       </tr></thead><tbody id="bSwg"></tbody></table></div>
     </div>
@@ -2054,8 +2123,20 @@
         <div class="kpi"><div class="kl">Win Rate</div><div id="hWr" class="kv" style="color:var(--cyan)">0%</div><div id="hWrSub" class="ks">Decided: 0</div></div>
       </div>
       <div id="histPnlWrap" style="margin-bottom:10px">
+        <div class="pnl-strip-hd" style="margin-bottom:7px;padding:6px 10px;border-radius:10px;background:rgba(2,6,23,.6);border:1px solid rgba(0,240,255,.22)">
+          <span class="pnl-title" style="font-size:.72rem">💵 Rupee P&amp;L View (Paper Est. • Excl. Brokerage &amp; Slippage)</span>
+          <div class="pnl-ctrls">
+            <div class="pnl-mode-grp" role="group" aria-label="P&amp;L Sizing Mode">
+              <button type="button" class="pnl-mbtn pnl-mode-risk on" onclick="setUserPnlMode('risk')">⚖️ Fixed Risk (₹)</button>
+              <button type="button" class="pnl-mbtn pnl-mode-lot" onclick="setUserPnlMode('lot')">📦 1-Lot Mode</button>
+            </div>
+            <label class="pnl-in-lbl pnl-risk-wrap">Risk ₹:<input id="histRiskIn" type="number" min="50" step="100" class="srch pnl-in" value="1000" oninput="onUserRiskInput(this.value)"/></label>
+            <label class="pnl-in-lbl pnl-eq-wrap" style="display:none">Eq Qty:<input id="histEqQtyIn" type="number" min="1" step="1" class="srch pnl-in" value="1" oninput="onUserEqQtyInput(this.value)"/></label>
+          </div>
+        </div>
         <div class="g4" style="margin-bottom:8px">
           <div class="kpi"><div class="kl"><span>🎯 Net P&amp;L Points</span><span>pts</span></div><div id="hNetPts" class="kv">0</div><div id="hPtsSub" class="ks" style="color:var(--muted)">Gross +0 / -0</div></div>
+          <div class="kpi"><div class="kl"><span>💵 Est. ₹ P&amp;L</span><span id="hRsModeTag">1R</span></div><div id="hEstRs" class="kv">₹0</div><div id="hRsSub" class="ks" style="color:var(--muted)">At ₹1,000 / 1R risk</div></div>
           <div class="kpi"><div class="kl"><span>📐 Net R-Multiple</span><span>1R</span></div><div id="hNetR" class="kv" style="color:var(--cyan)">0.00R</div><div id="hRSub" class="ks">Avg: 0.00R / trade</div></div>
           <div class="kpi"><div class="kl"><span>⚡ Profit Factor (R)</span><span>PF</span></div><div id="hPf" class="kv nt">—</div><div class="ks" style="color:var(--muted)">Theoretical paper stats</div></div>
         </div>
@@ -2600,6 +2681,7 @@ let J = [], H = [], barMode = (localStorage.getItem("mf_sec_sort241") || "pct") 
 let ocPicker = { on: true, side: "BOTH", minLtp: 40, maxLtp: 150, minDel: 0.35, maxDel: 0.65 };
 try { const _pk = JSON.parse(localStorage.getItem("mf_oc_pick247") || "null"); if (_pk && typeof _pk === "object") ocPicker = { ...ocPicker, ..._pk }; } catch (e) {}
 let movDir = "ALL", movMinRvol = 3, movAlignedOnly = true, movExtra = "", histChartMode = "cumR", jChartMode = "cumR", histTakenOnly = false;
+let userPnlMode = (localStorage.getItem("mf_pnl_mode24") === "lot") ? "lot" : "risk";
 let secRotChart = null, ocPcrChart = null, ocPcrLocalHist = { date: "", map: {} }, deferredInstallPrompt = null;
 let secSortMode = localStorage.getItem("mf_sec_sort241") || "pct";
 let replayState = { active: false, tf: "5M", date: "", dates: [], rawByDate: {}, daily: [], frames: [], idx: 0, playing: false, speed: 1, timer: null, loading: false };
@@ -2828,6 +2910,7 @@ async function loadSignalHistory(force = false) {
 function calcPnlAnalytics(rows) {
   let netPts = 0, grossWinPts = 0, grossLossPts = 0, pnlCount = 0;
   let netR = 0, grossWinR = 0, grossLossR = 0, rCount = 0;
+  let netInrLot = 0, grossWinInrLot = 0, grossLossInrLot = 0, lotPnlCnt = 0;
   const typeMap = {};
   const dateMap = {};
 
@@ -2849,6 +2932,11 @@ function calcPnlAnalytics(rows) {
     if (pnl >= 0) grossWinPts += pnl; else grossLossPts += Math.abs(pnl);
     tm.netPts += pnl;
     tm.pnlCnt++;
+    const _lm = getTradeLotMeta(r);
+    const _inrL = pnl * _lm.qty;
+    netInrLot += _inrL;
+    lotPnlCnt++;
+    if (_inrL >= 0) grossWinInrLot += _inrL; else grossLossInrLot += Math.abs(_inrL);
 
     const ep = Number(r.Entry_Price_5EMA || r.Signal_Price || 0);
     const slBase = Number(r.Initial_SL || r.SL || 0);
@@ -2892,6 +2980,10 @@ function calcPnlAnalytics(rows) {
     netR: +netR.toFixed(2),
     avgR: rCount ? +(netR / rCount).toFixed(2) : 0,
     rCount,
+    netInrLot: Math.round(netInrLot),
+    grossWinInrLot: Math.round(grossWinInrLot),
+    grossLossInrLot: Math.round(grossLossInrLot),
+    lotPnlCnt,
     pf,
     typeMap,
     daily
@@ -5141,6 +5233,20 @@ function renderHistory() {
       }
       if (window.hRSub) hRSub.textContent = `Avg: ${pnlA.avgR >= 0 ? "+" : ""}${pnlA.avgR.toFixed(2)}R / trade (${pnlA.rCount})`;
       if (window.hPf) hPf.textContent = pnlA.rCount ? (pnlA.pf >= 9.99 ? "∞" : pnlA.pf.toFixed(2)) : "—";
+      syncUserPnlControls();
+      const _hLot = userPnlMode === "lot";
+      const _hRk = getEffectiveRiskRs(), _hEq = getEffectiveEqQty();
+      const _hEst = _hLot ? pnlA.netInrLot : Math.round(pnlA.netR * _hRk);
+      if (window.hRsModeTag) hRsModeTag.textContent = _hLot ? "1-LOT" : "1R";
+      if (window.hEstRs) {
+        hEstRs.className = "kv " + (_hEst > 0 ? "up" : (_hEst < 0 ? "dn" : "fl"));
+        hEstRs.textContent = fmtInrSigned(_hEst);
+      }
+      if (window.hRsSub) {
+        hRsSub.textContent = _hLot
+          ? `1-Lot • Stocks @ ${_hEq} sh (Paper Est.)`
+          : `At ₹${_hRk.toLocaleString("en-IN")} / 1R risk`;
+      }
       renderRCurveChart("histRChart", "hist", pnlA.daily, histChartMode);
     }
   }
@@ -5210,7 +5316,13 @@ function renderHistory() {
       <td>${tpCellHtml(r.TP1, cEp, r.Side, parseFloat(r.Max_Move_Pts)||0, getReachedTpNum(r, cEp, parseFloat(r.Max_Move_Pts)||0), 1)}</td><td>${tpCellHtml(r.TP2, cEp, r.Side, parseFloat(r.Max_Move_Pts)||0, getReachedTpNum(r, cEp, parseFloat(r.Max_Move_Pts)||0), 2)}</td><td>${tpCellHtml(r.TP3 || calcTp3Val(r.TP1, r.TP2) || "", cEp, r.Side, parseFloat(r.Max_Move_Pts)||0, getReachedTpNum(r, cEp, parseFloat(r.Max_Move_Pts)||0), 3)}</td>
       <td>${stBadge(r.Entry_Status)}</td>
       <td>${maxMoveCellHtml(r, cEp, null)}</td>
-      <td><div class="mv-wrap"><b class="${!pnlValid ? "" : pnl >= 0 ? "up" : "dn"}">${!pnlValid ? "—" : (pnl >= 0 ? "+" : "") + pnl}</b><span class="bk-lbl ${getBookedReasonInfo(r, pnlValid ? pnl : NaN).cls}">${escHtml(getBookedReasonInfo(r, pnlValid ? pnl : NaN).lbl)}</span></div></td>
+      <td>${(() => {
+        const m = calcTradePnlMetrics(r, cEp, null);
+        const bk = getBookedReasonInfo(r, pnlValid ? pnl : NaN);
+        const inrLine = (showPnl && m.inr !== null) ? `<div class="pnl-inr-line"><span class="${m.inr > 0 ? "up" : (m.inr < 0 ? "dn" : "fl")}">${fmtInrSigned(m.inr)}</span><span class="pnl-unit-tag">${escHtml(m.unitLbl)}</span></div>` : "";
+        const exLine = (m.kind === "BOOKED" && m.exitPrice != null) ? `<span class="pnl-exit-tag">@ ₹${m.exitPrice.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>` : "";
+        return `<div class="mv-wrap"><b class="${!pnlValid ? "" : pnl >= 0 ? "up" : "dn"}">${!pnlValid ? "—" : (pnl >= 0 ? "+" : "") + pnl}</b>${inrLine}${exLine}<span class="bk-lbl ${bk.cls}">${escHtml(bk.lbl)}</span></div>`;
+      })()}</td>
       <td class="rvhot">${r.R_Factor ? escHtml(r.R_Factor) + "x" : "—"}</td>
       <td><span class="tag tv">${escHtml(r.Strategy || "Active")}</span></td>
       <td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}','${r.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}')" title="Open in Broker">🚀</button></span></td>
@@ -5496,6 +5608,236 @@ const maxMoveCellHtml = (r, ep, liveP) => {
   const bkHtml = isClosed && (bk.cls === "prof" || bk.cls === "loss") ? `<span class="bk-lbl ${bk.cls}">${escHtml(bk.lbl)}</span>` : "";
   return `<div class="mv-wrap" title="${escHtml(inf.tip)}"><b class="up">${inf.best > 0 ? "+" + inf.best.toFixed(2) : "—"}</b>${parts.length ? `<span class="mv-sub">${parts.join(" • ")}</span>` : ""}${tpDistLine.length && inf.best > 0 ? `<span class="mv-trail">${tpDistLine.join(" | ")}</span>` : ""}${bkHtml}</div>`;
 };
+// ==================== UNIFIED USER P&L ENGINE (FIXED RISK ₹ + 1-LOT MODE) ====================
+const canShowUserPnl = () => Boolean(sess?.role === "admin" || C?.show_user_pnl !== false);
+const fmtInrSigned = v => {
+  if (v == null || isNaN(v)) return "—";
+  const n = Math.round(Number(v));
+  return `${n > 0 ? "+₹" : (n < 0 ? "-₹" : "₹")}${Math.abs(n).toLocaleString("en-IN")}`;
+};
+const getEffectiveRiskRs = () => {
+  const saved = Number(localStorage.getItem("mf_risk_rs22"));
+  if (saved >= 50 && isFinite(saved)) return Math.round(saved);
+  const cfgR = Number(C?.risk_per_trade || 1000);
+  return (cfgR >= 50 && isFinite(cfgR)) ? Math.round(cfgR) : 1000;
+};
+const getEffectiveEqQty = () => {
+  const saved = Number(localStorage.getItem("mf_eq_qty24"));
+  return (saved >= 1 && isFinite(saved)) ? Math.round(saved) : 1;
+};
+function syncUserPnlControls() {
+  const isLot = userPnlMode === "lot";
+  document.querySelectorAll(".pnl-mode-risk").forEach(el => el.classList.toggle("on", !isLot));
+  document.querySelectorAll(".pnl-mode-lot").forEach(el => el.classList.toggle("on", isLot));
+  document.querySelectorAll(".pnl-risk-wrap").forEach(el => el.style.display = isLot ? "none" : "inline-flex");
+  document.querySelectorAll(".pnl-eq-wrap").forEach(el => el.style.display = isLot ? "inline-flex" : "none");
+  const rk = String(getEffectiveRiskRs()), eq = String(getEffectiveEqQty());
+  ["actRiskIn", "swgRiskIn", "histRiskIn"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = rk;
+  });
+  ["actEqQtyIn", "swgEqQtyIn", "histEqQtyIn"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = eq;
+  });
+}
+function setUserPnlMode(mode) {
+  userPnlMode = (mode === "lot") ? "lot" : "risk";
+  try { localStorage.setItem("mf_pnl_mode24", userPnlMode); } catch (e) {}
+  syncUserPnlControls();
+  if (P && C && curMarket) { renderActive(); renderSwing(); }
+  if (H.length || document.getElementById("tab-hist")?.classList.contains("on")) renderHistory();
+}
+function onUserRiskInput(val) {
+  const n = Math.round(Number(val));
+  if (!isFinite(n) || n < 50) return;
+  try { localStorage.setItem("mf_risk_rs22", String(n)); } catch (e) {}
+  syncUserPnlControls();
+  if (P && C && curMarket) { renderActive(); renderSwing(); }
+  if (H.length || document.getElementById("tab-hist")?.classList.contains("on")) renderHistory();
+}
+function onUserEqQtyInput(val) {
+  const n = Math.round(Number(val));
+  if (!isFinite(n) || n < 1) return;
+  try { localStorage.setItem("mf_eq_qty24", String(n)); } catch (e) {}
+  syncUserPnlControls();
+  if (P && C && curMarket) { renderActive(); renderSwing(); }
+  if (H.length || document.getElementById("tab-hist")?.classList.contains("on")) renderHistory();
+}
+function getTradeLotMeta(r) {
+  const sym = String(r?.Symbol || "");
+  const typeU = String(r?.Type || "STOCK").toUpperCase();
+  const baseLot = inferLotSize(sym);
+  if (baseLot > 1) return { qty: baseLot, label: `1 lot (${baseLot})`, isLot: true };
+  if (typeU === "STOCK") {
+    const eq = getEffectiveEqQty();
+    return { qty: eq, label: eq === 1 ? "1 sh" : `${eq} sh`, isLot: false };
+  }
+  return { qty: 1, label: "1u spot", isLot: false };
+}
+function calcTradePnlMetrics(r, epOverride = null, livePOverride = null, modeOverride = null, riskOverride = null) {
+  const mode = modeOverride || userPnlMode;
+  const riskRs = (riskOverride != null && riskOverride >= 50) ? Number(riskOverride) : getEffectiveRiskRs();
+  const stU = String(r?.Entry_Status || "").toUpperCase();
+  const isTv = Boolean(r?._isTv || stU === "INDICATOR");
+  const isBuy = String(r?.Side || "BUY").toUpperCase() === "BUY";
+  const isClosed = isTradeClosedStatus(r);
+  const isWait = isTv || stU === "PENDING_5EMA" || stU === "WAIT 5 EMA" || stU === "EXPIRED";
+  const ep = Number(epOverride ?? r?.Entry_Price_5EMA ?? r?.Signal_Price ?? 0);
+  const initSl = Number(r?.Initial_SL || r?.SL || 0);
+  const curSl = Number(r?.SL || 0);
+  const t1 = Number(r?.TP1 || 0), t2 = Number(r?.TP2 || 0);
+  const risk = (ep > 0 && initSl > 0 && (isBuy ? initSl < ep : initSl > ep))
+    ? Math.abs(ep - initSl)
+    : ((t1 > 0 && t2 > 0 && t1 !== t2) ? Math.abs(t2 - t1) : 0);
+  const lotMeta = getTradeLotMeta(r);
+  const rawBooked = (r?.EOD_PnL_Pts !== "" && r?.EOD_PnL_Pts != null) ? Number(r.EOD_PnL_Pts) : NaN;
+  const bk = getBookedReasonInfo(r, !isNaN(rawBooked) ? rawBooked : null);
+
+  if (isWait) {
+    return { kind: "NONE", isClosed, isWait: true, isTv, ep, risk, pts: NaN, pct: null, rMult: null, exitPrice: null, inr: null, mode, lotMeta, bk };
+  }
+
+  let pts = NaN, exitPrice = null, kind = isClosed ? "BOOKED" : "LIVE";
+  if (isClosed) {
+    if (!isNaN(rawBooked)) {
+      pts = +rawBooked.toFixed(2);
+    } else if (stU === "SL HIT" && risk > 0) {
+      pts = +(-risk).toFixed(2);
+    } else if (stU === "BE EXIT") {
+      pts = 0;
+    } else if ((stU.startsWith("TP ") || stU === "TSL EXIT" || stU === "EMA10 EXIT") && ep > 0 && curSl > 0 && (isBuy ? curSl >= ep : curSl <= ep)) {
+      pts = +((isBuy ? curSl - ep : ep - curSl)).toFixed(2);
+    }
+    if (!isNaN(pts) && ep > 0) exitPrice = +(isBuy ? ep + pts : ep - pts).toFixed(2);
+  } else {
+    const lp = Number(livePOverride ?? r?.LTP ?? 0);
+    if (lp > 0 && ep > 0) pts = +((isBuy ? lp - ep : ep - lp)).toFixed(2);
+    else if (!isNaN(rawBooked)) pts = +rawBooked.toFixed(2);
+  }
+
+  const pct = (!isNaN(pts) && ep > 0) ? +((pts / ep) * 100).toFixed(2) : null;
+  let rMult = null;
+  if (!isNaN(pts) && risk > 0) {
+    const rv = pts / risk;
+    if (rv >= -10 && rv <= 50) rMult = +rv.toFixed(2);
+  }
+  const inr = mode === "lot"
+    ? (!isNaN(pts) ? Math.round(pts * lotMeta.qty) : null)
+    : (rMult !== null ? Math.round(rMult * riskRs) : null);
+  const unitLbl = mode === "lot" ? lotMeta.label : "Est.";
+  return { kind, isClosed, isWait: false, isTv: false, ep, risk, pts, pct, rMult, exitPrice, inr, mode, lotMeta, unitLbl, bk };
+}
+function liveOrBookedCellHtml(r, ep, liveP, tp3V, mvBest) {
+  const m = calcTradePnlMetrics(r, ep, liveP);
+  const showPnl = canShowUserPnl();
+  const bar = tradeProgBar(r.Side, ep, r.Initial_SL || r.SL, r.TP1, r.TP2, liveP, r.Entry_Status, tp3V, r.Trade_Open, mvBest, r.SL);
+  if (m.isWait) {
+    if (m.isTv) return `<span class="ts-col">Webhook</span>`;
+    const stU = String(r?.Entry_Status || "").toUpperCase();
+    return `<span class="ts-col">${stU === "EXPIRED" ? "Expired" : `Wait ${ep || "—"}`}</span>${bar}`;
+  }
+  const hasPts = !isNaN(m.pts);
+  const cls = !hasPts ? "fl" : (m.pts > 0 ? "up" : (m.pts < 0 ? "dn" : "fl"));
+  const ptsTxt = hasPts ? `${m.pts > 0 ? "+" : ""}${m.pts.toFixed(2)}` : "—";
+  const rTxt = m.rMult !== null ? ` (${m.rMult > 0 ? "+" : ""}${m.rMult.toFixed(2)}R)` : (m.pct !== null ? ` (${m.pct >= 0 ? "+" : ""}${m.pct.toFixed(2)}%)` : "");
+  const inrHtml = (showPnl && m.inr !== null)
+    ? `<div class="pnl-inr-line"><span class="${m.inr > 0 ? "up" : (m.inr < 0 ? "dn" : "fl")}">${m.kind === "BOOKED" ? (m.inr > 0 ? "Profit " : (m.inr < 0 ? "Loss " : "Flat ")) : "MTM "}${fmtInrSigned(m.inr)}</span><span class="pnl-unit-tag">${escHtml(m.unitLbl)}</span></div>`
+    : "";
+  const exitHtml = (m.kind === "BOOKED" && m.exitPrice != null)
+    ? `<div class="pnl-exit-tag">@ ₹${m.exitPrice.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`
+    : "";
+  return `<div class="mv-wrap"><span class="${cls}"><b>${ptsTxt}${rTxt}</b></span>${inrHtml}${exitHtml}${bar}</div>`;
+}
+function mobileCardPnlHtml(r, ep, liveP) {
+  const m = calcTradePnlMetrics(r, ep, liveP);
+  const showPnl = canShowUserPnl();
+  if (m.isWait) return "";
+  const cls = isNaN(m.pts) ? "flat" : (m.kind === "LIVE" ? "live" : (m.pts > 0 ? "prof" : (m.pts < 0 ? "loss" : "flat")));
+  const vCls = isNaN(m.pts) ? "fl" : (m.pts > 0 ? "up" : (m.pts < 0 ? "dn" : "fl"));
+  const hdrTxt = m.kind === "BOOKED" ? escHtml(m.bk.lbl) : "⚡ Live MTM";
+  const ptsTxt = !isNaN(m.pts) ? `${m.pts > 0 ? "+" : ""}${m.pts.toFixed(2)} pts${m.rMult !== null ? ` (${m.rMult > 0 ? "+" : ""}${m.rMult.toFixed(2)}R)` : ""}` : "—";
+  const inrTxt = (showPnl && m.inr !== null) ? `<span class="${vCls}">${fmtInrSigned(m.inr)} <span class="pnl-unit-tag">${escHtml(m.unitLbl)}</span></span>` : "";
+  const exTxt = (m.kind === "BOOKED" && m.exitPrice != null) ? ` <span class="pnl-exit-tag">@ ₹${m.exitPrice}</span>` : "";
+  return `<div class="sig-card-pnl ${cls}"><span>${hdrTxt}${exTxt}</span><span><span class="${vCls}">${ptsTxt}</span>${inrTxt ? ` • ${inrTxt}` : ""}</span></div>`;
+}
+function summarizeLivePnlStrip(signalsList) {
+  let bPts = 0, bInr = 0, bR = 0, bWin = 0, bLoss = 0, bBe = 0, bCnt = 0, bGrossWinPts = 0, bGrossLossPts = 0;
+  let oPts = 0, oInr = 0, oR = 0, oCnt = 0;
+  let waitCnt = 0;
+  const lotSet = new Set();
+  for (const s of (signalsList || [])) {
+    const lq = Q[s.Symbol];
+    const ep = Number(s.Entry_Price_5EMA || s.Signal_Price || s.LTP || 0);
+    const liveP = lq ? +lq.ltp : Number(s.LTP || 0);
+    const m = calcTradePnlMetrics(s, ep, liveP);
+    if (m.isWait) { if (!m.isTv) waitCnt++; continue; }
+    if (userPnlMode === "lot") lotSet.add(m.lotMeta.isLot ? "lot" : (String(s.Type || "STOCK").toUpperCase() === "STOCK" ? "sh" : "spot"));
+    if (m.kind === "BOOKED") {
+      bCnt++;
+      if (!isNaN(m.pts)) {
+        bPts += m.pts;
+        if (m.pts > 0) { bWin++; bGrossWinPts += m.pts; }
+        else if (m.pts < 0) { bLoss++; bGrossLossPts += Math.abs(m.pts); }
+        else bBe++;
+      }
+      if (m.rMult !== null) bR += m.rMult;
+      if (m.inr !== null) bInr += m.inr;
+    } else {
+      oCnt++;
+      if (!isNaN(m.pts)) oPts += m.pts;
+      if (m.rMult !== null) oR += m.rMult;
+      if (m.inr !== null) oInr += m.inr;
+    }
+  }
+  const netPts = bPts + oPts, netInr = bInr + oInr, netR = bR + oR;
+  const dec = bWin + bLoss;
+  const wr = dec ? ((bWin / dec) * 100).toFixed(1) : "0.0";
+  return { bPts, bInr, bR, bWin, bLoss, bBe, bCnt, bGrossWinPts, bGrossLossPts, oPts, oInr, oR, oCnt, waitCnt, netPts, netInr, netR, wr, dec, hasMixedUnits: lotSet.size > 1 };
+}
+function renderPnlStripHtml(gridId, noteId, titleId, baseTitle, signalsList, extraTag = "") {
+  const st = summarizeLivePnlStrip(signalsList);
+  const gridEl = document.getElementById(gridId);
+  const noteEl = document.getElementById(noteId);
+  const ttlEl = document.getElementById(titleId);
+  const isLot = userPnlMode === "lot";
+  const rk = getEffectiveRiskRs(), eq = getEffectiveEqQty();
+  if (ttlEl) ttlEl.innerHTML = `${baseTitle} <span class="pill ${st.netInr > 0 ? "open" : (st.netInr < 0 ? "closed" : "")}" style="padding:2px 7px;font-size:.63rem">${st.bCnt} Closed • ${st.oCnt} Open${st.waitCnt ? ` • ${st.waitCnt} Wait` : ""}</span>${extraTag}`;
+  const bCls = st.bInr > 0 ? "up" : (st.bInr < 0 ? "dn" : "fl");
+  const oCls = st.oInr > 0 ? "up" : (st.oInr < 0 ? "dn" : "fl");
+  const nCls = st.netInr > 0 ? "up" : (st.netInr < 0 ? "dn" : "fl");
+  const wrCls = st.dec ? (Number(st.wr) >= 50 ? "up" : "dn") : "fl";
+  if (gridEl) {
+    gridEl.innerHTML = `
+      <div class="pnl-kpi">
+        <div class="pl">✅ Booked P&amp;L (Closed)</div>
+        <div class="pv ${bCls}">${fmtInrSigned(st.bInr)}</div>
+        <div class="ps"><span class="${st.bPts >= 0 ? "up" : "dn"}">${st.bPts > 0 ? "+" : ""}${st.bPts.toFixed(1)} pts</span> • ${st.bR > 0 ? "+" : ""}${st.bR.toFixed(2)}R (${st.bWin}W/${st.bLoss}L${st.bBe ? `/${st.bBe}BE` : ""})</div>
+      </div>
+      <div class="pnl-kpi">
+        <div class="pl">⚡ Running MTM (Open)</div>
+        <div class="pv ${oCls}">${fmtInrSigned(st.oInr)}</div>
+        <div class="ps"><span class="${st.oPts >= 0 ? "up" : "dn"}">${st.oPts > 0 ? "+" : ""}${st.oPts.toFixed(1)} pts</span> • ${st.oR > 0 ? "+" : ""}${st.oR.toFixed(2)}R (${st.oCnt} open)</div>
+      </div>
+      <div class="pnl-kpi">
+        <div class="pl">💰 Net Today P&amp;L</div>
+        <div class="pv ${nCls}">${fmtInrSigned(st.netInr)}</div>
+        <div class="ps"><span class="${st.netPts >= 0 ? "up" : "dn"}">${st.netPts > 0 ? "+" : ""}${st.netPts.toFixed(1)} pts</span> • ${st.netR > 0 ? "+" : ""}${st.netR.toFixed(2)}R</div>
+      </div>
+      <div class="pnl-kpi">
+        <div class="pl">🏆 Booked Win Rate</div>
+        <div class="pv ${wrCls}">${st.dec ? st.wr + "%" : "—"}</div>
+        <div class="ps">+${st.bGrossWinPts.toFixed(1)} / -${st.bGrossLossPts.toFixed(1)} pts</div>
+      </div>`;
+  }
+  if (noteEl) {
+    const modeDesc = isLot
+      ? `📦 <b>1-Lot Mode:</b> Options/Futures/MCX use built-in lot sizes (~approx.); Stocks use <b>${eq} sh</b>.${st.hasMixedUnits ? " <span style='color:var(--amber)'>(Note: Sum mixes lots &amp; equity shares)</span>" : ""}`
+      : `⚖️ <b>Fixed Risk Mode:</b> ₹ = <code>R-Multiple × ₹${rk.toLocaleString("en-IN")}</code> (equal risk per trade).`;
+    noteEl.innerHTML = `<span>${modeDesc}</span><span>Est. paper metrics • Excl. brokerage &amp; slippage • WAIT &amp; Webhook excluded</span>`;
+  }
+}
+
 const slTrailHtml = (r, ep) => {
   const slV = Number(r?.SL), epV = Number(ep);
   const isBuy = String(r?.Side || "BUY").toUpperCase() === "BUY";
@@ -7619,6 +7961,27 @@ function renderActive() {
   if (aiVis && actChips.aiBlk) base=base.filter(isStealthHiddenRow);
   const sortBase = isMaster ? base.map(x => ({ ...x, _visKey: isStealthHiddenRow(x) ? "HIDDEN" : "USER_LIVE" })) : base;
   const list = sortArr(sortBase,"act");
+  const todayDisp = getTodayDispIst(), todayIsoStr = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10), todayShortDm = todayDisp.slice(0, 6);
+  const isTodaySig = x => {
+    if (x.Date_IST && String(x.Date_IST) === todayDisp) return true;
+    if (x.date_iso && String(x.date_iso) === todayIsoStr) return true;
+    if (x.Created_TS && Number(x.Created_TS) > 0) {
+      return new Date(Number(x.Created_TS) + 5.5 * 3600000).toISOString().slice(0, 10) === todayIsoStr;
+    }
+    return String(x.Timestamp_IST || x.Candle_IST || "").startsWith(todayShortDm);
+  };
+  const actStripEl = document.getElementById("actPnlStrip");
+  if (actStripEl) {
+    const showActStrip = canShowUserPnl();
+    actStripEl.style.display = showActStrip ? "block" : "none";
+    if (showActStrip) {
+      syncUserPnlControls();
+      const userVisToday = scopeBase.filter(x => isTodaySig(x) && (!isMaster || !isStealthHiddenRow(x)));
+      const scLbl = scAct?.value && scAct.value !== "all" ? ` <span class="pill" style="padding:1px 6px;font-size:.6rem">${escHtml(scAct.options[scAct.selectedIndex]?.text || scAct.value)}</span>` : "";
+      const stTag = (isMaster && String(C?.ai_ml_mode || "").toUpperCase() === "STEALTH_FILTER") ? ` <span class="pill amber" style="padding:1px 6px;font-size:.6rem">User-Visible Only</span>` : "";
+      renderPnlStripHtml("actPnlGrid", "actPnlNote", "actPnlTitle", `💰 Today's ${curMarket} P&amp;L`, userVisToday, scLbl + stTag);
+    }
+  }
   const actCardsEl = document.getElementById("actCards");
   if (actCardsEl) {
     actCardsEl.innerHTML = list.map(s => {
@@ -7639,19 +8002,11 @@ function renderActive() {
           <div><span>Max / Peak</span>${maxMoveCellHtml(s, cEp, cLtp)}</div>
           <div><span>Status</span>${stBadge(s.Entry_Status)}<span class="bk-lbl ${getBookedReasonInfo(s).cls}" style="display:table;margin-top:3px">${escHtml(getBookedReasonInfo(s).lbl)}</span></div>
         </div>
+        ${mobileCardPnlHtml(s, cEp, cLtp)}
         ${tradeProgBar(s.Side, cEp, s.Initial_SL||s.SL, s.TP1, s.TP2, cLtp, s.Entry_Status, tp3V, s.Trade_Open, mvInf.best, s.SL)}
       </div>`;
     }).join("") || `<div style="text-align:center;color:var(--muted);padding:14px">No ${curMarket} strategy signals match filters.</div>`;
   }
-  const todayDisp = getTodayDispIst(), todayIsoStr = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10), todayShortDm = todayDisp.slice(0, 6);
-  const isTodaySig = x => {
-    if (x.Date_IST && String(x.Date_IST) === todayDisp) return true;
-    if (x.date_iso && String(x.date_iso) === todayIsoStr) return true;
-    if (x.Created_TS && Number(x.Created_TS) > 0) {
-      return new Date(Number(x.Created_TS) + 5.5 * 3600000).toISOString().slice(0, 10) === todayIsoStr;
-    }
-    return String(x.Timestamp_IST || x.Candle_IST || "").startsWith(todayShortDm);
-  };
   const todayUnified = unified.filter(isTodaySig);
   const buC = todayUnified.filter(x=>x.Side==="BUY").length, beC = todayUnified.length - buC;
   cAct.textContent = mcAct.textContent = wcAct.textContent = `${todayUnified.length}`;
@@ -7665,7 +8020,7 @@ function renderActive() {
     const liveP = lq ? +lq.ltp : +s.LTP;
     const tp3V = s.TP3 || calcTp3Val(s.TP1, s.TP2) || "";
     const mvInf = liveMaxMoveInfo(s, ep, liveP);
-    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td>${timeStackHtml(s, isNew, "5M")}</td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${visCol}${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}<span class="bk-lbl ${getBookedReasonInfo(s).cls}" style="display:table;margin-top:2px">${escHtml(getBookedReasonInfo(s).lbl)}</span></td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}${tradeProgBar(s.Side,ep,s.Initial_SL||s.SL,s.TP1,s.TP2,liveP,s.Entry_Status,tp3V,s.Trade_Open,mvInf.best,s.SL)}</td><td>${maxMoveCellHtml(s,ep,liveP)}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${tpCellHtml(s.TP1,ep,s.Side,mvInf.best,mvInf.peakTp,1)}</td><td>${tpCellHtml(s.TP2,ep,s.Side,mvInf.best,mvInf.peakTp,2)}</td><td>${tpCellHtml(tp3V,ep,s.Side,mvInf.best,mvInf.peakTp,3)}</td><td><span class="tag tv"${stratVisHint(s)}>${escHtml(s.Strategy||s.Source||"Active")}</span></td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
+    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td>${timeStackHtml(s, isNew, "5M")}</td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${visCol}${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}<span class="bk-lbl ${getBookedReasonInfo(s).cls}" style="display:table;margin-top:2px">${escHtml(getBookedReasonInfo(s).lbl)}</span></td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${liveOrBookedCellHtml(s, ep, liveP, tp3V, mvInf.best)}</td><td>${maxMoveCellHtml(s,ep,liveP)}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${tpCellHtml(s.TP1,ep,s.Side,mvInf.best,mvInf.peakTp,1)}</td><td>${tpCellHtml(s.TP2,ep,s.Side,mvInf.best,mvInf.peakTp,2)}</td><td>${tpCellHtml(tp3V,ep,s.Side,mvInf.best,mvInf.peakTp,3)}</td><td><span class="tag tv"${stratVisHint(s)}>${escHtml(s.Strategy||s.Source||"Active")}</span></td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
   }).join("") || `<tr><td colspan="${20+(aiVis?2:0)+(isMaster?1:0)}" style="text-align:center;padding:18px;color:var(--muted)">No ${curMarket} strategy signals match filters.</td></tr>`;
 }
 
@@ -7681,6 +8036,16 @@ function renderSwing() {
   if (sc==="wait") base=base.filter(x=>String(x.Entry_Status).toUpperCase()==="WAIT 5 EMA");
   const sortBase = isMaster ? base.map(x => ({ ...x, _visKey: isStealthHiddenRow(x) ? "HIDDEN" : "USER_LIVE" })) : base;
   const list = sortArr(sortBase,"swg");
+  const swgStripEl = document.getElementById("swgPnlStrip");
+  if (swgStripEl) {
+    const showSwgStrip = canShowUserPnl();
+    swgStripEl.style.display = showSwgStrip ? "block" : "none";
+    if (showSwgStrip) {
+      syncUserPnlControls();
+      const userVisSwg = allSwg.filter(x => !isMaster || !isStealthHiddenRow(x));
+      renderPnlStripHtml("swgPnlGrid", "swgPnlNote", "swgPnlTitle", `💰 ${curMarket} 1D Swing P&amp;L`, userVisSwg);
+    }
+  }
   cSwg.textContent = mcSwg.textContent = wcSwg.textContent = `${allSwg.length}`;
   if (curMarket==="MCX") mkSwg.textContent = allSwg.length;
   bSwg.innerHTML = list.map(s => {
@@ -7695,7 +8060,7 @@ function renderSwing() {
       : (stU === "EXPIRED" ? `<td class="ts-col">Expired</td>` : `<td class="ts-col" style="color:var(--amber)">Waiting...</td>`);
     const visCol = isMaster ? `<td>${userVisBadge(s)}</td>` : "";
     const aiCols = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.71rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note||"—")}</td>` : "";
-    return `<tr class="${isMaster&&isStealthHiddenRow(s)?"stealth-blk":""}"><td class="ts-col"><b>${escHtml(sigTimeTxt)}</b></td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','D')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${visCol}${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${ep}</b></td>${entTimeHtml}<td>${stBadge(s.Entry_Status)}<span class="bk-lbl ${getBookedReasonInfo(s).cls}" style="display:table;margin-top:2px">${escHtml(getBookedReasonInfo(s).lbl)}</span></td><td><b>${ltp?ltp.toFixed(2):"—"}</b></td><td>${isEntered?(mvHtml(ep,ltp,s.Side)+tradeProgBar(s.Side,ep,s.Initial_SL||s.SL,s.TP1,s.TP2,ltp,s.Entry_Status,tp3V,s.Trade_Open,mvInf.best,s.SL)):`<span class="ts-col">Wait ${ep}</span>`}</td><td>${maxMoveCellHtml(s,ep,ltp)}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${tpCellHtml(s.TP1,ep,s.Side,mvInf.best,mvInf.peakTp,1)}</td><td>${tpCellHtml(s.TP2,ep,s.Side,mvInf.best,mvInf.peakTp,2)}</td><td>${tpCellHtml(tp3V,ep,s.Side,mvInf.best,mvInf.peakTp,3)}</td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
+    return `<tr class="${isMaster&&isStealthHiddenRow(s)?"stealth-blk":""}"><td class="ts-col"><b>${escHtml(sigTimeTxt)}</b></td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','D')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${visCol}${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${ep}</b></td>${entTimeHtml}<td>${stBadge(s.Entry_Status)}<span class="bk-lbl ${getBookedReasonInfo(s).cls}" style="display:table;margin-top:2px">${escHtml(getBookedReasonInfo(s).lbl)}</span></td><td><b>${ltp?ltp.toFixed(2):"—"}</b></td><td>${isEntered?liveOrBookedCellHtml(s,ep,ltp,tp3V,mvInf.best):`<span class="ts-col">Wait ${ep}</span>`}</td><td>${maxMoveCellHtml(s,ep,ltp)}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${tpCellHtml(s.TP1,ep,s.Side,mvInf.best,mvInf.peakTp,1)}</td><td>${tpCellHtml(s.TP2,ep,s.Side,mvInf.best,mvInf.peakTp,2)}</td><td>${tpCellHtml(tp3V,ep,s.Side,mvInf.best,mvInf.peakTp,3)}</td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
   }).join("") || `<tr><td colspan="${20+(aiVis?2:0)+(isMaster?1:0)}" style="text-align:center;padding:18px;color:var(--muted)">No 1D Swing signals yet.</td></tr>`;
 }
 
@@ -8142,7 +8507,14 @@ function renderJ() {
       <td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:"—"}</td>
       <td>${r.Breakeven_SL==="Yes"?`<span class="tag gb">BE</span>`:"—"}</td>
       <td>${maxMoveCellHtml(r, cEp, lq ? +lq.ltp : null)}</td>
-      <td><div class="mv-wrap"><b class="${pnl==null?"":pnl>=0?"up":"dn"}">${pnl==null?"—":(pnl>=0?"+":"")+pnl}</b><span class="bk-lbl ${getBookedReasonInfo(r, pnl==null?NaN:pnl).cls}">${escHtml(getBookedReasonInfo(r, pnl==null?NaN:pnl).lbl)}</span></div></td>
+      <td>${(() => {
+        const jRk = Math.max(100, Number(window.jRiskSim?.value || C?.risk_per_trade || 1000) || 1000);
+        const m = calcTradePnlMetrics(r, cEp, lq ? +lq.ltp : null, "risk", jRk);
+        const bk = getBookedReasonInfo(r, pnl==null?NaN:pnl);
+        const inrLine = m.inr !== null ? `<div class="pnl-inr-line"><span class="${m.inr > 0 ? "up" : (m.inr < 0 ? "dn" : "fl")}">${fmtInrSigned(m.inr)}</span><span class="pnl-unit-tag">1R</span></div>` : "";
+        const exLine = (m.kind === "BOOKED" && m.exitPrice != null) ? `<span class="pnl-exit-tag">@ ₹${m.exitPrice.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>` : "";
+        return `<div class="mv-wrap"><b class="${pnl==null?"":pnl>=0?"up":"dn"}">${pnl==null?"—":(pnl>=0?"+":"")+pnl}</b>${inrLine}${exLine}<span class="bk-lbl ${bk.cls}">${escHtml(bk.lbl)}</span></div>`;
+      })()}</td>
       <td class="rvhot">${r.R_Factor?r.R_Factor+"x":"—"}</td><td>${r.ADX||"—"}</td>
       <td>${slTrailHtml(r, cEp)}</td><td>${tpCellHtml(r.TP1, cEp, r.Side, isNaN(mv)?0:mv, getReachedTpNum(r, cEp, isNaN(mv)?0:mv), 1)}</td><td>${tpCellHtml(r.TP2, cEp, r.Side, isNaN(mv)?0:mv, getReachedTpNum(r, cEp, isNaN(mv)?0:mv), 2)}</td><td>${tpCellHtml(r.TP3 || calcTp3Val(r.TP1, r.TP2) || "", cEp, r.Side, isNaN(mv)?0:mv, getReachedTpNum(r, cEp, isNaN(mv)?0:mv), 3)}</td>
       <td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}','${r.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}')" title="Open in Broker">🚀</button></span></td>
@@ -8230,7 +8602,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r12",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r13",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
