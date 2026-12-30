@@ -1,0 +1,52 @@
+name: Apex Pulse 5M Backtest
+
+on:
+  workflow_dispatch:
+    inputs:
+      backtest_date:
+        description: "Trading Date (YYYY-MM-DD, e.g. 2026-12-30; leave blank = previous weekday)"
+        required: false
+        default: ""
+      send_public:
+        description: "Also post report to Public Telegram Channel?"
+        type: boolean
+        required: false
+        default: false
+  repository_dispatch:
+    types: [apex_backtest]
+
+jobs:
+  run_apex_backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main (Scanner Code)
+        uses: actions/checkout@v4
+
+      - name: Fetch read-only config & token from data branch
+        run: |
+          git fetch origin data --depth=1 || true
+          for f in upstox_token.enc portal_config.json portal_data.json avg_vol_20d.json instruments_today.json; do
+            git checkout origin/data -- "$f" 2>/dev/null || true
+          done
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Dependencies
+        run: pip install -q requests pandas numpy cryptography
+
+      - name: Run Apex Pulse Real 5M Backtest & Send Telegram Report
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ADMIN_TELEGRAM_CHAT_ID: ${{ secrets.ADMIN_TELEGRAM_CHAT_ID }}
+          UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+          ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
+          PORTAL_URL: ${{ secrets.PORTAL_URL }}
+          BACKTEST_DATE: ${{ github.event.inputs.backtest_date || github.event.client_payload.backtest_date || '' }}
+          SEND_PUBLIC: ${{ github.event.inputs.send_public || github.event.client_payload.send_public || 'false' }}
+        run: |
+          python nifty200_v14_auto_scanner.py --mode apex_backtest --backtest-date "$BACKTEST_DATE"
