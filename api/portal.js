@@ -38,6 +38,13 @@ const AUDIT_LOG_FILE   = "audit_log.json";
 const SUPPORT_FILE     = "support_tickets.json";
 const MANAGERS_FILE    = "portal_managers.json";
 const SENTIMENT_HIST_FILE = "sentiment_history.json";
+const SECTOR_MAP_DYNAMIC_FILE = "sector_map_dynamic.json";
+const VALID_SECTORS = [
+  "Private Bank", "PSU Bank", "Financial Services", "IT", "Auto",
+  "Pharma & Health", "Metal & Mining", "FMCG", "Energy & Power", "Oil & Gas",
+  "Infra & Capital Goods", "Cement", "Consumer Durables", "Telecom", "Realty",
+  "Chemicals", "Consumer & Retail"
+];
 
 const MANAGER_PERM_KEYS = [
   "approve_requests", "manage_users", "delete_users", "view_revenue",
@@ -2968,11 +2975,93 @@ module.exports = async (req, res) => {
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
+      if (b.action === "list_sector_map") {
+        if (!isMaster) return deny("Master Admin permission required.");
+        const [gotDyn, pBase] = await Promise.all([ghGet(SECTOR_MAP_DYNAMIC_FILE, true), loadPortalBase(false)]);
+        const dyn = safeJsonParse(gotDyn.text, {});
+        const symbols = (dyn && typeof dyn.symbols === "object" && !Array.isArray(dyn.symbols)) ? dyn.symbols : {};
+        const stockSectors = {};
+        for (const sf of (pBase?.stock_flows || [])) {
+          if (sf && sf.Symbol) stockSectors[String(sf.Symbol).toUpperCase()] = sf.Sector || "Others";
+        }
+        return res.status(200).json({
+          ok: true,
+          valid_sectors: VALID_SECTORS,
+          updated_at_ist: dyn?.updated_at_ist || "",
+          symbols,
+          unmapped_others: Array.isArray(pBase?.unmapped_others) ? pBase.unmapped_others : [],
+          stock_sectors: stockSectors
+        });
+      }
+
+      if (b.action === "save_sector_override") {
+        if (!isMaster) return deny("Master Admin permission required.");
+        const sym = String(b.symbol || "").trim().toUpperCase().replace(/[^A-Z0-9&-]/g, "").slice(0, 24);
+        const remove = Boolean(b.remove);
+        const sector = String(b.sector || "").trim();
+        if (!sym) return res.status(400).json({ ok: false, error: "Valid symbol is required." });
+        if (!remove && !VALID_SECTORS.includes(sector)) return res.status(400).json({ ok: false, error: "Select a valid sector from the 17 portal sectors." });
+
+        const pBase = await loadPortalBase(false).catch(() => null);
+        const ikey = String((pBase?.instrument_keys || {})[sym] || "");
+        const isin = (ikey.includes("|") && ikey.split("|")[1].startsWith("INE")) ? ikey.split("|")[1].trim().toUpperCase() : "";
+        const nowStr = istNow().short;
+
+        const mut = await ghMutateJsonObject(SECTOR_MAP_DYNAMIC_FILE, obj => {
+          const symbols = (obj.symbols && typeof obj.symbols === "object" && !Array.isArray(obj.symbols)) ? { ...obj.symbols } : {};
+          const isinMap = (obj.isin_map && typeof obj.isin_map === "object" && !Array.isArray(obj.isin_map)) ? { ...obj.isin_map } : {};
+          if (remove) {
+            delete symbols[sym];
+          } else {
+            const prev = symbols[sym] || {};
+            const finalIsin = isin || prev.isin || "";
+            symbols[sym] = {
+              sector,
+              source: "ADMIN",
+              locked: b.locked !== false,
+              isin: finalIsin,
+              company_name: prev.company_name || "",
+              updated_at_ist: nowStr
+            };
+            if (finalIsin) isinMap[finalIsin] = sector;
+          }
+          return { next: { version: PORTAL_VERSION, updated_at_ist: nowStr, symbols, isin_map: isinMap } };
+        }, `Sector ${remove ? "unlock" : "map"} ${sym} [skip ci]`);
+        if (!mut.ok) return res.status(500).json(mut);
+
+        // Immediately reflect change in portal_data.json so Admin & Users see updated mapping without waiting 5 mins
+        if (!remove) {
+          const pMut = await ghMutateJsonObject(PORTAL_DATA_FILE, pObj => {
+            if (!pObj || !pObj.ready) return { abort: true };
+            if (Array.isArray(pObj.unmapped_others)) {
+              pObj.unmapped_others = pObj.unmapped_others.filter(x => String(x).toUpperCase() !== sym);
+            }
+            if (Array.isArray(pObj.stock_flows)) {
+              for (const sf of pObj.stock_flows) {
+                if (sf && String(sf.Symbol || "").toUpperCase() === sym) sf.Sector = sector;
+              }
+            }
+            pObj.dynamic_sector_map = mut.data?.symbols || {};
+            return { next: pObj };
+          }, `Sync sector ${sym} -> ${sector} [skip ci]`).catch(() => ({ ok: false }));
+          if (pMut?.ok) cachedPortalBase = { data: pMut.data, ts: Date.now() };
+        }
+
+        await appendAuditLog(remove ? "SECTOR_UNLOCK" : "SECTOR_OVERRIDE", sym, remove ? "Removed override (Auto-detect enabled)" : `Locked -> ${sector}`, actActor);
+        return res.status(200).json({
+          ok: true,
+          symbol: sym,
+          sector: remove ? "" : sector,
+          symbols: mut.data?.symbols || {},
+          message: remove ? `🔓 Removed override for ${sym}. Scanner will auto-detect on next scan.` : `✅ Locked ${sym} → ${sector}!`
+        });
+      }
+
       if (b.action === "backup_now") {
         if (!isMaster) return deny("Master Admin permission required.");
-        const [uGot, mGot, cGot, jGot, rGot, aGot, sGot] = await Promise.all([
+        const [uGot, mGot, cGot, jGot, rGot, aGot, sGot, dGot] = await Promise.all([
           ghGet(USERS_FILE, true), ghGet(MANAGERS_FILE, true), ghGet(CONFIG_FILE, true), ghGet(JOURNAL_FILE, true),
-          ghGet(SIGNUP_REQ_FILE, true), ghGet(AUDIT_LOG_FILE, true), ghGet(SUPPORT_FILE, true)
+          ghGet(SIGNUP_REQ_FILE, true), ghGet(AUDIT_LOG_FILE, true), ghGet(SUPPORT_FILE, true), ghGet(SECTOR_MAP_DYNAMIC_FILE, true)
         ]);
         const bundle = {
           exported_at_ist: istNow().display,
@@ -2983,6 +3072,7 @@ module.exports = async (req, res) => {
           signup_requests: safeJsonParse(rGot.text, []),
           audit_log: safeJsonParse(aGot.text, []),
           support_tickets: safeJsonParse(sGot.text, []),
+          sector_map_dynamic: safeJsonParse(dGot.text, {}),
           trade_journal_csv: jGot.text || ""
         };
         const fname = `MoneyFlowPro_Backup_${istTodayIso()}.json`;
@@ -3061,7 +3151,7 @@ module.exports = async (req, res) => {
           signals_1h: Array.isArray(data.signals_1h) ? data.signals_1h.filter(s => passesGlobalQualityFilters(s, cfg)) : []
         };
         if (!isAdmin) {
-          delete payload.ai_brain; delete payload.ai_summary; delete payload.unmapped_others; delete payload.token_status; delete payload.health;
+          delete payload.ai_brain; delete payload.ai_summary; delete payload.unmapped_others; delete payload.dynamic_sector_map; delete payload.token_status; delete payload.health;
           payload.signals_5m = filterAndSanitizeSignalsForUser(payload.signals_5m, cfg, mAccess);
           payload.signals_1h = filterAndSanitizeSignalsForUser(payload.signals_1h, cfg, mAccess);
           payload.option_chain_bias = filterOcByAccess(payload.option_chain_bias, mAccess);
