@@ -946,6 +946,7 @@ async function computePublicVerifiedStats(cfg) {
     const cutoff = todayMs - 6 * 86400000;
     const recent = rows.filter(r => {
       if (String(r.Alert_Note || "").includes("[STEALTH_BLOCK]")) return false;
+      if (!String(r.Telegram_Sent || "").trim().toUpperCase().startsWith("SENT:")) return false;
       const ms = parseDispDateMs(r.Date_IST);
       return ms == null || ms >= cutoff;
     });
@@ -3105,6 +3106,7 @@ module.exports = async (req, res) => {
           if (reqMkt === "MCX" && !isMcx) return false;
           if (reqTf !== "ALL" && String(r.Timeframe || "").toUpperCase() !== reqTf) return false;
           if (stealthOn && String(r.Alert_Note || "").includes("[STEALTH_BLOCK]")) return false;
+          if (!String(r.Telegram_Sent || "").trim().toUpperCase().startsWith("SENT:")) return false;
           if (days < 999) {
             const ms = parseDispDateMs(r.Date_IST);
             if (ms != null && ms < cutoff) return false;
