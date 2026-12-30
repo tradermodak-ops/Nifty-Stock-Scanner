@@ -2470,6 +2470,14 @@
             <button class="btn" onclick="trigScan('scan_5m',true)">⚡ Force 5M Scan</button>
             <button class="btn" onclick="trigScan('scan_1h_nse',true)">🚀 Force 1D Swing</button>
           </div>
+          <div style="margin-top:10px;padding:9px 10px;border-radius:11px;background:rgba(2,6,23,.72);border:1px solid rgba(251,191,36,.36)">
+            <div style="font-size:.71rem;font-weight:800;color:#fde68a;margin-bottom:6px">📅 Apex Pulse Real 5M Backtest (Any Date → Telegram + CSV)</div>
+            <div class="row" style="gap:6px">
+              <input id="apBtDate" type="date" class="srch" style="flex:1;min-width:132px"/>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:.7rem;color:#cbd5e1;cursor:pointer"><input id="apBtPub" type="checkbox"/><span>Public TG</span></label>
+              <button id="btnApBt" class="btn btn-p" style="padding:6px 10px;font-size:.73rem" onclick="trigApexBacktest()">📊 Backtest → TG</button>
+            </div>
+          </div>
           <div id="scanStatusBox" class="scan-box">Click 🔄 Scan Status to check GitHub Actions.</div>
           <div id="scanHealthBox" class="scan-box" style="margin-top:8px;display:none"></div>
         </div>
@@ -10619,6 +10627,32 @@ async function saveTok() {
     toastMsg(j.message || "Token saved!");
   } else toastMsg(j.error || "Invalid token");
 }
+function initApexBtDateInput() {
+  const el = document.getElementById("apBtDate");
+  if (!el || el.value) return;
+  const d = new Date(Date.now() + 5.5 * 3600000 - 86400000);
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() - 1);
+  el.value = d.toISOString().slice(0, 10);
+}
+async function trigApexBacktest() {
+  initApexBtDateInput();
+  const dt = (document.getElementById("apBtDate")?.value || "").trim();
+  const sendPub = Boolean(document.getElementById("apBtPub")?.checked);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) { toastMsg("⚠️ Please pick a valid date (YYYY-MM-DD)."); return; }
+  const btn = document.getElementById("btnApBt");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Starting..."; }
+  try {
+    const { r, j } = await apiFetch("/api/portal", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "trigger_apex_backtest", backtest_date: dt, send_public: sendPub })
+    });
+    toastMsg(j.message || j.error || "Done", 5200);
+  } catch (e) {
+    toastMsg("Network error triggering Apex Backtest.");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "📊 Backtest → TG"; }
+  }
+}
 async function trigScan(ev, force = true) {
   try {
     const prevRun = await loadScanStatus(true);
@@ -10844,6 +10878,7 @@ function swTab(n, btn) {
   if (n==="admin" && canAccessAdminTab()) {
     applyRoleUI();
     if (isMasterAdmin()) populateAdminConfigForm(false);
+    initApexBtDateInput();
     const curAdmPane = document.querySelector(".adm-pane.on")?.id?.replace("adm-", "") || getFirstAllowedAdmPane();
     swAdm(curAdmPane);
   }
@@ -10856,7 +10891,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r19",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r20",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
