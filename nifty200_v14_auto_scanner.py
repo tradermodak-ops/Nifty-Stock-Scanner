@@ -661,6 +661,32 @@ def load_portal_config():
     cfg.setdefault("ai_ml_enabled", True)
     cfg.setdefault("ai_ml_mode", "SHADOW")
     cfg.setdefault("ai_min_win_prob", 55)
+    # Apex Pulse configurable settings (Cutoff < Square-Off <= NSE Close)
+    ap_cut = norm_hhmm(cfg.get("apex_cutoff_ist"), "12:00")
+    ap_sq  = norm_hhmm(cfg.get("apex_squareoff_ist"), "15:15")
+    nse_cl = cfg["nse_close"]
+    if not (ap_cut < ap_sq <= nse_cl):
+        ap_cut, ap_sq = "12:00", min("15:15", nse_cl)
+    cfg["apex_cutoff_ist"] = ap_cut
+    cfg["apex_squareoff_ist"] = ap_sq
+    try:
+        cfg["apex_atr_mult"] = max(0.5, min(4.0, float(cfg.get("apex_atr_mult", 1.2))))
+    except Exception:
+        cfg["apex_atr_mult"] = 1.2
+    try:
+        cfg["apex_min_candle_pct"] = max(0.05, min(1.0, float(cfg.get("apex_min_candle_pct", 0.15))))
+    except Exception:
+        cfg["apex_min_candle_pct"] = 0.15
+    try:
+        cfg["apex_max_candle_pct"] = max(0.5, min(5.0, float(cfg.get("apex_max_candle_pct", 1.5))))
+    except Exception:
+        cfg["apex_max_candle_pct"] = 1.5
+    if cfg["apex_min_candle_pct"] >= cfg["apex_max_candle_pct"]:
+        cfg["apex_min_candle_pct"], cfg["apex_max_candle_pct"] = 0.15, 1.5
+    try:
+        cfg["apex_min_rvol"] = max(0.0, min(5.0, float(cfg.get("apex_min_rvol", 1.2))))
+    except Exception:
+        cfg["apex_min_rvol"] = 1.2
     return cfg
 
 def load_upstox_token():
@@ -1945,6 +1971,639 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
     return out_signals
 
 # ==================== 1D DAILY SWING ENGINE (PARALLEL REFRESH) ====================
+
+# ==================== APEX PULSE (22 INDICES × TOP 5 UNIQUE HEAVYWEIGHTS • ATR(5) TSL) ====================
+MAJOR_5_INDICES = ("NIFTY 50", "BANK NIFTY", "FIN NIFTY", "MIDCAP NIFTY", "SENSEX")
+INDEX_SHORT_LABELS = {
+    "NIFTY 50": "N50", "BANK NIFTY": "BN", "FIN NIFTY": "FIN", "MIDCAP NIFTY": "MID", "SENSEX": "SX",
+    "Private Bank": "PvtBk", "PSU Bank": "PSUBk", "Financial Services": "FinSrv", "IT": "IT",
+    "Auto": "Auto", "Pharma & Health": "Pharma", "Metal & Mining": "Metal", "FMCG": "FMCG",
+    "Energy & Power": "Energy", "Oil & Gas": "OilGas", "Infra & Capital Goods": "Infra",
+    "Cement": "Cem", "Consumer Durables": "Durab", "Telecom": "Telco", "Realty": "Realty",
+    "Chemicals": "Chem", "Consumer & Retail": "Retail"
+}
+
+APEX_22_INDEX_TOP5 = {
+    # 5 Major Indices
+    "NIFTY 50":              [("HDFCBANK", 11.7), ("ICICIBANK", 8.4), ("RELIANCE", 8.2), ("INFY", 5.6), ("BHARTIARTL", 4.3)],
+    "BANK NIFTY":            [("HDFCBANK", 20.0), ("ICICIBANK", 15.0), ("SBIN", 10.0), ("KOTAKBANK", 9.0), ("AXISBANK", 8.8)],
+    "FIN NIFTY":             [("HDFCBANK", 20.0), ("ICICIBANK", 16.0), ("KOTAKBANK", 8.5), ("AXISBANK", 8.0), ("SBIN", 7.0)],
+    "MIDCAP NIFTY":          [("PERSISTENT", 6.2), ("DIXON", 5.8), ("COFORGE", 5.2), ("FEDERALBNK", 5.0), ("AUROPHARMA", 4.6)],
+    "SENSEX":                [("HDFCBANK", 14.5), ("ICICIBANK", 9.6), ("RELIANCE", 9.4), ("INFY", 6.6), ("BHARTIARTL", 5.0)],
+    # 17 Sectors
+    "Private Bank":          [("HDFCBANK", 38.0), ("ICICIBANK", 25.0), ("AXISBANK", 13.0), ("KOTAKBANK", 12.5), ("INDUSINDBK", 5.5)],
+    "PSU Bank":              [("SBIN", 36.0), ("BANKBARODA", 15.5), ("PNB", 13.5), ("CANBK", 13.0), ("UNIONBANK", 10.0)],
+    "Financial Services":    [("HDFCBANK", 24.0), ("ICICIBANK", 18.0), ("BAJFINANCE", 14.0), ("BAJAJFINSV", 8.5), ("SBIN", 8.0)],
+    "IT":                    [("TCS", 26.5), ("INFY", 25.5), ("HCLTECH", 11.0), ("WIPRO", 8.5), ("TECHM", 8.0)],
+    "Auto":                  [("M&M", 24.5), ("MARUTI", 19.0), ("BAJAJ-AUTO", 13.5), ("TMPV", 12.0), ("EICHERMOT", 10.0)],
+    "Pharma & Health":       [("SUNPHARMA", 27.5), ("CIPLA", 13.0), ("DRREDDY", 12.0), ("DIVISLAB", 11.5), ("APOLLOHOSP", 11.0)],
+    "Metal & Mining":        [("TATASTEEL", 22.0), ("HINDALCO", 19.5), ("JSWSTEEL", 18.0), ("VEDL", 14.0), ("COALINDIA", 12.5)],
+    "FMCG":                  [("ITC", 31.5), ("HINDUNILVR", 23.0), ("NESTLEIND", 11.5), ("TATACONSUM", 9.5), ("VBL", 8.5)],
+    "Energy & Power":        [("NTPC", 26.0), ("POWERGRID", 24.5), ("TATAPOWER", 12.5), ("ADANIGREEN", 10.5), ("ADANIPOWER", 10.0)],
+    "Oil & Gas":             [("RELIANCE", 46.0), ("ONGC", 16.5), ("IOC", 10.5), ("BPCL", 10.0), ("GAIL", 9.5)],
+    "Infra & Capital Goods": [("LT", 26.0), ("HAL", 16.5), ("BEL", 15.0), ("ADANIPORTS", 12.0), ("SIEMENS", 10.5)],
+    "Cement":                [("ULTRACEMCO", 34.0), ("GRASIM", 24.0), ("AMBUJACEM", 16.5), ("SHREECEM", 13.5), ("ACC", 12.0)],
+    "Consumer Durables":     [("TITAN", 36.0), ("DIXON", 17.5), ("HAVELLS", 14.5), ("ASIANPAINT", 12.0), ("VOLTAS", 10.0)],
+    "Telecom":               [("BHARTIARTL", 52.0), ("INDUSTOWER", 18.0), ("IDEA", 12.0), ("TATACOMM", 10.0), ("HFCL", 8.0)],
+    "Realty":                [("DLF", 25.0), ("GODREJPROP", 21.0), ("LODHA", 19.5), ("OBEROIRLTY", 14.0), ("PRESTIGE", 11.0)],
+    "Chemicals":             [("PIDILITIND", 30.0), ("SRF", 22.0), ("PIIND", 18.5), ("UPL", 16.0), ("DEEPAKNTR", 13.5)],
+    "Consumer & Retail":     [("TRENT", 27.0), ("INDIGO", 20.0), ("ETERNAL", 18.5), ("DMART", 14.5), ("SWIGGY", 11.0)],
+}
+
+APEX_UNIQUE_MEMBERSHIPS = {}
+for _idx_name, _top5_list in APEX_22_INDEX_TOP5.items():
+    for _sym_item, _wt_val in _top5_list:
+        APEX_UNIQUE_MEMBERSHIPS.setdefault(_sym_item, []).append({
+            "idx": _idx_name,
+            "short": INDEX_SHORT_LABELS.get(_idx_name, _idx_name[:6]),
+            "wt": round(float(_wt_val), 1)
+        })
+APEX_UNIQUE_STOCKS = sorted(APEX_UNIQUE_MEMBERSHIPS.keys())
+
+
+def simulate_apex_pulse_trade(df_after, side, entry_price, init_sl, atr5_series, atr_mult=1.2, square_off_hhmm="15:15", entry_ts=None):
+    """
+    Apex Pulse trade simulator on confirmed closed 5M OHLC bars:
+      - Initial SL = Reference Red Candle Low (BUY) / High (SELL)
+      - First Target TP1 = 1:2 (TP2 = 1:3, TP3 = 1:4)
+      - Once price hits 1:1, SL moves to Breakeven (Entry) and trails ONE-WAY using ATR(5) * atr_mult
+      - Auto Square-Off at square_off_hhmm (default 15:15 IST)
+    """
+    is_buy = str(side).upper() == "BUY"
+    ep = float(entry_price)
+    sl0 = float(init_sl)
+    risk = abs(ep - sl0)
+    if risk <= 0:
+        return None
+
+    tp1 = round(ep + 2.0 * risk, 2) if is_buy else round(ep - 2.0 * risk, 2)
+    tp2 = round(ep + 3.0 * risk, 2) if is_buy else round(ep - 3.0 * risk, 2)
+    tp3 = round(ep + 4.0 * risk, 2) if is_buy else round(ep - 4.0 * risk, 2)
+    one_r = ep + risk if is_buy else ep - risk
+
+    cur_sl = sl0
+    be_active = False
+    tsl_active = False
+    max_move = 0.0
+    highest_tp = 0
+    tp_hits = {}
+    status = "ENTERED"
+    trade_open = True
+    exit_price = None
+    exit_ts = None
+    eod_sqoff = False
+
+    def _rec_tp(k, ts_v):
+        nonlocal highest_tp
+        if k > highest_tp:
+            highest_tp = k
+        lbl = f"TP{k}"
+        if lbl not in tp_hits:
+            pts_k = round((1.0 + k) * risk, 2)
+            tp_hits[lbl] = f"{lbl}:+{pts_k:.1f}@{ts_v.strftime('%H:%M')}"
+
+    for ts_i, row in df_after.iterrows():
+        hh = ts_i.strftime("%H:%M")
+        hi, lo, cl = float(row["High"]), float(row["Low"]), float(row["Close"])
+        atr5_v = float(atr5_series.get(ts_i, 0.0) or 0.0) if atr5_series is not None else 0.0
+        if np.isnan(atr5_v) or atr5_v <= 0:
+            atr5_v = risk * 0.5
+
+        if square_off_hhmm and hh >= square_off_hhmm:
+            fav = max(0.0, (hi - ep) if is_buy else (ep - lo))
+            if fav > max_move:
+                max_move = fav
+            exit_price = cl
+            exit_ts = ts_i
+            trade_open = False
+            eod_sqoff = True
+            status = "EOD CLOSED"
+            break
+
+        # 1. Check stop / trailing stop hit on this closed bar
+        sl_hit = (lo <= cur_sl) if is_buy else (hi >= cur_sl)
+        if sl_hit:
+            exit_price = cur_sl
+            exit_ts = ts_i
+            trade_open = False
+            if tsl_active or (is_buy and cur_sl > ep) or ((not is_buy) and cur_sl < ep):
+                status = f"TP {highest_tp}" if highest_tp >= 1 else "TSL EXIT"
+            elif be_active and abs(cur_sl - ep) <= 1e-4:
+                status = "BE EXIT"
+            else:
+                status = "SL HIT"
+            break
+
+        # 2. Update favorable move & TP hits (TP1=2R, TP2=3R, TP3=4R, TP4+...)
+        fav = max(0.0, (hi - ep) if is_buy else (ep - lo))
+        if fav > max_move:
+            max_move = fav
+        if max_move + 1e-6 >= 2.0 * risk:
+            k_hit = int(math.floor((max_move - 2.0 * risk + 1e-6) / risk)) + 1
+            for k in range(1, min(k_hit, 8) + 1):
+                _rec_tp(k, ts_i)
+            status = f"TP {highest_tp}"
+
+        # 3. 1:1 Breakeven + ATR(5) One-Way Trailing SL
+        if not be_active:
+            if (is_buy and hi >= one_r) or ((not is_buy) and lo <= one_r):
+                be_active = True
+                cur_sl = ep
+        if be_active:
+            if is_buy:
+                cand_sl = round(max(cur_sl, ep, cl - atr5_v * atr_mult), 2)
+                if cand_sl > cur_sl:
+                    cur_sl = cand_sl
+                if cur_sl > ep:
+                    tsl_active = True
+            else:
+                cand_sl = round(min(cur_sl, ep, cl + atr5_v * atr_mult), 2)
+                if cand_sl < cur_sl:
+                    cur_sl = cand_sl
+                if cur_sl < ep:
+                    tsl_active = True
+
+    last_cl = float(df_after.iloc[-1]["Close"]) if len(df_after) > 0 else ep
+    ref_ex = exit_price if (not trade_open and exit_price is not None) else last_cl
+    pnl_pts = round((ref_ex - ep) if is_buy else (ep - ref_ex), 2)
+    if (not trade_open) and status == "SL HIT" and pnl_pts > 0:
+        pnl_pts = -round(risk, 2)
+
+    hold_mins = ""
+    hold_dur = ""
+    if entry_ts is not None:
+        end_t = exit_ts if exit_ts is not None else (df_after.index[-1] if len(df_after) > 0 else entry_ts)
+        try:
+            hm = max(0, int(round((end_t - entry_ts).total_seconds() / 60.0)))
+            hold_mins = hm
+            hold_dur = _fmt_hold_dur(hm)
+        except Exception:
+            pass
+
+    exit_reason = _infer_exit_reason(status, pnl_pts, trade_open, highest_tp, be_active, eod_sqoff)
+    if (not trade_open) and tsl_active and (not eod_sqoff):
+        exit_reason = "ATR(5) TSL Profit" if pnl_pts > 0 else "ATR(5) TSL Exit"
+
+    dist_tp1 = round(max(0.0, (2.0 * risk) - max_move), 2)
+    return {
+        "Entry_Status": status,
+        "SL": round(cur_sl, 2),
+        "Initial_SL": round(sl0, 2),
+        "TP1": tp1,
+        "TP2": tp2,
+        "TP3": tp3,
+        "Peak_TP": f"TP{highest_tp}" if highest_tp >= 1 else "",
+        "Breakeven_SL": "Yes" if be_active else "No",
+        "TSL_Active": "Yes" if tsl_active else "No",
+        "Trade_Open": "Yes" if trade_open else "No",
+        "Max_Move_Pts": round(max_move, 2),
+        "EOD_Max_Move_Pts": round(max_move, 2),
+        "Dist_To_TP1_Before_SL": dist_tp1,
+        "EOD_PnL_Pts": pnl_pts,
+        "Exit_Price": round(exit_price, 2) if exit_price is not None else "",
+        "Exit_Time_IST": fmt_ist_short(exit_ts) if exit_ts is not None else "",
+        "Exit_Reason": exit_reason,
+        "Hold_Minutes": hold_mins,
+        "Hold_Duration": hold_dur,
+        "TP_Hits_Pts": " | ".join(tp_hits.values())
+    }
+
+
+def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_flows):
+    """
+    Scans 22 Indices × Top 5 Heavyweights (de-duplicated unique stock list):
+      - Skips 09:15-09:20 5M candle; finds first closed Red 5M candle (>= 09:20)
+      - Filters out too-small (< apex_min_candle_pct) or too-large (> apex_max_candle_pct) red candles
+      - Breakout BUY (Close > Ref High) or SELL (Close < Ref Low) strictly up to apex_cutoff_ist (12:00)
+      - Volume confirmation: Breakout Volume > Ref Red Volume AND RVOL >= apex_min_rvol (1.2x)
+      - Max 1 signal per stock per day; 1:2 TP1; 1:1 BE + ATR(5) trailing SL; 15:15 Auto Square-Off
+    """
+    ap_cut = norm_hhmm(cfg.get("apex_cutoff_ist"), "12:00")
+    ap_sq  = norm_hhmm(cfg.get("apex_squareoff_ist"), "15:15")
+    atr_m  = float(cfg.get("apex_atr_mult", 1.2) or 1.2)
+    min_pc = float(cfg.get("apex_min_candle_pct", 0.15) or 0.15)
+    max_pc = float(cfg.get("apex_max_candle_pct", 1.5) or 1.5)
+    min_rv = float(cfg.get("apex_min_rvol", 1.2) or 1.2)
+
+    today_date = now_dt.date()
+    today_disp = now_dt.strftime("%d-%b-%Y")
+    prev_ap_map = {}
+    for ps in (prev_portal.get("apex_pulse_signals") or []):
+        if isinstance(ps, dict) and ps.get("Signal_ID") and str(ps.get("Date_IST") or "") == today_disp:
+            prev_ap_map[ps["Signal_ID"]] = ps
+
+    flow_map = {str(x.get("Symbol") or ""): x for x in (stock_flows or []) if isinstance(x, dict)}
+    out_sigs = []
+    watching = []
+
+    for sym in APEX_UNIQUE_STOCKS:
+        df = eq_df_map.get(sym)
+        if df is None or df.empty or len(df) < 6:
+            continue
+
+        # Only confirmed closed 5M candles (drop currently forming bar if today)
+        df_c = df.copy()
+        if not df_c.empty:
+            last_ts = df_c.index[-1]
+            if last_ts.date() == today_date:
+                cur_slot_min = (now_dt.minute // 5) * 5
+                cur_slot = now_dt.replace(minute=cur_slot_min, second=0, microsecond=0)
+                if last_ts >= cur_slot:
+                    df_c = df_c.iloc[:-1]
+        if df_c.empty:
+            continue
+
+        t_df = df_c[df_c.index.date == today_date]
+        if t_df.empty:
+            # Market closed / weekend fallback: use latest trading session date in df_c
+            latest_d = df_c.index[-1].date()
+            t_df = df_c[df_c.index.date == latest_d]
+        if len(t_df) < 2:
+            continue
+
+        atr5_all = calc_atr(df_c, period=5)
+        adx_all = calc_adx(df_c, period=14)
+        st_flow = flow_map.get(sym, {})
+        chg_pct = float(st_flow.get("Chg_Pct") or 0.0)
+        rvol_v = rvol_lookup.get(sym)
+        if rvol_v is None and st_flow.get("RVOL") is not None:
+            try:
+                rvol_v = float(st_flow["RVOL"])
+            except Exception:
+                rvol_v = None
+        rvol_num = round(float(rvol_v), 2) if rvol_v is not None else 0.0
+
+        # Skip 09:15 bar; find first closed Red candle >= 09:20 and <= ap_cut
+        ref_pos = None
+        for idx_p in range(len(t_df)):
+            b_ts = t_df.index[idx_p]
+            b_hh = b_ts.strftime("%H:%M")
+            if b_hh < "09:20":
+                continue
+            if b_hh > ap_cut:
+                break
+            b_o, b_c = float(t_df.iloc[idx_p]["Open"]), float(t_df.iloc[idx_p]["Close"])
+            if b_c < b_o:
+                ref_pos = idx_p
+                break
+        if ref_pos is None:
+            continue
+
+        ref_ts = t_df.index[ref_pos]
+        ref_row = t_df.iloc[ref_pos]
+        ref_hi = float(ref_row["High"])
+        ref_lo = float(ref_row["Low"])
+        ref_vol = float(ref_row["Volume"] or 0.0)
+        if ref_hi <= ref_lo or ref_lo <= 0:
+            continue
+        ref_rng_pct = round(((ref_hi - ref_lo) / ref_lo) * 100.0, 2)
+        if ref_rng_pct < min_pc or ref_rng_pct > max_pc:
+            continue
+
+        memberships = APEX_UNIQUE_MEMBERSHIPS.get(sym, [])
+        impact_list = []
+        for m in memberships:
+            imp = round((m["wt"] / 100.0) * chg_pct, 3)
+            impact_list.append({"idx": m["idx"], "short": m["short"], "wt": m["wt"], "imp": imp})
+        ltp_now = round(float(t_df.iloc[-1]["Close"]), 2)
+
+        # Scan subsequent closed bars strictly up to ap_cut (12:00) for first confirmed breakout + volume confirmation
+        ent_pos = None
+        side = None
+        for j in range(ref_pos + 1, len(t_df)):
+            j_ts = t_df.index[j]
+            if j_ts.strftime("%H:%M") > ap_cut:
+                break
+            j_row = t_df.iloc[j]
+            j_cl = float(j_row["Close"])
+            j_vol = float(j_row["Volume"] or 0.0)
+            vol_ok = (ref_vol <= 0 or j_vol > ref_vol) and (min_rv <= 0 or rvol_num >= min_rv)
+            if not vol_ok:
+                continue
+            if j_cl > ref_hi:
+                ent_pos, side = j, "BUY"
+                break
+            if j_cl < ref_lo:
+                ent_pos, side = j, "SELL"
+                break
+
+        if ent_pos is None:
+            # Record watching stock (before cutoff) so Apex Pulse can optionally show live watch candidates
+            if now_dt.strftime("%H:%M") <= ap_cut:
+                watching.append({
+                    "Symbol": sym,
+                    "Sector": STOCK_TO_SECTOR.get(sym, "Others"),
+                    "LTP": ltp_now,
+                    "Chg_Pct": round(chg_pct, 2),
+                    "R_Factor": rvol_num,
+                    "Ref_Red_Time_IST": ref_ts.strftime("%H:%M"),
+                    "Ref_Red_High": round(ref_hi, 2),
+                    "Ref_Red_Low": round(ref_lo, 2),
+                    "Ref_Red_Range_Pct": ref_rng_pct,
+                    "Index_Impacts": impact_list
+                })
+            continue
+
+        ent_ts = t_df.index[ent_pos]
+        ent_row = t_df.iloc[ent_pos]
+        entry_px = round(float(ent_row["Close"]), 2)
+        init_sl = round(ref_lo if side == "BUY" else ref_hi, 2)
+        if abs(entry_px - init_sl) <= 0:
+            continue
+
+        df_after = t_df.iloc[ent_pos + 1:]
+        sim = simulate_apex_pulse_trade(df_after, side, entry_px, init_sl, atr5_all, atr_mult=atr_m, square_off_hhmm=ap_sq, entry_ts=ent_ts)
+        if not sim:
+            continue
+
+        atr5_entry = round(float(atr5_all.get(ent_ts, 0.0) or 0.0), 2)
+        adx_val = round(float(adx_all.get(ent_ts, 20.0) or 20.0), 1)
+        sid = f"APX|{ent_ts.strftime('%Y%m%d')}|{sym}|{side}"
+        prev_sig = prev_ap_map.get(sid, {})
+        sig_time_locked = prev_sig.get("First_Seen_IST") or prev_sig.get("Signal_Time_IST") or fmt_ist_short(ent_ts)
+        ent_time_locked = prev_sig.get("Entry_Time_IST") or fmt_ist_short(ent_ts)
+        score = min(98, int(round(62 + min(18, rvol_num * 5.0) + min(12, adx_val * 0.35) + (6 if len(memberships) >= 2 else 0))))
+        grade = "A+" if score >= 82 else ("A" if score >= 70 else "B")
+
+        out_sigs.append({
+            "Signal_ID": sid,
+            "Strategy_Key": "apex_pulse",
+            "Strategy": "Apex Pulse (ATR5)",
+            "Source": "Apex Pulse",
+            "Symbol": sym,
+            "Type": "STOCK",
+            "Option_Category": "NSE",
+            "Sector": STOCK_TO_SECTOR.get(sym, "Others"),
+            "Side": side,
+            "Timeframe": "5M",
+            "LTP": ltp_now,
+            "Chg_Pct": round(chg_pct, 2),
+            "Signal_Price": entry_px,
+            "Entry_Price_5EMA": entry_px,
+            "Entry_Time_IST": ent_time_locked,
+            "First_Seen_IST": sig_time_locked,
+            "Signal_Time_IST": sig_time_locked,
+            "Timestamp_IST": sig_time_locked,
+            "Date_IST": ent_ts.strftime("%d-%b-%Y"),
+            "Candle_IST": fmt_candle_ist(ent_ts),
+            "Created_TS": int(ent_ts.timestamp() * 1000),
+            "Ref_Red_Time_IST": ref_ts.strftime("%H:%M"),
+            "Ref_Red_High": round(ref_hi, 2),
+            "Ref_Red_Low": round(ref_lo, 2),
+            "Ref_Red_Range_Pct": ref_rng_pct,
+            "ATR5": atr5_entry,
+            "ATR_Mult": atr_m,
+            "R_Factor": rvol_num,
+            "ADX": adx_val,
+            "Setup_Score": score,
+            "Setup_Grade": grade,
+            "Index_Impacts": impact_list,
+            "Index_Count": len(memberships),
+            "Alert_Note": f"Apex Pulse • Red {ref_ts.strftime('%H:%M')} ({ref_lo:.1f}-{ref_hi:.1f}) • ATR5×{atr_m}",
+            **sim
+        })
+
+    out_sigs.sort(key=lambda x: int(x.get("Created_TS") or 0), reverse=True)
+    meta = {
+        "indices_count": len(APEX_22_INDEX_TOP5),
+        "unique_stocks_count": len(APEX_UNIQUE_STOCKS),
+        "signals_count": len(out_sigs),
+        "watching_count": len(watching),
+        "watching": watching[:30],
+        "cutoff_ist": ap_cut,
+        "squareoff_ist": ap_sq,
+        "atr_mult": atr_m,
+        "min_candle_pct": min_pc,
+        "max_candle_pct": max_pc,
+        "min_rvol": min_rv
+    }
+    return out_sigs, meta
+
+
+def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg):
+    """
+    Generates & tracks live timestamped signals strictly for the 5 Major Indices
+    (NIFTY 50, BANK NIFTY, FIN NIFTY, MIDCAP NIFTY, SENSEX) and their liquid CE/PE strikes
+    based on:
+      1. OI Unwinding (CALL_UNWINDING / PUT_UNWINDING)
+      2. OI Writing (Dominant fresh PE writing / CE writing)
+      3. Hitting Level (Spot hitting/crossing Resistance, Support, or ATM Straddle band)
+    """
+    today_disp = now_dt.strftime("%d-%b-%Y")
+    now_hhmm = now_dt.strftime("%H:%M")
+    sq_hhmm = norm_hhmm(cfg.get("nse_square_off"), "15:15")
+    nse_cut = norm_hhmm(cfg.get("nse_no_new_entry"), "14:45")
+    tp1_rr = float(cfg.get("nse_tp1_rr", 2.0) or 2.0)
+
+    # Preserve today's already-fired OI signals (timestamps permanently locked!)
+    existing = {}
+    for ps in (prev_portal.get("oi_signals") or []):
+        if isinstance(ps, dict) and ps.get("Signal_ID") and str(ps.get("Date_IST") or "") == today_disp:
+            existing[ps["Signal_ID"]] = dict(ps)
+
+    def _find_best_strike(strikes, spot, side_opt, want_atm=True):
+        cands = []
+        for st in (strikes or []):
+            ltp = float(st.get("ce_ltp" if side_opt == "CE" else "pe_ltp") or 0.0)
+            if ltp <= 2.0:
+                continue
+            d_spot = abs(float(st.get("strike") or 0.0) - spot)
+            delta = abs(float(st.get("ce_delta" if side_opt == "CE" else "pe_delta") or 0.0))
+            cands.append((d_spot, abs(delta - 0.50), st, ltp))
+        if not cands:
+            return None, 0.0
+        cands.sort(key=lambda x: (x[0], x[1]) if want_atm else (x[1], x[0]))
+        return cands[0][2], round(cands[0][3], 2)
+
+    def _register_or_update(sid, payload_sig, cur_ltp):
+        if sid in existing:
+            s = existing[sid]
+            s["LTP"] = round(cur_ltp, 2) if cur_ltp > 0 else s.get("LTP", 0)
+            if str(s.get("Trade_Open") or "Yes").lower() != "no" and cur_ltp > 0:
+                ep = float(s.get("Entry_Price_5EMA") or s.get("Signal_Price") or 0.0)
+                sl = float(s.get("SL") or 0.0)
+                is_b = str(s.get("Side") or "BUY").upper() == "BUY"
+                rk = abs(ep - float(s.get("Initial_SL") or sl or ep))
+                fav = max(0.0, (cur_ltp - ep) if is_b else (ep - cur_ltp))
+                if fav > float(s.get("Max_Move_Pts") or 0.0):
+                    s["Max_Move_Pts"] = round(fav, 2)
+                    s["EOD_Max_Move_Pts"] = round(fav, 2)
+                if now_hhmm >= sq_hhmm:
+                    s["Trade_Open"] = "No"
+                    s["Entry_Status"] = "EOD CLOSED"
+                    s["Exit_Reason"] = "EOD Square-Off"
+                    s["Exit_Time_IST"] = fmt_ist_short(now_dt)
+                    s["EOD_PnL_Pts"] = round((cur_ltp - ep) if is_b else (ep - cur_ltp), 2)
+                elif (is_b and cur_ltp <= sl) or ((not is_b) and cur_ltp >= sl):
+                    s["Trade_Open"] = "No"
+                    s["Entry_Status"] = "SL HIT"
+                    s["Exit_Reason"] = "SL Hit"
+                    s["Exit_Time_IST"] = fmt_ist_short(now_dt)
+                    s["EOD_PnL_Pts"] = round((sl - ep) if is_b else (ep - sl), 2)
+                else:
+                    if rk > 0 and fav >= tp1_rr * rk:
+                        k_tp = int(math.floor((fav - tp1_rr * rk) / rk)) + 1
+                        s["Entry_Status"] = f"TP {min(k_tp, 5)}"
+                        s["Peak_TP"] = f"TP{min(k_tp, 5)}"
+                        if str(s.get("Breakeven_SL") or "No") != "Yes":
+                            s["Breakeven_SL"] = "Yes"
+                            s["SL"] = round(ep, 2)
+                    elif rk > 0 and fav >= rk and str(s.get("Breakeven_SL") or "No") != "Yes":
+                        s["Breakeven_SL"] = "Yes"
+                        s["SL"] = round(ep, 2)
+                    s["EOD_PnL_Pts"] = round((cur_ltp - ep) if is_b else (ep - cur_ltp), 2)
+                ent_dt = _parse_ist_dt_any(s.get("Entry_Time_IST"))
+                if ent_dt is not None:
+                    hm = max(0, int(round((now_dt - ent_dt).total_seconds() / 60.0)))
+                    s["Hold_Minutes"] = hm
+                    s["Hold_Duration"] = _fmt_hold_dur(hm)
+            return
+        if now_hhmm <= nse_cut:
+            existing[sid] = payload_sig
+
+    # First refresh live LTP on all previously emitted today's OI signals
+    for sid, s in list(existing.items()):
+        und = str(s.get("Underlying") or s.get("Sector") or "")
+        oc = oc_bias.get(und)
+        if not isinstance(oc, dict):
+            continue
+        cur_p = 0.0
+        if str(s.get("Type") or "").upper() == "INDEX":
+            cur_p = float(oc.get("spot") or 0.0)
+        else:
+            st_num = s.get("Strike")
+            opt_t = str(s.get("Option_Side") or "").upper()
+            for row in (oc.get("strikes") or []):
+                if st_num is not None and float(row.get("strike") or -1) == float(st_num):
+                    cur_p = float(row.get("ce_ltp" if opt_t == "CE" else "pe_ltp") or 0.0)
+                    break
+        if cur_p > 0:
+            _register_or_update(sid, s, cur_p)
+
+    # Now evaluate fresh OI Unwinding, OI Writing, and Hitting Level triggers on the 5 Major Indices
+    for disp in MAJOR_5_INDICES:
+        oc = oc_bias.get(disp)
+        if not isinstance(oc, dict):
+            continue
+        spot = float(oc.get("spot") or 0.0)
+        if spot <= 0:
+            continue
+        strikes = oc.get("strikes") or []
+        exp = str(oc.get("expiry") or "")
+        pcr = float(oc.get("total_pcr") or oc.get("pcr") or 1.0)
+        ce_chg = float(oc.get("ce_oi_chg_total") or 0.0)
+        pe_chg = float(oc.get("pe_oi_chg_total") or 0.0)
+        trap = str(oc.get("trap_alert") or "").upper()
+        trap_note = str(oc.get("trap_note") or "")
+        res_k = float(oc.get("resistance_strike") or 0.0)
+        sup_k = float(oc.get("support_strike") or 0.0)
+        atm_ce_st, atm_ce_ltp = _find_best_strike(strikes, spot, "CE", True)
+        atm_pe_st, atm_pe_ltp = _find_best_strike(strikes, spot, "PE", True)
+        base_lbl = disp.replace(" 50", "")
+
+        triggers = []
+        # 1. OI Unwinding
+        if trap == "CALL_UNWINDING":
+            triggers.append(("OI_UNWINDING", "OI Unwinding", "BUY", f"Call Unwinding ({trap_note or 'Short Squeeze'}) • PCR {pcr:.2f}", 88, "A+"))
+        elif trap == "PUT_UNWINDING":
+            triggers.append(("OI_UNWINDING", "OI Unwinding", "SELL", f"Put Unwinding ({trap_note or 'Breakdown'}) • PCR {pcr:.2f}", 88, "A+"))
+
+        # 2. OI Writing
+        if pe_chg > 0 and (ce_chg <= 0 or pe_chg >= ce_chg * 1.5) and pcr >= 1.10:
+            triggers.append(("OI_WRITING", "OI Writing", "BUY", f"Heavy PE Writing • PCR {pcr:.2f}", 80, "A"))
+        elif ce_chg > 0 and (pe_chg <= 0 or ce_chg >= pe_chg * 1.5) and pcr <= 0.85:
+            triggers.append(("OI_WRITING", "OI Writing", "SELL", f"Heavy CE Writing • PCR {pcr:.2f}", 80, "A"))
+
+        # 3. Hitting Level (Resistance / Support / ATM Straddle edge)
+        if res_k > 0 and abs(spot - res_k) / spot <= 0.0018:
+            side_lv = "BUY" if pcr >= 1.0 else "SELL"
+            triggers.append(("HITTING_LEVEL", "Hitting Level", side_lv, f"Spot hitting Res {int(res_k)} • PCR {pcr:.2f}", 76, "A"))
+        elif sup_k > 0 and abs(spot - sup_k) / spot <= 0.0018:
+            side_lv = "SELL" if pcr < 1.0 else "BUY"
+            triggers.append(("HITTING_LEVEL", "Hitting Level", side_lv, f"Spot hitting Sup {int(sup_k)} • PCR {pcr:.2f}", 76, "A"))
+
+        ts_str = fmt_ist_short(now_dt)
+        created_ms = int(now_dt.timestamp() * 1000)
+
+        for trig_key, trig_lbl, bias_side, note_txt, sc_val, gr_val in triggers:
+            is_bull = (bias_side == "BUY")
+            # A) Major Index signal
+            idx_rk = round(max(spot * 0.0022, 15.0), 2)
+            idx_sl = round(spot - idx_rk, 2) if is_bull else round(spot + idx_rk, 2)
+            idx_tp1 = round(spot + tp1_rr * idx_rk, 2) if is_bull else round(spot - tp1_rr * idx_rk, 2)
+            idx_tp2 = round(spot + (tp1_rr + 1.0) * idx_rk, 2) if is_bull else round(spot - (tp1_rr + 1.0) * idx_rk, 2)
+            idx_tp3 = round(spot + (tp1_rr + 2.0) * idx_rk, 2) if is_bull else round(spot - (tp1_rr + 2.0) * idx_rk, 2)
+            sid_idx = f"OI|{now_dt.strftime('%Y%m%d')}|{disp}|{trig_key}|{bias_side}"
+            _register_or_update(sid_idx, {
+                "Signal_ID": sid_idx, "Strategy_Key": f"oi_{trig_key.lower()}", "Strategy": f"{trig_lbl}", "Source": trig_lbl,
+                "OI_Trigger": trig_key, "Symbol": disp, "Underlying": disp, "Expiry": exp,
+                "Type": "INDEX", "Option_Category": "NSE", "Sector": "Major Index", "Side": bias_side,
+                "Option_Leg_Type": "Index Bias", "Timeframe": "5M", "LTP": round(spot, 2),
+                "Signal_Price": round(spot, 2), "Entry_Price_5EMA": round(spot, 2),
+                "Entry_Time_IST": ts_str, "First_Seen_IST": ts_str, "Signal_Time_IST": ts_str, "Timestamp_IST": ts_str,
+                "Entry_Status": "ENTERED", "SL": idx_sl, "Initial_SL": idx_sl, "TP1": idx_tp1, "TP2": idx_tp2, "TP3": idx_tp3,
+                "Peak_TP": "", "Breakeven_SL": "No", "TSL_Active": "No", "Trade_Open": "Yes",
+                "Max_Move_Pts": 0.0, "EOD_Max_Move_Pts": 0.0, "EOD_PnL_Pts": 0.0,
+                "Exit_Time_IST": "", "Exit_Reason": "Running Live", "Hold_Minutes": 0, "Hold_Duration": "0m",
+                "R_Factor": "", "ADX": "", "Setup_Score": sc_val, "Setup_Grade": gr_val,
+                "Date_IST": today_disp, "Candle_IST": fmt_candle_ist(now_dt), "Created_TS": created_ms,
+                "Alert_Note": note_txt
+            }, spot)
+
+            # B) Option BUY Strike (Long Premium: CE for Bullish, PE for Bearish)
+            buy_opt_side = "CE" if is_bull else "PE"
+            buy_st, buy_ltp = (atm_ce_st, atm_ce_ltp) if buy_opt_side == "CE" else (atm_pe_st, atm_pe_ltp)
+            if buy_st and buy_ltp > 2.0:
+                b_sym = f"{base_lbl} {buy_st['strike']} {buy_opt_side}"
+                b_rk = round(max(buy_ltp * 0.15, 5.0), 2)
+                b_sl = round(max(0.5, buy_ltp - b_rk), 2)
+                sid_ob = f"OI|{now_dt.strftime('%Y%m%d')}|{b_sym}|{trig_key}|BUY"
+                _register_or_update(sid_ob, {
+                    "Signal_ID": sid_ob, "Strategy_Key": f"oi_{trig_key.lower()}", "Strategy": f"{trig_lbl} (Long)", "Source": trig_lbl,
+                    "OI_Trigger": trig_key, "Symbol": b_sym, "Underlying": disp, "Strike": buy_st["strike"], "Option_Side": buy_opt_side,
+                    "Expiry": exp, "Type": "OPTION", "Option_Category": "NSE", "Sector": disp, "Side": "BUY",
+                    "Option_Leg_Type": "Long Premium", "Timeframe": "5M", "LTP": buy_ltp,
+                    "Signal_Price": buy_ltp, "Entry_Price_5EMA": buy_ltp,
+                    "Entry_Time_IST": ts_str, "First_Seen_IST": ts_str, "Signal_Time_IST": ts_str, "Timestamp_IST": ts_str,
+                    "Entry_Status": "ENTERED", "SL": b_sl, "Initial_SL": b_sl,
+                    "TP1": round(buy_ltp + tp1_rr * b_rk, 2), "TP2": round(buy_ltp + (tp1_rr + 1.0) * b_rk, 2), "TP3": round(buy_ltp + (tp1_rr + 2.0) * b_rk, 2),
+                    "Peak_TP": "", "Breakeven_SL": "No", "TSL_Active": "No", "Trade_Open": "Yes",
+                    "Max_Move_Pts": 0.0, "EOD_Max_Move_Pts": 0.0, "EOD_PnL_Pts": 0.0,
+                    "Exit_Time_IST": "", "Exit_Reason": "Running Live", "Hold_Minutes": 0, "Hold_Duration": "0m",
+                    "R_Factor": "", "ADX": "", "Setup_Score": sc_val, "Setup_Grade": gr_val,
+                    "Date_IST": today_disp, "Candle_IST": fmt_candle_ist(now_dt), "Created_TS": created_ms - 1,
+                    "Alert_Note": f"Long Premium • {note_txt}"
+                }, buy_ltp)
+
+            # C) Option SELL Strike (Short / Hedge: PE for Bullish, CE for Bearish)
+            sell_opt_side = "PE" if is_bull else "CE"
+            sell_st, sell_ltp = (atm_pe_st, atm_pe_ltp) if sell_opt_side == "PE" else (atm_ce_st, atm_ce_ltp)
+            if sell_st and sell_ltp > 2.0:
+                s_sym = f"{base_lbl} {sell_st['strike']} {sell_opt_side}"
+                s_rk = round(max(sell_ltp * 0.18, 6.0), 2)
+                s_sl = round(sell_ltp + s_rk, 2)
+                sid_os = f"OI|{now_dt.strftime('%Y%m%d')}|{s_sym}|{trig_key}|SELL"
+                _register_or_update(sid_os, {
+                    "Signal_ID": sid_os, "Strategy_Key": f"oi_{trig_key.lower()}", "Strategy": f"{trig_lbl} (Short)", "Source": trig_lbl,
+                    "OI_Trigger": trig_key, "Symbol": s_sym, "Underlying": disp, "Strike": sell_st["strike"], "Option_Side": sell_opt_side,
+                    "Expiry": exp, "Type": "OPTION", "Option_Category": "NSE", "Sector": disp, "Side": "SELL",
+                    "Option_Leg_Type": "Short / Hedge", "Timeframe": "5M", "LTP": sell_ltp,
+                    "Signal_Price": sell_ltp, "Entry_Price_5EMA": sell_ltp,
+                    "Entry_Time_IST": ts_str, "First_Seen_IST": ts_str, "Signal_Time_IST": ts_str, "Timestamp_IST": ts_str,
+                    "Entry_Status": "ENTERED", "SL": s_sl, "Initial_SL": s_sl,
+                    "TP1": round(max(0.5, sell_ltp - tp1_rr * s_rk), 2), "TP2": round(max(0.5, sell_ltp - (tp1_rr + 1.0) * s_rk), 2), "TP3": round(max(0.5, sell_ltp - (tp1_rr + 2.0) * s_rk), 2),
+                    "Peak_TP": "", "Breakeven_SL": "No", "TSL_Active": "No", "Trade_Open": "Yes",
+                    "Max_Move_Pts": 0.0, "EOD_Max_Move_Pts": 0.0, "EOD_PnL_Pts": 0.0,
+                    "Exit_Time_IST": "", "Exit_Reason": "Running Live", "Hold_Minutes": 0, "Hold_Duration": "0m",
+                    "R_Factor": "", "ADX": "", "Setup_Score": sc_val, "Setup_Grade": gr_val,
+                    "Date_IST": today_disp, "Candle_IST": fmt_candle_ist(now_dt), "Created_TS": created_ms - 2,
+                    "Alert_Note": f"Short / Hedge • {note_txt}"
+                }, sell_ltp)
+
+    out_oi = sorted(existing.values(), key=lambda x: int(x.get("Created_TS") or 0), reverse=True)
+    return out_oi
+
+
 def evaluate_daily_moneyflow_pro(df_1d, min_adx=20.0, min_rvol=1.5, asset_type="STOCK"):
     if df_1d.empty or len(df_1d) < 55:
         return None
@@ -4060,6 +4719,7 @@ def main():
             nse_signals_5m.extend(
                 run_three_strategies_on_df(df, sym, "STOCK", STOCK_TO_SECTOR.get(sym, "Others"), False, rvol_lookup.get(sym), cfg, top_bull, top_bear, bull_pct, now_dt=now_dt, existing_today_map=existing_today_map)
             )
+        apex_pulse_signals, apex_pulse_meta = run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_flows)
     else:
         sectors = prev_portal.get("sectors") or []
         stock_flows = prev_portal.get("stock_flows") or []
@@ -4074,6 +4734,13 @@ def main():
         bull_pct = float(mf_hist[-1]["bull_pct"]) if mf_hist else 50.0
         prev_s5 = prev_portal.get("signals_5m") or []
         nse_signals_5m = [s for s in prev_s5 if str(s.get("Option_Category") or "").upper() != "MCX" and "(MCX)" not in str(s.get("Symbol") or "").upper()]
+        apex_pulse_signals = prev_portal.get("apex_pulse_signals") or []
+        apex_pulse_meta = prev_portal.get("apex_pulse_meta") or {
+            "indices_count": len(APEX_22_INDEX_TOP5), "unique_stocks_count": len(APEX_UNIQUE_STOCKS),
+            "signals_count": len(apex_pulse_signals), "watching_count": 0, "watching": [],
+            "cutoff_ist": cfg.get("apex_cutoff_ist", "12:00"), "squareoff_ist": cfg.get("apex_squareoff_ist", "15:15"),
+            "atr_mult": cfg.get("apex_atr_mult", 1.2)
+        }
 
     extra_5m_targets = []
     if run_nse_heavy:
@@ -4132,6 +4799,7 @@ def main():
         safe_save_json(HIST_5M_CACHE_FILE, {"date_ist": today_iso, "bars": prior_bars_cache}, compact=True)
         print(f"[Cache] Saved {HIST_5M_CACHE_FILE} for {today_iso} ({len(prior_bars_cache)} symbols)")
 
+    oi_signals = generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg) if run_nse_heavy else (prev_portal.get("oi_signals") or [])
     signals_5m = nse_signals_5m + extra_signals_5m
     signals_5m.sort(key=lambda x: int(x.get("Created_TS") or 0), reverse=True)
 
@@ -4169,6 +4837,7 @@ def main():
         "stock_flows": stock_flows, "top_rvol_movers": top_rvol_movers,
         "rvol_first_seen": rvol_first_seen, "movers3x_first_seen": movers3x_first_seen,
         "unmapped_others": unmapped_others, "dynamic_sector_map": dyn_sector_info.get("symbols") or {}, "signals_5m": signals_5m, "signals_1h": signals_1h,
+        "apex_pulse_signals": apex_pulse_signals, "apex_pulse_meta": apex_pulse_meta, "oi_signals": oi_signals,
         "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "sector_index_map": sector_index_map, "holiday_info": hol_info,
         "mcx_ticker_symbols": [d for d, _ in MCX_TARGETS], "mcx_history": mcx_history,
         "ai_brain": ai_brain,
@@ -4180,7 +4849,7 @@ def main():
     print(
         f"[MoneyFlow v{VERSION}] 5M Scan done in {health['duration_sec']}s | "
         f"NSE_Heavy={run_nse_heavy} | Stocks={len(stock_flows)} | "
-        f"5M Sigs={len(signals_5m)} | 1D Swing={len(signals_1h)} | "
+        f"5M Sigs={len(signals_5m)} | ApexPulse={len(apex_pulse_signals)} | OI_Sigs={len(oi_signals)} | 1D Swing={len(signals_1h)} | "
         f"OC={len(oc_bias)} (MCX={health['mcx_oc_count']}) | MCX_Hist={len(mcx_history)} | "
         f"InstCache={health['inst_cache_hit']} | HistCache={health['hist_cache_hit']} | Fast1Call={health['intraday_only_hits']} | Cutoff={health['closed_candle_cutoff']}"
     )
