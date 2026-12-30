@@ -83,7 +83,8 @@ JOURNAL_COLUMNS = [
     "Signal_ID","Date_IST","Candle_Time_IST","Logged_At_IST","Timeframe","Type","Sector","Symbol","Side",
     "Strategy","Setup_Score","Setup_Grade","Signal_Price","Entry_Status","Entry_Price_5EMA","Entry_Time_IST",
     "SL","Initial_SL","TP1","TP2","Breakeven_SL","Max_Move_Pts","Dist_To_TP1_Before_SL","EOD_PnL_Pts",
-    "R_Factor","ADX","Telegram_Sent","Trade_Tag","Alert_Note"
+    "R_Factor","ADX","Telegram_Sent","Trade_Tag","Alert_Note",
+    "TP3","Peak_TP","Exit_Time_IST","EOD_Max_Move_Pts","Trade_Open","TSL_Active"
 ]
 
 EXCLUDED_FNO_TOKENS = {
@@ -1313,81 +1314,113 @@ def calc_supertrend(df, period=10, mult=3.0):
     return pd.Series(trend, index=df.index)
 
 # ==================== TRADE LIFECYCLE SIMULATOR (NO SAME-CANDLE FAKE EXIT) ====================
-def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr, ema10_exit_after_be, square_off_hhmm=""):
+def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr, ema10_exit_after_be, square_off_hhmm="", prev_ema10_init=None):
+    """Causal Stepped + EMA10 Trailing Stop Loss Simulator:
+    - BE Trigger (be_rr, e.g. 1.0R): Moves SL to Entry (no premature EMA10 exit before TP1!)
+    - TP1 (tp1_rr): Locks max(0, tp1_rr - 1.0)R (2.0R -> +1.0R, 1.5R -> +0.5R), rides toward TP2
+    - TP2 (tp1_rr + 1R): Does NOT exit — locks TP1, rides toward TP3
+    - TP3+ (tp1_rr + 2R, 3R...): Does NOT exit — locks TP_{k-1}, rides higher
+    - Optional prev-candle EMA10 trail (ema10_exit_after_be=True): strictly AFTER TP1, monotonically tightens SL in profit
+    - Tracks both Max_Move_Pts (while trade/TSL active) and EOD_Max_Move_Pts (full day peak till square-off)
+    """
     risk = abs(entry_price - sl_price)
     if risk <= 0:
         return None
     is_buy = (side == "BUY")
     tp1 = entry_price + tp1_rr * risk if is_buy else entry_price - tp1_rr * risk
     tp2 = entry_price + (tp1_rr + 1.0) * risk if is_buy else entry_price - (tp1_rr + 1.0) * risk
+    tp3 = entry_price + (tp1_rr + 2.0) * risk if is_buy else entry_price - (tp1_rr + 2.0) * risk
     be_trigger = entry_price + be_rr * risk if is_buy else entry_price - be_rr * risk
 
     status = "ENTERED"
     be_active = False
-    tp1_hit = False
-    tp2_hit = False
+    tsl_active = False
+    trade_closed = False
+    highest_tp_num = 0
     active_sl = sl_price
     max_move = 0.0
+    eod_max_move = 0.0
     eod_pnl = ""
     dist_tp1_before_sl = ""
     exit_bar_ts = None
-    tp1_bar_ts = None
-    tp2_bar_ts = None
+    tp_bar_ts = {}
+    prev_e10 = float(prev_ema10_init) if prev_ema10_init is not None else None
 
     for bar_ts, row in df_after.iterrows():
         hi, lo, cl, e10 = float(row["High"]), float(row["Low"]), float(row["Close"]), float(row["EMA10"])
         fav = (hi - entry_price) if is_buy else (entry_price - lo)
-        if fav > max_move:
-            max_move = fav
+        if fav > eod_max_move:
+            eod_max_move = fav
 
-        if (is_buy and lo <= active_sl) or ((not is_buy) and hi >= active_sl):
-            if be_active:
-                status = "TP 2 HIT" if tp2_hit else ("TP 1 HIT" if tp1_hit else "BE EXIT")
-                pnl = (active_sl - entry_price) if is_buy else (entry_price - active_sl)
-                eod_pnl = round(pnl, 2)
+        if not trade_closed:
+            if fav > max_move:
+                max_move = fav
+
+            # Step A: Check previous candle's SL / Trailing SL (zero look-ahead)
+            if (is_buy and lo <= active_sl) or ((not is_buy) and hi >= active_sl):
+                trade_closed = True
+                exit_bar_ts = bar_ts
+                if be_active:
+                    pnl = (active_sl - entry_price) if is_buy else (entry_price - active_sl)
+                    eod_pnl = round(pnl, 2)
+                    if highest_tp_num >= 1:
+                        status = f"TP {highest_tp_num} HIT"
+                    elif pnl > 0:
+                        status = "TSL EXIT"
+                    else:
+                        status = "BE EXIT"
+                else:
+                    status = "SL HIT"
+                    gap = abs(tp1 - entry_price) - max_move
+                    dist_tp1_before_sl = round(max(0.0, gap), 2)
+                    eod_pnl = round(-risk, 2)
             else:
-                status = "SL HIT"
-                gap = abs(tp1 - entry_price) - max_move
-                dist_tp1_before_sl = round(max(0.0, gap), 2)
-                eod_pnl = round(-risk, 2)
-            exit_bar_ts = bar_ts
-            break
+                # Step B: Breakeven lock at be_rr (no premature EMA10 exit before TP1)
+                if not be_active and be_rr > 0:
+                    if (is_buy and hi >= be_trigger) or ((not is_buy) and lo <= be_trigger):
+                        be_active = True
+                        if (is_buy and entry_price > active_sl) or ((not is_buy) and entry_price < active_sl):
+                            active_sl = entry_price
 
-        if not be_active and be_rr > 0:
-            if (is_buy and hi >= be_trigger) or ((not is_buy) and lo <= be_trigger):
-                be_active = True
-                active_sl = entry_price
+                # Step C: Stepped TP1 -> TP2 -> TP3 -> TP4+ Trailing Stop Loss (ride trend, do not exit at TP2)
+                fav_r = max(0.0, fav) / risk
+                if fav_r + 1e-9 >= tp1_rr:
+                    reached_k = int(math.floor((fav_r - tp1_rr) + 1e-9)) + 1
+                    if reached_k > highest_tp_num:
+                        for mk in range(highest_tp_num + 1, reached_k + 1):
+                            tp_bar_ts[mk] = bar_ts
+                        highest_tp_num = reached_k
+                        status = f"TP {highest_tp_num} HIT"
+                    lock_r = max(0.0, tp1_rr - 1.0) if highest_tp_num == 1 else (tp1_rr + (highest_tp_num - 2))
+                    step_sl = (entry_price + lock_r * risk) if is_buy else (entry_price - lock_r * risk)
+                    be_active = True
+                    if lock_r > 0:
+                        tsl_active = True
+                    if is_buy and step_sl > active_sl:
+                        active_sl = round(step_sl, 2)
+                    elif (not is_buy) and step_sl < active_sl:
+                        active_sl = round(step_sl, 2)
 
-        if (is_buy and hi >= tp1) or ((not is_buy) and lo <= tp1):
-            if not tp1_hit:
-                tp1_bar_ts = bar_ts
-            tp1_hit = True
-            status = "TP 1 HIT"
-        if (is_buy and hi >= tp2) or ((not is_buy) and lo <= tp2):
-            if not tp2_hit:
-                tp2_bar_ts = bar_ts
-            tp2_hit = True
-            status = "TP 2 HIT"
+                # Step D: Causal prior-bar EMA10 trail strictly AFTER TP1 (monotonically tightens SL)
+                if ema10_exit_after_be and highest_tp_num >= 1 and prev_e10 is not None:
+                    e10_cand = round(prev_e10, 2)
+                    if is_buy and e10_cand > active_sl:
+                        active_sl = e10_cand
+                        tsl_active = True
+                    elif (not is_buy) and e10_cand < active_sl:
+                        active_sl = e10_cand
+                        tsl_active = True
 
-        if be_active:
-            if is_buy and e10 > active_sl:
-                active_sl = max(entry_price, round(e10, 2))
-            elif (not is_buy) and e10 < active_sl:
-                active_sl = min(entry_price, round(e10, 2))
-
-            if ema10_exit_after_be:
-                if (is_buy and cl < e10) or ((not is_buy) and cl > e10):
+                # Step E: Intraday Auto Square-Off
+                if square_off_hhmm and hasattr(bar_ts, "strftime") and bar_ts.strftime("%H:%M") >= square_off_hhmm:
                     pnl = (cl - entry_price) if is_buy else (entry_price - cl)
                     eod_pnl = round(pnl, 2)
-                    status = "TP 2 HIT" if tp2_hit else ("TP 1 HIT" if tp1_hit else ("EMA10 EXIT" if pnl > 0 else "BE EXIT"))
+                    status = f"TP {highest_tp_num} HIT" if highest_tp_num >= 1 else "EOD CLOSED"
                     exit_bar_ts = bar_ts
-                    break
+                    trade_closed = True
 
+        prev_e10 = e10
         if square_off_hhmm and hasattr(bar_ts, "strftime") and bar_ts.strftime("%H:%M") >= square_off_hhmm:
-            pnl = (cl - entry_price) if is_buy else (entry_price - cl)
-            eod_pnl = round(pnl, 2)
-            status = "TP 2 HIT" if tp2_hit else ("TP 1 HIT" if tp1_hit else "EOD CLOSED")
-            exit_bar_ts = bar_ts
             break
 
     if eod_pnl == "" and not df_after.empty:
@@ -1400,11 +1433,16 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
         "Initial_SL": round(sl_price, 2),
         "TP1": round(tp1, 2),
         "TP2": round(tp2, 2),
+        "TP3": round(tp3, 2),
+        "Peak_TP": f"TP{highest_tp_num}" if highest_tp_num >= 1 else "",
         "Breakeven_SL": "Yes" if be_active else "No",
+        "TSL_Active": "Yes" if tsl_active else "No",
+        "Trade_Open": "No" if trade_closed else "Yes",
         "Max_Move_Pts": round(max(0.0, max_move), 2),
+        "EOD_Max_Move_Pts": round(max(0.0, eod_max_move), 2),
         "Dist_To_TP1_Before_SL": dist_tp1_before_sl,
         "EOD_PnL_Pts": eod_pnl,
-        "Exit_Time_IST": fmt_candle_ist(exit_bar_ts or (tp2_bar_ts if status == "TP 2 HIT" else (tp1_bar_ts if status == "TP 1 HIT" else None))) if (exit_bar_ts or tp1_bar_ts or tp2_bar_ts) else "",
+        "Exit_Time_IST": fmt_candle_ist(exit_bar_ts or tp_bar_ts.get(highest_tp_num)) if (exit_bar_ts or tp_bar_ts.get(highest_tp_num)) else "",
     }
 
 # ==================== PURE 3-STRATEGY ENGINE (5-MINUTE) ====================
@@ -1488,7 +1526,7 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
             if no_entry_hhmm and trig_ts.strftime("%H:%M") > no_entry_hhmm:
                 i = trig_idx + 1
                 continue
-            sim = simulate_intraday_trade(today_df.iloc[trig_idx + 1:], side, entry_lvl, sl_lvl, tp1_rr, be_rr, ema10_exit, square_off_hhmm=sq_off_hhmm)
+            sim = simulate_intraday_trade(today_df.iloc[trig_idx + 1:], side, entry_lvl, sl_lvl, tp1_rr, be_rr, ema10_exit, square_off_hhmm=sq_off_hhmm, prev_ema10_init=float(today_df.iloc[trig_idx]["EMA10"]))
             if sim:
                 if sim["Entry_Status"] == "SL HIT":
                     sl_count += 1
@@ -1510,6 +1548,7 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
                     continue
                 tp1 = entry_lvl + tp1_rr * risk if side == "BUY" else entry_lvl - tp1_rr * risk
                 tp2 = entry_lvl + (tp1_rr + 1.0) * risk if side == "BUY" else entry_lvl - (tp1_rr + 1.0) * risk
+                tp3 = entry_lvl + (tp1_rr + 2.0) * risk if side == "BUY" else entry_lvl - (tp1_rr + 2.0) * risk
                 results.append({
                     "Side": side,
                     "Candle_TS": r_ts,
@@ -1521,10 +1560,16 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
                     "Initial_SL": round(sl_lvl, 2),
                     "TP1": round(tp1, 2),
                     "TP2": round(tp2, 2),
+                    "TP3": round(tp3, 2),
+                    "Peak_TP": "",
                     "Breakeven_SL": "No",
+                    "TSL_Active": "No",
+                    "Trade_Open": "Yes",
                     "Max_Move_Pts": 0.0,
+                    "EOD_Max_Move_Pts": 0.0,
                     "Dist_To_TP1_Before_SL": "",
                     "EOD_PnL_Pts": "",
+                    "Exit_Time_IST": "",
                     "ADX": round(float(r_bar["ADX"]), 1),
                 })
             i = retest_idx + 1
@@ -1585,7 +1630,7 @@ def compute_setup_score(adx_v, rvol_val, asset_type, sector, side, top_bull, top
     else:
         score += 4
 
-    if entry_status in ("ENTERED", "TP 1 HIT", "TP 2 HIT", "EMA10 EXIT"):
+    if entry_status in ("ENTERED", "EMA10 EXIT", "TSL EXIT") or str(entry_status or "").upper().startswith("TP "):
         score += 6
     elif entry_status == "PENDING_5EMA":
         score += 2
@@ -1599,7 +1644,7 @@ def compute_setup_score(adx_v, rvol_val, asset_type, sector, side, top_bull, top
     grade = "A+" if score >= 82 else ("A" if score >= 70 else ("B" if score >= 56 else "C"))
     return score, grade
 
-def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_val, cfg, top_bull, top_bear, bull_pct=50.0, now_dt=None):
+def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_val, cfg, top_bull, top_bear, bull_pct=50.0, now_dt=None, existing_today_map=None):
     if df_5m.empty or len(df_5m) < 20:
         return []
 
@@ -1661,19 +1706,27 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
         min_adx_req = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
         min_rv_req  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
         for h in hits:
-            adx_v = float(h.get("ADX", 0))
-            if min_adx_req > 0 and adx_v < min_adx_req:
-                continue
-            if min_rv_req > 0 and asset_type == "STOCK" and rvol_val is not None and rvol_val < min_rv_req:
-                continue
-            if not passes_optional_filters(scfg, h["Side"]):
-                continue
             cts = h["Candle_TS"]
             sig_id = f"{strat_key.upper()}|{symbol}|{h['Side']}|{cts.strftime('%Y%m%d_%H%M')}"
+            prev_rec = (existing_today_map or {}).get(sig_id)
+            adx_v = float(h.get("ADX", 0))
+            if prev_rec is None:
+                if min_adx_req > 0 and adx_v < min_adx_req:
+                    continue
+                if min_rv_req > 0 and asset_type == "STOCK" and rvol_val is not None and rvol_val < min_rv_req:
+                    continue
+                if not passes_optional_filters(scfg, h["Side"]):
+                    continue
+            disp_rvol = rvol_val
+            if prev_rec and prev_rec.get("R_Factor") not in (None, ""):
+                try:
+                    disp_rvol = float(prev_rec["R_Factor"])
+                except Exception:
+                    pass
             ep = float(h.get("Entry_Price_5EMA") or 1.0)
             init_sl = float(h.get("Initial_SL") or h.get("SL") or ep)
             risk_pct = abs(ep - init_sl) / ep if ep > 0 else 0.0
-            score, grade = compute_setup_score(adx_v, rvol_val, asset_type, sector, h["Side"], top_bull, top_bear, h["Entry_Status"], risk_pct)
+            score, grade = compute_setup_score(adx_v, disp_rvol, asset_type, sector, h["Side"], top_bull, top_bear, h["Entry_Status"], risk_pct)
             out_signals.append({
                 "Signal_ID": sig_id,
                 "Strategy_Key": strat_key,
@@ -1694,12 +1747,17 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
                 "Initial_SL": h["Initial_SL"],
                 "TP1": h["TP1"],
                 "TP2": h["TP2"],
+                "TP3": h.get("TP3", ""),
+                "Peak_TP": h.get("Peak_TP", ""),
                 "Breakeven_SL": h["Breakeven_SL"],
+                "TSL_Active": h.get("TSL_Active", "No"),
+                "Trade_Open": h.get("Trade_Open", "Yes"),
                 "Max_Move_Pts": h["Max_Move_Pts"],
+                "EOD_Max_Move_Pts": h.get("EOD_Max_Move_Pts", h["Max_Move_Pts"]),
                 "Dist_To_TP1_Before_SL": h["Dist_To_TP1_Before_SL"],
                 "EOD_PnL_Pts": h["EOD_PnL_Pts"],
                 "Exit_Time_IST": h.get("Exit_Time_IST", ""),
-                "R_Factor": round(rvol_val, 2) if rvol_val is not None else "",
+                "R_Factor": round(disp_rvol, 2) if disp_rvol is not None else "",
                 "ADX": round(adx_v, 1),
                 "Setup_Score": score,
                 "Setup_Grade": grade,
@@ -1846,7 +1904,7 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
         state = []
     today_iso = now_ist().strftime("%Y-%m-%d")
     pref = cfg.get("data_source_pref", "AUTO")
-    open_syms = {(x["Symbol"], x["Side"]) for x in state if x.get("Entry_Status") in ("WAIT 5 EMA", "ENTERED", "TP 1 HIT")}
+    open_syms = {(x["Symbol"], x["Side"]) for x in state if str(x.get("Trade_Open") or "").lower() != "no" and str(x.get("Entry_Status") or "").upper() not in ("SL HIT", "BE EXIT", "TSL EXIT", "EXPIRED")}
     seen_ids = {x.get("Signal_ID") for x in state if x.get("Signal_ID")}
 
     min_adx_1d = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
@@ -1873,6 +1931,7 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                     is_buy = (res["Side"] == "BUY")
                     tp1 = round(ep + tp1_rr * risk if is_buy else ep - tp1_rr * risk, 2)
                     tp2 = round(ep + (tp1_rr + 1.0) * risk if is_buy else ep - (tp1_rr + 1.0) * risk, 2)
+                    tp3 = round(ep + (tp1_rr + 2.0) * risk if is_buy else ep - (tp1_rr + 2.0) * risk, 2)
                     state.insert(0, {
                         "Signal_ID": sig_id,
                         "Symbol": sym, "Type": atype, "Option_Category": "MCX" if is_mcx else "NSE",
@@ -1880,8 +1939,10 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                         "Strategy": "MoneyFlow Pro 1D", "Source": "MoneyFlow Pro 1D",
                         "LTP": res["Latest_Close"], "Signal_Price": res["Signal_Price"],
                         "Entry_Price_5EMA": ep, "Entry_Status": "WAIT 5 EMA", "Entry_Time_IST": "",
-                        "SL": res["SL"], "Initial_SL": res["SL"], "TP1": tp1, "TP2": tp2,
-                        "Breakeven_SL": "No", "Max_Move_Pts": 0.0, "Live_PnL_Pts": 0.0, "Live_PnL_Pct": 0.0,
+                        "SL": res["SL"], "Initial_SL": res["SL"], "TP1": tp1, "TP2": tp2, "TP3": tp3, "Peak_TP": "",
+                        "Breakeven_SL": "No", "TSL_Active": "No", "Trade_Open": "Yes",
+                        "Max_Move_Pts": 0.0, "EOD_Max_Move_Pts": 0.0, "EOD_PnL_Pts": "", "Exit_Time_IST": "",
+                        "Live_PnL_Pts": 0.0, "Live_PnL_Pct": 0.0,
                         "ADX": res["ADX"], "R_Factor": res.get("R_Factor", ""), "Setup_Score": res["Setup_Score"], "Setup_Grade": res["Setup_Grade"],
                         "Candle_Date": res["Candle_Date"], "Date_IST": res["Date_IST"], "Days_Waiting": 0,
                         "Candle_IST": res["Candle_IST"], "Timestamp_IST": res["Timestamp_IST"],
@@ -1904,7 +1965,7 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                 tr["Date_IST"] = datetime.strptime(tr["Candle_Date"], "%Y-%m-%d").strftime("%d-%b-%Y")
             except Exception:
                 pass
-        if st_prev in ("SL HIT", "TP 2 HIT", "BE EXIT", "EXPIRED"):
+        if str(tr.get("Trade_Open") or "").lower() == "no" or st_prev in ("SL HIT", "BE EXIT", "TSL EXIT", "EXPIRED"):
             cd = tr.get("Closed_Date") or today_iso
             try:
                 if (datetime.strptime(today_iso, "%Y-%m-%d") - datetime.strptime(cd, "%Y-%m-%d")).days <= 3:
@@ -1915,23 +1976,38 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
             active_to_refresh.append(tr)
 
     def _refresh_one(tr):
-        df_1d, _ = get_candles(tr["Symbol"], ikey_lookup.get(tr["Symbol"], ""), token, pref=pref, interval="1d", days_back=45)
+        df_1d, _ = get_candles(tr["Symbol"], ikey_lookup.get(tr["Symbol"], ""), token, pref=pref, interval="1d", days_back=60)
         if df_1d.empty:
             return tr
+        df_1d = df_1d.copy()
+        df_1d["EMA10"] = calc_ema(df_1d["Close"], 10)
         tr["LTP"] = round(float(df_1d.iloc[-1]["Close"]), 2)
         sig_dt = tr.get("Candle_Date", today_iso)
         bars_after = df_1d[df_1d.index.strftime("%Y-%m-%d") > sig_dt]
-        if not bars_after.empty:
-            is_buy = (tr["Side"] == "BUY")
-            ep = float(tr["Entry_Price_5EMA"])
-            init_sl = float(tr.get("Initial_SL") or tr["SL"])
-            tp1, tp2 = float(tr["TP1"]), float(tr["TP2"])
-            cur_st, active_sl, be_flag = "WAIT 5 EMA", init_sl, False
-            max_mv, wait_days, last_pnl = 0.0, 0, 0.0
-            entry_dt_lbl, entry_date_iso, closed_dt = tr.get("Entry_Time_IST", ""), tr.get("Entry_Date", ""), ""
+        is_buy = (tr["Side"] == "BUY")
+        ep = float(tr["Entry_Price_5EMA"])
+        init_sl = float(tr.get("Initial_SL") or tr["SL"])
+        risk = abs(ep - init_sl)
+        is_mcx_tr = _is_mcx_row(tr)
+        tp1_rr_tr = (abs(float(tr.get("TP1") or 0) - ep) / risk) if (risk > 0 and float(tr.get("TP1") or 0) > 0) else float(cfg.get("mcx_tp1_rr" if is_mcx_tr else "nse_tp1_rr", 2.0))
+        be_rr_tr = float(cfg.get("mcx_early_be_rr" if is_mcx_tr else "nse_early_be_rr", 1.0))
+        tp1 = float(tr.get("TP1") or (ep + tp1_rr_tr * risk if is_buy else ep - tp1_rr_tr * risk))
+        tp2 = float(tr.get("TP2") or (ep + (tp1_rr_tr + 1.0) * risk if is_buy else ep - (tp1_rr_tr + 1.0) * risk))
+        tp3 = round(ep + (tp1_rr_tr + 2.0) * risk if is_buy else ep - (tp1_rr_tr + 2.0) * risk, 2) if risk > 0 else float(tr.get("TP3") or 0)
+        be_trigger = (ep + be_rr_tr * risk) if is_buy else (ep - be_rr_tr * risk)
+        tr["TP3"] = tp3
+
+        if not bars_after.empty and risk > 0:
+            cur_st, active_sl, be_flag, tsl_flag = "WAIT 5 EMA", init_sl, False, False
+            trade_closed = False
+            highest_tp_num = 0
+            max_mv, eod_max_mv, wait_days, last_pnl = 0.0, 0.0, 0, 0.0
+            entry_dt_lbl, entry_date_iso, closed_dt, exit_lbl = tr.get("Entry_Time_IST", ""), tr.get("Entry_Date", ""), "", ""
             entry_5m_locked = bool(tr.get("Entry_5m_Locked", False))
+            prev_e10 = None
+
             for bar_ts, bar in bars_after.iterrows():
-                hi, lo, cl = float(bar["High"]), float(bar["Low"]), float(bar["Close"])
+                hi, lo, cl, e10 = float(bar["High"]), float(bar["Low"]), float(bar["Close"]), float(bar["EMA10"])
                 b_iso = bar_ts.strftime("%Y-%m-%d")
                 if cur_st == "WAIT 5 EMA":
                     wait_days += 1
@@ -1947,49 +2023,104 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                                 entry_5m_locked = True
                             elif not entry_dt_lbl:
                                 entry_dt_lbl = bar_ts.strftime("%d-%b (1D)")
-                        max_mv = max(max_mv, max(0.0, (hi - ep) if is_buy else (ep - lo)))
+                        fav0 = max(0.0, (hi - ep) if is_buy else (ep - lo))
+                        max_mv = max(max_mv, fav0)
+                        eod_max_mv = max(eod_max_mv, fav0)
                         last_pnl = (cl - ep) if is_buy else (ep - cl)
                         if (is_buy and cl <= active_sl) or ((not is_buy) and cl >= active_sl):
                             cur_st = "SL HIT"
                             closed_dt = b_iso
-                            last_pnl = -abs(ep - init_sl)
-                            break
+                            exit_lbl = bar_ts.strftime("%d-%b (1D)")
+                            trade_closed = True
+                            last_pnl = -risk
+                        prev_e10 = e10
+                        continue
                     elif wait_days >= 3:
                         cur_st = "EXPIRED"
                         closed_dt = b_iso
+                        exit_lbl = bar_ts.strftime("%d-%b (1D)")
+                        trade_closed = True
                         break
+                    prev_e10 = e10
                     continue
 
-                if cur_st in ("ENTERED", "TP 1 HIT"):
-                    max_mv = max(max_mv, max(0.0, (hi - ep) if is_buy else (ep - lo)))
-                    last_pnl = (cl - ep) if is_buy else (ep - cl)
+                fav = (hi - ep) if is_buy else (ep - lo)
+                if fav > eod_max_mv:
+                    eod_max_mv = fav
+
+                if not trade_closed:
+                    if fav > max_mv:
+                        max_mv = fav
+                    # Step A: Check previous day's SL / Trailing SL (zero look-ahead)
                     if (is_buy and lo <= active_sl) or ((not is_buy) and hi >= active_sl):
-                        cur_st = "BE EXIT" if be_flag else "SL HIT"
+                        trade_closed = True
                         closed_dt = b_iso
-                        last_pnl = 0.0 if be_flag else -abs(ep - init_sl)
-                        break
-                    if (is_buy and hi >= tp2) or ((not is_buy) and lo <= tp2):
-                        cur_st = "TP 2 HIT"
-                        be_flag = True
-                        active_sl = ep
-                        closed_dt = b_iso
-                        last_pnl = abs(tp2 - ep)
-                        break
-                    if (is_buy and hi >= tp1) or ((not is_buy) and lo <= tp1):
-                        cur_st = "TP 1 HIT"
-                        be_flag = True
-                        active_sl = ep
+                        exit_lbl = bar_ts.strftime("%d-%b (1D)")
+                        if be_flag:
+                            last_pnl = (active_sl - ep) if is_buy else (ep - active_sl)
+                            if highest_tp_num >= 1:
+                                cur_st = f"TP {highest_tp_num} HIT"
+                            elif last_pnl > 0:
+                                cur_st = "TSL EXIT"
+                            else:
+                                cur_st = "BE EXIT"
+                        else:
+                            cur_st = "SL HIT"
+                            last_pnl = -risk
+                    else:
+                        last_pnl = (cl - ep) if is_buy else (ep - cl)
+                        # Step B: Breakeven lock at be_rr_tr
+                        if not be_flag and be_rr_tr > 0:
+                            if (is_buy and hi >= be_trigger) or ((not is_buy) and lo <= be_trigger):
+                                be_flag = True
+                                if (is_buy and ep > active_sl) or ((not is_buy) and ep < active_sl):
+                                    active_sl = ep
+
+                        # Step C: Stepped TP1 -> TP2 -> TP3 -> TP4+ Trailing SL (do NOT hard-close at TP2!)
+                        fav_r = max(0.0, fav) / risk
+                        if fav_r + 1e-9 >= tp1_rr_tr:
+                            reached_k = int(math.floor((fav_r - tp1_rr_tr) + 1e-9)) + 1
+                            if reached_k > highest_tp_num:
+                                highest_tp_num = reached_k
+                                cur_st = f"TP {highest_tp_num} HIT"
+                            lock_r = max(0.0, tp1_rr_tr - 1.0) if highest_tp_num == 1 else (tp1_rr_tr + (highest_tp_num - 2))
+                            step_sl = (ep + lock_r * risk) if is_buy else (ep - lock_r * risk)
+                            be_flag = True
+                            if lock_r > 0:
+                                tsl_flag = True
+                            if is_buy and step_sl > active_sl:
+                                active_sl = round(step_sl, 2)
+                            elif (not is_buy) and step_sl < active_sl:
+                                active_sl = round(step_sl, 2)
+
+                        # Step D: Causal prior-day EMA10 trail strictly AFTER TP1 (monotonically tightens SL)
+                        if highest_tp_num >= 1 and prev_e10 is not None:
+                            e10_cand = round(prev_e10, 2)
+                            if is_buy and e10_cand > active_sl:
+                                active_sl = e10_cand
+                                tsl_flag = True
+                            elif (not is_buy) and e10_cand < active_sl:
+                                active_sl = e10_cand
+                                tsl_flag = True
+
+                prev_e10 = e10
 
             tr["Entry_Status"] = cur_st
             tr["SL"] = round(active_sl, 2)
+            tr["Peak_TP"] = f"TP{highest_tp_num}" if highest_tp_num >= 1 else ""
             tr["Breakeven_SL"] = "Yes" if be_flag else "No"
+            tr["TSL_Active"] = "Yes" if tsl_flag else "No"
+            tr["Trade_Open"] = "No" if trade_closed else "Yes"
             tr["Days_Waiting"] = wait_days
             tr["Entry_Time_IST"] = entry_dt_lbl
             tr["Entry_Date"] = entry_date_iso
             tr["Entry_5m_Locked"] = entry_5m_locked
             tr["Max_Move_Pts"] = round(max_mv, 2)
+            tr["EOD_Max_Move_Pts"] = round(eod_max_mv, 2)
             tr["Live_PnL_Pts"] = round(last_pnl, 2)
+            tr["EOD_PnL_Pts"] = round(last_pnl, 2) if (cur_st != "WAIT 5 EMA" and cur_st != "EXPIRED") else ""
             tr["Live_PnL_Pct"] = round((last_pnl / ep) * 100.0, 2) if ep > 0 else 0.0
+            tr["Exit_Time_IST"] = exit_lbl
             if closed_dt:
                 tr["Closed_Date"] = closed_dt
         return tr
@@ -2834,6 +2965,17 @@ def load_journal_rows():
                     r["Strategy"] = _infer_strategy_name(r)
                 if not r.get("Trade_Tag"):
                     r["Trade_Tag"] = "Paper"
+                if not r.get("TP3"):
+                    try:
+                        _t1, _t2 = float(r.get("TP1") or 0), float(r.get("TP2") or 0)
+                        if _t1 > 0 and _t2 > 0:
+                            r["TP3"] = round(_t2 + (_t2 - _t1), 2)
+                    except Exception:
+                        pass
+                if not r.get("EOD_Max_Move_Pts"):
+                    r["EOD_Max_Move_Pts"] = r.get("Max_Move_Pts", "")
+                if not r.get("TSL_Active"):
+                    r["TSL_Active"] = "No"
             return rows
     except Exception as e:
         print(f"[Journal] Read error: {e}")
@@ -2891,15 +3033,21 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
             except Exception:
                 pass
         st = str(sig.get("Entry_Status") or "PENDING_5EMA").upper()
+        tr_open = str(sig.get("Trade_Open") or "Yes").lower() != "no"
         prev_sent = str(row.get("Telegram_Sent") or "")
+        is_tsl_close_alert = False
+        st_is_milestone = st.startswith("TP ") or st in ("SL HIT", "BE EXIT", "TSL EXIT", "EMA10 EXIT")
         if is_new:
             should = (st == "ENTERED") or (send_hu and st in ("PENDING_5EMA", "WAIT 5 EMA"))
         else:
             should = False
             if st == "ENTERED" and "SENT:ENTERED" not in prev_sent:
                 should = True
-            elif send_st and st in ("TP 1 HIT", "TP 2 HIT", "SL HIT", "BE EXIT", "EMA10 EXIT") and f"SENT:{st}" not in prev_sent:
+            elif send_st and st_is_milestone and f"SENT:{st}" not in prev_sent:
                 should = True
+            elif send_st and (not tr_open) and st.startswith("TP ") and "SENT:TSL_CLOSED" not in prev_sent:
+                should = True
+                is_tsl_close_alert = True
         if not should:
             return
         sk = sig.get("Strategy_Key", "")
@@ -2915,27 +3063,25 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
 
         # Compute Achieved R-Multiple & Hold Time for Exit / Target Alerts
         extra_res_line = ""
-        if st in ("TP 1 HIT", "TP 2 HIT", "SL HIT", "BE EXIT", "EMA10 EXIT"):
+        if st_is_milestone:
             r_str = ""
             try:
                 ep_v = float(sig.get("Entry_Price_5EMA") or sig.get("Signal_Price") or 0)
                 sl_init_v = float(sig.get("Initial_SL") or sig.get("SL") or 0)
-                tp1_v = float(sig.get("TP1") or 0)
-                tp2_v = float(sig.get("TP2") or 0)
                 pnl_v = sig.get("EOD_PnL_Pts")
                 risk_v = abs(ep_v - sl_init_v)
                 r_mult = None
                 if risk_v > 0:
-                    if st == "TP 2 HIT" and tp2_v > 0:
-                        r_mult = abs(tp2_v - ep_v) / risk_v
-                    elif st == "TP 1 HIT" and tp1_v > 0:
-                        r_mult = abs(tp1_v - ep_v) / risk_v
-                    elif st == "SL HIT":
+                    if st == "SL HIT":
                         r_mult = -1.0
                     elif st == "BE EXIT":
                         r_mult = (float(pnl_v) / risk_v) if (pnl_v not in ("", None)) else 0.0
-                    elif st == "EMA10 EXIT" and pnl_v not in ("", None):
+                    elif ((not tr_open) or st in ("EMA10 EXIT", "TSL EXIT")) and pnl_v not in ("", None):
                         r_mult = float(pnl_v) / risk_v
+                    elif st.startswith("TP "):
+                        mv_v = float(sig.get("Max_Move_Pts") or 0)
+                        if mv_v > 0:
+                            r_mult = mv_v / risk_v
                 if r_mult is not None:
                     r_mult = round(r_mult, 2)
                     if st == "BE EXIT" and abs(r_mult) < 0.05:
@@ -2982,10 +3128,14 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
             if parts_ex:
                 extra_res_line = "\n" + " | ".join(parts_ex)
 
+        st_disp = f"{st} (TSL CLOSED)" if is_tsl_close_alert else (f"{st} (TSL ACTIVE)" if (tr_open and st.startswith("TP ")) else st)
+        pk_mv_s = f" | Peak: `+{sig.get('Max_Move_Pts')} pts`" if float(sig.get("Max_Move_Pts") or 0) > 0 else ""
+        tp3_s = f" | TP3: `{sig.get('TP3')}`" if sig.get("TP3") not in (None, "") else ""
+        sl_lbl = "TSL" if str(sig.get("TSL_Active") or "") == "Yes" else "SL"
         msg_txt = (
             f"{emoji} *{esc_md(sym_raw)}* — *{esc_md(sig.get('Side'))}* ({tf_raw})\n"
-            f"Status: `{st}` | Grade: `{sig.get('Setup_Grade','B')} {sig.get('Setup_Score','')}`{extra_res_line}\n"
-            f"Entry: `{sig.get('Entry_Price_5EMA','')}` | SL: `{sig.get('SL','')}` | TP1: `{sig.get('TP1','')}` | TP2: `{sig.get('TP2','')}`\n"
+            f"Status: `{st_disp}` | Grade: `{sig.get('Setup_Grade','B')} {sig.get('Setup_Score','')}`{pk_mv_s}{extra_res_line}\n"
+            f"Entry: `{sig.get('Entry_Price_5EMA','')}` | {sl_lbl}: `{sig.get('SL','')}` | TP1: `{sig.get('TP1','')}` | TP2: `{sig.get('TP2','')}`{tp3_s}\n"
             f"Strategy: _{esc_md(strat_label)}_ | Sector: {esc_md(sig.get('Sector','—'))}"
         )
         tg_alerts.append({
@@ -2993,7 +3143,8 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
             "url": deep_url,
             "btn_text": f"🚀 View {sym_raw[:18]} Live",
         })
-        row["Telegram_Sent"] = f"SENT:{st}"
+        tok_add = "SENT:TSL_CLOSED" if is_tsl_close_alert else f"SENT:{st}"
+        row["Telegram_Sent"] = f"{prev_sent};{tok_add}" if prev_sent else tok_add
 
     combined = list(signals_5m) + list(signals_1h)
     combined.sort(key=lambda s: int(s.get("Created_TS") or 0), reverse=True)
@@ -3010,10 +3161,17 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
 
         existing_row = by_id.get(sid) or (by_sig_tuple.get(tup) if all(tup) else None)
         if existing_row is not None:
-            for col in ("Entry_Status","Entry_Price_5EMA","Entry_Time_IST","SL","Initial_SL","TP1","TP2","Breakeven_SL","Max_Move_Pts","Dist_To_TP1_Before_SL","EOD_PnL_Pts"):
+            for col in ("Entry_Status","Entry_Price_5EMA","Entry_Time_IST","SL","Initial_SL","TP1","TP2","TP3","Peak_TP","Breakeven_SL","TSL_Active","Trade_Open","Max_Move_Pts","EOD_Max_Move_Pts","Dist_To_TP1_Before_SL","EOD_PnL_Pts","Exit_Time_IST"):
                 val = s.get(col)
                 if val is not None and val != "":
-                    existing_row[col] = val
+                    if col in ("Max_Move_Pts", "EOD_Max_Move_Pts"):
+                        try:
+                            prev_v = float(existing_row.get(col) or 0)
+                            existing_row[col] = round(max(prev_v, float(val)), 2)
+                        except Exception:
+                            existing_row[col] = val
+                    else:
+                        existing_row[col] = val
             if not existing_row.get("Strategy"):
                 existing_row["Strategy"] = s.get("Strategy", "")
             existing_row["Alert_Note"] = note_str
@@ -3040,10 +3198,16 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
                 "Initial_SL": s.get("Initial_SL") or s.get("SL", ""),
                 "TP1": s.get("TP1", ""),
                 "TP2": s.get("TP2", ""),
+                "TP3": s.get("TP3", ""),
+                "Peak_TP": s.get("Peak_TP", ""),
                 "Breakeven_SL": s.get("Breakeven_SL", "No"),
+                "TSL_Active": s.get("TSL_Active", "No"),
+                "Trade_Open": s.get("Trade_Open", "Yes"),
                 "Max_Move_Pts": s.get("Max_Move_Pts", 0.0),
+                "EOD_Max_Move_Pts": s.get("EOD_Max_Move_Pts", s.get("Max_Move_Pts", 0.0)),
                 "Dist_To_TP1_Before_SL": s.get("Dist_To_TP1_Before_SL", ""),
                 "EOD_PnL_Pts": s.get("EOD_PnL_Pts", ""),
+                "Exit_Time_IST": s.get("Exit_Time_IST", ""),
                 "R_Factor": s.get("R_Factor", ""),
                 "ADX": s.get("ADX", ""),
                 "Telegram_Sent": "",
@@ -3086,10 +3250,10 @@ def build_ai_brain_and_score_signals(journal_rows, signals_5m, signals_1h, cfg):
 
     for r in journal_rows:
         st = str(r.get("Entry_Status") or "").upper()
-        if st not in ("TP 1 HIT", "TP 2 HIT", "SL HIT", "BE EXIT", "EMA10 EXIT", "EOD CLOSED"):
+        if not (st.startswith("TP ") or st in ("SL HIT", "BE EXIT", "TSL EXIT", "EMA10 EXIT", "EOD CLOSED")):
             continue
         closed += 1
-        is_win = ("TP" in st) or (st == "EMA10 EXIT")
+        is_win = st.startswith("TP ") or (st in ("EMA10 EXIT", "TSL EXIT"))
         is_loss = (st == "SL HIT")
         if is_win:
             tp_hits += 1
@@ -3212,10 +3376,10 @@ def maybe_send_eod_summaries(journal_rows, sectors, bull_pct, cfg, prev_portal):
     hhmm = now.strftime("%H:%M")
 
     def _stats_msg(title, rows_subset, extra_lines=""):
-        tp = sum(1 for r in rows_subset if "TP" in str(r.get("Entry_Status", "")).upper() or str(r.get("Entry_Status", "")).upper() == "EMA10 EXIT")
+        tp = sum(1 for r in rows_subset if str(r.get("Entry_Status", "")).upper().startswith("TP ") or str(r.get("Entry_Status", "")).upper() in ("EMA10 EXIT", "TSL EXIT"))
         sl = sum(1 for r in rows_subset if str(r.get("Entry_Status", "")).upper() == "SL HIT")
         be = sum(1 for r in rows_subset if str(r.get("Entry_Status", "")).upper() == "BE EXIT")
-        ent = sum(1 for r in rows_subset if str(r.get("Entry_Status", "")).upper() in ("ENTERED", "TP 1 HIT", "TP 2 HIT", "SL HIT", "BE EXIT", "EMA10 EXIT", "EOD CLOSED"))
+        ent = sum(1 for r in rows_subset if str(r.get("Entry_Status", "")).upper().startswith("TP ") or str(r.get("Entry_Status", "")).upper() in ("ENTERED", "SL HIT", "BE EXIT", "TSL EXIT", "EMA10 EXIT", "EOD CLOSED"))
         wr = round((tp / (tp + sl)) * 100.0, 1) if (tp + sl) > 0 else 0.0
         net_pts, net_r = 0.0, 0.0
         for r in rows_subset:
@@ -3508,6 +3672,15 @@ def main():
 
     run_nse_heavy = bool(args.force or nse_active or not prev_portal.get("stock_flows"))
     today_iso = now_dt.strftime("%Y-%m-%d")
+    today_disp_ist = now_dt.strftime("%d-%b-%Y")
+    existing_j = load_journal_rows()
+    existing_today_map = {
+        r["Signal_ID"]: r for r in existing_j
+        if r.get("Signal_ID") and str(r.get("Date_IST") or "") == today_disp_ist
+    }
+    for _ps in (prev_portal.get("signals_5m") or []):
+        if isinstance(_ps, dict) and _ps.get("Signal_ID") and str(_ps.get("Date_IST") or "") == today_disp_ist:
+            existing_today_map.setdefault(_ps["Signal_ID"], _ps)
     hist_5m_obj, hist_cache_hit = load_hist_5m_cache(force_refresh=args.force)
     prior_bars_cache = hist_5m_obj.setdefault("bars", {})
     prior_bars_start_len = len(prior_bars_cache)
@@ -3576,7 +3749,7 @@ def main():
         nse_signals_5m = []
         for sym, df in eq_df_map.items():
             nse_signals_5m.extend(
-                run_three_strategies_on_df(df, sym, "STOCK", STOCK_TO_SECTOR.get(sym, "Others"), False, rvol_lookup.get(sym), cfg, top_bull, top_bear, bull_pct, now_dt=now_dt)
+                run_three_strategies_on_df(df, sym, "STOCK", STOCK_TO_SECTOR.get(sym, "Others"), False, rvol_lookup.get(sym), cfg, top_bull, top_bear, bull_pct, now_dt=now_dt, existing_today_map=existing_today_map)
             )
     else:
         sectors = prev_portal.get("sectors") or []
@@ -3627,7 +3800,7 @@ def main():
             closes = [round(float(x), 2) for x in t_df["Close"].tail(24).tolist()]
             if closes:
                 spark = (sym, closes)
-        sigs = run_three_strategies_on_df(df, sym, atype, sec, is_mcx, None, cfg, top_bull, top_bear, bull_pct, now_dt=now_dt)
+        sigs = run_three_strategies_on_df(df, sym, atype, sec, is_mcx, None, cfg, top_bull, top_bear, bull_pct, now_dt=now_dt, existing_today_map=existing_today_map)
         return sigs, spark, src, fast_hit
 
     with ThreadPoolExecutor(max_workers=5) as ex:
@@ -3654,8 +3827,6 @@ def main():
     signals_5m.sort(key=lambda x: int(x.get("Created_TS") or 0), reverse=True)
 
     signals_1h = update_and_scan_daily_swing(swing_universe, token, cfg, run_new_scan=False)
-
-    existing_j = load_journal_rows()
     _prev_sig_ts = {}
     for _ps in (prev_portal.get("signals_5m") or []):
         if isinstance(_ps, dict) and _ps.get("Signal_ID"):
