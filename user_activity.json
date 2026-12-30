@@ -73,20 +73,20 @@
   },
   "test": {
     "username": "Test",
-    "today_iso": "2026-12-28",
-    "today_min": 1,
-    "last_session_min": 1,
-    "session_start_ts": 1798460801773,
-    "last_ping_ts": 1798460851753,
-    "last_seen_ts": 1798460851753,
-    "last_seen_ist": "28-Dec 05:57 PM IST",
-    "online": false,
-    "device": "Desktop",
+    "today_iso": "2026-12-30",
+    "today_min": 0,
+    "last_session_min": 0,
+    "session_start_ts": 1798616541511,
+    "last_ping_ts": 1798616541511,
+    "last_seen_ts": 1798616541511,
+    "last_seen_ist": "30-Dec 01:12 PM IST",
+    "online": true,
+    "device": "Mobile",
     "last_loc": "Kolkata, WB, IN",
-    "last_lat": 22.729471,
-    "last_lng": 87.513306,
+    "last_lat": 22.727661,
+    "last_lng": 87.512585,
     "last_geo_src": "GPS",
-    "last_geo_acc": 183,
-    "last_maps_url": "https://www.google.com/maps?q=22.729471,87.513306"
+    "last_geo_acc": 19,
+    "last_maps_url": "https://www.google.com/maps?q=22.727661,87.512585"
   }
 }
