@@ -6,7 +6,7 @@
 //   - Fixed 1m Live OI (negative ΔOI sign bug fixed, PCR aligned with window), NIFTY/BANKNIFTY quote aliases, Initial_SL + 0.75R Near-Miss sync
 //   - New Read-Only `signal_history` endpoint for users (market_access & STEALTH_FILTER enforced, zero AI/admin leak)
 //   - Renewals unblocked when new signups are paused, 6m online timeout, user_activity cleanup on delete_user
-// Created by R.Modak, Chandrakona Town
+// Created by R. Modak
 
 const crypto = require("crypto");
 
@@ -128,6 +128,12 @@ const DEFAULT_CONFIG = {
   nse_close: "15:30",
   nse_no_new_entry: "14:45",
   nse_square_off: "15:15",
+  apex_cutoff_ist: "12:00",
+  apex_squareoff_ist: "15:15",
+  apex_atr_mult: 1.2,
+  apex_min_candle_pct: 0.15,
+  apex_max_candle_pct: 1.5,
+  apex_min_rvol: 1.2,
   mcx_open: "09:00",
   mcx_close: "23:55",
   mcx_no_new_entry: "23:00",
@@ -1087,6 +1093,22 @@ async function loadConfig(fresh = false) {
   merged.nse_close        = normHHMM(merged.nse_close, "15:30");
   merged.nse_no_new_entry = normHHMM(merged.nse_no_new_entry, "14:45");
   merged.nse_square_off   = normHHMM(merged.nse_square_off, "15:15");
+  let apCut = normHHMM(merged.apex_cutoff_ist, "12:00");
+  let apSq  = normHHMM(merged.apex_squareoff_ist, "15:15");
+  if (!(apCut < apSq && apSq <= merged.nse_close)) {
+    apCut = "12:00";
+    apSq = "15:15" <= merged.nse_close ? "15:15" : merged.nse_close;
+  }
+  merged.apex_cutoff_ist     = apCut;
+  merged.apex_squareoff_ist  = apSq;
+  merged.apex_atr_mult       = Math.min(4.0, Math.max(0.5, Number(merged.apex_atr_mult ?? 1.2) || 1.2));
+  let apMinPc = Math.min(1.0, Math.max(0.05, Number(merged.apex_min_candle_pct ?? 0.15) || 0.15));
+  let apMaxPc = Math.min(5.0, Math.max(0.5, Number(merged.apex_max_candle_pct ?? 1.5) || 1.5));
+  if (apMinPc >= apMaxPc) { apMinPc = 0.15; apMaxPc = 1.5; }
+  merged.apex_min_candle_pct = apMinPc;
+  merged.apex_max_candle_pct = apMaxPc;
+  merged.apex_min_rvol       = Math.min(5.0, Math.max(0.0, Number(merged.apex_min_rvol ?? 1.2)));
+  if (isNaN(merged.apex_min_rvol)) merged.apex_min_rvol = 1.2;
   merged.mcx_open         = normHHMM(merged.mcx_open, "09:00");
   merged.mcx_close        = normHHMM(merged.mcx_close, "23:55");
   merged.mcx_no_new_entry = normHHMM(merged.mcx_no_new_entry, "23:00");
@@ -2500,6 +2522,17 @@ module.exports = async (req, res) => {
         if (!hasPerm(auth, "broadcast_notice")) return deny("Broadcast Notice permission required.");
         const cur = await loadConfig(true);
         const nType = ["INFO", "WARN", "ALERT"].includes(String(b.notice_type || "").toUpperCase()) ? String(b.notice_type).toUpperCase() : (cur.notice_type || "INFO");
+        const nseCloseSave = normHHMM(inc.nse_close, cur.nse_close);
+        const apCutSave = normHHMM(inc.apex_cutoff_ist, cur.apex_cutoff_ist || "12:00");
+        const apSqSave  = normHHMM(inc.apex_squareoff_ist, cur.apex_squareoff_ist || "15:15");
+        if (!(apCutSave < apSqSave && apSqSave <= nseCloseSave)) {
+          return res.status(400).json({ ok: false, error: `Invalid Apex Pulse times: Cutoff (${apCutSave}) must be before Square-Off (${apSqSave}) and <= NSE Close (${nseCloseSave}).` });
+        }
+        let apMinSave = clamp(inc.apex_min_candle_pct ?? cur.apex_min_candle_pct, 0.05, 1.0, 0.15);
+        let apMaxSave = clamp(inc.apex_max_candle_pct ?? cur.apex_max_candle_pct, 0.5, 5.0, 1.5);
+        if (apMinSave >= apMaxSave) {
+          return res.status(400).json({ ok: false, error: `Invalid Apex Pulse Candle Range: Min % (${apMinSave}) must be less than Max % (${apMaxSave}).` });
+        }
         const nextCfg = {
           ...cur,
           config_version: Date.now(),
@@ -2704,6 +2737,12 @@ module.exports = async (req, res) => {
           nse_close: normHHMM(inc.nse_close, cur.nse_close),
           nse_no_new_entry: normHHMM(inc.nse_no_new_entry, cur.nse_no_new_entry || "14:45"),
           nse_square_off: normHHMM(inc.nse_square_off, cur.nse_square_off || "15:15"),
+          apex_cutoff_ist: apCutSave,
+          apex_squareoff_ist: apSqSave,
+          apex_atr_mult: clamp(inc.apex_atr_mult ?? cur.apex_atr_mult, 0.5, 4.0, 1.2),
+          apex_min_candle_pct: apMinSave,
+          apex_max_candle_pct: apMaxSave,
+          apex_min_rvol: clamp(inc.apex_min_rvol ?? cur.apex_min_rvol, 0.0, 5.0, 1.2),
           mcx_open: normHHMM(inc.mcx_open, cur.mcx_open),
           mcx_close: normHHMM(inc.mcx_close, cur.mcx_close),
           mcx_no_new_entry: normHHMM(inc.mcx_no_new_entry, cur.mcx_no_new_entry || "23:00"),
@@ -2747,7 +2786,7 @@ module.exports = async (req, res) => {
           ai_postmortem_lang: ["BN", "EN"].includes(String(inc.ai_postmortem_lang || "").toUpperCase()) ? String(inc.ai_postmortem_lang).toUpperCase() : (cur.ai_postmortem_lang || "BN")
         };
         const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin global v24.0 config update [skip ci]");
-        if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; cachedPubStats = { data: null, ts: 0 }; const { data: rNow } = await loadSignupRequests(false); await appendAuditLog("SAVE_CONFIG", "Global", `Mode=${nextCfg.sentiment_mode} ADX>=${nextCfg.min_adx} RVOL>=${nextCfg.min_rvol} Ref=${nextCfg.referral_enabled?"ON":"OFF"}`); return res.status(200).json({ ok: true, config: { ...nextCfg, coupons: enrichCouponsWithUsage(nextCfg.coupons, rNow) } }); }
+        if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; cachedPubStats = { data: null, ts: 0 }; const { data: rNow } = await loadSignupRequests(false); await appendAuditLog("SAVE_CONFIG", "Global", `Mode=${nextCfg.sentiment_mode} ADX>=${nextCfg.min_adx} RVOL>=${nextCfg.min_rvol} Ref=${nextCfg.referral_enabled?"ON":"OFF"} Apex=${nextCfg.apex_cutoff_ist}-${nextCfg.apex_squareoff_ist} ATR5x${nextCfg.apex_atr_mult}`); return res.status(200).json({ ok: true, config: { ...nextCfg, coupons: enrichCouponsWithUsage(nextCfg.coupons, rNow) } }); }
         return res.status(500).json(pr);
       }
 
@@ -3178,17 +3217,27 @@ module.exports = async (req, res) => {
           ...data,
           option_chain_bias: mergedOc,
           signals_5m: Array.isArray(data.signals_5m) ? data.signals_5m.filter(s => passesGlobalQualityFilters(s, cfg)) : [],
-          signals_1h: Array.isArray(data.signals_1h) ? data.signals_1h.filter(s => passesGlobalQualityFilters(s, cfg)) : []
+          signals_1h: Array.isArray(data.signals_1h) ? data.signals_1h.filter(s => passesGlobalQualityFilters(s, cfg)) : [],
+          apex_pulse_signals: Array.isArray(data.apex_pulse_signals) ? data.apex_pulse_signals : [],
+          apex_pulse_meta: data.apex_pulse_meta && typeof data.apex_pulse_meta === "object" ? data.apex_pulse_meta : null,
+          oi_signals: Array.isArray(data.oi_signals) ? data.oi_signals : []
         };
         if (!isAdmin) {
           delete payload.ai_brain; delete payload.ai_summary; delete payload.unmapped_others; delete payload.dynamic_sector_map; delete payload.token_status; delete payload.health;
           payload.signals_5m = filterAndSanitizeSignalsForUser(payload.signals_5m, cfg, mAccess);
           payload.signals_1h = filterAndSanitizeSignalsForUser(payload.signals_1h, cfg, mAccess);
           payload.option_chain_bias = filterOcByAccess(payload.option_chain_bias, mAccess);
-          if (mAccess === "NSE") { payload.mcx_ticker_symbols = []; payload.mcx_history = {}; }
-          else if (mAccess === "MCX") {
+          if (mAccess === "NSE") {
+            payload.mcx_ticker_symbols = []; payload.mcx_history = {};
+            payload.apex_pulse_signals = payload.apex_pulse_signals.map(s => stripAiFromSignal(s, null));
+            payload.oi_signals = payload.oi_signals.map(s => stripAiFromSignal(s, null));
+          } else if (mAccess === "MCX") {
             payload.sectors = []; payload.stock_flows = []; payload.top_bullish_sectors = [];
             payload.top_bearish_sectors = []; payload.top_rvol_movers = []; payload.moneyflow_history = [];
+            payload.apex_pulse_signals = []; payload.apex_pulse_meta = null; payload.oi_signals = [];
+          } else {
+            payload.apex_pulse_signals = payload.apex_pulse_signals.map(s => stripAiFromSignal(s, null));
+            payload.oi_signals = payload.oi_signals.map(s => stripAiFromSignal(s, null));
           }
         }
         maybeTriggerDowntimeAlert(data, cfg);
