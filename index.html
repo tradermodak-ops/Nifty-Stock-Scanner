@@ -783,6 +783,34 @@
     .sig-share-tip{font-size:.69rem;color:var(--muted);margin-top:8px;line-height:1.45;text-align:center}
     .sig-share-cap-box{display:none;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;padding:7px 10px;border-radius:10px;background:rgba(6,78,59,.28);border:1px solid rgba(0,255,157,.42);font-size:.69rem;color:#d1fae5;line-height:1.4}
     .sig-share-cap-txt{flex:1;min-width:0;word-break:break-all;white-space:pre-line;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.66rem;color:#a7f3d0}
+    .ss-mkt-grp{display:none;align-items:center;gap:3px;background:rgba(2,6,23,.9);padding:3px;border-radius:8px;border:1px solid rgba(251,191,36,.38)}
+    .ss-mbtn{border:none;background:transparent;color:#cbd5e1;padding:4px 9px;border-radius:6px;font-size:.68rem;font-weight:800;cursor:pointer;white-space:nowrap}
+    .ss-mbtn:hover{color:#fff;background:rgba(251,191,36,.14)}
+    .ss-mbtn.on{background:linear-gradient(180deg,rgba(245,158,11,.36),rgba(180,83,9,.52));color:#fef08a;box-shadow:0 0 8px rgba(251,191,36,.28)}
+    body.light-theme .ss-mkt-grp{background:#fef3c7!important;border-color:#f59e0b!important}
+    body.light-theme .ss-mbtn{color:#92400e}
+    body.light-theme .ss-mbtn.on{background:#d97706!important;color:#fff!important;box-shadow:none!important}
+    .ss-layout-grp{display:none;align-items:center;gap:3px;background:rgba(2,6,23,.9);padding:3px;border-radius:8px;border:1px solid rgba(0,240,255,.32);margin-left:auto}
+    .ss-lbtn{border:none;background:transparent;color:#94a3b8;padding:4px 9px;border-radius:6px;font-size:.68rem;font-weight:800;cursor:pointer;white-space:nowrap}
+    .ss-lbtn:hover{color:#fff;background:rgba(0,240,255,.12)}
+    .ss-lbtn.on{background:linear-gradient(180deg,rgba(0,240,255,.32),rgba(14,116,144,.52));color:#fff;box-shadow:0 0 8px rgba(0,240,255,.3)}
+    .ss-pager{display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:8px;padding:6px 9px;border-radius:10px;background:rgba(2,6,23,.76);border:1px solid rgba(0,240,255,.25)}
+    .ss-pbtn{border:1px solid rgba(0,240,255,.34);background:rgba(15,23,42,.92);color:#e2e8f0;padding:4px 9px;border-radius:7px;font-size:.69rem;font-weight:800;cursor:pointer}
+    .ss-pbtn:hover:not(:disabled){border-color:var(--cyan);color:#fff}
+    .ss-pbtn:disabled{opacity:.38;cursor:not-allowed}
+    .ss-pchip{border:1px solid rgba(148,163,184,.3);background:rgba(15,23,42,.85);color:#cbd5e1;padding:3px 8px;border-radius:999px;font-size:.66rem;font-weight:800;cursor:pointer}
+    .ss-pchip.on{background:rgba(0,255,157,.22);border-color:#00ff9d;color:#6ee7b7}
+    .ss-pinfo{font-size:.69rem;font-weight:800;color:#7dd3fc;margin:0 4px;white-space:nowrap}
+    .ss-long-warn{display:none;margin-bottom:8px;padding:6px 10px;border-radius:9px;background:rgba(245,158,11,.15);border:1px solid rgba(251,191,36,.48);color:#fde68a;font-size:.68rem;font-weight:700;text-align:center;line-height:1.4}
+    body.light-theme .ss-layout-grp{background:#e2e8f0!important;border-color:#cbd5e1!important}
+    body.light-theme .ss-lbtn{color:#475569}
+    body.light-theme .ss-lbtn.on{background:#0284c7!important;color:#fff!important;box-shadow:none!important}
+    body.light-theme .ss-pager{background:#f8fafc!important;border-color:#cbd5e1!important}
+    body.light-theme .ss-pbtn{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}
+    body.light-theme .ss-pchip{background:#e2e8f0!important;border-color:#cbd5e1!important;color:#334155!important}
+    body.light-theme .ss-pchip.on{background:#dcfce7!important;border-color:#22c55e!important;color:#166534!important}
+    body.light-theme .ss-pinfo{color:#0369a1!important}
+    body.light-theme .ss-long-warn{background:#fef3c7!important;border-color:#f59e0b!important;color:#92400e!important}
     body.light-theme .sig-share-cap-box{background:#ecfdf5!important;border-color:#10b981!important;color:#065f46!important}
     body.light-theme .sig-share-cap-txt{color:#047857!important}
     body.light-theme .img-btn{background:#dcfce7;color:#15803d;border-color:#22c55e}
@@ -1048,22 +1076,34 @@
     </div>
     <div class="sig-share-opts">
       <label id="ssPnlOpt"><input id="ssShowPnl" type="checkbox" checked onchange="rebuildSigSharePreview()"/><span>Show P&amp;L / ₹</span></label>
-      <label id="ssRefOpt" style="display:none"><input id="ssShowRef" type="checkbox" checked onchange="rebuildSigSharePreview()"/><span>Referral Code + QR</span></label>
+      <label id="ssRefOpt" style="display:none"><input id="ssShowRef" type="checkbox" checked onchange="rebuildSigSharePreview()"/><span id="ssRefLbl">Referral Code + QR</span></label>
       <label id="ssCapOpt" style="display:none"><input id="ssShowCap" type="checkbox" checked onchange="rebuildSigSharePreview()"/><span>Link Caption</span></label>
+      <div id="ssMktGrp" class="ss-mkt-grp" role="group" aria-label="Share Market Scope">
+        <button type="button" id="ssMktCur" class="ss-mbtn on" onclick="setSigShareMarket('cur')">NSE</button>
+        <button type="button" id="ssMktAll" class="ss-mbtn" onclick="setSigShareMarket('all')">🌐 NSE + MCX</button>
+      </div>
+      <div id="ssLayoutGrp" class="ss-layout-grp" role="group" aria-label="Share Layout Mode">
+        <button type="button" id="ssLayMulti" class="ss-lbtn on" onclick="setSigShareLayout('multi')" title="Split into crisp 12-signal HD cards (Best for WhatsApp)">📄 Multi-Page (HD)</button>
+        <button type="button" id="ssLayLong" class="ss-lbtn" onclick="setSigShareLayout('long')" title="All signals in 1 single long image">📜 1 Long Image</button>
+      </div>
     </div>
+    <div id="ssPagerBar" class="ss-pager"></div>
     <div class="sig-share-prev-wrap">
       <img id="sigShareImg" class="sig-share-img" alt="Signal Share Card Preview"/>
     </div>
+    <div id="ssLongWarn" class="ss-long-warn">⚠️ লম্বা ছবি WhatsApp-এ ফটো হিসেবে পাঠালে ঝাপসা হতে পারে — স্পষ্ট দেখতে <b>📄 Multi-Page (HD)</b> ব্যবহার করুন (সব কার্ড একসাথে শেয়ার হবে) অথবা Document হিসেবে পাঠান।</div>
     <div id="ssCapBox" class="sig-share-cap-box">
       <div id="ssCapTxt" class="sig-share-cap-txt"></div>
       <button type="button" class="btn btn-g" style="padding:6px 10px;font-size:.69rem;white-space:nowrap" onclick="copySigShareCaption()">📋 Copy Link</button>
     </div>
-    <div class="row" style="justify-content:center;gap:8px">
-      <button id="btnSigShareWa" class="btn btn-g" style="padding:9px 14px;font-size:.8rem" onclick="shareSigCardImage()">📤 Share Image (WhatsApp)</button>
-      <button class="btn btn-b" style="padding:9px 12px;font-size:.78rem" onclick="downloadSigCardImage()">💾 Download PNG</button>
-      <button class="ib" style="padding:9px 12px;font-size:.78rem" onclick="copySigCardImage()">📋 Copy Image</button>
+    <div class="row" style="justify-content:center;gap:7px">
+      <button id="btnSigShareWa" class="btn btn-g" style="padding:9px 13px;font-size:.79rem" onclick="shareSigCardImage()">📤 Share Image (WhatsApp)</button>
+      <button id="btnSigShareCur" class="btn" style="display:none;padding:9px 11px;font-size:.76rem" onclick="shareSigCurrentPageOnly()">📤 Page 1</button>
+      <button id="btnSigDl" class="btn btn-b" style="padding:9px 12px;font-size:.77rem" onclick="downloadSigCardImage()">💾 Download PNG</button>
+      <button id="btnSigDlCur" class="btn" style="display:none;padding:9px 10px;font-size:.75rem" onclick="downloadSigCurrentPageOnly()" title="Save just the currently previewed page">💾 Page 1</button>
+      <button class="ib" style="padding:9px 11px;font-size:.77rem" onclick="copySigCardImage()">📋 Copy Image</button>
     </div>
-    <div id="sigShareTip" class="sig-share-tip">ছবির ভেতরেই <b>QR Code + Referral Code</b> থাকবে (স্ক্যান করলেই Sign-Up-এ কোড অটো-ফিল হবে)। মোবাইলে <b>Share Image</b> চাপলে ছবি ও ক্লিকেবল লিংক ক্যাপশনসহ শেয়ার শিট খোলে; কোনো WhatsApp/ব্রাউজার ভার্সনে ক্যাপশন বাদ পড়লে <b>Copy Link</b> দিয়ে Paste করুন।</div>
+    <div id="sigShareTip" class="sig-share-tip">প্রতিটি কার্ডে <b>E, SL, TP1, TP2, TP3</b> ও স্ট্যাটাস থাকে। <b>BOTH</b> অ্যাক্সেসে <b>🌐 NSE + MCX</b> বেছে সারাদিনের সব সিগন্যাল একসাথে (<b>Multi-Page HD</b> বা <b>1 Long Image</b>) শেয়ার করুন। ক্যাপশন বাদ পড়লে <b>Copy Link</b> দিয়ে Paste করুন; Chrome-এ একাধিক ডাউনলোড আটকালে <b>💾 Page N</b> চাপুন।</div>
   </div>
 </div>
 
@@ -1955,7 +1995,7 @@
           </select>
           <button id="btnActTg" class="btn btn-g" style="display:none" onclick="sendTg('Active')">📤 Send Telegram</button>
           <button id="btnClrTv" class="btn btn-r" style="display:none" onclick="clearTvSignals()">🗑️ Clear WH</button>
-          <button class="btn btn-g" style="padding:6px 10px;font-size:.73rem" onclick="openActiveSummaryShare()" title="Share Filtered Active Signals as Image Card">🖼️ Share Card</button>
+          <button class="btn btn-g" style="padding:6px 10px;font-size:.73rem" onclick="openSummaryShare('act')" title="Share ALL Filtered Active Signals (Multi-Page HD or 1 Long Image)">🖼️ Share All</button>
           <button class="btn" onclick="expSigs('Active')">📥 Export CSV</button>
         </div>
       </div>
@@ -2009,6 +2049,7 @@
           <input id="qSwg" class="srch" placeholder="Search symbol..." oninput="renderSwing()"/>
           <select id="scSwg" class="ib" onchange="renderSwing()"><option value="all">All Active &amp; Recent</option><option value="entered">Entered Only</option><option value="wait">Wait 5 EMA</option></select>
           <button id="btnSwgTg" class="btn btn-g" style="display:none" onclick="sendTg('Swing')">📤 Send Telegram</button>
+          <button class="btn btn-g" style="padding:6px 10px;font-size:.73rem" onclick="openSummaryShare('swg')" title="Share ALL 1D Swing Signals as Image Card(s)">🖼️ Share All</button>
           <button class="btn" onclick="expSigs('Swing')">📥 CSV</button>
         </div>
       </div>
@@ -2157,6 +2198,7 @@
           <select id="hfDays" class="ib" style="display:none" onchange="loadSignalHistory(false)"><option value="1" selected>Today Only</option></select>
           <button id="hfTakenBtn" class="chip" onclick="toggleHistTakenOnly()">📌 My Taken Only</button>
           <button class="ib" onclick="resetHistFilters()" title="Reset Filters">✕ Reset</button>
+          <button class="btn btn-g" style="padding:6px 10px;font-size:.73rem" onclick="openSummaryShare('hist')" title="Share ALL Today's Signal History as Image Card(s)">🖼️ Share All</button>
           <button class="ib" onclick="loadSignalHistory(true)">🔄 Refresh</button>
         </div>
       </div>
@@ -2498,6 +2540,7 @@
           <span>💰 Filtered P&amp;L Points, Net R-Multiple &amp; Cumulative R-Curve</span>
           <div class="row">
             <button id="btnJToday" class="btn btn-b" style="padding:5px 10px;font-size:.72rem" onclick="setJournalToday()">📅 Today Only</button>
+            <button class="btn btn-g" style="padding:5px 10px;font-size:.72rem" onclick="openSummaryShare('j')" title="Share ALL Filtered Journal Signals as Image Card(s)">🖼️ Share All</button>
             <button class="ib" style="padding:5px 9px;font-size:.72rem" onclick="resetJournalFilters()">✕ Reset</button>
             <span style="font-size:.71rem;color:var(--muted)">Risk ₹:</span>
             <input id="jRiskSim" type="number" min="100" step="100" class="srch" style="width:78px" value="1000" oninput="this.dataset.edited='1';renderJ()" title="Simulated Risk per Trade (₹)"/>
@@ -2776,7 +2819,12 @@ const MON_MAP = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,no
 
 // ==================== SIGNAL IMAGE CARD SHARE ENGINE (HD PNG • NO TEXT DUMP) ====================
 const sigShareBuckets = { act: [], actCard: [], swg: [], hist: [], j: [], calc: null };
+const SIG_SHARE_PAGE_SIZE = 12;
+const SIG_SHARE_MAX_LONG_H = 14500;
 let sigShareState = null, sigShareBlob = null, sigShareDataUrl = "", sigShareFileName = "MoneyFlowPro_Signal.png", sigShareBusy = false;
+let sigShareLayout = (localStorage.getItem("mf_share_layout25") === "long") ? "long" : "multi";
+let sigSharePages = [], sigShareCurPage = 0;
+let sigShareMktScope = "cur", sigShareHistAllCache = { ts: 0, tf: "", rows: [] };
 
 function regShareSig(bucket, sig) {
   if (!sigShareBuckets[bucket]) sigShareBuckets[bucket] = [];
@@ -2829,13 +2877,37 @@ function _getShareRefCaption(refCode) {
   const bonus = C?.referral_bonus_days || 5;
   return `🎁 Join MoneyFlow Pro (+${bonus} Free Days) | Code: ${refCode}\n${_getShareRefLink(refCode)}`;
 }
+function _getSharePortalMeta() {
+  const refCode = _getShareRefCode();
+  if (refCode) {
+    return {
+      isRef: true,
+      code: refCode,
+      url: _getShareRefLink(refCode),
+      cap: _getShareRefCaption(refCode),
+      chkLbl: "Referral Code + QR",
+      qrKey: "mf_share_ref25",
+      capKey: "mf_share_cap25"
+    };
+  }
+  const orig = _getShareRefOrigin();
+  return {
+    isRef: false,
+    code: "",
+    url: orig,
+    cap: `📊 MoneyFlow Pro — Live Market Terminal\n${orig}`,
+    chkLbl: "Portal Link + QR",
+    qrKey: "mf_share_pqr26",
+    capKey: "mf_share_pcap26"
+  };
+}
 function _canDrawRefOnCard() {
   const chk = document.getElementById("ssShowRef");
-  return Boolean(_getShareRefCode() && chk && chk.checked);
+  return Boolean(chk && chk.checked);
 }
 function _canSendCapWithShare() {
   const chk = document.getElementById("ssShowCap");
-  return Boolean(_getShareRefCode() && chk && chk.checked);
+  return Boolean(chk && chk.checked);
 }
 
 // --- ZERO-DEPENDENCY PURE-JS QR CODE GENERATOR (ISO/IEC 18004 • BYTE • ECC-M • V1-V10) ---
@@ -3045,7 +3117,7 @@ function _drawCanvasQrCode(ctx, text, x, y, boxSize) {
   const mat = _mfQrMatrix(text);
   if (!mat) return false;
   const n = mat.length;
-  const minPad = 12;
+  const minPad = n <= 33 ? 12 : 10;
   const mod = Math.max(2, Math.floor((boxSize - minPad * 2) / n));
   const qrPx = mod * n;
   const ox = Math.round(x + (boxSize - qrPx) / 2);
@@ -3072,9 +3144,10 @@ function _fmtPriceCard(v) {
   return n.toLocaleString("en-IN", { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
 }
 function renderSingleSignalCardCanvas(s, opts = {}) {
-  const refCodeTop = opts.showRef ? _getShareRefCode() : "";
-  const refLinkTop = refCodeTop ? _getShareRefLink(refCodeTop) : "";
-  const H = refCodeTop ? 1160 : 1080;
+  const qrMetaTop = opts.showRef ? _getSharePortalMeta() : null;
+  const refCodeTop = qrMetaTop?.isRef ? qrMetaTop.code : "";
+  const refLinkTop = qrMetaTop ? qrMetaTop.url : "";
+  const H = qrMetaTop ? 1166 : 1080;
   const cv = document.createElement("canvas");
   cv.width = 1080; cv.height = H;
   const ctx = cv.getContext("2d");
@@ -3416,21 +3489,32 @@ function renderSingleSignalCardCanvas(s, opts = {}) {
     ctx.fillText(_canvasFitText(ctx, stSub, hW - 48), 56 + hW + hGap + 26, hY + 122);
   }
 
-  // 8. Optional Referral Code + Scannable QR Code Banner (y=846..1022 when ON)
-  if (refCodeTop) {
-    _canvasRoundRect(ctx, 56, 846, 968, 176, 18);
-    ctx.fillStyle = "rgba(6,78,59,0.38)"; ctx.fill();
-    ctx.strokeStyle = "#00ff9d"; ctx.lineWidth = 2.2; ctx.stroke();
+  // 8. Optional Referral Code + QR (Subscribers) OR Portal Link + QR (Admin/Manager) (y=846..1026)
+  if (qrMetaTop) {
+    _canvasRoundRect(ctx, 56, 846, 968, 180, 18);
+    ctx.fillStyle = qrMetaTop.isRef ? "rgba(6,78,59,0.38)" : "rgba(14,116,144,0.26)"; ctx.fill();
+    ctx.strokeStyle = qrMetaTop.isRef ? "#00ff9d" : "#00f0ff"; ctx.lineWidth = 2.2; ctx.stroke();
     ctx.textAlign = "left";
-    ctx.fillStyle = "#00ff9d"; ctx.font = "800 20px Segoe UI, Arial, sans-serif";
-    ctx.fillText(`🎁 JOIN & GET +${C?.referral_bonus_days || 5} FREE BONUS DAYS`, 86, 884);
-    ctx.fillStyle = "#ffffff"; ctx.font = "900 32px Segoe UI, Arial, sans-serif";
-    ctx.fillText(_canvasFitText(ctx, `Referral Code:  ${refCodeTop}`, 735), 86, 927);
-    ctx.fillStyle = "#7dd3fc"; ctx.font = "700 17px Segoe UI, Arial, sans-serif";
-    ctx.fillText(_canvasFitText(ctx, refLinkTop, 735), 86, 967);
-    ctx.fillStyle = "#a7f3d0"; ctx.font = "600 16px Segoe UI, Arial, sans-serif";
-    ctx.fillText("Scan QR → Opens Sign-Up with code auto-filled", 86, 998);
-    _drawCanvasQrCode(ctx, refLinkTop, 846, 856, 156);
+    if (qrMetaTop.isRef) {
+      ctx.fillStyle = "#00ff9d"; ctx.font = "800 20px Segoe UI, Arial, sans-serif";
+      ctx.fillText(`🎁 JOIN & GET +${C?.referral_bonus_days || 5} FREE BONUS DAYS`, 86, 884);
+      ctx.fillStyle = "#ffffff"; ctx.font = "900 32px Segoe UI, Arial, sans-serif";
+      ctx.fillText(_canvasFitText(ctx, `Referral Code:  ${refCodeTop}`, 730), 86, 927);
+      ctx.fillStyle = "#7dd3fc"; ctx.font = "700 17px Segoe UI, Arial, sans-serif";
+      ctx.fillText(_canvasFitText(ctx, refLinkTop, 730), 86, 967);
+      ctx.fillStyle = "#a7f3d0"; ctx.font = "600 16px Segoe UI, Arial, sans-serif";
+      ctx.fillText("Scan QR → Opens Sign-Up with code auto-filled", 86, 1000);
+    } else {
+      ctx.fillStyle = "#00f0ff"; ctx.font = "800 20px Segoe UI, Arial, sans-serif";
+      ctx.fillText("📊 MONEYFLOW PRO  •  LIVE MARKET TERMINAL", 86, 884);
+      ctx.fillStyle = "#ffffff"; ctx.font = "800 26px Segoe UI, Arial, sans-serif";
+      ctx.fillText(_canvasFitText(ctx, "NSE F&O • Indices • Options • MCX Commodities", 730), 86, 926);
+      ctx.fillStyle = "#7dd3fc"; ctx.font = "700 18px Segoe UI, Arial, sans-serif";
+      ctx.fillText(_canvasFitText(ctx, refLinkTop, 730), 86, 967);
+      ctx.fillStyle = "#bae6fd"; ctx.font = "600 16px Segoe UI, Arial, sans-serif";
+      ctx.fillText("Scan QR → Open Live Scanner Terminal", 86, 1000);
+    }
+    _drawCanvasQrCode(ctx, refLinkTop, 844, 856, 160);
   } else {
     _canvasRoundRect(ctx, 56, 848, 968, 72, 16);
     ctx.fillStyle = "rgba(15,23,42,0.72)"; ctx.fill();
@@ -3441,7 +3525,7 @@ function renderSingleSignalCardCanvas(s, opts = {}) {
   }
 
   // 9. Footer
-  const fyDiv = refCodeTop ? 1044 : 948;
+  const fyDiv = qrMetaTop ? 1050 : 948;
   ctx.strokeStyle = "rgba(148,163,184,0.2)"; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(56, fyDiv); ctx.lineTo(1024, fyDiv); ctx.stroke();
   ctx.textAlign = "left";
@@ -3456,15 +3540,49 @@ function renderSingleSignalCardCanvas(s, opts = {}) {
   return cv;
 }
 
-function renderSummarySignalCardCanvas(list, marketLbl, opts = {}) {
-  const maxShow = 10;
-  const shown = (list || []).slice(0, maxShow);
-  const extraCnt = Math.max(0, (list || []).length - maxShow);
+function renderSummarySignalCardCanvas(allList, marketLbl, opts = {}) {
+  const fullList = Array.isArray(allList) ? allList : [];
+  const pageIdx = Math.max(0, Number(opts.pageIdx || 0));
+  const totalPages = Math.max(1, Number(opts.totalPages || 1));
+  const isContPage = totalPages > 1 && pageIdx > 0;
+  const startIdx = Math.max(0, Number(opts.startIdx || 0));
+  const sliceList = Array.isArray(opts.pageRows) ? opts.pageRows : fullList;
+  const isLong = opts.layout === "long";
+
   const showPnl = Boolean(opts.showPnl && canShowUserPnl());
-  const refCode = opts.showRef ? _getShareRefCode() : "";
-  const rowH = 82;
-  const refLinkSum = refCode ? _getShareRefLink(refCode) : "";
-  const H = Math.max(680, 260 + (shown.length * rowH) + (extraCnt > 0 ? 44 : 0) + (refCode ? 190 : 0) + 115);
+  const qrMeta = opts.showRef ? _getSharePortalMeta() : null;
+  const refCode = qrMeta?.isRef ? qrMeta.code : "";
+  const refLinkSum = qrMeta ? qrMeta.url : "";
+
+  // 3-line roomy HD cards (E/SL/T1, T2/T3, Status/Hold) for Multi-Page HD & Long <=25
+  // Height for 12 signals on Page 1: 260 + 12*84 + 190 + 104 = 1562px (stays under WhatsApp 1600px HD sweet spot!)
+  const rawRowH = isLong
+    ? (sliceList.length <= 25 ? 84 : (sliceList.length <= 60 ? 68 : 58))
+    : 84;
+  const rowGap = rawRowH >= 80 ? 8 : (rawRowH >= 66 ? 8 : 6);
+  const boxH = rawRowH - rowGap;
+  const threeLine = boxH >= 72;
+
+  const topKpiH = isContPage ? 74 : 118;
+  const hdrEndY = 128;
+  const listStartY = hdrEndY + topKpiH + 14;
+  const refBlockH = qrMeta ? 190 : 0;
+  const footReserve = 104;
+
+  // Safety ceiling for extreme counts in 1 Long Image mode (below mobile WebKit 16,384px limit)
+  let shown = sliceList;
+  let overflowCnt = 0;
+  if (isLong) {
+    const availForRows = SIG_SHARE_MAX_LONG_H - listStartY - refBlockH - footReserve - 44;
+    const maxSafeRows = Math.max(1, Math.floor(availForRows / rawRowH));
+    if (sliceList.length > maxSafeRows) {
+      shown = sliceList.slice(0, maxSafeRows);
+      overflowCnt = sliceList.length - maxSafeRows;
+    }
+  }
+  const extraNoteH = overflowCnt > 0 ? 44 : 0;
+  const H = Math.max(660, listStartY + (shown.length * rawRowH) + extraNoteH + refBlockH + footReserve);
+
   const cv = document.createElement("canvas");
   cv.width = 1080; cv.height = H;
   const ctx = cv.getContext("2d");
@@ -3475,117 +3593,450 @@ function renderSummarySignalCardCanvas(list, marketLbl, opts = {}) {
   _canvasRoundRect(ctx, 22, 22, 1036, H - 44, 26);
   ctx.strokeStyle = "rgba(0,240,255,0.45)"; ctx.lineWidth = 3; ctx.stroke();
 
+  // Header
   ctx.textBaseline = "middle"; ctx.textAlign = "left";
-  ctx.fillStyle = "#00f0ff"; ctx.font = "800 32px Orbitron, Segoe UI, Arial, sans-serif";
-  ctx.fillText(`MONEYFLOW PRO  •  ${marketLbl}`, 56, 74);
-  ctx.fillStyle = "#94a3b8"; ctx.font = "700 18px Segoe UI, Arial, sans-serif";
-  ctx.fillText(`${getTodayDispIst()}  •  ${list.length} Signal(s)${opts.filterLbl ? "  •  " + opts.filterLbl : ""}`, 56, 110);
+  ctx.fillStyle = "#00f0ff"; ctx.font = "800 31px Orbitron, Segoe UI, Arial, sans-serif";
+  ctx.fillText(_canvasFitText(ctx, `MONEYFLOW PRO  •  ${marketLbl}`, 790), 56, 70);
 
-  const sum = summarizeLivePnlStrip(list);
-  const sBoxes = showPnl ? [
-    { l: "BOOKED P&L", v: fmtInrSigned(sum.bInr), s: `${sum.bPts > 0 ? "+" : ""}${sum.bPts.toFixed(1)} pts • ${sum.bWin}W/${sum.bLoss}L`, c: sum.bInr > 0 ? "#00ff9d" : (sum.bInr < 0 ? "#ff4d79" : "#e2e8f0") },
-    { l: "RUNNING MTM", v: fmtInrSigned(sum.oInr), s: `${sum.oPts > 0 ? "+" : ""}${sum.oPts.toFixed(1)} pts • ${sum.oCnt} open`, c: sum.oInr > 0 ? "#00ff9d" : (sum.oInr < 0 ? "#ff4d79" : "#e2e8f0") },
-    { l: "NET P&L (EST.)", v: fmtInrSigned(sum.netInr), s: `${sum.netR > 0 ? "+" : ""}${sum.netR.toFixed(2)}R`, c: sum.netInr > 0 ? "#00ff9d" : (sum.netInr < 0 ? "#ff4d79" : "#e2e8f0") },
-    { l: "WIN RATE", v: sum.dec ? `${sum.wr}%` : "—", s: `${sum.bCnt} closed`, c: sum.dec && Number(sum.wr) >= 50 ? "#00ff9d" : "#fbbf24" }
-  ] : [
-    { l: "SIGNALS", v: String(list.length), s: "User-Visible", c: "#00f0ff" },
-    { l: "CLOSED", v: String(sum.bCnt), s: `${sum.bWin}W / ${sum.bLoss}L`, c: "#00ff9d" },
-    { l: "OPEN", v: String(sum.oCnt), s: "Active trades", c: "#38bdf8" },
-    { l: "WAITING", v: String(sum.waitCnt), s: "Pending 5 EMA", c: "#fbbf24" }
-  ];
-  sBoxes.forEach((b, i) => {
-    const bw = 229, gap = 17, bx = 56 + i * (bw + gap), by = 136, bh = 96;
-    _canvasRoundRect(ctx, bx, by, bw, bh, 14);
-    ctx.fillStyle = "rgba(15,23,42,0.9)"; ctx.fill();
+  if (totalPages > 1) {
+    const pTxt = `PAGE ${pageIdx + 1} / ${totalPages}`;
+    ctx.font = "900 18px Segoe UI, Arial, sans-serif";
+    const pW = Math.max(134, ctx.measureText(pTxt).width + 30);
+    _canvasRoundRect(ctx, 1024 - pW, 50, pW, 38, 19);
+    ctx.fillStyle = "rgba(0,240,255,0.18)"; ctx.fill();
+    ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#e0f2fe"; ctx.textAlign = "center";
+    ctx.fillText(pTxt, 1024 - pW / 2, 70);
+  } else {
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#7dd3fc"; ctx.font = "800 18px Segoe UI, Arial, sans-serif";
+    ctx.fillText(`ALL ${fullList.length} SIGNALS`, 1024, 70);
+  }
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#94a3b8"; ctx.font = "700 18px Segoe UI, Arial, sans-serif";
+  const rangeTxt = totalPages > 1
+    ? `Signals #${startIdx + 1}–${startIdx + shown.length} of ${fullList.length}`
+    : `${fullList.length} Signal(s)${isLong && fullList.length > 12 ? " (Full Day Sheet)" : ""}`;
+  const subHdr = `${opts.dateLbl || getTodayDispIst()}  •  ${rangeTxt}${opts.filterLbl ? "  •  " + opts.filterLbl : ""}`;
+  ctx.fillText(_canvasFitText(ctx, subHdr, 960), 56, 107);
+
+  // Full-day KPI summary across ALL signals
+  const sum = summarizeLivePnlStrip(fullList);
+  if (isContPage) {
+    _canvasRoundRect(ctx, 56, 134, 968, 56, 12);
+    ctx.fillStyle = "rgba(15,23,42,0.88)"; ctx.fill();
     ctx.strokeStyle = "rgba(0,240,255,0.28)"; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.textAlign = "left";
-    ctx.fillStyle = "#94a3b8"; ctx.font = "800 13px Segoe UI, Arial, sans-serif"; ctx.fillText(b.l, bx + 16, by + 24);
-    ctx.fillStyle = b.c; ctx.font = "900 28px Segoe UI, Arial, sans-serif"; ctx.fillText(_canvasFitText(ctx, b.v, bw - 28), bx + 16, by + 56);
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "600 13px Segoe UI, Arial, sans-serif"; ctx.fillText(_canvasFitText(ctx, b.s, bw - 28), bx + 16, by + 80);
-  });
+    ctx.fillStyle = "#94a3b8"; ctx.font = "700 16px Segoe UI, Arial, sans-serif";
+    const daySumTxt = showPnl
+      ? `Full Day (${fullList.length}):  Booked ${fmtInrSigned(sum.bInr)}  •  MTM ${fmtInrSigned(sum.oInr)}  •  Net ${fmtInrSigned(sum.netInr)} (${sum.netR > 0 ? "+" : ""}${sum.netR.toFixed(2)}R)`
+      : `Full Day (${fullList.length}):  ${sum.bCnt} Closed (${sum.bWin}W/${sum.bLoss}L)  •  ${sum.oCnt} Open  •  ${sum.waitCnt} Wait`;
+    ctx.fillText(_canvasFitText(ctx, daySumTxt, 790), 78, 163);
+    ctx.textAlign = "right";
+    ctx.fillStyle = sum.dec && Number(sum.wr) >= 50 ? "#00ff9d" : "#fbbf24";
+    ctx.font = "800 16px Segoe UI, Arial, sans-serif";
+    ctx.fillText(sum.dec ? `WR ${sum.wr}%` : "LIVE", 1004, 163);
+  } else {
+    const sBoxes = showPnl ? [
+      { l: "BOOKED P&L", v: fmtInrSigned(sum.bInr), s: `${sum.bPts > 0 ? "+" : ""}${sum.bPts.toFixed(1)} pts • ${sum.bWin}W/${sum.bLoss}L`, c: sum.bInr > 0 ? "#00ff9d" : (sum.bInr < 0 ? "#ff4d79" : "#e2e8f0") },
+      { l: "RUNNING MTM", v: fmtInrSigned(sum.oInr), s: `${sum.oPts > 0 ? "+" : ""}${sum.oPts.toFixed(1)} pts • ${sum.oCnt} open`, c: sum.oInr > 0 ? "#00ff9d" : (sum.oInr < 0 ? "#ff4d79" : "#e2e8f0") },
+      { l: "NET P&L (EST.)", v: fmtInrSigned(sum.netInr), s: `${sum.netR > 0 ? "+" : ""}${sum.netR.toFixed(2)}R`, c: sum.netInr > 0 ? "#00ff9d" : (sum.netInr < 0 ? "#ff4d79" : "#e2e8f0") },
+      { l: "WIN RATE", v: sum.dec ? `${sum.wr}%` : "—", s: `${sum.bCnt} closed • ${sum.oCnt} open`, c: sum.dec && Number(sum.wr) >= 50 ? "#00ff9d" : "#fbbf24" }
+    ] : [
+      { l: "TOTAL SIGNALS", v: String(fullList.length), s: "User-Visible", c: "#00f0ff" },
+      { l: "CLOSED", v: String(sum.bCnt), s: `${sum.bWin}W / ${sum.bLoss}L`, c: "#00ff9d" },
+      { l: "OPEN", v: String(sum.oCnt), s: "Active trades", c: "#38bdf8" },
+      { l: "WAITING", v: String(sum.waitCnt), s: "Pending 5 EMA", c: "#fbbf24" }
+    ];
+    sBoxes.forEach((b, i) => {
+      const bw = 229, gap = 17, bx = 56 + i * (bw + gap), by = 136, bh = 96;
+      _canvasRoundRect(ctx, bx, by, bw, bh, 14);
+      ctx.fillStyle = "rgba(15,23,42,0.9)"; ctx.fill();
+      ctx.strokeStyle = "rgba(0,240,255,0.28)"; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#94a3b8"; ctx.font = "800 13px Segoe UI, Arial, sans-serif"; ctx.fillText(b.l, bx + 16, by + 24);
+      ctx.fillStyle = b.c; ctx.font = "900 28px Segoe UI, Arial, sans-serif"; ctx.fillText(_canvasFitText(ctx, b.v, bw - 28), bx + 16, by + 56);
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "600 13px Segoe UI, Arial, sans-serif"; ctx.fillText(_canvasFitText(ctx, b.s, bw - 28), bx + 16, by + 80);
+    });
+  }
 
-  let ry = 254;
+  // Signal rows with full E / SL / TP1 / TP2 / TP3 + Hit checkmarks!
+  let ry = listStartY;
   shown.forEach((s, idx) => {
+    const absIdx = startIdx + idx + 1;
     const isBuy = String(s.Side || "BUY").toUpperCase() === "BUY";
+    const isMcxRow = isMcxItem(s);
     const ac = isBuy ? "#00ff9d" : "#ff3864";
     const lq = Q?.[s.Symbol];
     const ep = Number(s.Entry_Price_5EMA || s.Signal_Price || s.LTP || 0);
     const liveP = (lq && +lq.ltp > 0) ? +lq.ltp : Number(s.LTP || 0);
     const m = calcTradePnlMetrics(s, ep, liveP);
+    const mvInf = liveMaxMoveInfo(s, ep, liveP);
     const bk = getBookedReasonInfo(s, !isNaN(m.pts) && m.kind === "BOOKED" ? m.pts : null);
+    const tp1V = Number(s.TP1 || 0);
+    const tp2V = Number(s.TP2 || 0);
+    const tp3V = Number(s.TP3 || calcTp3Val(tp1V, tp2V) || 0);
+    const curSlV = Number(s.SL || s.Initial_SL || 0);
+    const slTrailed = curSlV > 0 && ep > 0 && (isBuy ? curSlV > ep : curSlV < ep);
+    const t1Txt = `T1: ${_fmtPriceCard(tp1V)}${mvInf.peakTp >= 1 ? "✓" : ""}`;
+    const t2Txt = `T2: ${_fmtPriceCard(tp2V)}${mvInf.peakTp >= 2 ? "✓" : ""}`;
+    const t3Txt = `T3: ${_fmtPriceCard(tp3V)}${mvInf.peakTp >= 3 ? "✓" : ""}`;
 
-    _canvasRoundRect(ctx, 56, ry, 968, 70, 12);
+    _canvasRoundRect(ctx, 56, ry, 968, boxH, 11);
     ctx.fillStyle = idx % 2 === 0 ? "rgba(15,23,42,0.88)" : "rgba(10,18,36,0.84)"; ctx.fill();
     ctx.strokeStyle = "rgba(0,240,255,0.18)"; ctx.lineWidth = 1.2; ctx.stroke();
-    _canvasRoundRect(ctx, 56, ry, 8, 70, 4);
+    _canvasRoundRect(ctx, 56, ry, 8, boxH, 4);
     ctx.fillStyle = ac; ctx.fill();
 
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#ffffff"; ctx.font = "800 21px Segoe UI, Arial, sans-serif";
-    ctx.fillText(_canvasFitText(ctx, s.Symbol, 235), 78, ry + 26);
-    const tmTxt = `${shortClockTxt(s.Signal_Time_IST || s.Timestamp_IST || s.Candle_IST) || "—"}${s.Entry_Time_IST ? ` → ${shortClockTxt(s.Entry_Time_IST)}` : ""}`;
-    ctx.fillStyle = "#94a3b8"; ctx.font = "600 14px Segoe UI, Arial, sans-serif";
-    ctx.fillText(tmTxt, 78, ry + 51);
+    const sigRaw = s.Signal_Time_IST || s.Candle_Time_IST || s.Timestamp_IST || s.Candle_IST || s.Candle_Date || "";
+    const is1dRow = String(s.Timeframe || "").toUpperCase() === "1D" || opts.bucket === "swg";
+    const sigShort = is1dRow ? (sigRaw || "1D") : (shortClockTxt(sigRaw) || sigRaw || "—");
+    const entShort = s.Entry_Time_IST ? (is1dRow ? s.Entry_Time_IST : shortClockTxt(s.Entry_Time_IST)) : "";
+    const tmTxt = `${sigShort}${entShort ? ` → ${entShort}` : ""}`;
+    const holdLbl = getDisplayHoldTxt(s);
+    const mktTag = `${isMcxRow ? "MCX" : "NSE"} • ${String(s.Type || "STOCK").toUpperCase()}`;
 
-    _canvasRoundRect(ctx, 326, ry + 18, 76, 34, 9);
-    ctx.fillStyle = isBuy ? "rgba(0,255,157,0.18)" : "rgba(255,56,100,0.2)"; ctx.fill();
-    ctx.fillStyle = ac; ctx.font = "900 16px Segoe UI, Arial, sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(s.Side, 364, ry + 36);
+    if (threeLine) {
+      // Roomy 3-line HD card (boxH = 76)
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#64748b"; ctx.font = "700 13px Segoe UI, Arial, sans-serif";
+      ctx.fillText(String(absIdx), 72, ry + 21);
+      ctx.fillStyle = "#ffffff"; ctx.font = "800 19px Segoe UI, Arial, sans-serif";
+      ctx.fillText(_canvasFitText(ctx, s.Symbol, 212), 102, ry + 21);
+      ctx.fillStyle = "#94a3b8"; ctx.font = "600 13px Segoe UI, Arial, sans-serif";
+      ctx.fillText(_canvasFitText(ctx, tmTxt, 212), 102, ry + 43);
+      ctx.fillStyle = isMcxRow ? "#fcd34d" : "#7dd3fc"; ctx.font = "700 11.5px Segoe UI, Arial, sans-serif";
+      ctx.fillText(_canvasFitText(ctx, mktTag + (s.Strategy ? ` • ${s.Strategy}` : ""), 212), 102, ry + 62);
 
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#e2e8f0"; ctx.font = "700 17px Segoe UI, Arial, sans-serif";
-    ctx.fillText(_canvasFitText(ctx, `E: ${_fmtPriceCard(ep)}   SL: ${_fmtPriceCard(s.SL)}   TP1: ${_fmtPriceCard(s.TP1)}`, 390), 420, ry + 26);
-    ctx.fillStyle = bk.cls === "prof" ? "#6ee7b7" : (bk.cls === "loss" ? "#fda4af" : "#7dd3fc");
-    ctx.font = "700 15px Segoe UI, Arial, sans-serif";
-    ctx.fillText(_canvasFitText(ctx, `${bk.lbl}${s.Hold_Duration ? `  •  ⏱ ${s.Hold_Duration}` : ""}`, 390), 420, ry + 51);
+      // Side badge
+      _canvasRoundRect(ctx, 326, ry + 21, 72, 34, 9);
+      ctx.fillStyle = isBuy ? "rgba(0,255,157,0.18)" : "rgba(255,56,100,0.2)"; ctx.fill();
+      ctx.fillStyle = ac; ctx.font = "900 15px Segoe UI, Arial, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(isBuy ? "BUY" : "SELL", 362, ry + 39);
 
-    ctx.textAlign = "right";
-    if (showPnl && !m.isWait && !isNaN(m.pts)) {
-      const pc = m.pts > 0 ? "#00ff9d" : (m.pts < 0 ? "#ff4d79" : "#e2e8f0");
-      ctx.fillStyle = pc; ctx.font = "900 21px Segoe UI, Arial, sans-serif";
-      ctx.fillText(`${m.pts > 0 ? "+" : ""}${m.pts.toFixed(1)} pts`, 1004, ry + 26);
-      ctx.font = "700 15px Segoe UI, Arial, sans-serif";
-      ctx.fillText(m.inr !== null ? `${fmtInrSigned(m.inr)} (${m.unitLbl})` : (m.rMult != null ? `${m.rMult > 0 ? "+" : ""}${m.rMult.toFixed(2)}R` : ""), 1004, ry + 51);
+      // Middle: Line 1 = E / SL / T1 | Line 2 = T2 / T3 | Line 3 = Status + Hold
+      ctx.textAlign = "left";
+      ctx.font = "700 14.5px Segoe UI, Arial, sans-serif";
+      const l1 = `E: ${_fmtPriceCard(ep)}   ${slTrailed ? "TSL" : "SL"}: ${_fmtPriceCard(curSlV)}   ${t1Txt}`;
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillText(_canvasFitText(ctx, l1, 396), 414, ry + 20);
+
+      ctx.font = "700 13px Segoe UI, Arial, sans-serif";
+      const l2 = `${t2Txt}   •   ${t3Txt}`;
+      ctx.fillStyle = mvInf.peakTp >= 2 ? "#6ee7b7" : "#c4b5fd";
+      ctx.fillText(_canvasFitText(ctx, l2, 396), 414, ry + 41);
+
+      ctx.font = "700 12.5px Segoe UI, Arial, sans-serif";
+      ctx.fillStyle = bk.cls === "prof" ? "#6ee7b7" : (bk.cls === "loss" ? "#fda4af" : "#7dd3fc");
+      ctx.fillText(_canvasFitText(ctx, `${bk.lbl}${holdLbl ? `  •  ⏱ ${holdLbl}` : ""}`, 396), 414, ry + 62);
+
+      // Right: P&L or Grade
+      ctx.textAlign = "right";
+      if (showPnl && !m.isWait && !isNaN(m.pts)) {
+        const pc = m.pts > 0 ? "#00ff9d" : (m.pts < 0 ? "#ff4d79" : "#e2e8f0");
+        ctx.fillStyle = pc; ctx.font = "900 20px Segoe UI, Arial, sans-serif";
+        ctx.fillText(`${m.pts > 0 ? "+" : ""}${m.pts.toFixed(1)} pts`, 1004, ry + 27);
+        ctx.font = "700 13.5px Segoe UI, Arial, sans-serif";
+        ctx.fillText(_canvasFitText(ctx, m.inr !== null ? `${fmtInrSigned(m.inr)} (${m.unitLbl})` : (m.rMult != null ? `${m.rMult > 0 ? "+" : ""}${m.rMult.toFixed(2)}R` : ""), 186), 1004, ry + 53);
+      } else {
+        ctx.fillStyle = "#cbd5e1"; ctx.font = "800 16px Segoe UI, Arial, sans-serif";
+        ctx.fillText(_canvasFitText(ctx, s.Setup_Grade ? `${s.Setup_Grade} ${s.Setup_Score || ""}` : String(s.Entry_Status || "—"), 184), 1004, ry + 39);
+      }
     } else {
-      ctx.fillStyle = "#cbd5e1"; ctx.font = "800 17px Segoe UI, Arial, sans-serif";
-      ctx.fillText(s.Setup_Grade ? `${s.Setup_Grade} ${s.Setup_Score || ""}` : String(s.Entry_Status || "—"), 1004, ry + 36);
+      // Compact 2-line layout (for 1 Long Image > 25 signals) — STILL includes TP2 & TP3!
+      const fSym = boxH >= 58 ? 18 : 16;
+      const fSub = boxH >= 58 ? 12 : 11;
+      const fLvl = boxH >= 58 ? 13.5 : 12.5;
+      const fPnl = boxH >= 58 ? 18 : 16;
+      const yTop = Math.round(boxH * 0.34);
+      const yBot = Math.round(boxH * 0.72);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#64748b"; ctx.font = `700 ${Math.max(10.5, fSub - 1)}px Segoe UI, Arial, sans-serif`;
+      ctx.fillText(String(absIdx), 72, ry + yTop);
+      ctx.fillStyle = "#ffffff"; ctx.font = `800 ${fSym}px Segoe UI, Arial, sans-serif`;
+      ctx.fillText(_canvasFitText(ctx, s.Symbol, 212), 102, ry + yTop);
+      ctx.fillStyle = isMcxRow ? "#fcd34d" : "#94a3b8"; ctx.font = `600 ${fSub}px Segoe UI, Arial, sans-serif`;
+      ctx.fillText(_canvasFitText(ctx, `${isMcxRow ? "MCX " : ""}${tmTxt}`, 212), 102, ry + yBot);
+
+      const bdH = Math.min(30, boxH - 16);
+      _canvasRoundRect(ctx, 326, ry + Math.round((boxH - bdH) / 2), 72, bdH, 8);
+      ctx.fillStyle = isBuy ? "rgba(0,255,157,0.18)" : "rgba(255,56,100,0.2)"; ctx.fill();
+      ctx.fillStyle = ac; ctx.font = `900 ${Math.max(12.5, fLvl)}px Segoe UI, Arial, sans-serif`; ctx.textAlign = "center";
+      ctx.fillText(isBuy ? "BUY" : "SELL", 362, ry + Math.round(boxH / 2) + 1);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#e2e8f0"; ctx.font = `700 ${fLvl}px Segoe UI, Arial, sans-serif`;
+      ctx.fillText(_canvasFitText(ctx, `E:${_fmtPriceCard(ep)} SL:${_fmtPriceCard(curSlV)} ${t1Txt}`, 396), 414, ry + yTop);
+      ctx.fillStyle = bk.cls === "prof" ? "#6ee7b7" : (bk.cls === "loss" ? "#fda4af" : "#c4b5fd");
+      ctx.font = `700 ${fSub}px Segoe UI, Arial, sans-serif`;
+      ctx.fillText(_canvasFitText(ctx, `${t2Txt} ${t3Txt} • ${bk.lbl}`, 396), 414, ry + yBot);
+
+      ctx.textAlign = "right";
+      if (showPnl && !m.isWait && !isNaN(m.pts)) {
+        const pc = m.pts > 0 ? "#00ff9d" : (m.pts < 0 ? "#ff4d79" : "#e2e8f0");
+        ctx.fillStyle = pc; ctx.font = `900 ${fPnl}px Segoe UI, Arial, sans-serif`;
+        ctx.fillText(`${m.pts > 0 ? "+" : ""}${m.pts.toFixed(1)} pts`, 1004, ry + yTop);
+        ctx.font = `700 ${fSub}px Segoe UI, Arial, sans-serif`;
+        ctx.fillText(_canvasFitText(ctx, m.inr !== null ? `${fmtInrSigned(m.inr)} (${m.unitLbl})` : (m.rMult != null ? `${m.rMult > 0 ? "+" : ""}${m.rMult.toFixed(2)}R` : ""), 186), 1004, ry + yBot);
+      } else {
+        ctx.fillStyle = "#cbd5e1"; ctx.font = `800 ${fLvl}px Segoe UI, Arial, sans-serif`;
+        ctx.fillText(_canvasFitText(ctx, s.Setup_Grade ? `${s.Setup_Grade} ${s.Setup_Score || ""}` : String(s.Entry_Status || "—"), 184), 1004, ry + Math.round(boxH / 2));
+      }
     }
-    ry += rowH;
+    ry += rawRowH;
   });
 
-  if (extraCnt > 0) {
+  if (overflowCnt > 0) {
     ctx.textAlign = "center";
-    ctx.fillStyle = "#7dd3fc"; ctx.font = "700 18px Segoe UI, Arial, sans-serif";
-    ctx.fillText(`+ ${extraCnt} more signal(s) live on MoneyFlow Pro Terminal`, 540, ry + 18);
+    ctx.fillStyle = "#fde68a"; ctx.font = "700 17px Segoe UI, Arial, sans-serif";
+    ctx.fillText(`+ ${overflowCnt} more signal(s) — switch to Multi-Page (HD) to include every signal`, 540, ry + 18);
     ry += 44;
   }
 
-  if (refCode) {
-    _canvasRoundRect(ctx, 56, ry + 10, 968, 166, 18);
-    ctx.fillStyle = "rgba(6,78,59,0.38)"; ctx.fill();
-    ctx.strokeStyle = "#00ff9d"; ctx.lineWidth = 2.2; ctx.stroke();
+  // Optional QR Banner (Subscriber Referral OR Admin/Manager Official Portal Link)
+  if (qrMeta) {
+    _canvasRoundRect(ctx, 56, ry + 8, 968, 170, 18);
+    ctx.fillStyle = qrMeta.isRef ? "rgba(6,78,59,0.38)" : "rgba(14,116,144,0.26)"; ctx.fill();
+    ctx.strokeStyle = qrMeta.isRef ? "#00ff9d" : "#00f0ff"; ctx.lineWidth = 2.2; ctx.stroke();
     ctx.textAlign = "left";
-    ctx.fillStyle = "#00ff9d"; ctx.font = "800 19px Segoe UI, Arial, sans-serif";
-    ctx.fillText(`🎁 JOIN & GET +${C?.referral_bonus_days || 5} FREE BONUS DAYS`, 86, ry + 45);
-    ctx.fillStyle = "#ffffff"; ctx.font = "900 30px Segoe UI, Arial, sans-serif";
-    ctx.fillText(_canvasFitText(ctx, `Referral Code:  ${refCode}`, 740), 86, ry + 86);
-    ctx.fillStyle = "#7dd3fc"; ctx.font = "700 16px Segoe UI, Arial, sans-serif";
-    ctx.fillText(_canvasFitText(ctx, refLinkSum, 740), 86, ry + 123);
-    ctx.fillStyle = "#a7f3d0"; ctx.font = "600 15px Segoe UI, Arial, sans-serif";
-    ctx.fillText("Scan QR → Opens Sign-Up with code auto-filled", 86, ry + 152);
-    _drawCanvasQrCode(ctx, refLinkSum, 850, ry + 17, 152);
+    if (qrMeta.isRef) {
+      ctx.fillStyle = "#00ff9d"; ctx.font = "800 19px Segoe UI, Arial, sans-serif";
+      ctx.fillText(`🎁 JOIN & GET +${C?.referral_bonus_days || 5} FREE BONUS DAYS`, 86, ry + 43);
+      ctx.fillStyle = "#ffffff"; ctx.font = "900 30px Segoe UI, Arial, sans-serif";
+      ctx.fillText(_canvasFitText(ctx, `Referral Code:  ${refCode}`, 736), 86, ry + 84);
+      ctx.fillStyle = "#7dd3fc"; ctx.font = "700 16px Segoe UI, Arial, sans-serif";
+      ctx.fillText(_canvasFitText(ctx, refLinkSum, 736), 86, ry + 121);
+      ctx.fillStyle = "#a7f3d0"; ctx.font = "600 15px Segoe UI, Arial, sans-serif";
+      ctx.fillText("Scan QR → Opens Sign-Up with code auto-filled", 86, ry + 152);
+    } else {
+      ctx.fillStyle = "#00f0ff"; ctx.font = "800 19px Segoe UI, Arial, sans-serif";
+      ctx.fillText("📊 MONEYFLOW PRO  •  LIVE MARKET TERMINAL", 86, ry + 43);
+      ctx.fillStyle = "#ffffff"; ctx.font = "800 25px Segoe UI, Arial, sans-serif";
+      ctx.fillText(_canvasFitText(ctx, "NSE F&O • Indices • Options • MCX Commodities", 736), 86, ry + 84);
+      ctx.fillStyle = "#7dd3fc"; ctx.font = "700 17px Segoe UI, Arial, sans-serif";
+      ctx.fillText(_canvasFitText(ctx, refLinkSum, 736), 86, ry + 121);
+      ctx.fillStyle = "#bae6fd"; ctx.font = "600 15px Segoe UI, Arial, sans-serif";
+      ctx.fillText("Scan QR → Open Live Scanner Terminal", 86, ry + 152);
+    }
+    _drawCanvasQrCode(ctx, refLinkSum, 848, ry + 15, 156);
     ry += 190;
   }
 
   ctx.strokeStyle = "rgba(148,163,184,0.2)"; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(56, H - 86); ctx.lineTo(1024, H - 86); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(56, H - 84); ctx.lineTo(1024, H - 84); ctx.stroke();
   ctx.textAlign = "left";
   ctx.fillStyle = "#e2e8f0"; ctx.font = "800 18px Segoe UI, Arial, sans-serif";
-  ctx.fillText("Created by R.Modak, Chandrakona Town", 56, H - 52);
+  ctx.fillText("Created by R.Modak, Chandrakona Town", 56, H - 50);
   ctx.textAlign = "right";
   ctx.fillStyle = "#94a3b8"; ctx.font = "600 15px Segoe UI, Arial, sans-serif";
-  ctx.fillText("Educational Analytics • Paper metrics excl. brokerage & slippage", 1024, H - 52);
+  ctx.fillText("Educational Analytics • Paper metrics excl. brokerage & slippage", 1024, H - 50);
   return cv;
+}
+
+function _syncSigSharePageUI() {
+  const totalP = sigSharePages.length;
+  const isSum = sigShareState?.mode === "summary";
+  const isMulti = isSum && sigShareLayout === "multi";
+  const p = sigSharePages[sigShareCurPage] || sigSharePages[0];
+  if (p) {
+    sigShareDataUrl = p.dataUrl;
+    sigShareBlob = p.blob;
+    sigShareFileName = p.fileName;
+    const imgEl = document.getElementById("sigShareImg");
+    if (imgEl) imgEl.src = p.dataUrl;
+  }
+
+  const mktGrp = document.getElementById("ssMktGrp");
+  const canBoth = isSum && getMarketAccess() === "BOTH";
+  if (mktGrp) {
+    mktGrp.style.display = canBoth ? "inline-flex" : "none";
+    if (canBoth) {
+      const curBtnM = document.getElementById("ssMktCur");
+      const allBtnM = document.getElementById("ssMktAll");
+      const baseLbl = sigShareState?.bucket === "j"
+        ? ((document.getElementById("jfMkt")?.value === "MCX") ? "MCX" : "NSE")
+        : (curMarket || "NSE");
+      if (curBtnM) { curBtnM.textContent = baseLbl; curBtnM.classList.toggle("on", sigShareMktScope === "cur"); }
+      if (allBtnM) { allBtnM.classList.toggle("on", sigShareMktScope === "all"); }
+    }
+  }
+
+  const layGrp = document.getElementById("ssLayoutGrp");
+  if (layGrp) layGrp.style.display = (isSum && (sigShareState?.list?.length || 0) > SIG_SHARE_PAGE_SIZE) ? "inline-flex" : "none";
+  document.getElementById("ssLayMulti")?.classList.toggle("on", sigShareLayout === "multi");
+  document.getElementById("ssLayLong")?.classList.toggle("on", sigShareLayout === "long");
+
+  const longWarn = document.getElementById("ssLongWarn");
+  if (longWarn) longWarn.style.display = (isSum && sigShareLayout === "long" && (sigShareState?.list?.length || 0) > 14) ? "block" : "none";
+
+  const pagerEl = document.getElementById("ssPagerBar");
+  if (pagerEl) {
+    if (isMulti && totalP > 1) {
+      const chips = sigSharePages.map((pg, i) => `<button type="button" class="ss-pchip ${i === sigShareCurPage ? "on" : ""}" onclick="goSigSharePage(${i})">P${i + 1}</button>`).join("");
+      pagerEl.style.display = "flex";
+      pagerEl.innerHTML = `<button type="button" class="ss-pbtn" ${sigShareCurPage <= 0 ? "disabled" : ""} onclick="goSigSharePage(${sigShareCurPage - 1})">◀ Prev</button>${chips}<button type="button" class="ss-pbtn" ${sigShareCurPage >= totalP - 1 ? "disabled" : ""} onclick="goSigSharePage(${sigShareCurPage + 1})">Next ▶</button><span class="ss-pinfo">Page ${sigShareCurPage + 1}/${totalP} • #${p.startIdx + 1}–${p.endIdx} of ${sigShareState.list.length}</span>`;
+    } else {
+      pagerEl.style.display = "none";
+      pagerEl.innerHTML = "";
+    }
+  }
+
+  const waBtn = document.getElementById("btnSigShareWa");
+  const curBtn = document.getElementById("btnSigShareCur");
+  const dlBtn = document.getElementById("btnSigDl");
+  const dlCurBtn = document.getElementById("btnSigDlCur");
+  if (totalP > 1) {
+    if (waBtn) waBtn.textContent = `📤 Share All (${totalP} Cards)`;
+    if (curBtn) { curBtn.style.display = "inline-flex"; curBtn.textContent = `📤 Page ${sigShareCurPage + 1}`; }
+    if (dlBtn) dlBtn.textContent = `💾 Download All (${totalP})`;
+    if (dlCurBtn) { dlCurBtn.style.display = "inline-flex"; dlCurBtn.textContent = `💾 Page ${sigShareCurPage + 1}`; }
+  } else {
+    if (waBtn) waBtn.textContent = "📤 Share Image (WhatsApp)";
+    if (curBtn) curBtn.style.display = "none";
+    if (dlBtn) dlBtn.textContent = "💾 Download PNG";
+    if (dlCurBtn) dlCurBtn.style.display = "none";
+  }
+}
+
+function goSigSharePage(idx) {
+  if (!sigSharePages.length) return;
+  sigShareCurPage = Math.max(0, Math.min(sigSharePages.length - 1, Number(idx) || 0));
+  _syncSigSharePageUI();
+}
+function setSigShareLayout(mode) {
+  sigShareLayout = mode === "long" ? "long" : "multi";
+  try { localStorage.setItem("mf_share_layout25", sigShareLayout); } catch (e) {}
+  sigShareCurPage = 0;
+  rebuildSigSharePreview();
+}
+
+function _filterHistListClient(rawRows) {
+  const isM = isMasterAdmin();
+  const q = (document.getElementById("qHist")?.value || "").toUpperCase();
+  const fDate = document.getElementById("hfDate")?.value || "ALL";
+  const fType = document.getElementById("hfType")?.value || "ALL";
+  const fStrat = document.getElementById("hfStrat")?.value || "ALL";
+  const fGrade = document.getElementById("hfGrade")?.value || "ALL";
+  const fSide = document.getElementById("hfSide")?.value || "ALL";
+  const todayDisp = getTodayDispIst();
+  const uMap = loadUserTradeMap();
+  return (rawRows || []).filter(r =>
+    String(r.Date_IST || "").trim() === todayDisp &&
+    (fDate === "ALL" || String(r.Date_IST || "") === fDate) &&
+    (fType === "ALL" || String(r.Type || "STOCK").toUpperCase() === fType) &&
+    (fStrat === "ALL" || String(r.Strategy || "").toUpperCase().includes(fStrat)) &&
+    (fGrade === "ALL" || String(r.Setup_Grade || "").toUpperCase() === fGrade) &&
+    (fSide === "ALL" || String(r.Side || "").toUpperCase() === fSide) &&
+    (!histTakenOnly || Boolean(uMap[r.Signal_ID]?.taken)) &&
+    (!q || String(r.Symbol || "").toUpperCase().includes(q) || String(r.Sector || "").toUpperCase().includes(q)) &&
+    (!isM || !isStealthHiddenRow(r))
+  );
+}
+
+function _buildSummaryDataset(bucket, scope) {
+  const isM = isMasterAdmin();
+  const mkt = curMarket || "NSE";
+  let raw = [], marketLbl = mkt, filterLbl = "", dateLbl = getTodayDispIst();
+  const useAll = scope === "all" && getMarketAccess() === "BOTH";
+
+  if (bucket === "act") {
+    if (useAll) {
+      const q = (window.qAct?.value || "").toUpperCase();
+      raw = getAllUnifiedSignalsRaw().filter(passesQualityFilter).filter(x =>
+        matchesStrategyScope(x, window.scAct?.value || "all") &&
+        (!q || String(x.Symbol || "").toUpperCase().includes(q) || String(x.Sector || "").toUpperCase().includes(q))
+      );
+      if (actChips.topGrade) raw = raw.filter(x => ["A+","A","TV"].includes(String(x.Setup_Grade||"").toUpperCase()));
+      if (actChips.entered) raw = raw.filter(x => { const u=String(x.Entry_Status||"").toUpperCase(); return u.startsWith("TP ") || ["ENTERED","TSL EXIT","EMA10 EXIT"].includes(u); });
+      if (actChips.last15) raw = raw.filter(x => Number(x.Created_TS||0) >= Date.now() - 15*60000);
+      if (actChips.itmOtm) raw = raw.filter(x => String(x.Type||"").toUpperCase() === "OPTION");
+      raw = sortArr(raw, "act");
+      marketLbl = "NSE + MCX 5M";
+    } else {
+      raw = sigShareBuckets.act || [];
+      marketLbl = `${mkt} 5M`;
+    }
+    filterLbl = (window.scAct && scAct.value !== "all") ? (scAct.options[scAct.selectedIndex]?.text || scAct.value) : "";
+  } else if (bucket === "swg") {
+    if (useAll) {
+      const q = (window.qSwg?.value || "").toUpperCase(), sc = window.scSwg?.value || "all";
+      raw = (P?.signals_1h || []).filter(passesQualityFilter).filter(x => !q || String(x.Symbol || "").toUpperCase().includes(q));
+      if (sc === "entered") raw = raw.filter(x => { const u = String(x.Entry_Status).toUpperCase(); return u.startsWith("TP ") || ["ENTERED","TSL EXIT","EMA10 EXIT"].includes(u); });
+      if (sc === "wait") raw = raw.filter(x => String(x.Entry_Status).toUpperCase() === "WAIT 5 EMA");
+      raw = sortArr(raw, "swg");
+      marketLbl = "NSE + MCX 1D";
+    } else {
+      raw = sigShareBuckets.swg || [];
+      marketLbl = `${mkt} 1D SWING`;
+    }
+    filterLbl = (window.scSwg && scSwg.value !== "all") ? (scSwg.options[scSwg.selectedIndex]?.text || scSwg.value) : "";
+  } else if (bucket === "hist") {
+    raw = _filterHistListClient(useAll ? sigShareHistAllCache.rows : (getFilteredHistoryRows().rows || []));
+    marketLbl = useAll ? "NSE + MCX HISTORY" : `${mkt} HISTORY`;
+    const ft = document.getElementById("hfType")?.value || "ALL";
+    if (ft !== "ALL") filterLbl = ft;
+    if (histTakenOnly) filterLbl = (filterLbl ? filterLbl + " • " : "") + "My Taken";
+  } else if (bucket === "j") {
+    const jd = document.getElementById("jfDate")?.value || "ALL";
+    if (useAll) {
+      const q = (window.qJ?.value || "").toUpperCase(), ft = window.jfType?.value || "ALL";
+      raw = J.filter(r =>
+        (!q || String(r.Symbol || "").toUpperCase().includes(q)) &&
+        (jd === "ALL" || r.Date_IST === jd) &&
+        (ft === "ALL" || String(r.Type || "STOCK").toUpperCase() === ft) &&
+        (!window.jfTf || jfTf.value === "ALL" || r.Timeframe === jfTf.value) &&
+        (!window.jfSec || jfSec.value === "ALL" || r.Sector === jfSec.value) &&
+        (!window.jfGr || jfGr.value === "ALL" || r.Setup_Grade === jfGr.value) &&
+        (!window.jfTag || jfTag.value === "ALL" || (r.Trade_Tag || "Paper") === jfTag.value) &&
+        (!isM || !window.jfVis || jfVis.value === "ALL" || getJournalVisInfo(r).key === jfVis.value)
+      );
+      raw = sortArr(raw, "j");
+      marketLbl = "NSE + MCX JOURNAL";
+    } else {
+      raw = sigShareBuckets.j || [];
+      const jm = document.getElementById("jfMkt")?.value || "ALL";
+      marketLbl = jm === "ALL" ? "NSE + MCX JOURNAL" : `${jm} JOURNAL`;
+    }
+    if (jd !== "ALL") dateLbl = jd;
+  }
+
+  const visList = raw.filter(s => !isM || !isStealthHiddenRow(s));
+  return { visList, marketLbl, filterLbl, dateLbl };
+}
+
+async function setSigShareMarket(scope) {
+  if (!sigShareState || sigShareState.mode !== "summary") return;
+  const target = (scope === "all" && getMarketAccess() === "BOTH") ? "all" : "cur";
+  if (target === "all" && sigShareState.bucket === "hist") {
+    const tf = document.getElementById("hfTf")?.value || "ALL";
+    const fresh = sigShareHistAllCache.tf === tf && (Date.now() - sigShareHistAllCache.ts) < 15000 && sigShareHistAllCache.rows.length;
+    if (!fresh) {
+      toastMsg("⏳ Loading NSE + MCX full-day history...");
+      try {
+        const { r, j } = await apiFetch(`/api/portal?action=signal_history&market=ALL&tf=${encodeURIComponent(tf)}&days=1&t=${Date.now()}`);
+        if (r.ok && j.ok && Array.isArray(j.rows)) {
+          sigShareHistAllCache = { ts: Date.now(), tf, rows: j.rows };
+        }
+      } catch (e) {
+        toastMsg("Could not load combined history — showing current market.");
+        return;
+      }
+    }
+  }
+  const ds = _buildSummaryDataset(sigShareState.bucket, target);
+  if (!ds.visList.length) {
+    toastMsg(target === "all" ? "No NSE + MCX signals found for current filters." : "No visible signals in current market.");
+    return;
+  }
+  sigShareMktScope = target;
+  sigShareState = { ...sigShareState, list: ds.visList, market: ds.marketLbl.replace(/\s+/g, "_"), marketLbl: ds.marketLbl, filterLbl: ds.filterLbl, dateLbl: ds.dateLbl };
+  const pgNote = (sigShareLayout === "multi" && ds.visList.length > SIG_SHARE_PAGE_SIZE) ? ` • ${Math.ceil(ds.visList.length / SIG_SHARE_PAGE_SIZE)} Pages` : "";
+  const ttl = document.getElementById("sigShareTitle");
+  if (ttl) ttl.textContent = `🖼️ Share ${ds.marketLbl} (${ds.visList.length} Signals${pgNote})`;
+  sigShareCurPage = 0;
+  rebuildSigSharePreview();
 }
 
 function rebuildSigSharePreview() {
@@ -3594,31 +4045,56 @@ function rebuildSigSharePreview() {
     bucket: sigShareState.bucket || "act",
     showPnl: _canDrawPnlOnCard(),
     showRef: _canDrawRefOnCard(),
-    filterLbl: sigShareState.filterLbl || ""
+    filterLbl: sigShareState.filterLbl || "",
+    dateLbl: sigShareState.dateLbl || getTodayDispIst(),
+    layout: sigShareLayout
   };
-  let cv;
+  sigSharePages = [];
   if (sigShareState.mode === "summary") {
-    cv = renderSummarySignalCardCanvas(sigShareState.list || [], sigShareState.market || curMarket || "NSE", opts);
-    sigShareFileName = `MoneyFlowPro_${sigShareState.market || "NSE"}_Signals_${getTodayDispIst()}.png`;
+    const fullList = sigShareState.list || [];
+    const mktSlug = String(sigShareState.market || curMarket || "NSE").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
+    const dtSlug = getTodayDispIst();
+    if (sigShareLayout === "long" || fullList.length <= SIG_SHARE_PAGE_SIZE) {
+      const cv = renderSummarySignalCardCanvas(fullList, sigShareState.marketLbl || (sigShareState.market || curMarket || "NSE"), {
+        ...opts, pageIdx: 0, totalPages: 1, startIdx: 0, pageRows: fullList, layout: fullList.length > SIG_SHARE_PAGE_SIZE ? "long" : "multi"
+      });
+      const dUrl = cv.toDataURL("image/png");
+      const pgObj = { dataUrl: dUrl, blob: null, fileName: `MoneyFlowPro_${mktSlug}_All_${fullList.length}_${dtSlug}.png`, startIdx: 0, endIdx: fullList.length };
+      sigSharePages.push(pgObj);
+      if (cv.toBlob) cv.toBlob(b => { if (b) { pgObj.blob = b; if (sigSharePages[sigShareCurPage] === pgObj) sigShareBlob = b; } }, "image/png");
+    } else {
+      const totalPages = Math.ceil(fullList.length / SIG_SHARE_PAGE_SIZE);
+      for (let pi = 0; pi < totalPages; pi++) {
+        const sIdx = pi * SIG_SHARE_PAGE_SIZE;
+        const pageRows = fullList.slice(sIdx, sIdx + SIG_SHARE_PAGE_SIZE);
+        const cv = renderSummarySignalCardCanvas(fullList, sigShareState.marketLbl || (sigShareState.market || curMarket || "NSE"), {
+          ...opts, pageIdx: pi, totalPages, startIdx: sIdx, pageRows, layout: "multi"
+        });
+        const dUrl = cv.toDataURL("image/png");
+        const pgObj = { dataUrl: dUrl, blob: null, fileName: `MoneyFlowPro_${mktSlug}_P${pi + 1}of${totalPages}_${dtSlug}.png`, startIdx: sIdx, endIdx: sIdx + pageRows.length };
+        sigSharePages.push(pgObj);
+        if (cv.toBlob) cv.toBlob(b => { if (b) { pgObj.blob = b; if (sigSharePages[sigShareCurPage] === pgObj) sigShareBlob = b; } }, "image/png");
+      }
+    }
+    if (sigShareCurPage >= sigSharePages.length) sigShareCurPage = 0;
   } else {
-    cv = renderSingleSignalCardCanvas(sigShareState.sig, opts);
+    const cv = renderSingleSignalCardCanvas(sigShareState.sig, opts);
     const cleanSym = String(sigShareState.sig?.Symbol || "SIGNAL").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
     const side = String(sigShareState.sig?.Side || "SIG").toUpperCase();
-    sigShareFileName = `MoneyFlowPro_${cleanSym}_${side}_${getTodayDispIst()}.png`;
+    const dUrl = cv.toDataURL("image/png");
+    const pgObj = { dataUrl: dUrl, blob: null, fileName: `MoneyFlowPro_${cleanSym}_${side}_${getTodayDispIst()}.png`, startIdx: 0, endIdx: 1 };
+    sigSharePages.push(pgObj);
+    sigShareCurPage = 0;
+    if (cv.toBlob) cv.toBlob(b => { if (b) { pgObj.blob = b; sigShareBlob = b; } }, "image/png");
   }
-  sigShareDataUrl = cv.toDataURL("image/png");
-  const imgEl = document.getElementById("sigShareImg");
-  if (imgEl) imgEl.src = sigShareDataUrl;
-  sigShareBlob = null;
-  if (cv.toBlob) {
-    cv.toBlob(b => { if (b) sigShareBlob = b; }, "image/png");
-  }
-  const refCodeNow = _getShareRefCode();
+  _syncSigSharePageUI();
+
+  const qrMetaNow = _getSharePortalMeta();
   const capBox = document.getElementById("ssCapBox");
   const capTxtEl = document.getElementById("ssCapTxt");
-  const showCapNow = Boolean(refCodeNow && _canSendCapWithShare());
+  const showCapNow = Boolean(qrMetaNow && _canSendCapWithShare());
   if (capBox) capBox.style.display = showCapNow ? "flex" : "none";
-  if (capTxtEl && showCapNow) capTxtEl.textContent = _getShareRefCaption(refCodeNow);
+  if (capTxtEl && showCapNow) capTxtEl.textContent = qrMetaNow.cap;
 }
 function _initSigShareModalChrome(titleTxt) {
   const modal = document.getElementById("sigShareModal");
@@ -3629,33 +4105,37 @@ function _initSigShareModalChrome(titleTxt) {
   const pnlChk = document.getElementById("ssShowPnl");
   if (pnlOpt) pnlOpt.style.display = canShowUserPnl() ? "inline-flex" : "none";
   if (pnlChk) pnlChk.checked = canShowUserPnl();
-  const refCode = _getShareRefCode();
+  const qrMeta = _getSharePortalMeta();
   const refOpt = document.getElementById("ssRefOpt");
   const refChk = document.getElementById("ssShowRef");
+  const refLbl = document.getElementById("ssRefLbl");
   const capOpt = document.getElementById("ssCapOpt");
   const capChk = document.getElementById("ssShowCap");
-  if (refOpt) refOpt.style.display = refCode ? "inline-flex" : "none";
-  if (refChk) refChk.checked = Boolean(refCode && localStorage.getItem("mf_share_ref25") !== "0");
-  if (capOpt) capOpt.style.display = refCode ? "inline-flex" : "none";
-  if (capChk) capChk.checked = Boolean(refCode && localStorage.getItem("mf_share_cap25") !== "0");
+  if (refOpt) refOpt.style.display = "inline-flex";
+  if (refLbl) refLbl.textContent = qrMeta.chkLbl;
+  if (refChk) refChk.checked = localStorage.getItem(qrMeta.qrKey) !== "0";
+  if (capOpt) capOpt.style.display = "inline-flex";
+  if (capChk) capChk.checked = localStorage.getItem(qrMeta.capKey) !== "0";
+  sigShareCurPage = 0;
   rebuildSigSharePreview();
   modal.classList.add("open");
 }
 function openSigShare(bucket, idx) {
   const sig = sigShareBuckets[bucket]?.[idx];
   if (!sig) { toastMsg("Signal data not available."); return; }
+  sigShareMktScope = "cur";
   sigShareState = { mode: "single", bucket, sig };
   _initSigShareModalChrome(`🖼️ Share ${sig.Symbol} (${sig.Side}) as Image`);
 }
-function openActiveSummaryShare() {
-  const isM = isMasterAdmin();
-  const raw = sigShareBuckets.act || [];
-  const visList = raw.filter(s => !isM || !isStealthHiddenRow(s));
-  if (!visList.length) { toastMsg("No visible signals to share as image."); return; }
-  const fLbl = (window.scAct && scAct.value !== "all") ? (scAct.options[scAct.selectedIndex]?.text || scAct.value) : "";
-  sigShareState = { mode: "summary", bucket: "act", list: visList, market: curMarket || "NSE", filterLbl: fLbl };
-  _initSigShareModalChrome(`🖼️ Share ${curMarket || "NSE"} Signals Card (${visList.length})`);
+function openSummaryShare(bucket = "act") {
+  sigShareMktScope = (bucket === "j" && document.getElementById("jfMkt")?.value === "ALL") ? "all" : "cur";
+  const ds = _buildSummaryDataset(bucket, sigShareMktScope);
+  if (!ds.visList.length) { toastMsg("No visible signals to share."); return; }
+  sigShareState = { mode: "summary", bucket, list: ds.visList, market: ds.marketLbl.replace(/\s+/g, "_"), marketLbl: ds.marketLbl, filterLbl: ds.filterLbl, dateLbl: ds.dateLbl };
+  const pgNote = (sigShareLayout === "multi" && ds.visList.length > SIG_SHARE_PAGE_SIZE) ? ` • ${Math.ceil(ds.visList.length / SIG_SHARE_PAGE_SIZE)} Pages` : "";
+  _initSigShareModalChrome(`🖼️ Share ${ds.marketLbl} (${ds.visList.length} Signals${pgNote})`);
 }
+function openActiveSummaryShare() { openSummaryShare("act"); }
 function openSigShareFromCalc() {
   const s = lastCalcSnapshot;
   const sym = (s?.sym || window.cSym?.value || "").trim();
@@ -3686,6 +4166,7 @@ function openSigShareFromCalc() {
     _planSub: s ? `Max Risk: ₹${Math.round(s.maxLoss)}${s.tp1Rs > 0 ? ` • TP1: +₹${Math.round(s.tp1Rs)}` : ""}` : ""
   };
   sigShareBuckets.calc = [fakeSig];
+  sigShareMktScope = "cur";
   sigShareState = { mode: "single", bucket: "calc", sig: fakeSig };
   _initSigShareModalChrome(`🖼️ Share ${sym} Plan as Image`);
 }
@@ -3695,10 +4176,11 @@ function istNowShortSafe() {
   return `${String(h).padStart(2, "0")}:${m} ${ap}`;
 }
 function _saveSigSharePrefs() {
+  const qrMeta = _getSharePortalMeta();
   const refChk = document.getElementById("ssShowRef");
   const capChk = document.getElementById("ssShowCap");
-  if (refChk) { try { localStorage.setItem("mf_share_ref25", refChk.checked ? "1" : "0"); } catch (e) {} }
-  if (capChk) { try { localStorage.setItem("mf_share_cap25", capChk.checked ? "1" : "0"); } catch (e) {} }
+  if (refChk) { try { localStorage.setItem(qrMeta.qrKey, refChk.checked ? "1" : "0"); } catch (e) {} }
+  if (capChk) { try { localStorage.setItem(qrMeta.capKey, capChk.checked ? "1" : "0"); } catch (e) {} }
 }
 function closeSigShareModal() {
   _saveSigSharePrefs();
@@ -3719,14 +4201,21 @@ function _ensureSigShareBlob() {
   sigShareBlob = _dataUrlToBlobSync(sigShareDataUrl);
   return sigShareBlob;
 }
+function _ensurePageFileSync(pg) {
+  if (!pg) return null;
+  if (!pg.blob && pg.dataUrl) pg.blob = _dataUrlToBlobSync(pg.dataUrl);
+  if (!pg.blob) return null;
+  return new File([pg.blob], pg.fileName, { type: "image/png" });
+}
 async function copySigShareCaption(silent = false) {
-  const refCode = _getShareRefCode();
-  const cap = _getShareRefCaption(refCode);
-  if (!cap) { if (!silent) toastMsg("No referral link available."); return false; }
+  const qrMeta = _getSharePortalMeta();
+  const cap = qrMeta?.cap || "";
+  if (!cap) { if (!silent) toastMsg("No link available."); return false; }
+  const okTxt = qrMeta.isRef ? "📋 Referral link caption copied! WhatsApp-এ Paste করুন।" : "📋 Portal link caption copied! WhatsApp-এ Paste করুন।";
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(cap);
-      if (!silent) toastMsg("📋 Referral link caption copied! WhatsApp-এ Paste করুন।");
+      if (!silent) toastMsg(okTxt);
       return true;
     }
   } catch (e) {}
@@ -3734,21 +4223,37 @@ async function copySigShareCaption(silent = false) {
     const ta = document.createElement("textarea");
     ta.value = cap; ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
-    if (!silent) toastMsg("📋 Referral link caption copied! WhatsApp-এ Paste করুন।");
+    if (!silent) toastMsg(okTxt);
     return true;
   } catch (e) {
     if (!silent) toastMsg("Could not copy link.");
     return false;
   }
 }
-function downloadSigCardImage() {
-  if (!sigShareDataUrl) return;
+function _triggerDataUrlDownload(dUrl, fileName) {
   const a = document.createElement("a");
-  a.download = sigShareFileName;
-  a.href = sigShareDataUrl;
+  a.download = fileName;
+  a.href = dUrl;
   document.body.appendChild(a);
   a.click();
-  setTimeout(() => a.remove(), 200);
+  setTimeout(() => a.remove(), 220);
+}
+function downloadSigCurrentPageOnly() {
+  const curPg = sigSharePages[sigShareCurPage];
+  if (!curPg?.dataUrl) return;
+  _triggerDataUrlDownload(curPg.dataUrl, curPg.fileName);
+  toastMsg(`💾 Saved ${curPg.fileName}`);
+}
+function downloadSigCardImage() {
+  if (sigSharePages.length > 1) {
+    sigSharePages.forEach((pg, i) => {
+      setTimeout(() => _triggerDataUrlDownload(pg.dataUrl, pg.fileName), i * 350);
+    });
+    toastMsg(`💾 Downloading ${sigSharePages.length} PNG cards (Chrome ask করলে Allow multiple downloads দিন — অথবা 💾 Page বাটন চাপুন)।`, 5400);
+    return;
+  }
+  if (!sigShareDataUrl) return;
+  _triggerDataUrlDownload(sigShareDataUrl, sigShareFileName);
   toastMsg(`💾 Saved ${sigShareFileName}`);
 }
 async function copySigCardImage(silent = false) {
@@ -3760,11 +4265,57 @@ async function copySigCardImage(silent = false) {
     const blob = _ensureSigShareBlob();
     if (!blob) return false;
     await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-    if (!silent) toastMsg("📋 Image copied! Paste (Ctrl+V) in WhatsApp.");
+    if (!silent) toastMsg(`📋 Page ${sigShareCurPage + 1} copied! Paste (Ctrl+V) in WhatsApp.`);
     return true;
   } catch (e) {
     if (!silent) toastMsg("Could not copy image — use Download PNG.");
     return false;
+  }
+}
+async function _doShareFilesArray(files, labelTxt) {
+  const qrMeta = _getSharePortalMeta();
+  const wantCap = Boolean(qrMeta && _canSendCapWithShare());
+  const capTxt = wantCap ? qrMeta.cap : "";
+  const capLbl = qrMeta.isRef ? "Referral Link" : "Portal Link";
+  if (navigator.share && navigator.canShare) {
+    const payloadFull = wantCap ? { files, text: capTxt } : { files };
+    if (navigator.canShare(payloadFull)) {
+      try {
+        await navigator.share(payloadFull);
+        toastMsg(wantCap ? `📤 Shared ${labelTxt} + ${capLbl}!` : `📤 Shared ${labelTxt}!`);
+        return true;
+      } catch (err) {
+        if (err && err.name === "AbortError") return true;
+      }
+    } else if (wantCap && navigator.canShare({ files })) {
+      try {
+        await navigator.share({ files });
+        const capOk = await copySigShareCaption(true);
+        toastMsg(capOk ? `📤 ${labelTxt} shared! Link caption copied — চ্যাটে Paste করুন।` : `📤 ${labelTxt} shared! Copy Link চেপে লিংক পাঠান।`, 5200);
+        return true;
+      } catch (err) {
+        if (err && err.name === "AbortError") return true;
+      }
+    }
+  }
+  return false;
+}
+async function shareSigCurrentPageOnly() {
+  if (sigShareBusy) return;
+  sigShareBusy = true;
+  try {
+    _saveSigSharePrefs();
+    const curPg = sigSharePages[sigShareCurPage];
+    const f = _ensurePageFileSync(curPg);
+    if (!f) { toastMsg("Could not prepare page image."); return; }
+    const ok = await _doShareFilesArray([f], `Page ${sigShareCurPage + 1}/${sigSharePages.length}`);
+    if (!ok) {
+      await copySigCardImage(true);
+      _triggerDataUrlDownload(curPg.dataUrl, curPg.fileName);
+      toastMsg(`💾 Page ${sigShareCurPage + 1} Downloaded & Copied! WhatsApp-এ Attach বা Ctrl+V করুন।`, 4800);
+    }
+  } finally {
+    sigShareBusy = false;
   }
 }
 async function shareSigCardImage() {
@@ -3772,39 +4323,30 @@ async function shareSigCardImage() {
   sigShareBusy = true;
   try {
     _saveSigSharePrefs();
-    const blob = _ensureSigShareBlob();
-    if (!blob) { toastMsg("Could not prepare image."); return; }
-    const file = new File([blob], sigShareFileName, { type: "image/png" });
-    const refCode = _getShareRefCode();
-    const wantCap = Boolean(refCode && _canSendCapWithShare());
-    const capTxt = wantCap ? _getShareRefCaption(refCode) : "";
-    if (navigator.share && navigator.canShare) {
-      const payloadFull = wantCap ? { files: [file], text: capTxt } : { files: [file] };
-      if (navigator.canShare(payloadFull)) {
-        try {
-          await navigator.share(payloadFull);
-          toastMsg(wantCap ? "📤 Shared Image + Referral Link!" : "📤 Shared as Image!");
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
-      } else if (wantCap && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file] });
-          const capOk = await copySigShareCaption(true);
-          toastMsg(capOk ? "📤 Image shared! Link caption copied — চ্যাটে Paste করুন।" : "📤 Image shared! Copy Link চেপে রেফারেল লিংক পাঠান।", 5200);
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
+    const allFiles = sigSharePages.map(_ensurePageFileSync).filter(Boolean);
+    if (!allFiles.length) { toastMsg("Could not prepare images."); return; }
+    const label = allFiles.length > 1 ? `all ${allFiles.length} Cards` : "Image";
+    const ok = await _doShareFilesArray(allFiles, label);
+    if (ok) return;
+
+    if (allFiles.length > 1 && navigator.share && navigator.canShare && navigator.canShare({ files: [allFiles[sigShareCurPage] || allFiles[0]] })) {
+      const fCur = allFiles[sigShareCurPage] || allFiles[0];
+      const oneOk = await _doShareFilesArray([fCur], `Page ${sigShareCurPage + 1}/${allFiles.length}`);
+      if (oneOk) {
+        toastMsg(`এই ব্রাউজারে একবারে ১টি করে ছবি যায় — বাকিগুলো Next ▶ বা Page N দিয়ে পাঠান।`, 5500);
+        return;
       }
     }
+
     const copied = await copySigCardImage(true);
     downloadSigCardImage();
+    const wantCap = Boolean(_canSendCapWithShare());
     toastMsg(
-      copied
-        ? (wantCap ? "💾 Downloaded & Image Copied! WhatsApp-এ Ctrl+V করে Copy Link বাটন দিয়ে লিংক ক্যাপশন দিন।" : "💾 Downloaded & 📋 Copied! WhatsApp Web-এ Attach বা Ctrl+V করে ছবি পাঠান।")
-        : (wantCap ? "💾 PNG Downloaded! WhatsApp-এ ছবি অ্যাটাচ করে Copy Link বাটন দিয়ে লিংক দিন।" : "💾 PNG Downloaded! WhatsApp-এ Attach (ছবি) করে পাঠান।"),
+      allFiles.length > 1
+        ? `💾 সব ${allFiles.length}টি PNG ডাউনলোড হচ্ছে! WhatsApp-এ একসাথে সিলেক্ট করে পাঠান${wantCap ? " + Copy Link দিয়ে ক্যাপশন দিন" : ""}।`
+        : (copied
+            ? (wantCap ? "💾 Downloaded & Image Copied! WhatsApp-এ Ctrl+V করে Copy Link বাটন দিয়ে লিংক ক্যাপশন দিন।" : "💾 Downloaded & 📋 Copied! WhatsApp Web-এ Attach বা Ctrl+V করে ছবি পাঠান।")
+            : (wantCap ? "💾 PNG Downloaded! WhatsApp-এ ছবি অ্যাটাচ করে Copy Link বাটন দিয়ে লিংক দিন।" : "💾 PNG Downloaded! WhatsApp-এ Attach (ছবি) করে পাঠান।")),
       5800
     );
   } finally {
@@ -9691,7 +10233,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r15",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r17",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
