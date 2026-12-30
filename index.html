@@ -1862,7 +1862,7 @@
         <th onclick="setSort('act','Sector')">Sector</th><th onclick="setSort('act','Side')">Side</th>
         <th>Signal</th><th>5 EMA Entry</th><th onclick="setSort('act','Entry_Status')">Status</th><th>Live LTP</th>
         <th>Live Move</th><th onclick="setSort('act','Max_Move_Pts')">Max Move</th><th onclick="setSort('act','R_Factor')">RVOL 🔥</th><th onclick="setSort('act','ADX')">ADX</th>
-        <th>SL (BE)</th><th>TP 1</th><th>TP 2</th><th onclick="setSort('act','Strategy')">Strategy</th><th>Trade</th>
+        <th>SL (TSL)</th><th>TP 1</th><th>TP 2</th><th>TP 3</th><th onclick="setSort('act','Strategy')">Strategy</th><th>Trade</th>
       </tr></thead><tbody id="bAct"></tbody></table></div>
     </div>
   </section>
@@ -1887,7 +1887,7 @@
         <th onclick="setSort('swg','Sector')">Sector</th><th onclick="setSort('swg','Side')">Side</th>
         <th>Signal Close</th><th>5 EMA Entry</th><th onclick="setSort('swg','Entry_Time_IST')">Entry Date / Time</th><th onclick="setSort('swg','Entry_Status')">Status</th>
         <th>Live LTP</th><th>Live P&amp;L</th><th onclick="setSort('swg','Max_Move_Pts')">Max Move</th><th onclick="setSort('swg','R_Factor')">RVOL 🔥</th><th onclick="setSort('swg','ADX')">ADX</th>
-        <th>SL</th><th>TP 1</th><th>TP 2</th><th>Trade</th>
+        <th>SL (TSL)</th><th>TP 1</th><th>TP 2</th><th>TP 3</th><th>Trade</th>
       </tr></thead><tbody id="bSwg"></tbody></table></div>
     </div>
   </section>
@@ -2013,7 +2013,7 @@
       </div>
       <div class="g4" style="margin-bottom:10px">
         <div class="kpi"><div class="kl">Total Signals</div><div id="hTot" class="kv">0</div><div id="hTotSub" class="ks">Filtered count</div></div>
-        <div class="kpi"><div class="kl">TP / EMA10 Exits</div><div id="hTp" class="kv up">0</div><div id="hBeSub" class="ks" style="color:var(--muted)">BE Exits: 0</div></div>
+        <div class="kpi"><div class="kl">TP / TSL Exits</div><div id="hTp" class="kv up">0</div><div id="hBeSub" class="ks" style="color:var(--muted)">BE Exits: 0</div></div>
         <div class="kpi"><div class="kl">SL Hits</div><div id="hSl" class="kv dn">0</div><div id="hOpenSub" class="ks" style="color:var(--muted)">Open/Wait: 0</div></div>
         <div class="kpi"><div class="kl">Win Rate</div><div id="hWr" class="kv" style="color:var(--cyan)">0%</div><div id="hWrSub" class="ks">Decided: 0</div></div>
       </div>
@@ -2045,7 +2045,7 @@
       <div id="histStratBreakdown" class="row" style="margin-bottom:10px;gap:6px"></div>
       <div class="tw"><table><thead><tr>
         <th>Date</th><th>Time</th><th>TF</th><th>Type</th><th>Symbol</th><th>Side</th><th>Grade</th><th>Sector</th>
-        <th>My Tag</th><th>Entry</th><th>SL (Init)</th><th>TP 1</th><th>TP 2</th><th>Status</th><th>Max Move</th><th>EOD P&amp;L</th><th>RVOL</th><th>Strategy</th><th>Trade</th>
+        <th>My Tag</th><th>Entry</th><th>SL (TSL)</th><th>TP 1</th><th>TP 2</th><th>TP 3</th><th>Status</th><th>Max Move</th><th>EOD P&amp;L</th><th>RVOL</th><th>Strategy</th><th>Trade</th>
       </tr></thead><tbody id="histBody"></tbody></table></div>
     </div>
   </section>
@@ -2386,7 +2386,7 @@
           <th>Signal</th><th>5 EMA</th><th onclick="setSort('j','Entry_Status')">Status</th><th>Live LTP</th>
           <th>BE</th><th onclick="setSort('j','Max_Move_Pts')">Max Move</th><th onclick="setSort('j','EOD_PnL_Pts')">EOD P&amp;L</th>
           <th onclick="setSort('j','R_Factor')">RVOL</th><th onclick="setSort('j','ADX')">ADX</th>
-          <th>SL</th><th>TP1</th><th>TP2</th><th>Trade</th>
+          <th>SL (TSL)</th><th>TP1</th><th>TP2</th><th>TP3</th><th>Trade</th>
         </tr></thead><tbody id="jb"></tbody></table></div>
       </div>
     </div>
@@ -2798,7 +2798,7 @@ function calcPnlAnalytics(rows) {
     const tm = typeMap[t] || (typeMap[t] = { tot: 0, tp: 0, sl: 0, netPts: 0, netR: 0, pnlCnt: 0, rCnt: 0 });
     tm.tot++;
     const st = String(r.Entry_Status || "").toUpperCase();
-    if (st.includes("TP") || st === "EMA10 EXIT") tm.tp++;
+    if (isWinStatus(st)) tm.tp++;
     else if (st === "SL HIT") tm.sl++;
 
     const rawPnl = r.EOD_PnL_Pts;
@@ -3052,14 +3052,20 @@ function openBrokerFromCalc() {
   openBroker(cSym.value, cSide.value, cEntry.value, cSl.value, cTp1.value);
 }
 
-// --- LIVE TRADE PROGRESS BAR (SL ---●--- TP1 --- TP2) — STATUS-LOCKED FOR CLOSED/TP TRADES ---
-function tradeProgBar(side, ep, sl, tp1, tp2, ltp, status) {
+// --- LIVE TRADE PROGRESS BAR (SL --- E --- TP1 --- TP2 --- TP3) — DYNAMIC TRAILING SL ---
+function calcTp3Val(tp1, tp2) {
+  const t1 = Number(tp1), t2 = Number(tp2);
+  if (t1 > 0 && t2 > 0 && !isNaN(t1) && !isNaN(t2) && t1 !== t2) return +(t2 + (t2 - t1)).toFixed(2);
+  return 0;
+}
+function tradeProgBar(side, ep, sl, tp1, tp2, ltp, status, tp3 = "", tradeOpen = "", maxMove = 0, curSl = "") {
   const st = String(status || "").toUpperCase();
   const isBuy = String(side || "BUY").toUpperCase() === "BUY";
   const e = Number(ep), t1 = Number(tp1), t2 = Number(tp2), cur = Number(ltp);
+  const t3 = Number(tp3) > 0 ? Number(tp3) : calcTp3Val(t1, t2);
+  const isOpen = String(tradeOpen || "").toLowerCase() !== "no" && !["SL HIT","BE EXIT","EMA10 EXIT","TSL EXIT","EOD CLOSED","EXPIRED"].includes(st);
   let s = Number(sl);
   if (!e || isNaN(e)) return "";
-  // Reconstruct true Initial SL if a trailed SL (past Entry) was passed from legacy data
   const slWrongSide = !s || isNaN(s) || (isBuy ? s >= e : s <= e);
   if (slWrongSide) {
     const estRisk = (t1 && t2 && !isNaN(t1) && !isNaN(t2) && Math.abs(t2 - t1) > 0)
@@ -3068,7 +3074,12 @@ function tradeProgBar(side, ep, sl, tp1, tp2, ltp, status) {
     if (estRisk > 0) s = isBuy ? (e - estRisk) : (e + estRisk);
     else if (!s || isNaN(s)) return "";
   }
-  const hi = (t2 && !isNaN(t2)) ? t2 : ((t1 && !isNaN(t1)) ? t1 : (isBuy ? e + Math.abs(e - s) * 2 : e - Math.abs(e - s) * 2));
+  const tpMatch = st.match(/^TP\s+(\d+)/);
+  const tpNum = tpMatch ? Number(tpMatch[1]) : 0;
+  const mvVal = Math.max(0, Number(maxMove) || 0);
+  const pastTp2 = (t2 > 0 && ((isOpen && cur > 0 && (isBuy ? cur >= t2 : cur <= t2)) || (mvVal > 0 && mvVal >= Math.abs(t2 - e)) || tpNum >= 2));
+  const useTp3 = Boolean(t3 > 0 && pastTp2);
+  const hi = useTp3 ? t3 : ((t2 && !isNaN(t2)) ? t2 : ((t1 && !isNaN(t1)) ? t1 : (isBuy ? e + Math.abs(e - s) * 2 : e - Math.abs(e - s) * 2)));
   const span = Math.abs(hi - s);
   if (span <= 0) return "";
   const pctOf = val => {
@@ -3077,19 +3088,20 @@ function tradeProgBar(side, ep, sl, tp1, tp2, ltp, status) {
   };
   const ePct = pctOf(e);
   const t1Pct = (t1 && !isNaN(t1)) ? pctOf(t1) : 66;
+  const t2Pct = (t2 && !isNaN(t2)) ? pctOf(t2) : 100;
+  const trailNum = Number(curSl);
   const hasCur = !isNaN(cur) && cur > 0;
   let cPct = hasCur ? pctOf(cur) : ePct;
   let fillCls = (hasCur && (isBuy ? cur >= e : cur <= e)) ? "g" : "r";
   let dotCls = fillCls;
 
-  // Lock completed / target-hit / wait statuses so post-exit price reversals never show false SL
-  if (st === "TP 2 HIT") {
-    cPct = 100; fillCls = "g"; dotCls = "g";
-  } else if (st === "TP 1 HIT") {
-    cPct = Math.max(t1Pct, cPct); fillCls = "g"; dotCls = "g";
-  } else if (st === "EMA10 EXIT") {
-    const exitPct = (sl && !isNaN(Number(sl)) && (isBuy ? Number(sl) > e : Number(sl) < e)) ? pctOf(Number(sl)) : Math.max(ePct + 12, (ePct + t1Pct) / 2);
-    cPct = Math.max(ePct + 8, Math.min(100, exitPct)); fillCls = "g"; dotCls = "g";
+  if (!isOpen && (tpNum >= 1 || st === "EMA10 EXIT" || st === "TSL EXIT")) {
+    const exRef = (!isNaN(trailNum) && (isBuy ? trailNum > e : trailNum < e)) ? trailNum : (tpNum >= 3 ? t3 : (tpNum === 2 ? t2 : t1));
+    cPct = Math.max(ePct + 4, pctOf(exRef)); fillCls = "g"; dotCls = "g";
+  } else if (isOpen && tpNum >= 1) {
+    const floorRef = (!isNaN(trailNum) && (isBuy ? trailNum >= e : trailNum <= e)) ? trailNum : e;
+    cPct = hasCur ? Math.max(pctOf(floorRef), pctOf(cur)) : (tpNum >= 3 ? 100 : (tpNum === 2 ? t2Pct : t1Pct));
+    fillCls = "g"; dotCls = "g";
   } else if (st === "BE EXIT") {
     cPct = ePct; fillCls = "g"; dotCls = "y";
   } else if (st === "SL HIT") {
@@ -3098,15 +3110,21 @@ function tradeProgBar(side, ep, sl, tp1, tp2, ltp, status) {
     cPct = ePct; fillCls = "g"; dotCls = "y";
   }
 
+  const tslTick = (!isNaN(trailNum) && (isBuy ? trailNum > s && trailNum > e : trailNum < s && trailNum < e))
+    ? `<div class="tp-tick" style="left:${pctOf(trailNum).toFixed(1)}%;background:#00f0ff;width:2.5px" title="Trailing SL ${trailNum}"></div>`
+    : "";
   const fillLeft = Math.min(ePct, cPct), fillWidth = Math.abs(cPct - ePct);
-  return `<div class="tp-wrap" title="Status: ${st || "LIVE"} | SL ${s.toFixed(2)} → Entry ${e} → TP1 ${t1 || "—"} → TP2 ${t2 || "—"} | Live ${hasCur ? cur : "—"}">
+  const lblHtml = useTp3 ? `<span>SL</span><span>E</span><span>TP1</span><span>TP2</span><span>TP3</span>` : `<span>SL</span><span>E</span><span>TP1</span><span>TP2</span>`;
+  return `<div class="tp-wrap" title="Status: ${st || "LIVE"}${isOpen ? " (TSL Open)" : " (Closed)"} | Init SL ${s.toFixed(2)}${!isNaN(trailNum) && trailNum !== s ? ` | Trail SL ${trailNum}` : ""} → E ${e} → TP1 ${t1 || "—"} → TP2 ${t2 || "—"}${t3 ? ` → TP3 ${t3}` : ""} | Live ${hasCur ? cur : "—"}">
     <div class="tp-track">
       <div class="tp-fill ${fillCls}" style="left:${fillLeft.toFixed(1)}%;width:${fillWidth > 0 ? Math.max(2, fillWidth).toFixed(1) : "0"}%"></div>
       <div class="tp-tick" style="left:${ePct.toFixed(1)}%" title="Entry"></div>
       <div class="tp-tick tp1" style="left:${t1Pct.toFixed(1)}%" title="TP1"></div>
+      ${useTp3 ? `<div class="tp-tick tp1" style="left:${t2Pct.toFixed(1)}%;background:#a855f7" title="TP2"></div>` : ""}
+      ${tslTick}
       <div class="tp-dot ${dotCls}" style="left:${cPct.toFixed(1)}%"></div>
     </div>
-    <div class="tp-lbls"><span>SL</span><span>E</span><span>TP1</span><span>TP2</span></div>
+    <div class="tp-lbls">${lblHtml}</div>
   </div>`;
 }
 
@@ -4424,7 +4442,7 @@ function exportPerfCardPng(src) {
   let tp = 0, sl = 0;
   rows.forEach(r => {
     const st = String(r.Entry_Status || "").toUpperCase();
-    if (st.includes("TP") || st === "EMA10 EXIT") tp++;
+    if (isWinStatus(st)) tp++;
     else if (st === "SL HIT") sl++;
   });
   const dec = tp + sl, wr = dec ? ((tp / dec) * 100).toFixed(1) : "0.0";
@@ -4621,7 +4639,7 @@ function renderTimeMatrix(containerId, rows, showR = true) {
     if (!map[b]) continue;
     map[b].tot++;
     const st = String(r.Entry_Status || "").toUpperCase();
-    if (st.includes("TP") || st === "EMA10 EXIT") map[b].tp++;
+    if (isWinStatus(st)) map[b].tp++;
     else if (st === "SL HIT") map[b].sl++;
     const pnl = r.EOD_PnL_Pts !== "" && r.EOD_PnL_Pts != null ? Number(r.EOD_PnL_Pts) : NaN;
     const ep = Number(r.Entry_Price_5EMA || r.Signal_Price || 0), slB = Number(r.Initial_SL || r.SL || 0);
@@ -4724,7 +4742,7 @@ function sharePerfText(src, platform) {
   }
   if (!rows.length) { toastMsg("No trades in current view to share."); return; }
   let tp = 0, sl = 0;
-  rows.forEach(r => { const st = String(r.Entry_Status || "").toUpperCase(); if (st.includes("TP") || st === "EMA10 EXIT") tp++; else if (st === "SL HIT") sl++; });
+  rows.forEach(r => { const st = String(r.Entry_Status || "").toUpperCase(); if (isWinStatus(st)) tp++; else if (st === "SL HIT") sl++; });
   const dec = tp + sl, wr = dec ? ((tp / dec) * 100).toFixed(1) : "0.0";
   const a = calcPnlAnalytics(rows);
   const txt = `📊 *${label}*\n✅ Win Rate: *${wr}%* (${tp}W / ${sl}L)\n📐 Net R: *${a.netR >= 0 ? "+" : ""}${a.netR.toFixed(2)}R* | PF: *${a.rCount ? (a.pf >= 9.99 ? "MAX" : a.pf.toFixed(2)) : "—"}*\n🎯 Net Points: *${a.netPts >= 0 ? "+" : ""}${a.netPts.toFixed(1)} pts* (${rows.length} signals)\n_Paper Analytics • MoneyFlow Pro v24.19_`;
@@ -5006,7 +5024,7 @@ function renderHistory() {
   let tp = 0, sl = 0, be = 0, openC = 0;
   rows.forEach(r => {
     const st = String(r.Entry_Status || "").toUpperCase();
-    if (st.includes("TP") || st === "EMA10 EXIT") tp++;
+    if (isWinStatus(st)) tp++;
     else if (st === "SL HIT") sl++;
     else if (st === "BE EXIT") be++;
     else openC++;
@@ -5077,7 +5095,7 @@ function renderHistory() {
       const o = sMap[sn] || (sMap[sn] = { tot: 0, tp: 0, sl: 0 });
       o.tot++;
       const st = String(r.Entry_Status || "").toUpperCase();
-      if (st.includes("TP") || st === "EMA10 EXIT") o.tp++;
+      if (isWinStatus(st)) o.tp++;
       else if (st === "SL HIT") o.sl++;
     });
     stratEl.innerHTML = Object.entries(sMap).map(([sn, o]) => {
@@ -5103,16 +5121,16 @@ function renderHistory() {
       <td>${gradeTag(r.Setup_Grade, r.Setup_Score)}</td><td>${escHtml(r.Sector || "—")}</td>
       <td><span class="act-btns"><button class="tag tag-btn ${ur.taken ? "ga" : "gc"}" onclick="toggleUserTaken('${safeJsArg(r.Signal_ID)}')">${ur.taken ? "✓ Taken" : "Paper"}</button><button class="note-btn ${ur.note ? "has" : ""}" onclick="editUserTradeNote('${safeJsArg(r.Signal_ID)}','${safeJsArg(r.Symbol)}')" title="${escHtml(ur.note || "Add personal trade note")}">📝</button></span></td>
       <td><b>${escHtml(cEp || "—")}</b></td>
-      <td>${escHtml(r.SL || "—")}${r.Initial_SL && r.Initial_SL !== r.SL ? ` <span class="ts-col">(${escHtml(r.Initial_SL)})</span>` : ""}</td>
-      <td>${escHtml(r.TP1 || "—")}</td><td>${escHtml(r.TP2 || "—")}</td>
+      <td>${slTrailHtml(r, cEp)}</td>
+      <td>${escHtml(r.TP1 || "—")}</td><td>${escHtml(r.TP2 || "—")}</td><td>${escHtml(r.TP3 || calcTp3Val(r.TP1, r.TP2) || "—")}</td>
       <td>${stBadge(r.Entry_Status)}</td>
-      <td class="up">${r.Max_Move_Pts ? "+" + escHtml(r.Max_Move_Pts) : "—"}</td>
+      <td class="up" title="${escHtml(r.EOD_Max_Move_Pts ? "EOD Peak: +" + r.EOD_Max_Move_Pts : "")}">${r.Max_Move_Pts ? "+" + escHtml(r.Max_Move_Pts) : "—"}</td>
       <td class="${!pnlValid ? "" : pnl >= 0 ? "up" : "dn"}">${!pnlValid ? "—" : (pnl >= 0 ? "+" : "") + pnl}</td>
       <td class="rvhot">${r.R_Factor ? escHtml(r.R_Factor) + "x" : "—"}</td>
       <td><span class="tag tv">${escHtml(r.Strategy || "Active")}</span></td>
       <td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}','${r.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}')" title="Open in Broker">🚀</button></span></td>
     </tr>`;
-  }).join("") || `<tr><td colspan="19" style="text-align:center;color:var(--muted);padding:16px">No signal history matches selected filters.</td></tr>`;
+  }).join("") || `<tr><td colspan="20" style="text-align:center;color:var(--muted);padding:16px">No signal history matches selected filters.</td></tr>`;
 }
 
 const shortSec = s => String(s || "")
@@ -5283,10 +5301,34 @@ window.tvSym = tvSym;
 window.openTv = openTv;
 const gradeTag = (g, sc) => { const x = String(g||"").toUpperCase(); return !x ? "—" : x==="TV" ? `<span class="tag tv">TV LIVE</span>` : `<span class="tag ${x==="A+"?"ga":(x==="A"?"gb":"gc")}">${x} ${sc||""}</span>`; };
 const typeTag = t => { const u = String(t||"STOCK").toUpperCase(); return `<span class="tag ${u==="OPTION"?"tv":(u==="COMMODITY"?"mcx":(u==="INDEX"?"gb":(u==="FUTURE"?"run":"gc")))}">${u}</span>`; };
+const isWinStatus = st => { const u = String(st || "").toUpperCase(); return u.includes("TP") || u === "EMA10 EXIT" || u === "TSL EXIT"; };
+const isTradeClosedStatus = r => {
+  const u = String(r?.Entry_Status || "").toUpperCase();
+  return String(r?.Trade_Open || "").toLowerCase() === "no" || ["SL HIT","BE EXIT","EMA10 EXIT","TSL EXIT","EOD CLOSED","EXPIRED"].includes(u);
+};
+const liveMaxMoveInfo = (r, ep, liveP) => {
+  const isBuy = String(r?.Side || "BUY").toUpperCase() === "BUY";
+  const stored = Math.max(0, parseFloat(r?.Max_Move_Pts) || 0);
+  const eodPk = Math.max(stored, parseFloat(r?.EOD_Max_Move_Pts) || 0);
+  const isClosed = isTradeClosedStatus(r);
+  const liveFav = (!isClosed && Number(liveP) > 0 && Number(ep) > 0) ? Math.max(0, isBuy ? (Number(liveP) - Number(ep)) : (Number(ep) - Number(liveP))) : 0;
+  const best = Math.max(stored, liveFav);
+  const tip = eodPk > best ? `EOD Peak: +${eodPk.toFixed(2)} pts` : `Peak Move: +${Math.max(best, eodPk).toFixed(2)} pts`;
+  return { best, eodPk, tip };
+};
+const slTrailHtml = (r, ep) => {
+  const slV = Number(r?.SL), epV = Number(ep);
+  const isBuy = String(r?.Side || "BUY").toUpperCase() === "BUY";
+  const slLocked = slV > 0 && epV > 0 && (isBuy ? slV > epV : slV < epV);
+  const initV = r?.Initial_SL && String(r.Initial_SL) !== String(r.SL) ? ` <span class="ts-col">(${escHtml(r.Initial_SL)})</span>` : "";
+  const badge = slLocked ? ` <span class="tag ga" style="font-size:.58rem">TSL</span>` : (r?.Breakeven_SL === "Yes" ? ` <span class="tag gb" style="font-size:.58rem">BE</span>` : "");
+  return `${r?.SL || "—"}${badge}${initV}`;
+};
 const stBadge = s => {
   const u = String(s||"PENDING_5EMA").toUpperCase();
   if (u==="INDICATOR") return `<span class="tag tv">📡 LIVE</span>`;
   if (u.includes("TP")) return `<span class="tag tp">${u}</span>`;
+  if (u==="TSL EXIT") return `<span class="tag tp">TSL EXIT</span>`;
   if (u==="EMA10 EXIT") return `<span class="tag tp">EMA10 EXIT</span>`;
   if (u==="SL HIT") return `<span class="tag slx">SL HIT</span>`;
   if (u==="BE EXIT") return `<span class="tag gb">BE EXIT</span>`;
@@ -5381,7 +5423,7 @@ function trackSignalNotifications(sigs, ocMap) {
   const passAlertFilter = (s, st) => {
     if (isStealthHiddenRow(s)) return false;
     if (alertPrefs.grade === "TOP" && !["A+", "A", "TV"].includes(String(s.Setup_Grade || "").toUpperCase())) return false;
-    if (alertPrefs.status === "ENTERED" && !["ENTERED", "TP 1 HIT", "TP 2 HIT", "EMA10 EXIT", "INDICATOR"].includes(st)) return false;
+    if (alertPrefs.status === "ENTERED" && !(st.startsWith("TP ") || ["ENTERED", "EMA10 EXIT", "TSL EXIT", "INDICATOR"].includes(st))) return false;
     return true;
   };
   for (const s of (sigs || [])) {
@@ -5396,7 +5438,7 @@ function trackSignalNotifications(sigs, ocMap) {
       }
     } else if (seenSigStatus.get(uid) !== st) {
       seenSigStatus.set(uid, st);
-      if (["ENTERED","TP 1 HIT","TP 2 HIT","EMA10 EXIT"].includes(st) && passAlertFilter(s, st)) {
+      if ((st.startsWith("TP ") || ["ENTERED","EMA10 EXIT","TSL EXIT"].includes(st)) && passAlertFilter(s, st)) {
         newSigUntil.set(uid, now + 120000);
         fireBrowserNotif(`⚡ ${s.Symbol}: ${st}`, `Side: ${s.Side} | Entry: ${s.Entry_Price_5EMA} | SL: ${s.SL}`);
         freshMsgs.push(`${s.Symbol} ${st}.`);
@@ -6161,7 +6203,7 @@ function renderStratManager() {
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:.72rem">
         <label style="cursor:pointer"><input type="checkbox" ${s.use_filters?"checked":""} onchange="adminStrats['${k}'].use_filters=this.checked"/> Sector/RVOL Filter</label>
         <label style="cursor:pointer"><input type="checkbox" ${s.show_name_to_users?"checked":""} onchange="adminStrats['${k}'].show_name_to_users=this.checked"/> Show Name</label>
-        <label style="cursor:pointer"><input type="checkbox" ${s.ema10_exit_after_be?"checked":""} onchange="adminStrats['${k}'].ema10_exit_after_be=this.checked"/> 10EMA Exit after BE</label>
+        <label style="cursor:pointer"><input type="checkbox" ${s.ema10_exit_after_be?"checked":""} onchange="adminStrats['${k}'].ema10_exit_after_be=this.checked"/> 10EMA Trail after TP1</label>
       </div>
     </div>`;
   }).join("");
@@ -7317,7 +7359,7 @@ function renderActive() {
   const now = Date.now();
   let base = scopeBase.filter(x => (actTypeTab==="ALL"||String(x.Type).toUpperCase()===actTypeTab) && (!q||String(x.Symbol).toUpperCase().includes(q)||String(x.Sector).toUpperCase().includes(q)));
   if (actChips.topGrade) base=base.filter(x=>["A+","A","TV"].includes(String(x.Setup_Grade).toUpperCase()));
-  if (actChips.entered) base=base.filter(x=>["ENTERED","TP 1 HIT","TP 2 HIT","EMA10 EXIT","INDICATOR"].includes(String(x.Entry_Status).toUpperCase()));
+  if (actChips.entered) base=base.filter(x=>{ const u=String(x.Entry_Status).toUpperCase(); return u.startsWith("TP ") || ["ENTERED","EMA10 EXIT","TSL EXIT","INDICATOR"].includes(u); });
   if (actChips.last15) base=base.filter(x=>Number(x.Created_TS||x.ts||0) >= (now - 15 * 60000));
   if (actChips.itmOtm) base=base.filter(x=>String(x.Type||"").toUpperCase()==="OPTION");
   if (aiVis && actChips.aiPass) base=base.filter(x=>x.AI_Win_Prob!=null&&Number(x.AI_Win_Prob)>=Number(C.ai_min_win_prob??55));
@@ -7328,17 +7370,19 @@ function renderActive() {
     actCardsEl.innerHTML = list.map(s => {
       const lq = Q[s.Symbol], isBuy = s.Side === "BUY";
       const cEp = s.Entry_Price_5EMA || s.Signal_Price || s.LTP, cLtp = lq ? +lq.ltp : +s.LTP;
+      const tp3V = s.TP3 || calcTp3Val(s.TP1, s.TP2) || "";
+      const mvInf = liveMaxMoveInfo(s, cEp, cLtp);
       return `<div class="sig-card ${isBuy?"buy":"sell"}">
         <div class="sig-card-hd"><span>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')"><b>${escHtml(s.Symbol)}↗</b></span></span><span><button class="calc-btn" style="margin-right:3px" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${cEp||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')">🧮</button><button class="brk-btn" style="margin-right:4px" onclick="openBroker('${safeJsArg(s.Symbol)}')">🚀</button><span class="tag ${isBuy?"buy":"sell"}">${s.Side}</span> ${gradeTag(s.Setup_Grade,s.Setup_Score)}</span></div>
         <div class="sig-card-grid">
           <div><span>Entry</span><b>${s.Entry_Price_5EMA||"—"}</b></div>
-          <div><span>SL</span><b>${s.SL||"—"}</b></div>
-          <div><span>TP 1</span><b>${s.TP1||"—"}</b></div>
+          <div><span>SL (TSL)</span><b>${slTrailHtml(s, cEp)}</b></div>
+          <div><span>TP 1 / 2 / 3</span><b style="font-size:.66rem">${s.TP1||"—"} / ${s.TP2||"—"} / ${tp3V||"—"}</b></div>
           <div><span>Live LTP</span><b>${lq?`₹${(+lq.ltp).toFixed(2)}`:(s.LTP||"—")}</b></div>
+          <div><span>Max Move</span><b class="up" title="${escHtml(mvInf.tip)}">${mvInf.best>0?"+"+mvInf.best.toFixed(2):"—"}</b></div>
           <div><span>Status</span>${stBadge(s.Entry_Status)}</div>
-          <div><span>Time</span><b class="ts-col">${s.Timestamp_IST||"—"}</b></div>
         </div>
-        ${tradeProgBar(s.Side, cEp, s.Initial_SL||s.SL, s.TP1, s.TP2, cLtp, s.Entry_Status)}
+        ${tradeProgBar(s.Side, cEp, s.Initial_SL||s.SL, s.TP1, s.TP2, cLtp, s.Entry_Status, tp3V, s.Trade_Open, mvInf.best, s.SL)}
       </div>`;
     }).join("") || `<div style="text-align:center;color:var(--muted);padding:14px">No ${curMarket} strategy signals match filters.</div>`;
   }
@@ -7361,8 +7405,10 @@ function renderActive() {
     const lq=Q[s.Symbol], ep=+(s.Entry_Price_5EMA||s.Signal_Price||s.LTP);
     const aiCols = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.71rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note||"—")}</td>` : "";
     const liveP = lq ? +lq.ltp : +s.LTP;
-    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td class="ts-col">${s.Timestamp_IST||"—"}${isNew?`<span class="new-badge">NEW</span>`:""}</td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}</td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}${tradeProgBar(s.Side,ep,s.Initial_SL||s.SL,s.TP1,s.TP2,liveP,s.Entry_Status)}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${s.SL||"—"}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1||"—"}</td><td>${s.TP2||"—"}</td><td><span class="tag tv">${escHtml(s.Strategy||s.Source||"Active")}</span></td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
-  }).join("") || `<tr><td colspan="${aiVis?21:19}" style="text-align:center;padding:18px;color:var(--muted)">No ${curMarket} strategy signals match filters.</td></tr>`;
+    const tp3V = s.TP3 || calcTp3Val(s.TP1, s.TP2) || "";
+    const mvInf = liveMaxMoveInfo(s, ep, liveP);
+    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td class="ts-col">${s.Timestamp_IST||"—"}${isNew?`<span class="new-badge">NEW</span>`:""}</td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}</td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}${tradeProgBar(s.Side,ep,s.Initial_SL||s.SL,s.TP1,s.TP2,liveP,s.Entry_Status,tp3V,s.Trade_Open,mvInf.best,s.SL)}</td><td class="up" title="${escHtml(mvInf.tip)}">${mvInf.best>0?"+"+mvInf.best.toFixed(2):"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${s.TP1||"—"}</td><td>${s.TP2||"—"}</td><td>${tp3V||"—"}</td><td><span class="tag tv">${escHtml(s.Strategy||s.Source||"Active")}</span></td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
+  }).join("") || `<tr><td colspan="${aiVis?22:20}" style="text-align:center;padding:18px;color:var(--muted)">No ${curMarket} strategy signals match filters.</td></tr>`;
 }
 
 function renderSwing() {
@@ -7371,7 +7417,7 @@ function renderSwing() {
   const allSwg = getMarketSwingSignals();
   const q=(qSwg.value||"").toUpperCase(), sc=scSwg.value;
   let base = allSwg.filter(x => !q || String(x.Symbol).toUpperCase().includes(q));
-  if (sc==="entered") base=base.filter(x=>["ENTERED","TP 1 HIT","TP 2 HIT"].includes(String(x.Entry_Status).toUpperCase()));
+  if (sc==="entered") base=base.filter(x=>{ const u=String(x.Entry_Status).toUpperCase(); return u.startsWith("TP ") || ["ENTERED","TSL EXIT","EMA10 EXIT"].includes(u); });
   if (sc==="wait") base=base.filter(x=>String(x.Entry_Status).toUpperCase()==="WAIT 5 EMA");
   const list = sortArr(base,"swg");
   cSwg.textContent = mcSwg.textContent = wcSwg.textContent = `${allSwg.length}`;
@@ -7379,14 +7425,16 @@ function renderSwing() {
   bSwg.innerHTML = list.map(s => {
     const lq=Q[s.Symbol], ltp=lq?+lq.ltp:+s.LTP, ep=+s.Entry_Price_5EMA;
     const stU = String(s.Entry_Status||"").toUpperCase();
-    const isEntered = ["ENTERED","TP 1 HIT","TP 2 HIT","BE EXIT","SL HIT"].includes(stU);
+    const isEntered = stU.startsWith("TP ") || ["ENTERED","BE EXIT","TSL EXIT","EMA10 EXIT","SL HIT"].includes(stU);
+    const tp3V = s.TP3 || calcTp3Val(s.TP1, s.TP2) || "";
+    const mvInf = liveMaxMoveInfo(s, ep, ltp);
     const sigTimeTxt = s.Signal_Time_IST || (s.Timestamp_IST && !String(s.Timestamp_IST).includes("12:00 AM") ? s.Timestamp_IST : (s.Candle_Date || "—"));
     const entTimeHtml = isEntered
       ? `<td class="ts-col"><b style="color:var(--green)">${escHtml(s.Entry_Time_IST || s.Entry_Date || "Entered")}</b></td>`
       : (stU === "EXPIRED" ? `<td class="ts-col">Expired</td>` : `<td class="ts-col" style="color:var(--amber)">Waiting...</td>`);
     const aiCols = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.71rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note||"—")}</td>` : "";
-    return `<tr class="${isStealthHiddenRow(s)?"stealth-blk":""}"><td class="ts-col"><b>${escHtml(sigTimeTxt)}</b></td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','D')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${ep}</b></td>${entTimeHtml}<td>${stBadge(s.Entry_Status)}</td><td><b>${ltp?ltp.toFixed(2):"—"}</b></td><td>${isEntered?(mvHtml(ep,ltp,s.Side)+tradeProgBar(s.Side,ep,s.Initial_SL||s.SL,s.TP1,s.TP2,ltp,s.Entry_Status)):`<span class="ts-col">Wait ${ep}</span>`}</td><td class="up">${s.Max_Move_Pts?"+"+s.Max_Move_Pts:"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${s.SL}${s.Breakeven_SL==="Yes"?" (BE)":""}</td><td>${s.TP1}</td><td>${s.TP2}</td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
-  }).join("") || `<tr><td colspan="${aiVis?21:19}" style="text-align:center;padding:18px;color:var(--muted)">No 1D Swing signals yet.</td></tr>`;
+    return `<tr class="${isStealthHiddenRow(s)?"stealth-blk":""}"><td class="ts-col"><b>${escHtml(sigTimeTxt)}</b></td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','D')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${ep}</b></td>${entTimeHtml}<td>${stBadge(s.Entry_Status)}</td><td><b>${ltp?ltp.toFixed(2):"—"}</b></td><td>${isEntered?(mvHtml(ep,ltp,s.Side)+tradeProgBar(s.Side,ep,s.Initial_SL||s.SL,s.TP1,s.TP2,ltp,s.Entry_Status,tp3V,s.Trade_Open,mvInf.best,s.SL)):`<span class="ts-col">Wait ${ep}</span>`}</td><td class="up" title="${escHtml(mvInf.tip)}">${mvInf.best>0?"+"+mvInf.best.toFixed(2):"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${s.TP1}</td><td>${s.TP2}</td><td>${tp3V||"—"}</td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
+  }).join("") || `<tr><td colspan="${aiVis?22:20}" style="text-align:center;padding:18px;color:var(--muted)">No 1D Swing signals yet.</td></tr>`;
 }
 
 // --- ADMIN REVENUE, REQUESTS, USERS, TELEGRAM, AI & JOURNAL ---
@@ -7803,12 +7851,12 @@ function renderJ() {
   const sp = {};
   jb.innerHTML = rows.map(r => {
     const st = String(r.Entry_Status || ""), tg = r.Trade_Tag || "Paper", sid = String(r.Signal_ID || "").replace(/'/g, "\\'");
-    const isE = ["ENTERED","TP 1 HIT","TP 2 HIT","SL HIT","BE EXIT","EMA10 EXIT","EOD CLOSED"].includes(st);
+    const isE = st.toUpperCase().startsWith("TP ") || ["ENTERED","SL HIT","BE EXIT","TSL EXIT","EMA10 EXIT","EOD CLOSED"].includes(st.toUpperCase());
     const pnl = r.EOD_PnL_Pts !== "" && r.EOD_PnL_Pts != null ? Number(r.EOD_PnL_Pts) : null;
     const ep = r.Entry_Price_5EMA ? +r.Entry_Price_5EMA : +r.Signal_Price, rk = Math.abs(ep - +(r.Initial_SL || r.SL)), mv = parseFloat(r.Max_Move_Pts);
-    if (isE) ent++; if (st.includes("TP") || st === "EMA10 EXIT") tp++; if (st === "SL HIT") sl++;
+    if (isE) ent++; if (isWinStatus(st)) tp++; if (st === "SL HIT") sl++;
     if (isE && rk > 0 && !isNaN(mv)) { rrSum += mv / rk; rrN++; }
-    const sec = r.Sector || "Others"; sp[sec] = sp[sec] || { s:0,e:0,tp:0,sl:0,mvs:[] }; sp[sec].s++; if (isE) sp[sec].e++; if (st.includes("TP")||st==="EMA10 EXIT") sp[sec].tp++; if (st==="SL HIT") sp[sec].sl++; if (!isNaN(mv)) sp[sec].mvs.push(mv);
+    const sec = r.Sector || "Others"; sp[sec] = sp[sec] || { s:0,e:0,tp:0,sl:0,mvs:[] }; sp[sec].s++; if (isE) sp[sec].e++; if (isWinStatus(st)) sp[sec].tp++; if (st==="SL HIT") sp[sec].sl++; if (!isNaN(mv)) sp[sec].mvs.push(mv);
     const lq = Q[r.Symbol];
     const cEp = r.Entry_Price_5EMA || r.Signal_Price || "";
     const cSlv = r.Initial_SL || r.SL || "";
@@ -7821,13 +7869,13 @@ function renderJ() {
       <td>${r.Signal_Price}</td><td><b>${r.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(st)}</td>
       <td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:"—"}</td>
       <td>${r.Breakeven_SL==="Yes"?`<span class="tag gb">BE</span>`:"—"}</td>
-      <td class="up">${!isNaN(mv)?"+"+mv:"—"}</td>
+      <td class="up" title="${escHtml(r.EOD_Max_Move_Pts ? "EOD Peak: +" + r.EOD_Max_Move_Pts : "")}">${!isNaN(mv)?"+"+mv:"—"}</td>
       <td class="${pnl==null?"":pnl>=0?"up":"dn"}">${pnl==null?"—":(pnl>=0?"+":"")+pnl}</td>
       <td class="rvhot">${r.R_Factor?r.R_Factor+"x":"—"}</td><td>${r.ADX||"—"}</td>
-      <td>${r.SL}</td><td>${r.TP1}</td><td>${r.TP2}</td>
+      <td>${slTrailHtml(r, cEp)}</td><td>${r.TP1}</td><td>${r.TP2}</td><td>${r.TP3 || calcTp3Val(r.TP1, r.TP2) || "—"}</td>
       <td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}','${r.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}')" title="Open in Broker">🚀</button></span></td>
     </tr>`;
-  }).join("") || `<tr><td colspan="21" style="text-align:center;padding:16px;color:var(--muted)">No journal rows match filters.</td></tr>`;
+  }).join("") || `<tr><td colspan="22" style="text-align:center;padding:16px;color:var(--muted)">No journal rows match filters.</td></tr>`;
 
   const wrStr = (tp + sl) ? `${(tp / (tp + sl) * 100).toFixed(1)}%` : "0%";
   jt.textContent = rows.length; jtp.textContent = tp; jsl.textContent = sl; jw.textContent = wrStr; jf.textContent = rows.length ? `${(ent / rows.length * 100).toFixed(1)}%` : "0%"; jr.textContent = rrN ? `1:${(rrSum / rrN).toFixed(2)}` : "—";
@@ -7910,7 +7958,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r9",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r10",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
