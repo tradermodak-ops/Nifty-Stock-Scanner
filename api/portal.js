@@ -2522,17 +2522,6 @@ module.exports = async (req, res) => {
         if (!hasPerm(auth, "broadcast_notice")) return deny("Broadcast Notice permission required.");
         const cur = await loadConfig(true);
         const nType = ["INFO", "WARN", "ALERT"].includes(String(b.notice_type || "").toUpperCase()) ? String(b.notice_type).toUpperCase() : (cur.notice_type || "INFO");
-        const nseCloseSave = normHHMM(inc.nse_close, cur.nse_close);
-        const apCutSave = normHHMM(inc.apex_cutoff_ist, cur.apex_cutoff_ist || "12:00");
-        const apSqSave  = normHHMM(inc.apex_squareoff_ist, cur.apex_squareoff_ist || "15:15");
-        if (!(apCutSave < apSqSave && apSqSave <= nseCloseSave)) {
-          return res.status(400).json({ ok: false, error: `Invalid Apex Pulse times: Cutoff (${apCutSave}) must be before Square-Off (${apSqSave}) and <= NSE Close (${nseCloseSave}).` });
-        }
-        let apMinSave = clamp(inc.apex_min_candle_pct ?? cur.apex_min_candle_pct, 0.05, 1.0, 0.15);
-        let apMaxSave = clamp(inc.apex_max_candle_pct ?? cur.apex_max_candle_pct, 0.5, 5.0, 1.5);
-        if (apMinSave >= apMaxSave) {
-          return res.status(400).json({ ok: false, error: `Invalid Apex Pulse Candle Range: Min % (${apMinSave}) must be less than Max % (${apMaxSave}).` });
-        }
         const nextCfg = {
           ...cur,
           config_version: Date.now(),
@@ -2719,6 +2708,17 @@ module.exports = async (req, res) => {
         if (!isMaster) return deny("Only Master Admin can edit global config, UPI, plans or strategies.");
         const cur = await loadConfig(true), inc = b.config || {};
         const clamp = (v, min, max, fb) => { const n = Number(v); return isNaN(n) ? fb : +Math.min(max, Math.max(min, n)).toFixed(2); };
+        const nseCloseSave = normHHMM(inc.nse_close, cur.nse_close);
+        const apCutSave = normHHMM(inc.apex_cutoff_ist, cur.apex_cutoff_ist || "12:00");
+        const apSqSave  = normHHMM(inc.apex_squareoff_ist, cur.apex_squareoff_ist || "15:15");
+        if (!(apCutSave < apSqSave && apSqSave <= nseCloseSave)) {
+          return res.status(400).json({ ok: false, error: `Invalid Apex Pulse times: Cutoff (${apCutSave}) must be before Square-Off (${apSqSave}) and <= NSE Close (${nseCloseSave}).` });
+        }
+        const apMinSave = clamp(inc.apex_min_candle_pct ?? cur.apex_min_candle_pct, 0.05, 1.0, 0.15);
+        const apMaxSave = clamp(inc.apex_max_candle_pct ?? cur.apex_max_candle_pct, 0.5, 5.0, 1.5);
+        if (apMinSave >= apMaxSave) {
+          return res.status(400).json({ ok: false, error: `Invalid Apex Pulse Candle Range: Min % (${apMinSave}) must be less than Max % (${apMaxSave}).` });
+        }
         const nextCfg = {
           config_version: Date.now(),
           sentiment_mode: ["AUTO", "BULLISH", "BEARISH", "ALL"].includes(String(inc.sentiment_mode).toUpperCase()) ? String(inc.sentiment_mode).toUpperCase() : cur.sentiment_mode,
