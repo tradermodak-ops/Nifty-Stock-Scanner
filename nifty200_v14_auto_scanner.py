@@ -2295,6 +2295,15 @@ def compute_sector_and_stock_flows(eq_df_map, fno_symbols, avg_vol_20d, cfg, pre
     now_ms = int(now_ist().timestamp() * 1000)
     ts_short = fmt_ist_short()
 
+    same_day_prev = (prev_portal.get("date_iso", "") == today_iso)
+    rvol_first_seen = dict(prev_portal.get("rvol_first_seen") or {}) if same_day_prev else {}
+    movers3x_first_seen = dict(prev_portal.get("movers3x_first_seen") or {}) if same_day_prev else {}
+    prev_sf_ts = {}
+    if same_day_prev:
+        for _ps in (prev_portal.get("stock_flows") or []):
+            if isinstance(_ps, dict) and _ps.get("Symbol"):
+                prev_sf_ts[_ps["Symbol"]] = _ps.get("First_Seen_IST") or _ps.get("Timestamp_IST") or ts_short
+
     unmapped_others = sorted([s for s in fno_symbols if s not in STOCK_TO_SECTOR])
     stock_flows, rvol_lookup = [], {}
 
@@ -2339,6 +2348,12 @@ def compute_sector_and_stock_flows(eq_df_map, fno_symbols, avg_vol_20d, cfg, pre
         rvol = max(0.05, min(25.0, rvol))
         rvol_lookup[sym] = round(rvol, 2)
 
+        if rvol >= 1.5 and sym not in rvol_first_seen:
+            rvol_first_seen[sym] = ts_short
+        if rvol >= 3.0 and sym not in movers3x_first_seen:
+            movers3x_first_seen[sym] = ts_short
+        locked_ts = rvol_first_seen.get(sym) or prev_sf_ts.get(sym) or ts_short
+
         sec = STOCK_TO_SECTOR.get(sym, "Others")
         stock_flows.append({
             "Symbol": sym,
@@ -2355,11 +2370,17 @@ def compute_sector_and_stock_flows(eq_df_map, fno_symbols, avg_vol_20d, cfg, pre
             "Turnover_Cr": round(turnover_cr, 2),
             "Net_Flow_Cr": round(net_flow_cr, 2),
             "Volume": int(round(vol_sum)),
-            "Timestamp_IST": ts_short,
+            "First_Seen_IST": locked_ts,
+            "First_Seen_3x_IST": movers3x_first_seen.get(sym, ""),
+            "Timestamp_IST": locked_ts,
         })
 
     stock_flows.sort(key=lambda x: x["Turnover_Cr"], reverse=True)
     top_rvol_movers = sorted(stock_flows, key=lambda x: x["RVOL"], reverse=True)[:10]
+    for _tm in top_rvol_movers:
+        _sym_t = _tm["Symbol"]
+        if _sym_t not in rvol_first_seen:
+            rvol_first_seen[_sym_t] = _tm["First_Seen_IST"]
 
     sec_buckets = {}
     for st in stock_flows:
@@ -2441,7 +2462,7 @@ def compute_sector_and_stock_flows(eq_df_map, fno_symbols, avg_vol_20d, cfg, pre
     elif not mf_hist:
         mf_hist = [{"time": min(cur_hhmm, max_hhmm_mf) if cur_hhmm >= nse_o_mf else nse_o_mf, "bull_pct": bull_pct}]
 
-    return sectors, stock_flows, top_rvol_movers, top_bull, top_bear, bull_pct, unmapped_others, rvol_lookup, mf_hist, sec_flow_hist
+    return sectors, stock_flows, top_rvol_movers, top_bull, top_bear, bull_pct, unmapped_others, rvol_lookup, mf_hist, sec_flow_hist, rvol_first_seen, movers3x_first_seen
 
 def fetch_index_chg_map(token, sec_idx_keys, oc_bias):
     """Single batched Upstox quote call for 5 Major Equity Indices + 14 Official NSE Sectoral Indices (% Chg vs Prev Close)."""
@@ -2622,8 +2643,23 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
     strats_cfg = cfg.get("strategies") or {}
 
     def queue_tg_if_needed(sig, row, is_new):
+        # Strictly send ONLY signals visible to portal users (Stealth AI + ADX/RVOL quality guard)
         if ai_on and stealth_mode and sig.get("AI_Stealth_Block") is True:
             return
+        _min_adx_tg = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+        _min_rv_tg  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+        if _min_adx_tg > 0 and sig.get("ADX") not in (None, ""):
+            try:
+                if float(sig["ADX"]) < _min_adx_tg:
+                    return
+            except Exception:
+                pass
+        if _min_rv_tg > 0 and str(sig.get("Type") or "").upper() == "STOCK" and sig.get("R_Factor") not in (None, ""):
+            try:
+                if float(sig["R_Factor"]) < _min_rv_tg:
+                    return
+            except Exception:
+                pass
         st = str(sig.get("Entry_Status") or "PENDING_5EMA").upper()
         prev_sent = str(row.get("Telegram_Sent") or "")
         if is_new:
@@ -2951,15 +2987,35 @@ def maybe_send_eod_summaries(journal_rows, sectors, bull_pct, cfg, prev_portal):
         be = sum(1 for r in rows_subset if str(r.get("Entry_Status", "")).upper() == "BE EXIT")
         ent = sum(1 for r in rows_subset if str(r.get("Entry_Status", "")).upper() in ("ENTERED", "TP 1 HIT", "TP 2 HIT", "SL HIT", "BE EXIT", "EMA10 EXIT", "EOD CLOSED"))
         wr = round((tp / (tp + sl)) * 100.0, 1) if (tp + sl) > 0 else 0.0
+        net_pts, net_r = 0.0, 0.0
+        for r in rows_subset:
+            try:
+                p_raw = r.get("EOD_PnL_Pts")
+                if p_raw not in (None, ""):
+                    pv = float(p_raw)
+                    net_pts += pv
+                    ep = float(r.get("Entry_Price_5EMA") or r.get("Signal_Price") or 0)
+                    slb = float(r.get("Initial_SL") or r.get("SL") or 0)
+                    rk = abs(ep - slb)
+                    if rk > 0:
+                        rv = pv / rk
+                        if -10.0 <= rv <= 50.0:
+                            net_r += rv
+            except Exception:
+                pass
         return (
             f"📊 *MoneyFlow v{VERSION} — {title}*\n"
-            f"📅 Date: `{today_lbl}`\n\n"
-            f"• Total Signals: *{len(rows_subset)}* | Entered: *{ent}*\n"
+            f"📅 Date: `{today_lbl}` _(Telegram Signals Only)_\n\n"
+            f"• TG Signals: *{len(rows_subset)}* | Entered: *{ent}*\n"
             f"• TP / EMA10 Exits: *{tp}* | SL Hits: *{sl}* | BE: *{be}*\n"
-            f"• Win Rate: *{wr}%*{extra_lines}"
+            f"• Win Rate: *{wr}%* | Net P&L: `{net_pts:+.1f} pts` (`{net_r:+.2f}R`){extra_lines}"
         )
 
-    t_rows = [r for r in journal_rows if r.get("Date_IST") == today_lbl]
+    # Strictly include ONLY signals actually sent to Telegram for EOD Win Rate & P&L
+    t_rows = [
+        r for r in journal_rows
+        if r.get("Date_IST") == today_lbl and str(r.get("Telegram_Sent") or "").strip().upper().startswith("SENT:")
+    ]
 
     if nse_sent != today_iso and "15:30" <= hhmm <= "16:45" and (hol_eod.get("special_override") or not hol_eod.get("is_holiday")):
         nse_rows = [r for r in t_rows if not _is_mcx_row(r)]
@@ -3280,7 +3336,7 @@ def main():
                     except Exception:
                         health["nse_eq_failed"] += 1
 
-        sectors, stock_flows, top_rvol_movers, top_bull, top_bear, bull_pct, unmapped_others, rvol_lookup, mf_hist, sec_flow_hist = (
+        sectors, stock_flows, top_rvol_movers, top_bull, top_bear, bull_pct, unmapped_others, rvol_lookup, mf_hist, sec_flow_hist, rvol_first_seen, movers3x_first_seen = (
             compute_sector_and_stock_flows(eq_df_map, fno_symbols, avg_vol_20d, cfg, prev_portal)
         )
         idx_chg_map = fetch_index_chg_map(token, sec_idx_keys, oc_bias)
@@ -3300,6 +3356,8 @@ def main():
         unmapped_others = prev_portal.get("unmapped_others") or []
         mf_hist = prev_portal.get("moneyflow_history") or []
         sec_flow_hist = prev_portal.get("sector_flow_history") or []
+        rvol_first_seen = prev_portal.get("rvol_first_seen") or {}
+        movers3x_first_seen = prev_portal.get("movers3x_first_seen") or {}
         bull_pct = float(mf_hist[-1]["bull_pct"]) if mf_hist else 50.0
         prev_s5 = prev_portal.get("signals_5m") or []
         nse_signals_5m = [s for s in prev_s5 if str(s.get("Option_Category") or "").upper() != "MCX" and "(MCX)" not in str(s.get("Symbol") or "").upper()]
@@ -3367,6 +3425,19 @@ def main():
     signals_1h = update_and_scan_daily_swing(swing_universe, token, cfg, run_new_scan=False)
 
     existing_j = load_journal_rows()
+    _prev_sig_ts = {}
+    for _ps in (prev_portal.get("signals_5m") or []):
+        if isinstance(_ps, dict) and _ps.get("Signal_ID"):
+            _prev_sig_ts[_ps["Signal_ID"]] = _ps.get("First_Seen_IST") or _ps.get("Timestamp_IST")
+    for _jr in existing_j:
+        if _jr.get("Signal_ID") and _jr.get("Signal_ID") not in _prev_sig_ts and _jr.get("Candle_Time_IST"):
+            _prev_sig_ts[_jr["Signal_ID"]] = _jr.get("Candle_Time_IST")
+    for _s in signals_5m:
+        _sid = _s.get("Signal_ID")
+        _lk = _prev_sig_ts.get(_sid) or _s.get("Timestamp_IST") or _s.get("Candle_IST")
+        if _lk:
+            _s["First_Seen_IST"] = _lk
+            _s["Timestamp_IST"] = _lk
     build_ai_brain_and_score_signals(existing_j, signals_5m, signals_1h, cfg)
     journal_rows, tg_alerts = sync_trade_journal(existing_j, signals_5m, signals_1h, cfg)
     ai_brain = build_ai_brain_and_score_signals(journal_rows, [], [], cfg)
@@ -3385,6 +3456,7 @@ def main():
         "top_bullish_sectors": top_bull, "top_bearish_sectors": top_bear,
         "moneyflow_history": mf_hist, "sector_flow_history": sec_flow_hist,
         "stock_flows": stock_flows, "top_rvol_movers": top_rvol_movers,
+        "rvol_first_seen": rvol_first_seen, "movers3x_first_seen": movers3x_first_seen,
         "unmapped_others": unmapped_others, "signals_5m": signals_5m, "signals_1h": signals_1h,
         "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "sector_index_map": sector_index_map, "holiday_info": hol_info,
         "mcx_ticker_symbols": [d for d, _ in MCX_TARGETS], "mcx_history": mcx_history,
