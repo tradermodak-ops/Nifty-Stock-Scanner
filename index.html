@@ -930,6 +930,24 @@
     body.light-theme .donut-panel,body.light-theme .idx-m-donut-wrap{background:#f8fafc!important;border-color:#cbd5e1!important}
     body.light-theme .donut-drv-row{background:#ffffff!important;border-color:#e2e8f0!important}
     @media(max-width:880px){.donut-layout{grid-template-columns:1fr}}
+
+    /* ==================== FLOATING BACK-TO-TOP BUTTON WITH SCROLL PROGRESS RING ==================== */
+    .btt-btn{position:fixed;right:22px;bottom:24px;z-index:965;width:44px;height:44px;border-radius:50%;border:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:linear-gradient(155deg,rgba(10,20,42,.95),rgba(3,7,18,.97));color:#00f0ff;box-shadow:0 6px 20px rgba(0,0,0,.65),0 0 18px rgba(0,240,255,.32);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transform:translateY(14px) scale(.88);transition:opacity .24s ease,transform .24s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,color .2s ease}
+    .btt-btn.show{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
+    .btt-btn:hover{color:#00ff9d;transform:translateY(-3px) scale(1.06);box-shadow:0 10px 24px rgba(0,0,0,.75),0 0 24px rgba(0,255,157,.45)}
+    .btt-btn:active{transform:translateY(0) scale(.95)}
+    .btt-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}
+    .btt-track{fill:none;stroke:rgba(0,240,255,.22);stroke-width:2.8}
+    .btt-prog{fill:none;stroke:url(#bttGrad);stroke-width:2.8;stroke-linecap:round;transition:stroke-dashoffset .1s linear}
+    .btt-ico{position:relative;z-index:2;width:18px;height:18px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    body.pro-dark .btt-btn{background:#111827!important;color:#38bdf8;box-shadow:0 4px 14px rgba(0,0,0,.55)!important;backdrop-filter:none!important}
+    body.pro-dark .btt-track{stroke:#263246}
+    body.pro-dark .btt-prog{stroke:#38bdf8}
+    body.light-theme .btt-btn{background:#ffffff!important;color:#0284c7;box-shadow:0 4px 16px rgba(15,23,42,.18)!important;backdrop-filter:none!important}
+    body.light-theme .btt-btn:hover{color:#059669;box-shadow:0 6px 20px rgba(2,132,199,.25)!important}
+    body.light-theme .btt-track{stroke:#cbd5e1}
+    body.light-theme .btt-prog{stroke:#0284c7}
+    @media(max-width:880px){.btt-btn{right:14px;bottom:78px;width:42px;height:42px}}
   </style>
 </head>
 <body>
@@ -2404,6 +2422,14 @@
   <footer class="foot">MoneyFlow Pro v24.19 — Created by R.Modak, Chandrakona Town • <span class="sl" onclick="openSupportModal()">🆘 Support / Report Bug</span></footer>
 </div>
 <div id="toast" class="toast"></div>
+<button id="backToTopBtn" class="btt-btn" type="button" onclick="scrollToTopSmooth()" title="Back to Top" aria-label="Back to Top">
+  <svg class="btt-ring" viewBox="0 0 44 44" aria-hidden="true">
+    <defs><linearGradient id="bttGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00f0ff"/><stop offset="100%" stop-color="#00ff9d"/></linearGradient></defs>
+    <circle class="btt-track" cx="22" cy="22" r="19"/>
+    <circle id="bttProgCircle" class="btt-prog" cx="22" cy="22" r="19" stroke-dasharray="119.38" stroke-dashoffset="119.38"/>
+  </svg>
+  <svg class="btt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+</button>
 <script>
 const CLIENT_VERSION = "24.19";
 const MAJOR_HM_INDICES = ["NIFTY 50", "BANK NIFTY", "FIN NIFTY", "MIDCAP NIFTY", "SENSEX"];
@@ -6359,6 +6385,7 @@ function renderMcxDashboard() {
     </div>`;
   }).join("");
   bind3DTilt();
+  updateBackToTop();
 }
 
 // --- MAIN RENDER (NSE ODOMETER + NEON-GLASS 3D BARS + BULLISH/BEARISH HEATMAP) ---
@@ -7883,7 +7910,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r8",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r9",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
@@ -7901,6 +7928,35 @@ setInterval(()=>{ if (sess?.token && curMarket && (C?.live_5s_default !== false)
 setInterval(()=>{ if (sess?.token && curMarket && !document.hidden && isMarketOpenNow(curMarket)) pollLiveOi(false); }, 15000);
 setInterval(()=>{ if (sess?.token) loadData(false); }, 60000);
 setInterval(()=>{ if (sess?.token && (sess.role==="user" || sess.role==="manager") && !document.hidden) sendUserHeartbeat("ping"); }, 180000);
+
+// ==================== FLOATING BACK-TO-TOP WITH SCROLL PROGRESS RING ====================
+let bttRaf = false;
+function updateBackToTop() {
+  const btn = document.getElementById("backToTopBtn");
+  if (!btn) return;
+  const appVis = window.appWrap && appWrap.style.display !== "none";
+  const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const show = Boolean(appVis && scrollY >= 260);
+  btn.classList.toggle("show", show);
+  const ring = document.getElementById("bttProgCircle");
+  if (ring) {
+    const circ = 119.38;
+    const pct = Math.max(0, Math.min(1, scrollY / maxScroll));
+    ring.style.strokeDashoffset = (circ * (1 - pct)).toFixed(2);
+  }
+}
+function scrollToTopSmooth() {
+  try { window.scrollTo({ top: 0, behavior: "smooth" }); }
+  catch (e) { window.scrollTo(0, 0); }
+}
+window.addEventListener("scroll", () => {
+  if (bttRaf) return;
+  bttRaf = true;
+  requestAnimationFrame(() => { bttRaf = false; updateBackToTop(); });
+}, { passive: true });
+window.addEventListener("resize", updateBackToTop, { passive: true });
+updateBackToTop();
 
 // ==================== CLIENT-SIDE SOURCE & RIGHT-CLICK PROTECTION ====================
 (function () {
