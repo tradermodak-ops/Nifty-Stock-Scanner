@@ -781,6 +781,10 @@
     .sig-share-opts{display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:.76rem;color:#cbd5e1;padding:7px 10px;border-radius:10px;background:rgba(2,6,23,.72);border:1px solid rgba(0,240,255,.22)}
     .sig-share-opts label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:700}
     .sig-share-tip{font-size:.69rem;color:var(--muted);margin-top:8px;line-height:1.45;text-align:center}
+    .sig-share-cap-box{display:none;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;padding:7px 10px;border-radius:10px;background:rgba(6,78,59,.28);border:1px solid rgba(0,255,157,.42);font-size:.69rem;color:#d1fae5;line-height:1.4}
+    .sig-share-cap-txt{flex:1;min-width:0;word-break:break-all;white-space:pre-line;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.66rem;color:#a7f3d0}
+    body.light-theme .sig-share-cap-box{background:#ecfdf5!important;border-color:#10b981!important;color:#065f46!important}
+    body.light-theme .sig-share-cap-txt{color:#047857!important}
     body.light-theme .img-btn{background:#dcfce7;color:#15803d;border-color:#22c55e}
     body.light-theme .sig-share-prev-wrap{background:#e2e8f0!important;border-color:#cbd5e1!important}
     body.light-theme .sig-share-opts{background:#f8fafc!important;border-color:#cbd5e1!important;color:#0f172a!important}
@@ -1044,17 +1048,22 @@
     </div>
     <div class="sig-share-opts">
       <label id="ssPnlOpt"><input id="ssShowPnl" type="checkbox" checked onchange="rebuildSigSharePreview()"/><span>Show P&amp;L / ₹</span></label>
-      <label id="ssRefOpt" style="display:none"><input id="ssShowRef" type="checkbox" onchange="rebuildSigSharePreview()"/><span>Add My Referral Code</span></label>
+      <label id="ssRefOpt" style="display:none"><input id="ssShowRef" type="checkbox" checked onchange="rebuildSigSharePreview()"/><span>Referral Code + QR</span></label>
+      <label id="ssCapOpt" style="display:none"><input id="ssShowCap" type="checkbox" checked onchange="rebuildSigSharePreview()"/><span>Link Caption</span></label>
     </div>
     <div class="sig-share-prev-wrap">
       <img id="sigShareImg" class="sig-share-img" alt="Signal Share Card Preview"/>
+    </div>
+    <div id="ssCapBox" class="sig-share-cap-box">
+      <div id="ssCapTxt" class="sig-share-cap-txt"></div>
+      <button type="button" class="btn btn-g" style="padding:6px 10px;font-size:.69rem;white-space:nowrap" onclick="copySigShareCaption()">📋 Copy Link</button>
     </div>
     <div class="row" style="justify-content:center;gap:8px">
       <button id="btnSigShareWa" class="btn btn-g" style="padding:9px 14px;font-size:.8rem" onclick="shareSigCardImage()">📤 Share Image (WhatsApp)</button>
       <button class="btn btn-b" style="padding:9px 12px;font-size:.78rem" onclick="downloadSigCardImage()">💾 Download PNG</button>
       <button class="ib" style="padding:9px 12px;font-size:.78rem" onclick="copySigCardImage()">📋 Copy Image</button>
     </div>
-    <div id="sigShareTip" class="sig-share-tip">মোবাইলে <b>Share Image</b> চাপলে সরাসরি ছবি হিসেবে WhatsApp শেয়ার শিট খুলবে (কোনো টেক্সট ছাড়াই)। ডেস্কটপে ছবিটি Auto-Download ও Copy হবে — WhatsApp Web-এ Attach বা <b>Ctrl+V</b> করুন।</div>
+    <div id="sigShareTip" class="sig-share-tip">ছবির ভেতরেই <b>QR Code + Referral Code</b> থাকবে (স্ক্যান করলেই Sign-Up-এ কোড অটো-ফিল হবে)। মোবাইলে <b>Share Image</b> চাপলে ছবি ও ক্লিকেবল লিংক ক্যাপশনসহ শেয়ার শিট খোলে; কোনো WhatsApp/ব্রাউজার ভার্সনে ক্যাপশন বাদ পড়লে <b>Copy Link</b> দিয়ে Paste করুন।</div>
   </div>
 </div>
 
@@ -2805,9 +2814,257 @@ function _canDrawPnlOnCard() {
   const chk = document.getElementById("ssShowPnl");
   return canShowUserPnl() && (!chk || chk.checked);
 }
+function _getShareRefOrigin() {
+  try {
+    if (location.origin && location.origin !== "null" && /^https?:\/\//i.test(location.origin)) return location.origin;
+  } catch (e) {}
+  return "https://moneyflowportal.vercel.app";
+}
+function _getShareRefLink(refCode) {
+  if (!refCode) return "";
+  return `${_getShareRefOrigin()}/?ref=${encodeURIComponent(refCode)}`;
+}
+function _getShareRefCaption(refCode) {
+  if (!refCode) return "";
+  const bonus = C?.referral_bonus_days || 5;
+  return `🎁 Join MoneyFlow Pro (+${bonus} Free Days) | Code: ${refCode}\n${_getShareRefLink(refCode)}`;
+}
 function _canDrawRefOnCard() {
   const chk = document.getElementById("ssShowRef");
   return Boolean(_getShareRefCode() && chk && chk.checked);
+}
+function _canSendCapWithShare() {
+  const chk = document.getElementById("ssShowCap");
+  return Boolean(_getShareRefCode() && chk && chk.checked);
+}
+
+// --- ZERO-DEPENDENCY PURE-JS QR CODE GENERATOR (ISO/IEC 18004 • BYTE • ECC-M • V1-V10) ---
+const _QR_GF_EXP = new Uint8Array(512), _QR_GF_LOG = new Uint8Array(256);
+(function _initQrGf() {
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    _QR_GF_EXP[i] = x;
+    _QR_GF_LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11D;
+  }
+  for (let i = 255; i < 512; i++) _QR_GF_EXP[i] = _QR_GF_EXP[i - 255];
+})();
+function _qrGfMul(a, b) { return (a === 0 || b === 0) ? 0 : _QR_GF_EXP[_QR_GF_LOG[a] + _QR_GF_LOG[b]]; }
+function _qrRsEncode(data, ecLen) {
+  let g = [1];
+  for (let i = 0; i < ecLen; i++) {
+    const ng = new Array(g.length + 1).fill(0), r = _QR_GF_EXP[i];
+    for (let j = 0; j < g.length; j++) { ng[j] ^= g[j]; ng[j + 1] ^= _qrGfMul(g[j], r); }
+    g = ng;
+  }
+  const rem = new Array(ecLen).fill(0);
+  for (let k = 0; k < data.length; k++) {
+    const f = data[k] ^ rem[0];
+    rem.shift(); rem.push(0);
+    if (f !== 0) { for (let j = 0; j < ecLen; j++) rem[j] ^= _qrGfMul(g[j + 1], f); }
+  }
+  return rem;
+}
+function _qrBchFormat(data5) {
+  const d = data5 << 10; let rem = d;
+  for (let i = 4; i >= 0; i--) { if ((rem >> (i + 10)) & 1) rem ^= 0x537 << i; }
+  return (d | rem) ^ 0x5412;
+}
+function _qrBchVersion(ver) {
+  const d = ver << 12; let rem = d;
+  for (let i = 5; i >= 0; i--) { if ((rem >> (i + 12)) & 1) rem ^= 0x1F25 << i; }
+  return d | rem;
+}
+const _QR_SPECS_M = [
+  null,
+  [1,  14,  16, 10, [[1, 16]],          []],
+  [2,  26,  28, 16, [[1, 28]],          [6, 18]],
+  [3,  42,  44, 26, [[1, 44]],          [6, 22]],
+  [4,  62,  64, 18, [[2, 32]],          [6, 26]],
+  [5,  84,  86, 24, [[2, 43]],          [6, 30]],
+  [6, 106, 108, 16, [[4, 27]],          [6, 34]],
+  [7, 122, 124, 18, [[4, 31]],          [6, 22, 38]],
+  [8, 152, 154, 22, [[2, 38], [2, 39]], [6, 24, 42]],
+  [9, 180, 182, 22, [[3, 36], [2, 37]], [6, 26, 46]],
+  [10,213, 216, 26, [[4, 43], [1, 44]], [6, 28, 50]]
+];
+function _qrUtf8Bytes(str) {
+  if (typeof TextEncoder !== "undefined") return Array.from(new TextEncoder().encode(String(str || "")));
+  const out = []; const s = unescape(encodeURIComponent(String(str || "")));
+  for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i));
+  return out;
+}
+function _mfQrMatrix(text) {
+  const raw = _qrUtf8Bytes(text);
+  let spec = null;
+  for (let i = 1; i < _QR_SPECS_M.length; i++) {
+    if (raw.length <= _QR_SPECS_M[i][1]) { spec = _QR_SPECS_M[i]; break; }
+  }
+  if (!spec) return null;
+  const [ver, , dataCw, ecLen, blkDefs, align] = spec;
+  const size = ver * 4 + 17;
+  const bits = [];
+  const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+  pushBits(4, 4);
+  pushBits(raw.length, ver <= 9 ? 8 : 16);
+  for (let i = 0; i < raw.length; i++) pushBits(raw[i], 8);
+  pushBits(0, Math.min(4, dataCw * 8 - bits.length));
+  while (bits.length % 8 !== 0) bits.push(0);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+    cw.push(v);
+  }
+  for (let pi = 0; cw.length < dataCw; pi++) cw.push((pi & 1) === 0 ? 0xEC : 0x11);
+  const dbs = [], ebs = [];
+  let pos = 0, maxDl = 0;
+  for (const [cnt, dl] of blkDefs) {
+    for (let k = 0; k < cnt; k++) {
+      const blk = cw.slice(pos, pos + dl); pos += dl;
+      dbs.push(blk); ebs.push(_qrRsEncode(blk, ecLen));
+      if (dl > maxDl) maxDl = dl;
+    }
+  }
+  const inter = [];
+  for (let i = 0; i < maxDl; i++) for (const blk of dbs) if (i < blk.length) inter.push(blk[i]);
+  for (let i = 0; i < ecLen; i++) for (const eb of ebs) inter.push(eb[i]);
+
+  const mat = Array.from({ length: size }, () => new Uint8Array(size));
+  const func = Array.from({ length: size }, () => new Uint8Array(size));
+  const sf = (r, c, v) => { if (r >= 0 && r < size && c >= 0 && c < size) { mat[r][c] = v ? 1 : 0; func[r][c] = 1; } };
+  const pf = (r0, c0) => {
+    for (let dr = -1; dr <= 7; dr++) {
+      for (let dc = -1; dc <= 7; dc++) {
+        const r = r0 + dr, c = c0 + dc;
+        if (r < 0 || r >= size || c < 0 || c >= size) continue;
+        const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+        sf(r, c, on);
+      }
+    }
+  };
+  pf(0, 0); pf(0, size - 7); pf(size - 7, 0);
+  for (let i = 8; i < size - 8; i++) {
+    if (!func[6][i]) sf(6, i, (i & 1) === 0);
+    if (!func[i][6]) sf(i, 6, (i & 1) === 0);
+  }
+  for (const ar of align) {
+    for (const ac of align) {
+      if ((ar <= 8 && ac <= 8) || (ar <= 8 && ac >= size - 8) || (ar >= size - 8 && ac <= 8)) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) sf(ar + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+    }
+  }
+  for (let i = 0; i < 9; i++) if (i !== 6) { sf(8, i, 0); sf(i, 8, 0); }
+  for (let i = 0; i < 8; i++) sf(8, size - 1 - i, 0);
+  for (let i = 0; i < 7; i++) sf(size - 1 - i, 8, 0);
+  sf(size - 8, 8, 1);
+  if (ver >= 7) {
+    const vb = _qrBchVersion(ver);
+    for (let i = 0; i < 18; i++) {
+      const bit = (vb >> i) & 1, a = size - 11 + (i % 3), b = Math.floor(i / 3);
+      sf(a, b, bit); sf(b, a, bit);
+    }
+  }
+  const bitStream = [];
+  for (const by of inter) for (let i = 7; i >= 0; i--) bitStream.push((by >> i) & 1);
+  let bi = 0, up = true;
+  for (let c = size - 1; c >= 1; c -= 2) {
+    if (c === 6) c--;
+    for (let step = 0; step < size; step++) {
+      const r = up ? (size - 1 - step) : step;
+      for (let dc = 0; dc <= 1; dc++) {
+        const cc = c - dc;
+        if (!func[r][cc]) { mat[r][cc] = bi < bitStream.length ? bitStream[bi] : 0; bi++; }
+      }
+    }
+    up = !up;
+  }
+  const maskCond = (m, r, c) => {
+    if (m === 0) return ((r + c) & 1) === 0;
+    if (m === 1) return (r & 1) === 0;
+    if (m === 2) return (c % 3) === 0;
+    if (m === 3) return ((r + c) % 3) === 0;
+    if (m === 4) return ((Math.floor(r / 2) + Math.floor(c / 3)) & 1) === 0;
+    if (m === 5) return (((r * c) % 2) + ((r * c) % 3)) === 0;
+    if (m === 6) return ((((r * c) % 2) + ((r * c) % 3)) & 1) === 0;
+    return ((((r + c) % 2) + ((r * c) % 3)) & 1) === 0;
+  };
+  const drawFmt = (g, m) => {
+    const f = _qrBchFormat(m);
+    for (let i = 0; i < 15; i++) {
+      const bit = (f >> i) & 1;
+      if (i < 6) g[i][8] = bit; else if (i < 8) g[i + 1][8] = bit; else g[size - 15 + i][8] = bit;
+      if (i < 8) g[8][size - 1 - i] = bit; else if (i < 9) g[8][7] = bit; else g[8][14 - i] = bit;
+    }
+    g[size - 8][8] = 1;
+  };
+  const penalty = g => {
+    let pen = 0, dark = 0;
+    for (let r = 0; r < size; r++) {
+      let rc = g[r][0], rl = 1; dark += rc;
+      for (let c = 1; c < size; c++) {
+        dark += g[r][c];
+        if (g[r][c] === rc) rl++; else { if (rl >= 5) pen += 3 + (rl - 5); rc = g[r][c]; rl = 1; }
+      }
+      if (rl >= 5) pen += 3 + (rl - 5);
+    }
+    for (let c = 0; c < size; c++) {
+      let rc = g[0][c], rl = 1;
+      for (let r = 1; r < size; r++) {
+        if (g[r][c] === rc) rl++; else { if (rl >= 5) pen += 3 + (rl - 5); rc = g[r][c]; rl = 1; }
+      }
+      if (rl >= 5) pen += 3 + (rl - 5);
+    }
+    for (let r = 0; r < size - 1; r++) {
+      for (let c = 0; c < size - 1; c++) {
+        const s = g[r][c] + g[r][c + 1] + g[r + 1][c] + g[r + 1][c + 1];
+        if (s === 0 || s === 4) pen += 3;
+      }
+    }
+    const matchRun = (get, i) => {
+      const a = get(i), b = get(i+1), c = get(i+2), d = get(i+3), e = get(i+4), f = get(i+5), k = get(i+6), l = get(i+7), m = get(i+8), n = get(i+9), o = get(i+10);
+      return (a===1&&b===0&&c===1&&d===1&&e===1&&f===0&&k===1&&l===0&&m===0&&n===0&&o===0) ||
+             (a===0&&b===0&&c===0&&d===0&&e===1&&f===0&&k===1&&l===1&&m===1&&n===0&&o===1);
+    };
+    for (let r = 0; r < size; r++) for (let c = 0; c <= size - 11; c++) if (matchRun(idx => g[r][idx], c)) pen += 40;
+    for (let c = 0; c < size; c++) for (let r = 0; r <= size - 11; r++) if (matchRun(idx => g[idx][c], r)) pen += 40;
+    pen += Math.floor(Math.abs((dark * 100) / (size * size) - 50) / 5) * 10;
+    return pen;
+  };
+  let best = null, bestPen = Infinity;
+  for (let m = 0; m < 8; m++) {
+    const g = mat.map(row => new Uint8Array(row));
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (!func[r][c] && maskCond(m, r, c)) g[r][c] ^= 1;
+    drawFmt(g, m);
+    const p = penalty(g);
+    if (p < bestPen) { bestPen = p; best = g; }
+  }
+  return best;
+}
+function _drawCanvasQrCode(ctx, text, x, y, boxSize) {
+  const mat = _mfQrMatrix(text);
+  if (!mat) return false;
+  const n = mat.length;
+  const minPad = 12;
+  const mod = Math.max(2, Math.floor((boxSize - minPad * 2) / n));
+  const qrPx = mod * n;
+  const ox = Math.round(x + (boxSize - qrPx) / 2);
+  const oy = Math.round(y + (boxSize - qrPx) / 2);
+  ctx.save();
+  _canvasRoundRect(ctx, x, y, boxSize, boxSize, 12);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(0,255,157,0.85)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "#000000";
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (mat[r][c]) ctx.fillRect(ox + c * mod, oy + r * mod, mod, mod);
+    }
+  }
+  ctx.restore();
+  return true;
 }
 function _fmtPriceCard(v) {
   const n = Number(v);
@@ -2815,8 +3072,11 @@ function _fmtPriceCard(v) {
   return n.toLocaleString("en-IN", { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
 }
 function renderSingleSignalCardCanvas(s, opts = {}) {
+  const refCodeTop = opts.showRef ? _getShareRefCode() : "";
+  const refLinkTop = refCodeTop ? _getShareRefLink(refCodeTop) : "";
+  const H = refCodeTop ? 1160 : 1080;
   const cv = document.createElement("canvas");
-  cv.width = 1080; cv.height = 1080;
+  cv.width = 1080; cv.height = H;
   const ctx = cv.getContext("2d");
 
   const isBuy = String(s?.Side || "BUY").toUpperCase() === "BUY";
@@ -2855,34 +3115,34 @@ function renderSingleSignalCardCanvas(s, opts = {}) {
   const dateLbl = String(s?.Date_IST || getTodayDispIst());
 
   // 1. Background + directional radial glow
-  const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+  const bg = ctx.createLinearGradient(0, 0, 1080, H);
   bg.addColorStop(0, "#040914");
   bg.addColorStop(0.5, "#0a1630");
   bg.addColorStop(1, "#020612");
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1080);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, H);
 
   const gTop = ctx.createRadialGradient(890, 180, 20, 890, 180, 520);
   gTop.addColorStop(0, accentSoft); gTop.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = gTop; ctx.fillRect(0, 0, 1080, 1080);
+  ctx.fillStyle = gTop; ctx.fillRect(0, 0, 1080, H);
 
-  const gBot = ctx.createRadialGradient(180, 920, 20, 180, 920, 480);
+  const gBot = ctx.createRadialGradient(180, H - 160, 20, 180, H - 160, 480);
   gBot.addColorStop(0, "rgba(0,240,255,0.11)"); gBot.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = gBot; ctx.fillRect(0, 0, 1080, 1080);
+  ctx.fillStyle = gBot; ctx.fillRect(0, 0, 1080, H);
 
   // Subtle cyber grid lines
   ctx.save();
   ctx.strokeStyle = "rgba(0,240,255,0.035)"; ctx.lineWidth = 1;
-  for (let gx = 54; gx < 1080; gx += 72) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 1080); ctx.stroke(); }
-  for (let gy = 54; gy < 1080; gy += 72) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(1080, gy); ctx.stroke(); }
+  for (let gx = 54; gx < 1080; gx += 72) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+  for (let gy = 54; gy < H; gy += 72) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(1080, gy); ctx.stroke(); }
   ctx.restore();
 
   // Outer card frame + corner glow brackets
-  _canvasRoundRect(ctx, 24, 24, 1032, 1032, 28);
+  _canvasRoundRect(ctx, 24, 24, 1032, H - 48, 28);
   ctx.strokeStyle = accentDim; ctx.lineWidth = 3; ctx.stroke();
   ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.moveTo(24, 96); ctx.lineTo(24, 52); ctx.arcTo(24, 24, 52, 24, 28); ctx.lineTo(96, 24); ctx.stroke();
   ctx.strokeStyle = accent; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.moveTo(1056, 984); ctx.lineTo(1056, 1028); ctx.arcTo(1056, 1056, 1028, 1056, 28); ctx.lineTo(984, 1056); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(1056, H - 96); ctx.lineTo(1056, H - 52); ctx.arcTo(1056, H - 24, 1028, H - 24, 28); ctx.lineTo(984, H - 24); ctx.stroke();
 
   // 2. Header band
   ctx.textBaseline = "middle";
@@ -3156,19 +3416,23 @@ function renderSingleSignalCardCanvas(s, opts = {}) {
     ctx.fillText(_canvasFitText(ctx, stSub, hW - 48), 56 + hW + hGap + 26, hY + 122);
   }
 
-  // 8. Optional Referral Banner (y=848..920)
-  const refCode = opts.showRef ? _getShareRefCode() : "";
-  _canvasRoundRect(ctx, 56, 848, 968, 72, 16);
-  if (refCode) {
-    ctx.fillStyle = "rgba(6,78,59,0.42)"; ctx.fill();
-    ctx.strokeStyle = "#00ff9d"; ctx.lineWidth = 2; ctx.stroke();
+  // 8. Optional Referral Code + Scannable QR Code Banner (y=846..1022 when ON)
+  if (refCodeTop) {
+    _canvasRoundRect(ctx, 56, 846, 968, 176, 18);
+    ctx.fillStyle = "rgba(6,78,59,0.38)"; ctx.fill();
+    ctx.strokeStyle = "#00ff9d"; ctx.lineWidth = 2.2; ctx.stroke();
     ctx.textAlign = "left";
-    ctx.fillStyle = "#a7f3d0"; ctx.font = "800 20px Segoe UI, Arial, sans-serif";
-    ctx.fillText(`Join with Referral Code:  ${refCode}  (+${C?.referral_bonus_days || 5} Free Days)`, 82, 885);
-    ctx.textAlign = "right";
-    ctx.fillStyle = "#6ee7b7"; ctx.font = "700 17px Segoe UI, Arial, sans-serif";
-    ctx.fillText(location.host || "moneyflowportal.vercel.app", 998, 885);
+    ctx.fillStyle = "#00ff9d"; ctx.font = "800 20px Segoe UI, Arial, sans-serif";
+    ctx.fillText(`🎁 JOIN & GET +${C?.referral_bonus_days || 5} FREE BONUS DAYS`, 86, 884);
+    ctx.fillStyle = "#ffffff"; ctx.font = "900 32px Segoe UI, Arial, sans-serif";
+    ctx.fillText(_canvasFitText(ctx, `Referral Code:  ${refCodeTop}`, 735), 86, 927);
+    ctx.fillStyle = "#7dd3fc"; ctx.font = "700 17px Segoe UI, Arial, sans-serif";
+    ctx.fillText(_canvasFitText(ctx, refLinkTop, 735), 86, 967);
+    ctx.fillStyle = "#a7f3d0"; ctx.font = "600 16px Segoe UI, Arial, sans-serif";
+    ctx.fillText("Scan QR → Opens Sign-Up with code auto-filled", 86, 998);
+    _drawCanvasQrCode(ctx, refLinkTop, 846, 856, 156);
   } else {
+    _canvasRoundRect(ctx, 56, 848, 968, 72, 16);
     ctx.fillStyle = "rgba(15,23,42,0.72)"; ctx.fill();
     ctx.strokeStyle = "rgba(0,240,255,0.22)"; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.textAlign = "center";
@@ -3176,18 +3440,19 @@ function renderSingleSignalCardCanvas(s, opts = {}) {
     ctx.fillText("NSE F&O  •  Indices  •  Options  •  MCX Commodities  —  Live Scanner Terminal", 540, 885);
   }
 
-  // 9. Footer (y=948..1030)
+  // 9. Footer
+  const fyDiv = refCodeTop ? 1044 : 948;
   ctx.strokeStyle = "rgba(148,163,184,0.2)"; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(56, 948); ctx.lineTo(1024, 948); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(56, fyDiv); ctx.lineTo(1024, fyDiv); ctx.stroke();
   ctx.textAlign = "left";
   ctx.fillStyle = "#e2e8f0"; ctx.font = "800 19px Segoe UI, Arial, sans-serif";
-  ctx.fillText("Created by R.Modak, Chandrakona Town", 56, 984);
+  ctx.fillText("Created by R.Modak, Chandrakona Town", 56, fyDiv + 36);
   ctx.fillStyle = "#38bdf8"; ctx.font = "600 16px Segoe UI, Arial, sans-serif";
-  ctx.fillText(location.host || "moneyflowportal.vercel.app", 56, 1014);
+  ctx.fillText(_getShareRefOrigin().replace(/^https?:\/\//i, ""), 56, fyDiv + 66);
   ctx.textAlign = "right";
   ctx.fillStyle = "#94a3b8"; ctx.font = "600 16px Segoe UI, Arial, sans-serif";
-  ctx.fillText("Educational Market Analytics Only", 1024, 984);
-  ctx.fillText("Paper metrics excl. brokerage & slippage", 1024, 1014);
+  ctx.fillText("Educational Market Analytics Only", 1024, fyDiv + 36);
+  ctx.fillText("Paper metrics excl. brokerage & slippage", 1024, fyDiv + 66);
   return cv;
 }
 
@@ -3198,7 +3463,8 @@ function renderSummarySignalCardCanvas(list, marketLbl, opts = {}) {
   const showPnl = Boolean(opts.showPnl && canShowUserPnl());
   const refCode = opts.showRef ? _getShareRefCode() : "";
   const rowH = 82;
-  const H = Math.max(680, 260 + (shown.length * rowH) + (extraCnt > 0 ? 44 : 0) + (refCode ? 84 : 0) + 115);
+  const refLinkSum = refCode ? _getShareRefLink(refCode) : "";
+  const H = Math.max(680, 260 + (shown.length * rowH) + (extraCnt > 0 ? 44 : 0) + (refCode ? 190 : 0) + 115);
   const cv = document.createElement("canvas");
   cv.width = 1080; cv.height = H;
   const ctx = cv.getContext("2d");
@@ -3295,13 +3561,20 @@ function renderSummarySignalCardCanvas(list, marketLbl, opts = {}) {
   }
 
   if (refCode) {
-    _canvasRoundRect(ctx, 56, ry + 8, 968, 60, 14);
-    ctx.fillStyle = "rgba(6,78,59,0.42)"; ctx.fill();
-    ctx.strokeStyle = "#00ff9d"; ctx.lineWidth = 1.8; ctx.stroke();
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#a7f3d0"; ctx.font = "800 19px Segoe UI, Arial, sans-serif";
-    ctx.fillText(`Join with Referral Code: ${refCode} (+${C?.referral_bonus_days || 5} Free Days)  •  ${location.host || "moneyflowportal.vercel.app"}`, 540, ry + 39);
-    ry += 84;
+    _canvasRoundRect(ctx, 56, ry + 10, 968, 166, 18);
+    ctx.fillStyle = "rgba(6,78,59,0.38)"; ctx.fill();
+    ctx.strokeStyle = "#00ff9d"; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#00ff9d"; ctx.font = "800 19px Segoe UI, Arial, sans-serif";
+    ctx.fillText(`🎁 JOIN & GET +${C?.referral_bonus_days || 5} FREE BONUS DAYS`, 86, ry + 45);
+    ctx.fillStyle = "#ffffff"; ctx.font = "900 30px Segoe UI, Arial, sans-serif";
+    ctx.fillText(_canvasFitText(ctx, `Referral Code:  ${refCode}`, 740), 86, ry + 86);
+    ctx.fillStyle = "#7dd3fc"; ctx.font = "700 16px Segoe UI, Arial, sans-serif";
+    ctx.fillText(_canvasFitText(ctx, refLinkSum, 740), 86, ry + 123);
+    ctx.fillStyle = "#a7f3d0"; ctx.font = "600 15px Segoe UI, Arial, sans-serif";
+    ctx.fillText("Scan QR → Opens Sign-Up with code auto-filled", 86, ry + 152);
+    _drawCanvasQrCode(ctx, refLinkSum, 850, ry + 17, 152);
+    ry += 190;
   }
 
   ctx.strokeStyle = "rgba(148,163,184,0.2)"; ctx.lineWidth = 1.5;
@@ -3340,6 +3613,12 @@ function rebuildSigSharePreview() {
   if (cv.toBlob) {
     cv.toBlob(b => { if (b) sigShareBlob = b; }, "image/png");
   }
+  const refCodeNow = _getShareRefCode();
+  const capBox = document.getElementById("ssCapBox");
+  const capTxtEl = document.getElementById("ssCapTxt");
+  const showCapNow = Boolean(refCodeNow && _canSendCapWithShare());
+  if (capBox) capBox.style.display = showCapNow ? "flex" : "none";
+  if (capTxtEl && showCapNow) capTxtEl.textContent = _getShareRefCaption(refCodeNow);
 }
 function _initSigShareModalChrome(titleTxt) {
   const modal = document.getElementById("sigShareModal");
@@ -3353,8 +3632,12 @@ function _initSigShareModalChrome(titleTxt) {
   const refCode = _getShareRefCode();
   const refOpt = document.getElementById("ssRefOpt");
   const refChk = document.getElementById("ssShowRef");
+  const capOpt = document.getElementById("ssCapOpt");
+  const capChk = document.getElementById("ssShowCap");
   if (refOpt) refOpt.style.display = refCode ? "inline-flex" : "none";
-  if (refChk) refChk.checked = Boolean(refCode && localStorage.getItem("mf_share_ref24") === "1");
+  if (refChk) refChk.checked = Boolean(refCode && localStorage.getItem("mf_share_ref25") !== "0");
+  if (capOpt) capOpt.style.display = refCode ? "inline-flex" : "none";
+  if (capChk) capChk.checked = Boolean(refCode && localStorage.getItem("mf_share_cap25") !== "0");
   rebuildSigSharePreview();
   modal.classList.add("open");
 }
@@ -3411,17 +3694,52 @@ function istNowShortSafe() {
   let h = d.getUTCHours(); const m = String(d.getUTCMinutes()).padStart(2, "0"); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12;
   return `${String(h).padStart(2, "0")}:${m} ${ap}`;
 }
-function closeSigShareModal() {
+function _saveSigSharePrefs() {
   const refChk = document.getElementById("ssShowRef");
-  if (refChk) { try { localStorage.setItem("mf_share_ref24", refChk.checked ? "1" : "0"); } catch (e) {} }
+  const capChk = document.getElementById("ssShowCap");
+  if (refChk) { try { localStorage.setItem("mf_share_ref25", refChk.checked ? "1" : "0"); } catch (e) {} }
+  if (capChk) { try { localStorage.setItem("mf_share_cap25", capChk.checked ? "1" : "0"); } catch (e) {} }
+}
+function closeSigShareModal() {
+  _saveSigSharePrefs();
   document.getElementById("sigShareModal")?.classList.remove("open");
 }
-async function _ensureSigShareBlob() {
+function _dataUrlToBlobSync(dataUrl) {
+  const parts = String(dataUrl || "").split(",");
+  if (parts.length < 2) return null;
+  const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/png";
+  const bin = atob(parts[1]);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+function _ensureSigShareBlob() {
   if (sigShareBlob) return sigShareBlob;
   if (!sigShareDataUrl) return null;
-  const resp = await fetch(sigShareDataUrl);
-  sigShareBlob = await resp.blob();
+  sigShareBlob = _dataUrlToBlobSync(sigShareDataUrl);
   return sigShareBlob;
+}
+async function copySigShareCaption(silent = false) {
+  const refCode = _getShareRefCode();
+  const cap = _getShareRefCaption(refCode);
+  if (!cap) { if (!silent) toastMsg("No referral link available."); return false; }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(cap);
+      if (!silent) toastMsg("📋 Referral link caption copied! WhatsApp-এ Paste করুন।");
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = cap; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    if (!silent) toastMsg("📋 Referral link caption copied! WhatsApp-এ Paste করুন।");
+    return true;
+  } catch (e) {
+    if (!silent) toastMsg("Could not copy link.");
+    return false;
+  }
 }
 function downloadSigCardImage() {
   if (!sigShareDataUrl) return;
@@ -3439,7 +3757,7 @@ async function copySigCardImage(silent = false) {
       if (!silent) toastMsg("Browser does not support image copy — use Download PNG.");
       return false;
     }
-    const blob = await _ensureSigShareBlob();
+    const blob = _ensureSigShareBlob();
     if (!blob) return false;
     await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
     if (!silent) toastMsg("📋 Image copied! Paste (Ctrl+V) in WhatsApp.");
@@ -3453,27 +3771,41 @@ async function shareSigCardImage() {
   if (sigShareBusy) return;
   sigShareBusy = true;
   try {
-    const refChk = document.getElementById("ssShowRef");
-    if (refChk) { try { localStorage.setItem("mf_share_ref24", refChk.checked ? "1" : "0"); } catch (e) {} }
-    const blob = await _ensureSigShareBlob();
+    _saveSigSharePrefs();
+    const blob = _ensureSigShareBlob();
     if (!blob) { toastMsg("Could not prepare image."); return; }
     const file = new File([blob], sigShareFileName, { type: "image/png" });
-    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file] });
-        toastMsg("📤 Shared as Image!");
-        return;
-      } catch (err) {
-        if (err && err.name === "AbortError") return;
+    const refCode = _getShareRefCode();
+    const wantCap = Boolean(refCode && _canSendCapWithShare());
+    const capTxt = wantCap ? _getShareRefCaption(refCode) : "";
+    if (navigator.share && navigator.canShare) {
+      const payloadFull = wantCap ? { files: [file], text: capTxt } : { files: [file] };
+      if (navigator.canShare(payloadFull)) {
+        try {
+          await navigator.share(payloadFull);
+          toastMsg(wantCap ? "📤 Shared Image + Referral Link!" : "📤 Shared as Image!");
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      } else if (wantCap && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file] });
+          const capOk = await copySigShareCaption(true);
+          toastMsg(capOk ? "📤 Image shared! Link caption copied — চ্যাটে Paste করুন।" : "📤 Image shared! Copy Link চেপে রেফারেল লিংক পাঠান।", 5200);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
       }
     }
     const copied = await copySigCardImage(true);
     downloadSigCardImage();
     toastMsg(
       copied
-        ? "💾 Downloaded & 📋 Copied! WhatsApp Web-এ Attach বা Ctrl+V করে ছবি পাঠান।"
-        : "💾 PNG Downloaded! WhatsApp-এ Attach (ছবি) করে পাঠান।",
-      5200
+        ? (wantCap ? "💾 Downloaded & Image Copied! WhatsApp-এ Ctrl+V করে Copy Link বাটন দিয়ে লিংক ক্যাপশন দিন।" : "💾 Downloaded & 📋 Copied! WhatsApp Web-এ Attach বা Ctrl+V করে ছবি পাঠান।")
+        : (wantCap ? "💾 PNG Downloaded! WhatsApp-এ ছবি অ্যাটাচ করে Copy Link বাটন দিয়ে লিংক দিন।" : "💾 PNG Downloaded! WhatsApp-এ Attach (ছবি) করে পাঠান।"),
+      5800
     );
   } finally {
     sigShareBusy = false;
@@ -9359,7 +9691,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r14",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r15",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
