@@ -376,6 +376,30 @@
     .tag.vis-live{background:rgba(0,255,157,.2);color:#6ee7b7;border:1px solid rgba(0,255,157,.62);font-size:.62rem}
     .tag.vis-port{background:rgba(14,165,233,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.52);font-size:.62rem}
     .tag.vis-hid{background:rgba(255,56,100,.24);color:#fda4af;border:1px dashed rgba(255,56,100,.72);font-size:.62rem}
+    .tm-stack{display:flex;flex-direction:column;gap:2px;font-size:.68rem;line-height:1.25;white-space:nowrap}
+    .tm-stack .tm-sig{color:#94a3b8}.tm-stack .tm-ent{color:#38bdf8;font-weight:700}.tm-stack .tm-ext{color:#cbd5e1;font-size:.64rem}
+    .tm-hold{display:inline-block;padding:0 5px;border-radius:4px;background:rgba(0,240,255,.12);color:#7dd3fc;border:1px solid rgba(0,240,255,.28);font-size:.59rem;font-weight:800;margin-left:3px}
+    .tp-sub{display:block;font-size:.6rem;font-weight:700;color:#94a3b8;margin-top:1px}
+    .tp-sub.hit{color:#00ff9d}
+    .mv-wrap{display:flex;flex-direction:column;gap:1px;line-height:1.22}
+    .mv-sub{font-size:.59rem;color:#cbd5e1;font-weight:700;white-space:nowrap}
+    .mv-trail{font-size:.58rem;color:#7dd3fc;white-space:nowrap}
+    .bk-lbl{display:inline-block;margin-top:2px;padding:1px 6px;border-radius:5px;font-size:.58rem;font-weight:800;white-space:nowrap}
+    .bk-lbl.prof{background:rgba(0,255,157,.18);color:#6ee7b7;border:1px solid rgba(0,255,157,.45)}
+    .bk-lbl.loss{background:rgba(255,56,100,.2);color:#fda4af;border:1px solid rgba(255,56,100,.48)}
+    .bk-lbl.flat{background:rgba(148,163,184,.18);color:#cbd5e1;border:1px solid rgba(148,163,184,.4)}
+    .bk-lbl.run{background:rgba(0,240,255,.14);color:#7dd3fc;border:1px solid rgba(0,240,255,.35)}
+    .sig-card-tm{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;margin-bottom:7px;padding:4px 7px;border-radius:7px;background:rgba(2,6,23,.55);border:1px solid rgba(0,240,255,.16);font-size:.64rem;color:#cbd5e1}
+    body.light-theme .tm-stack .tm-ent{color:#0284c7}
+    body.light-theme .tm-stack .tm-ext,body.light-theme .mv-sub{color:#334155}
+    body.light-theme .tm-hold{background:#e0f2fe;color:#0369a1;border-color:#7dd3fc}
+    body.light-theme .tp-sub.hit{color:#059669}
+    body.light-theme .mv-trail{color:#0284c7}
+    body.light-theme .bk-lbl.prof{background:#dcfce7;color:#166534;border-color:#22c55e}
+    body.light-theme .bk-lbl.loss{background:#fee2e2;color:#991b1b;border-color:#ef4444}
+    body.light-theme .bk-lbl.flat{background:#e2e8f0;color:#475569;border-color:#94a3b8}
+    body.light-theme .bk-lbl.run{background:#e0f2fe;color:#0369a1;border-color:#38bdf8}
+    body.light-theme .sig-card-tm{background:#f8fafc!important;border-color:#cbd5e1!important;color:#334155!important}
     .rvhot{color:#fde047;font-weight:800}
 
     /* ADMIN BOXES & INPUTS */
@@ -1865,7 +1889,7 @@
       </div>
       <div id="actCards" class="sig-cards card-mode"></div>
       <div class="tw act-tbl-wrap card-mode"><table><thead><tr>
-        <th onclick="setSort('act','Created_TS')">Time Stamp (IST)</th><th onclick="setSort('act','Symbol')">Symbol</th>
+        <th onclick="setSort('act','Created_TS')">Sig / Entry / Hold</th><th onclick="setSort('act','Symbol')">Symbol</th>
         <th onclick="setSort('act','Type')">Type</th><th onclick="setSort('act','Setup_Score')">Grade</th>
         <th id="thActVis" style="display:none" onclick="setSort('act','_visKey')">User View</th>
         <th id="thActAi1" style="display:none;color:#d8b4fe" onclick="setSort('act','AI_Win_Prob')">🤖 AI Win %</th>
@@ -2056,7 +2080,7 @@
       <div id="histTimeMatrix" class="time-mat"></div>
       <div id="histStratBreakdown" class="row" style="margin-bottom:10px;gap:6px"></div>
       <div class="tw"><table><thead><tr>
-        <th>Date</th><th>Time</th><th>TF</th><th>Type</th><th>Symbol</th><th>Side</th><th>Grade</th><th>Sector</th>
+        <th>Date</th><th>Sig / Entry / Exit</th><th>TF</th><th>Type</th><th>Symbol</th><th>Side</th><th>Grade</th><th>Sector</th>
         <th>My Tag</th><th>Entry</th><th>SL (TSL)</th><th>TP 1</th><th>TP 2</th><th>TP 3</th><th>Status</th><th>Max Move</th><th>EOD P&amp;L</th><th>RVOL</th><th>Strategy</th><th>Trade</th>
       </tr></thead><tbody id="histBody"></tbody></table></div>
     </div>
@@ -2392,7 +2416,7 @@
           <div style="height:152px"><canvas id="jRChart"></canvas></div>
         </div>
         <div class="tw"><table><thead><tr>
-          <th onclick="setSort('j','Date_IST')">Date</th><th onclick="setSort('j','Candle_Time_IST')">Time</th>
+          <th onclick="setSort('j','Date_IST')">Date</th><th onclick="setSort('j','Candle_Time_IST')">Sig / Entry / Exit</th>
           <th onclick="setSort('j','Timeframe')">TF</th><th onclick="setSort('j','Trade_Tag')">Tag</th>
           <th id="thJVis" style="display:none" onclick="setSort('j','_visKey')">User View</th>
           <th onclick="setSort('j','Setup_Score')">Grade</th><th onclick="setSort('j','Sector')">Sector</th>
@@ -3072,11 +3096,40 @@ function calcTp3Val(tp1, tp2) {
   if (t1 > 0 && t2 > 0 && !isNaN(t1) && !isNaN(t2) && t1 !== t2) return +(t2 + (t2 - t1)).toFixed(2);
   return 0;
 }
+function calcTpStepPrice(tp1, tp2, n, side = "BUY", ep = 0, initSl = 0) {
+  const k = Math.max(1, Math.round(Number(n) || 1));
+  const t1 = Number(tp1), t2 = Number(tp2);
+  if (k === 1 && t1 > 0) return +t1.toFixed(2);
+  if (k === 2 && t2 > 0) return +t2.toFixed(2);
+  if (t1 > 0 && t2 > 0 && t1 !== t2) return +(t1 + (k - 1) * (t2 - t1)).toFixed(2);
+  const e = Number(ep), sl = Number(initSl), rk = Math.abs(e - sl);
+  if (e > 0 && rk > 0) {
+    const isBuy = String(side || "BUY").toUpperCase() === "BUY";
+    const mult = (k === 1 ? 2.0 : (1.0 + k));
+    return +(isBuy ? e + mult * rk : e - mult * rk).toFixed(2);
+  }
+  return 0;
+}
+function getReachedTpNum(r, ep, maxMv) {
+  const st = String(r?.Entry_Status || "").toUpperCase();
+  const pk = String(r?.Peak_TP || "").toUpperCase();
+  const mSt = st.match(/^TP\s+(\d+)/), mPk = pk.match(/^TP(\d+)/);
+  let k = Math.max(mSt ? Number(mSt[1]) : 0, mPk ? Number(mPk[1]) : 0);
+  const e = Number(ep), t1 = Number(r?.TP1), t2 = Number(r?.TP2), mv = Math.max(0, Number(maxMv) || 0);
+  if (e > 0 && t1 > 0 && mv > 0) {
+    const d1 = Math.abs(t1 - e);
+    const step = (t2 > 0 && t2 !== t1) ? Math.abs(t2 - t1) : Math.abs(e - Number(r?.Initial_SL || r?.SL || e));
+    if (d1 > 0 && mv + 1e-6 >= d1) {
+      const calcK = step > 0 ? (Math.floor((mv - d1 + 1e-6) / step) + 1) : 1;
+      k = Math.max(k, calcK);
+    }
+  }
+  return k;
+}
 function tradeProgBar(side, ep, sl, tp1, tp2, ltp, status, tp3 = "", tradeOpen = "", maxMove = 0, curSl = "") {
   const st = String(status || "").toUpperCase();
   const isBuy = String(side || "BUY").toUpperCase() === "BUY";
   const e = Number(ep), t1 = Number(tp1), t2 = Number(tp2), cur = Number(ltp);
-  const t3 = Number(tp3) > 0 ? Number(tp3) : calcTp3Val(t1, t2);
   const isOpen = String(tradeOpen || "").toLowerCase() !== "no" && !["SL HIT","BE EXIT","EMA10 EXIT","TSL EXIT","EOD CLOSED","EXPIRED"].includes(st);
   let s = Number(sl);
   if (!e || isNaN(e)) return "";
@@ -3089,11 +3142,20 @@ function tradeProgBar(side, ep, sl, tp1, tp2, ltp, status, tp3 = "", tradeOpen =
     else if (!s || isNaN(s)) return "";
   }
   const tpMatch = st.match(/^TP\s+(\d+)/);
-  const tpNum = tpMatch ? Number(tpMatch[1]) : 0;
   const mvVal = Math.max(0, Number(maxMove) || 0);
-  const pastTp2 = (t2 > 0 && ((isOpen && cur > 0 && (isBuy ? cur >= t2 : cur <= t2)) || (mvVal > 0 && mvVal >= Math.abs(t2 - e)) || tpNum >= 2));
-  const useTp3 = Boolean(t3 > 0 && pastTp2);
-  const hi = useTp3 ? t3 : ((t2 && !isNaN(t2)) ? t2 : ((t1 && !isNaN(t1)) ? t1 : (isBuy ? e + Math.abs(e - s) * 2 : e - Math.abs(e - s) * 2)));
+  const liveFav = (isOpen && cur > 0) ? Math.max(0, isBuy ? cur - e : e - cur) : 0;
+  const bestFav = Math.max(mvVal, liveFav);
+  const stepR = (t1 > 0 && t2 > 0 && t1 !== t2) ? Math.abs(t2 - t1) : Math.abs(e - s);
+  const d1 = t1 > 0 ? Math.abs(t1 - e) : (2 * stepR);
+  let peakTp = tpMatch ? Number(tpMatch[1]) : 0;
+  if (d1 > 0 && stepR > 0 && bestFav + 1e-6 >= d1) {
+    peakTp = Math.max(peakTp, Math.floor((bestFav - d1 + 1e-6) / stepR) + 1);
+  }
+  const topTpNum = peakTp >= 2 ? (isOpen || peakTp >= 3 ? peakTp + 1 : 3) : 2;
+  const t3 = Number(tp3) > 0 ? Number(tp3) : calcTp3Val(t1, t2);
+  const topTpVal = topTpNum === 2 ? (t2 > 0 ? t2 : calcTpStepPrice(t1, t2, 2, side, e, s))
+                 : (topTpNum === 3 && t3 > 0 ? t3 : calcTpStepPrice(t1, t2, topTpNum, side, e, s));
+  const hi = topTpVal || ((t2 && !isNaN(t2)) ? t2 : (isBuy ? e + stepR * 2 : e - stepR * 2));
   const span = Math.abs(hi - s);
   if (span <= 0) return "";
   const pctOf = val => {
@@ -3102,19 +3164,20 @@ function tradeProgBar(side, ep, sl, tp1, tp2, ltp, status, tp3 = "", tradeOpen =
   };
   const ePct = pctOf(e);
   const t1Pct = (t1 && !isNaN(t1)) ? pctOf(t1) : 66;
-  const t2Pct = (t2 && !isNaN(t2)) ? pctOf(t2) : 100;
   const trailNum = Number(curSl);
   const hasCur = !isNaN(cur) && cur > 0;
   let cPct = hasCur ? pctOf(cur) : ePct;
   let fillCls = (hasCur && (isBuy ? cur >= e : cur <= e)) ? "g" : "r";
   let dotCls = fillCls;
 
-  if (!isOpen && (tpNum >= 1 || st === "EMA10 EXIT" || st === "TSL EXIT")) {
-    const exRef = (!isNaN(trailNum) && (isBuy ? trailNum > e : trailNum < e)) ? trailNum : (tpNum >= 3 ? t3 : (tpNum === 2 ? t2 : t1));
-    cPct = Math.max(ePct + 4, pctOf(exRef)); fillCls = "g"; dotCls = "g";
-  } else if (isOpen && tpNum >= 1) {
+  if (!isOpen && (peakTp >= 1 || st === "EMA10 EXIT" || st === "TSL EXIT" || st === "EOD CLOSED")) {
+    const exRef = (!isNaN(trailNum) && (isBuy ? trailNum > e : trailNum < e))
+      ? trailNum : (peakTp >= 1 ? calcTpStepPrice(t1, t2, peakTp, side, e, s) : (hasCur ? cur : e));
+    cPct = (st === "EOD CLOSED" && hasCur) ? pctOf(cur) : Math.max(ePct + 4, pctOf(exRef));
+    fillCls = cPct >= ePct ? "g" : "r"; dotCls = fillCls;
+  } else if (isOpen && peakTp >= 1) {
     const floorRef = (!isNaN(trailNum) && (isBuy ? trailNum >= e : trailNum <= e)) ? trailNum : e;
-    cPct = hasCur ? Math.max(pctOf(floorRef), pctOf(cur)) : (tpNum >= 3 ? 100 : (tpNum === 2 ? t2Pct : t1Pct));
+    cPct = hasCur ? Math.max(pctOf(floorRef), pctOf(cur)) : pctOf(calcTpStepPrice(t1, t2, peakTp, side, e, s));
     fillCls = "g"; dotCls = "g";
   } else if (st === "BE EXIT") {
     cPct = ePct; fillCls = "g"; dotCls = "y";
@@ -3124,17 +3187,25 @@ function tradeProgBar(side, ep, sl, tp1, tp2, ltp, status, tp3 = "", tradeOpen =
     cPct = ePct; fillCls = "g"; dotCls = "y";
   }
 
+  let midTicks = `<div class="tp-tick tp1" style="left:${t1Pct.toFixed(1)}%" title="TP1 ${t1}"></div>`;
+  for (let tk = 2; tk < topTpNum; tk++) {
+    const tv = calcTpStepPrice(t1, t2, tk, side, e, s);
+    if (tv > 0) midTicks += `<div class="tp-tick" style="left:${pctOf(tv).toFixed(1)}%;background:#a855f7" title="TP${tk} ${tv}"></div>`;
+  }
   const tslTick = (!isNaN(trailNum) && (isBuy ? trailNum > s && trailNum > e : trailNum < s && trailNum < e))
     ? `<div class="tp-tick" style="left:${pctOf(trailNum).toFixed(1)}%;background:#00f0ff;width:2.5px" title="Trailing SL ${trailNum}"></div>`
     : "";
   const fillLeft = Math.min(ePct, cPct), fillWidth = Math.abs(cPct - ePct);
-  const lblHtml = useTp3 ? `<span>SL</span><span>E</span><span>TP1</span><span>TP2</span><span>TP3</span>` : `<span>SL</span><span>E</span><span>TP1</span><span>TP2</span>`;
-  return `<div class="tp-wrap" title="Status: ${st || "LIVE"}${isOpen ? " (TSL Open)" : " (Closed)"} | Init SL ${s.toFixed(2)}${!isNaN(trailNum) && trailNum !== s ? ` | Trail SL ${trailNum}` : ""} → E ${e} → TP1 ${t1 || "—"} → TP2 ${t2 || "—"}${t3 ? ` → TP3 ${t3}` : ""} | Live ${hasCur ? cur : "—"}">
+  const lblHtml = topTpNum === 2
+    ? `<span>SL</span><span>E</span><span>TP1</span><span>TP2</span>`
+    : (topTpNum === 3
+        ? `<span>SL</span><span>E</span><span>TP1</span><span>TP2</span><span>TP3</span>`
+        : `<span>SL</span><span>E</span><span>TP1</span><span>TP${topTpNum - 1}</span><span>TP${topTpNum}</span>`);
+  return `<div class="tp-wrap" title="Status: ${st || "LIVE"}${isOpen ? ` (TSL → TP${topTpNum})` : " (Closed)"} | Init SL ${s.toFixed(2)}${!isNaN(trailNum) && trailNum !== s ? ` | Trail SL ${trailNum}` : ""} → E ${e} → TP1 ${t1 || "—"} → TP2 ${t2 || "—"} → TP${topTpNum} ${hi} | Live ${hasCur ? cur : "—"}">
     <div class="tp-track">
       <div class="tp-fill ${fillCls}" style="left:${fillLeft.toFixed(1)}%;width:${fillWidth > 0 ? Math.max(2, fillWidth).toFixed(1) : "0"}%"></div>
       <div class="tp-tick" style="left:${ePct.toFixed(1)}%" title="Entry"></div>
-      <div class="tp-tick tp1" style="left:${t1Pct.toFixed(1)}%" title="TP1"></div>
-      ${useTp3 ? `<div class="tp-tick tp1" style="left:${t2Pct.toFixed(1)}%;background:#a855f7" title="TP2"></div>` : ""}
+      ${midTicks}
       ${tslTick}
       <div class="tp-dot ${dotCls}" style="left:${cPct.toFixed(1)}%"></div>
     </div>
@@ -5128,7 +5199,7 @@ function renderHistory() {
     const cSlv = r.Initial_SL || r.SL || "";
     const ur = uMap[r.Signal_ID] || { taken: false, note: "" };
     return `<tr>
-      <td>${escHtml(r.Date_IST || "—")}</td><td class="ts-col">${escHtml(r.Candle_Time_IST || "—")}</td><td><b>${escHtml(r.Timeframe || "5M")}</b></td>
+      <td>${escHtml(r.Date_IST || "—")}</td><td>${timeStackHtml(r, false, r.Timeframe === "1D" ? "1D" : "5M")}</td><td><b>${escHtml(r.Timeframe || "5M")}</b></td>
       <td>${typeTag(r.Type)}</td>
       <td>${starBtnHtml(r.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(r.Symbol)}','${safeJsArg(r.Type)}','${r.Timeframe === "1D" ? "D" : "5"}')">${escHtml(r.Symbol)}↗</span></td>
       <td><span class="tag ${r.Side === "BUY" ? "buy" : "sell"}">${escHtml(r.Side)}</span></td>
@@ -5136,10 +5207,10 @@ function renderHistory() {
       <td><span class="act-btns"><button class="tag tag-btn ${ur.taken ? "ga" : "gc"}" onclick="toggleUserTaken('${safeJsArg(r.Signal_ID)}')">${ur.taken ? "✓ Taken" : "Paper"}</button><button class="note-btn ${ur.note ? "has" : ""}" onclick="editUserTradeNote('${safeJsArg(r.Signal_ID)}','${safeJsArg(r.Symbol)}')" title="${escHtml(ur.note || "Add personal trade note")}">📝</button></span></td>
       <td><b>${escHtml(cEp || "—")}</b></td>
       <td>${slTrailHtml(r, cEp)}</td>
-      <td>${escHtml(r.TP1 || "—")}</td><td>${escHtml(r.TP2 || "—")}</td><td>${escHtml(r.TP3 || calcTp3Val(r.TP1, r.TP2) || "—")}</td>
+      <td>${tpCellHtml(r.TP1, cEp, r.Side, parseFloat(r.Max_Move_Pts)||0, getReachedTpNum(r, cEp, parseFloat(r.Max_Move_Pts)||0), 1)}</td><td>${tpCellHtml(r.TP2, cEp, r.Side, parseFloat(r.Max_Move_Pts)||0, getReachedTpNum(r, cEp, parseFloat(r.Max_Move_Pts)||0), 2)}</td><td>${tpCellHtml(r.TP3 || calcTp3Val(r.TP1, r.TP2) || "", cEp, r.Side, parseFloat(r.Max_Move_Pts)||0, getReachedTpNum(r, cEp, parseFloat(r.Max_Move_Pts)||0), 3)}</td>
       <td>${stBadge(r.Entry_Status)}</td>
-      <td class="up" title="${escHtml(r.EOD_Max_Move_Pts ? "EOD Peak: +" + r.EOD_Max_Move_Pts : "")}">${r.Max_Move_Pts ? "+" + escHtml(r.Max_Move_Pts) : "—"}</td>
-      <td class="${!pnlValid ? "" : pnl >= 0 ? "up" : "dn"}">${!pnlValid ? "—" : (pnl >= 0 ? "+" : "") + pnl}</td>
+      <td>${maxMoveCellHtml(r, cEp, null)}</td>
+      <td><div class="mv-wrap"><b class="${!pnlValid ? "" : pnl >= 0 ? "up" : "dn"}">${!pnlValid ? "—" : (pnl >= 0 ? "+" : "") + pnl}</b><span class="bk-lbl ${getBookedReasonInfo(r, pnlValid ? pnl : NaN).cls}">${escHtml(getBookedReasonInfo(r, pnlValid ? pnl : NaN).lbl)}</span></div></td>
       <td class="rvhot">${r.R_Factor ? escHtml(r.R_Factor) + "x" : "—"}</td>
       <td><span class="tag tv">${escHtml(r.Strategy || "Active")}</span></td>
       <td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}','${r.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}')" title="Open in Broker">🚀</button></span></td>
@@ -5327,8 +5398,103 @@ const liveMaxMoveInfo = (r, ep, liveP) => {
   const isClosed = isTradeClosedStatus(r);
   const liveFav = (!isClosed && Number(liveP) > 0 && Number(ep) > 0) ? Math.max(0, isBuy ? (Number(liveP) - Number(ep)) : (Number(ep) - Number(liveP))) : 0;
   const best = Math.max(stored, liveFav);
-  const tip = eodPk > best ? `EOD Peak: +${eodPk.toFixed(2)} pts` : `Peak Move: +${Math.max(best, eodPk).toFixed(2)} pts`;
-  return { best, eodPk, tip };
+  const peakTp = getReachedTpNum(r, ep, best);
+  const slBase = Number(r?.Initial_SL || r?.SL || 0), epN = Number(ep);
+  const risk = (epN > 0 && slBase > 0 && Math.abs(epN - slBase) > 0 && (isBuy ? slBase < epN : slBase > epN))
+    ? Math.abs(epN - slBase)
+    : ((Number(r?.TP1) > 0 && Number(r?.TP2) > 0) ? Math.abs(Number(r.TP2) - Number(r.TP1)) : 0);
+  const peakR = risk > 0 ? +(best / risk).toFixed(2) : null;
+  const tip = eodPk > best ? `EOD Peak: +${eodPk.toFixed(2)} pts${peakTp ? " (TP" + peakTp + ")" : ""}` : `Peak Move: +${Math.max(best, eodPk).toFixed(2)} pts${peakTp ? " (TP" + peakTp + ")" : ""}`;
+  return { best, eodPk, peakTp, peakR, tip };
+};
+const shortClockTxt = s => {
+  const str = String(s || "").trim();
+  if (!str) return "";
+  const m12 = str.match(/(\d{1,2}:\d{2}\s*[AP]M)/i);
+  if (m12) return m12[1].toUpperCase();
+  const m24 = str.match(/(\d{1,2}:\d{2})/);
+  if (m24) return m24[1];
+  return str;
+};
+const fmtHoldMinJs = mins => {
+  const m = Math.max(0, Math.round(Number(mins) || 0));
+  if (!m) return "";
+  if (m >= 1440) { const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60); return h ? `${d}d ${h}h` : `${d}d`; }
+  if (m >= 60) { const h = Math.floor(m / 60), r = m % 60; return r ? `${h}h ${r}m` : `${h}h`; }
+  return `${m}m`;
+};
+const getDisplayHoldTxt = r => {
+  if (r?.Hold_Duration) return String(r.Hold_Duration);
+  if (r?.Hold_Minutes !== "" && r?.Hold_Minutes != null && Number(r.Hold_Minutes) > 0) return fmtHoldMinJs(r.Hold_Minutes);
+  return "";
+};
+const timeStackHtml = (r, isNew = false, mode = "5M") => {
+  const sigRaw = r?.Signal_Time_IST || r?.Timestamp_IST || r?.Candle_Time_IST || r?.Candle_IST || "";
+  const entRaw = r?.Entry_Time_IST || "";
+  const extRaw = r?.Exit_Time_IST || "";
+  const sigT = mode === "5M" ? (shortClockTxt(sigRaw) || sigRaw || "—") : (sigRaw || "—");
+  const entT = entRaw ? (mode === "5M" ? shortClockTxt(entRaw) : entRaw) : "";
+  const extT = extRaw ? (mode === "5M" ? shortClockTxt(extRaw) : extRaw) : "";
+  const holdT = getDisplayHoldTxt(r);
+  const stU = String(r?.Entry_Status || "").toUpperCase();
+  const isWait = stU === "PENDING_5EMA" || stU === "WAIT 5 EMA";
+  const newBdg = isNew ? `<span class="new-badge">NEW</span>` : "";
+  const entHtml = entT ? `<span class="tm-ent">Ent: ${escHtml(entT)}${holdT ? `<span class="tm-hold">⏱${escHtml(holdT)}</span>` : ""}</span>`
+                       : (isWait ? `<span class="tm-ext" style="color:var(--amber)">Ent: Waiting...</span>` : "");
+  const extHtml = extT ? `<span class="tm-ext">Exit: ${escHtml(extT)}</span>` : "";
+  return `<div class="tm-stack"><span class="tm-sig">Sig: ${escHtml(sigT)}${newBdg}</span>${entHtml}${extHtml}</div>`;
+};
+const getBookedReasonInfo = (r, pnlOverride = null) => {
+  const stU = String(r?.Entry_Status || "").toUpperCase();
+  const isClosed = isTradeClosedStatus(r);
+  const rawPnl = pnlOverride !== null ? pnlOverride : (r?.EOD_PnL_Pts !== "" && r?.EOD_PnL_Pts != null ? Number(r.EOD_PnL_Pts) : NaN);
+  const hasPnl = !isNaN(rawPnl);
+  let lbl = String(r?.Exit_Reason || "").trim();
+  if (!lbl) {
+    if (stU === "PENDING_5EMA" || stU === "WAIT 5 EMA") lbl = "Waiting Entry";
+    else if (stU === "EXPIRED") lbl = "Expired (No Fill)";
+    else if (!isClosed) lbl = stU.startsWith("TP ") ? "Running (TSL)" : (r?.Breakeven_SL === "Yes" ? "Running (BE)" : "Running");
+    else if (stU === "EOD CLOSED") lbl = hasPnl ? (rawPnl > 0 ? "EOD Profit Booked" : (rawPnl < 0 ? "EOD Loss Booked" : "EOD Flat (0 pts)")) : "EOD Squared Off";
+    else if (stU === "SL HIT") lbl = "SL Loss Booked";
+    else if (stU === "BE EXIT") lbl = "BE Exit (0 pts)";
+    else if (stU.startsWith("TP ") || stU === "TSL EXIT" || stU === "EMA10 EXIT") lbl = hasPnl && rawPnl > 0 ? `${stU.startsWith("TP ") ? stU.replace(" HIT","") + " • " : ""}TSL Profit Booked` : "BE Exit (0 pts)";
+    else lbl = stU || "—";
+  }
+  const low = lbl.toLowerCase();
+  let cls = "flat";
+  if (low.includes("profit")) cls = "prof";
+  else if (low.includes("loss")) cls = "loss";
+  else if (low.includes("running") || low.includes("waiting")) cls = "run";
+  return { lbl, cls };
+};
+const tpCellHtml = (val, ep, side, maxMv, hitNum, targetNum) => {
+  if (!val || val === "—") return "—";
+  const v = Number(val), e = Number(ep);
+  if (!e || isNaN(v) || isNaN(e)) return escHtml(val);
+  const dist = Math.abs(v - e);
+  const hit = hitNum >= targetNum || (maxMv > 0 && dist > 0 && maxMv + 1e-6 >= dist);
+  return `<span>${escHtml(val)}</span><span class="tp-sub ${hit ? "hit" : ""}">+${dist.toFixed(1)}${hit ? " ✓" : ""}</span>`;
+};
+const maxMoveCellHtml = (r, ep, liveP) => {
+  const inf = liveMaxMoveInfo(r, ep, liveP);
+  const e = Number(ep), t2 = Number(r?.TP2), t3 = Number(r?.TP3 || calcTp3Val(r?.TP1, r?.TP2));
+  const d2 = (e > 0 && t2 > 0) ? Math.abs(t2 - e) : 0;
+  const d3 = (e > 0 && t3 > 0) ? Math.abs(t3 - e) : 0;
+  const isClosed = isTradeClosedStatus(r);
+  const parts = [];
+  if (inf.peakTp >= 1) parts.push(`TP${inf.peakTp}${inf.peakR != null ? ` (${inf.peakR.toFixed(1)}R)` : ""}`);
+  else if (inf.peakR != null && inf.best > 0) parts.push(`${inf.peakR.toFixed(1)}R`);
+  const tpDistLine = [];
+  if (inf.peakTp >= 4) {
+    tpDistLine.push(`TP${inf.peakTp}✓ • ${isClosed ? "Done" : "→TP" + (inf.peakTp + 1)}`);
+  } else {
+    if (d2 > 0) tpDistLine.push(`TP2:${d2.toFixed(0)}${inf.peakTp >= 2 ? "✓" : ""}`);
+    if (d3 > 0) tpDistLine.push(`TP3:${d3.toFixed(0)}${inf.peakTp >= 3 ? "✓" : ""}`);
+    if (!isClosed && inf.peakTp >= 3) tpDistLine.push(`→TP${inf.peakTp + 1}`);
+  }
+  const bk = getBookedReasonInfo(r);
+  const bkHtml = isClosed && (bk.cls === "prof" || bk.cls === "loss") ? `<span class="bk-lbl ${bk.cls}">${escHtml(bk.lbl)}</span>` : "";
+  return `<div class="mv-wrap" title="${escHtml(inf.tip)}"><b class="up">${inf.best > 0 ? "+" + inf.best.toFixed(2) : "—"}</b>${parts.length ? `<span class="mv-sub">${parts.join(" • ")}</span>` : ""}${tpDistLine.length && inf.best > 0 ? `<span class="mv-trail">${tpDistLine.join(" | ")}</span>` : ""}${bkHtml}</div>`;
 };
 const slTrailHtml = (r, ep) => {
   const slV = Number(r?.SL), epV = Number(ep);
@@ -7464,13 +7630,14 @@ function renderActive() {
       return `<div class="sig-card ${isBuy?"buy":"sell"} ${isBlk?"stealth-blk":""}">
         <div class="sig-card-hd"><span>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')"><b>${escHtml(s.Symbol)}↗</b></span></span><span><button class="calc-btn" style="margin-right:3px" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${cEp||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')">🧮</button><button class="brk-btn" style="margin-right:4px" onclick="openBroker('${safeJsArg(s.Symbol)}')">🚀</button><span class="tag ${isBuy?"buy":"sell"}">${s.Side}</span> ${gradeTag(s.Setup_Grade,s.Setup_Score)}</span></div>
         ${visRow}
+        <div class="sig-card-tm"><span>Sig: <b>${escHtml(shortClockTxt(s.Signal_Time_IST||s.Timestamp_IST||s.Candle_IST)||"—")}</b>${s.Entry_Time_IST ? ` → Ent: <b style="color:var(--cyan)">${escHtml(shortClockTxt(s.Entry_Time_IST))}</b>` : ""}</span><span>${s.Exit_Time_IST ? `Exit: <b>${escHtml(shortClockTxt(s.Exit_Time_IST))}</b>` : ""}${getDisplayHoldTxt(s) ? ` <span class="tm-hold">⏱${escHtml(getDisplayHoldTxt(s))}</span>` : ""}</span></div>
         <div class="sig-card-grid">
           <div><span>Entry</span><b>${s.Entry_Price_5EMA||"—"}</b></div>
           <div><span>SL (TSL)</span><b>${slTrailHtml(s, cEp)}</b></div>
           <div><span>TP 1 / 2 / 3</span><b style="font-size:.66rem">${s.TP1||"—"} / ${s.TP2||"—"} / ${tp3V||"—"}</b></div>
           <div><span>Live LTP</span><b>${lq?`₹${(+lq.ltp).toFixed(2)}`:(s.LTP||"—")}</b></div>
-          <div><span>Max Move</span><b class="up" title="${escHtml(mvInf.tip)}">${mvInf.best>0?"+"+mvInf.best.toFixed(2):"—"}</b></div>
-          <div><span>Status</span>${stBadge(s.Entry_Status)}</div>
+          <div><span>Max / Peak</span>${maxMoveCellHtml(s, cEp, cLtp)}</div>
+          <div><span>Status</span>${stBadge(s.Entry_Status)}<span class="bk-lbl ${getBookedReasonInfo(s).cls}" style="display:table;margin-top:3px">${escHtml(getBookedReasonInfo(s).lbl)}</span></div>
         </div>
         ${tradeProgBar(s.Side, cEp, s.Initial_SL||s.SL, s.TP1, s.TP2, cLtp, s.Entry_Status, tp3V, s.Trade_Open, mvInf.best, s.SL)}
       </div>`;
@@ -7498,7 +7665,7 @@ function renderActive() {
     const liveP = lq ? +lq.ltp : +s.LTP;
     const tp3V = s.TP3 || calcTp3Val(s.TP1, s.TP2) || "";
     const mvInf = liveMaxMoveInfo(s, ep, liveP);
-    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td class="ts-col">${s.Timestamp_IST||"—"}${isNew?`<span class="new-badge">NEW</span>`:""}</td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${visCol}${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}</td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}${tradeProgBar(s.Side,ep,s.Initial_SL||s.SL,s.TP1,s.TP2,liveP,s.Entry_Status,tp3V,s.Trade_Open,mvInf.best,s.SL)}</td><td class="up" title="${escHtml(mvInf.tip)}">${mvInf.best>0?"+"+mvInf.best.toFixed(2):"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${s.TP1||"—"}</td><td>${s.TP2||"—"}</td><td>${tp3V||"—"}</td><td><span class="tag tv"${stratVisHint(s)}>${escHtml(s.Strategy||s.Source||"Active")}</span></td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
+    return `<tr class="${isNew?"new-row":""} ${isBlk?"stealth-blk":""}"><td>${timeStackHtml(s, isNew, "5M")}</td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','5')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${visCol}${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${s.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(s.Entry_Status)}<span class="bk-lbl ${getBookedReasonInfo(s).cls}" style="display:table;margin-top:2px">${escHtml(getBookedReasonInfo(s).lbl)}</span></td><td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:(s.LTP||"—")}</td><td>${mvHtml(ep,lq?+lq.ltp:null,s.Side)}${tradeProgBar(s.Side,ep,s.Initial_SL||s.SL,s.TP1,s.TP2,liveP,s.Entry_Status,tp3V,s.Trade_Open,mvInf.best,s.SL)}</td><td>${maxMoveCellHtml(s,ep,liveP)}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${tpCellHtml(s.TP1,ep,s.Side,mvInf.best,mvInf.peakTp,1)}</td><td>${tpCellHtml(s.TP2,ep,s.Side,mvInf.best,mvInf.peakTp,2)}</td><td>${tpCellHtml(tp3V,ep,s.Side,mvInf.best,mvInf.peakTp,3)}</td><td><span class="tag tv"${stratVisHint(s)}>${escHtml(s.Strategy||s.Source||"Active")}</span></td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${s.Entry_Price_5EMA||s.Signal_Price||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
   }).join("") || `<tr><td colspan="${20+(aiVis?2:0)+(isMaster?1:0)}" style="text-align:center;padding:18px;color:var(--muted)">No ${curMarket} strategy signals match filters.</td></tr>`;
 }
 
@@ -7524,11 +7691,11 @@ function renderSwing() {
     const mvInf = liveMaxMoveInfo(s, ep, ltp);
     const sigTimeTxt = s.Signal_Time_IST || (s.Timestamp_IST && !String(s.Timestamp_IST).includes("12:00 AM") ? s.Timestamp_IST : (s.Candle_Date || "—"));
     const entTimeHtml = isEntered
-      ? `<td class="ts-col"><b style="color:var(--green)">${escHtml(s.Entry_Time_IST || s.Entry_Date || "Entered")}</b></td>`
+      ? `<td class="ts-col"><div class="tm-stack"><span class="tm-ent">${escHtml(s.Entry_Time_IST || s.Entry_Date || "Entered")}${getDisplayHoldTxt(s)?`<span class="tm-hold">⏱${escHtml(getDisplayHoldTxt(s))}</span>`:""}</span>${s.Exit_Time_IST?`<span class="tm-ext">Exit: ${escHtml(s.Exit_Time_IST)}</span>`:""}</div></td>`
       : (stU === "EXPIRED" ? `<td class="ts-col">Expired</td>` : `<td class="ts-col" style="color:var(--amber)">Waiting...</td>`);
     const visCol = isMaster ? `<td>${userVisBadge(s)}</td>` : "";
     const aiCols = aiVis ? `<td>${aiProbBadge(s)}</td><td style="font-size:.71rem;color:#d8b4fe">${escHtml(s.AI_Risk_Note||"—")}</td>` : "";
-    return `<tr class="${isMaster&&isStealthHiddenRow(s)?"stealth-blk":""}"><td class="ts-col"><b>${escHtml(sigTimeTxt)}</b></td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','D')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${visCol}${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${ep}</b></td>${entTimeHtml}<td>${stBadge(s.Entry_Status)}</td><td><b>${ltp?ltp.toFixed(2):"—"}</b></td><td>${isEntered?(mvHtml(ep,ltp,s.Side)+tradeProgBar(s.Side,ep,s.Initial_SL||s.SL,s.TP1,s.TP2,ltp,s.Entry_Status,tp3V,s.Trade_Open,mvInf.best,s.SL)):`<span class="ts-col">Wait ${ep}</span>`}</td><td class="up" title="${escHtml(mvInf.tip)}">${mvInf.best>0?"+"+mvInf.best.toFixed(2):"—"}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${s.TP1}</td><td>${s.TP2}</td><td>${tp3V||"—"}</td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
+    return `<tr class="${isMaster&&isStealthHiddenRow(s)?"stealth-blk":""}"><td class="ts-col"><b>${escHtml(sigTimeTxt)}</b></td><td>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','${safeJsArg(s.Type)}','D')">${escHtml(s.Symbol)}↗</span></td><td>${typeTag(s.Type)}</td><td>${gradeTag(s.Setup_Grade,s.Setup_Score)}</td>${visCol}${aiCols}<td>${s.Sector||"—"}</td><td><span class="tag ${s.Side==="BUY"?"buy":"sell"}">${s.Side}</span></td><td>${s.Signal_Price||"—"}</td><td><b>${ep}</b></td>${entTimeHtml}<td>${stBadge(s.Entry_Status)}<span class="bk-lbl ${getBookedReasonInfo(s).cls}" style="display:table;margin-top:2px">${escHtml(getBookedReasonInfo(s).lbl)}</span></td><td><b>${ltp?ltp.toFixed(2):"—"}</b></td><td>${isEntered?(mvHtml(ep,ltp,s.Side)+tradeProgBar(s.Side,ep,s.Initial_SL||s.SL,s.TP1,s.TP2,ltp,s.Entry_Status,tp3V,s.Trade_Open,mvInf.best,s.SL)):`<span class="ts-col">Wait ${ep}</span>`}</td><td>${maxMoveCellHtml(s,ep,ltp)}</td><td class="rvhot">${s.R_Factor?s.R_Factor+"x":"—"}</td><td><b>${s.ADX!=null&&s.ADX!==""?s.ADX:"—"}</b></td><td>${slTrailHtml(s,ep)}</td><td>${tpCellHtml(s.TP1,ep,s.Side,mvInf.best,mvInf.peakTp,1)}</td><td>${tpCellHtml(s.TP2,ep,s.Side,mvInf.best,mvInf.peakTp,2)}</td><td>${tpCellHtml(tp3V,ep,s.Side,mvInf.best,mvInf.peakTp,3)}</td><td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button></span></td></tr>`;
   }).join("") || `<tr><td colspan="${20+(aiVis?2:0)+(isMaster?1:0)}" style="text-align:center;padding:18px;color:var(--muted)">No 1D Swing signals yet.</td></tr>`;
 }
 
@@ -7965,7 +8132,7 @@ function renderJ() {
     const cEp = r.Entry_Price_5EMA || r.Signal_Price || "";
     const cSlv = r.Initial_SL || r.SL || "";
     return `<tr class="${isHidRow?"stealth-blk":""}">
-      <td>${r.Date_IST}</td><td class="ts-col">${r.Candle_Time_IST}</td><td><b>${r.Timeframe}</b></td>
+      <td>${r.Date_IST}</td><td>${timeStackHtml(r, false, r.Timeframe === "1D" ? "1D" : "5M")}</td><td><b>${r.Timeframe}</b></td>
       <td>${isMaster ? `<button class="tag tag-btn ${tg==="Taken"?"ga":"gc"}" onclick="toggleTradeTag('${sid}','${tg}')">${tg}</button>` : `<span class="tag ${tg==="Taken"?"ga":"gc"}">${tg}</span>`}</td>
       ${visCol}
       <td>${gradeTag(r.Setup_Grade,r.Setup_Score)}</td><td>${sec}</td>
@@ -7974,10 +8141,10 @@ function renderJ() {
       <td>${r.Signal_Price}</td><td><b>${r.Entry_Price_5EMA||"—"}</b></td><td>${stBadge(st)}</td>
       <td>${lq?`<b>${(+lq.ltp).toFixed(2)}</b>`:"—"}</td>
       <td>${r.Breakeven_SL==="Yes"?`<span class="tag gb">BE</span>`:"—"}</td>
-      <td class="up" title="${escHtml(r.EOD_Max_Move_Pts ? "EOD Peak: +" + r.EOD_Max_Move_Pts : "")}">${!isNaN(mv)?"+"+mv:"—"}</td>
-      <td class="${pnl==null?"":pnl>=0?"up":"dn"}">${pnl==null?"—":(pnl>=0?"+":"")+pnl}</td>
+      <td>${maxMoveCellHtml(r, cEp, lq ? +lq.ltp : null)}</td>
+      <td><div class="mv-wrap"><b class="${pnl==null?"":pnl>=0?"up":"dn"}">${pnl==null?"—":(pnl>=0?"+":"")+pnl}</b><span class="bk-lbl ${getBookedReasonInfo(r, pnl==null?NaN:pnl).cls}">${escHtml(getBookedReasonInfo(r, pnl==null?NaN:pnl).lbl)}</span></div></td>
       <td class="rvhot">${r.R_Factor?r.R_Factor+"x":"—"}</td><td>${r.ADX||"—"}</td>
-      <td>${slTrailHtml(r, cEp)}</td><td>${r.TP1}</td><td>${r.TP2}</td><td>${r.TP3 || calcTp3Val(r.TP1, r.TP2) || "—"}</td>
+      <td>${slTrailHtml(r, cEp)}</td><td>${tpCellHtml(r.TP1, cEp, r.Side, isNaN(mv)?0:mv, getReachedTpNum(r, cEp, isNaN(mv)?0:mv), 1)}</td><td>${tpCellHtml(r.TP2, cEp, r.Side, isNaN(mv)?0:mv, getReachedTpNum(r, cEp, isNaN(mv)?0:mv), 2)}</td><td>${tpCellHtml(r.TP3 || calcTp3Val(r.TP1, r.TP2) || "", cEp, r.Side, isNaN(mv)?0:mv, getReachedTpNum(r, cEp, isNaN(mv)?0:mv), 3)}</td>
       <td><span class="act-btns"><button class="calc-btn" onclick="openCalcModal('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}','${r.TP2||""}')" title="Position Calculator">🧮</button><button class="brk-btn" onclick="openBroker('${safeJsArg(r.Symbol)}','${safeJsArg(r.Side)}','${cEp}','${cSlv}','${r.TP1||""}')" title="Open in Broker">🚀</button></span></td>
     </tr>`;
   }).join("") || `<tr><td colspan="${isMaster?23:22}" style="text-align:center;padding:16px;color:var(--muted)">No journal rows match filters.</td></tr>`;
@@ -8063,7 +8230,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r11",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r12",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
