@@ -468,7 +468,7 @@
     .chk-row{display:flex;flex-wrap:wrap;gap:14px;padding:10px 12px;background:rgba(2,6,23,.65);border-radius:11px;border:1px solid var(--border);margin-bottom:12px;font-size:.79rem}
     .chk-row label{display:flex;align-items:center;gap:6px;cursor:pointer}
     .ag{display:grid;grid-template-columns:1fr 1.5fr;gap:13px;margin-bottom:13px}
-    .toast{position:fixed;bottom:18px;right:18px;z-index:1200;background:#020617;border:1px solid var(--cyan);color:#fff;padding:10px 15px;border-radius:11px;font-size:.8rem;font-weight:600;display:none}
+    .toast{position:fixed;bottom:18px;right:18px;z-index:1280;background:#020617;border:1px solid var(--cyan);color:#fff;padding:10px 15px;border-radius:11px;font-size:.8rem;font-weight:600;display:none}
     .foot{text-align:center;color:var(--muted);font-size:.78rem;margin-top:22px}
     @media(min-width:1500px){.g2{grid-template-columns:minmax(400px,0.92fr) 2.08fr}}
     @media(max-width:980px){.mcx-rate-grid{grid-template-columns:repeat(2,1fr)}.su-split{grid-template-columns:1fr}}
@@ -2874,7 +2874,7 @@ function consumePendingDeepLink() {
   try {
     const cleanUrl = new URL(location.href);
     ["tab", "mkt", "sym"].forEach(k => cleanUrl.searchParams.delete(k));
-    history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search);
+    history.replaceState(history.state || { mfBase: 1 }, "", cleanUrl.pathname + cleanUrl.search);
   } catch (e) {}
 
   const validTabs = new Set(["sector", "movers", "active", "apex", "swing", "oc", "hist"]);
@@ -10891,7 +10891,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r20",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r21",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
@@ -10938,6 +10938,127 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 window.addEventListener("resize", updateBackToTop, { passive: true });
 updateBackToTop();
+
+// ==================== 3-STEP SMART BACK + DOUBLE-BACK TO EXIT (MOBILE PWA) ====================
+(function initSmartBackGuard() {
+  if (!window.history || !history.pushState || !history.replaceState) return;
+  let lastExitBackTs = 0;
+  let exitRearmTimer = null;
+
+  function ensureBaseState() {
+    try {
+      if (!history.state || (!history.state.mfBase && !history.state.mfGuard)) {
+        history.replaceState({ mfBase: 1 }, "", location.href);
+      }
+    } catch (e) {}
+  }
+  function armBackGuard() {
+    try {
+      if (!(history.state && history.state.mfGuard)) {
+        history.pushState({ mfGuard: 1 }, "", location.href);
+      }
+    } catch (e) {}
+  }
+
+  ensureBaseState();
+
+  // Arm guard on first & subsequent user gestures so Chrome/Android PWA treats it as user-activated
+  function onUserGestureRearm() {
+    if (exitRearmTimer) { clearTimeout(exitRearmTimer); exitRearmTimer = null; }
+    lastExitBackTs = 0;
+    armBackGuard();
+  }
+  window.addEventListener("pointerdown", onUserGestureRearm, { passive: true, capture: true });
+  window.addEventListener("keydown", onUserGestureRearm, { passive: true, capture: true });
+
+  const MODAL_CLOSE_MAP = [
+    ["sigShareModal",  () => typeof closeSigShareModal === "function" && closeSigShareModal()],
+    ["pwModal",        () => typeof closePwModal === "function" && closePwModal()],
+    ["calcModal",      () => typeof closeCalcModal === "function" && closeCalcModal()],
+    ["guideModal",     () => typeof closeGuideModal === "function" && closeGuideModal()],
+    ["watchModal",     () => typeof closeWatchModal === "function" && closeWatchModal()],
+    ["searchModal",    () => typeof closeSearchModal === "function" && closeSearchModal()],
+    ["idxConstModal",  () => typeof closeIdxModal === "function" && closeIdxModal()],
+    ["acctModal",      () => typeof closeAcctModal === "function" && closeAcctModal()],
+    ["alertPrefModal", () => typeof closeAlertPrefModal === "function" && closeAlertPrefModal()],
+    ["supportModal",   () => typeof closeSupportModal === "function" && closeSupportModal()],
+    ["mgrPermModal",   () => typeof closeMgrPermModal === "function" && closeMgrPermModal()],
+    ["sectorMapModal", () => typeof closeSectorMapModal === "function" && closeSectorMapModal()]
+  ];
+
+  function closeTopOverlayIfAny() {
+    // Settings dropdown
+    const setWrap = document.getElementById("settingsWrap");
+    if (setWrap && setWrap.classList.contains("open")) {
+      if (typeof closeSettingsMenu === "function") closeSettingsMenu();
+      else setWrap.classList.remove("open");
+      return true;
+    }
+    // Side Navigation Drawer
+    const sNav = document.getElementById("sideNav");
+    if (sNav && sNav.classList.contains("open")) {
+      if (typeof closeSideNav === "function") closeSideNav();
+      else sNav.classList.remove("open");
+      return true;
+    }
+    // Any open modal (never closes #gpsLockOverlay)
+    for (const [id, fn] of MODAL_CLOSE_MAP) {
+      const el = document.getElementById(id);
+      if (el && el.classList.contains("open")) {
+        fn();
+        el.classList.remove("open");
+        return true;
+      }
+    }
+    const openModals = document.querySelectorAll(".modal-bg.open");
+    if (openModals.length) {
+      openModals[openModals.length - 1].classList.remove("open");
+      return true;
+    }
+    return false;
+  }
+
+  window.addEventListener("popstate", () => {
+    // Step 1: Close any open modal, settings popover, or side drawer
+    if (closeTopOverlayIfAny()) {
+      if (exitRearmTimer) { clearTimeout(exitRearmTimer); exitRearmTimer = null; }
+      lastExitBackTs = 0;
+      armBackGuard();
+      return;
+    }
+
+    // Step 2: If inside workspace on any non-dashboard tab, go back to Dashboard (Flow) tab
+    const gpsLocked = document.getElementById("gpsLockOverlay")?.classList.contains("open");
+    const appVisible = Boolean(window.appWrap && appWrap.style.display !== "none");
+    if (appVisible && !gpsLocked) {
+      const activePane = document.querySelector(".tp.on");
+      const activeTab = activePane ? activePane.id.replace(/^tab-/, "") : "sector";
+      if (activeTab && activeTab !== "sector") {
+        if (exitRearmTimer) { clearTimeout(exitRearmTimer); exitRearmTimer = null; }
+        lastExitBackTs = 0;
+        if (typeof swTab === "function") swTab("sector");
+        armBackGuard();
+        if (typeof toastMsg === "function") toastMsg("⬅️ Dashboard-এ ফিরে আসা হলো", 1500);
+        return;
+      }
+    }
+
+    // Step 3: Double-Back to Exit (1st press warns & waits 2.2s at mfBase; 2nd press within 2.2s exits PWA natively)
+    const now = Date.now();
+    if (!lastExitBackTs || (now - lastExitBackTs) > 2200) {
+      lastExitBackTs = now;
+      if (typeof toastMsg === "function") {
+        toastMsg("⬅️ অ্যাপ থেকে বেরোতে ২ সেকেন্ডের মধ্যে আবার Back চাপুন", 2100);
+      }
+      if (exitRearmTimer) clearTimeout(exitRearmTimer);
+      exitRearmTimer = setTimeout(() => {
+        lastExitBackTs = 0;
+        exitRearmTimer = null;
+        armBackGuard();
+      }, 2250);
+    }
+  });
+})();
 
 // ==================== CLIENT-SIDE SOURCE & RIGHT-CLICK PROTECTION ====================
 (function () {
