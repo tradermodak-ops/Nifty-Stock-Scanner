@@ -84,7 +84,8 @@ JOURNAL_COLUMNS = [
     "Strategy","Setup_Score","Setup_Grade","Signal_Price","Entry_Status","Entry_Price_5EMA","Entry_Time_IST",
     "SL","Initial_SL","TP1","TP2","Breakeven_SL","Max_Move_Pts","Dist_To_TP1_Before_SL","EOD_PnL_Pts",
     "R_Factor","ADX","Telegram_Sent","Trade_Tag","Alert_Note",
-    "TP3","Peak_TP","Exit_Time_IST","EOD_Max_Move_Pts","Trade_Open","TSL_Active"
+    "TP3","Peak_TP","Exit_Time_IST","EOD_Max_Move_Pts","Trade_Open","TSL_Active",
+    "Signal_Time_IST","Exit_Reason","Hold_Minutes","Hold_Duration","TP_Hits_Pts"
 ]
 
 EXCLUDED_FNO_TOKENS = {
@@ -1314,7 +1315,100 @@ def calc_supertrend(df, period=10, mult=3.0):
     return pd.Series(trend, index=df.index)
 
 # ==================== TRADE LIFECYCLE SIMULATOR (NO SAME-CANDLE FAKE EXIT) ====================
-def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr, ema10_exit_after_be, square_off_hhmm="", prev_ema10_init=None):
+def _fmt_hold_dur(mins):
+    if mins is None or mins == "":
+        return ""
+    try:
+        m = max(0, int(round(float(mins))))
+    except Exception:
+        return ""
+    if m <= 0:
+        return "0m"
+    if m >= 1440:
+        d = m // 1440
+        h = (m % 1440) // 60
+        return f"{d}d {h}h" if h else f"{d}d"
+    if m >= 60:
+        h = m // 60
+        rem = m % 60
+        return f"{h}h {rem}m" if rem else f"{h}h"
+    return f"{m}m"
+
+def _parse_ist_dt_any(ts_s):
+    s = str(ts_s or "").strip()
+    if not s:
+        return None
+    s_clean = s.replace(" IST", "").replace("•", " ").replace("(1D)", "").strip()
+    s_clean = re.sub(r"\s+", " ", s_clean)
+    yr = now_ist().year
+    for fmt_s, needs_yr in (
+        ("%d-%b %H:%M", True),
+        ("%d-%b %I:%M %p", True),
+        ("%d-%b-%Y %H:%M", False),
+        ("%d-%b-%Y %I:%M %p", False),
+        ("%Y-%m-%d %H:%M", False),
+        ("%Y-%m-%d", False),
+        ("%d-%b-%Y", False),
+        ("%d-%b", True),
+    ):
+        try:
+            dt = datetime.strptime(s_clean, fmt_s)
+            if needs_yr:
+                dt = dt.replace(year=yr)
+            return dt.replace(tzinfo=IST)
+        except Exception:
+            continue
+    return None
+
+def _short_hhmm(ts_s):
+    s = str(ts_s or "").strip()
+    m12 = re.search(r"(\d{1,2}:\d{2}\s*[AP]M)", s, re.I)
+    if m12:
+        return m12.group(1).upper()
+    m24 = re.search(r"(\d{1,2}:\d{2})", s)
+    if m24:
+        return m24.group(1)
+    return s
+
+def _infer_exit_reason(status, pnl_val, is_open, highest_tp_num=0, be_active=False, eod_sqoff=False):
+    st = str(status or "").upper().strip()
+    try:
+        pnl = float(pnl_val) if pnl_val not in (None, "") else None
+    except Exception:
+        pnl = None
+    if st in ("PENDING_5EMA", "WAIT 5 EMA"):
+        return "Waiting Entry"
+    if st == "EXPIRED":
+        return "Expired (No Fill)"
+    if is_open:
+        if highest_tp_num >= 1:
+            return f"Running (TSL → TP{highest_tp_num + 1})"
+        if be_active:
+            return "Running (BE)"
+        return "Running"
+    if eod_sqoff or st == "EOD CLOSED":
+        if pnl is not None and pnl > 0:
+            return f"TP {highest_tp_num} • EOD Profit Booked" if highest_tp_num >= 1 else "EOD Profit Booked"
+        if pnl is not None and pnl < 0:
+            return "EOD Loss Booked"
+        return "EOD Flat (0 pts)"
+    if st == "SL HIT":
+        return "SL Loss Booked"
+    if st == "BE EXIT":
+        return "BE Exit (0 pts)"
+    if st in ("TSL EXIT", "EMA10 EXIT"):
+        if pnl is not None and pnl > 0:
+            return f"TP {highest_tp_num} • TSL Profit Booked" if highest_tp_num >= 1 else "TSL Profit Booked"
+        return "BE Exit (0 pts)"
+    if st.startswith("TP "):
+        if pnl is not None and pnl > 0:
+            return f"TP {highest_tp_num or st.split()[1]} • TSL Profit Booked"
+        if pnl is not None and pnl < 0:
+            return "SL Loss Booked"
+        return f"TP {highest_tp_num or st.split()[1]} • BE Exit"
+    return st or "—"
+
+def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr, ema10_exit_after_be, square_off_hhmm="", prev_ema10_init=None, entry_bar_ts=None):
     """Causal Stepped + EMA10 Trailing Stop Loss Simulator:
     - BE Trigger (be_rr, e.g. 1.0R): Moves SL to Entry (no premature EMA10 exit before TP1!)
     - TP1 (tp1_rr): Locks max(0, tp1_rr - 1.0)R (2.0R -> +1.0R, 1.5R -> +0.5R), rides toward TP2
@@ -1343,7 +1437,9 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
     eod_pnl = ""
     dist_tp1_before_sl = ""
     exit_bar_ts = None
+    exit_reason = ""
     tp_bar_ts = {}
+    tp_hits_pts = []
     prev_e10 = float(prev_ema10_init) if prev_ema10_init is not None else None
 
     for bar_ts, row in df_after.iterrows():
@@ -1365,12 +1461,16 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
                     eod_pnl = round(pnl, 2)
                     if highest_tp_num >= 1:
                         status = f"TP {highest_tp_num} HIT"
+                        exit_reason = f"TP {highest_tp_num} • TSL Profit Booked" if pnl > 0 else f"TP {highest_tp_num} • BE Exit"
                     elif pnl > 0:
                         status = "TSL EXIT"
+                        exit_reason = "TSL Profit Booked"
                     else:
                         status = "BE EXIT"
+                        exit_reason = "BE Exit (0 pts)"
                 else:
                     status = "SL HIT"
+                    exit_reason = "SL Loss Booked"
                     gap = abs(tp1 - entry_price) - max_move
                     dist_tp1_before_sl = round(max(0.0, gap), 2)
                     eod_pnl = round(-risk, 2)
@@ -1389,6 +1489,8 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
                     if reached_k > highest_tp_num:
                         for mk in range(highest_tp_num + 1, reached_k + 1):
                             tp_bar_ts[mk] = bar_ts
+                            mk_pts = round((tp1_rr + (mk - 1)) * risk, 2)
+                            tp_hits_pts.append(f"TP{mk}:+{mk_pts:g}")
                         highest_tp_num = reached_k
                         status = f"TP {highest_tp_num} HIT"
                     lock_r = max(0.0, tp1_rr - 1.0) if highest_tp_num == 1 else (tp1_rr + (highest_tp_num - 2))
@@ -1416,6 +1518,7 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
                     pnl = (cl - entry_price) if is_buy else (entry_price - cl)
                     eod_pnl = round(pnl, 2)
                     status = f"TP {highest_tp_num} HIT" if highest_tp_num >= 1 else "EOD CLOSED"
+                    exit_reason = _infer_exit_reason(status, eod_pnl, False, highest_tp_num, be_active, eod_sqoff=True)
                     exit_bar_ts = bar_ts
                     trade_closed = True
 
@@ -1426,6 +1529,20 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
     if eod_pnl == "" and not df_after.empty:
         last_cl = float(df_after.iloc[-1]["Close"])
         eod_pnl = round((last_cl - entry_price) if is_buy else (entry_price - last_cl), 2)
+
+    if not exit_reason:
+        exit_reason = _infer_exit_reason(status, eod_pnl, not trade_closed, highest_tp_num, be_active, eod_sqoff=False)
+
+    ref_end_ts = exit_bar_ts if exit_bar_ts is not None else (df_after.index[-1] if not df_after.empty else None)
+    hold_mins = ""
+    hold_dur = ""
+    if entry_bar_ts is not None and ref_end_ts is not None:
+        try:
+            hold_mins = max(1, int(round((ref_end_ts - entry_bar_ts).total_seconds() / 60.0)))
+            hold_dur = _fmt_hold_dur(hold_mins)
+        except Exception:
+            hold_mins = ""
+            hold_dur = ""
 
     return {
         "Entry_Status": status,
@@ -1442,7 +1559,11 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
         "EOD_Max_Move_Pts": round(max(0.0, eod_max_move), 2),
         "Dist_To_TP1_Before_SL": dist_tp1_before_sl,
         "EOD_PnL_Pts": eod_pnl,
-        "Exit_Time_IST": fmt_candle_ist(exit_bar_ts or tp_bar_ts.get(highest_tp_num)) if (exit_bar_ts or tp_bar_ts.get(highest_tp_num)) else "",
+        "Exit_Time_IST": fmt_candle_ist(exit_bar_ts) if exit_bar_ts is not None else "",
+        "Exit_Reason": exit_reason,
+        "Hold_Minutes": hold_mins,
+        "Hold_Duration": hold_dur,
+        "TP_Hits_Pts": "|".join(tp_hits_pts),
     }
 
 # ==================== PURE 3-STRATEGY ENGINE (5-MINUTE) ====================
@@ -1526,13 +1647,15 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
             if no_entry_hhmm and trig_ts.strftime("%H:%M") > no_entry_hhmm:
                 i = trig_idx + 1
                 continue
-            sim = simulate_intraday_trade(today_df.iloc[trig_idx + 1:], side, entry_lvl, sl_lvl, tp1_rr, be_rr, ema10_exit, square_off_hhmm=sq_off_hhmm, prev_ema10_init=float(today_df.iloc[trig_idx]["EMA10"]))
+            r_ts_sig = today_df.index[retest_idx]
+            sim = simulate_intraday_trade(today_df.iloc[trig_idx + 1:], side, entry_lvl, sl_lvl, tp1_rr, be_rr, ema10_exit, square_off_hhmm=sq_off_hhmm, prev_ema10_init=float(today_df.iloc[trig_idx]["EMA10"]), entry_bar_ts=trig_ts)
             if sim:
                 if sim["Entry_Status"] == "SL HIT":
                     sl_count += 1
                 results.append({
                     "Side": side,
                     "Candle_TS": trig_ts,
+                    "Signal_Time_IST": fmt_candle_ist(r_ts_sig),
                     "Signal_Price": round(float(r_bar["Close"]), 2),
                     "Entry_Price_5EMA": round(entry_lvl, 2),
                     "Entry_Time_IST": fmt_candle_ist(trig_ts),
@@ -1552,6 +1675,7 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
                 results.append({
                     "Side": side,
                     "Candle_TS": r_ts,
+                    "Signal_Time_IST": fmt_candle_ist(r_ts),
                     "Signal_Price": round(float(r_bar["Close"]), 2),
                     "Entry_Price_5EMA": round(entry_lvl, 2),
                     "Entry_Time_IST": "",
@@ -1570,6 +1694,10 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
                     "Dist_To_TP1_Before_SL": "",
                     "EOD_PnL_Pts": "",
                     "Exit_Time_IST": "",
+                    "Exit_Reason": "Waiting Entry",
+                    "Hold_Minutes": "",
+                    "Hold_Duration": "",
+                    "TP_Hits_Pts": "",
                     "ADX": round(float(r_bar["ADX"]), 1),
                 })
             i = retest_idx + 1
@@ -1757,6 +1885,11 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
                 "Dist_To_TP1_Before_SL": h["Dist_To_TP1_Before_SL"],
                 "EOD_PnL_Pts": h["EOD_PnL_Pts"],
                 "Exit_Time_IST": h.get("Exit_Time_IST", ""),
+                "Exit_Reason": h.get("Exit_Reason", ""),
+                "Hold_Minutes": h.get("Hold_Minutes", ""),
+                "Hold_Duration": h.get("Hold_Duration", ""),
+                "TP_Hits_Pts": h.get("TP_Hits_Pts", ""),
+                "Signal_Time_IST": h.get("Signal_Time_IST") or fmt_candle_ist(cts),
                 "R_Factor": round(disp_rvol, 2) if disp_rvol is not None else "",
                 "ADX": round(adx_v, 1),
                 "Setup_Score": score,
@@ -1942,6 +2075,7 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                         "SL": res["SL"], "Initial_SL": res["SL"], "TP1": tp1, "TP2": tp2, "TP3": tp3, "Peak_TP": "",
                         "Breakeven_SL": "No", "TSL_Active": "No", "Trade_Open": "Yes",
                         "Max_Move_Pts": 0.0, "EOD_Max_Move_Pts": 0.0, "EOD_PnL_Pts": "", "Exit_Time_IST": "",
+                        "Exit_Reason": "Waiting Entry", "Hold_Minutes": "", "Hold_Duration": "", "TP_Hits_Pts": "",
                         "Live_PnL_Pts": 0.0, "Live_PnL_Pct": 0.0,
                         "ADX": res["ADX"], "R_Factor": res.get("R_Factor", ""), "Setup_Score": res["Setup_Score"], "Setup_Grade": res["Setup_Grade"],
                         "Candle_Date": res["Candle_Date"], "Date_IST": res["Date_IST"], "Days_Waiting": 0,
@@ -2001,6 +2135,8 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
             cur_st, active_sl, be_flag, tsl_flag = "WAIT 5 EMA", init_sl, False, False
             trade_closed = False
             highest_tp_num = 0
+            tp_hits_swg = []
+            swg_exit_reason = ""
             max_mv, eod_max_mv, wait_days, last_pnl = 0.0, 0.0, 0, 0.0
             entry_dt_lbl, entry_date_iso, closed_dt, exit_lbl = tr.get("Entry_Time_IST", ""), tr.get("Entry_Date", ""), "", ""
             entry_5m_locked = bool(tr.get("Entry_5m_Locked", False))
@@ -2029,6 +2165,7 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                         last_pnl = (cl - ep) if is_buy else (ep - cl)
                         if (is_buy and cl <= active_sl) or ((not is_buy) and cl >= active_sl):
                             cur_st = "SL HIT"
+                            swg_exit_reason = "SL Loss Booked"
                             closed_dt = b_iso
                             exit_lbl = bar_ts.strftime("%d-%b (1D)")
                             trade_closed = True
@@ -2037,6 +2174,7 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                         continue
                     elif wait_days >= 3:
                         cur_st = "EXPIRED"
+                        swg_exit_reason = "Expired (No Fill)"
                         closed_dt = b_iso
                         exit_lbl = bar_ts.strftime("%d-%b (1D)")
                         trade_closed = True
@@ -2060,12 +2198,16 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                             last_pnl = (active_sl - ep) if is_buy else (ep - active_sl)
                             if highest_tp_num >= 1:
                                 cur_st = f"TP {highest_tp_num} HIT"
+                                swg_exit_reason = f"TP {highest_tp_num} • TSL Profit Booked" if last_pnl > 0 else f"TP {highest_tp_num} • BE Exit"
                             elif last_pnl > 0:
                                 cur_st = "TSL EXIT"
+                                swg_exit_reason = "TSL Profit Booked"
                             else:
                                 cur_st = "BE EXIT"
+                                swg_exit_reason = "BE Exit (0 pts)"
                         else:
                             cur_st = "SL HIT"
+                            swg_exit_reason = "SL Loss Booked"
                             last_pnl = -risk
                     else:
                         last_pnl = (cl - ep) if is_buy else (ep - cl)
@@ -2081,6 +2223,9 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                         if fav_r + 1e-9 >= tp1_rr_tr:
                             reached_k = int(math.floor((fav_r - tp1_rr_tr) + 1e-9)) + 1
                             if reached_k > highest_tp_num:
+                                for mk in range(highest_tp_num + 1, reached_k + 1):
+                                    mk_pts = round((tp1_rr_tr + (mk - 1)) * risk, 2)
+                                    tp_hits_swg.append(f"TP{mk}:+{mk_pts:g}")
                                 highest_tp_num = reached_k
                                 cur_st = f"TP {highest_tp_num} HIT"
                             lock_r = max(0.0, tp1_rr_tr - 1.0) if highest_tp_num == 1 else (tp1_rr_tr + (highest_tp_num - 2))
@@ -2121,6 +2266,19 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
             tr["EOD_PnL_Pts"] = round(last_pnl, 2) if (cur_st != "WAIT 5 EMA" and cur_st != "EXPIRED") else ""
             tr["Live_PnL_Pct"] = round((last_pnl / ep) * 100.0, 2) if ep > 0 else 0.0
             tr["Exit_Time_IST"] = exit_lbl
+            if not swg_exit_reason:
+                swg_exit_reason = _infer_exit_reason(cur_st, last_pnl, not trade_closed, highest_tp_num, be_flag, eod_sqoff=False)
+            tr["Exit_Reason"] = swg_exit_reason
+            tr["TP_Hits_Pts"] = "|".join(tp_hits_swg)
+            swg_hold_mins, swg_hold_dur = "", ""
+            if cur_st not in ("WAIT 5 EMA", "EXPIRED"):
+                dt_e = _parse_ist_dt_any(entry_dt_lbl) or _parse_ist_dt_any(entry_date_iso)
+                dt_x = _parse_ist_dt_any(closed_dt) if closed_dt else _parse_ist_dt_any(bars_after.index[-1].strftime("%Y-%m-%d %H:%M"))
+                if dt_e and dt_x:
+                    swg_hold_mins = max(1, int(round((dt_x - dt_e).total_seconds() / 60.0)))
+                    swg_hold_dur = _fmt_hold_dur(swg_hold_mins)
+            tr["Hold_Minutes"] = swg_hold_mins
+            tr["Hold_Duration"] = swg_hold_dur
             if closed_dt:
                 tr["Closed_Date"] = closed_dt
         return tr
@@ -2976,6 +3134,22 @@ def load_journal_rows():
                     r["EOD_Max_Move_Pts"] = r.get("Max_Move_Pts", "")
                 if not r.get("TSL_Active"):
                     r["TSL_Active"] = "No"
+                if not r.get("Signal_Time_IST"):
+                    r["Signal_Time_IST"] = r.get("Candle_Time_IST", "")
+                if not r.get("Exit_Reason"):
+                    _is_op = str(r.get("Trade_Open") or "").lower() != "no" and str(r.get("Entry_Status") or "").upper() not in ("SL HIT","BE EXIT","TSL EXIT","EMA10 EXIT","EOD CLOSED","EXPIRED")
+                    _pk_m = re.search(r"(\d+)", str(r.get("Peak_TP") or r.get("Entry_Status") or ""))
+                    _h_num = int(_pk_m.group(1)) if (_pk_m and ("TP" in str(r.get("Peak_TP") or "") or str(r.get("Entry_Status") or "").upper().startswith("TP "))) else 0
+                    r["Exit_Reason"] = _infer_exit_reason(r.get("Entry_Status"), r.get("EOD_PnL_Pts"), _is_op, _h_num, str(r.get("Breakeven_SL") or "") == "Yes", eod_sqoff=(str(r.get("Entry_Status") or "").upper() == "EOD CLOSED"))
+                if not r.get("Hold_Minutes") and r.get("Entry_Time_IST") and r.get("Exit_Time_IST"):
+                    _de = _parse_ist_dt_any(r.get("Entry_Time_IST"))
+                    _dx = _parse_ist_dt_any(r.get("Exit_Time_IST"))
+                    if _de and _dx and _dx >= _de:
+                        _hm = max(1, int(round((_dx - _de).total_seconds() / 60.0)))
+                        r["Hold_Minutes"] = _hm
+                        r["Hold_Duration"] = _fmt_hold_dur(_hm)
+                elif r.get("Hold_Minutes") and not r.get("Hold_Duration"):
+                    r["Hold_Duration"] = _fmt_hold_dur(r.get("Hold_Minutes"))
             return rows
     except Exception as e:
         print(f"[Journal] Read error: {e}")
@@ -3128,13 +3302,19 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
             if parts_ex:
                 extra_res_line = "\n" + " | ".join(parts_ex)
 
-        st_disp = f"{st} (TSL CLOSED)" if is_tsl_close_alert else (f"{st} (TSL ACTIVE)" if (tr_open and st.startswith("TP ")) else st)
+        sig_t_s = _short_hhmm(sig.get("Signal_Time_IST") or row.get("Signal_Time_IST") or sig.get("Candle_IST"))
+        ent_t_s = _short_hhmm(sig.get("Entry_Time_IST") or row.get("Entry_Time_IST"))
+        time_line = f"Sig: `{sig_t_s}`" + (f" → Ent: `{ent_t_s}`" if ent_t_s else "")
+        ex_rsn = str(sig.get("Exit_Reason") or "").strip()
+        st_disp = ex_rsn if (ex_rsn and (not tr_open or is_tsl_close_alert or st_is_milestone)) else (f"{st} (TSL ACTIVE)" if (tr_open and st.startswith("TP ")) else st)
         pk_mv_s = f" | Peak: `+{sig.get('Max_Move_Pts')} pts`" if float(sig.get("Max_Move_Pts") or 0) > 0 else ""
         tp3_s = f" | TP3: `{sig.get('TP3')}`" if sig.get("TP3") not in (None, "") else ""
+        tp_hits_s = f"\nTargets Hit: `{str(sig.get('TP_Hits_Pts')).replace('|', ' | ')}`" if sig.get("TP_Hits_Pts") else ""
         sl_lbl = "TSL" if str(sig.get("TSL_Active") or "") == "Yes" else "SL"
         msg_txt = (
             f"{emoji} *{esc_md(sym_raw)}* — *{esc_md(sig.get('Side'))}* ({tf_raw})\n"
-            f"Status: `{st_disp}` | Grade: `{sig.get('Setup_Grade','B')} {sig.get('Setup_Score','')}`{pk_mv_s}{extra_res_line}\n"
+            f"Status: `{st_disp}` | Grade: `{sig.get('Setup_Grade','B')} {sig.get('Setup_Score','')}`{pk_mv_s}\n"
+            f"{time_line}{extra_res_line}{tp_hits_s}\n"
             f"Entry: `{sig.get('Entry_Price_5EMA','')}` | {sl_lbl}: `{sig.get('SL','')}` | TP1: `{sig.get('TP1','')}` | TP2: `{sig.get('TP2','')}`{tp3_s}\n"
             f"Strategy: _{esc_md(strat_label)}_ | Sector: {esc_md(sig.get('Sector','—'))}"
         )
@@ -3161,7 +3341,7 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
 
         existing_row = by_id.get(sid) or (by_sig_tuple.get(tup) if all(tup) else None)
         if existing_row is not None:
-            for col in ("Entry_Status","Entry_Price_5EMA","Entry_Time_IST","SL","Initial_SL","TP1","TP2","TP3","Peak_TP","Breakeven_SL","TSL_Active","Trade_Open","Max_Move_Pts","EOD_Max_Move_Pts","Dist_To_TP1_Before_SL","EOD_PnL_Pts","Exit_Time_IST"):
+            for col in ("Entry_Status","Entry_Price_5EMA","Entry_Time_IST","SL","Initial_SL","TP1","TP2","TP3","Peak_TP","Breakeven_SL","TSL_Active","Trade_Open","Max_Move_Pts","EOD_Max_Move_Pts","Dist_To_TP1_Before_SL","EOD_PnL_Pts","Exit_Time_IST","Signal_Time_IST","Exit_Reason","Hold_Minutes","Hold_Duration","TP_Hits_Pts"):
                 val = s.get(col)
                 if val is not None and val != "":
                     if col in ("Max_Move_Pts", "EOD_Max_Move_Pts"):
@@ -3208,6 +3388,11 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
                 "Dist_To_TP1_Before_SL": s.get("Dist_To_TP1_Before_SL", ""),
                 "EOD_PnL_Pts": s.get("EOD_PnL_Pts", ""),
                 "Exit_Time_IST": s.get("Exit_Time_IST", ""),
+                "Signal_Time_IST": s.get("Signal_Time_IST", s.get("Candle_IST", "")),
+                "Exit_Reason": s.get("Exit_Reason", ""),
+                "Hold_Minutes": s.get("Hold_Minutes", ""),
+                "Hold_Duration": s.get("Hold_Duration", ""),
+                "TP_Hits_Pts": s.get("TP_Hits_Pts", ""),
                 "R_Factor": s.get("R_Factor", ""),
                 "ADX": s.get("ADX", ""),
                 "Telegram_Sent": "",
@@ -3374,41 +3559,165 @@ def maybe_send_eod_summaries(journal_rows, sectors, bull_pct, cfg, prev_portal):
         return nse_sent, mcx_sent
 
     hhmm = now.strftime("%H:%M")
+    nse_sq = norm_hhmm(cfg.get("nse_square_off"), "15:15")
+    mcx_sq = norm_hhmm(cfg.get("mcx_square_off"), "23:25")
 
-    def _stats_msg(title, rows_subset, extra_lines=""):
-        tp = sum(1 for r in rows_subset if str(r.get("Entry_Status", "")).upper().startswith("TP ") or str(r.get("Entry_Status", "")).upper() in ("EMA10 EXIT", "TSL EXIT"))
-        sl = sum(1 for r in rows_subset if str(r.get("Entry_Status", "")).upper() == "SL HIT")
-        be = sum(1 for r in rows_subset if str(r.get("Entry_Status", "")).upper() == "BE EXIT")
-        ent = sum(1 for r in rows_subset if str(r.get("Entry_Status", "")).upper().startswith("TP ") or str(r.get("Entry_Status", "")).upper() in ("ENTERED", "SL HIT", "BE EXIT", "TSL EXIT", "EMA10 EXIT", "EOD CLOSED"))
-        wr = round((tp / (tp + sl)) * 100.0, 1) if (tp + sl) > 0 else 0.0
-        net_pts, net_r = 0.0, 0.0
-        for r in rows_subset:
+    def _stats_msg(title, rows_subset, sq_lbl, extra_lines=""):
+        ordered = sorted(
+            rows_subset,
+            key=lambda r: (_parse_ist_dt_any(r.get("Entry_Time_IST") or r.get("Signal_Time_IST") or r.get("Candle_Time_IST")) or now).timestamp()
+        )
+        tp_wins, sl_losses, be_cnt, wait_cnt, ent_cnt = 0, 0, 0, 0, 0
+        gross_profit_pts, gross_loss_pts, net_pts, net_r, peak_sum = 0.0, 0.0, 0.0, 0.0, 0.0
+        hold_mins_list = []
+        sig_lines = []
+
+        for idx, r in enumerate(ordered, 1):
+            st_u = str(r.get("Entry_Status") or "WAIT ENTRY").upper().strip()
+            is_wait = st_u in ("PENDING_5EMA", "WAIT 5 EMA", "EXPIRED")
+            sym = str(r.get("Symbol") or "—")
+            side = str(r.get("Side") or "").upper()
+            tf = str(r.get("Timeframe") or "5M").upper()
+            gr = f"{r.get('Setup_Grade','')} {r.get('Setup_Score','')}".strip()
+            emo = "🟢" if side == "BUY" else "🔴"
+
+            sig_t = _short_hhmm(r.get("Signal_Time_IST") or r.get("Candle_Time_IST")) or "—"
+            ent_t = _short_hhmm(r.get("Entry_Time_IST")) or "—"
+            ext_t = _short_hhmm(r.get("Exit_Time_IST")) or (sq_lbl if (not is_wait and str(r.get("Trade_Open") or "").lower() != "no") else "")
+
+            if is_wait:
+                wait_cnt += 1
+                sig_lines.append(
+                    f"{idx}. {emo} *{esc_md(sym)}* — {side} ({tf}{' • ' + gr if gr else ''})\n"
+                    f"   Sig: `{sig_t}` | ⏳ Not Entered ({st_u})"
+                )
+                continue
+
+            ent_cnt += 1
+            pnl_val = None
             try:
                 p_raw = r.get("EOD_PnL_Pts")
                 if p_raw not in (None, ""):
-                    pv = float(p_raw)
-                    net_pts += pv
-                    ep = float(r.get("Entry_Price_5EMA") or r.get("Signal_Price") or 0)
-                    slb = float(r.get("Initial_SL") or r.get("SL") or 0)
-                    rk = abs(ep - slb)
-                    if rk > 0:
-                        rv = pv / rk
-                        if -10.0 <= rv <= 50.0:
-                            net_r += rv
+                    pnl_val = round(float(p_raw), 2)
             except Exception:
-                pass
+                pnl_val = None
+
+            ep = 0.0
+            rk = 0.0
+            try:
+                ep = float(r.get("Entry_Price_5EMA") or r.get("Signal_Price") or 0)
+                slb = float(r.get("Initial_SL") or r.get("SL") or 0)
+                rk = abs(ep - slb)
+            except Exception:
+                rk = 0.0
+
+            r_mult = None
+            if pnl_val is not None:
+                net_pts += pnl_val
+                if pnl_val > 0:
+                    gross_profit_pts += pnl_val
+                    tp_wins += 1
+                elif pnl_val < 0:
+                    gross_loss_pts += abs(pnl_val)
+                    sl_losses += 1
+                else:
+                    be_cnt += 1
+                if rk > 0:
+                    rv = pnl_val / rk
+                    if -10.0 <= rv <= 50.0:
+                        r_mult = round(rv, 2)
+                        net_r += r_mult
+            else:
+                if st_u.startswith("TP ") or st_u in ("EMA10 EXIT", "TSL EXIT"):
+                    tp_wins += 1
+                elif st_u == "SL HIT":
+                    sl_losses += 1
+                elif st_u == "BE EXIT":
+                    be_cnt += 1
+
+            peak_mv = 0.0
+            try:
+                peak_mv = max(0.0, float(r.get("Max_Move_Pts") or 0))
+            except Exception:
+                peak_mv = 0.0
+            peak_sum += peak_mv
+            pk_tp = str(r.get("Peak_TP") or "").strip()
+
+            # Resolve Hold Minutes (prefer stored Hold_Minutes; else compute Entry -> Exit/Square-Off)
+            hm = None
+            try:
+                if r.get("Hold_Minutes") not in (None, ""):
+                    hm = max(1, int(round(float(r.get("Hold_Minutes")))))
+            except Exception:
+                hm = None
+            if hm is None:
+                dt_e = _parse_ist_dt_any(r.get("Entry_Time_IST") or r.get("Candle_Time_IST"))
+                dt_x = _parse_ist_dt_any(r.get("Exit_Time_IST"))
+                if dt_x is None and dt_e is not None and tf == "5M":
+                    try:
+                        sh, sm = map(int, sq_lbl.split(":"))
+                        dt_x = dt_e.replace(hour=sh, minute=sm, second=0, microsecond=0)
+                    except Exception:
+                        dt_x = None
+                if dt_e and dt_x and dt_x >= dt_e:
+                    hm = max(1, int(round((dt_x - dt_e).total_seconds() / 60.0)))
+            if hm is not None:
+                hold_mins_list.append(hm)
+                h_disp = f"{_fmt_hold_dur(hm)} ({hm} min)" if hm >= 60 else f"{hm} min"
+            else:
+                h_disp = str(r.get("Hold_Duration") or "—")
+
+            # Resolve clear Profit Booked / Loss Booked label
+            ex_rsn = str(r.get("Exit_Reason") or "").strip()
+            was_open_eod = str(r.get("Trade_Open") or "").lower() != "no"
+            if not ex_rsn or ex_rsn.startswith("Running") or (was_open_eod and tf == "5M"):
+                _pk_m = re.search(r"(\d+)", pk_tp or st_u)
+                _hnum = int(_pk_m.group(1)) if (_pk_m and ("TP" in pk_tp or st_u.startswith("TP "))) else 0
+                ex_rsn = _infer_exit_reason(st_u, pnl_val, False, _hnum, str(r.get("Breakeven_SL") or "") == "Yes", eod_sqoff=(tf == "5M"))
+
+            if pnl_val is not None:
+                res_ico = "✅" if pnl_val > 0 else ("🛑" if pnl_val < 0 else "⚪")
+                r_part = f" ({r_mult:+.2f}R)" if r_mult is not None else ""
+                book_line = f"{res_ico} *{esc_md(ex_rsn)}:* `{pnl_val:+.2f} pts`{r_part}"
+            else:
+                book_line = f"ℹ️ *{esc_md(ex_rsn)}*"
+
+            tp_hits_raw = str(r.get("TP_Hits_Pts") or "").strip()
+            tp_hits_disp = f" | TPs: `{tp_hits_raw.replace('|', ' | ')}`" if tp_hits_raw else ""
+            pk_line = f"Peak Captured: `+{peak_mv:.2f} pts`{f' ({pk_tp})' if pk_tp else ''}{tp_hits_disp}"
+
+            sig_lines.append(
+                f"{idx}. {emo} *{esc_md(sym)}* — {side} ({tf}{' • ' + gr if gr else ''})\n"
+                f"   Sig: `{sig_t}` → Ent: `{ent_t}`{f' → Exit: `{ext_t}`' if ext_t else ''} | Hold: `{h_disp}`\n"
+                f"   {pk_line}\n"
+                f"   {book_line}"
+            )
+
+        decided = tp_wins + sl_losses
+        wr = round((tp_wins / decided) * 100.0, 1) if decided > 0 else 0.0
+        avg_hm = int(round(sum(hold_mins_list) / len(hold_mins_list))) if hold_mins_list else 0
+        avg_hold_s = (f"{_fmt_hold_dur(avg_hm)} ({avg_hm} min)" if avg_hm >= 60 else f"{avg_hm} min") if avg_hm > 0 else "—"
+        detail_block = ("\n\n📋 *Signal-Wise Breakdown (User-Visible):*\n" + "\n\n".join(sig_lines)) if sig_lines else "\n\n_No user-visible Telegram signals today._"
+
         return (
             f"📊 *MoneyFlow v{VERSION} — {title}*\n"
-            f"📅 Date: `{today_lbl}` _(Telegram Signals Only)_\n\n"
-            f"• TG Signals: *{len(rows_subset)}* | Entered: *{ent}*\n"
-            f"• TP / EMA10 Exits: *{tp}* | SL Hits: *{sl}* | BE: *{be}*\n"
-            f"• Win Rate: *{wr}%* | Net P&L: `{net_pts:+.1f} pts` (`{net_r:+.2f}R`){extra_lines}"
+            f"📅 Date: `{today_lbl}` | Square-Off: `{sq_lbl} IST`\n"
+            f"_(User-Visible Telegram Signals Only)_\n\n"
+            f"• Signals: *{len(rows_subset)}* | Entered: *{ent_cnt}* | Wait: *{wait_cnt}*\n"
+            f"• Profit Booked: *{tp_wins}* | Loss Booked: *{sl_losses}* | BE: *{be_cnt}* | WR: *{wr}%*\n"
+            f"• Gross Profit: `+{gross_profit_pts:.2f} pts` | Gross Loss: `-{gross_loss_pts:.2f} pts`\n"
+            f"• Net P&L Booked: `{net_pts:+.2f} pts` (`{net_r:+.2f}R`)\n"
+            f"• Total Peak Captured: `+{peak_sum:.2f} pts` | Avg Hold: `{avg_hold_s}`"
+            f"{extra_lines}"
+            f"{detail_block}"
         )
 
-    # Strictly include ONLY signals actually sent to Telegram for EOD Win Rate & P&L
+    # Strictly include ONLY user-visible signals actually sent to Telegram (exclude Stealth AI blocks)
     t_rows = [
         r for r in journal_rows
-        if r.get("Date_IST") == today_lbl and str(r.get("Telegram_Sent") or "").strip().upper().startswith("SENT:")
+        if r.get("Date_IST") == today_lbl
+        and str(r.get("Telegram_Sent") or "").strip().upper().startswith("SENT:")
+        and "[STEALTH_BLOCK]" not in str(r.get("Alert_Note") or "")
     ]
 
     if nse_sent != today_iso and "15:30" <= hhmm <= "16:45" and (hol_eod.get("special_override") or not hol_eod.get("is_holiday")):
@@ -3422,12 +3731,12 @@ def maybe_send_eod_summaries(journal_rows, sectors, bull_pct, cfg, prev_portal):
             f"🟢 Top Bullish: {esc_md(top_bu)}\n"
             f"🔴 Top Bearish: {esc_md(top_be)}"
         )
-        if send_telegram(_stats_msg("NSE EOD Performance Summary", nse_rows, extra), button_url=f"{PORTAL_URL}/?tab=hist&mkt=NSE", button_text="📊 View Full NSE EOD History"):
+        if send_telegram(_stats_msg("NSE EOD Performance Summary", nse_rows, nse_sq, extra), button_url=f"{PORTAL_URL}/?tab=hist&mkt=NSE", button_text="📊 View Full NSE EOD History"):
             nse_sent = today_iso
 
     if mcx_sent != today_iso and "23:30" <= hhmm <= "23:59":
         mcx_rows = [r for r in t_rows if _is_mcx_row(r)]
-        if send_telegram(_stats_msg("MCX EOD Performance Summary", mcx_rows), button_url=f"{PORTAL_URL}/?tab=hist&mkt=MCX", button_text="📊 View Full MCX EOD History"):
+        if send_telegram(_stats_msg("MCX EOD Performance Summary", mcx_rows, mcx_sq), button_url=f"{PORTAL_URL}/?tab=hist&mkt=MCX", button_text="📊 View Full MCX EOD History"):
             mcx_sent = today_iso
 
     if eod_state.get("nse_date") != nse_sent or eod_state.get("mcx_date") != mcx_sent:
