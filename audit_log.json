@@ -1,5 +1,14 @@
 [
   {
+    "id": "AUD-MYBX4GSX",
+    "ts": 1798742973201,
+    "at_ist": "01-Jan 12:19 AM IST",
+    "actor": "Admin",
+    "action": "SAVE_CONFIG",
+    "target": "Global",
+    "detail": "Mode=AUTO ADX>=15 RVOL>=1.5 ApRV>=1.5 ApADX>=20 BoB=0.55 PDH=1.5R Cap=2 VIX=ON Meta=200 WF=400"
+  },
+  {
     "id": "AUD-MYBX2RMB",
     "ts": 1798742893907,
     "at_ist": "01-Jan 12:18 AM IST",
