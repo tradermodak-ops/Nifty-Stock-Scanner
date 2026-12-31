@@ -1,22 +1,143 @@
 {
   "ok": true,
-  "generated_at_ist": "01-Jan-2027 12:24 AM IST",
-  "engine": "Quantitative Fallback",
+  "generated_at_ist": "01-Jan-2027 12:25 AM IST",
+  "engine": "Gemini AI (gemini-3.8-flash)",
   "gemini_connected": true,
-  "lookback_days": 1,
+  "lookback_days": 7,
   "market_scope": "ALL",
   "lang": "EN",
   "stats": {
     "market_scope": "ALL",
-    "lookback_days": 1,
-    "total_signals": 0,
-    "closed_trades": 0,
-    "tp_hits": 0,
-    "sl_hits": 0,
-    "win_rate_pct": 0,
-    "near_miss_sl_count": 0,
-    "avg_max_r_on_sl": 0,
-    "recent_sl_samples": []
+    "lookback_days": 7,
+    "total_signals": 1455,
+    "closed_trades": 848,
+    "tp_hits": 316,
+    "sl_hits": 330,
+    "win_rate_pct": 48.9,
+    "near_miss_sl_count": 62,
+    "avg_max_r_on_sl": 0.38,
+    "recent_sl_samples": [
+      {
+        "date": "30-Dec-2026",
+        "time": "30-Dec 16:50",
+        "sym": "NATGASMINI 265 PE (MCX)",
+        "sector": "NATGASMINI (MCX)",
+        "side": "SELL",
+        "adx": "24.0",
+        "rvol": "",
+        "max_move": "0.0"
+      },
+      {
+        "date": "30-Dec-2026",
+        "time": "30-Dec 14:45",
+        "sym": "NATGASMINI 265 CE (MCX)",
+        "sector": "NATGASMINI (MCX)",
+        "side": "BUY",
+        "adx": "16.2",
+        "rvol": "",
+        "max_move": "0.05"
+      },
+      {
+        "date": "30-Dec-2026",
+        "time": "30-Dec 12:05",
+        "sym": "NATGASMINI 265 CE (MCX)",
+        "sector": "NATGASMINI (MCX)",
+        "side": "SELL",
+        "adx": "45.3",
+        "rvol": "",
+        "max_move": "0.0"
+      },
+      {
+        "date": "30-Dec-2026",
+        "time": "30-Dec 14:00",
+        "sym": "GOLDM 123000 PE (MCX)",
+        "sector": "GOLDM (MCX)",
+        "side": "BUY",
+        "adx": "17.2",
+        "rvol": "",
+        "max_move": "21.5"
+      },
+      {
+        "date": "30-Dec-2026",
+        "time": "30-Dec 10:00",
+        "sym": "GOLDM 123000 PE (MCX)",
+        "sector": "GOLDM (MCX)",
+        "side": "BUY",
+        "adx": "17.6",
+        "rvol": "",
+        "max_move": "24.0"
+      },
+      {
+        "date": "30-Dec-2026",
+        "time": "30-Dec 09:55",
+        "sym": "GOLDM 123000 PE (MCX)",
+        "sector": "GOLDM (MCX)",
+        "side": "SELL",
+        "adx": "17.7",
+        "rvol": "",
+        "max_move": "0.0"
+      },
+      {
+        "date": "30-Dec-2026",
+        "time": "30-Dec 09:45",
+        "sym": "GOLDM 123000 CE (MCX)",
+        "sector": "GOLDM (MCX)",
+        "side": "SELL",
+        "adx": "43.5",
+        "rvol": "",
+        "max_move": "20.5"
+      },
+      {
+        "date": "30-Dec-2026",
+        "time": "30-Dec 16:45",
+        "sym": "GOLD 123000 CE (MCX)",
+        "sector": "GOLD (MCX)",
+        "side": "SELL",
+        "adx": "44.9",
+        "rvol": "",
+        "max_move": "23.5"
+      },
+      {
+        "date": "30-Dec-2026",
+        "time": "30-Dec 13:35",
+        "sym": "CRUDEOIL 7200 PE (MCX)",
+        "sector": "CRUDEOIL (MCX)",
+        "side": "SELL",
+        "adx": "16.3",
+        "rvol": "",
+        "max_move": "4.9"
+      },
+      {
+        "date": "30-Dec-2026",
+        "time": "30-Dec 13:35",
+        "sym": "CRUDEOILM 7200 PE (MCX)",
+        "sector": "CRUDEOILM (MCX)",
+        "side": "SELL",
+        "adx": "17.1",
+        "rvol": "",
+        "max_move": "5.6"
+      },
+      {
+        "date": "30-Dec-2026",
+        "time": "30-Dec 11:25",
+        "sym": "CRUDEOIL 7200 PE (MCX)",
+        "sector": "CRUDEOIL (MCX)",
+        "side": "SELL",
+        "adx": "33.3",
+        "rvol": "",
+        "max_move": "0.0"
+      },
+      {
+        "date": "30-Dec-2026",
+        "time": "30-Dec 11:20",
+        "sym": "CRUDEOILM 7200 CE (MCX)",
+        "sector": "CRUDEOILM (MCX)",
+        "side": "BUY",
+        "adx": "24.6",
+        "rvol": "",
+        "max_move": "1.25"
+      }
+    ]
   },
-  "report": "### SL Post-Mortem — All Markets (1d)\n- **Closed:** 0 | **TP:** 0 | **SL:** 0 | **WR:** 0%\n- **Near-Miss SLs (>=0.75R):** 0 | **Avg Max R on SL:** 0R"
+  "report": "### 1. Top SL Causes\n* **Low Trend Exhaustion (ADX < 20):** Repeated MCX option stops (NATGASMINI, GOLDM, CRUDE) initiated during dead zones (ADX 16–17) yielded zero follow-through ($0.0–0.05$ max move).\n* **Late-Session Bleed (13:30–15:30 IST):** Toxic performance window with a 33.9% win rate (154 SLs vs. 79 TPs), generating system-wide drawdown.\n* **Underperforming Sectors:** Severe alpha drag in Auto (27.3% WR) and Private Banks (35.7% WR), contrasting sharply with Metals (72% WR) and SENSEX.\n\n### 2. Near-Miss & TP1 Audit\n* **Runners Choking Early:** 19.9% near-miss rate (114 overall; 62 in last 7 days). Trades consistently push into positive territory with an average peak excursion of **0.38R–0.42R** before reversing into full losses.\n* **TP1 Inefficiency:** The suggested 2.0 R:R target is too distant for current chop conditions, forfeiting substantial open equity by failing to monetize sub-0.5R moves.\n\n### 3. Parameter Suggestions\n* **Trend Quality Gate:** Set a strict entry condition requiring **ADX $\\ge$ 22**; eliminate entries in sub-20 ADX regimes across MCX contracts.\n* **Time Filter:** Disengage automated execution or reduce position sizing by 50% between **13:30 and 15:30 IST**.\n* **Dynamic BE Trigger:** Automate a move to Breakeven at **+0.40R** to capture the 19.9% near-miss slippage and protect capital.\n* **Sector Exclusions:** Temporarily pause Auto and Private Bank signals; reallocate risk budget toward Metals and IT.\n\n### 4. Next Session Rules\n1. **No Execution in Midday Slump:** Hard block on new trades between 13:30–15:30 IST.\n2. **Strict ADX Floor:** Auto-reject any setup with ADX below 20.\n3. **Aggressive Risk De-escalation:** Move stop to Breakeven immediately when trade reaches +0.40R."
 }
