@@ -1068,12 +1068,14 @@
 
     /* ==================== APEX PULSE MULTI-INDEX PULL/DRAG PILLS & BREAKDOWN ==================== */
     .ap-imp-wrap{display:flex;flex-wrap:wrap;gap:4px;max-width:255px;white-space:normal}
-    .ap-imp-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:6px;font-size:.61rem;font-weight:800;cursor:pointer;border:1px solid rgba(0,240,255,.32);background:rgba(2,6,23,.82);color:#cbd5e1;transition:transform .12s ease,border-color .15s ease}
-    .ap-imp-pill:hover{transform:translateY(-1px);border-color:#00f0ff}
+    .ap-imp-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:6px;font-size:.61rem;font-weight:800;cursor:pointer;border:1px solid rgba(0,240,255,.32);background:rgba(2,6,23,.82);color:#cbd5e1;transition:border-color .15s ease,background .15s ease}
+    .ap-imp-pill:hover{border-color:#00f0ff}
     .ap-imp-pill.pull{border-color:rgba(0,255,157,.52);background:rgba(6,78,59,.32);color:#6ee7b7}
     .ap-imp-pill.drag{border-color:rgba(255,56,100,.52);background:rgba(136,19,55,.32);color:#fda4af}
-    .ap-bd-panel{display:none;margin-top:6px;padding:7px 9px;border-radius:9px;background:rgba(2,6,23,.94);border:1px solid rgba(0,240,255,.42);font-size:.66rem;line-height:1.45;white-space:normal;max-width:340px;box-shadow:0 8px 22px rgba(0,0,0,.6)}
-    .ap-bd-panel.open{display:block}
+    .ap-bd-popover{position:fixed;z-index:1120;display:none;padding:9px 11px;border-radius:11px;background:rgba(4,10,24,.97);border:1.5px solid rgba(0,240,255,.55);font-size:.69rem;line-height:1.48;white-space:normal;width:min(325px,calc(100vw - 24px));max-height:60vh;overflow-y:auto;box-shadow:0 14px 36px rgba(0,0,0,.8),0 0 22px rgba(0,240,255,.22);backdrop-filter:blur(10px)}
+    .ap-bd-popover.open{display:block}
+    body.pro-dark .ap-bd-popover{background:#111827!important;border-color:#38bdf8!important;box-shadow:0 12px 28px rgba(0,0,0,.72)!important;backdrop-filter:none!important}
+    body.light-theme .ap-bd-popover{background:#ffffff!important;border-color:#0284c7!important;color:#0f172a!important;box-shadow:0 10px 28px rgba(15,23,42,.22)!important;backdrop-filter:none!important}
     .ap-bd-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 0;border-bottom:1px dashed rgba(148,163,184,.16)}
     .ap-bd-row:last-child{border-bottom:none}
     .ap-watch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:8px}
@@ -1124,8 +1126,10 @@
     /* ==================== AMBIENT SENTIMENT EDGE GLOW (0% MOBILE LAG • GPU OPACITY BREATHING) ==================== */
     .ambient-edge-glow{position:fixed;inset:0;z-index:1090;pointer-events:none;display:none;will-change:opacity;transform:translateZ(0);contain:strict;transition:box-shadow .6s ease}
     .ambient-edge-glow.active{display:block;animation:ambientEdgeBreath 7.5s ease-in-out infinite}
+    body.light-theme .ambient-edge-glow.active{animation:ambientEdgeBreathLight 7.5s ease-in-out infinite}
     @keyframes ambientEdgeBreath{0%,100%{opacity:.52}50%{opacity:1}}
-    @media(prefers-reduced-motion:reduce){.ambient-edge-glow.active{animation:none;opacity:.8}}
+    @keyframes ambientEdgeBreathLight{0%,100%{opacity:.68}50%{opacity:1}}
+    @media(prefers-reduced-motion:reduce){.ambient-edge-glow.active,body.light-theme .ambient-edge-glow.active{animation:none;opacity:.88}}
     /* Neon Dark (Cyber) — Vibrant Soft Inward Aura */
     .ambient-edge-glow.bull{box-shadow:inset 0 0 36px 2px rgba(0,255,157,.36),inset 0 0 12px 1px rgba(0,255,157,.24),inset 0 0 0 1.5px rgba(0,255,157,.45)}
     .ambient-edge-glow.bear{box-shadow:inset 0 0 36px 2px rgba(255,56,100,.38),inset 0 0 12px 1px rgba(255,56,100,.26),inset 0 0 0 1.5px rgba(255,56,100,.48)}
@@ -1134,10 +1138,10 @@
     body.pro-dark .ambient-edge-glow.bull{box-shadow:inset 0 0 28px 1px rgba(34,197,94,.24),inset 0 0 0 1.5px rgba(34,197,94,.34)}
     body.pro-dark .ambient-edge-glow.bear{box-shadow:inset 0 0 28px 1px rgba(239,68,68,.26),inset 0 0 0 1.5px rgba(239,68,68,.36)}
     body.pro-dark .ambient-edge-glow.neut{box-shadow:inset 0 0 26px 1px rgba(245,158,11,.22),inset 0 0 0 1.5px rgba(245,158,11,.32)}
-    /* Clean Light Theme — Gentle Soft Pastel Edge Tint */
-    body.light-theme .ambient-edge-glow.bull{box-shadow:inset 0 0 30px 1px rgba(16,185,129,.24),inset 0 0 0 2px rgba(16,185,129,.36)}
-    body.light-theme .ambient-edge-glow.bear{box-shadow:inset 0 0 30px 1px rgba(220,38,38,.22),inset 0 0 0 2px rgba(220,38,38,.34)}
-    body.light-theme .ambient-edge-glow.neut{box-shadow:inset 0 0 28px 1px rgba(217,119,6,.22),inset 0 0 0 2px rgba(217,119,6,.34)}
+    /* Clean Light Theme — Thicker, Clearly Visible Border + Soft Inward Aura */
+    body.light-theme .ambient-edge-glow.bull{box-shadow:inset 0 0 42px 4px rgba(5,150,105,.38),inset 0 0 14px 2px rgba(16,185,129,.34),inset 0 0 0 5px rgba(5,150,105,.76)}
+    body.light-theme .ambient-edge-glow.bear{box-shadow:inset 0 0 42px 4px rgba(220,38,38,.36),inset 0 0 14px 2px rgba(239,68,68,.32),inset 0 0 0 5px rgba(220,38,38,.76)}
+    body.light-theme .ambient-edge-glow.neut{box-shadow:inset 0 0 40px 4px rgba(217,119,6,.36),inset 0 0 14px 2px rgba(245,158,11,.32),inset 0 0 0 5px rgba(217,119,6,.76)}
     /* Mobile Viewport — Slimmer Inward Aura (Zero Repaint, 0% Lag) */
     @media(max-width:880px){
       .ambient-edge-glow.bull{box-shadow:inset 0 0 18px 1px rgba(0,255,157,.34),inset 0 0 6px 0 rgba(0,255,157,.22),inset 0 0 0 1.5px rgba(0,255,157,.42)}
@@ -1146,14 +1150,15 @@
       body.pro-dark .ambient-edge-glow.bull{box-shadow:inset 0 0 15px 0 rgba(34,197,94,.24),inset 0 0 0 1.5px rgba(34,197,94,.34)}
       body.pro-dark .ambient-edge-glow.bear{box-shadow:inset 0 0 15px 0 rgba(239,68,68,.26),inset 0 0 0 1.5px rgba(239,68,68,.36)}
       body.pro-dark .ambient-edge-glow.neut{box-shadow:inset 0 0 14px 0 rgba(245,158,11,.22),inset 0 0 0 1.5px rgba(245,158,11,.32)}
-      body.light-theme .ambient-edge-glow.bull{box-shadow:inset 0 0 15px 0 rgba(16,185,129,.24),inset 0 0 0 2px rgba(16,185,129,.35)}
-      body.light-theme .ambient-edge-glow.bear{box-shadow:inset 0 0 15px 0 rgba(220,38,38,.22),inset 0 0 0 2px rgba(220,38,38,.34)}
-      body.light-theme .ambient-edge-glow.neut{box-shadow:inset 0 0 14px 0 rgba(217,119,6,.22),inset 0 0 0 2px rgba(217,119,6,.34)}
+      body.light-theme .ambient-edge-glow.bull{box-shadow:inset 0 0 22px 2px rgba(5,150,105,.38),inset 0 0 8px 1px rgba(16,185,129,.32),inset 0 0 0 4px rgba(5,150,105,.78)}
+      body.light-theme .ambient-edge-glow.bear{box-shadow:inset 0 0 22px 2px rgba(220,38,38,.36),inset 0 0 8px 1px rgba(239,68,68,.30),inset 0 0 0 4px rgba(220,38,38,.78)}
+      body.light-theme .ambient-edge-glow.neut{box-shadow:inset 0 0 20px 2px rgba(217,119,6,.36),inset 0 0 8px 1px rgba(245,158,11,.30),inset 0 0 0 4px rgba(217,119,6,.78)}
     }
   </style>
 </head>
 <body>
 <div id="ambientEdgeGlow" class="ambient-edge-glow" aria-hidden="true"></div>
+<div id="apBdPopover" class="ap-bd-popover" onmouseenter="cancelHideApexBreakdown()" onmouseleave="scheduleHideApexBreakdown()"></div>
 <div id="offlineBar" class="offline-bar">🔴 Offline — Connection Lost. Waiting to reconnect...</div>
 <!-- ==================== MANDATORY GPS LOCK OVERLAY (ACTIVE SESSION GUARD) ==================== -->
 <div id="gpsLockOverlay" class="gps-lock-ov" role="dialog" aria-modal="true" aria-label="GPS Location Required">
@@ -10147,7 +10152,8 @@ const APEX_22_INDEX_LIST = [
   "Metal & Mining","FMCG","Energy & Power","Oil & Gas","Infra & Capital Goods",
   "Cement","Consumer Durables","Telecom","Realty","Chemicals","Consumer & Retail"
 ];
-const _apOpenBreakdowns = new Set();
+const _apBdHtmlMap = new Map();
+let _apBdPinnedKey = "", _apBdActiveKey = "", _apBdHideTimer = null;
 
 function toggleApexWatchBox() {
   apWatchVisible = !apWatchVisible;
@@ -10156,12 +10162,72 @@ function toggleApexWatchBox() {
   if (b) b.textContent = apWatchVisible ? "Hide" : "Show";
 }
 
-function toggleApexBreakdown(key) {
-  if (_apOpenBreakdowns.has(key)) _apOpenBreakdowns.delete(key);
-  else _apOpenBreakdowns.add(key);
-  const el = document.getElementById("apbd_" + key);
-  if (el) el.classList.toggle("open", _apOpenBreakdowns.has(key));
+function cancelHideApexBreakdown() {
+  if (_apBdHideTimer) { clearTimeout(_apBdHideTimer); _apBdHideTimer = null; }
 }
+function closeApexBreakdown() {
+  cancelHideApexBreakdown();
+  _apBdPinnedKey = "";
+  _apBdActiveKey = "";
+  const pop = document.getElementById("apBdPopover");
+  if (pop) pop.classList.remove("open");
+}
+function scheduleHideApexBreakdown() {
+  cancelHideApexBreakdown();
+  if (_apBdPinnedKey) return;
+  _apBdHideTimer = setTimeout(() => {
+    if (_apBdPinnedKey) return;
+    _apBdActiveKey = "";
+    const pop = document.getElementById("apBdPopover");
+    if (pop) pop.classList.remove("open");
+  }, 150);
+}
+function showApexBreakdown(key, anchorEl, pin = false) {
+  cancelHideApexBreakdown();
+  const content = _apBdHtmlMap.get(key);
+  const pop = document.getElementById("apBdPopover");
+  if (!content || !pop || !anchorEl) return;
+  if (pin) {
+    if (_apBdPinnedKey === key && pop.classList.contains("open")) {
+      closeApexBreakdown();
+      return;
+    }
+    _apBdPinnedKey = key;
+  } else if (_apBdPinnedKey && _apBdPinnedKey !== key) {
+    return;
+  }
+  _apBdActiveKey = key;
+  pop.innerHTML = content;
+  pop.style.visibility = "hidden";
+  pop.classList.add("open");
+  const rect = anchorEl.getBoundingClientRect();
+  const pw = pop.offsetWidth || 310;
+  const ph = pop.offsetHeight || 160;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let left = rect.left;
+  if (left + pw > vw - 12) left = Math.max(12, vw - pw - 12);
+  if (left < 12) left = 12;
+  let top = rect.bottom + 6;
+  if (top + ph > vh - 12) {
+    const above = rect.top - ph - 6;
+    top = above >= 12 ? above : Math.max(12, vh - ph - 12);
+  }
+  pop.style.left = Math.round(left) + "px";
+  pop.style.top = Math.round(top) + "px";
+  pop.style.visibility = "visible";
+}
+function toggleApexBreakdown(key, el) {
+  showApexBreakdown(key, el, true);
+}
+document.addEventListener("click", e => {
+  const pop = document.getElementById("apBdPopover");
+  if (!pop || !pop.classList.contains("open")) return;
+  if (pop.contains(e.target) || e.target.closest?.(".ap-imp-wrap")) return;
+  closeApexBreakdown();
+});
+window.addEventListener("scroll", () => {
+  if (!_apBdPinnedKey && _apBdActiveKey) closeApexBreakdown();
+}, true);
 
 function computeLiveApexImpacts(s) {
   const lq = Q?.[s.Symbol];
@@ -10198,21 +10264,26 @@ function buildApexImpactHtml(s, keySlug, filterIdx) {
   const pills = top3.map(m => {
     const cls = m.imp > 0 ? "pull" : (m.imp < 0 ? "drag" : "");
     const sg = m.imp >= 0 ? "+" : "";
-    return `<span class="ap-imp-pill ${cls}" title="${escHtml(m.idx)}: ~Wt ${m.wt.toFixed(1)}% × ${m.chg>=0?"+":""}${m.chg.toFixed(2)}% = ${sg}${m.imp.toFixed(2)}% (${m.imp>=0?"Pull":"Drag"})" onclick="event.stopPropagation();toggleApexBreakdown('${keySlug}')">${escHtml(m.short)} ${sg}${m.imp.toFixed(2)}%</span>`;
-  }).join("") + (more > 0 ? `<span class="ap-imp-pill" onclick="event.stopPropagation();toggleApexBreakdown('${keySlug}')" title="Tap to see all ${ordered.length} indices">+${more}</span>` : "");
+    return `<span class="ap-imp-pill ${cls}" onclick="event.stopPropagation();toggleApexBreakdown('${keySlug}',this.closest('.ap-imp-wrap'))">${escHtml(m.short)} ${sg}${m.imp.toFixed(2)}%</span>`;
+  }).join("") + (more > 0 ? `<span class="ap-imp-pill" onclick="event.stopPropagation();toggleApexBreakdown('${keySlug}',this.closest('.ap-imp-wrap'))">+${more}</span>` : "");
 
-  const isOpen = _apOpenBreakdowns.has(keySlug);
   const totImp = ordered.reduce((a, b) => a + b.imp, 0);
   const rowsHtml = ordered.map(m => {
     const c = m.imp > 0 ? "up" : (m.imp < 0 ? "dn" : "fl");
     return `<div class="ap-bd-row"><span><b>${escHtml(m.idx)}</b> <span class="ts-col">(~${m.wt.toFixed(1)}%)</span></span><span class="${c}"><b>${m.imp >= 0 ? "▲ +" : "▼ "}${m.imp.toFixed(3)}%</b></span></div>`;
   }).join("");
-  const panel = `<div id="apbd_${keySlug}" class="ap-bd-panel ${isOpen ? "open" : ""}">
-    <div style="font-weight:800;color:var(--cyan);margin-bottom:4px;display:flex;justify-content:space-between"><span>📊 ${escHtml(s.Symbol)} Multi-Index Impact</span><span class="${totImp>=0?"up":"dn"}">${totImp>=0?"Pull":"Drag"} ${totImp>=0?"+":""}${totImp.toFixed(2)}%</span></div>
+  const panelHtml = `<div style="font-weight:800;color:var(--cyan);margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span>📊 ${escHtml(s.Symbol)} Index Impact</span>
+      <span style="display:inline-flex;align-items:center;gap:6px"><span class="${totImp>=0?"up":"dn"}">${totImp>=0?"Pull":"Drag"} ${totImp>=0?"+":""}${totImp.toFixed(2)}%</span><button type="button" onclick="event.stopPropagation();closeApexBreakdown()" style="border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:.78rem;padding:0 2px;line-height:1" title="Close">✕</button></span>
+    </div>
     ${rowsHtml}
-    <div style="font-size:.59rem;color:var(--muted);margin-top:4px">Live Chg: ${ordered[0].chg >= 0 ? "+" : ""}${ordered[0].chg.toFixed(2)}% • ~Snapshot weightage guide</div>
-  </div>`;
-  return `<div class="ap-imp-wrap" onmouseenter="document.getElementById('apbd_${keySlug}')?.classList.add('open')" onmouseleave="if(!_apOpenBreakdowns.has('${keySlug}'))document.getElementById('apbd_${keySlug}')?.classList.remove('open')">${pills}</div>${panel}`;
+    <div style="font-size:.6rem;color:var(--muted);margin-top:5px">Live Chg: ${ordered[0].chg >= 0 ? "+" : ""}${ordered[0].chg.toFixed(2)}% • ~Snapshot weightage guide</div>`;
+  _apBdHtmlMap.set(keySlug, panelHtml);
+  if (_apBdActiveKey === keySlug) {
+    const pop = document.getElementById("apBdPopover");
+    if (pop && pop.classList.contains("open")) pop.innerHTML = panelHtml;
+  }
+  return `<div class="ap-imp-wrap" onmouseenter="showApexBreakdown('${keySlug}',this,false)" onmouseleave="scheduleHideApexBreakdown()">${pills}</div>`;
 }
 
 function populateApexIndexDropdown() {
@@ -11091,7 +11162,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r23",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r24",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
