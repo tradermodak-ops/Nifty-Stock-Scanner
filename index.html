@@ -1208,6 +1208,11 @@
     body.light-theme .pk-item-meta b{color:#0f172a!important}
     body.light-theme .pk-badge{background:#dcfce7!important;color:#166534!important;border-color:#22c55e!important}
     body.light-theme .fp-note{background:#e0f2fe!important;border-color:#7dd3fc!important;color:#0c4a6e!important}
+    .inst-cfg-sec{margin-top:12px;padding:11px 12px;border-radius:12px;background:rgba(2,6,23,.58);border:1px solid rgba(0,240,255,.28)}
+    .inst-cfg-hd{font-size:.76rem;font-weight:800;color:#7dd3fc;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+    body.pro-dark .inst-cfg-sec{background:#0f172a!important;border-color:#263246!important}
+    body.light-theme .inst-cfg-sec{background:#f8fafc!important;border-color:#cbd5e1!important;color:#0f172a!important}
+    body.light-theme .inst-cfg-hd{color:#0369a1!important}
   </style>
 </head>
 <body>
@@ -2808,7 +2813,9 @@
           <div class="fld"><label>NSE Open</label><input id="gNseO" class="ibx"/></div><div class="fld"><label>NSE Close</label><input id="gNseC" class="ibx"/></div>
           <div class="fld"><label>🛑 NSE No New Entry</label><input id="gNseCutoff" class="ibx" placeholder="14:45"/></div><div class="fld"><label>⏱️ NSE Auto Square-Off</label><input id="gNseSqOff" class="ibx" placeholder="15:15"/></div>
           <div class="fld"><label>🔥 Apex Cutoff (IST)</label><input id="gApexCutoff" class="ibx" placeholder="12:00"/></div><div class="fld"><label>🔥 Apex Square-Off (IST)</label><input id="gApexSqOff" class="ibx" placeholder="15:15"/></div>
-          <div class="fld"><label>🔥 Apex ATR(5) Mult</label><input id="gApexAtrMult" type="number" step="0.1" min="0.5" max="4.0" class="ibx" value="1.2"/></div><div class="fld"><label>🔥 Apex Min RVOL (Synced)</label><input id="gApexMinRvol" type="number" step="0.1" min="0" max="5.0" class="ibx" value="1.5" oninput="if(window.gRvol)gRvol.value=this.value;syncQualInputs('g')"/></div>
+          <div class="fld"><label>🔥 Apex ATR(5) Mult</label><input id="gApexAtrMult" type="number" step="0.1" min="0.5" max="4.0" class="ibx" value="1.2"/></div>
+          <div class="fld"><label>🔥 Apex Min RVOL (Indep.)</label><input id="gApexMinRvol" type="number" step="0.1" min="0" max="10" class="ibx" value="1.2"/></div>
+          <div class="fld"><label>🔥 Apex Min ADX (Indep.)</label><input id="gApexMinAdx" type="number" step="1" min="0" max="60" class="ibx" value="20"/></div>
           <div class="fld"><label>🔥 Apex Min Red %</label><input id="gApexMinPct" type="number" step="0.05" min="0.05" max="1.0" class="ibx" value="0.15"/></div><div class="fld"><label>🔥 Apex Max Red %</label><input id="gApexMaxPct" type="number" step="0.1" min="0.5" max="5.0" class="ibx" value="1.5"/></div>
           <div class="fld"><label>MCX Open</label><input id="gMcxO" class="ibx"/></div><div class="fld"><label>MCX Close</label><input id="gMcxC" class="ibx"/></div>
           <div class="fld"><label>🛑 MCX No New Entry</label><input id="gMcxCutoff" class="ibx" placeholder="23:00"/></div><div class="fld"><label>⏱️ MCX Auto Square-Off</label><input id="gMcxSqOff" class="ibx" placeholder="23:25"/></div>
@@ -2831,6 +2838,41 @@
           <label><input id="gRefEn" type="checkbox"/><span><b>🎁 Enable Referral System</b></span></label>
           <label><input id="gDowntimeEn" type="checkbox"/><span><b>🚨 Scanner Downtime Alert (15m)</b></span></label>
         </div>
+        <div class="inst-cfg-sec">
+          <div class="inst-cfg-hd"><span>🎯 Institutional Accuracy Filters (NSE + MCX — Phase 1 &amp; 2)</span><span class="pill" style="padding:2px 8px;font-size:.63rem">Zero Look-Ahead</span></div>
+          <div class="cfg-grid" style="margin-bottom:8px">
+            <div class="fld"><label>Breakout Body/Range Min</label><input id="gBoBodyMin" type="number" step="0.05" min="0.10" max="1.0" class="ibx" value="0.55"/></div>
+            <div class="fld"><label>Retest Body/Range Min</label><input id="gRetBodyMin" type="number" step="0.05" min="0.0" max="1.0" class="ibx" value="0.35"/></div>
+            <div class="fld"><label>Apex Max Chase (× Ref)</label><input id="gApexMaxChase" type="number" step="0.1" min="0.0" max="5.0" class="ibx" value="1.0"/></div>
+            <div class="fld"><label>Active Max Chase (× ATR14)</label><input id="gActMaxChaseAtr" type="number" step="0.1" min="0.0" max="6.0" class="ibx" value="1.5"/></div>
+            <div class="fld"><label>PDH / PDL Headroom (Min R)</label><input id="gPdhPdlMinR" type="number" step="0.1" min="0.0" max="5.0" class="ibx" value="1.5"/></div>
+            <div class="fld"><label>ATR Retest Band (× ATR14)</label><input id="gAtrRetBand" type="number" step="0.05" min="0.0" max="1.5" class="ibx" value="0.20"/></div>
+            <div class="fld"><label>ATR Retest EMA (× ATR14)</label><input id="gAtrRetEma" type="number" step="0.05" min="0.0" max="1.5" class="ibx" value="0.15"/></div>
+            <div class="fld"><label>Sector / MCX Group Cap</label><input id="gMaxPerSec" type="number" step="1" min="0" max="10" class="ibx" value="2" title="Max open same-side signals per NSE sector or MCX group (0 = unlimited)"/></div>
+          </div>
+          <div class="chk-row" style="margin-bottom:0">
+            <label><input id="gReqAdxSlope" type="checkbox" checked/><span><b>ADX Slope + DI Alignment</b></span></label>
+            <label><input id="gOiLvlConf" type="checkbox" checked/><span><b>OI Hitting Level 5M Rejection Confirm</b></span></label>
+            <label><input id="gSwNiftyReg" type="checkbox" checked/><span>1D Swing: NIFTY Regime Gate (NSE)</span></label>
+            <label><input id="gSwWeeklyEma" type="checkbox" checked/><span>1D Swing: Weekly EMA20 Gate</span></label>
+            <label><input id="gSwReqRs" type="checkbox" checked/><span>1D Swing: RS vs NIFTY / MCX ROC20</span></label>
+            <label><input id="gSwStrictEod" type="checkbox" checked/><span>1D Swing: Strict EOD Closed Bar</span></label>
+          </div>
+        </div>
+        <div class="inst-cfg-sec" style="margin-bottom:10px">
+          <div class="inst-cfg-hd"><span>🌪️ India VIX Regime Switch &amp; Est. Round-Trip Cost / Slippage (bps)</span><span style="font-size:.66rem;color:var(--muted)">100 bps = 1.00%</span></div>
+          <div class="chk-row" style="margin-bottom:8px">
+            <label><input id="gVixRegEn" type="checkbox" checked/><span><b>Enable India VIX Regime Switch (NSE only — MCX decoupled)</b></span></label>
+            <label><input id="gVixBlkOpt" type="checkbox" checked/><span>Pause NSE Option BUY in VIX Panic (&ge;24 or +12% day spike)</span></label>
+          </div>
+          <div class="cfg-grid" style="margin-bottom:0">
+            <div class="fld"><label>NSE Equity Cost (bps)</label><input id="gCostNseEq" type="number" step="0.5" min="0" max="100" class="ibx" value="8"/></div>
+            <div class="fld"><label>Futures / Index Cost (bps)</label><input id="gCostFut" type="number" step="0.5" min="0" max="100" class="ibx" value="5"/></div>
+            <div class="fld"><label>Options Cost (bps)</label><input id="gCostOpt" type="number" step="1" min="0" max="500" class="ibx" value="60"/></div>
+            <div class="fld"><label>MCX Commodity Cost (bps)</label><input id="gCostMcx" type="number" step="0.5" min="0" max="100" class="ibx" value="6"/></div>
+            <div class="fld"><label>1D Swing Cost (bps)</label><input id="gCostSwing" type="number" step="1" min="0" max="200" class="ibx" value="25"/></div>
+          </div>
+        </div>
         <div style="padding-top:8px;border-top:1px solid rgba(0,240,255,.18)">
           <div class="ct" style="margin-bottom:4px;font-size:.82rem"><span>📡 TradingView Webhook Endpoint &amp; JSON Template</span><div class="row"><button class="ib" style="padding:4px 8px;font-size:.7rem" onclick="copyTextEl('whUrlBox','Webhook URL copied!')">📋 Copy URL</button><button class="ib" style="padding:4px 8px;font-size:.7rem" onclick="copyTextEl('whPayloadBox','JSON Payload copied!')">📋 Copy JSON</button></div></div>
           <div id="whUrlBox" class="wh-code"></div>
@@ -2851,6 +2893,12 @@
           <div class="fld"><label>Level 1 ML Mode</label><select id="aMlMode" class="ibx"><option value="SHADOW">SHADOW (Admin Sees Score Only)</option><option value="STEALTH_FILTER">STEALTH FILTER (Hide Weak Trades)</option></select></div>
           <div class="fld"><label>Min AI Win Prob (%)</label><input id="aMinProb" type="number" min="20" max="90" class="ibx" value="55"/></div>
           <div class="fld"><label>Post-Mortem Language</label><select id="aPmLang" class="ibx"><option value="EN" selected>English</option></select></div>
+          <div class="fld"><label>AI Min Bucket Samples</label><input id="aMinBktSamp" type="number" min="5" max="200" step="1" class="ibx" value="25"/></div>
+          <div class="fld"><label>Bayesian Alpha Prior</label><input id="aBayesAlpha" type="number" min="1" max="100" step="1" class="ibx" value="15"/></div>
+          <div class="fld"><label>Meta-Labeler Min Trades</label><input id="aMetaMinTr" type="number" min="30" max="1000" step="10" class="ibx" value="200"/></div>
+          <div class="fld"><label>Meta Prob Threshold</label><input id="aMetaProbThr" type="number" min="0.30" max="0.90" step="0.02" class="ibx" value="0.58"/></div>
+          <div class="fld"><label>Walk-Forward Max Trades</label><input id="aWfMaxTr" type="number" min="20" max="2000" step="10" class="ibx" value="400"/></div>
+          <div class="fld"><label>Walk-Forward IS Ratio</label><input id="aWfIsRatio" type="number" min="0.50" max="0.85" step="0.05" class="ibx" value="0.70"/></div>
         </div>
         <div id="aiBrainBox" style="margin-bottom:12px"></div>
         <div style="padding-top:10px;border-top:1px solid rgba(168,85,247,.25)">
@@ -9173,11 +9221,9 @@ function syncQualInputs(src) {
   if (src === "s") {
     if (window.gAdx && window.sAdx) gAdx.value = sAdx.value;
     if (window.gRvol && window.sRvol) gRvol.value = sRvol.value;
-    if (window.gApexMinRvol && window.sRvol) gApexMinRvol.value = sRvol.value;
   } else {
     if (window.sAdx && window.gAdx) sAdx.value = gAdx.value;
     if (window.sRvol && window.gRvol) sRvol.value = gRvol.value;
-    if (window.gApexMinRvol && window.gRvol) gApexMinRvol.value = gRvol.value;
   }
 }
 function passesQualityFilter(s) {
@@ -9388,12 +9434,22 @@ function renderAiBrainPanel() {
   if (!b) { aiBrainBox.innerHTML = `<div style="font-size:.76rem;color:var(--muted);padding:8px 10px;background:rgba(2,6,23,.65);border-radius:10px;border:1px solid var(--border)">Run <b>⚡ Force 5M Scan</b> to populate AI Brain.</div>`; return; }
   const slSecs = (b.sl_prone_sectors || []).map(x => `<span class="tag slx">⚠️ ${escHtml(x.key)} (${x.win_rate}% WR)</span>`).join("");
   const winSecs = (b.top_win_sectors || []).map(x => `<span class="tag buy">🏆 ${escHtml(x.key)} (${x.win_rate}% WR)</span>`).join("");
+  const mm = b.meta_model || null;
+  const vr = P?.vix_regime || null;
+  const vixTag = vr
+    ? `<span class="tag ${vr.regime === "HIGH_PANIC" ? "slx" : (vr.regime === "ELEVATED" ? "run" : "buy")}">VIX ${Number(vr.level || 0).toFixed(2)} (${escHtml(vr.regime || "NORMAL")})</span>`
+    : (b.vix_regime ? `<span class="tag gb">VIX: ${escHtml(b.vix_regime)}</span>` : "");
+  const mmHtml = mm
+    ? (mm.active
+      ? `<span class="tag ga">ML Active: ${escHtml(mm.engine || "Meta")} • OOS AUC ${mm.oos_auc ?? "—"} • Filt WR ${mm.oos_wr_filtered_pct ?? "—"}% (${mm.oos_filtered_trades || 0} tr)</span>`
+      : `<span class="tag gb">Meta-Labeler Collecting: ${mm.sample_count || 0} / ${mm.required || 200} closed trades</span>`)
+    : "";
   aiBrainBox.innerHTML = `<div class="g4" style="margin-bottom:8px">
-    <div class="kpi"><div class="kl">ML Engine</div><div class="kv" style="font-size:.9rem;color:#d8b4fe">${b.enabled ? escHtml(b.engine) : "OFF"}</div><div class="ks">${b.mode} • Min ${b.min_win_prob}%</div></div>
+    <div class="kpi"><div class="kl">ML Engine</div><div class="kv" style="font-size:.88rem;color:#d8b4fe">${b.enabled ? escHtml(b.engine) : "OFF"}</div><div class="ks">${b.mode} • Min ${b.min_win_prob}%</div></div>
     <div class="kpi"><div class="kl">Journal Learned</div><div class="kv">${b.total_closed || 0} <span style="font-size:.78rem;color:var(--muted)">(${b.tp_hits || 0}W/${b.sl_hits || 0}L)</span></div><div class="ks">WR: ${b.overall_win_rate || 0}%</div></div>
     <div class="kpi"><div class="kl">Near-Miss SLs</div><div class="kv nt">${b.near_miss_count || 0} (${b.near_miss_pct || 0}%)</div><div class="ks">Avg Max: ${b.avg_max_r_on_sl || 0}R</div></div>
     <div class="kpi"><div class="kl">Suggested TP1</div><div class="kv up">1 : ${b.suggested_tp1_rr || 2}</div><div class="ks">${b.updated_at_ist || "—"}</div></div>
-  </div>${(slSecs || winSecs) ? `<div class="ai-pills">${winSecs}${slSecs}</div>` : ""}`;
+  </div>${(vixTag || mmHtml || slSecs || winSecs) ? `<div class="ai-pills">${vixTag}${mmHtml}${winSecs}${slSecs}</div>` : ""}`;
 }
 function renderTgAdminStatus() {
   if (sess?.role !== "admin" || !window.tgSetupStatus) return;
@@ -9409,7 +9465,7 @@ function populateAdminConfigForm(force = false) {
   gNotEn.checked=Boolean(C.notice_enabled); gNotType.value=C.notice_type||"INFO"; gNotTxt.value=C.notice_text||"";
   gNseTp1.value=C.nse_tp1_rr??2.0; gNseBe.value=C.nse_early_be_rr??1.0; gMcxTp1.value=C.mcx_tp1_rr??1.5; gMcxBe.value=C.mcx_early_be_rr??1.0;
   gSent.value=C.sentiment_mode||"ALL"; gTopN.value=String(C.top_sectors||5); if (window.gAdx) gAdx.value=C.min_adx??20; if (window.sAdx) sAdx.value=C.min_adx??20; gRvol.value=C.min_rvol??1.5; if (window.sRvol) sRvol.value=C.min_rvol??1.5; gDataSrc.value=C.data_source_pref||"AUTO"; if (window.gGeoMode) gGeoMode.value=C.geo_mode||"GPS_REQUIRED"; if (window.gRiskRs) gRiskRs.value=C.risk_per_trade??1000; if (window.jRiskSim && !jRiskSim.dataset.edited) jRiskSim.value=C.risk_per_trade??1000;
-  gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:30"; if (window.gNseCutoff) gNseCutoff.value=C.nse_no_new_entry||"14:45"; if (window.gNseSqOff) gNseSqOff.value=C.nse_square_off||"15:15"; if (window.gApexCutoff) gApexCutoff.value=C.apex_cutoff_ist||"12:00"; if (window.gApexSqOff) gApexSqOff.value=C.apex_squareoff_ist||"15:15"; if (window.gApexAtrMult) gApexAtrMult.value=C.apex_atr_mult??1.2; if (window.gApexMinPct) gApexMinPct.value=C.apex_min_candle_pct??0.15; if (window.gApexMaxPct) gApexMaxPct.value=C.apex_max_candle_pct??1.5; if (window.gApexMinRvol) gApexMinRvol.value=C.min_rvol??C.apex_min_rvol??1.5; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; if (window.gMcxCutoff) gMcxCutoff.value=C.mcx_no_new_entry||"23:00"; if (window.gMcxSqOff) gMcxSqOff.value=C.mcx_square_off||"23:25"; gTvLay.value=C.tv_layout||"";
+  gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:30"; if (window.gNseCutoff) gNseCutoff.value=C.nse_no_new_entry||"14:45"; if (window.gNseSqOff) gNseSqOff.value=C.nse_square_off||"15:15"; if (window.gApexCutoff) gApexCutoff.value=C.apex_cutoff_ist||"12:00"; if (window.gApexSqOff) gApexSqOff.value=C.apex_squareoff_ist||"15:15"; if (window.gApexAtrMult) gApexAtrMult.value=C.apex_atr_mult??1.2; if (window.gApexMinPct) gApexMinPct.value=C.apex_min_candle_pct??0.15; if (window.gApexMaxPct) gApexMaxPct.value=C.apex_max_candle_pct??1.5; if (window.gApexMinRvol) gApexMinRvol.value=C.apex_min_rvol??C.min_rvol??1.2; if (window.gApexMinAdx) gApexMinAdx.value=C.apex_min_adx??C.min_adx??20; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; if (window.gMcxCutoff) gMcxCutoff.value=C.mcx_no_new_entry||"23:00"; if (window.gMcxSqOff) gMcxSqOff.value=C.mcx_square_off||"23:25"; gTvLay.value=C.tv_layout||"";
   gLinkSec.checked=Boolean(C.link_sectors); gLive5s.checked=Boolean(C.live_5s_default); gAudio.checked=Boolean(C.default_audio_alert); gHeadsUp.checked=Boolean(C.send_headsup_alerts); gStAlert.checked=Boolean(C.send_status_alerts); gEodSum.checked=Boolean(C.send_eod_summary); if (window.gShowUserPnl) gShowUserPnl.checked=C.show_user_pnl!==false; if (window.gShowLoginStats) gShowLoginStats.checked=C.show_login_stats!==false; if (window.gRefEn) gRefEn.checked=C.referral_enabled!==false; if (window.gDowntimeEn) gDowntimeEn.checked=C.downtime_alert_enabled!==false; if (window.gRefDays) gRefDays.value=C.referral_bonus_days??5; if (window.gPatExp) gPatExp.value=C.pat_expiry_date||""; if (window.gEventTxt) gEventTxt.value=C.event_alert_text||""; if (window.gSpecialDt) gSpecialDt.value=C.special_trading_date||""; if (window.gSpecialLbl) gSpecialLbl.value=C.special_trading_label||"";
   gSignupEn.checked=C.signup_enabled!==false; gUpiId.value=C.upi_id||""; gUpiName.value=C.upi_payee_name||"MoneyFlow Analytics"; gSupCon.value=C.support_contact||"";
   gTrialEn.checked=C.trial_enabled!==false; gTrialOtp.checked=C.trial_require_tg_otp!==false;
@@ -9417,13 +9473,40 @@ function populateAdminConfigForm(force = false) {
   adminPlans = Array.isArray(C.plans)?C.plans.map(p=>({...p})):[]; renderPlansEditor();
   adminCoupons = Array.isArray(C.coupons)?C.coupons.map(c=>({...c})):[]; renderCouponsEditor();
   adminStrats = C.strategies ? JSON.parse(JSON.stringify(C.strategies)) : {}; renderStratManager();
+  if (window.gBoBodyMin) gBoBodyMin.value=C.breakout_body_ratio_min??0.55;
+  if (window.gRetBodyMin) gRetBodyMin.value=C.retest_body_ratio_min??0.35;
+  if (window.gReqAdxSlope) gReqAdxSlope.checked=C.require_adx_slope_di!==false;
+  if (window.gApexMaxChase) gApexMaxChase.value=C.apex_max_chase_mult??1.0;
+  if (window.gActMaxChaseAtr) gActMaxChaseAtr.value=C.active_max_chase_atr_mult??1.5;
+  if (window.gPdhPdlMinR) gPdhPdlMinR.value=C.pdh_pdl_min_r??1.5;
+  if (window.gAtrRetBand) gAtrRetBand.value=C.atr_retest_band_mult??0.20;
+  if (window.gAtrRetEma) gAtrRetEma.value=C.atr_retest_ema_mult??0.15;
+  if (window.gMaxPerSec) gMaxPerSec.value=C.max_per_sector_open??2;
+  if (window.gOiLvlConf) gOiLvlConf.checked=C.oi_level_rejection_confirm!==false;
+  if (window.gSwNiftyReg) gSwNiftyReg.checked=C.swing_require_nifty_regime!==false;
+  if (window.gSwWeeklyEma) gSwWeeklyEma.checked=C.swing_require_weekly_ema20!==false;
+  if (window.gSwReqRs) gSwReqRs.checked=C.swing_require_rs!==false;
+  if (window.gSwStrictEod) gSwStrictEod.checked=C.swing_strict_eod!==false;
+  if (window.gVixRegEn) gVixRegEn.checked=C.vix_regime_enabled!==false;
+  if (window.gVixBlkOpt) gVixBlkOpt.checked=C.vix_block_nse_opt_buy_panic!==false;
+  if (window.gCostNseEq) gCostNseEq.value=C.cost_bps_nse_eq??8.0;
+  if (window.gCostFut) gCostFut.value=C.cost_bps_fut??5.0;
+  if (window.gCostOpt) gCostOpt.value=C.cost_bps_opt??60.0;
+  if (window.gCostMcx) gCostMcx.value=C.cost_bps_mcx??6.0;
+  if (window.gCostSwing) gCostSwing.value=C.cost_bps_swing??25.0;
   aMlEn.checked=C.ai_ml_enabled!==false; aMlMode.value=C.ai_ml_mode||"SHADOW"; aMinProb.value=C.ai_min_win_prob??55; aPmEn.checked=C.ai_postmortem_enabled!==false; aPmLang.value="EN"; pmLangRun.value="EN";
+  if (window.aMinBktSamp) aMinBktSamp.value=C.ai_min_bucket_samples??25;
+  if (window.aBayesAlpha) aBayesAlpha.value=C.ai_bayes_alpha??15;
+  if (window.aMetaMinTr) aMetaMinTr.value=C.meta_min_closed_trades??200;
+  if (window.aMetaProbThr) aMetaProbThr.value=C.meta_prob_threshold??0.58;
+  if (window.aWfMaxTr) aWfMaxTr.value=C.wf_max_trades??400;
+  if (window.aWfIsRatio) aWfIsRatio.value=C.wf_is_ratio??0.70;
   syncAiControlPreview(); renderTgAdminStatus(); renderUnmappedAlert(); renderAiBrainPanel();
 }
 function renderStratManager() {
   const keys = ["red_bar","early_bird","mid_day"];
   stratManagerGrid.innerHTML = keys.map(k => {
-    const s = adminStrats[k] || { enabled:true, name:k, markets:"BOTH", instruments:[...ALL_INSTS], max_per_symbol:1, use_filters:false, show_name_to_users:true, be_rr:1, ema10_exit_after_be:true, retest_bars:8 };
+    const s = adminStrats[k] || { enabled:true, name:k, markets:"BOTH", instruments:[...ALL_INSTS], max_per_symbol:1, max_sl_per_symbol:1, use_filters:true, show_name_to_users:true, be_rr:1, ema10_exit_after_be:true, retest_bars:8 };
     const instHtml = ALL_INSTS.map(inst => `<label><input type="checkbox" ${(s.instruments||[]).includes(inst)?"checked":""} onchange="toggleStratInst('${k}','${inst}',this.checked)"/>${inst}</label>`).join("");
     const extraTime = k==="red_bar" ? `<div class="fld"><label>Cutoff (IST)</label><input class="ibx" value="${escHtml(s.cutoff_ist||"12:30")}" onchange="adminStrats['${k}'].cutoff_ist=this.value"/></div>`
       : k==="mid_day" ? `<div class="fld"><label>Ref Start</label><input class="ibx" value="${escHtml(s.ref_start||"12:45")}" onchange="adminStrats['${k}'].ref_start=this.value"/></div><div class="fld"><label>Ref End</label><input class="ibx" value="${escHtml(s.ref_end||"13:15")}" onchange="adminStrats['${k}'].ref_end=this.value"/></div>` : "";
@@ -9432,6 +9515,7 @@ function renderStratManager() {
       <div class="cfg-grid" style="margin-bottom:6px;grid-template-columns:1fr 1fr">
         <div class="fld"><label>Market</label><select class="ibx" onchange="adminStrats['${k}'].markets=this.value"><option value="BOTH" ${s.markets==="BOTH"?"selected":""}>Both</option><option value="NSE" ${s.markets==="NSE"?"selected":""}>NSE</option><option value="MCX" ${s.markets==="MCX"?"selected":""}>MCX</option></select></div>
         <div class="fld"><label>Max / Sym / Day</label><input type="number" min="1" max="10" class="ibx" value="${s.max_per_symbol||1}" onchange="adminStrats['${k}'].max_per_symbol=+this.value||1"/></div>
+        <div class="fld"><label>Max SL / Sym / Day</label><input type="number" min="0" max="5" class="ibx" value="${s.max_sl_per_symbol??1}" onchange="adminStrats['${k}'].max_sl_per_symbol=Math.max(0,Math.min(5,Math.round(Number(this.value||0))))"/></div>
         <div class="fld"><label>BE Trigger (R)</label><input type="number" step="0.25" min="0.5" max="3" class="ibx" value="${s.be_rr||1}" onchange="adminStrats['${k}'].be_rr=+this.value||1"/></div>
         <div class="fld"><label>Retest Bars</label><input type="number" min="2" max="20" class="ibx" value="${s.retest_bars||8}" onchange="adminStrats['${k}'].retest_bars=+this.value||8"/></div>
         ${extraTime}
@@ -11506,12 +11590,18 @@ async function saveGlobalConfig() {
   const config = {
     sentiment_mode:gSent.value, top_sectors:+gTopN.value, min_adx:Math.max(0, Number(gAdx?.value ?? 20)), min_rvol:Math.max(0, Number(gRvol?.value ?? 1.5)), risk_per_trade:Math.max(100,+(window.gRiskRs?.value)||1000),
     nse_tp1_rr:+gNseTp1.value||2, nse_early_be_rr:+gNseBe.value||0, mcx_tp1_rr:+gMcxTp1.value||1.5, mcx_early_be_rr:+gMcxBe.value||0,
-    data_source_pref:gDataSrc.value, geo_mode:window.gGeoMode?.value||"GPS_REQUIRED", nse_open:gNseO.value, nse_close:gNseC.value, nse_no_new_entry:window.gNseCutoff?.value||"14:45", nse_square_off:window.gNseSqOff?.value||"15:15", apex_cutoff_ist:_apCut, apex_squareoff_ist:_apSq, apex_atr_mult:Math.max(0.5,Math.min(4.0,Number(window.gApexAtrMult?.value??1.2)||1.2)), apex_min_candle_pct:_apMinP, apex_max_candle_pct:_apMaxP, apex_min_rvol:Math.max(0,Math.min(5.0,Number(window.gRvol?.value??window.gApexMinRvol?.value??1.5))), mcx_open:gMcxO.value, mcx_close:gMcxC.value, mcx_no_new_entry:window.gMcxCutoff?.value||"23:00", mcx_square_off:window.gMcxSqOff?.value||"23:25", tv_layout:gTvLay.value.trim(),
+    data_source_pref:gDataSrc.value, geo_mode:window.gGeoMode?.value||"GPS_REQUIRED", nse_open:gNseO.value, nse_close:gNseC.value, nse_no_new_entry:window.gNseCutoff?.value||"14:45", nse_square_off:window.gNseSqOff?.value||"15:15", apex_cutoff_ist:_apCut, apex_squareoff_ist:_apSq, apex_atr_mult:Math.max(0.5,Math.min(4.0,Number(window.gApexAtrMult?.value??1.2)||1.2)), apex_min_candle_pct:_apMinP, apex_max_candle_pct:_apMaxP, apex_min_rvol:Math.max(0,Math.min(10.0,Number(window.gApexMinRvol?.value??1.2))), apex_min_adx:Math.max(0,Math.min(60,Number(window.gApexMinAdx?.value??20))),
+    breakout_body_ratio_min:Math.max(0.10,Math.min(1.0,Number(window.gBoBodyMin?.value??0.55))), retest_body_ratio_min:Math.max(0.0,Math.min(1.0,Number(window.gRetBodyMin?.value??0.35))),
+    require_adx_slope_di:window.gReqAdxSlope ? gReqAdxSlope.checked : true, apex_max_chase_mult:Math.max(0,Math.min(5.0,Number(window.gApexMaxChase?.value??1.0))), active_max_chase_atr_mult:Math.max(0,Math.min(6.0,Number(window.gActMaxChaseAtr?.value??1.5))),
+    pdh_pdl_min_r:Math.max(0,Math.min(5.0,Number(window.gPdhPdlMinR?.value??1.5))), atr_retest_band_mult:Math.max(0,Math.min(1.5,Number(window.gAtrRetBand?.value??0.20))), atr_retest_ema_mult:Math.max(0,Math.min(1.5,Number(window.gAtrRetEma?.value??0.15))), max_per_sector_open:Math.max(0,Math.min(10,Math.round(Number(window.gMaxPerSec?.value??2)))),
+    oi_level_rejection_confirm:window.gOiLvlConf ? gOiLvlConf.checked : true, swing_require_nifty_regime:window.gSwNiftyReg ? gSwNiftyReg.checked : true, swing_require_weekly_ema20:window.gSwWeeklyEma ? gSwWeeklyEma.checked : true, swing_require_rs:window.gSwReqRs ? gSwReqRs.checked : true, swing_strict_eod:window.gSwStrictEod ? gSwStrictEod.checked : true,
+    vix_regime_enabled:window.gVixRegEn ? gVixRegEn.checked : true, vix_block_nse_opt_buy_panic:window.gVixBlkOpt ? gVixBlkOpt.checked : true,
+    cost_bps_nse_eq:Math.max(0,Math.min(100,Number(window.gCostNseEq?.value??8.0))), cost_bps_fut:Math.max(0,Math.min(100,Number(window.gCostFut?.value??5.0))), cost_bps_opt:Math.max(0,Math.min(500,Number(window.gCostOpt?.value??60.0))), cost_bps_mcx:Math.max(0,Math.min(100,Number(window.gCostMcx?.value??6.0))), cost_bps_swing:Math.max(0,Math.min(200,Number(window.gCostSwing?.value??25.0))), mcx_open:gMcxO.value, mcx_close:gMcxC.value, mcx_no_new_entry:window.gMcxCutoff?.value||"23:00", mcx_square_off:window.gMcxSqOff?.value||"23:25", tv_layout:gTvLay.value.trim(),
     link_sectors:gLinkSec.checked, live_5s_default:gLive5s.checked, default_audio_alert:gAudio.checked, send_headsup_alerts:gHeadsUp.checked, send_status_alerts:gStAlert.checked, send_eod_summary:gEodSum.checked, show_user_pnl:window.gShowUserPnl ? gShowUserPnl.checked : true, show_login_stats:window.gShowLoginStats ? gShowLoginStats.checked : true, referral_enabled:window.gRefEn ? gRefEn.checked : true, referral_bonus_days:Math.min(60,Math.max(1,+(window.gRefDays?.value)||5)), pat_expiry_date:(window.gPatExp?.value||"").trim(), event_alert_text:(window.gEventTxt?.value||"").trim(), special_trading_date:(window.gSpecialDt?.value||"").trim(), special_trading_label:(window.gSpecialLbl?.value||"").trim(), downtime_alert_enabled:window.gDowntimeEn ? gDowntimeEn.checked : true,
     notice_enabled:gNotEn.checked, notice_type:gNotType.value, notice_text:gNotTxt.value.trim(),
     strategies:adminStrats, signup_enabled:gSignupEn.checked, upi_id:gUpiId.value.trim(), upi_payee_name:gUpiName.value.trim(), support_contact:gSupCon.value.trim(), plans:adminPlans,
     trial_enabled:gTrialEn.checked, trial_require_tg_otp:gTrialOtp.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
-    ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:"EN"
+    ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_min_bucket_samples:Math.max(5,Math.min(200,Math.round(Number(window.aMinBktSamp?.value??25)))), ai_bayes_alpha:Math.max(1,Math.min(100,Number(window.aBayesAlpha?.value??15))), meta_min_closed_trades:Math.max(30,Math.min(1000,Math.round(Number(window.aMetaMinTr?.value??200)))), meta_prob_threshold:Math.max(0.30,Math.min(0.90,Number(window.aMetaProbThr?.value??0.58))), wf_max_trades:Math.max(20,Math.min(2000,Math.round(Number(window.aWfMaxTr?.value??400)))), wf_is_ratio:Math.max(0.50,Math.min(0.85,Number(window.aWfIsRatio?.value??0.70))), ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:"EN"
   };
   toastMsg("Saving v24.19 config...");
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_config", config }) });
@@ -12041,7 +12131,7 @@ if ("serviceWorker" in navigator) {
       location.reload();
     }
   });
-  navigator.serviceWorker.register("/sw.js?v=24.19r28", { updateViaCache: "none" }).then(reg => reg.update().catch(() => {})).catch(() => {});
+  navigator.serviceWorker.register("/sw.js?v=24.19r29", { updateViaCache: "none" }).then(reg => reg.update().catch(() => {})).catch(() => {});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
