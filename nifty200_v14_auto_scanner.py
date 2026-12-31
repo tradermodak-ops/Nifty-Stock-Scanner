@@ -78,6 +78,7 @@ SUPPORT_FILE           = "support_tickets.json"
 MANAGERS_FILE          = "portal_managers.json"
 SENTIMENT_HISTORY_FILE = "sentiment_history.json"
 SECTOR_MAP_DYNAMIC_FILE = "sector_map_dynamic.json"
+SIGNALS_ARCHIVE_FILE    = "signals_archive_30d.json"
 
 JOURNAL_COLUMNS = [
     "Signal_ID","Date_IST","Candle_Time_IST","Logged_At_IST","Timeframe","Type","Sector","Symbol","Side",
@@ -4298,6 +4299,111 @@ def update_sentiment_history(now_dt, cfg, hol_info, sectors, idx_chg_map, max_da
     safe_save_json(SENTIMENT_HISTORY_FILE, hist, compact=True)
     return len(sorted_snaps)
 
+def _is_mcx_signal_row(s):
+    if not isinstance(s, dict):
+        return False
+    cat = str(s.get("Option_Category") or "").strip().upper()
+    sym = str(s.get("Symbol") or "").strip().upper()
+    tp  = str(s.get("Type") or "").strip().upper()
+    if cat == "MCX" or "(MCX)" in sym or tp == "COMMODITY":
+        return True
+    return sym.startswith(("GOLD ", "GOLDM ", "CRUDEOIL ", "CRUDEOILM ", "NATURALGAS ", "NATGASMINI "))
+
+def _dedup_signal_list(rows):
+    seen = set()
+    out = []
+    for s in (rows or []):
+        if not isinstance(s, dict):
+            continue
+        k = str(s.get("Signal_ID") or "").strip() or f"{s.get('Symbol','')}|{s.get('Side','')}|{s.get('Candle_IST','')}|{s.get('Created_TS','')}"
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append(s)
+    return out
+
+def _row_matches_disp_date(s, today_disp, today_iso):
+    d_ist = str(s.get("Date_IST") or "").strip()
+    if d_ist:
+        return d_ist == today_disp
+    d_iso = str(s.get("date_iso") or "").strip()
+    if d_iso:
+        return d_iso == today_iso
+    c_ts = s.get("Created_TS") or s.get("ts")
+    if c_ts:
+        try:
+            dt = datetime.fromtimestamp(float(c_ts) / 1000.0, tz=IST)
+            return dt.strftime("%Y-%m-%d") == today_iso
+        except Exception:
+            pass
+    c_ist = str(s.get("Candle_IST") or s.get("Timestamp_IST") or "").strip()
+    if c_ist.startswith(today_disp[:6]):
+        return True
+    return False
+
+def update_signals_archive(now_dt, cfg, hol_info, signals_5m, oi_signals, apex_pulse_signals, signals_1h, max_days=30):
+    """Persist daily rolling 30-day archive for Active Signals (5M+OI), Apex Pulse, and 1D Swing."""
+    today_iso = now_dt.strftime("%Y-%m-%d")
+    today_disp = now_dt.strftime("%d-%b-%Y")
+    is_special = bool((hol_info or {}).get("special_override"))
+    is_hol = bool((hol_info or {}).get("is_holiday"))
+    hol_type = str((hol_info or {}).get("type") or "").upper()
+    is_weekday = now_dt.weekday() < 5
+    is_nse_td = is_special or (is_weekday and not is_hol)
+    is_mcx_td = is_special or (is_weekday and (not is_hol or hol_type == "NSE_ONLY"))
+
+    arch = safe_load_json(SIGNALS_ARCHIVE_FILE, {})
+    if not isinstance(arch, dict) or not isinstance(arch.get("days"), dict):
+        arch = {"version": VERSION, "max_days": max_days, "days": {}}
+    days_map = arch["days"]
+
+    act_nse_raw = _dedup_signal_list(list(oi_signals or []) + [s for s in (signals_5m or []) if not _is_mcx_signal_row(s)])
+    act_mcx_raw = _dedup_signal_list([s for s in (signals_5m or []) if _is_mcx_signal_row(s)])
+    apex_raw    = _dedup_signal_list(list(apex_pulse_signals or []))
+    swg_nse_raw = _dedup_signal_list([s for s in (signals_1h or []) if not _is_mcx_signal_row(s)])
+    swg_mcx_raw = _dedup_signal_list([s for s in (signals_1h or []) if _is_mcx_signal_row(s)])
+
+    act_nse = [s for s in act_nse_raw if _row_matches_disp_date(s, today_disp, today_iso)]
+    act_mcx = [s for s in act_mcx_raw if _row_matches_disp_date(s, today_disp, today_iso)]
+    apex_td = [s for s in apex_raw if _row_matches_disp_date(s, today_disp, today_iso)]
+
+    existing = days_map.get(today_iso) if isinstance(days_map.get(today_iso), dict) else {}
+    day_entry = dict(existing) if existing else {"date_disp": today_disp}
+    day_entry["date_disp"] = today_disp
+    changed = False
+
+    if is_nse_td or act_nse or apex_td:
+        if act_nse or not day_entry.get("active_nse"):
+            day_entry["active_nse"] = act_nse
+            changed = True
+        if apex_td or not day_entry.get("apex_pulse"):
+            day_entry["apex_pulse"] = apex_td
+            changed = True
+        if swg_nse_raw or not day_entry.get("swing_nse"):
+            day_entry["swing_nse"] = swg_nse_raw
+            changed = True
+
+    if is_mcx_td or act_mcx:
+        if act_mcx or not day_entry.get("active_mcx"):
+            day_entry["active_mcx"] = act_mcx
+            changed = True
+        if swg_mcx_raw or not day_entry.get("swing_mcx"):
+            day_entry["swing_mcx"] = swg_mcx_raw
+            changed = True
+
+    has_any = any(bool(day_entry.get(k)) for k in ("active_nse", "active_mcx", "apex_pulse", "swing_nse", "swing_mcx"))
+    if changed and (has_any or is_nse_td or is_mcx_td):
+        days_map[today_iso] = day_entry
+        all_dates = sorted(days_map.keys())
+        if len(all_dates) > max_days:
+            for old_d in all_dates[:-max_days]:
+                days_map.pop(old_d, None)
+        arch["version"] = VERSION
+        arch["max_days"] = max_days
+        arch["updated_at_ist"] = fmt_ist_full()
+        safe_save_json(SIGNALS_ARCHIVE_FILE, arch, compact=True)
+    return len(days_map)
+
 # ==================== JOURNAL LOAD / SAVE (BACKFILL, REAL DATE, DEDUP, INITIAL_SL) ====================
 def _infer_strategy_name(row):
     if row.get("Strategy"):
@@ -5045,7 +5151,7 @@ def maybe_run_admin_automation(cfg, tok_meta, token):
     if should_backup:
         buf = io.BytesIO()
         backed = []
-        backup_files = [USERS_FILE, MANAGERS_FILE, CONFIG_FILE, JOURNAL_FILE, SIGNUP_REQ_FILE, AUDIT_LOG_FILE, SUPPORT_FILE, EOD_STATE_FILE, SECTOR_MAP_DYNAMIC_FILE]
+        backup_files = [USERS_FILE, MANAGERS_FILE, CONFIG_FILE, JOURNAL_FILE, SIGNUP_REQ_FILE, AUDIT_LOG_FILE, SUPPORT_FILE, EOD_STATE_FILE, SECTOR_MAP_DYNAMIC_FILE, SIGNALS_ARCHIVE_FILE]
         with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             for bf in backup_files:
                 if os.path.exists(bf):
@@ -5420,6 +5526,10 @@ def main():
         "eod_summary_sent_date": nse_eod_dt, "mcx_eod_sent_date": mcx_eod_dt,
         "token_status": token_status, "health": health,
     }
+    try:
+        health["archive_days"] = update_signals_archive(now_dt, cfg, hol_info, signals_5m, oi_signals, apex_pulse_signals, signals_1h, max_days=30)
+    except Exception as _ae:
+        print(f"[Archive] WARN: {_ae}")
     safe_save_json(PORTAL_DATA_FILE, payload)
     print(
         f"[MoneyFlow v{VERSION}] 5M Scan done in {health['duration_sec']}s | "
