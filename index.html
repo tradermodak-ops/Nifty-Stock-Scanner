@@ -2161,14 +2161,9 @@
 
       <div id="apPnlStrip" class="pnl-strip" style="display:none">
         <div class="pnl-strip-hd">
-          <span id="apPnlTitle" class="pnl-title">💰 Today's Apex Pulse P&amp;L (Paper Est.)</span>
+          <span id="apPnlTitle" class="pnl-title">📈 Today's Apex Pulse Points (Futures Mode)</span>
           <div class="pnl-ctrls">
-            <div class="pnl-mode-grp" role="group" aria-label="P&amp;L Sizing Mode">
-              <button type="button" class="pnl-mbtn pnl-mode-risk on" onclick="setUserPnlMode('risk')">⚖️ Fixed Risk (₹)</button>
-              <button type="button" class="pnl-mbtn pnl-mode-lot" onclick="setUserPnlMode('lot')">📦 1-Lot Mode</button>
-            </div>
-            <label class="pnl-in-lbl pnl-risk-wrap">Risk ₹:<input id="apRiskIn" type="number" min="50" step="100" class="srch pnl-in" value="1000" oninput="onUserRiskInput(this.value)"/></label>
-            <label class="pnl-in-lbl pnl-eq-wrap" style="display:none">Eq Qty:<input id="apEqQtyIn" type="number" min="1" step="1" class="srch pnl-in" value="1" oninput="onUserEqQtyInput(this.value)"/></label>
+            <span class="pill open" style="padding:3px 9px;font-size:.66rem">📊 Points Only (No ₹) • 🔒 Daily Locked</span>
           </div>
         </div>
         <div id="apPnlGrid" class="pnl-grid"></div>
@@ -2183,14 +2178,15 @@
         <th>Side</th>
         <th>Ref Red H/L</th>
         <th>Entry</th>
-        <th>SL / ATR(5) TSL</th>
+        <th>SL / ATR(5) TSL (Pts)</th>
         <th>Status</th>
-        <th>Live LTP</th>
-        <th>Live / Booked P&amp;L</th>
-        <th>Max Move</th>
+        <th>Live Price</th>
+        <th>Live / Booked (Pts)</th>
+        <th>Max Move (Pts)</th>
         <th>RVOL 🔥</th>
-        <th>TP 1 (1:2)</th>
-        <th>TP 2 / TP 3</th>
+        <th>ADX</th>
+        <th>TP 1 (Pts)</th>
+        <th>TP 2 / TP 3 (Pts)</th>
         <th>Trade</th>
       </tr></thead><tbody id="bApex"></tbody></table></div>
 
@@ -2564,8 +2560,8 @@
       <div class="card strat-card">
         <div class="ct"><span>🎯 Strategy Manager — 5M Exclusive Strategies &amp; Quality Filters</span><button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Filters &amp; Strategies</button></div>
         <div class="cfg-grid" style="margin-bottom:12px;padding:10px 12px;background:rgba(2,6,23,.65);border:1px solid rgba(251,191,36,.38);border-radius:12px">
-          <div class="fld"><label>📊 Min ADX Filter (5M + 1D Swing • 0 = OFF)</label><input id="sAdx" type="number" step="1" min="0" max="60" class="ibx" value="20" oninput="syncQualInputs('s')"/></div>
-          <div class="fld"><label>🔥 Min R-Vol Filter (Stocks • 0 = OFF)</label><input id="sRvol" type="number" step="0.1" min="0" max="10" class="ibx" value="1.5" oninput="syncQualInputs('s')"/></div>
+          <div class="fld"><label>📊 Min ADX (Active + Apex + 1D • 0 = OFF)</label><input id="sAdx" type="number" step="1" min="0" max="60" class="ibx" value="20" oninput="syncQualInputs('s')"/></div>
+          <div class="fld"><label>🔥 Min RVOL (Active + Apex + 1D • 0 = OFF)</label><input id="sRvol" type="number" step="0.1" min="0" max="10" class="ibx" value="1.5" oninput="syncQualInputs('s')"/></div>
           <div class="fld" style="display:flex;align-items:flex-end"><div style="font-size:.71rem;color:var(--muted);line-height:1.4">Weak signals below <b>Min ADX</b> or <b>Min R-Vol</b> are blocked from Portal, Journal &amp; Telegram. Set <b>0</b> to disable.</div></div>
         </div>
         <div id="stratManagerGrid" class="strat-grid"></div>
@@ -2633,15 +2629,15 @@
           <div class="fld"><label>🛢️ MCX Early BE (R)</label><input id="gMcxBe" type="number" step="0.25" min="0" max="3" class="ibx"/></div>
           <div class="fld"><label>Signal Filter Mode</label><select id="gSent" class="ibx"><option value="ALL">ALL</option><option value="AUTO">AUTO (Flow)</option><option value="BULLISH">BULLISH Only</option><option value="BEARISH">BEARISH Only</option></select></div>
           <div class="fld"><label>Top Sectors</label><select id="gTopN" class="ibx"><option value="3">Top 3</option><option value="4">Top 4</option><option value="5">Top 5</option><option value="6">Top 6</option></select></div>
-          <div class="fld"><label>📊 Min ADX (5M + 1D • 0 = OFF)</label><input id="gAdx" type="number" step="1" min="0" max="60" class="ibx" value="20" oninput="syncQualInputs('g')"/></div>
-          <div class="fld"><label>🔥 Min R-Vol (Stocks • 0 = OFF)</label><input id="gRvol" type="number" step="0.1" min="0" max="10" class="ibx" value="1.5" oninput="syncQualInputs('g')"/></div>
+          <div class="fld"><label>📊 Min ADX (Active + Apex + 1D • 0 = OFF)</label><input id="gAdx" type="number" step="1" min="0" max="60" class="ibx" value="20" oninput="syncQualInputs('g')"/></div>
+          <div class="fld"><label>🔥 Min RVOL (Active + Apex + 1D • 0 = OFF)</label><input id="gRvol" type="number" step="0.1" min="0" max="10" class="ibx" value="1.5" oninput="syncQualInputs('g')"/></div>
           <div class="fld"><label>Default Risk / Trade (₹)</label><input id="gRiskRs" type="number" step="100" min="100" class="ibx" value="1000"/></div>
           <div class="fld"><label>Data Source</label><select id="gDataSrc" class="ibx"><option value="AUTO">AUTO (Upstox → Yahoo)</option><option value="UPSTOX">UPSTOX ONLY</option><option value="YAHOO">YAHOO ONLY</option></select></div>
           <div class="fld"><label>📍 User Location Mode</label><select id="gGeoMode" class="ibx"><option value="GPS_REQUIRED">🔒 Mandatory GPS (Block Login if Denied)</option><option value="GPS_IP">📍 Exact GPS + Auto IP Fallback</option><option value="IP_ONLY">🌐 Auto IP Only (No Popup)</option></select></div>
           <div class="fld"><label>NSE Open</label><input id="gNseO" class="ibx"/></div><div class="fld"><label>NSE Close</label><input id="gNseC" class="ibx"/></div>
           <div class="fld"><label>🛑 NSE No New Entry</label><input id="gNseCutoff" class="ibx" placeholder="14:45"/></div><div class="fld"><label>⏱️ NSE Auto Square-Off</label><input id="gNseSqOff" class="ibx" placeholder="15:15"/></div>
           <div class="fld"><label>🔥 Apex Cutoff (IST)</label><input id="gApexCutoff" class="ibx" placeholder="12:00"/></div><div class="fld"><label>🔥 Apex Square-Off (IST)</label><input id="gApexSqOff" class="ibx" placeholder="15:15"/></div>
-          <div class="fld"><label>🔥 Apex ATR(5) Mult</label><input id="gApexAtrMult" type="number" step="0.1" min="0.5" max="4.0" class="ibx" value="1.2"/></div><div class="fld"><label>🔥 Apex Min RVOL</label><input id="gApexMinRvol" type="number" step="0.1" min="0" max="5.0" class="ibx" value="1.2"/></div>
+          <div class="fld"><label>🔥 Apex ATR(5) Mult</label><input id="gApexAtrMult" type="number" step="0.1" min="0.5" max="4.0" class="ibx" value="1.2"/></div><div class="fld"><label>🔥 Apex Min RVOL (Synced)</label><input id="gApexMinRvol" type="number" step="0.1" min="0" max="5.0" class="ibx" value="1.5" oninput="if(window.gRvol)gRvol.value=this.value;syncQualInputs('g')"/></div>
           <div class="fld"><label>🔥 Apex Min Red %</label><input id="gApexMinPct" type="number" step="0.05" min="0.05" max="1.0" class="ibx" value="0.15"/></div><div class="fld"><label>🔥 Apex Max Red %</label><input id="gApexMaxPct" type="number" step="0.1" min="0.5" max="5.0" class="ibx" value="1.5"/></div>
           <div class="fld"><label>MCX Open</label><input id="gMcxO" class="ibx"/></div><div class="fld"><label>MCX Close</label><input id="gMcxC" class="ibx"/></div>
           <div class="fld"><label>🛑 MCX No New Entry</label><input id="gMcxCutoff" class="ibx" placeholder="23:00"/></div><div class="fld"><label>⏱️ MCX Auto Square-Off</label><input id="gMcxSqOff" class="ibx" placeholder="23:25"/></div>
@@ -2943,7 +2939,7 @@ let J = [], H = [], barMode = (localStorage.getItem("mf_sec_sort241") || "pct") 
 let ocPicker = { on: true, side: "BOTH", minLtp: 40, maxLtp: 150, minDel: 0.35, maxDel: 0.65 };
 try { const _pk = JSON.parse(localStorage.getItem("mf_oc_pick247") || "null"); if (_pk && typeof _pk === "object") ocPicker = { ...ocPicker, ..._pk }; } catch (e) {}
 let movDir = "ALL", movMinRvol = 3, movAlignedOnly = true, movExtra = "", histChartMode = "cumR", jChartMode = "cumR", histTakenOnly = false;
-let userPnlMode = (localStorage.getItem("mf_pnl_mode24") === "lot") ? "lot" : "risk";
+let userPnlMode = (localStorage.getItem("mf_pnl_mode25") === "risk") ? "risk" : "lot";
 let secRotChart = null, ocPcrChart = null, ocPcrLocalHist = { date: "", map: {} }, deferredInstallPrompt = null;
 let secSortMode = localStorage.getItem("mf_sec_sort241") || "pct";
 let replayState = { active: false, tf: "5M", date: "", dates: [], rawByDate: {}, daily: [], frames: [], idx: 0, playing: false, speed: 1, timer: null, loading: false };
@@ -3348,6 +3344,8 @@ function renderSingleSignalCardCanvas(s, opts = {}) {
   const tp1 = Number(s?.TP1 || 0), tp2 = Number(s?.TP2 || 0);
   const tp3 = Number(s?.TP3 || calcTp3Val(tp1, tp2) || 0);
   const showPnl = Boolean(opts.showPnl && canShowUserPnl());
+  const isPtsOnly = Boolean(opts.bucket === "apex" || opts.bucket === "apexCard" || s?.Strategy_Key === "apex_pulse" || s?.Display_Mode === "POINTS_ONLY");
+  const pxCur = isPtsOnly ? "" : "₹";
   const pnlM = calcTradePnlMetrics(s, ep, liveP);
   const mvInf = liveMaxMoveInfo(s, ep, liveP);
   const bk = getBookedReasonInfo(s, !isNaN(pnlM.pts) && pnlM.kind === "BOOKED" ? pnlM.pts : null);
@@ -3505,27 +3503,27 @@ function renderSingleSignalCardCanvas(s, opts = {}) {
   const slTrailed = curSl > 0 && ep > 0 && (isBuy ? curSl > ep : curSl < ep);
   const lvlCards = [
     {
-      lbl: tf === "PLAN" ? "ENTRY PRICE" : "ENTRY (5 EMA)",
-      val: ep > 0 ? `₹${_fmtPriceCard(ep)}` : "—",
-      sub: s?.Signal_Price && Number(s.Signal_Price) !== ep ? `Sig: ₹${_fmtPriceCard(s.Signal_Price)}` : "Reference Entry",
+      lbl: isPtsOnly ? "ENTRY LEVEL" : (tf === "PLAN" ? "ENTRY PRICE" : "ENTRY (5 EMA)"),
+      val: ep > 0 ? `${pxCur}${_fmtPriceCard(ep)}` : "—",
+      sub: s?.Signal_Price && Number(s.Signal_Price) !== ep ? `Sig: ${pxCur}${_fmtPriceCard(s.Signal_Price)}` : (isPtsOnly ? "Futures Points Mode" : "Reference Entry"),
       col: "#38bdf8"
     },
     {
       lbl: slTrailed ? "TRAILING SL (TSL)" : (s?.Breakeven_SL === "Yes" ? "BREAKEVEN SL" : "STOP LOSS (SL)"),
-      val: curSl > 0 ? `₹${_fmtPriceCard(curSl)}` : "—",
-      sub: (initSl > 0 && initSl !== curSl) ? `Init SL: ₹${_fmtPriceCard(initSl)}` : (pnlM.risk > 0 ? `Risk: ${pnlM.risk.toFixed(2)} pts` : "—"),
+      val: curSl > 0 ? `${pxCur}${_fmtPriceCard(curSl)}` : "—",
+      sub: (initSl > 0 && initSl !== curSl) ? `Init SL: ${pxCur}${_fmtPriceCard(initSl)}` : (pnlM.risk > 0 ? `Risk: -${pnlM.risk.toFixed(2)} pts` : "—"),
       col: slTrailed ? "#00ff9d" : (s?.Breakeven_SL === "Yes" ? "#fbbf24" : "#ff5c8a")
     },
     {
       lbl: `TARGET 1${mvInf.peakTp >= 1 ? " ✓" : ""}`,
-      val: tp1 > 0 ? `₹${_fmtPriceCard(tp1)}` : "—",
+      val: tp1 > 0 ? `${pxCur}${_fmtPriceCard(tp1)}` : "—",
       sub: (tp1 > 0 && ep > 0) ? `+${Math.abs(tp1 - ep).toFixed(1)} pts` : "—",
       col: mvInf.peakTp >= 1 ? "#00ff9d" : "#fde68a"
     },
     {
       lbl: `TARGET 2${mvInf.peakTp >= 2 ? " ✓" : ""}`,
-      val: tp2 > 0 ? `₹${_fmtPriceCard(tp2)}` : "—",
-      sub: tp3 > 0 ? `TP3: ₹${_fmtPriceCard(tp3)}${mvInf.peakTp >= 3 ? " ✓" : ""}` : ((tp2 > 0 && ep > 0) ? `+${Math.abs(tp2 - ep).toFixed(1)} pts` : "—"),
+      val: tp2 > 0 ? `${pxCur}${_fmtPriceCard(tp2)}` : "—",
+      sub: tp3 > 0 ? `TP3: ${pxCur}${_fmtPriceCard(tp3)}${mvInf.peakTp >= 3 ? " ✓" : ""}` : ((tp2 > 0 && ep > 0) ? `+${Math.abs(tp2 - ep).toFixed(1)} pts` : "—"),
       col: mvInf.peakTp >= 2 ? "#00ff9d" : "#c4b5fd"
     }
   ];
@@ -3558,8 +3556,8 @@ function renderSingleSignalCardCanvas(s, opts = {}) {
   ctx.fillText(isOpen ? `LIVE PRICE TRACKER (TSL → TP${topTpNum})` : "TRADE EXECUTION PATH", barX, 597);
   ctx.textAlign = "right";
   const rightPxTxt = isClosed && pnlM.exitPrice != null
-    ? `Exit @ ₹${_fmtPriceCard(pnlM.exitPrice)}`
-    : (liveP > 0 ? `Live LTP: ₹${_fmtPriceCard(liveP)}` : "");
+    ? `Exit @ ${pxCur}${_fmtPriceCard(pnlM.exitPrice)}`
+    : (liveP > 0 ? `Live: ${pxCur}${_fmtPriceCard(liveP)}` : "");
   ctx.fillStyle = isClosed ? stCol : "#f8fafc"; ctx.font = "800 17px Segoe UI, Arial, sans-serif";
   ctx.fillText(rightPxTxt, barX + barW, 597);
 
@@ -3622,7 +3620,8 @@ function renderSingleSignalCardCanvas(s, opts = {}) {
     ctx.fillText(_canvasFitText(ctx, `${pnlM.pts > 0 ? "+" : ""}${pnlM.pts.toFixed(2)} pts`, hW - 50), 82, hY + 84);
     const subParts = [];
     if (pnlM.rMult !== null) subParts.push(`${pnlM.rMult > 0 ? "+" : ""}${pnlM.rMult.toFixed(2)}R`);
-    if (pnlM.inr !== null) subParts.push(`${fmtInrSigned(pnlM.inr)} (${pnlM.unitLbl})`);
+    if (isPtsOnly) { if (pnlM.pct != null) subParts.push(`${pnlM.pct >= 0 ? "+" : ""}${pnlM.pct.toFixed(2)}% (Pts Mode)`); }
+    else if (pnlM.inr !== null) subParts.push(`${fmtInrSigned(pnlM.inr)} (${pnlM.unitLbl})`);
     ctx.fillStyle = "#f8fafc"; ctx.font = "700 20px Segoe UI, Arial, sans-serif";
     ctx.fillText(_canvasFitText(ctx, subParts.join("   •   ") || (pnlM.pct != null ? `${pnlM.pct >= 0 ? "+" : ""}${pnlM.pct.toFixed(2)}%` : "Paper Estimate"), hW - 46), 82, hY + 122);
 
@@ -3798,6 +3797,7 @@ function renderSummarySignalCardCanvas(allList, marketLbl, opts = {}) {
   ctx.fillText(_canvasFitText(ctx, subHdr, 960), 56, 107);
 
   // Full-day KPI summary across ALL signals
+  const isApexSum = opts.bucket === "apex";
   const sum = summarizeLivePnlStrip(fullList);
   if (isContPage) {
     _canvasRoundRect(ctx, 56, 134, 968, 56, 12);
@@ -3806,7 +3806,9 @@ function renderSummarySignalCardCanvas(allList, marketLbl, opts = {}) {
     ctx.textAlign = "left";
     ctx.fillStyle = "#94a3b8"; ctx.font = "700 16px Segoe UI, Arial, sans-serif";
     const daySumTxt = showPnl
-      ? `Full Day (${fullList.length}):  Booked ${fmtInrSigned(sum.bInr)}  •  MTM ${fmtInrSigned(sum.oInr)}  •  Net ${fmtInrSigned(sum.netInr)} (${sum.netR > 0 ? "+" : ""}${sum.netR.toFixed(2)}R)`
+      ? (isApexSum
+          ? `Full Day (${fullList.length}):  Booked ${sum.bPts > 0 ? "+" : ""}${sum.bPts.toFixed(1)} pts  •  MTM ${sum.oPts > 0 ? "+" : ""}${sum.oPts.toFixed(1)} pts  •  Net ${sum.netPts > 0 ? "+" : ""}${sum.netPts.toFixed(1)} pts (${sum.netR > 0 ? "+" : ""}${sum.netR.toFixed(2)}R)`
+          : `Full Day (${fullList.length}):  Booked ${fmtInrSigned(sum.bInr)}  •  MTM ${fmtInrSigned(sum.oInr)}  •  Net ${fmtInrSigned(sum.netInr)} (${sum.netR > 0 ? "+" : ""}${sum.netR.toFixed(2)}R)`)
       : `Full Day (${fullList.length}):  ${sum.bCnt} Closed (${sum.bWin}W/${sum.bLoss}L)  •  ${sum.oCnt} Open  •  ${sum.waitCnt} Wait`;
     ctx.fillText(_canvasFitText(ctx, daySumTxt, 790), 78, 163);
     ctx.textAlign = "right";
@@ -3814,12 +3816,17 @@ function renderSummarySignalCardCanvas(allList, marketLbl, opts = {}) {
     ctx.font = "800 16px Segoe UI, Arial, sans-serif";
     ctx.fillText(sum.dec ? `WR ${sum.wr}%` : "LIVE", 1004, 163);
   } else {
-    const sBoxes = showPnl ? [
+    const sBoxes = showPnl ? (isApexSum ? [
+      { l: "BOOKED POINTS", v: `${sum.bPts > 0 ? "+" : ""}${sum.bPts.toFixed(1)} pts`, s: `${sum.bR > 0 ? "+" : ""}${sum.bR.toFixed(2)}R • ${sum.bWin}W/${sum.bLoss}L`, c: sum.bPts > 0 ? "#00ff9d" : (sum.bPts < 0 ? "#ff4d79" : "#e2e8f0") },
+      { l: "RUNNING MTM", v: `${sum.oPts > 0 ? "+" : ""}${sum.oPts.toFixed(1)} pts`, s: `${sum.oR > 0 ? "+" : ""}${sum.oR.toFixed(2)}R • ${sum.oCnt} open`, c: sum.oPts > 0 ? "#00ff9d" : (sum.oPts < 0 ? "#ff4d79" : "#e2e8f0") },
+      { l: "NET POINTS", v: `${sum.netPts > 0 ? "+" : ""}${sum.netPts.toFixed(1)} pts`, s: `${sum.netR > 0 ? "+" : ""}${sum.netR.toFixed(2)}R • Futures Mode`, c: sum.netPts > 0 ? "#00ff9d" : (sum.netPts < 0 ? "#ff4d79" : "#e2e8f0") },
+      { l: "WIN RATE", v: sum.dec ? `${sum.wr}%` : "—", s: `${sum.bCnt} closed • ${sum.oCnt} open`, c: sum.dec && Number(sum.wr) >= 50 ? "#00ff9d" : "#fbbf24" }
+    ] : [
       { l: "BOOKED P&L", v: fmtInrSigned(sum.bInr), s: `${sum.bPts > 0 ? "+" : ""}${sum.bPts.toFixed(1)} pts • ${sum.bWin}W/${sum.bLoss}L`, c: sum.bInr > 0 ? "#00ff9d" : (sum.bInr < 0 ? "#ff4d79" : "#e2e8f0") },
       { l: "RUNNING MTM", v: fmtInrSigned(sum.oInr), s: `${sum.oPts > 0 ? "+" : ""}${sum.oPts.toFixed(1)} pts • ${sum.oCnt} open`, c: sum.oInr > 0 ? "#00ff9d" : (sum.oInr < 0 ? "#ff4d79" : "#e2e8f0") },
       { l: "NET P&L (EST.)", v: fmtInrSigned(sum.netInr), s: `${sum.netR > 0 ? "+" : ""}${sum.netR.toFixed(2)}R`, c: sum.netInr > 0 ? "#00ff9d" : (sum.netInr < 0 ? "#ff4d79" : "#e2e8f0") },
       { l: "WIN RATE", v: sum.dec ? `${sum.wr}%` : "—", s: `${sum.bCnt} closed • ${sum.oCnt} open`, c: sum.dec && Number(sum.wr) >= 50 ? "#00ff9d" : "#fbbf24" }
-    ] : [
+    ]) : [
       { l: "TOTAL SIGNALS", v: String(fullList.length), s: "User-Visible", c: "#00f0ff" },
       { l: "CLOSED", v: String(sum.bCnt), s: `${sum.bWin}W / ${sum.bLoss}L`, c: "#00ff9d" },
       { l: "OPEN", v: String(sum.oCnt), s: "Active trades", c: "#38bdf8" },
@@ -3916,7 +3923,7 @@ function renderSummarySignalCardCanvas(allList, marketLbl, opts = {}) {
         ctx.fillStyle = pc; ctx.font = "900 20px Segoe UI, Arial, sans-serif";
         ctx.fillText(`${m.pts > 0 ? "+" : ""}${m.pts.toFixed(1)} pts`, 1004, ry + 27);
         ctx.font = "700 13.5px Segoe UI, Arial, sans-serif";
-        ctx.fillText(_canvasFitText(ctx, m.inr !== null ? `${fmtInrSigned(m.inr)} (${m.unitLbl})` : (m.rMult != null ? `${m.rMult > 0 ? "+" : ""}${m.rMult.toFixed(2)}R` : ""), 186), 1004, ry + 53);
+        ctx.fillText(_canvasFitText(ctx, (!isApexSum && m.inr !== null) ? `${fmtInrSigned(m.inr)} (${m.unitLbl})` : (m.rMult != null ? `${m.rMult > 0 ? "+" : ""}${m.rMult.toFixed(2)}R${m.pct != null ? ` (${m.pct >= 0 ? "+" : ""}${m.pct.toFixed(1)}%)` : ""}` : ""), 186), 1004, ry + 53);
       } else {
         ctx.fillStyle = "#cbd5e1"; ctx.font = "800 16px Segoe UI, Arial, sans-serif";
         ctx.fillText(_canvasFitText(ctx, s.Setup_Grade ? `${s.Setup_Grade} ${s.Setup_Score || ""}` : String(s.Entry_Status || "—"), 184), 1004, ry + 39);
@@ -3957,7 +3964,7 @@ function renderSummarySignalCardCanvas(allList, marketLbl, opts = {}) {
         ctx.fillStyle = pc; ctx.font = `900 ${fPnl}px Segoe UI, Arial, sans-serif`;
         ctx.fillText(`${m.pts > 0 ? "+" : ""}${m.pts.toFixed(1)} pts`, 1004, ry + yTop);
         ctx.font = `700 ${fSub}px Segoe UI, Arial, sans-serif`;
-        ctx.fillText(_canvasFitText(ctx, m.inr !== null ? `${fmtInrSigned(m.inr)} (${m.unitLbl})` : (m.rMult != null ? `${m.rMult > 0 ? "+" : ""}${m.rMult.toFixed(2)}R` : ""), 186), 1004, ry + yBot);
+        ctx.fillText(_canvasFitText(ctx, (!isApexSum && m.inr !== null) ? `${fmtInrSigned(m.inr)} (${m.unitLbl})` : (m.rMult != null ? `${m.rMult > 0 ? "+" : ""}${m.rMult.toFixed(2)}R` : ""), 186), 1004, ry + yBot);
       } else {
         ctx.fillStyle = "#cbd5e1"; ctx.font = `800 ${fLvl}px Segoe UI, Arial, sans-serif`;
         ctx.fillText(_canvasFitText(ctx, s.Setup_Grade ? `${s.Setup_Grade} ${s.Setup_Score || ""}` : String(s.Entry_Status || "—"), 184), 1004, ry + Math.round(boxH / 2));
@@ -5113,26 +5120,67 @@ function tradeProgBar(side, ep, sl, tp1, tp2, ltp, status, tp3 = "", tradeOpen =
 }
 
 // --- 1-CLICK POSITION CALCULATOR WITH AUTO LOT PRESETS & COPY TRADE PLAN ---
-function inferLotSize(sym) {
-  const u = String(sym || "").toUpperCase();
-  if (u.includes("BANK NIFTY") || u.includes("BANKNIFTY")) return 30;
-  if (u.includes("FIN NIFTY") || u.includes("FINNIFTY")) return 65;
-  if (u.includes("MIDCAP") || u.includes("MIDCPNIFTY")) return 120;
-  if (u.includes("SENSEX")) return 20;
-  if (u.startsWith("NIFTY") && (u.includes("CE") || u.includes("PE") || u.includes("FUT"))) return 75;
-  if (u.includes("GOLDM")) return 10;
-  if (u.includes("GOLD")) return 100;
-  if (u.includes("CRUDEOILM")) return 10;
-  if (u.includes("CRUDEOIL")) return 100;
-  if (u.includes("NATGASMINI")) return 250;
-  if (u.includes("NATURALGAS")) return 1250;
+function inferLotSize(sym, assetType = "") {
+  const raw = String(sym || "").trim();
+  const u = raw.toUpperCase();
+  const lsMap = (P && typeof P.lot_sizes === "object" && P.lot_sizes) ? P.lot_sizes : null;
+  const pickSrv = (...keys) => {
+    if (!lsMap) return 0;
+    for (const k of keys) {
+      if (!k) continue;
+      const v = Number(lsMap[k] || lsMap[String(k).toUpperCase()] || 0);
+      if (Number.isFinite(v) && v > 0) return Math.round(v);
+    }
+    return 0;
+  };
+  // 1. Direct exact match from live Upstox server lot_sizes (Indices, Futures, MCX, F&O Stocks)
+  const direct = pickSrv(raw, u);
+  if (direct > 1) return direct;
+  // 2. Major Index & Option / Future underlying resolution (always prefers live server lot size)
+  if (u.includes("BANK NIFTY") || u.includes("BANKNIFTY")) return pickSrv("BANK NIFTY", "BANKNIFTY") || 30;
+  if (u.includes("FIN NIFTY") || u.includes("FINNIFTY")) return pickSrv("FIN NIFTY", "FINNIFTY") || 65;
+  if (u.includes("MIDCAP") || u.includes("MIDCPNIFTY")) return pickSrv("MIDCAP NIFTY", "MIDCPNIFTY") || 120;
+  if (u.includes("SENSEX")) return pickSrv("SENSEX") || 20;
+  if (u.includes("BANKEX")) return pickSrv("BANKEX") || 15;
+  if (u === "NIFTY 50" || u === "NIFTY" || /^NIFTY(\s|$|\d)/.test(u)) return pickSrv("NIFTY 50", "NIFTY") || 75;
+  // 3. MCX Commodities & MCX Options (live server multiplier -> contract fallback)
+  if (u.includes("GOLDM")) return pickSrv("GOLDM (MCX)", "GOLDM") || 10;
+  if (u.includes("GOLD")) return pickSrv("GOLD (MCX)", "GOLD") || 100;
+  if (u.includes("CRUDEOILM")) return pickSrv("CRUDEOILM (MCX)", "CRUDEOILM") || 10;
+  if (u.includes("CRUDEOIL")) return pickSrv("CRUDEOIL (MCX)", "CRUDEOIL") || 100;
+  if (u.includes("NATGASMINI")) return pickSrv("NATGASMINI (MCX)", "NATGASMINI") || 250;
+  if (u.includes("NATURALGAS")) return pickSrv("NATURALGAS (MCX)", "NATURALGAS") || 1250;
+  // 4. Stock F&O option/future root symbol (e.g. "RELIANCE 1300 CE" -> "RELIANCE")
+  const root = u.replace(/\s*\(MCX\)/g, "").split(/\s+/)[0];
+  const rootLot = pickSrv(root);
+  if (rootLot > 1 && (String(assetType || "").toUpperCase() !== "STOCK" || /\d+(CE|PE)$|\b(CE|PE|FUT)\b/.test(u))) return rootLot;
   return 1;
+}
+function syncCalcLotPresetsFromServer() {
+  const wrap = document.querySelector("#calcModal .lot-chips");
+  if (!wrap) return;
+  const presets = [
+    ["EQ", 1],
+    ["NIFTY", inferLotSize("NIFTY 50")],
+    ["BANKNIFTY", inferLotSize("BANK NIFTY")],
+    ["FINNIFTY", inferLotSize("FIN NIFTY")],
+    ["MIDCAP", inferLotSize("MIDCAP NIFTY")],
+    ["SENSEX", inferLotSize("SENSEX")],
+    ["GOLD", inferLotSize("GOLD (MCX)")],
+    ["GOLDM", inferLotSize("GOLDM (MCX)")],
+    ["CRUDE", inferLotSize("CRUDEOIL (MCX)")],
+    ["NATGAS", inferLotSize("NATURALGAS (MCX)")],
+    ["NATGASM", inferLotSize("NATGASMINI (MCX)")]
+  ];
+  wrap.innerHTML = `<span style="font-size:.67rem;color:var(--muted);font-weight:700;align-self:center">Live Lots:</span>` +
+    presets.map(([lbl, v]) => `<button class="lot-chip" onclick="setCalcLot(${v})">${lbl} (${v})</button>`).join("");
 }
 function openCalcModal(sym = "", side = "BUY", entry = "", sl = "", tp1 = "", tp2 = "") {
   const savedRisk = Number(localStorage.getItem("mf_risk_rs22") || C?.risk_per_trade || 1000) || 1000;
   cSym.value = sym || "";
   cSide.value = String(side || "BUY").toUpperCase() === "SELL" ? "SELL" : "BUY";
   cRisk.value = savedRisk;
+  syncCalcLotPresetsFromServer();
   cLot.value = inferLotSize(sym);
   cEntry.value = entry !== "" && entry != null ? Number(entry) : "";
   cSl.value = sl !== "" && sl != null ? Number(sl) : "";
@@ -7453,7 +7501,7 @@ function syncUserPnlControls() {
 }
 function setUserPnlMode(mode) {
   userPnlMode = (mode === "lot") ? "lot" : "risk";
-  try { localStorage.setItem("mf_pnl_mode24", userPnlMode); } catch (e) {}
+  try { localStorage.setItem("mf_pnl_mode25", userPnlMode); } catch (e) {}
   syncUserPnlControls();
   if (P && C && curMarket) { renderActive(); renderApexPulse(); renderSwing(); }
   if (H.length || document.getElementById("tab-hist")?.classList.contains("on")) renderHistory();
@@ -7477,7 +7525,7 @@ function onUserEqQtyInput(val) {
 function getTradeLotMeta(r) {
   const sym = String(r?.Symbol || "");
   const typeU = String(r?.Type || "STOCK").toUpperCase();
-  const baseLot = inferLotSize(sym);
+  const baseLot = inferLotSize(sym, typeU);
   if (baseLot > 1) return { qty: baseLot, label: `1 lot (${baseLot})`, isLot: true };
   if (typeU === "STOCK") {
     const eq = getEffectiveEqQty();
@@ -7642,7 +7690,7 @@ function renderPnlStripHtml(gridId, noteId, titleId, baseTitle, signalsList, ext
   }
   if (noteEl) {
     const modeDesc = isLot
-      ? `📦 <b>1-Lot Mode:</b> Options/Futures/MCX use built-in lot sizes (~approx.); Stocks use <b>${eq} sh</b>.${st.hasMixedUnits ? " <span style='color:var(--amber)'>(Note: Sum mixes lots &amp; equity shares)</span>" : ""}`
+      ? `📦 <b>Live Server 1-Lot Mode:</b> Indices, Options, Futures &amp; MCX use live exchange lot sizes from server (${Object.keys(P?.lot_sizes || {}).length ? "Upstox Master ✓" : "Default"}); Cash Stocks use <b>${eq} sh</b>.${st.hasMixedUnits ? " <span style='color:var(--amber)'>(Note: Sum mixes lots &amp; equity shares)</span>" : ""}`
       : `⚖️ <b>Fixed Risk Mode:</b> ₹ = <code>R-Multiple × ₹${rk.toLocaleString("en-IN")}</code> (equal risk per trade).`;
     noteEl.innerHTML = `<span>${modeDesc}</span><span>Est. paper metrics • Excl. brokerage &amp; slippage • WAIT &amp; Webhook excluded</span>`;
   }
@@ -8460,9 +8508,11 @@ function syncQualInputs(src) {
   if (src === "s") {
     if (window.gAdx && window.sAdx) gAdx.value = sAdx.value;
     if (window.gRvol && window.sRvol) gRvol.value = sRvol.value;
+    if (window.gApexMinRvol && window.sRvol) gApexMinRvol.value = sRvol.value;
   } else {
     if (window.sAdx && window.gAdx) sAdx.value = gAdx.value;
     if (window.sRvol && window.gRvol) sRvol.value = gRvol.value;
+    if (window.gApexMinRvol && window.gRvol) gApexMinRvol.value = gRvol.value;
   }
 }
 function passesQualityFilter(s) {
@@ -8474,7 +8524,7 @@ function passesQualityFilter(s) {
     if (!isNaN(av) && av < minAdx) return false;
   }
   const minRv = Number(C?.min_rvol ?? 1.5);
-  if (minRv > 0 && String(s.Type || "").toUpperCase() === "STOCK" && s.R_Factor != null && s.R_Factor !== "") {
+  if (minRv > 0 && s.R_Factor != null && s.R_Factor !== "") {
     const rv = Number(s.R_Factor);
     if (!isNaN(rv) && rv < minRv) return false;
   }
@@ -8694,7 +8744,7 @@ function populateAdminConfigForm(force = false) {
   gNotEn.checked=Boolean(C.notice_enabled); gNotType.value=C.notice_type||"INFO"; gNotTxt.value=C.notice_text||"";
   gNseTp1.value=C.nse_tp1_rr??2.0; gNseBe.value=C.nse_early_be_rr??1.0; gMcxTp1.value=C.mcx_tp1_rr??1.5; gMcxBe.value=C.mcx_early_be_rr??1.0;
   gSent.value=C.sentiment_mode||"ALL"; gTopN.value=String(C.top_sectors||5); if (window.gAdx) gAdx.value=C.min_adx??20; if (window.sAdx) sAdx.value=C.min_adx??20; gRvol.value=C.min_rvol??1.5; if (window.sRvol) sRvol.value=C.min_rvol??1.5; gDataSrc.value=C.data_source_pref||"AUTO"; if (window.gGeoMode) gGeoMode.value=C.geo_mode||"GPS_REQUIRED"; if (window.gRiskRs) gRiskRs.value=C.risk_per_trade??1000; if (window.jRiskSim && !jRiskSim.dataset.edited) jRiskSim.value=C.risk_per_trade??1000;
-  gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:30"; if (window.gNseCutoff) gNseCutoff.value=C.nse_no_new_entry||"14:45"; if (window.gNseSqOff) gNseSqOff.value=C.nse_square_off||"15:15"; if (window.gApexCutoff) gApexCutoff.value=C.apex_cutoff_ist||"12:00"; if (window.gApexSqOff) gApexSqOff.value=C.apex_squareoff_ist||"15:15"; if (window.gApexAtrMult) gApexAtrMult.value=C.apex_atr_mult??1.2; if (window.gApexMinPct) gApexMinPct.value=C.apex_min_candle_pct??0.15; if (window.gApexMaxPct) gApexMaxPct.value=C.apex_max_candle_pct??1.5; if (window.gApexMinRvol) gApexMinRvol.value=C.apex_min_rvol??1.2; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; if (window.gMcxCutoff) gMcxCutoff.value=C.mcx_no_new_entry||"23:00"; if (window.gMcxSqOff) gMcxSqOff.value=C.mcx_square_off||"23:25"; gTvLay.value=C.tv_layout||"";
+  gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:30"; if (window.gNseCutoff) gNseCutoff.value=C.nse_no_new_entry||"14:45"; if (window.gNseSqOff) gNseSqOff.value=C.nse_square_off||"15:15"; if (window.gApexCutoff) gApexCutoff.value=C.apex_cutoff_ist||"12:00"; if (window.gApexSqOff) gApexSqOff.value=C.apex_squareoff_ist||"15:15"; if (window.gApexAtrMult) gApexAtrMult.value=C.apex_atr_mult??1.2; if (window.gApexMinPct) gApexMinPct.value=C.apex_min_candle_pct??0.15; if (window.gApexMaxPct) gApexMaxPct.value=C.apex_max_candle_pct??1.5; if (window.gApexMinRvol) gApexMinRvol.value=C.min_rvol??C.apex_min_rvol??1.5; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; if (window.gMcxCutoff) gMcxCutoff.value=C.mcx_no_new_entry||"23:00"; if (window.gMcxSqOff) gMcxSqOff.value=C.mcx_square_off||"23:25"; gTvLay.value=C.tv_layout||"";
   gLinkSec.checked=Boolean(C.link_sectors); gLive5s.checked=Boolean(C.live_5s_default); gAudio.checked=Boolean(C.default_audio_alert); gHeadsUp.checked=Boolean(C.send_headsup_alerts); gStAlert.checked=Boolean(C.send_status_alerts); gEodSum.checked=Boolean(C.send_eod_summary); if (window.gShowUserPnl) gShowUserPnl.checked=C.show_user_pnl!==false; if (window.gShowLoginStats) gShowLoginStats.checked=C.show_login_stats!==false; if (window.gRefEn) gRefEn.checked=C.referral_enabled!==false; if (window.gDowntimeEn) gDowntimeEn.checked=C.downtime_alert_enabled!==false; if (window.gRefDays) gRefDays.value=C.referral_bonus_days??5; if (window.gPatExp) gPatExp.value=C.pat_expiry_date||""; if (window.gEventTxt) gEventTxt.value=C.event_alert_text||""; if (window.gSpecialDt) gSpecialDt.value=C.special_trading_date||""; if (window.gSpecialLbl) gSpecialLbl.value=C.special_trading_label||"";
   gSignupEn.checked=C.signup_enabled!==false; gUpiId.value=C.upi_id||""; gUpiName.value=C.upi_payee_name||"MoneyFlow Analytics"; gSupCon.value=C.support_contact||"";
   gTrialEn.checked=C.trial_enabled!==false; gTrialOtp.checked=C.trial_require_tg_otp!==false;
@@ -10103,6 +10153,76 @@ function populateApexIndexDropdown() {
   sel.innerHTML = opts.join("");
 }
 
+function apexPointsCellHtml(r, ep, liveP, tp3V, mvBest) {
+  const m = calcTradePnlMetrics(r, ep, liveP);
+  const bar = tradeProgBar(r.Side, ep, r.Initial_SL || r.SL, r.TP1, r.TP2, liveP, r.Entry_Status, tp3V, r.Trade_Open, mvBest, r.SL);
+  if (m.isWait) {
+    return `<span class="ts-col">Wait ${ep || "—"}</span>${bar}`;
+  }
+  const hasPts = !isNaN(m.pts);
+  const cls = !hasPts ? "fl" : (m.pts > 0 ? "up" : (m.pts < 0 ? "dn" : "fl"));
+  const ptsTxt = hasPts ? `${m.pts > 0 ? "+" : ""}${m.pts.toFixed(2)} pts` : "—";
+  const rTxt = m.rMult !== null ? ` (${m.rMult > 0 ? "+" : ""}${m.rMult.toFixed(2)}R)` : (m.pct !== null ? ` (${m.pct >= 0 ? "+" : ""}${m.pct.toFixed(2)}%)` : "");
+  const lblHtml = `<div class="pnl-inr-line"><span class="${cls}">${m.kind === "BOOKED" ? (m.pts > 0 ? "Profit Booked" : (m.pts < 0 ? "SL / Loss" : "Breakeven")) : "Running MTM"}</span><span class="pnl-unit-tag">Futures Pts</span></div>`;
+  const exitHtml = (m.kind === "BOOKED" && m.exitPrice != null)
+    ? `<div class="pnl-exit-tag">Exit @ ${m.exitPrice.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`
+    : "";
+  return `<div class="mv-wrap"><span class="${cls}"><b>${ptsTxt}${rTxt}</b></span>${lblHtml}${exitHtml}${bar}</div>`;
+}
+function apexMobileCardPtsHtml(r, ep, liveP) {
+  const m = calcTradePnlMetrics(r, ep, liveP);
+  if (m.isWait) return "";
+  const cls = isNaN(m.pts) ? "flat" : (m.kind === "LIVE" ? "live" : (m.pts > 0 ? "prof" : (m.pts < 0 ? "loss" : "flat")));
+  const vCls = isNaN(m.pts) ? "fl" : (m.pts > 0 ? "up" : (m.pts < 0 ? "dn" : "fl"));
+  const hdrTxt = m.kind === "BOOKED" ? escHtml(m.bk.lbl) : "⚡ Live MTM";
+  const ptsTxt = !isNaN(m.pts) ? `${m.pts > 0 ? "+" : ""}${m.pts.toFixed(2)} pts${m.rMult !== null ? ` (${m.rMult > 0 ? "+" : ""}${m.rMult.toFixed(2)}R)` : ""}` : "—";
+  const exTxt = (m.kind === "BOOKED" && m.exitPrice != null) ? ` <span class="pnl-exit-tag">@ ${m.exitPrice}</span>` : "";
+  return `<div class="sig-card-pnl ${cls}"><span>${hdrTxt}${exTxt}</span><span class="${vCls}">${ptsTxt}</span></div>`;
+}
+function renderApexPointsStrip(list, minAdx, minRv, atrM) {
+  const st = summarizeLivePnlStrip(list);
+  const gridEl = document.getElementById("apPnlGrid");
+  const noteEl = document.getElementById("apPnlNote");
+  const ttlEl = document.getElementById("apPnlTitle");
+  let totPeakPts = 0;
+  for (const s of (list || [])) {
+    const lq = Q[s.Symbol], ep = Number(s.Entry_Price_5EMA || s.Signal_Price || s.LTP || 0);
+    const liveP = lq ? +lq.ltp : Number(s.LTP || 0);
+    totPeakPts += Math.max(0, liveMaxMoveInfo(s, ep, liveP).best || 0);
+  }
+  if (ttlEl) ttlEl.innerHTML = `📈 Today's Apex Pulse Points (Futures Mode) <span class="pill ${st.netPts > 0 ? "open" : (st.netPts < 0 ? "closed" : "")}" style="padding:2px 7px;font-size:.63rem">${st.bCnt} Closed • ${st.oCnt} Open</span> <span class="pill" style="padding:1px 6px;font-size:.6rem">ATR(5) × ${atrM}</span>`;
+  const bCls = st.bPts > 0 ? "up" : (st.bPts < 0 ? "dn" : "fl");
+  const oCls = st.oPts > 0 ? "up" : (st.oPts < 0 ? "dn" : "fl");
+  const nCls = st.netPts > 0 ? "up" : (st.netPts < 0 ? "dn" : "fl");
+  const wrCls = st.dec ? (Number(st.wr) >= 50 ? "up" : "dn") : "fl";
+  if (gridEl) {
+    gridEl.innerHTML = `
+      <div class="pnl-kpi">
+        <div class="pl">✅ Booked Points (Closed)</div>
+        <div class="pv ${bCls}">${st.bPts > 0 ? "+" : ""}${st.bPts.toFixed(2)} pts</div>
+        <div class="ps">${st.bR > 0 ? "+" : ""}${st.bR.toFixed(2)}R • ${st.bWin}W/${st.bLoss}L${st.bBe ? `/${st.bBe}BE` : ""}</div>
+      </div>
+      <div class="pnl-kpi">
+        <div class="pl">⚡ Running MTM (Open)</div>
+        <div class="pv ${oCls}">${st.oPts > 0 ? "+" : ""}${st.oPts.toFixed(2)} pts</div>
+        <div class="ps">${st.oR > 0 ? "+" : ""}${st.oR.toFixed(2)}R • ${st.oCnt} open</div>
+      </div>
+      <div class="pnl-kpi">
+        <div class="pl">🎯 Net Today Points</div>
+        <div class="pv ${nCls}">${st.netPts > 0 ? "+" : ""}${st.netPts.toFixed(2)} pts</div>
+        <div class="ps">${st.netR > 0 ? "+" : ""}${st.netR.toFixed(2)}R • Peak: +${totPeakPts.toFixed(1)} pts</div>
+      </div>
+      <div class="pnl-kpi">
+        <div class="pl">🏆 Booked Win Rate</div>
+        <div class="pv ${wrCls}">${st.dec ? st.wr + "%" : "—"}</div>
+        <div class="ps">+${st.bGrossWinPts.toFixed(1)} / -${st.bGrossLossPts.toFixed(1)} pts</div>
+      </div>`;
+  }
+  if (noteEl) {
+    noteEl.innerHTML = `<span>📈 <b>Futures Points Mode (No ₹):</b> Every SL, Target &amp; P&amp;L is shown purely in stock points • Filter: <b>ADX &ge; ${minAdx}</b> &amp; <b>RVOL &ge; ${minRv}x</b></span><span>🔒 Daily Locked Signals (Exit only on Target / ATR5 TSL / SL / EOD)</span>`;
+  }
+}
+
 function renderApexPulse() {
   const showAp = curMarket !== "MCX";
   ["snApexBtn", "mobApexBtn", "wtApexBtn"].forEach(id => {
@@ -10117,6 +10237,8 @@ function renderApexPulse() {
   const cutTxt = meta.cutoff_ist || C.apex_cutoff_ist || "12:00";
   const sqTxt  = meta.squareoff_ist || C.apex_squareoff_ist || "15:15";
   const atrM   = meta.atr_mult ?? C.apex_atr_mult ?? 1.2;
+  const minAdx = meta.min_adx ?? C.min_adx ?? 20;
+  const minRv  = meta.min_rvol ?? C.min_rvol ?? 1.5;
   const watching = Array.isArray(meta.watching) ? meta.watching : [];
 
   const buyCnt = rawAll.filter(x => x.Side === "BUY").length;
@@ -10127,9 +10249,9 @@ function renderApexPulse() {
   if (window.apKpiUni) apKpiUni.textContent = `${meta.unique_stocks_count || 86} Stocks`;
   if (window.apKpiUniSub) apKpiUniSub.textContent = `${meta.indices_count || 22} Indices × Top 5 (De-Duplicated)`;
   if (window.apKpiSig) apKpiSig.textContent = `${rawAll.length} Today`;
-  if (window.apKpiSigSub) apKpiSigSub.textContent = `${buyCnt} BUY • ${sellCnt} SELL • Max 1/Stock`;
+  if (window.apKpiSigSub) apKpiSigSub.textContent = `${buyCnt} BUY • ${sellCnt} SELL • 🔒 Daily Locked`;
   if (window.apKpiTime) apKpiTime.textContent = `${cutTxt} / ${sqTxt}`;
-  if (window.apKpiAtr) apKpiAtr.textContent = `1:2 TP1 • 1:1 BE + ATR(5) × ${atrM}`;
+  if (window.apKpiAtr) apKpiAtr.textContent = `ADX ≥ ${minAdx} • RVOL ≥ ${minRv}x • ATR(5) × ${atrM}`;
   if (window.apKpiWatch) apKpiWatch.textContent = `${watching.length}`;
 
   const q = (document.getElementById("qApex")?.value || "").trim().toUpperCase();
@@ -10162,11 +10284,14 @@ function renderApexPulse() {
   if (apStrip) {
     const showP = canShowUserPnl();
     apStrip.style.display = showP ? "block" : "none";
-    if (showP) {
-      syncUserPnlControls();
-      renderPnlStripHtml("apPnlGrid", "apPnlNote", "apPnlTitle", "💰 Today's Apex Pulse P&amp;L", list, ` <span class="pill" style="padding:1px 6px;font-size:.6rem">ATR(5) × ${atrM}</span>`);
-    }
+    if (showP) renderApexPointsStrip(list, minAdx, minRv, atrM);
   }
+
+  const fmtTpDist = (val, epV) => {
+    const v = Number(val), e = Number(epV);
+    if (!v || !e || isNaN(v) || isNaN(e)) return "—";
+    return `${v} (+${Math.abs(v - e).toFixed(1)}p)`;
+  };
 
   const cardsEl = document.getElementById("apCards");
   if (cardsEl) {
@@ -10178,12 +10303,12 @@ function renderApexPulse() {
       const tp3V = s.TP3 || calcTp3Val(s.TP1, s.TP2) || "";
       const mvInf = liveMaxMoveInfo(s, ep, liveP);
       const bk = getBookedReasonInfo(s);
+      const riskPts = (ep > 0 && Number(s.Initial_SL || s.SL || 0) > 0) ? Math.abs(ep - Number(s.Initial_SL || s.SL)).toFixed(1) : "—";
       const kSlug = `c_${idx}_${String(s.Symbol||"").replace(/[^A-Za-z0-9]/g,"")}`;
       return `<div class="sig-card ${isBuy ? "buy" : "sell"}">
         <div class="sig-card-hd">
           <span>${starBtnHtml(s.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(s.Symbol)}','STOCK','5')"><b>${escHtml(s.Symbol)}↗</b></span></span>
           <span>
-            <button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Calculator">🧮</button>
             <button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Broker">🚀</button>
             <button class="img-btn" onclick="openSigShare('apexCard',${shKey})" title="Share Image">🖼️</button>
             <span class="tag ${isBuy ? "buy" : "sell"}">${s.Side}</span>
@@ -10191,21 +10316,21 @@ function renderApexPulse() {
         </div>
         <div class="sig-card-tm">
           <span>Sig: <b>${escHtml(shortClockTxt(s.Signal_Time_IST||s.Timestamp_IST)||"—")}</b>${s.Entry_Time_IST ? ` → Ent: <b style="color:var(--cyan)">${escHtml(shortClockTxt(s.Entry_Time_IST))}</b>` : ""}${s.Exit_Time_IST ? ` → Exit: <b>${escHtml(shortClockTxt(s.Exit_Time_IST))}</b>` : ""}</span>
-          <span>RVOL <b class="rvhot">${s.R_Factor || "—"}x</b>${getDisplayHoldTxt(s) ? ` <span class="tm-hold">⏱ ${escHtml(getDisplayHoldTxt(s))}</span>` : ""}</span>
+          <span>RV <b class="rvhot">${s.R_Factor || "—"}x</b> • ADX <b>${s.ADX != null && s.ADX !== "" ? s.ADX : "—"}</b>${getDisplayHoldTxt(s) ? ` <span class="tm-hold">⏱ ${escHtml(getDisplayHoldTxt(s))}</span>` : ""}</span>
         </div>
         <div style="margin-bottom:6px">${buildApexImpactHtml(s, kSlug, fIdx)}</div>
         <div class="sig-card-grid">
           <div><span>Entry / Red H-L</span><b>${ep || "—"}</b><span style="font-size:.58rem">${s.Ref_Red_Low || "—"}–${s.Ref_Red_High || "—"}</span></div>
-          <div><span>SL / ATR5 TSL</span><b>${slTrailHtml(s, ep)}</b><span style="font-size:.58rem">ATR5: ${s.ATR5 || "—"}</span></div>
-          <div><span>TP 1 / 2 / 3</span><b style="font-size:.66rem">${s.TP1||"—"} / ${s.TP2||"—"} / ${tp3V||"—"}</b></div>
-          <div><span>Live LTP</span><b>${liveP > 0 ? "₹" + liveP.toFixed(2) : "—"}</b></div>
-          <div><span>Max / Peak</span>${maxMoveCellHtml(s, ep, liveP)}</div>
+          <div><span>SL / ATR5 TSL</span><b>${slTrailHtml(s, ep)}</b><span style="font-size:.58rem">Risk: -${riskPts} pts • ATR5: ${s.ATR5 || "—"}</span></div>
+          <div><span>Targets (Pts)</span><b style="font-size:.63rem">T1 ${fmtTpDist(s.TP1, ep)}</b><span style="font-size:.57rem">T2 ${fmtTpDist(s.TP2, ep)}</span></div>
+          <div><span>Live Price</span><b>${liveP > 0 ? liveP.toFixed(2) : "—"}</b></div>
+          <div><span>Max Move (Pts)</span>${maxMoveCellHtml(s, ep, liveP)}</div>
           <div><span>Status</span>${stBadge(s.Entry_Status)}<span class="bk-lbl ${bk.cls}" style="display:table;margin-top:3px">${escHtml(bk.lbl)}</span></div>
         </div>
-        ${mobileCardPnlHtml(s, ep, liveP)}
+        ${apexMobileCardPtsHtml(s, ep, liveP)}
         ${tradeProgBar(s.Side, ep, s.Initial_SL||s.SL, s.TP1, s.TP2, liveP, s.Entry_Status, tp3V, s.Trade_Open, mvInf.best, s.SL)}
       </div>`;
-    }).join("") || `<div style="text-align:center;color:var(--muted);padding:16px">No Apex Pulse breakout signals yet (09:20+ First Red 5M Candle • Cutoff ${escHtml(cutTxt)} IST).</div>`;
+    }).join("") || `<div style="text-align:center;color:var(--muted);padding:16px">No Apex Pulse breakout signals yet (09:20+ First Red 5M Candle • ADX ≥ ${minAdx} • RVOL ≥ ${minRv}x • Cutoff ${escHtml(cutTxt)} IST).</div>`;
   }
 
   const tbody = document.getElementById("bApex");
@@ -10216,6 +10341,7 @@ function renderApexPulse() {
       const tp3V = s.TP3 || calcTp3Val(s.TP1, s.TP2) || "";
       const mvInf = liveMaxMoveInfo(s, ep, liveP);
       const bk = getBookedReasonInfo(s);
+      const riskPts = (ep > 0 && Number(s.Initial_SL || s.SL || 0) > 0) ? Math.abs(ep - Number(s.Initial_SL || s.SL)).toFixed(1) : "—";
       const kSlug = `t_${idx}_${String(s.Symbol||"").replace(/[^A-Za-z0-9]/g,"")}`;
       return `<tr>
         <td>${timeStackHtml(s, false, "5M")}</td>
@@ -10224,21 +10350,21 @@ function renderApexPulse() {
         <td><span class="tag ${s.Side === "BUY" ? "buy" : "sell"}">${s.Side}</span></td>
         <td style="font-size:.71rem"><div>H: <b>${s.Ref_Red_High || "—"}</b></div><div>L: <b>${s.Ref_Red_Low || "—"}</b></div><div class="ts-col">${escHtml(s.Ref_Red_Time_IST || "")} (${s.Ref_Red_Range_Pct || "—"}%)</div></td>
         <td><b>${ep || "—"}</b></td>
-        <td>${slTrailHtml(s, ep)}<div class="ts-col">ATR5: ${s.ATR5 || "—"}</div></td>
+        <td>${slTrailHtml(s, ep)}<div class="ts-col">Risk: -${riskPts} pts • ATR5: ${s.ATR5 || "—"}</div></td>
         <td>${stBadge(s.Entry_Status)}<span class="bk-lbl ${bk.cls}" style="display:table;margin-top:2px">${escHtml(bk.lbl)}</span></td>
         <td><b>${liveP > 0 ? liveP.toFixed(2) : "—"}</b></td>
-        <td>${liveOrBookedCellHtml(s, ep, liveP, tp3V, mvInf.best)}</td>
+        <td>${apexPointsCellHtml(s, ep, liveP, tp3V, mvInf.best)}</td>
         <td>${maxMoveCellHtml(s, ep, liveP)}</td>
         <td class="rvhot">${s.R_Factor ? s.R_Factor + "x" : "—"}</td>
+        <td><b>${s.ADX != null && s.ADX !== "" ? s.ADX : "—"}</b></td>
         <td>${tpCellHtml(s.TP1, ep, s.Side, mvInf.best, mvInf.peakTp, 1)}</td>
         <td style="font-size:.71rem">${tpCellHtml(s.TP2, ep, s.Side, mvInf.best, mvInf.peakTp, 2)}<div style="margin-top:2px">${tpCellHtml(tp3V, ep, s.Side, mvInf.best, mvInf.peakTp, 3)}</div></td>
         <td><span class="act-btns">
-          <button class="calc-btn" onclick="openCalcModal('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}','${s.TP2||""}')" title="Calculator">🧮</button>
-          <button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Broker">🚀</button>
+          <button class="brk-btn" onclick="openBroker('${safeJsArg(s.Symbol)}','${safeJsArg(s.Side)}','${ep||""}','${s.Initial_SL||s.SL||""}','${s.TP1||""}')" title="Open in Broker">🚀</button>
           <button class="img-btn" onclick="openSigShare('apex',${idx})" title="Share Signal as Image">🖼️</button>
         </span></td>
       </tr>`;
-    }).join("") || `<tr><td colspan="15" style="text-align:center;padding:18px;color:var(--muted)">No Apex Pulse breakout signals yet (09:20+ First Red 5M Candle • Cutoff ${escHtml(cutTxt)} IST).</td></tr>`;
+    }).join("") || `<tr><td colspan="16" style="text-align:center;padding:18px;color:var(--muted)">No Apex Pulse breakout signals yet (09:20+ First Red 5M Candle • ADX ≥ ${minAdx} • RVOL ≥ ${minRv}x • Cutoff ${escHtml(cutTxt)} IST).</td></tr>`;
   }
 
   const wWrap = document.getElementById("apWatchWrap"), wGrid = document.getElementById("apWatchGrid");
@@ -10254,9 +10380,9 @@ function renderApexPulse() {
         return `<div class="ap-watch-card">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span>${starBtnHtml(w.Symbol)}<span class="sl" onclick="openTv('${safeJsArg(w.Symbol)}','STOCK','5')"><b>${escHtml(w.Symbol)}↗</b></span></span>
-            <span class="${ch>=0?"up":"dn"}" style="font-weight:800">₹${lp.toFixed(2)} (${ch>=0?"+":""}${ch.toFixed(2)}%)</span>
+            <span class="${ch>=0?"up":"dn"}" style="font-weight:800">${lp.toFixed(2)} (${ch>=0?"+":""}${ch.toFixed(2)}%)</span>
           </div>
-          <div style="margin:4px 0;color:var(--muted);font-size:.66rem">Red ${escHtml(w.Ref_Red_Time_IST||"")} • Buy &gt; <b class="up">${w.Ref_Red_High}</b> • Sell &lt; <b class="dn">${w.Ref_Red_Low}</b> • RV <b class="rvhot">${w.R_Factor||"—"}x</b></div>
+          <div style="margin:4px 0;color:var(--muted);font-size:.66rem">Red ${escHtml(w.Ref_Red_Time_IST||"")} • Buy &gt; <b class="up">${w.Ref_Red_High}</b> • Sell &lt; <b class="dn">${w.Ref_Red_Low}</b> • RV <b class="rvhot">${w.R_Factor||"—"}x</b>${w.ADX != null && w.ADX !== "" ? ` • ADX <b>${w.ADX}</b>` : ""}</div>
           ${buildApexImpactHtml(w, kW, fIdx)}
         </div>`;
       }).join("");
@@ -10406,7 +10532,7 @@ async function saveGlobalConfig() {
   const config = {
     sentiment_mode:gSent.value, top_sectors:+gTopN.value, min_adx:Math.max(0, Number(gAdx?.value ?? 20)), min_rvol:Math.max(0, Number(gRvol?.value ?? 1.5)), risk_per_trade:Math.max(100,+(window.gRiskRs?.value)||1000),
     nse_tp1_rr:+gNseTp1.value||2, nse_early_be_rr:+gNseBe.value||0, mcx_tp1_rr:+gMcxTp1.value||1.5, mcx_early_be_rr:+gMcxBe.value||0,
-    data_source_pref:gDataSrc.value, geo_mode:window.gGeoMode?.value||"GPS_REQUIRED", nse_open:gNseO.value, nse_close:gNseC.value, nse_no_new_entry:window.gNseCutoff?.value||"14:45", nse_square_off:window.gNseSqOff?.value||"15:15", apex_cutoff_ist:_apCut, apex_squareoff_ist:_apSq, apex_atr_mult:Math.max(0.5,Math.min(4.0,Number(window.gApexAtrMult?.value??1.2)||1.2)), apex_min_candle_pct:_apMinP, apex_max_candle_pct:_apMaxP, apex_min_rvol:Math.max(0,Math.min(5.0,Number(window.gApexMinRvol?.value??1.2))), mcx_open:gMcxO.value, mcx_close:gMcxC.value, mcx_no_new_entry:window.gMcxCutoff?.value||"23:00", mcx_square_off:window.gMcxSqOff?.value||"23:25", tv_layout:gTvLay.value.trim(),
+    data_source_pref:gDataSrc.value, geo_mode:window.gGeoMode?.value||"GPS_REQUIRED", nse_open:gNseO.value, nse_close:gNseC.value, nse_no_new_entry:window.gNseCutoff?.value||"14:45", nse_square_off:window.gNseSqOff?.value||"15:15", apex_cutoff_ist:_apCut, apex_squareoff_ist:_apSq, apex_atr_mult:Math.max(0.5,Math.min(4.0,Number(window.gApexAtrMult?.value??1.2)||1.2)), apex_min_candle_pct:_apMinP, apex_max_candle_pct:_apMaxP, apex_min_rvol:Math.max(0,Math.min(5.0,Number(window.gRvol?.value??window.gApexMinRvol?.value??1.5))), mcx_open:gMcxO.value, mcx_close:gMcxC.value, mcx_no_new_entry:window.gMcxCutoff?.value||"23:00", mcx_square_off:window.gMcxSqOff?.value||"23:25", tv_layout:gTvLay.value.trim(),
     link_sectors:gLinkSec.checked, live_5s_default:gLive5s.checked, default_audio_alert:gAudio.checked, send_headsup_alerts:gHeadsUp.checked, send_status_alerts:gStAlert.checked, send_eod_summary:gEodSum.checked, show_user_pnl:window.gShowUserPnl ? gShowUserPnl.checked : true, show_login_stats:window.gShowLoginStats ? gShowLoginStats.checked : true, referral_enabled:window.gRefEn ? gRefEn.checked : true, referral_bonus_days:Math.min(60,Math.max(1,+(window.gRefDays?.value)||5)), pat_expiry_date:(window.gPatExp?.value||"").trim(), event_alert_text:(window.gEventTxt?.value||"").trim(), special_trading_date:(window.gSpecialDt?.value||"").trim(), special_trading_label:(window.gSpecialLbl?.value||"").trim(), downtime_alert_enabled:window.gDowntimeEn ? gDowntimeEn.checked : true,
     notice_enabled:gNotEn.checked, notice_type:gNotType.value, notice_text:gNotTxt.value.trim(),
     strategies:adminStrats, signup_enabled:gSignupEn.checked, upi_id:gUpiId.value.trim(), upi_payee_name:gUpiName.value.trim(), support_contact:gSupCon.value.trim(), plans:adminPlans,
@@ -10891,7 +11017,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r21",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r22",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
