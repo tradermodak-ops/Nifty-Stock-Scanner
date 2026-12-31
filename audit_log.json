@@ -1,5 +1,14 @@
 [
   {
+    "id": "AUD-MYBVSFT1",
+    "ts": 1798740732421,
+    "at_ist": "31-Dec 11:42 PM IST",
+    "actor": "Admin",
+    "action": "ADD_PASSKEY",
+    "target": "Test",
+    "detail": "Device: Mobile Fingerprint (Mobile)"
+  },
+  {
     "id": "AUD-MYBVPDA6",
     "ts": 1798740589182,
     "at_ist": "31-Dec 11:39 PM IST",
