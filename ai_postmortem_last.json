@@ -1,143 +1,22 @@
 {
   "ok": true,
-  "generated_at_ist": "30-Dec-2026 03:56 PM IST",
-  "engine": "Gemini AI (gemini-3.8-flash)",
+  "generated_at_ist": "01-Jan-2027 12:24 AM IST",
+  "engine": "Quantitative Fallback",
   "gemini_connected": true,
   "lookback_days": 1,
-  "market_scope": "NSE",
-  "lang": "BN",
+  "market_scope": "ALL",
+  "lang": "EN",
   "stats": {
-    "market_scope": "NSE",
+    "market_scope": "ALL",
     "lookback_days": 1,
-    "total_signals": 355,
-    "closed_trades": 222,
-    "tp_hits": 111,
-    "sl_hits": 77,
-    "win_rate_pct": 59,
-    "near_miss_sl_count": 14,
-    "avg_max_r_on_sl": 0.36,
-    "recent_sl_samples": [
-      {
-        "date": "30-Dec-2026",
-        "time": "30-Dec 13:50",
-        "sym": "HINDALCO",
-        "sector": "Metal & Mining",
-        "side": "SELL",
-        "adx": "54.3",
-        "rvol": "2.01",
-        "max_move": "0.1"
-      },
-      {
-        "date": "30-Dec-2026",
-        "time": "30-Dec 13:45",
-        "sym": "COALINDIA",
-        "sector": "Metal & Mining",
-        "side": "SELL",
-        "adx": "32.0",
-        "rvol": "1.69",
-        "max_move": "0.1"
-      },
-      {
-        "date": "30-Dec-2026",
-        "time": "30-Dec 13:35",
-        "sym": "MARICO",
-        "sector": "FMCG",
-        "side": "SELL",
-        "adx": "49.4",
-        "rvol": "1.95",
-        "max_move": "0.8"
-      },
-      {
-        "date": "30-Dec-2026",
-        "time": "30-Dec 13:25",
-        "sym": "VEDL",
-        "sector": "Metal & Mining",
-        "side": "SELL",
-        "adx": "64.0",
-        "rvol": "1.89",
-        "max_move": "0.0"
-      },
-      {
-        "date": "30-Dec-2026",
-        "time": "30-Dec 11:55",
-        "sym": "KOTAKBANK",
-        "sector": "Private Bank",
-        "side": "SELL",
-        "adx": "21.5",
-        "rvol": "1.79",
-        "max_move": "0.0"
-      },
-      {
-        "date": "30-Dec-2026",
-        "time": "30-Dec 11:15",
-        "sym": "FEDERALBNK",
-        "sector": "Private Bank",
-        "side": "SELL",
-        "adx": "36.5",
-        "rvol": "1.74",
-        "max_move": "0.0"
-      },
-      {
-        "date": "30-Dec-2026",
-        "time": "30-Dec 14:05",
-        "sym": "YESBANK",
-        "sector": "Private Bank",
-        "side": "SELL",
-        "adx": "40.4",
-        "rvol": "1.75",
-        "max_move": "0.0"
-      },
-      {
-        "date": "30-Dec-2026",
-        "time": "30-Dec 13:35",
-        "sym": "MIDCAP NIFTY 14100 CE",
-        "sector": "MIDCAP NIFTY",
-        "side": "SELL",
-        "adx": "47.0",
-        "rvol": "",
-        "max_move": "0.0"
-      },
-      {
-        "date": "30-Dec-2026",
-        "time": "30-Dec 13:25",
-        "sym": "BAJFINANCE",
-        "sector": "Financial Services",
-        "side": "SELL",
-        "adx": "44.1",
-        "rvol": "1.51",
-        "max_move": "2.3"
-      },
-      {
-        "date": "30-Dec-2026",
-        "time": "30-Dec 11:05",
-        "sym": "SBICARD",
-        "sector": "Financial Services",
-        "side": "SELL",
-        "adx": "32.5",
-        "rvol": "1.5",
-        "max_move": "1.4"
-      },
-      {
-        "date": "30-Dec-2026",
-        "time": "30-Dec 14:25",
-        "sym": "NATIONALUM",
-        "sector": "Metal & Mining",
-        "side": "SELL",
-        "adx": "65.7",
-        "rvol": "5.27",
-        "max_move": "0.45"
-      },
-      {
-        "date": "30-Dec-2026",
-        "time": "30-Dec 14:00",
-        "sym": "LLOYDSME",
-        "sector": "Metal & Mining",
-        "side": "SELL",
-        "adx": "34.6",
-        "rvol": "9.67",
-        "max_move": "1.3"
-      }
-    ]
+    "total_signals": 0,
+    "closed_trades": 0,
+    "tp_hits": 0,
+    "sl_hits": 0,
+    "win_rate_pct": 0,
+    "near_miss_sl_count": 0,
+    "avg_max_r_on_sl": 0,
+    "recent_sl_samples": []
   },
-  "report": "### 1. Top SL Causes\n* **লেইট-সেশন ট্র্যাপ (13:30-15:30):** এই টাইম-স্লটে উইন রেট নেমে এসেছে মাত্র ৩২.৫%-এ (১৬২টি SL)। শেষ সেশনের ভোলাটিলিটিতে শর্ট ট্রেডগুলো ট্র্যাপ হয়েছে।\n* **মোমেন্টাম একজশন (Exhaustion):** অতিরিক্ত উচ্চ ADX (>৫০) এবং অস্বাভাবিক RVOL (যেমন LLOYDSME ৯.৬৭, NATIONALUM ৫.২৭) থাকা সত্ত্বেও অধিকাংশ সেল সিগন্যালে ম্যাক্সিমাম মুভ ছিল ০.০–০.১R, যা ক্লিয়ার রিভার্সাল নির্দেশ করে।\n* **দুর্বল সেক্টর সিলেকশন:** Auto (উইন রেট ২৭.৩%) এবং Pharma সেক্টরে ডাউনট্রেন্ড ব্যর্থ হয়ে বারবার SL হিট করেছে।\n\n### 2. Near-Miss & TP1 Audit\n* সিস্টেমে মোট ১৯.২% (১০৯টি) এবং আজ ১৪টি ট্রেড near-miss SL-এর শিকার হয়েছে। \n* SL হওয়া ট্রেডগুলো গড়ে +০.৩৬R থেকে +০.৪১R পর্যন্ত ফেভারে মুভ করেছিল।\n* বর্তমান TP1 RR ২.০ অনেক বেশি দূরবর্তী হওয়ায় প্রাইস সেখানে পৌঁছানোর আগেই তীব্র পুলব্যাকে গিয়ে SL খাচ্ছে।\n\n### 3. Parameter Suggestions\n* **ADX ও RVOL সিলিং ফিল্টার:** ব্রেকডাউনের শেষে এন্ট্রি এড়াতে ADX > ৫০ এবং RVOL > ৩.০ হলে নতুন SELL সিগন্যাল"
+  "report": "### SL Post-Mortem — All Markets (1d)\n- **Closed:** 0 | **TP:** 0 | **SL:** 0 | **WR:** 0%\n- **Near-Miss SLs (>=0.75R):** 0 | **Avg Max R on SL:** 0R"
 }
