@@ -1,5 +1,14 @@
 [
   {
+    "id": "AUD-MYB2A1QU",
+    "ts": 1798691165526,
+    "at_ist": "31-Dec 09:56 AM IST",
+    "actor": "Admin",
+    "action": "SAVE_CONFIG",
+    "target": "Global",
+    "detail": "Mode=AUTO ADX>=15 RVOL>=1.5 Ref=ON Apex=13:00-15:15 ATR5x1"
+  },
+  {
     "id": "AUD-MYAJVHG3",
     "ts": 1798660252947,
     "at_ist": "31-Dec 01:20 AM IST",
