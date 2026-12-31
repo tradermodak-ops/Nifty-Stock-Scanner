@@ -80,6 +80,18 @@
     "last_device": "Mobile",
     "note": "",
     "created_at": "24-Dec-2026 07:24 PM IST",
-    "last_geo_acc": 37
+    "last_geo_acc": 37,
+    "passkeys": [
+      {
+        "id": "s57ZiyITpN99DcYtg8eCVA",
+        "name": "Mobile Fingerprint",
+        "pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE9TcoXzyXzCMa48qUJ63sBs6rKHWl\nEIAcEMHYbw6beXrKuzZT4rGJbFLpIMqbdCDRA/udAH0FEmiDfhIFGrgvLA==\n-----END PUBLIC KEY-----\n",
+        "alg": -7,
+        "sign_count": 0,
+        "device": "Mobile",
+        "created_at": "31-Dec 11:42 PM IST",
+        "last_used_ist": ""
+      }
+    ]
   }
 ]
