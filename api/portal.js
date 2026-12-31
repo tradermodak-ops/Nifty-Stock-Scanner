@@ -40,6 +40,8 @@ const MANAGERS_FILE    = "portal_managers.json";
 const SENTIMENT_HIST_FILE = "sentiment_history.json";
 const SECTOR_MAP_DYNAMIC_FILE = "sector_map_dynamic.json";
 const SIGNALS_ARCHIVE_FILE    = "signals_archive_30d.json";
+const META_MODEL_FILE         = "meta_model.json";
+const WALK_FORWARD_FILE       = "walk_forward_last.json";
 const VALID_SECTORS = [
   "Private Bank", "PSU Bank", "Financial Services", "IT", "Auto",
   "Pharma & Health", "Metal & Mining", "FMCG", "Energy & Power", "Oil & Gas",
@@ -94,19 +96,19 @@ const DEFAULT_STRATEGIES = {
   red_bar: {
     enabled: true, name: "Red Bar Strategy", markets: "BOTH",
     instruments: ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
-    max_per_symbol: 1, use_filters: false, show_name_to_users: true,
+    max_per_symbol: 1, max_sl_per_symbol: 1, use_filters: true, show_name_to_users: true,
     be_rr: 1.0, ema10_exit_after_be: true, cutoff_ist: "12:30", retest_bars: 8
   },
   early_bird: {
     enabled: true, name: "Early Bird Strategy", markets: "BOTH",
     instruments: ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
-    max_per_symbol: 1, use_filters: false, show_name_to_users: true,
+    max_per_symbol: 1, max_sl_per_symbol: 1, use_filters: true, show_name_to_users: true,
     be_rr: 1.0, ema10_exit_after_be: true, retest_bars: 8
   },
   mid_day: {
-    enabled: true, name: "Mid-Day Strategy", markets: "NSE",
-    instruments: ["STOCK", "INDEX", "FUTURE", "OPTION"],
-    max_per_symbol: 1, use_filters: false, show_name_to_users: true,
+    enabled: true, name: "Mid-Day Strategy", markets: "BOTH",
+    instruments: ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
+    max_per_symbol: 1, max_sl_per_symbol: 1, use_filters: true, show_name_to_users: true,
     be_rr: 1.0, ema10_exit_after_be: true, ref_start: "12:45", ref_end: "13:15", retest_bars: 8
   }
 };
@@ -135,6 +137,28 @@ const DEFAULT_CONFIG = {
   apex_min_candle_pct: 0.15,
   apex_max_candle_pct: 1.5,
   apex_min_rvol: 1.2,
+  apex_min_adx: 20,
+  breakout_body_ratio_min: 0.55,
+  retest_body_ratio_min: 0.35,
+  require_adx_slope_di: true,
+  apex_max_chase_mult: 1.0,
+  active_max_chase_atr_mult: 1.5,
+  pdh_pdl_min_r: 1.5,
+  atr_retest_band_mult: 0.20,
+  atr_retest_ema_mult: 0.15,
+  max_per_sector_open: 2,
+  oi_level_rejection_confirm: true,
+  swing_require_nifty_regime: true,
+  swing_require_weekly_ema20: true,
+  swing_require_rs: true,
+  swing_strict_eod: true,
+  vix_regime_enabled: true,
+  vix_block_nse_opt_buy_panic: true,
+  cost_bps_nse_eq: 8.0,
+  cost_bps_fut: 5.0,
+  cost_bps_opt: 60.0,
+  cost_bps_mcx: 6.0,
+  cost_bps_swing: 25.0,
   mcx_open: "09:00",
   mcx_close: "23:55",
   mcx_no_new_entry: "23:00",
@@ -174,6 +198,12 @@ const DEFAULT_CONFIG = {
   ai_ml_enabled: true,
   ai_ml_mode: "SHADOW",
   ai_min_win_prob: 55,
+  ai_min_bucket_samples: 25,
+  ai_bayes_alpha: 15.0,
+  meta_min_closed_trades: 200,
+  meta_prob_threshold: 0.58,
+  wf_max_trades: 400,
+  wf_is_ratio: 0.70,
   ai_postmortem_enabled: true,
   ai_postmortem_lang: "EN"
 };
@@ -738,6 +768,7 @@ function sanitizeStrategies(inc) {
       markets: normMarketAccess(src.markets || def.markets),
       instruments: insts.length ? [...new Set(insts)] : def.instruments,
       max_per_symbol: Math.min(10, Math.max(1, Math.round(Number(src.max_per_symbol ?? def.max_per_symbol)) || 1)),
+      max_sl_per_symbol: (() => { const v = src.max_sl_per_symbol; const n = (v !== undefined && v !== null && v !== "") ? Number(v) : (def.max_sl_per_symbol ?? 1); return isNaN(n) ? 1 : Math.min(5, Math.max(0, Math.round(n))); })(),
       use_filters: src.use_filters !== undefined ? Boolean(src.use_filters) : def.use_filters,
       show_name_to_users: src.show_name_to_users !== undefined ? Boolean(src.show_name_to_users) : def.show_name_to_users,
       be_rr: Math.min(3.0, Math.max(0.5, Number(src.be_rr ?? def.be_rr) || 1.0)),
@@ -802,11 +833,20 @@ function stripAiFromSignal(sig, strategies) {
   }
   return clean;
 }
+const ADMIN_ONLY_CFG_KEYS = new Set([
+  "coupons", "apex_min_rvol", "apex_min_adx",
+  "breakout_body_ratio_min", "retest_body_ratio_min", "require_adx_slope_di",
+  "apex_max_chase_mult", "active_max_chase_atr_mult",
+  "pdh_pdl_min_r", "atr_retest_band_mult", "atr_retest_ema_mult",
+  "max_per_sector_open", "oi_level_rejection_confirm",
+  "swing_require_nifty_regime", "swing_require_weekly_ema20", "swing_require_rs", "swing_strict_eod",
+  "vix_regime_enabled", "vix_block_nse_opt_buy_panic"
+]);
 function stripAiFromConfig(cfg) {
   if (!cfg || typeof cfg !== "object") return {};
   const clean = {};
   for (const [k, v] of Object.entries(cfg)) {
-    if (/^ai_/i.test(k) || k === "coupons") continue;
+    if (/^(ai_|meta_|wf_|cost_bps_)/i.test(k) || ADMIN_ONLY_CFG_KEYS.has(k)) continue;
     clean[k] = v;
   }
   return clean;
@@ -1346,8 +1386,37 @@ async function loadConfig(fresh = false) {
   if (apMinPc >= apMaxPc) { apMinPc = 0.15; apMaxPc = 1.5; }
   merged.apex_min_candle_pct = apMinPc;
   merged.apex_max_candle_pct = apMaxPc;
-  merged.apex_min_rvol       = Math.min(5.0, Math.max(0.0, Number(merged.apex_min_rvol ?? 1.2)));
-  if (isNaN(merged.apex_min_rvol)) merged.apex_min_rvol = 1.2;
+  const _nClamp = (v, mn, mx, fb) => { const n = (v !== undefined && v !== null && v !== "") ? Number(v) : NaN; return isNaN(n) ? fb : +Math.min(mx, Math.max(mn, n)).toFixed(2); };
+  const _iClamp = (v, mn, mx, fb) => { const n = (v !== undefined && v !== null && v !== "") ? Number(v) : NaN; return isNaN(n) ? fb : Math.min(mx, Math.max(mn, Math.round(n))); };
+  merged.apex_min_rvol       = _nClamp(parsed?.apex_min_rvol ?? merged.min_rvol, 0.0, 10.0, 1.2);
+  merged.apex_min_adx        = _nClamp(parsed?.apex_min_adx ?? merged.min_adx, 0.0, 60.0, 20);
+  merged.breakout_body_ratio_min    = _nClamp(merged.breakout_body_ratio_min, 0.10, 1.0, 0.55);
+  merged.retest_body_ratio_min      = _nClamp(merged.retest_body_ratio_min, 0.0, 1.0, 0.35);
+  merged.require_adx_slope_di       = merged.require_adx_slope_di !== false;
+  merged.apex_max_chase_mult        = _nClamp(merged.apex_max_chase_mult, 0.0, 5.0, 1.0);
+  merged.active_max_chase_atr_mult  = _nClamp(merged.active_max_chase_atr_mult, 0.0, 6.0, 1.5);
+  merged.pdh_pdl_min_r              = _nClamp(merged.pdh_pdl_min_r, 0.0, 5.0, 1.5);
+  merged.atr_retest_band_mult       = _nClamp(merged.atr_retest_band_mult, 0.0, 1.5, 0.20);
+  merged.atr_retest_ema_mult        = _nClamp(merged.atr_retest_ema_mult, 0.0, 1.5, 0.15);
+  merged.max_per_sector_open        = _iClamp(merged.max_per_sector_open, 0, 10, 2);
+  merged.oi_level_rejection_confirm = merged.oi_level_rejection_confirm !== false;
+  merged.swing_require_nifty_regime = merged.swing_require_nifty_regime !== false;
+  merged.swing_require_weekly_ema20 = merged.swing_require_weekly_ema20 !== false;
+  merged.swing_require_rs           = merged.swing_require_rs !== false;
+  merged.swing_strict_eod           = merged.swing_strict_eod !== false;
+  merged.vix_regime_enabled         = merged.vix_regime_enabled !== false;
+  merged.vix_block_nse_opt_buy_panic = merged.vix_block_nse_opt_buy_panic !== false;
+  merged.cost_bps_nse_eq            = _nClamp(merged.cost_bps_nse_eq, 0.0, 100.0, 8.0);
+  merged.cost_bps_fut               = _nClamp(merged.cost_bps_fut, 0.0, 100.0, 5.0);
+  merged.cost_bps_opt               = _nClamp(merged.cost_bps_opt, 0.0, 500.0, 60.0);
+  merged.cost_bps_mcx               = _nClamp(merged.cost_bps_mcx, 0.0, 100.0, 6.0);
+  merged.cost_bps_swing             = _nClamp(merged.cost_bps_swing, 0.0, 200.0, 25.0);
+  merged.ai_min_bucket_samples      = _iClamp(merged.ai_min_bucket_samples, 5, 200, 25);
+  merged.ai_bayes_alpha             = _nClamp(merged.ai_bayes_alpha, 1.0, 100.0, 15.0);
+  merged.meta_min_closed_trades     = _iClamp(merged.meta_min_closed_trades, 30, 1000, 200);
+  merged.meta_prob_threshold        = _nClamp(merged.meta_prob_threshold, 0.30, 0.90, 0.58);
+  merged.wf_max_trades              = _iClamp(merged.wf_max_trades, 20, 2000, 400);
+  merged.wf_is_ratio                = _nClamp(merged.wf_is_ratio, 0.50, 0.85, 0.70);
   merged.mcx_open         = normHHMM(merged.mcx_open, "09:00");
   merged.mcx_close        = normHHMM(merged.mcx_close, "23:55");
   merged.mcx_no_new_entry = normHHMM(merged.mcx_no_new_entry, "23:00");
@@ -3299,7 +3368,8 @@ module.exports = async (req, res) => {
       if (b.action === "save_config") {
         if (!isMaster) return deny("Only Master Admin can edit global config, UPI, plans or strategies.");
         const cur = await loadConfig(true), inc = b.config || {};
-        const clamp = (v, min, max, fb) => { const n = Number(v); return isNaN(n) ? fb : +Math.min(max, Math.max(min, n)).toFixed(2); };
+        const clamp = (v, min, max, fb) => { const n = (v !== undefined && v !== null && v !== "") ? Number(v) : NaN; return isNaN(n) ? fb : +Math.min(max, Math.max(min, n)).toFixed(2); };
+        const clampInt = (v, min, max, fb) => { const n = (v !== undefined && v !== null && v !== "") ? Number(v) : NaN; return isNaN(n) ? fb : Math.min(max, Math.max(min, Math.round(n))); };
         const nseCloseSave = normHHMM(inc.nse_close, cur.nse_close);
         const apCutSave = normHHMM(inc.apex_cutoff_ist, cur.apex_cutoff_ist || "12:00");
         const apSqSave  = normHHMM(inc.apex_squareoff_ist, cur.apex_squareoff_ist || "15:15");
@@ -3334,7 +3404,29 @@ module.exports = async (req, res) => {
           apex_atr_mult: clamp(inc.apex_atr_mult ?? cur.apex_atr_mult, 0.5, 4.0, 1.2),
           apex_min_candle_pct: apMinSave,
           apex_max_candle_pct: apMaxSave,
-          apex_min_rvol: clamp(inc.apex_min_rvol ?? cur.apex_min_rvol, 0.0, 5.0, 1.2),
+          apex_min_rvol: clamp(inc.apex_min_rvol ?? cur.apex_min_rvol, 0.0, 10.0, 1.2),
+          apex_min_adx: clamp(inc.apex_min_adx ?? cur.apex_min_adx, 0.0, 60.0, 20),
+          breakout_body_ratio_min: clamp(inc.breakout_body_ratio_min ?? cur.breakout_body_ratio_min, 0.10, 1.0, 0.55),
+          retest_body_ratio_min: clamp(inc.retest_body_ratio_min ?? cur.retest_body_ratio_min, 0.0, 1.0, 0.35),
+          require_adx_slope_di: inc.require_adx_slope_di !== undefined ? Boolean(inc.require_adx_slope_di) : (cur.require_adx_slope_di !== false),
+          apex_max_chase_mult: clamp(inc.apex_max_chase_mult ?? cur.apex_max_chase_mult, 0.0, 5.0, 1.0),
+          active_max_chase_atr_mult: clamp(inc.active_max_chase_atr_mult ?? cur.active_max_chase_atr_mult, 0.0, 6.0, 1.5),
+          pdh_pdl_min_r: clamp(inc.pdh_pdl_min_r ?? cur.pdh_pdl_min_r, 0.0, 5.0, 1.5),
+          atr_retest_band_mult: clamp(inc.atr_retest_band_mult ?? cur.atr_retest_band_mult, 0.0, 1.5, 0.20),
+          atr_retest_ema_mult: clamp(inc.atr_retest_ema_mult ?? cur.atr_retest_ema_mult, 0.0, 1.5, 0.15),
+          max_per_sector_open: clampInt(inc.max_per_sector_open ?? cur.max_per_sector_open, 0, 10, 2),
+          oi_level_rejection_confirm: inc.oi_level_rejection_confirm !== undefined ? Boolean(inc.oi_level_rejection_confirm) : (cur.oi_level_rejection_confirm !== false),
+          swing_require_nifty_regime: inc.swing_require_nifty_regime !== undefined ? Boolean(inc.swing_require_nifty_regime) : (cur.swing_require_nifty_regime !== false),
+          swing_require_weekly_ema20: inc.swing_require_weekly_ema20 !== undefined ? Boolean(inc.swing_require_weekly_ema20) : (cur.swing_require_weekly_ema20 !== false),
+          swing_require_rs: inc.swing_require_rs !== undefined ? Boolean(inc.swing_require_rs) : (cur.swing_require_rs !== false),
+          swing_strict_eod: inc.swing_strict_eod !== undefined ? Boolean(inc.swing_strict_eod) : (cur.swing_strict_eod !== false),
+          vix_regime_enabled: inc.vix_regime_enabled !== undefined ? Boolean(inc.vix_regime_enabled) : (cur.vix_regime_enabled !== false),
+          vix_block_nse_opt_buy_panic: inc.vix_block_nse_opt_buy_panic !== undefined ? Boolean(inc.vix_block_nse_opt_buy_panic) : (cur.vix_block_nse_opt_buy_panic !== false),
+          cost_bps_nse_eq: clamp(inc.cost_bps_nse_eq ?? cur.cost_bps_nse_eq, 0.0, 100.0, 8.0),
+          cost_bps_fut: clamp(inc.cost_bps_fut ?? cur.cost_bps_fut, 0.0, 100.0, 5.0),
+          cost_bps_opt: clamp(inc.cost_bps_opt ?? cur.cost_bps_opt, 0.0, 500.0, 60.0),
+          cost_bps_mcx: clamp(inc.cost_bps_mcx ?? cur.cost_bps_mcx, 0.0, 100.0, 6.0),
+          cost_bps_swing: clamp(inc.cost_bps_swing ?? cur.cost_bps_swing, 0.0, 200.0, 25.0),
           mcx_open: normHHMM(inc.mcx_open, cur.mcx_open),
           mcx_close: normHHMM(inc.mcx_close, cur.mcx_close),
           mcx_no_new_entry: normHHMM(inc.mcx_no_new_entry, cur.mcx_no_new_entry || "23:00"),
@@ -3373,12 +3465,18 @@ module.exports = async (req, res) => {
           coupons: inc.coupons !== undefined ? sanitizeCoupons(inc.coupons, cur.coupons) : sanitizeCoupons(cur.coupons),
           ai_ml_enabled: inc.ai_ml_enabled !== undefined ? Boolean(inc.ai_ml_enabled) : Boolean(cur.ai_ml_enabled),
           ai_ml_mode: ["SHADOW", "STEALTH_FILTER"].includes(String(inc.ai_ml_mode || "").toUpperCase()) ? String(inc.ai_ml_mode).toUpperCase() : (cur.ai_ml_mode || "SHADOW"),
-          ai_min_win_prob: Math.min(90, Math.max(20, Math.round(Number(inc.ai_min_win_prob ?? cur.ai_min_win_prob ?? 55)))),
+          ai_min_win_prob: clampInt(inc.ai_min_win_prob ?? cur.ai_min_win_prob, 20, 90, 55),
+          ai_min_bucket_samples: clampInt(inc.ai_min_bucket_samples ?? cur.ai_min_bucket_samples, 5, 200, 25),
+          ai_bayes_alpha: clamp(inc.ai_bayes_alpha ?? cur.ai_bayes_alpha, 1.0, 100.0, 15.0),
+          meta_min_closed_trades: clampInt(inc.meta_min_closed_trades ?? cur.meta_min_closed_trades, 30, 1000, 200),
+          meta_prob_threshold: clamp(inc.meta_prob_threshold ?? cur.meta_prob_threshold, 0.30, 0.90, 0.58),
+          wf_max_trades: clampInt(inc.wf_max_trades ?? cur.wf_max_trades, 20, 2000, 400),
+          wf_is_ratio: clamp(inc.wf_is_ratio ?? cur.wf_is_ratio, 0.50, 0.85, 0.70),
           ai_postmortem_enabled: inc.ai_postmortem_enabled !== undefined ? Boolean(inc.ai_postmortem_enabled) : Boolean(cur.ai_postmortem_enabled),
           ai_postmortem_lang: "EN"
         };
         const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin global v24.0 config update [skip ci]");
-        if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; cachedPubStats = { data: null, ts: 0 }; const { data: rNow } = await loadSignupRequests(false); await appendAuditLog("SAVE_CONFIG", "Global", `Mode=${nextCfg.sentiment_mode} ADX>=${nextCfg.min_adx} RVOL>=${nextCfg.min_rvol} Ref=${nextCfg.referral_enabled?"ON":"OFF"} Apex=${nextCfg.apex_cutoff_ist}-${nextCfg.apex_squareoff_ist} ATR5x${nextCfg.apex_atr_mult}`); return res.status(200).json({ ok: true, config: { ...nextCfg, coupons: enrichCouponsWithUsage(nextCfg.coupons, rNow) } }); }
+        if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; cachedPubStats = { data: null, ts: 0 }; const { data: rNow } = await loadSignupRequests(false); await appendAuditLog("SAVE_CONFIG", "Global", `Mode=${nextCfg.sentiment_mode} ADX>=${nextCfg.min_adx} RVOL>=${nextCfg.min_rvol} ApRV>=${nextCfg.apex_min_rvol} ApADX>=${nextCfg.apex_min_adx} BoB=${nextCfg.breakout_body_ratio_min} PDH=${nextCfg.pdh_pdl_min_r}R Cap=${nextCfg.max_per_sector_open} VIX=${nextCfg.vix_regime_enabled?"ON":"OFF"} Meta=${nextCfg.meta_min_closed_trades} WF=${nextCfg.wf_max_trades}`); return res.status(200).json({ ok: true, config: { ...nextCfg, coupons: enrichCouponsWithUsage(nextCfg.coupons, rNow) } }); }
         return res.status(500).json(pr);
       }
 
@@ -3740,10 +3838,11 @@ module.exports = async (req, res) => {
 
       if (b.action === "backup_now") {
         if (!isMaster) return deny("Master Admin permission required.");
-        const [uGot, mGot, cGot, jGot, rGot, aGot, sGot, dGot, arGot, shGot] = await Promise.all([
+        const [uGot, mGot, cGot, jGot, rGot, aGot, sGot, dGot, arGot, shGot, mmGot, wfGot] = await Promise.all([
           ghGet(USERS_FILE, true), ghGet(MANAGERS_FILE, true), ghGet(CONFIG_FILE, true), ghGet(JOURNAL_FILE, true),
           ghGet(SIGNUP_REQ_FILE, true), ghGet(AUDIT_LOG_FILE, true), ghGet(SUPPORT_FILE, true), ghGet(SECTOR_MAP_DYNAMIC_FILE, true),
-          ghGet(SIGNALS_ARCHIVE_FILE, true), ghGet(SENTIMENT_HIST_FILE, true)
+          ghGet(SIGNALS_ARCHIVE_FILE, true), ghGet(SENTIMENT_HIST_FILE, true),
+          ghGet(META_MODEL_FILE, true), ghGet(WALK_FORWARD_FILE, true)
         ]);
         const bundle = {
           exported_at_ist: istNow().display,
@@ -3757,6 +3856,8 @@ module.exports = async (req, res) => {
           sector_map_dynamic: safeJsonParse(dGot.text, {}),
           signals_archive_30d: safeJsonParse(arGot.text, {}),
           sentiment_history: safeJsonParse(shGot.text, {}),
+          meta_model: safeJsonParse(mmGot.text, {}),
+          walk_forward_last: safeJsonParse(wfGot.text, {}),
           trade_journal_csv: jGot.text || ""
         };
         const fname = `MoneyFlowPro_Backup_${istTodayIso()}.json`;
@@ -3838,7 +3939,7 @@ module.exports = async (req, res) => {
           oi_signals: Array.isArray(data.oi_signals) ? data.oi_signals : []
         };
         if (!isAdmin) {
-          delete payload.ai_brain; delete payload.ai_summary; delete payload.unmapped_others; delete payload.dynamic_sector_map; delete payload.token_status; delete payload.health;
+          delete payload.ai_brain; delete payload.ai_summary; delete payload.vix_regime; delete payload.unmapped_others; delete payload.dynamic_sector_map; delete payload.token_status; delete payload.health;
           payload.signals_5m = filterAndSanitizeSignalsForUser(payload.signals_5m, cfg, mAccess);
           payload.signals_1h = filterAndSanitizeSignalsForUser(payload.signals_1h, cfg, mAccess);
           payload.option_chain_bias = filterOcByAccess(payload.option_chain_bias, mAccess);
