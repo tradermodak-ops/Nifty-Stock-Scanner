@@ -39,6 +39,7 @@ const SUPPORT_FILE     = "support_tickets.json";
 const MANAGERS_FILE    = "portal_managers.json";
 const SENTIMENT_HIST_FILE = "sentiment_history.json";
 const SECTOR_MAP_DYNAMIC_FILE = "sector_map_dynamic.json";
+const SIGNALS_ARCHIVE_FILE    = "signals_archive_30d.json";
 const VALID_SECTORS = [
   "Private Bank", "PSU Bank", "Financial Services", "IT", "Auto",
   "Pharma & Health", "Metal & Mining", "FMCG", "Energy & Power", "Oil & Gas",
@@ -231,6 +232,7 @@ let cachedPortalBase = { data: null, ts: 0 };
 let cachedPm         = { data: null, ts: 0 };
 let cachedJournal    = { rows: null, ts: 0 };
 let cachedSentHist   = { data: null, ts: 0 };
+let cachedSigArch    = { data: null, ts: 0 };
 let cachedLiveOi     = { data: null, ts: 0, date_iso: "", updated_at_ist: "" };
 let cachedLiveOiSym  = { date_iso: "", map: {} };
 let liveOiPeaks      = { date_iso: "", peaks: {} };
@@ -1247,6 +1249,38 @@ async function loadSentimentHistory(fresh = false) {
     ? parsed
     : { version: PORTAL_VERSION, max_days: 30, days: {} };
   cachedSentHist = { data: out, ts: Date.now() };
+  return out;
+}
+function normTabDateMeta(raw) {
+  const s = String(raw || "").trim();
+  const mos = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (mIso) {
+    const ms = Date.UTC(+mIso[1], +mIso[2] - 1, +mIso[3]);
+    const d = new Date(ms);
+    if (!isNaN(ms)) return { iso: s, disp: `${String(d.getUTCDate()).padStart(2, "0")}-${mos[d.getUTCMonth()]}-${d.getUTCFullYear()}`, ms };
+  }
+  const ms = parseDispDateMs(s);
+  if (ms != null && !isNaN(ms)) {
+    const d = new Date(ms);
+    const iso = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+    return { iso, disp: `${String(d.getUTCDate()).padStart(2, "0")}-${mos[d.getUTCMonth()]}-${d.getUTCFullYear()}`, ms };
+  }
+  return null;
+}
+async function loadSignalsArchive(fresh = false) {
+  if (!fresh && cachedSigArch.data && (Date.now() - cachedSigArch.ts) < 20000) return cachedSigArch.data;
+  const got = await ghGet(SIGNALS_ARCHIVE_FILE, fresh);
+  if (!got.ok && cachedSigArch.data) return cachedSigArch.data;
+  if (got.unchanged && cachedSigArch.data) {
+    cachedSigArch.ts = Date.now();
+    return cachedSigArch.data;
+  }
+  const parsed = safeJsonParse(got.text, null);
+  const out = (parsed && typeof parsed === "object" && parsed.days && typeof parsed.days === "object")
+    ? parsed
+    : { version: PORTAL_VERSION, max_days: 30, days: {} };
+  cachedSigArch = { data: out, ts: Date.now() };
   return out;
 }
 function isUserExpired(u) { return Boolean(u?.expiry && String(u.expiry).trim() && istTodayIso() > String(u.expiry).trim()); }
@@ -3335,6 +3369,132 @@ module.exports = async (req, res) => {
         const targetDate = (reqDate && daysObj[reqDate]) ? reqDate : (dates[dates.length - 1] || istTodayIso());
         const snapshots = Array.isArray(daysObj[targetDate]) ? daysObj[targetDate] : [];
         return res.status(200).json({ ok: true, tf, date: targetDate, dates, snapshots, max_days: 30, updated_at_ist: hist.updated_at_ist || "" });
+      }
+
+      if (act === "tab_history") {
+        const isAdmin = auth.role === "admin";
+        const mAccess = isAdmin ? "BOTH" : normMarketAccess(auth.market_access);
+        const tab = String(req.query.tab || "active").trim().toLowerCase();
+        if (!["active", "apex", "swing"].includes(tab)) {
+          return res.status(400).json({ ok: false, error: "Invalid tab parameter." });
+        }
+        if (tab === "apex" && mAccess === "MCX") {
+          return res.status(403).json({ ok: false, error: "NSE access required for Apex Pulse history." });
+        }
+        let reqMkt = String(req.query.market || (tab === "apex" ? "NSE" : "ALL")).trim().toUpperCase();
+        if (tab === "apex") reqMkt = "NSE";
+        if (mAccess === "NSE") reqMkt = "NSE";
+        else if (mAccess === "MCX") reqMkt = "MCX";
+        const reqDate = String(req.query.date || "DATES").trim();
+        const days = Math.min(30, Math.max(1, Number(req.query.days || 30)));
+        const force = req.query.force === "1";
+
+        const [arch, allJournal, cfg] = await Promise.all([
+          loadSignalsArchive(force),
+          tab === "apex" ? Promise.resolve([]) : loadJournalCached(force),
+          loadConfig(false)
+        ]);
+
+        const todayIso = istTodayIso();
+        const todayMs = Date.parse(todayIso + "T00:00:00Z");
+        const cutoffMs = todayMs - (days - 1) * 86400000;
+        const stealthOn = !isAdmin && Boolean(cfg.ai_ml_enabled) && String(cfg.ai_ml_mode || "").toUpperCase() === "STEALTH_FILTER";
+
+        const byDate = new Map();
+        const archDays = (arch && arch.days && typeof arch.days === "object") ? arch.days : {};
+
+        for (const [isoKey, dObj] of Object.entries(archDays)) {
+          if (!dObj || typeof dObj !== "object") continue;
+          const dm = normTabDateMeta(isoKey);
+          if (!dm || dm.ms < cutoffMs) continue;
+          let rawRows = [];
+          if (tab === "active") {
+            if (reqMkt === "NSE") rawRows = Array.isArray(dObj.active_nse) ? dObj.active_nse : [];
+            else if (reqMkt === "MCX") rawRows = Array.isArray(dObj.active_mcx) ? dObj.active_mcx : [];
+            else rawRows = [...(Array.isArray(dObj.active_nse) ? dObj.active_nse : []), ...(Array.isArray(dObj.active_mcx) ? dObj.active_mcx : [])];
+          } else if (tab === "apex") {
+            rawRows = Array.isArray(dObj.apex_pulse) ? dObj.apex_pulse : [];
+          } else if (tab === "swing") {
+            if (reqMkt === "NSE") rawRows = Array.isArray(dObj.swing_nse) ? dObj.swing_nse : [];
+            else if (reqMkt === "MCX") rawRows = Array.isArray(dObj.swing_mcx) ? dObj.swing_mcx : [];
+            else rawRows = [...(Array.isArray(dObj.swing_nse) ? dObj.swing_nse : []), ...(Array.isArray(dObj.swing_mcx) ? dObj.swing_mcx : [])];
+          }
+          if (!rawRows.length) continue;
+
+          let cleanRows;
+          if (tab === "apex") {
+            cleanRows = isAdmin ? rawRows.slice() : rawRows.map(s => stripAiFromSignal(s, null));
+          } else if (isAdmin) {
+            cleanRows = filterSignalsByAccess(rawRows, reqMkt === "ALL" ? "BOTH" : reqMkt);
+          } else {
+            cleanRows = filterAndSanitizeSignalsForUser(rawRows, cfg, mAccess);
+            if (reqMkt !== "ALL") cleanRows = filterSignalsByAccess(cleanRows, reqMkt);
+          }
+          cleanRows = cleanRows.map(r => ({ ...r, Date_IST: r.Date_IST || dm.disp, _histSrc: "archive" }));
+          if (cleanRows.length) {
+            byDate.set(dm.iso, { iso: dm.iso, disp: dObj.date_disp || dm.disp, ms: dm.ms, rows: cleanRows, src: "archive" });
+          }
+        }
+
+        // Fallback from trade_journal.csv for older dates missing from signals_archive_30d.json
+        if (tab !== "apex" && Array.isArray(allJournal) && allJournal.length) {
+          const wantTf = tab === "swing" ? "1D" : "5M";
+          const jBuckets = new Map();
+          for (const r of allJournal) {
+            const tfU = String(r.Timeframe || "").toUpperCase();
+            if (tfU !== wantTf) continue;
+            const dm = normTabDateMeta(r.Date_IST);
+            if (!dm || dm.ms < cutoffMs) continue;
+            if (byDate.has(dm.iso)) continue;
+            const isMcx = isMcxItem(r);
+            if (mAccess === "NSE" && isMcx) continue;
+            if (mAccess === "MCX" && !isMcx) continue;
+            if (reqMkt === "NSE" && isMcx) continue;
+            if (reqMkt === "MCX" && !isMcx) continue;
+            if (stealthOn && String(r.Alert_Note || "").includes("[STEALTH_BLOCK]")) continue;
+            if (!isAdmin && !String(r.Telegram_Sent || "").trim().toUpperCase().startsWith("SENT:")) continue;
+            const rowOut = isAdmin ? { ...r, _histSrc: "journal" } : { ...sanitizeJournalRowForUser(r, cfg.strategies), _histSrc: "journal" };
+            if (!jBuckets.has(dm.iso)) jBuckets.set(dm.iso, { iso: dm.iso, disp: dm.disp, ms: dm.ms, rows: [], src: "journal" });
+            jBuckets.get(dm.iso).rows.push(rowOut);
+          }
+          for (const [k, v] of jBuckets.entries()) {
+            if (v.rows.length) byDate.set(k, v);
+          }
+        }
+
+        const datesList = Array.from(byDate.values())
+          .sort((a, b) => b.ms - a.ms)
+          .slice(0, 30);
+        const dates = datesList.map(d => ({ iso: d.iso, disp: d.disp, count: d.rows.length, src: d.src }));
+
+        let outRows = [];
+        let dateOut = reqDate;
+        if (reqDate === "DATES") {
+          outRows = [];
+        } else if (reqDate === "ALL") {
+          const seenIds = new Set();
+          for (const d of datesList) {
+            for (const r of d.rows) {
+              const sid = String(r.Signal_ID || "").trim() || `${d.iso}|${r.Symbol || ""}|${r.Side || ""}|${r.Candle_Time_IST || r.Candle_IST || ""}`;
+              if (seenIds.has(sid)) continue;
+              seenIds.add(sid);
+              outRows.push(r);
+            }
+          }
+          outRows = outRows.slice(0, isAdmin ? 2500 : 1500);
+        } else {
+          const dmReq = normTabDateMeta(reqDate);
+          const targetIso = dmReq ? dmReq.iso : reqDate;
+          dateOut = targetIso;
+          const hit = byDate.get(targetIso);
+          outRows = hit ? hit.rows.slice(0, isAdmin ? 1000 : 600) : [];
+        }
+
+        return res.status(200).json({
+          ok: true, tab, market: reqMkt, date: dateOut, max_days: 30,
+          dates, total: outRows.length, rows: outRows,
+          updated_at_ist: arch.updated_at_ist || ""
+        });
       }
 
       if (act === "live_oi") {
