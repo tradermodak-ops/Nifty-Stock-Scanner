@@ -1120,9 +1120,40 @@
     body.light-theme .btt-track{stroke:#cbd5e1}
     body.light-theme .btt-prog{stroke:#0284c7}
     @media(max-width:880px){.btt-btn{right:14px;bottom:78px;width:42px;height:42px}}
+
+    /* ==================== AMBIENT SENTIMENT EDGE GLOW (0% MOBILE LAG • GPU OPACITY BREATHING) ==================== */
+    .ambient-edge-glow{position:fixed;inset:0;z-index:1090;pointer-events:none;display:none;will-change:opacity;transform:translateZ(0);contain:strict;transition:box-shadow .6s ease}
+    .ambient-edge-glow.active{display:block;animation:ambientEdgeBreath 7.5s ease-in-out infinite}
+    @keyframes ambientEdgeBreath{0%,100%{opacity:.52}50%{opacity:1}}
+    @media(prefers-reduced-motion:reduce){.ambient-edge-glow.active{animation:none;opacity:.8}}
+    /* Neon Dark (Cyber) — Vibrant Soft Inward Aura */
+    .ambient-edge-glow.bull{box-shadow:inset 0 0 36px 2px rgba(0,255,157,.36),inset 0 0 12px 1px rgba(0,255,157,.24),inset 0 0 0 1.5px rgba(0,255,157,.45)}
+    .ambient-edge-glow.bear{box-shadow:inset 0 0 36px 2px rgba(255,56,100,.38),inset 0 0 12px 1px rgba(255,56,100,.26),inset 0 0 0 1.5px rgba(255,56,100,.48)}
+    .ambient-edge-glow.neut{box-shadow:inset 0 0 34px 2px rgba(251,191,36,.32),inset 0 0 12px 1px rgba(251,191,36,.22),inset 0 0 0 1.5px rgba(251,191,36,.42)}
+    /* Pro Minimal Dark — Subtle Refined Edge Glow */
+    body.pro-dark .ambient-edge-glow.bull{box-shadow:inset 0 0 28px 1px rgba(34,197,94,.24),inset 0 0 0 1.5px rgba(34,197,94,.34)}
+    body.pro-dark .ambient-edge-glow.bear{box-shadow:inset 0 0 28px 1px rgba(239,68,68,.26),inset 0 0 0 1.5px rgba(239,68,68,.36)}
+    body.pro-dark .ambient-edge-glow.neut{box-shadow:inset 0 0 26px 1px rgba(245,158,11,.22),inset 0 0 0 1.5px rgba(245,158,11,.32)}
+    /* Clean Light Theme — Gentle Soft Pastel Edge Tint */
+    body.light-theme .ambient-edge-glow.bull{box-shadow:inset 0 0 30px 1px rgba(16,185,129,.24),inset 0 0 0 2px rgba(16,185,129,.36)}
+    body.light-theme .ambient-edge-glow.bear{box-shadow:inset 0 0 30px 1px rgba(220,38,38,.22),inset 0 0 0 2px rgba(220,38,38,.34)}
+    body.light-theme .ambient-edge-glow.neut{box-shadow:inset 0 0 28px 1px rgba(217,119,6,.22),inset 0 0 0 2px rgba(217,119,6,.34)}
+    /* Mobile Viewport — Slimmer Inward Aura (Zero Repaint, 0% Lag) */
+    @media(max-width:880px){
+      .ambient-edge-glow.bull{box-shadow:inset 0 0 18px 1px rgba(0,255,157,.34),inset 0 0 6px 0 rgba(0,255,157,.22),inset 0 0 0 1.5px rgba(0,255,157,.42)}
+      .ambient-edge-glow.bear{box-shadow:inset 0 0 18px 1px rgba(255,56,100,.36),inset 0 0 6px 0 rgba(255,56,100,.24),inset 0 0 0 1.5px rgba(255,56,100,.45)}
+      .ambient-edge-glow.neut{box-shadow:inset 0 0 16px 1px rgba(251,191,36,.30),inset 0 0 6px 0 rgba(251,191,36,.20),inset 0 0 0 1.5px rgba(251,191,36,.40)}
+      body.pro-dark .ambient-edge-glow.bull{box-shadow:inset 0 0 15px 0 rgba(34,197,94,.24),inset 0 0 0 1.5px rgba(34,197,94,.34)}
+      body.pro-dark .ambient-edge-glow.bear{box-shadow:inset 0 0 15px 0 rgba(239,68,68,.26),inset 0 0 0 1.5px rgba(239,68,68,.36)}
+      body.pro-dark .ambient-edge-glow.neut{box-shadow:inset 0 0 14px 0 rgba(245,158,11,.22),inset 0 0 0 1.5px rgba(245,158,11,.32)}
+      body.light-theme .ambient-edge-glow.bull{box-shadow:inset 0 0 15px 0 rgba(16,185,129,.24),inset 0 0 0 2px rgba(16,185,129,.35)}
+      body.light-theme .ambient-edge-glow.bear{box-shadow:inset 0 0 15px 0 rgba(220,38,38,.22),inset 0 0 0 2px rgba(220,38,38,.34)}
+      body.light-theme .ambient-edge-glow.neut{box-shadow:inset 0 0 14px 0 rgba(217,119,6,.22),inset 0 0 0 2px rgba(217,119,6,.34)}
+    }
   </style>
 </head>
 <body>
+<div id="ambientEdgeGlow" class="ambient-edge-glow" aria-hidden="true"></div>
 <div id="offlineBar" class="offline-bar">🔴 Offline — Connection Lost. Waiting to reconnect...</div>
 <!-- ==================== MANDATORY GPS LOCK OVERLAY (ACTIVE SESSION GUARD) ==================== -->
 <div id="gpsLockOverlay" class="gps-lock-ov" role="dialog" aria-modal="true" aria-label="GPS Location Required">
@@ -1705,6 +1736,7 @@
         <div id="settingsMenu" class="set-dd-menu">
           <div class="set-dd-hd">Terminal Settings</div>
           <button id="themeBtn" class="set-dd-item" onclick="toggleTheme()" title="Cycle Theme: Auto → Neon Dark → Pro Dark → Light"><span>🎨 Theme</span><b id="themeBtnVal">🌗 Auto</b></button>
+          <button id="edgeGlowBtn" class="set-dd-item von" onclick="toggleEdgeGlow()" title="Toggle Ambient Sentiment Edge Glow around viewport borders"><span>✨ Edge Glow</span><b id="edgeGlowBtnVal">ON</b></button>
           <button id="notifBtn" class="set-dd-item" onclick="toggleBrowserNotif()"><span>🔔 Browser Alerts</span><b id="notifBtnVal">OFF</b></button>
           <button class="set-dd-item" onclick="closeSettingsMenu();openAlertPrefModal()"><span>🎛️ Smart Alert Filters</span><span>›</span></button>
           <button id="voiceBtn" class="set-dd-item" onclick="toggleVoice()"><span>🔊 Voice Alerts</span><b id="voiceBtnVal">OFF</b></button>
@@ -2976,6 +3008,8 @@ const BROKERS = {
 let actTypeTab = "ALL", actChips = { topGrade:false, entered:false, last15:false, itmOtm:false, visOnly:false, aiPass:false, aiBlk:false };
 let voiceEnabled = localStorage.getItem("mf_voice17") === "1";
 let notifEnabled = localStorage.getItem("mf_notif22") === "1";
+let ambientGlowEnabled = localStorage.getItem("mf_edge_glow24") !== "0";
+let lastAmbientMood = "NEUTRAL";
 let hydratedOnce = false, lastPmRaw = "", scanPollTimer = null, scanPollLeft = 0;
 const seenSigStatus = new Map(), newSigUntil = new Map(), seenTraps = new Map();
 let sorts = { rv:{k:"RVOL",d:-1}, dr:{k:"RVOL",d:-1}, mov:{k:"RVOL",d:-1}, act:{k:"Created_TS",d:-1}, swg:{k:"Candle_Date",d:-1}, j:{k:"Date_IST",d:-1} };
@@ -6245,6 +6279,7 @@ function renderOdometer() {
   if (window.mfBullTxt) mfBullTxt.textContent = m.bullTxt;
   if (window.mfBearTxt) mfBearTxt.textContent = m.bearTxt;
   if (window.gSub) gSub.innerHTML = m.subHtml;
+  setAmbientEdgeMood(sent);
 }
 
 function renderSectorBarChart() {
@@ -7797,6 +7832,32 @@ function beep() {
 function updateVoiceBtn() { if (!window.voiceBtn) return; if (window.voiceBtnVal) voiceBtnVal.textContent = voiceEnabled ? "ON" : "OFF"; voiceBtn.classList.toggle("von", voiceEnabled); }
 function speakAlert(t) { if (!voiceEnabled || !("speechSynthesis" in window)) return; try { const u = new SpeechSynthesisUtterance(String(t||"").replace(/\(MCX\)/gi,"MCX")); u.lang="en-IN"; window.speechSynthesis.speak(u); } catch (e) {} }
 function toggleVoice() { voiceEnabled = !voiceEnabled; localStorage.setItem("mf_voice17", voiceEnabled?"1":"0"); updateVoiceBtn(); toastMsg(voiceEnabled?"🔊 Voice ON":"🔇 Voice OFF"); }
+function updateEdgeGlowBtn() {
+  const btn = document.getElementById("edgeGlowBtn"), val = document.getElementById("edgeGlowBtnVal");
+  if (val) val.textContent = ambientGlowEnabled ? "ON" : "OFF";
+  if (btn) btn.classList.toggle("von", ambientGlowEnabled);
+}
+function syncAmbientEdgeGlow() {
+  const el = document.getElementById("ambientEdgeGlow");
+  if (!el) return;
+  const inWorkspace = Boolean(sess?.token && curMarket && window.appWrap && appWrap.style.display !== "none");
+  el.classList.remove("bull", "bear", "neut", "active");
+  if (!ambientGlowEnabled || !inWorkspace) return;
+  const moodCls = lastAmbientMood === "BULLISH" ? "bull" : (lastAmbientMood === "BEARISH" ? "bear" : "neut");
+  el.classList.add(moodCls, "active");
+}
+function setAmbientEdgeMood(mood) {
+  const m = String(mood || "NEUTRAL").toUpperCase();
+  lastAmbientMood = (m === "BULLISH" || m === "BEARISH") ? m : "NEUTRAL";
+  syncAmbientEdgeGlow();
+}
+function toggleEdgeGlow() {
+  ambientGlowEnabled = !ambientGlowEnabled;
+  try { localStorage.setItem("mf_edge_glow24", ambientGlowEnabled ? "1" : "0"); } catch (e) {}
+  updateEdgeGlowBtn();
+  syncAmbientEdgeGlow();
+  toastMsg(ambientGlowEnabled ? "✨ Ambient Edge Glow ON" : "✨ Ambient Edge Glow OFF");
+}
 
 function trackSignalNotifications(sigs, ocMap) {
   const now = Date.now(), freshMsgs = [];
@@ -8422,7 +8483,7 @@ async function logout(msg="", notify=true) {
   sessionStorage.removeItem("mf_sess16"); sessionStorage.removeItem("mf_mkt20"); closeSideNav();
   sideHoverZone.style.display="none"; sideEdgeHint.style.display="none"; mobNav.style.display="none";
   document.getElementById("gpsLockOverlay")?.classList.remove("open");
-  appWrap.style.display="none"; marketHub.style.display="none"; loginScreen.style.display="flex"; updateLoginGpsBanner();
+  appWrap.style.display="none"; syncAmbientEdgeGlow(); marketHub.style.display="none"; loginScreen.style.display="flex"; updateLoginGpsBanner();
   if (msg) { loginErr.style.color="var(--red)"; loginErr.textContent=msg; }
   if (notify && pt && (pr==="user" || pr==="manager")) fetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json",Authorization:`Bearer ${pt}`}, body:JSON.stringify({action:"logout_user"}) }).catch(()=>{});
 }
@@ -8447,7 +8508,7 @@ function afterLoginFlow() {
   openMarketHub(); loadData(false);
 }
 function openMarketHub() {
-  closeSideNav(); appWrap.style.display="none"; sideHoverZone.style.display="none"; sideEdgeHint.style.display="none"; mobNav.style.display="none";
+  closeSideNav(); appWrap.style.display="none"; syncAmbientEdgeGlow(); sideHoverZone.style.display="none"; sideEdgeHint.style.display="none"; mobNav.style.display="none";
   marketHub.style.display="flex"; const acc = getMarketAccess();
   hubWelcome.textContent=`Welcome, ${sess?.username||"Trader"} • Choose your dedicated market terminal`;
   hubAdminBtn.style.display=canAccessAdminTab()?"inline-flex":"none"; hubAdminBtn.textContent=isMasterAdmin()?"⚙️ Admin & Journal":"👮 Manager Panel";
@@ -8466,7 +8527,7 @@ function selectMarket(m) {
 function openAdminFromHub() { if (!canAccessAdminTab()) return; if (!curMarket) curMarket="NSE"; enterWorkspace(); swTab("admin"); }
 function enterWorkspace() {
   marketHub.style.display="none"; appWrap.style.display="block"; sideHoverZone.style.display="block"; sideEdgeHint.style.display="flex"; mobNav.style.display="";
-  updateVoiceBtn(); updateNotifBtn(); tickLiveIstClock();
+  updateVoiceBtn(); updateNotifBtn(); updateEdgeGlowBtn(); syncAmbientEdgeGlow(); tickLiveIstClock();
   const isAdmin = sess.role==="admin", canSw = getMarketAccess()==="BOTH";
   btnSwitchMkt.style.display=canSw?"inline-flex":"none"; snSwitchMkt.style.display=canSw?"flex":"none";
   if (window.btnChangePw) btnChangePw.style.display=isAdmin?"none":"inline-flex"; if (window.snChangePw) snChangePw.style.display=isAdmin?"none":"flex";
@@ -8986,6 +9047,19 @@ function renderMcxDashboard() {
       </div>
     </div>`;
   }).join("");
+  let mcxUp = 0, mcxDn = 0, mcxChgSum = 0, mcxChgN = 0;
+  list.forEach(w => {
+    const q = Q[w.sym], oc = P?.option_chain_bias?.[w.sym];
+    if (q && q.chg_pct != null && !isNaN(+q.chg_pct)) {
+      const c = +q.chg_pct; mcxChgSum += c; mcxChgN++;
+      if (c > 0.05) mcxUp++; else if (c < -0.05) mcxDn++;
+    } else if (oc?.bias === "BULLISH") mcxUp++;
+    else if (oc?.bias === "BEARISH") mcxDn++;
+  });
+  const mcxAvg = mcxChgN ? (mcxChgSum / mcxChgN) : 0;
+  const mcxMood = (mcxAvg >= 0.25 || (mcxUp > mcxDn && mcxAvg >= 0.08)) ? "BULLISH"
+                : ((mcxAvg <= -0.25 || (mcxDn > mcxUp && mcxAvg <= -0.08)) ? "BEARISH" : "NEUTRAL");
+  setAmbientEdgeMood(mcxMood);
   bind3DTilt();
   updateBackToTop();
 }
@@ -11017,7 +11091,7 @@ function swTab(n, btn) {
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r22",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r23",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
