@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="MoneyFlow Pro"/>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
@@ -10,12 +14,13 @@
   <meta name="theme-color" content="#030712"/>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
+  <link rel="apple-touch-icon" href="/icon.svg"/>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root{color-scheme:dark;--bg:#030712;--card:rgba(10,18,36,.88);--border:rgba(0,240,255,.28);--cyan:#00f0ff;--green:#00ff9d;--red:#ff3864;--amber:#fbbf24;--purple:#a855f7;--text:#f8fafc;--muted:#94a3b8}
     *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:var(--text);min-height:100vh;padding-bottom:46px;background:#030712;overflow-x:hidden;position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:var(--text);min-height:100vh;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) calc(46px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);background:#030712;overflow-x:hidden;position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
     input,textarea,select,.wh-code,.pm-box{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
     body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(circle at 15% 10%,rgba(0,240,255,.15),transparent 36%),radial-gradient(circle at 85% 15%,rgba(168,85,247,.16),transparent 38%),radial-gradient(circle at 50% 95%,rgba(0,255,157,.12),transparent 42%),#030712}
     body::after{content:"";position:fixed;left:-50%;right:-50%;bottom:-25%;height:72vh;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(0,240,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.22) 1px,transparent 1px);background-size:48px 48px;transform:perspective(520px) rotateX(64deg);mask-image:linear-gradient(to top,rgba(0,0,0,.88),transparent 84%);-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.88),transparent 84%);animation:gm 9s linear infinite}
@@ -141,7 +146,7 @@
     .wtab.on{color:#00f0ff;background:linear-gradient(180deg,rgba(0,240,255,.18),rgba(14,116,144,.25));border-color:rgba(0,240,255,.55);box-shadow:0 0 16px rgba(0,240,255,.22)}
     .wtab .wc{padding:1px 6px;border-radius:999px;font-size:.66rem;background:rgba(2,6,23,.85);color:#00f0ff;border:1px solid rgba(0,240,255,.3)}
 
-    .mob-nav{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:980;background:rgba(6,12,28,.96);backdrop-filter:blur(18px);border:1px solid rgba(0,240,255,.45);border-radius:16px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.85);gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .mob-nav{display:none;position:fixed;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:max(8px,env(safe-area-inset-bottom,0px));z-index:980;background:rgba(6,12,28,.96);backdrop-filter:blur(18px);border:1px solid rgba(0,240,255,.45);border-radius:16px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.85);gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .mob-nav::-webkit-scrollbar{display:none}
     .mob-btn{flex:1 0 54px;min-width:52px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:11px;padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.63rem;font-weight:700;cursor:pointer;position:relative;white-space:nowrap}
     .mob-btn .mi{font-size:1.05rem;line-height:1}
@@ -482,12 +487,12 @@
     .chk-row{display:flex;flex-wrap:wrap;gap:14px;padding:10px 12px;background:rgba(2,6,23,.65);border-radius:11px;border:1px solid var(--border);margin-bottom:12px;font-size:.79rem}
     .chk-row label{display:flex;align-items:center;gap:6px;cursor:pointer}
     .ag{display:grid;grid-template-columns:1fr 1.5fr;gap:13px;margin-bottom:13px}
-    .toast{position:fixed;bottom:18px;right:18px;z-index:1280;background:#020617;border:1px solid var(--cyan);color:#fff;padding:10px 15px;border-radius:11px;font-size:.8rem;font-weight:600;display:none}
+    .toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));right:max(18px,env(safe-area-inset-right,0px));z-index:1280;background:#020617;border:1px solid var(--cyan);color:#fff;padding:10px 15px;border-radius:11px;font-size:.8rem;font-weight:600;display:none}
     .foot{text-align:center;color:var(--muted);font-size:.78rem;margin-top:22px}
     @media(min-width:1500px){.g2{grid-template-columns:minmax(400px,0.92fr) 2.08fr}}
     @media(max-width:980px){.mcx-rate-grid{grid-template-columns:repeat(2,1fr)}.su-split{grid-template-columns:1fr}}
     @media(max-width:880px){
-      body{padding-bottom:84px}.wrap{padding:8px 10px}.g2,.ocg,.ag,.hub-grid,.strat-grid,.mcx-rate-grid{grid-template-columns:1fr}
+      body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}.wrap{padding:8px 10px}.g2,.ocg,.ag,.hub-grid,.strat-grid,.mcx-rate-grid{grid-template-columns:1fr}
       .oc-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.tkc{min-width:146px}.wtab-bar{display:none}
       .side-hover-zone,.side-edge-hint{display:none!important}.mob-nav{display:flex}.toast{bottom:78px;right:12px;left:12px;text-align:center}
     }
@@ -1135,7 +1140,7 @@
     body.light-theme .btt-btn:hover{color:#059669;box-shadow:0 6px 20px rgba(2,132,199,.25)!important}
     body.light-theme .btt-track{stroke:#cbd5e1}
     body.light-theme .btt-prog{stroke:#0284c7}
-    @media(max-width:880px){.btt-btn{right:14px;bottom:78px;width:42px;height:42px}}
+    @media(max-width:880px){.btt-btn{right:max(14px,env(safe-area-inset-right,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));width:42px;height:42px}}
 
     /* ==================== AMBIENT SENTIMENT EDGE GLOW (ALL THEMES THICK & CLEAR • GPU OPACITY BREATHING) ==================== */
     .ambient-edge-glow{position:fixed;inset:0;z-index:1090;pointer-events:none;display:none;will-change:opacity;transform:translateZ(0);contain:strict;transition:box-shadow .6s ease}
@@ -1166,6 +1171,43 @@
       body.light-theme .ambient-edge-glow.bear{box-shadow:inset 0 0 22px 2px rgba(220,38,38,.36),inset 0 0 8px 1px rgba(239,68,68,.30),inset 0 0 0 4px rgba(220,38,38,.78)}
       body.light-theme .ambient-edge-glow.neut{box-shadow:inset 0 0 20px 2px rgba(217,119,6,.36),inset 0 0 8px 1px rgba(245,158,11,.30),inset 0 0 0 4px rgba(217,119,6,.78)}
     }
+
+    /* ==================== v24.19r28 PASSWORD EYE, PASSKEY / FINGERPRINT & SAFE AREA ==================== */
+    .sidenav{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+    .offline-bar{padding-top:calc(7px + env(safe-area-inset-top,0px))}
+    .pw-wrap{position:relative;display:flex;align-items:center;width:100%}
+    .pw-wrap .ibx{padding-right:40px;width:100%}
+    .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:#94a3b8;cursor:pointer;font-size:1rem;padding:4px 6px;border-radius:7px;line-height:1;z-index:2;display:inline-flex;align-items:center;justify-content:center}
+    .pw-eye:hover,.pw-eye:focus-visible{color:var(--cyan);background:rgba(0,240,255,.12);outline:none}
+    .saved-id-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(14,165,233,.12);border:1px solid rgba(56,189,248,.38);font-size:.73rem;color:#bae6fd;text-align:left}
+    .saved-id-bar b{color:#fff}
+    .btn-link-sm{border:none;background:transparent;color:var(--cyan);font-size:.72rem;font-weight:800;cursor:pointer;padding:2px 4px;text-decoration:underline}
+    .btn-link-sm:hover{color:#00ff9d}
+    .btn-fp{width:100%;justify-content:center;padding:10px;font-size:.82rem;border-color:rgba(0,255,157,.62)!important;background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(14,116,144,.32))!important;color:#a7f3d0!important}
+    .btn-fp:hover{border-color:#00ff9d!important;color:#fff!important;box-shadow:0 6px 0 #020617,0 0 20px rgba(0,255,157,.35)!important}
+    .login-aux-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;font-size:.73rem}
+    .pk-box{background:rgba(2,6,23,.78);border:1px solid rgba(0,240,255,.3);border-radius:12px;padding:10px 11px;display:grid;gap:7px}
+    .pk-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.74rem;font-weight:800;color:#7dd3fc}
+    .pk-list{display:grid;gap:6px}
+    .pk-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;background:rgba(15,23,42,.88);border:1px solid rgba(0,240,255,.2);font-size:.72rem}
+    .pk-item-meta{min-width:0;text-align:left}
+    .pk-item-meta b{color:#e2e8f0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .pk-item-meta span{color:var(--muted);font-size:.63rem}
+    .pk-add-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .pk-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;font-size:.6rem;font-weight:800;background:rgba(0,255,157,.16);color:#6ee7b7;border:1px solid rgba(0,255,157,.45);margin-top:3px}
+    .fp-note{font-size:.72rem;color:#cbd5e1;text-align:left;line-height:1.45;padding:8px 10px;border-radius:10px;background:rgba(14,165,233,.12);border:1px solid rgba(56,189,248,.38)}
+    body.pro-dark .pk-box,body.pro-dark .pk-item{background:#0f172a!important;border-color:#263246!important}
+    body.light-theme .pw-eye{color:#475569}
+    body.light-theme .pw-eye:hover{color:#0284c7;background:rgba(2,132,199,.1)}
+    body.light-theme .saved-id-bar{background:#e0f2fe!important;border-color:#7dd3fc!important;color:#075985!important}
+    body.light-theme .saved-id-bar b{color:#0f172a!important}
+    body.light-theme .btn-fp{background:#ecfdf5!important;border-color:#16a34a!important;color:#065f46!important}
+    body.light-theme .pk-box{background:#f8fafc!important;border-color:#cbd5e1!important}
+    body.light-theme .pk-hd{color:#0369a1!important}
+    body.light-theme .pk-item{background:#ffffff!important;border-color:#cbd5e1!important}
+    body.light-theme .pk-item-meta b{color:#0f172a!important}
+    body.light-theme .pk-badge{background:#dcfce7!important;color:#166534!important;border-color:#22c55e!important}
+    body.light-theme .fp-note{background:#e0f2fe!important;border-color:#7dd3fc!important;color:#0c4a6e!important}
   </style>
 </head>
 <body>
@@ -1178,14 +1220,14 @@
     <div style="font-size:2.2rem;margin-bottom:6px">📍</div>
     <h3 style="font-family:'Orbitron',sans-serif;font-size:1rem;color:#fbbf24;margin-bottom:8px">GPS LOCATION REQUIRED</h3>
     <div id="gpsLockMsg" style="font-size:.79rem;color:#cbd5e1;line-height:1.55;margin-bottom:14px">
-      এই পোর্টালটি ব্যবহার করার জন্য আপনার <b>GPS Location (Allow)</b> চালু থাকা বাধ্যতামূলক। লোকেশন এলাউ না করা পর্যন্ত পোর্টালটি আনলক হবে না।
+      <b>GPS Location access (Allow)</b> is required to use this portal. The terminal will stay locked until location permission is enabled.
     </div>
     <div style="display:grid;gap:8px">
       <button id="btnUnlockGps" class="btn btn-g" style="width:100%;justify-content:center;padding:11px;font-size:.84rem" onclick="retryUnlockGpsGate()">📍 Allow GPS &amp; Unlock Portal</button>
       <button class="ib" style="width:100%;justify-content:center;padding:9px;border-color:rgba(255,56,100,.55);color:#fda4af" onclick="logout('Logged out: GPS Location permission required.')">🚪 Logout</button>
     </div>
     <div style="font-size:.67rem;color:var(--muted);margin-top:11px;line-height:1.45">
-      Chrome-এ ব্লক থাকলে: অ্যাড্রেস বারের <b>🔒 / 🎛️</b> আইকনে ট্যাপ → <b>Permissions</b> → <b>Location</b> → <b>Allow</b> করুন এবং ফোনের <b>GPS</b> চালু রাখুন।
+      If blocked in Chrome: tap the <b>🔒 / 🎛️</b> icon in the address bar → <b>Permissions</b> → <b>Location</b> → <b>Allow</b>, and turn ON your device <b>GPS</b>.
     </div>
   </div>
 </div>
@@ -1214,7 +1256,7 @@
     <div class="sig-share-prev-wrap">
       <img id="sigShareImg" class="sig-share-img" alt="Signal Share Card Preview"/>
     </div>
-    <div id="ssLongWarn" class="ss-long-warn">⚠️ লম্বা ছবি WhatsApp-এ ফটো হিসেবে পাঠালে ঝাপসা হতে পারে — স্পষ্ট দেখতে <b>📄 Multi-Page (HD)</b> ব্যবহার করুন (সব কার্ড একসাথে শেয়ার হবে) অথবা Document হিসেবে পাঠান।</div>
+    <div id="ssLongWarn" class="ss-long-warn">⚠️ Long images may appear compressed on WhatsApp photos — use <b>📄 Multi-Page (HD)</b> for crisp cards (all pages share together) or send as a Document.</div>
     <div id="ssCapBox" class="sig-share-cap-box">
       <div id="ssCapTxt" class="sig-share-cap-txt"></div>
       <button type="button" class="btn btn-g" style="padding:6px 10px;font-size:.69rem;white-space:nowrap" onclick="copySigShareCaption()">📋 Copy Link</button>
@@ -1226,20 +1268,20 @@
       <button id="btnSigDlCur" class="btn" style="display:none;padding:9px 10px;font-size:.75rem" onclick="downloadSigCurrentPageOnly()" title="Save just the currently previewed page">💾 Page 1</button>
       <button class="ib" style="padding:9px 11px;font-size:.77rem" onclick="copySigCardImage()">📋 Copy Image</button>
     </div>
-    <div id="sigShareTip" class="sig-share-tip">প্রতিটি কার্ডে <b>E, SL, TP1, TP2, TP3</b> ও স্ট্যাটাস থাকে। <b>BOTH</b> অ্যাক্সেসে <b>🌐 NSE + MCX</b> বেছে সারাদিনের সব সিগন্যাল একসাথে (<b>Multi-Page HD</b> বা <b>1 Long Image</b>) শেয়ার করুন। ক্যাপশন বাদ পড়লে <b>Copy Link</b> দিয়ে Paste করুন; Chrome-এ একাধিক ডাউনলোড আটকালে <b>💾 Page N</b> চাপুন।</div>
+    <div id="sigShareTip" class="sig-share-tip">Every card includes <b>E, SL, TP1, TP2, TP3</b> and status. With <b>BOTH</b> access, select <b>🌐 NSE + MCX</b> to share all full-day signals (<b>Multi-Page HD</b> or <b>1 Long Image</b>). If a caption is dropped, tap <b>Copy Link</b> and paste it; if Chrome blocks multiple downloads, use <b>💾 Page N</b>.</div>
   </div>
 </div>
 
 <div id="pwModal" class="modal-bg" onclick="if(event.target===this) closePwModal()">
   <div class="modal-card">
     <div class="ct" style="margin-bottom:12px"><span>🔑 Change My Password</span><button class="ib" style="padding:3px 8px" onclick="closePwModal()">✕</button></div>
-    <div style="display:grid;gap:10px">
-      <input id="cpCur" type="password" class="ibx" placeholder="Current Password"/>
-      <input id="cpNew" type="password" class="ibx" placeholder="New Password (min 4 chars)"/>
-      <input id="cpCnf" type="password" class="ibx" placeholder="Confirm New Password"/>
-      <button class="btn btn-g" style="justify-content:center;padding:9px" onclick="submitChangePw()">💾 Update Password</button>
+    <form id="pwChangeForm" style="display:grid;gap:10px" onsubmit="event.preventDefault();submitChangePw();">
+      <div class="pw-wrap"><input id="cpCur" type="password" class="ibx" placeholder="Current Password" autocomplete="current-password"/><button type="button" class="pw-eye" onclick="togglePwVis('cpCur',this)" aria-label="Show password">👁️</button></div>
+      <div class="pw-wrap"><input id="cpNew" type="password" class="ibx" placeholder="New Password (min 4 chars)" autocomplete="new-password"/><button type="button" class="pw-eye" onclick="togglePwVis('cpNew',this)" aria-label="Show password">👁️</button></div>
+      <div class="pw-wrap"><input id="cpCnf" type="password" class="ibx" placeholder="Confirm New Password" autocomplete="new-password"/><button type="button" class="pw-eye" onclick="togglePwVis('cpCnf',this)" aria-label="Show password">👁️</button></div>
+      <button type="submit" class="btn btn-g" style="justify-content:center;padding:9px">💾 Update Password</button>
       <div id="cpMsg" style="font-size:.78rem;min-height:16px"></div>
-    </div>
+    </form>
   </div>
 </div>
 
@@ -1306,16 +1348,13 @@
   </div>
 </div>
 
-<!-- ==================== BUILT-IN BILINGUAL TRADER GUIDE (EN / বাংলা) ==================== -->
+<!-- ==================== BUILT-IN TRADER GUIDE (ENGLISH) ==================== -->
 <div id="guideModal" class="modal-bg" onclick="if(event.target===this) closeGuideModal()">
   <div class="modal-card guide-m">
     <div class="ct" style="margin-bottom:10px">
       <span>❓ MoneyFlow Pro — Trader Guide</span>
       <div class="row">
-        <div class="lang-bar">
-          <button id="glEn" class="bt-btn on" onclick="setGuideLang('EN')">🇬🇧 English</button>
-          <button id="glBn" class="bt-btn" onclick="setGuideLang('BN')">🇧🇩 বাংলা</button>
-        </div>
+        <span class="pill open" style="padding:3px 8px;font-size:.66rem">🇬🇧 English</span>
         <button class="ib" style="padding:3px 8px" onclick="closeGuideModal()">✕</button>
       </div>
     </div>
@@ -1527,20 +1566,63 @@
       <button id="ltAdmin" class="ltb" onclick="setLoginMode('admin')">🔐 Admin</button>
     </div>
 
-    <div id="userLoginForm" style="display:grid;gap:10px">
+    <form id="userLoginForm" style="display:grid;gap:10px" autocomplete="on" onsubmit="event.preventDefault();doLogin();">
       <div id="loginGpsBox" class="gps-gate-box" style="display:none">
-        <div id="loginGpsTxt">📍 <b>GPS Location Mandatory:</b> পোর্টালে লগইন করার আগে ব্রাউজারে <b>Location Allow</b> করতে হবে।</div>
+        <div id="loginGpsTxt">📍 <b>GPS Location Mandatory:</b> Please <b>Allow Location access</b> in your browser before signing in.</div>
         <button id="btnPreAllowGps" type="button" class="btn btn-g" style="justify-content:center;padding:7px 10px;font-size:.75rem" onclick="preVerifyLoginGps()">📍 Allow GPS Location</button>
       </div>
-      <input id="lUser" class="ibx" placeholder="Username" autocomplete="username"/>
-      <input id="lPass" type="password" class="ibx" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()"/>
-      <button id="btnUserLogin" class="btn btn-b" style="width:100%;justify-content:center;margin-top:4px;padding:11px;font-size:.84rem" onclick="doLogin()">🔓 Login to Terminal</button>
-    </div>
+      <div id="savedUserBar" class="saved-id-bar" style="display:none">
+        <span>👤 Saved ID: <b id="savedUserTxt">—</b></span>
+        <button type="button" class="btn-link-sm" onclick="switchLoginAccount()">Switch User</button>
+      </div>
+      <input id="lUser" name="username" class="ibx" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false"/>
+      <div class="pw-wrap">
+        <input id="lPass" name="password" type="password" class="ibx" placeholder="Password" autocomplete="current-password"/>
+        <button type="button" class="pw-eye" onclick="togglePwVis('lPass',this)" aria-label="Show password">👁️</button>
+      </div>
+      <button id="btnUserLogin" type="submit" class="btn btn-b" style="width:100%;justify-content:center;margin-top:2px;padding:11px;font-size:.84rem">🔓 Login to Terminal</button>
+      <button id="btnPasskeyLogin" type="button" class="btn btn-fp" style="display:none" onclick="doPasskeyLogin()">👆 Sign in with Fingerprint / Passkey</button>
+      <div class="login-aux-row">
+        <span style="color:var(--muted);font-size:.69rem">Username stays remembered on this device</span>
+        <button type="button" class="btn-link-sm" onclick="setLoginMode('forgot')">Forgot Password?</button>
+      </div>
+    </form>
 
-    <div id="adminLoginForm" style="display:none;gap:10px">
-      <input id="lPin" type="password" class="ibx" placeholder="Enter Admin PIN" onkeydown="if(event.key==='Enter') doLogin()"/>
-      <button class="btn btn-b" style="width:100%;justify-content:center;margin-top:4px;padding:11px;font-size:.84rem" onclick="doLogin()">🔐 Admin Login</button>
-    </div>
+    <form id="forgotPwForm" style="display:none;gap:9px" autocomplete="off" onsubmit="event.preventDefault();submitForgotPw();">
+      <div class="fp-note">
+        <b>🔐 Reset Password via Telegram OTP</b><br/>
+        Enter your username and registered 10-digit mobile number, fetch your 6-digit Reset OTP from Telegram, and set a new password.
+      </div>
+      <div id="fpTgOtpBox" class="tg-otp-box" style="margin:0;display:none">
+        <div class="tg-otp-row" style="margin-top:0">
+          <a id="fpTgBotLink" class="btn btn-b" target="_blank" rel="noopener noreferrer" href="#" style="padding:7px 11px;font-size:.74rem">📲 Get Reset OTP on Telegram</a>
+          <span style="font-size:.68rem;color:#cbd5e1">Tap Start → Share My Verified Phone Number</span>
+        </div>
+      </div>
+      <div id="fpTgMissingMsg" style="display:none;font-size:.73rem;color:var(--amber);text-align:left">⚠️ Telegram OTP Bot is not configured by Admin yet. Please contact support to reset your password.</div>
+      <input id="fpUser" class="ibx" placeholder="Your Username" autocapitalize="none" spellcheck="false"/>
+      <input id="fpPhone" class="ibx" placeholder="Registered 10-Digit Mobile Number" inputmode="numeric" maxlength="10"/>
+      <input id="fpOtp" class="ibx" style="font-family:'Orbitron',monospace;letter-spacing:.16em;text-align:center;font-weight:800" maxlength="6" inputmode="numeric" placeholder="6-Digit Telegram Reset OTP"/>
+      <div class="pw-wrap">
+        <input id="fpNew" type="password" class="ibx" placeholder="New Password (min 4 chars)" autocomplete="new-password"/>
+        <button type="button" class="pw-eye" onclick="togglePwVis('fpNew',this)" aria-label="Show password">👁️</button>
+      </div>
+      <div class="pw-wrap">
+        <input id="fpCnf" type="password" class="ibx" placeholder="Confirm New Password" autocomplete="new-password"/>
+        <button type="button" class="pw-eye" onclick="togglePwVis('fpCnf',this)" aria-label="Show password">👁️</button>
+      </div>
+      <label class="disc-lbl" style="margin:2px 0"><input id="fpRevokePk" type="checkbox" checked style="margin-top:2px"/><span>Revoke all saved Fingerprint / Passkey devices after password reset (recommended)</span></label>
+      <button id="btnSubmitFp" type="submit" class="btn btn-g" style="width:100%;justify-content:center;padding:10px;font-size:.82rem">🔑 Reset Password</button>
+      <button type="button" class="ib" style="width:100%;justify-content:center;padding:8px;font-size:.76rem" onclick="setLoginMode('user')">← Back to Login</button>
+    </form>
+
+    <form id="adminLoginForm" style="display:none;gap:10px" autocomplete="off" onsubmit="event.preventDefault();doLogin();">
+      <div class="pw-wrap">
+        <input id="lPin" type="password" class="ibx" placeholder="Enter Admin PIN" autocomplete="current-password"/>
+        <button type="button" class="pw-eye" onclick="togglePwVis('lPin',this)" aria-label="Show Admin PIN">👁️</button>
+      </div>
+      <button type="submit" class="btn btn-b" style="width:100%;justify-content:center;margin-top:4px;padding:11px;font-size:.84rem">🔐 Admin Login</button>
+    </form>
 
     <div id="signupForm" style="display:none">
       <div id="suPausedMsg" style="display:none;padding:12px;border-radius:11px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.45);color:#fde68a;font-size:.8rem">Self-signup is currently paused. Please contact Admin.</div>
@@ -1595,7 +1677,7 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px">
           <input id="suFullName" class="ibx" placeholder="Full Name (e.g. Amit Das)" autocomplete="name"/>
           <input id="suUser" class="ibx" placeholder="Desired Username (no spaces)"/>
-          <input id="suPass" type="password" class="ibx" placeholder="Create Password (min 4 chars)"/>
+          <div class="pw-wrap"><input id="suPass" type="password" class="ibx" placeholder="Create Password (min 4 chars)" autocomplete="new-password"/><button type="button" class="pw-eye" onclick="togglePwVis('suPass',this)" aria-label="Show password">👁️</button></div>
           <input id="suPhone" class="ibx" placeholder="WhatsApp / Mobile (10 digits)" inputmode="numeric"/>
           <input id="suPin" class="ibx" placeholder="6-Digit PIN Code" maxlength="6" inputmode="numeric"/>
           <input id="suUtr" class="ibx" placeholder="12-Digit UPI UTR / Ref No."/>
@@ -1757,7 +1839,7 @@
           <button id="notifBtn" class="set-dd-item" onclick="toggleBrowserNotif()"><span>🔔 Browser Alerts</span><b id="notifBtnVal">OFF</b></button>
           <button class="set-dd-item" onclick="closeSettingsMenu();openAlertPrefModal()"><span>🎛️ Smart Alert Filters</span><span>›</span></button>
           <button id="voiceBtn" class="set-dd-item" onclick="toggleVoice()"><span>🔊 Voice Alerts</span><b id="voiceBtnVal">OFF</b></button>
-          <button class="set-dd-item" onclick="closeSettingsMenu();openGuideModal()"><span>❓ Trader Guide (EN/বাংলা)</span><span>›</span></button>
+          <button class="set-dd-item" onclick="closeSettingsMenu();openGuideModal()"><span>❓ Trader Guide</span><span>›</span></button>
           <button id="btnInstallAppSet" class="set-dd-item von" style="display:none" onclick="closeSettingsMenu();triggerPwaInstall()"><span>📲 Install App</span><span>↓</span></button>
         </div>
       </div>
@@ -2768,7 +2850,7 @@
         <div class="cfg-grid">
           <div class="fld"><label>Level 1 ML Mode</label><select id="aMlMode" class="ibx"><option value="SHADOW">SHADOW (Admin Sees Score Only)</option><option value="STEALTH_FILTER">STEALTH FILTER (Hide Weak Trades)</option></select></div>
           <div class="fld"><label>Min AI Win Prob (%)</label><input id="aMinProb" type="number" min="20" max="90" class="ibx" value="55"/></div>
-          <div class="fld"><label>Post-Mortem Language</label><select id="aPmLang" class="ibx"><option value="BN">বাংলা (Bengali)</option><option value="EN">English</option></select></div>
+          <div class="fld"><label>Post-Mortem Language</label><select id="aPmLang" class="ibx"><option value="EN" selected>English</option></select></div>
         </div>
         <div id="aiBrainBox" style="margin-bottom:12px"></div>
         <div style="padding-top:10px;border-top:1px solid rgba(168,85,247,.25)">
@@ -2777,7 +2859,7 @@
             <div class="row">
               <select id="pmMarket" class="ib" style="border-color:#c084fc;color:#e9d5ff"><option value="ALL">🌐 All Markets</option><option value="NSE">🇮🇳 NSE Only</option><option value="MCX">🛢️ MCX Only</option></select>
               <select id="pmDays" class="ib"><option value="1">Today</option><option value="7" selected>Last 7 Days</option><option value="15">Last 15 Days</option><option value="30">Last 30 Days</option><option value="999">All Journal</option></select>
-              <select id="pmLangRun" class="ib"><option value="BN">বাংলা</option><option value="EN">English</option></select>
+              <select id="pmLangRun" class="ib"><option value="EN" selected>English</option></select>
               <button id="btnRunPm" class="btn btn-p" onclick="runSlPostMortem()">🧠 Run SL Post-Mortem</button>
               <button id="btnTgPm" class="btn btn-g" style="display:none" onclick="sendPmTelegram()">📤 Private TG</button>
               <button id="btnCopyPm" class="ib" style="display:none" onclick="copyPmReport()">📋 Copy</button>
@@ -3016,7 +3098,7 @@ function checkPortalUpdate(serverVer) {
   if (!sv || sv === CLIENT_VERSION || updatePromptedVer === sv) return;
   updatePromptedVer = sv;
   const bar = document.getElementById("updateBanner"), txt = document.getElementById("updBannerTxt");
-  if (txt) txt.innerHTML = `✨ <b>নতুন আপডেট এসেছে (v${escHtml(sv)})</b> — আপনি এখন v${CLIENT_VERSION} ব্যবহার করছেন। ১ ক্লিকে আপডেট করুন।`;
+  if (txt) txt.innerHTML = `✨ <b>New update available (v${escHtml(sv)})</b> — you are currently on v${CLIENT_VERSION}. Tap Refresh Now when ready.`;
   if (bar) bar.style.display = "flex";
 }
 async function applyPortalUpdate() {
@@ -3129,7 +3211,7 @@ const isLightTheme = () => curTheme === "light";
 const chartTickCol = () => isLightTheme() ? "#475569" : "#94a3b8";
 const chartLblCol  = () => isLightTheme() ? "#1e293b" : "#cbd5e1";
 const chartGridCol = () => isLightTheme() ? "rgba(15,23,42,0.08)" : "rgba(0,240,255,0.09)";
-let guideLang = localStorage.getItem("mf_glang23") || "EN";
+let guideLang = "EN";
 let myWatchlist = [];
 try { myWatchlist = JSON.parse(localStorage.getItem("mf_watchlist23") || "[]"); if (!Array.isArray(myWatchlist)) myWatchlist = []; } catch (e) { myWatchlist = []; }
 let myPriceAlerts = [];
@@ -4590,7 +4672,7 @@ async function copySigShareCaption(silent = false) {
   const qrMeta = _getSharePortalMeta();
   const cap = qrMeta?.cap || "";
   if (!cap) { if (!silent) toastMsg("No link available."); return false; }
-  const okTxt = qrMeta.isRef ? "📋 Referral link caption copied! WhatsApp-এ Paste করুন।" : "📋 Portal link caption copied! WhatsApp-এ Paste করুন।";
+  const okTxt = qrMeta.isRef ? "📋 Referral link caption copied! Paste it in WhatsApp." : "📋 Portal link caption copied! Paste it in WhatsApp.";
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(cap);
@@ -4628,7 +4710,7 @@ function downloadSigCardImage() {
     sigSharePages.forEach((pg, i) => {
       setTimeout(() => _triggerDataUrlDownload(pg.dataUrl, pg.fileName), i * 350);
     });
-    toastMsg(`💾 Downloading ${sigSharePages.length} PNG cards (Chrome ask করলে Allow multiple downloads দিন — অথবা 💾 Page বাটন চাপুন)।`, 5400);
+    toastMsg(`💾 Downloading ${sigSharePages.length} PNG cards (if Chrome prompts, allow multiple downloads — or use 💾 Page N).`, 5400);
     return;
   }
   if (!sigShareDataUrl) return;
@@ -4670,7 +4752,7 @@ async function _doShareFilesArray(files, labelTxt) {
       try {
         await navigator.share({ files });
         const capOk = await copySigShareCaption(true);
-        toastMsg(capOk ? `📤 ${labelTxt} shared! Link caption copied — চ্যাটে Paste করুন।` : `📤 ${labelTxt} shared! Copy Link চেপে লিংক পাঠান।`, 5200);
+        toastMsg(capOk ? `📤 ${labelTxt} shared! Link caption copied — paste it in your chat.` : `📤 ${labelTxt} shared! Tap Copy Link to share the link.`, 5200);
         return true;
       } catch (err) {
         if (err && err.name === "AbortError") return true;
@@ -4691,7 +4773,7 @@ async function shareSigCurrentPageOnly() {
     if (!ok) {
       await copySigCardImage(true);
       _triggerDataUrlDownload(curPg.dataUrl, curPg.fileName);
-      toastMsg(`💾 Page ${sigShareCurPage + 1} Downloaded & Copied! WhatsApp-এ Attach বা Ctrl+V করুন।`, 4800);
+      toastMsg(`💾 Page ${sigShareCurPage + 1} downloaded & copied! Attach or paste (Ctrl+V) in WhatsApp.`, 4800);
     }
   } finally {
     sigShareBusy = false;
@@ -4712,7 +4794,7 @@ async function shareSigCardImage() {
       const fCur = allFiles[sigShareCurPage] || allFiles[0];
       const oneOk = await _doShareFilesArray([fCur], `Page ${sigShareCurPage + 1}/${allFiles.length}`);
       if (oneOk) {
-        toastMsg(`এই ব্রাউজারে একবারে ১টি করে ছবি যায় — বাকিগুলো Next ▶ বা Page N দিয়ে পাঠান।`, 5500);
+        toastMsg("This browser shares 1 image at a time — send the remaining cards with Next ▶ or Page N.", 5500);
         return;
       }
     }
@@ -4722,10 +4804,10 @@ async function shareSigCardImage() {
     const wantCap = Boolean(_canSendCapWithShare());
     toastMsg(
       allFiles.length > 1
-        ? `💾 সব ${allFiles.length}টি PNG ডাউনলোড হচ্ছে! WhatsApp-এ একসাথে সিলেক্ট করে পাঠান${wantCap ? " + Copy Link দিয়ে ক্যাপশন দিন" : ""}।`
+        ? `💾 Downloading all ${allFiles.length} PNG cards! Select them together in WhatsApp${wantCap ? " and use Copy Link for the caption" : ""}.`
         : (copied
-            ? (wantCap ? "💾 Downloaded & Image Copied! WhatsApp-এ Ctrl+V করে Copy Link বাটন দিয়ে লিংক ক্যাপশন দিন।" : "💾 Downloaded & 📋 Copied! WhatsApp Web-এ Attach বা Ctrl+V করে ছবি পাঠান।")
-            : (wantCap ? "💾 PNG Downloaded! WhatsApp-এ ছবি অ্যাটাচ করে Copy Link বাটন দিয়ে লিংক দিন।" : "💾 PNG Downloaded! WhatsApp-এ Attach (ছবি) করে পাঠান।")),
+            ? (wantCap ? "💾 Downloaded & image copied! Paste (Ctrl+V) in WhatsApp and tap Copy Link for the caption." : "💾 Downloaded & 📋 copied! Attach or paste (Ctrl+V) in WhatsApp Web.")
+            : (wantCap ? "💾 PNG downloaded! Attach it in WhatsApp and tap Copy Link for the caption." : "💾 PNG downloaded! Attach the image in WhatsApp to share.")),
       5800
     );
   } finally {
@@ -5425,72 +5507,40 @@ function copyTradePlan() {
   navigator.clipboard?.writeText(txt).then(() => toastMsg("📋 Trade Plan copied to clipboard!"));
 }
 
-// --- BILINGUAL TRADER GUIDE (ENGLISH / বাংলা) ---
-function setGuideLang(lang) {
-  guideLang = lang === "BN" ? "BN" : "EN";
-  try { localStorage.setItem("mf_glang23", guideLang); } catch (e) {}
-  if (window.glEn) glEn.classList.toggle("on", guideLang === "EN");
-  if (window.glBn) glBn.classList.toggle("on", guideLang === "BN");
+// --- TRADER GUIDE (ENGLISH) ---
+function setGuideLang() {
+  guideLang = "EN";
   renderGuideContent();
 }
 function renderGuideContent() {
   if (!window.guideBody) return;
-  if (guideLang === "BN") {
-    guideBody.innerHTML = `
-      <div class="guide-sec"><h4>💰 ১. Smart Money Flow এবং Fresh +15m Flow</h4><ul>
-        <li><b>মার্কেট ওডোমিটার:</b> ~২১৮টি NSE F&amp;O স্টকের লাইভ নেট ইনফ্লো বনাম আউটফ্লো % দেখায়। <b>&ge;55% = BULLISH</b>, <b>&le;45% = BEARISH</b>।</li>
-        <li><b>15m Fresh Flow:</b> শেষ ১৫ মিনিটে কোন সেক্টরে নতুন টাকা ঢুকছে বা বেরোচ্ছে তা দেখায় — এতে হঠাৎ সেক্টর রোটেশন আগেই ধরা পড়ে।</li>
-      </ul></div>
-      <div class="guide-sec"><h4>🎯 ২. Top Movers ট্যাব (RVOL 3x+ রাডার)</h4><ul>
-        <li><b>RVOL (Relative Volume):</b> আজকের ভলিউমকে গত ২০ দিনের গড় ভলিউমের সাথে তুলনা করে। <b>RVOL &ge; 3.0x</b> মানে বড় ইনস্টিটিউশনাল মুভমেন্ট।</li>
-        <li><b>🟢 BULLISH / 🔴 BEARISH:</b> সেক্টর ফ্লো, স্টকের % মুভ ও নেট ফ্লো একই দিকে থাকলে হাই-কনভিকশন সিগন্যাল দেখায়।</li>
-        <li><b>⚡ CONTRA BULL / BEAR:</b> সেক্টরের বিপরীতে বড় ভলিউমে চলা স্টক (সাধারণত নিউজ-ড্রিভেন)।</li>
-      </ul></div>
-      <div class="guide-sec"><h4>⚡ ৩. 5M স্ট্র্যাটেজি ও লাইভ প্রগ্রেস বার (Zero Repainting)</h4><ul>
-        <li><b>Closed Candle Engine:</b> প্রতিটি ৫-মিনিট ক্যান্ডেল পুরোপুরি ক্লোজ হওয়ার পর সিগন্যাল আসে, তাই ভুয়া রিপেইন্টিং হয় না।</li>
-        <li><b>SL ──●── TP1 ── TP2 বার:</b> লাইভ ৫-সেকেন্ডের দাম অনুযায়ী নড়তে থাকে — এক নজরে বোঝা যায় ট্রেডটি SL-এর দিকে নাকি TP1-এর কাছে।</li>
-      </ul></div>
-      <div class="guide-sec"><h4>📐 ৪. 3-Layer Option Chain, ATM Straddle ও Trap Alert</h4><ul>
-        <li><b>🔴 লাল লাইন (বাঁদিকে) = Call OI (Resistance)</b> | <b>🟢 সবুজ লাইন (ডানদিকে) = Put OI (Support)</b> | <b>🟡 হলুদ দাগ = Open OI</b> | <b>ছায়া = Day Peak OI</b>।</li>
-        <li><b>⚡ ATM Straddle &amp; Range:</b> <code>ATM CE + ATM PE</code> প্রিমিয়াম যোগ করে আজকের সম্ভাব্য আপসাইড/ডাউনসাইড রেঞ্জ দেখায়।</li>
-        <li><b>🔥 Call / Put Unwinding Trap:</b> রেজিস্ট্যান্স বা সাপোর্টের OI পিক থেকে &ge;১৫% কমলেই ব্রেকআউট/ব্রেকডাউন অ্যালার্ট দেয়।</li>
-      </ul></div>
-      <div class="guide-sec"><h4>🧮 ৫. পজিশন ক্যালকুলেটর, ⭐ ওয়াচলিস্ট ও 🚀 ১-ক্লিক ব্রোকার ওপেন</h4><ul>
-        <li><b>🧮 ক্যালকুলেটর:</b> যেকোনো সিগন্যালে চাপলে Entry, SL, TP ও লট সাইজ অটো বসে যায় — আপনার রিস্ক অনুযায়ী সঠিক Qty হিসাব করে দেয়।</li>
-        <li><b>🚀 ব্রোকার ওপেন:</b> আপনার পছন্দের ব্রোকার (Dhan, Upstox, Kite, Angel One, Groww, Fyers) সেট করে রাখলে ১ ক্লিকেই ব্রোকার টার্মিনাল খুলবে এবং সিম্বল কপি হয়ে যাবে।</li>
-        <li><b>⭐ ওয়াচলিস্ট ও 🎛️ অ্যালার্ট ফিল্টার:</b> পছন্দের স্টক পিন করে কাস্টম প্রাইস অ্যালার্ট সেট করুন; চাইলে শুধু A+/A বা ENTERED সিগন্যালেই সাউন্ড চালু রাখুন।</li>
-      </ul></div>
-      <div class="guide-sec" style="margin-bottom:0"><h4>⚖️ ডিসক্লেইমার</h4>
-        <div><i>MoneyFlow Pro সম্পূর্ণ একটি এডুকেশনাল মার্কেট অ্যানালিটিক্স ও টেকনিক্যাল স্ক্যানার সফটওয়্যার। দেখানো P&amp;L পয়েন্ট ও R-Curve থিওরিটিক্যাল পেপার ডেটা (ব্রোকারেজ ও স্লিপেজ বাদে)।</i></div>
-      </div>`;
-  } else {
-    guideBody.innerHTML = `
-      <div class="guide-sec"><h4>💰 1. Smart Money Flow &amp; Fresh +15m Flow</h4><ul>
-        <li><b>Market Odometer:</b> Live institutional Net Inflow vs Outflow % across ~218 NSE F&amp;O stocks. <b>&ge;55% = BULLISH</b>, <b>&le;45% = BEARISH</b>.</li>
-        <li><b>15m Fresh Flow:</b> Measures fresh money entering or leaving a sector in the last 15 minutes to catch early sector rotation.</li>
-      </ul></div>
-      <div class="guide-sec"><h4>🎯 2. Top Movers Tab (RVOL 3x+ Radar)</h4><ul>
-        <li><b>RVOL (Relative Volume):</b> Time-adjusted today volume vs 20-day average. <b>RVOL &ge; 3.0x</b> marks strong institutional participation.</li>
-        <li><b>🟢 BULLISH / 🔴 BEARISH (Aligned):</b> Sector flow, stock % change, and net flow all agree in the same direction.</li>
-        <li><b>⚡ CONTRA BULL / BEAR:</b> High-RVOL stock moving strongly against its sector trend (often news-driven).</li>
-      </ul></div>
-      <div class="guide-sec"><h4>⚡ 3. Closed-Candle 5M Strategies &amp; Live Trade Progress Bar</h4><ul>
-        <li><b>Zero Repainting:</b> Red Bar, Early Bird &amp; Mid-Day evaluate strictly on confirmed closed 5M candles.</li>
-        <li><b>SL ──●── TP1 ── TP2 Bar:</b> Moves live every 5s so you can immediately see whether price is near SL, Breakeven, TP1, or TP2.</li>
-      </ul></div>
-      <div class="guide-sec"><h4>📐 4. 3-Layer Option Chain, ATM Straddle &amp; Unwinding Traps</h4><ul>
-        <li><b>🔴 Red Line (Left) = Call OI (Resistance)</b> | <b>🟢 Green Line (Right) = Put OI (Support)</b> | <b>🟡 Yellow Tick = Open OI</b> | <b>Shadow = Day Peak OI</b>.</li>
-        <li><b>⚡ ATM Straddle &amp; Range:</b> Sums ATM CE + PE LTP to project the option market's expected trading range (<code>Spot ± Straddle</code>).</li>
-        <li><b>🔥 Unwinding Traps:</b> Fires when resistance Call OI or support Put OI drops &ge;15% from intraday peak.</li>
-      </ul></div>
-      <div class="guide-sec" style="margin-bottom:0"><h4>🧮 5. Risk Calculator, ⭐ Watchlist, 1R P&amp;L &amp; 🚀 1-Click Broker Launch</h4><ul>
-        <li><b>🧮 Calculator:</b> Click <b>🧮</b> on any row to auto-fill Entry, SL, TP1/TP2 &amp; Lot presets, then copy the full trade plan in 1 click.</li>
-        <li><b>🚀 Broker Shortcut:</b> Pick your broker (Dhan, Upstox, Kite, Angel One, Groww, Fyers) in Account/Calc — clicking <b>🚀</b> opens your own broker terminal and copies the symbol for 1-second execution.</li>
-        <li><i>Disclaimer: Educational market analytics only. All P&amp;L Points &amp; R-Curve values are theoretical paper metrics excluding brokerage &amp; slippage.</i></li>
-      </ul></div>`;
-  }
+  guideBody.innerHTML = `
+    <div class="guide-sec"><h4>💰 1. Smart Money Flow &amp; Fresh +15m Flow</h4><ul>
+      <li><b>Market Odometer:</b> Live institutional Net Inflow vs Outflow % across ~218 NSE F&amp;O stocks. <b>&ge;55% = BULLISH</b>, <b>&le;45% = BEARISH</b>.</li>
+      <li><b>15m Fresh Flow:</b> Measures fresh money entering or leaving a sector in the last 15 minutes to catch early sector rotation.</li>
+    </ul></div>
+    <div class="guide-sec"><h4>🎯 2. Top Movers Tab (RVOL 3x+ Radar)</h4><ul>
+      <li><b>RVOL (Relative Volume):</b> Time-adjusted today volume vs 20-day average. <b>RVOL &ge; 3.0x</b> marks strong institutional participation.</li>
+      <li><b>🟢 BULLISH / 🔴 BEARISH (Aligned):</b> Sector flow, stock % change, and net flow all agree in the same direction.</li>
+      <li><b>⚡ CONTRA BULL / BEAR:</b> High-RVOL stock moving strongly against its sector trend (often news-driven).</li>
+    </ul></div>
+    <div class="guide-sec"><h4>⚡ 3. Closed-Candle 5M Strategies &amp; Live Trade Progress Bar</h4><ul>
+      <li><b>Zero Repainting:</b> Red Bar, Early Bird &amp; Mid-Day evaluate strictly on confirmed closed 5M candles.</li>
+      <li><b>SL ──●── TP1 ── TP2 Bar:</b> Moves live every 5s so you can immediately see whether price is near SL, Breakeven, TP1, or TP2.</li>
+    </ul></div>
+    <div class="guide-sec"><h4>📐 4. 3-Layer Option Chain, ATM Straddle &amp; Unwinding Traps</h4><ul>
+      <li><b>🔴 Red Line (Left) = Call OI (Resistance)</b> | <b>🟢 Green Line (Right) = Put OI (Support)</b> | <b>🟡 Yellow Tick = Open OI</b> | <b>Shadow = Day Peak OI</b>.</li>
+      <li><b>⚡ ATM Straddle &amp; Range:</b> Sums ATM CE + PE LTP to project the option market's expected trading range (<code>Spot ± Straddle</code>).</li>
+      <li><b>🔥 Unwinding Traps:</b> Fires when resistance Call OI or support Put OI drops &ge;15% from intraday peak.</li>
+    </ul></div>
+    <div class="guide-sec" style="margin-bottom:0"><h4>🧮 5. Risk Calculator, ⭐ Watchlist, 1R P&amp;L &amp; 🚀 1-Click Broker Launch</h4><ul>
+      <li><b>🧮 Calculator:</b> Click <b>🧮</b> on any row to auto-fill Entry, SL, TP1/TP2 &amp; Lot presets, then copy the full trade plan in 1 click.</li>
+      <li><b>🚀 Broker Shortcut:</b> Pick your broker (Dhan, Upstox, Kite, Angel One, Groww, Fyers) in Account/Calc — clicking <b>🚀</b> opens your own broker terminal and copies the symbol for 1-second execution.</li>
+      <li><b>👆 Fingerprint / Passkey:</b> Log in with your password once, open <b>My Profile</b>, and enable Fingerprint/Face ID on up to 3 devices. Your username also stays remembered automatically.</li>
+      <li><i>Disclaimer: Educational market analytics only. All P&amp;L Points &amp; R-Curve values are theoretical paper metrics excluding brokerage &amp; slippage.</i></li>
+    </ul></div>`;
 }
-function openGuideModal() { setGuideLang(guideLang); guideModal.classList.add("open"); }
+function openGuideModal() { renderGuideContent(); guideModal.classList.add("open"); }
 function closeGuideModal() { guideModal.classList.remove("open"); }
 
 // ==================== ⭐ PERSONAL WATCHLIST & LOCAL PRICE ALERTS ====================
@@ -5696,6 +5746,16 @@ function openAcctModal() {
     <div style="display:grid;gap:11px">
       <div class="kpi"><div class="kl">Logged-in Account</div><div class="kv" style="font-size:1.05rem">${isAdm ? "🔐 Master Admin" : (isMgr ? "👮 Manager: " + escHtml(sess.username) : "👤 " + escHtml(sess.username))}</div><div class="ks">Market Access: <b>${mAcc}</b> • Theme: <b>${getThemeLabel(curThemePref)}</b></div></div>
       <div class="kpi"><div class="kl">Subscription Validity</div><div style="margin-top:5px">${expHtml}</div></div>
+      ${(!isAdm) ? `
+      <div class="pk-box">
+        <div class="pk-hd"><span>👆 Fingerprint / Passkey Login</span><span id="acctPkCount" class="pill" style="padding:1px 7px;font-size:.6rem">Loading...</span></div>
+        <div id="acctPkList" class="pk-list"><div style="font-size:.7rem;color:var(--muted)">Checking saved devices...</div></div>
+        <div id="acctPkAddWrap" class="pk-add-row" style="display:none">
+          <input id="pkDevNameIn" class="srch" style="flex:1;min-width:130px" maxlength="32" placeholder="Device label (e.g. My Phone)"/>
+          <button id="btnAddPk" type="button" class="btn btn-g" style="padding:6px 10px;font-size:.72rem" onclick="registerMyPasskey()">➕ Enable Fingerprint</button>
+        </div>
+        <div id="acctPkHint" style="font-size:.65rem;color:var(--muted);line-height:1.38">Biometrics stay securely on your device — only a public key is stored. Up to 3 devices allowed.</div>
+      </div>` : ""}
       ${refBoxHtml}
       <div class="fld">
         <label>🎨 Theme Mode (Auto Follows Your Phone / PC)</label>
@@ -5720,6 +5780,7 @@ function openAcctModal() {
       <button class="btn btn-r" style="width:100%;justify-content:center;padding:9px" onclick="closeAcctModal();logout()">🚪 Logout from Terminal</button>
     </div>`;
   acctModal.classList.add("open");
+  if (!isAdm) loadMyPasskeysUI();
 }
 function closeAcctModal() { acctModal.classList.remove("open"); }
 
@@ -8099,10 +8160,10 @@ function hasValidGpsCoords(g) {
   return Boolean(g && typeof g.geo_lat === "number" && typeof g.geo_lng === "number" && isFinite(g.geo_lat) && isFinite(g.geo_lng) && !(g.geo_lat === 0 && g.geo_lng === 0));
 }
 function gpsErrorTextBn(code) {
-  if (code === "DENIED") return "📍 GPS Location পারমিশন Block/Deny করা আছে! Chrome-এ অ্যাড্রেস বারের 🔒 / 🎛️ আইকনে ট্যাপ → Permissions → Location → Allow করুন, তারপর আবার চেষ্টা করুন।";
-  if (code === "UNSUPPORTED") return "📍 আপনার ব্রাউজার GPS Location সাপোর্ট করে না। দয়া করে Chrome বা Safari ব্যবহার করুন।";
-  if (code === "OFF") return "📍 আপনার ফোনের GPS / Location বন্ধ আছে অথবা লোকেশন পাওয়া যাচ্ছে না। ফোনের Location চালু করে Allow করুন।";
-  return "📍 GPS Location পাওয়া যায়নি (Timeout)। ফোনের Location চালু রেখে Allow করুন এবং আবার চেষ্টা করুন।";
+  if (code === "DENIED") return "📍 GPS Location permission is blocked/denied. Tap the 🔒 / 🎛️ icon in your browser address bar → Permissions → Location → Allow, then retry.";
+  if (code === "UNSUPPORTED") return "📍 Your browser does not support GPS Location. Please use Chrome or Safari.";
+  if (code === "OFF") return "📍 Device GPS / Location is turned off or unavailable. Enable Location Services and allow permission.";
+  return "📍 GPS Location timed out. Keep Location Services ON, allow permission, and try again.";
 }
 function updateLoginGpsBanner(state = "idle", msg = "") {
   const box = document.getElementById("loginGpsBox");
@@ -8114,14 +8175,14 @@ function updateLoginGpsBanner(state = "idle", msg = "") {
   box.classList.remove("ok", "err");
   if (state === "ok" || (state === "idle" && hasValidGpsCoords(cachedClientGeo.data) && (Date.now() - cachedClientGeo.ts) < 300000)) {
     box.classList.add("ok");
-    if (txt) txt.innerHTML = "✅ <b>GPS Location Verified!</b> এখন আপনি নিশ্চিন্তে পোর্টালে লগইন করতে পারবেন।";
+    if (txt) txt.innerHTML = "✅ <b>GPS Location Verified!</b> You can now sign in safely.";
     if (btn) btn.style.display = "none";
   } else if (state === "err") {
     box.classList.add("err");
     if (txt) txt.innerHTML = escHtml(msg || gpsErrorTextBn("DENIED"));
     if (btn) { btn.style.display = "inline-flex"; btn.textContent = "📍 Allow GPS & Retry"; }
   } else {
-    if (txt) txt.innerHTML = "📍 <b>GPS Location Mandatory:</b> পোর্টালে লগইন করতে ব্রাউজারে <b>Location Allow</b> করা বাধ্যতামূলক।";
+    if (txt) txt.innerHTML = "📍 <b>GPS Location Mandatory:</b> Please <b>Allow Location access</b> in your browser before signing in.";
     if (btn) { btn.style.display = "inline-flex"; btn.textContent = "📍 Allow GPS Location"; }
   }
 }
@@ -8176,7 +8237,7 @@ async function preVerifyLoginGps() {
   if (btn) btn.disabled = false;
   if (hasValidGpsCoords(res)) {
     updateLoginGpsBanner("ok");
-    if (window.loginErr) { loginErr.style.color = "#00ff9d"; loginErr.textContent = "✅ GPS Verified! এবার Login বাটনে ক্লিক করুন।"; }
+    if (window.loginErr) { loginErr.style.color = "#00ff9d"; loginErr.textContent = "✅ GPS Verified! Tap Login or Fingerprint to continue."; }
   } else {
     const m = gpsErrorTextBn(res._geoErr);
     updateLoginGpsBanner("err", m);
@@ -8234,6 +8295,7 @@ function renderGeoCell(addr, pin, locLbl, lat, lng, src, mapsUrl, acc) {
 // --- USER HEARTBEAT (ONLINE / LAST SEEN / DURATION + SILENT GEO) ---
 async function sendUserHeartbeat(ev = "ping") {
   if (!sess?.token || (sess.role !== "user" && sess.role !== "manager")) return;
+  if (ev !== "unload" && navigator.onLine === false) return;
   let geo = {};
   if (ev === "unload") {
     geo = (cachedClientGeo.data && (Date.now() - cachedClientGeo.ts) < 600000) ? cachedClientGeo.data : {};
@@ -8497,11 +8559,355 @@ function swAdm(pane, btn) {
 }
 
 // --- PUBLIC SIGNUP, FREE TRIAL (TELEGRAM OTP) & COUPONS ---
+// ==================== HAPTIC, PASSWORD VISIBILITY, REMEMBER USER, PASSKEY & FORGOT PW ====================
+const LAST_USER_KEY = "mf_last_user25";
+let loadDataBusy = false;
+let lastErrToastTs = 0;
+
+function mfHaptic(pattern = 12) {
+  try {
+    if (navigator && typeof navigator.vibrate === "function") navigator.vibrate(pattern);
+  } catch (e) {}
+}
+function togglePwVis(inputId, btnEl) {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  const show = inp.type === "password";
+  inp.type = show ? "text" : "password";
+  if (btnEl) {
+    btnEl.textContent = show ? "🙈" : "👁️";
+    btnEl.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  }
+}
+function getRememberedUser() {
+  try { return String(localStorage.getItem(LAST_USER_KEY) || "").trim(); } catch (e) { return ""; }
+}
+function setRememberedUser(u) {
+  try {
+    const clean = String(u || "").trim();
+    if (clean) localStorage.setItem(LAST_USER_KEY, clean);
+    else localStorage.removeItem(LAST_USER_KEY);
+  } catch (e) {}
+}
+function syncLoginRememberedUI() {
+  const saved = getRememberedUser();
+  const bar = document.getElementById("savedUserBar");
+  const txt = document.getElementById("savedUserTxt");
+  const fpBtn = document.getElementById("btnPasskeyLogin");
+  if (saved && window.lUser && !lUser.value.trim()) lUser.value = saved;
+  if (bar && txt) {
+    bar.style.display = saved ? "flex" : "none";
+    txt.textContent = saved || "—";
+  }
+  const hasWa = Boolean(window.PublicKeyCredential && typeof navigator.credentials?.get === "function");
+  if (fpBtn) fpBtn.style.display = hasWa ? "inline-flex" : "none";
+}
+function switchLoginAccount() {
+  setRememberedUser("");
+  if (window.lUser) { lUser.value = ""; lUser.focus(); }
+  if (window.lPass) lPass.value = "";
+  syncLoginRememberedUI();
+  if (window.loginErr) { loginErr.style.color = "var(--muted)"; loginErr.textContent = "Enter a different username to sign in."; }
+}
+function _b64uToAb(str) {
+  const s = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+  const pad = s + "=".repeat((4 - (s.length % 4)) % 4);
+  const bin = atob(pad);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function _abToB64u(ab) {
+  if (!ab) return "";
+  const bytes = new Uint8Array(ab);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+async function _isPlatformBiometricReady() {
+  if (!window.PublicKeyCredential || !navigator.credentials?.create) return false;
+  try {
+    if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === "function") {
+      return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    }
+  } catch (e) {}
+  return true;
+}
+async function loadMyPasskeysUI() {
+  const listEl = document.getElementById("acctPkList");
+  const cntEl = document.getElementById("acctPkCount");
+  const addWrap = document.getElementById("acctPkAddWrap");
+  const hintEl = document.getElementById("acctPkHint");
+  if (!listEl || !sess?.token) return;
+  const platOk = await _isPlatformBiometricReady();
+  try {
+    const { r, j } = await apiFetch("/api/portal", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "list_my_passkeys" })
+    });
+    if (!r.ok || !j.ok) { listEl.innerHTML = `<div style="font-size:.7rem;color:var(--red)">Could not load Passkeys.</div>`; return; }
+    const pks = Array.isArray(j.passkeys) ? j.passkeys : [];
+    const maxC = Number(j.max_count || 3);
+    if (cntEl) cntEl.textContent = `${pks.length} / ${maxC} Saved`;
+    if (listEl) {
+      listEl.innerHTML = pks.length ? pks.map(pk => {
+        const cid = safeJsArg(pk.id);
+        const nm = safeJsArg(pk.name || "Passkey");
+        return `<div class="pk-item">
+          <div class="pk-item-meta">
+            <b>🔑 ${escHtml(pk.name || "Passkey Device")}</b>
+            <span>${escHtml(pk.device || "Mobile")} • Added ${escHtml(pk.created_at || "—")}${pk.last_used_ist ? ` • Used ${escHtml(pk.last_used_ist)}` : ""}</span>
+          </div>
+          <button type="button" class="ib" style="padding:3px 7px;font-size:.66rem;border-color:rgba(255,56,100,.5);color:#fda4af" onclick="removeMyPasskey('${cid}','${nm}')">Remove</button>
+        </div>`;
+      }).join("") : `<div style="font-size:.7rem;color:var(--muted)">No Fingerprint / Passkey registered yet.</div>`;
+    }
+    if (addWrap) addWrap.style.display = (platOk && pks.length < maxC) ? "flex" : "none";
+    if (hintEl) {
+      if (!platOk) hintEl.textContent = "This browser/device does not report built-in Fingerprint or Face ID support (in-app browsers may restrict it). Use Chrome or Safari on HTTPS.";
+      else if (pks.length >= maxC) hintEl.textContent = `Maximum ${maxC} devices registered. Remove an old device to add a new one.`;
+      else hintEl.textContent = "Biometrics stay securely on your device — only a public key is stored. Works even after logging out.";
+    }
+  } catch (e) {
+    listEl.innerHTML = `<div style="font-size:.7rem;color:var(--red)">Network error loading Passkeys.</div>`;
+  }
+}
+async function registerMyPasskey() {
+  if (!window.PublicKeyCredential || !navigator.credentials?.create) {
+    toastMsg("Passkey / Fingerprint is not supported in this browser.");
+    return;
+  }
+  const btn = document.getElementById("btnAddPk");
+  const nameIn = document.getElementById("pkDevNameIn");
+  const devName = (nameIn?.value || "").trim();
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Waiting..."; }
+  try {
+    const { r: r1, j: j1 } = await apiFetch("/api/portal", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "passkey_reg_options" })
+    });
+    if (!r1.ok || !j1.ok) { toastMsg(j1.error || "Could not start Passkey setup."); return; }
+    const pkOpt = j1.publicKey;
+    pkOpt.challenge = _b64uToAb(pkOpt.challenge);
+    pkOpt.user.id = _b64uToAb(pkOpt.user.id);
+    if (Array.isArray(pkOpt.excludeCredentials)) {
+      pkOpt.excludeCredentials = pkOpt.excludeCredentials.map(c => ({ ...c, id: _b64uToAb(c.id) }));
+    }
+    const cred = await navigator.credentials.create({ publicKey: pkOpt });
+    if (!cred) { toastMsg("Passkey setup cancelled."); return; }
+    const payload = {
+      action: "passkey_reg_verify",
+      challenge_token: j1.challenge_token,
+      device_name: devName,
+      credential: {
+        id: cred.id,
+        rawId: _abToB64u(cred.rawId),
+        type: cred.type,
+        response: {
+          attestationObject: _abToB64u(cred.response.attestationObject),
+          clientDataJSON: _abToB64u(cred.response.clientDataJSON)
+        }
+      }
+    };
+    const { r: r2, j: j2 } = await apiFetch("/api/portal", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (r2.ok && j2.ok) {
+      mfHaptic([16, 40, 20]);
+      if (nameIn) nameIn.value = "";
+      toastMsg(j2.message || "✅ Fingerprint / Passkey enabled!");
+      await loadMyPasskeysUI();
+    } else {
+      toastMsg(j2.error || "Passkey verification failed.");
+    }
+  } catch (err) {
+    const m = err?.name === "NotAllowedError" ? "Passkey prompt cancelled or timed out." : (err?.name === "InvalidStateError" ? "This device already has a Passkey registered." : (err?.message || "Passkey setup failed."));
+    toastMsg(m, 4500);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "➕ Enable Fingerprint"; }
+  }
+}
+async function removeMyPasskey(credId, label) {
+  if (!confirm(`Remove Passkey "${label}" from your account?`)) return;
+  const { r, j } = await apiFetch("/api/portal", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "delete_my_passkey", credential_id: credId })
+  });
+  if (r.ok && j.ok) {
+    mfHaptic(12);
+    toastMsg("Passkey removed.");
+    loadMyPasskeysUI();
+  } else toastMsg(j.error || "Could not remove Passkey.");
+}
+async function doPasskeyLogin() {
+  if (!window.PublicKeyCredential || !navigator.credentials?.get) {
+    loginErr.style.color = "var(--red)";
+    loginErr.textContent = "Fingerprint / Passkey login is not supported in this browser.";
+    return;
+  }
+  const uname = (lUser?.value || getRememberedUser() || "").trim();
+  if (!uname) {
+    loginErr.style.color = "var(--red)";
+    loginErr.textContent = "Enter your username first, then tap Sign in with Fingerprint.";
+    lUser?.focus();
+    return;
+  }
+  const btn = document.getElementById("btnPasskeyLogin");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Checking..."; }
+  loginErr.style.color = "var(--muted)";
+  loginErr.textContent = isGpsRequiredMode() ? "📍 Checking GPS Location permission..." : "Preparing Fingerprint / Passkey prompt...";
+  try {
+    let geo = {};
+    const geoRaw = await captureGeoCoords(true, 7500, true);
+    if (isGpsRequiredMode() && !hasValidGpsCoords(geoRaw)) {
+      const m = gpsErrorTextBn(geoRaw._geoErr);
+      updateLoginGpsBanner("err", m);
+      loginErr.style.color = "var(--red)";
+      loginErr.textContent = m;
+      return;
+    }
+    if (hasValidGpsCoords(geoRaw)) { geo = geoRaw; updateLoginGpsBanner("ok"); }
+
+    const r1 = await fetch("/api/portal", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "passkey_auth_options", username: uname })
+    });
+    const j1 = await r1.json().catch(() => ({}));
+    if (!r1.ok || !j1.ok) {
+      loginErr.style.color = "var(--red)";
+      loginErr.textContent = j1.error || "Could not start Passkey login.";
+      return;
+    }
+    const pkOpt = j1.publicKey;
+    pkOpt.challenge = _b64uToAb(pkOpt.challenge);
+    if (Array.isArray(pkOpt.allowCredentials)) {
+      pkOpt.allowCredentials = pkOpt.allowCredentials.map(c => ({ ...c, id: _b64uToAb(c.id) }));
+    }
+    loginErr.textContent = "👆 Touch your Fingerprint sensor or confirm Face ID...";
+    const cred = await navigator.credentials.get({ publicKey: pkOpt });
+    if (!cred) { loginErr.style.color = "var(--red)"; loginErr.textContent = "Fingerprint login cancelled."; return; }
+    loginErr.textContent = "Verifying Passkey...";
+    const r2 = await fetch("/api/portal", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "passkey_auth_verify",
+        challenge_token: j1.challenge_token,
+        ...geo,
+        credential: {
+          id: cred.id,
+          rawId: _abToB64u(cred.rawId),
+          type: cred.type,
+          response: {
+            authenticatorData: _abToB64u(cred.response.authenticatorData),
+            clientDataJSON: _abToB64u(cred.response.clientDataJSON),
+            signature: _abToB64u(cred.response.signature),
+            userHandle: cred.response.userHandle ? _abToB64u(cred.response.userHandle) : ""
+          }
+        }
+      })
+    });
+    const j2 = await r2.json().catch(() => ({}));
+    if (r2.ok && j2.ok) {
+      mfHaptic([16, 40, 20]);
+      setRememberedUser(j2.username);
+      sess = { token: j2.session_token, role: j2.role, username: j2.username, expiry: j2.expiry || "", market_access: j2.market_access || "BOTH", permissions: j2.permissions || null };
+      curMarket = ""; actTypeTab = "ALL"; selectedOcSym = ""; lastDataVer = ""; admFormHydrated = false;
+      sessionStorage.removeItem("mf_mkt20"); clearSavedNavState(true);
+      sessionStorage.setItem("mf_sess16", JSON.stringify(sess));
+      lPass.value = ""; lPin.value = ""; loginErr.textContent = "";
+      afterLoginFlow();
+    } else {
+      loginErr.style.color = "var(--red)";
+      loginErr.textContent = j2.error || "Passkey login failed.";
+      if (j2.gps_required) { cachedClientGeo = { data: null, ts: 0 }; updateLoginGpsBanner("err", j2.error); }
+    }
+  } catch (err) {
+    loginErr.style.color = "var(--red)";
+    loginErr.textContent = err?.name === "NotAllowedError" ? "Fingerprint prompt cancelled or timed out. Try again or use password." : (err?.message || "Passkey login failed.");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "👆 Sign in with Fingerprint / Passkey"; }
+  }
+}
+function syncForgotOtpUI() {
+  const botBox = document.getElementById("fpTgOtpBox");
+  const botLink = document.getElementById("fpTgBotLink");
+  const missEl = document.getElementById("fpTgMissingMsg");
+  const botName = pubPlans?.tg_bot_username || "";
+  if (botName) {
+    if (botBox) botBox.style.display = "block";
+    if (botLink) botLink.href = `https://t.me/${encodeURIComponent(botName)}?start=reset`;
+    if (missEl) missEl.style.display = "none";
+  } else {
+    if (botBox) botBox.style.display = "none";
+    if (missEl) missEl.style.display = "block";
+  }
+}
+async function submitForgotPw() {
+  const uname = (document.getElementById("fpUser")?.value || "").trim();
+  const phone = (document.getElementById("fpPhone")?.value || "").replace(/\D/g, "");
+  const otp = (document.getElementById("fpOtp")?.value || "").replace(/\D/g, "");
+  const np = document.getElementById("fpNew")?.value || "";
+  const cf = document.getElementById("fpCnf")?.value || "";
+  const revokePk = document.getElementById("fpRevokePk")?.checked !== false;
+  if (uname.length < 3 || phone.length < 10 || otp.length !== 6) {
+    loginErr.style.color = "var(--red)";
+    loginErr.textContent = "Enter your username, registered 10-digit mobile, and 6-digit Telegram Reset OTP.";
+    return;
+  }
+  if (np.length < 4) { loginErr.style.color = "var(--red)"; loginErr.textContent = "New password must be at least 4 characters."; return; }
+  if (np !== cf) { loginErr.style.color = "var(--red)"; loginErr.textContent = "New passwords do not match."; return; }
+  const btn = document.getElementById("btnSubmitFp");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Resetting..."; }
+  loginErr.style.color = "var(--muted)"; loginErr.textContent = "Verifying OTP & resetting password...";
+  try {
+    const r = await fetch("/api/portal", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "forgot_password_reset", username: uname, phone, tg_otp: otp, new_password: np, revoke_passkeys: revokePk })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) {
+      mfHaptic([16, 40, 20]);
+      setRememberedUser(uname);
+      if (window.fpOtp) fpOtp.value = "";
+      if (window.fpNew) fpNew.value = "";
+      if (window.fpCnf) fpCnf.value = "";
+      setLoginMode("user");
+      if (window.lUser) lUser.value = uname;
+      loginErr.style.color = "#00ff9d";
+      loginErr.textContent = j.message || "Password reset! Log in with your new password.";
+      toastMsg("✅ Password reset successfully!");
+    } else {
+      loginErr.style.color = "var(--red)";
+      loginErr.textContent = j.error || "Password reset failed.";
+    }
+  } catch (e) {
+    loginErr.style.color = "var(--red)";
+    loginErr.textContent = "Network error while resetting password.";
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "🔑 Reset Password"; }
+  }
+}
+
 function setLoginMode(m) {
-  loginMode = m; ltUser.classList.toggle("on",m==="user"); ltSignup.classList.toggle("on",m==="signup"); ltAdmin.classList.toggle("on",m==="admin");
-  loginCard.classList.toggle("wide",m==="signup");
-  userLoginForm.style.display=m==="user"?"grid":"none"; signupForm.style.display=m==="signup"?"block":"none"; adminLoginForm.style.display=m==="admin"?"grid":"none";
-  loginErr.textContent=""; if (m==="signup") loadPublicPlans();
+  loginMode = m;
+  ltUser.classList.toggle("on", m==="user" || m==="forgot");
+  ltSignup.classList.toggle("on", m==="signup");
+  ltAdmin.classList.toggle("on", m==="admin");
+  loginCard.classList.toggle("wide", m==="signup");
+  userLoginForm.style.display = m==="user" ? "grid" : "none";
+  const fpF = document.getElementById("forgotPwForm");
+  if (fpF) fpF.style.display = m==="forgot" ? "grid" : "none";
+  signupForm.style.display = m==="signup" ? "block" : "none";
+  adminLoginForm.style.display = m==="admin" ? "grid" : "none";
+  loginErr.textContent = "";
+  if (m === "signup") loadPublicPlans();
+  if (m === "forgot") {
+    if (window.fpUser && !fpUser.value.trim()) fpUser.value = (window.lUser?.value || getRememberedUser() || "").trim();
+    if (!pubPlans) loadPublicPlans().then(syncForgotOtpUI);
+    else syncForgotOtpUI();
+  }
+  if (m === "user") syncLoginRememberedUI();
 }
 function setSuType(t) {
   suType = t; appliedCpn = null; if (window.suCouponIn) suCouponIn.value = ""; if (window.suCouponMsg) suCouponMsg.textContent = "";
@@ -8534,6 +8940,7 @@ async function loadPublicPlans() {
       loginStatsStrip.innerHTML = `<span>🏆 <b>Last ${vs.days}D Verified:</b></span><span><b>${vs.win_rate}%</b> Win Rate (${vs.tp_hits}W/${vs.sl_hits}L)</span><span>•</span><span><b>${vs.net_r >= 0 ? "+" : ""}${vs.net_r}R</b> Net</span><span>•</span><span>${vs.stocks_tracked} NSE F&amp;O + MCX</span>`;
     } else if (window.loginStatsStrip) loginStatsStrip.style.display = "none";
     renderPublicSignupUI();
+    syncForgotOtpUI();
     updateLoginGpsBanner();
   } catch (e) {}
 }
@@ -8662,6 +9069,8 @@ async function doLogin() {
     const r = await fetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(p) });
     const j = await r.json();
     if (r.ok && j.ok) {
+      if (j.role !== "admin") setRememberedUser(j.username);
+      mfHaptic([14, 30, 14]);
       sess = { token:j.session_token, role:j.role, username:j.username, expiry:j.expiry||"", market_access:j.market_access||"BOTH", permissions:j.permissions||null };
       curMarket=""; actTypeTab="ALL"; selectedOcSym=""; lastDataVer=""; admFormHydrated=false; sessionStorage.removeItem("mf_mkt20"); clearSavedNavState(true); sessionStorage.setItem("mf_sess16", JSON.stringify(sess));
       lPass.value=""; lPin.value=""; loginErr.textContent=""; afterLoginFlow();
@@ -8674,7 +9083,7 @@ async function logout(msg="", notify=true) {
   sessionStorage.removeItem("mf_sess16"); sessionStorage.removeItem("mf_mkt20"); actTypeTab="ALL"; selectedOcSym=""; if (typeof resetAllTabHistory === "function") resetAllTabHistory(); clearSavedNavState(true); closeSideNav();
   sideHoverZone.style.display="none"; sideEdgeHint.style.display="none"; mobNav.style.display="none";
   document.getElementById("gpsLockOverlay")?.classList.remove("open");
-  appWrap.style.display="none"; syncAmbientEdgeGlow(); marketHub.style.display="none"; loginScreen.style.display="flex"; updateLoginGpsBanner();
+  loadDataBusy=false; appWrap.style.display="none"; syncAmbientEdgeGlow(); marketHub.style.display="none"; loginScreen.style.display="flex"; setLoginMode("user"); syncLoginRememberedUI(); updateLoginGpsBanner();
   if (msg) { loginErr.style.color="var(--red)"; loginErr.textContent=msg; }
   if (notify && pt && (pr==="user" || pr==="manager")) fetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json",Authorization:`Bearer ${pt}`}, body:JSON.stringify({action:"logout_user"}) }).catch(()=>{});
 }
@@ -9008,7 +9417,7 @@ function populateAdminConfigForm(force = false) {
   adminPlans = Array.isArray(C.plans)?C.plans.map(p=>({...p})):[]; renderPlansEditor();
   adminCoupons = Array.isArray(C.coupons)?C.coupons.map(c=>({...c})):[]; renderCouponsEditor();
   adminStrats = C.strategies ? JSON.parse(JSON.stringify(C.strategies)) : {}; renderStratManager();
-  aMlEn.checked=C.ai_ml_enabled!==false; aMlMode.value=C.ai_ml_mode||"SHADOW"; aMinProb.value=C.ai_min_win_prob??55; aPmEn.checked=C.ai_postmortem_enabled!==false; aPmLang.value=C.ai_postmortem_lang||"BN"; pmLangRun.value=C.ai_postmortem_lang||"BN";
+  aMlEn.checked=C.ai_ml_enabled!==false; aMlMode.value=C.ai_ml_mode||"SHADOW"; aMinProb.value=C.ai_min_win_prob??55; aPmEn.checked=C.ai_postmortem_enabled!==false; aPmLang.value="EN"; pmLangRun.value="EN";
   syncAiControlPreview(); renderTgAdminStatus(); renderUnmappedAlert(); renderAiBrainPanel();
 }
 function renderStratManager() {
@@ -9083,6 +9492,9 @@ function addCouponRow() { adminCoupons.push({ id:`cpn_${Date.now().toString(36)}
 // --- DATA SYNC & QUOTES ---
 async function loadData(manual = false) {
   if (!sess?.token) return;
+  if (navigator.onLine === false) { if (manual) toastMsg("You are offline — check your internet connection."); return; }
+  if (loadDataBusy) return;
+  loadDataBusy = true;
   if (!P && window.shimmerWrap) shimmerWrap.style.display = "grid";
   try {
     const { r, j } = await apiFetch(`/api/portal?action=data${manual ? "&force=1" : ""}&t=${Date.now()}`);
@@ -9124,10 +9536,12 @@ async function loadData(manual = false) {
       if (_curPaneId === "active" || _curPaneId === "apex" || _curPaneId === "swing") loadTabHistory(_curPaneId, null, manual);
       if (manual) { await pollLiveOi(true); toastMsg("Synced!"); }
     }
-  } catch (e) {}
+  } catch (e) {} finally {
+    loadDataBusy = false;
+  }
 }
 async function pollLiveOi(force = false) {
-  if (fastOiBusy || !sess?.token || !P || !curMarket) return;
+  if (fastOiBusy || !sess?.token || !P || !curMarket || navigator.onLine === false) return;
   if (!force && (document.hidden || !isMarketOpenNow(curMarket))) return;
   fastOiBusy = true;
   try {
@@ -9160,7 +9574,7 @@ function getMcxList() { const rn = Array.isArray(P?.mcx_ticker_symbols)&&P.mcx_t
 function getWL() { return curMarket==="MCX" ? getMcxList() : IDX; }
 
 async function pollQ() {
-  if (!sess?.token || !curMarket || document.hidden) return;
+  if (!sess?.token || !curMarket || document.hidden || navigator.onLine === false) return;
   const syms = new Set(curMarket==="MCX"?Array.from(ALLOWED_MCX):IDX.map(w=>w.sym));
   myWatchlist.forEach(s => syms.add(s));
   myPriceAlerts.filter(a => !a.fired).forEach(a => syms.add(a.sym));
@@ -11097,7 +11511,7 @@ async function saveGlobalConfig() {
     notice_enabled:gNotEn.checked, notice_type:gNotType.value, notice_text:gNotTxt.value.trim(),
     strategies:adminStrats, signup_enabled:gSignupEn.checked, upi_id:gUpiId.value.trim(), upi_payee_name:gUpiName.value.trim(), support_contact:gSupCon.value.trim(), plans:adminPlans,
     trial_enabled:gTrialEn.checked, trial_require_tg_otp:gTrialOtp.checked, trial_mode:gTrialMode.value, trial_days:Math.min(30,Math.max(1,+gTrialDays.value||3)), trial_market_access:gTrialMkt.value, coupons:adminCoupons,
-    ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:aPmLang.value
+    ai_ml_enabled:aMlEn.checked, ai_ml_mode:aMlMode.value, ai_min_win_prob:+aMinProb.value||55, ai_postmortem_enabled:aPmEn.checked, ai_postmortem_lang:"EN"
   };
   toastMsg("Saving v24.19 config...");
   const { r, j } = await apiFetch("/api/portal", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"save_config", config }) });
@@ -11147,18 +11561,19 @@ async function loadUsers() {
     const geoCell = renderGeoCell(u.address, u.pincode, u.last_loc, u.last_lat, u.last_lng, u.last_geo_src, u.last_maps_url, u.last_geo_acc);
     return `<tr>
       <td><b>${escHtml(u.username)}</b>${u.is_trial?` <span class="tag ga" style="font-size:.58rem">TRIAL</span>`:""}${u.full_name?`<div class="ts-col">${escHtml(u.full_name)}</div>`:""}${ph?`<div class="ts-col">📱 ${escHtml(ph)}</div>`:""}</td>
-      <td><span class="tag ${!u.active?"slx":u.expired?"run":"buy"}">${!u.active?"Blocked":u.expired?"Expired":"Active"}</span></td>
+      <td><span class="tag ${!u.active?"slx":u.expired?"run":"buy"}">${!u.active?"Blocked":u.expired?"Expired":"Active"}</span>${Number(u.passkey_count||0)>0 ? `<div><span class="pk-badge" title="${u.passkey_count} Passkey device(s) enabled">👆 ${u.passkey_count}</span></div>` : ""}</td>
       <td>${onlHtml}</td><td>${geoCell}</td><td>${durHtml}</td>
       <td><select class="srch" onchange="updUser('${un}',{market_access:this.value})"><option value="BOTH" ${ma==="BOTH"?"selected":""}>Both</option><option value="NSE" ${ma==="NSE"?"selected":""}>NSE</option><option value="MCX" ${ma==="MCX"?"selected":""}>MCX</option></select></td>
       <td><input type="date" class="srch" value="${u.expiry||""}" onchange="updUser('${un}',{expiry:this.value})"/></td>
       <td>${escHtml(u.note||"—")}</td>
-      <td class="row">${waBtn}<button class="ib" style="color:#a7f3d0" onclick="editUserProfile('${un}')" title="Edit Name, Address &amp; PIN">✏️</button><button class="ib" style="color:#7dd3fc" onclick="resetUserPw('${un}')" title="Reset Password">🔑</button><button class="ib" style="color:#fde68a" onclick="resetUserSess('${un}')" title="Reset Session">🔓</button><button class="ib" onclick="updUser('${un}',{active:${!u.active}})">${u.active?"Blk":"Unb"}</button>${hasPerm("delete_users") ? `<button class="ib" style="color:#fda4af" onclick="delUser('${un}')">Del</button>` : ""}</td>
+      <td class="row">${waBtn}<button class="ib" style="color:#a7f3d0" onclick="editUserProfile('${un}')" title="Edit Name, Address &amp; PIN">✏️</button><button class="ib" style="color:#7dd3fc" onclick="resetUserPw('${un}')" title="Reset Password">🔑</button><button class="ib" style="color:#fde68a" onclick="resetUserSess('${un}')" title="Reset Session">🔓</button>${Number(u.passkey_count||0)>0 ? `<button class="ib" style="color:#6ee7b7" onclick="resetUserPasskeys('${un}')" title="Clear ${u.passkey_count} saved Passkey(s)">👆✕</button>` : ""}<button class="ib" onclick="updUser('${un}',{active:${!u.active}})">${u.active?"Blk":"Unb"}</button>${hasPerm("delete_users") ? `<button class="ib" style="color:#fda4af" onclick="delUser('${un}')">Del</button>` : ""}</td>
     </tr>`;
   }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px">No users yet.</td></tr>`;
   renderRevenueDashboard();
 }
 async function resetUserPw(u) { const np = prompt(`Set new password for ${u} (min 4 chars):`); if (!np) return; if (np.trim().length < 4) { toastMsg("Min 4 chars required."); return; } await updUser(u, { new_password: np.trim() }); toastMsg(`Password updated for ${u}!`); }
 async function resetUserSess(u) { const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"reset_user_session", username:u }) }); if (r.ok&&j.ok) { toastMsg("Session reset!"); loadUsers(); } }
+async function resetUserPasskeys(u) { if (!confirm(`Clear all saved Fingerprint / Passkey devices for ${u}? They will need to log in with password again.`)) return; const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"reset_user_passkeys", username:u }) }); if (r.ok&&j.ok) { toastMsg(`Cleared ${j.cleared ?? 0} passkey(s) for ${u}.`); loadUsers(); } else toastMsg(j.error || "Failed to clear passkeys."); }
 async function addUser() {
   const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"add_user", username:nuName.value.trim(), full_name:window.nuFullName?.value.trim()||"", address:window.nuAddr?.value.trim()||"", pincode:window.nuPin?.value.trim()||"", password:nuPass.value.trim(), phone:nuPhone.value.trim(), market_access:nuMkt.value, expiry:nuExp.value, note:nuNote.value.trim() }) });
   if (r.ok&&j.ok) { nuName.value=nuPass.value=nuPhone.value=nuExp.value=nuNote.value=""; if (window.nuFullName) nuFullName.value=""; if (window.nuAddr) nuAddr.value=""; if (window.nuPin) nuPin.value=""; toastMsg("User added!"); loadUsers(); } else toastMsg(j.error);
@@ -11210,7 +11625,7 @@ async function loadManagersList() {
     const locTxt = m.last_loc ? `<div class="ts-col">📍 ${escHtml(m.last_loc)}</div>` : "";
     return `<tr>
       <td><b>👮 ${escHtml(m.username)}</b>${m.full_name ? `<div class="ts-col">${escHtml(m.full_name)}</div>` : ""}${m.phone ? `<div class="ts-col">📱 ${escHtml(m.phone)}</div>` : ""}</td>
-      <td><span class="tag ${!m.active ? "slx" : m.expired ? "run" : "buy"}">${!m.active ? "Blocked" : m.expired ? "Expired" : "Active"}</span></td>
+      <td><span class="tag ${!m.active ? "slx" : m.expired ? "run" : "buy"}">${!m.active ? "Blocked" : m.expired ? "Expired" : "Active"}</span>${Number(m.passkey_count||0)>0 ? `<div><span class="pk-badge" title="${m.passkey_count} Passkey device(s) enabled">👆 ${m.passkey_count}</span></div>` : ""}</td>
       <td>${onlHtml}${locTxt}</td>
       <td><div class="mgr-perm-tags">${permTags}</div></td>
       <td><input type="date" class="srch" value="${m.expiry || ""}" onchange="updManager('${un}',{expiry:this.value})"/></td>
@@ -11219,12 +11634,14 @@ async function loadManagersList() {
         <button class="btn btn-b" style="padding:4px 8px;font-size:.69rem" onclick="openMgrPermModal('${un}')">🔧 Perms</button>
         <button class="ib" style="color:#7dd3fc" onclick="resetMgrPw('${un}')" title="Reset Password">🔑</button>
         <button class="ib" style="color:#fde68a" onclick="resetMgrSess('${un}')" title="Reset Session">🔓</button>
+        ${Number(m.passkey_count||0)>0 ? `<button class="ib" style="color:#6ee7b7" onclick="resetMgrPasskeys('${un}')" title="Clear ${m.passkey_count} saved Passkey(s)">👆✕</button>` : ""}
         <button class="ib" onclick="updManager('${un}',{active:${!m.active}})">${m.active ? "Blk" : "Unb"}</button>
         <button class="ib" style="color:#fda4af" onclick="delManager('${un}')">Del</button>
       </td>
     </tr>`;
   }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px">No Manager accounts created yet. Create one above and pick their exact permissions.</td></tr>`;
 }
+async function resetMgrPasskeys(u) { if (!confirm(`Clear all saved Fingerprint / Passkey devices for Manager ${u}?`)) return; const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"reset_manager_passkeys", username:u }) }); if (r.ok&&j.ok) { toastMsg(`Cleared ${j.cleared ?? 0} passkey(s) for ${u}.`); loadManagersList(); } else toastMsg(j.error || "Failed to clear passkeys."); }
 async function addManager() {
   if (!isMasterAdmin()) return;
   const uname = (nmUser.value || "").trim(), pw = (nmPass.value || "").trim();
@@ -11378,7 +11795,7 @@ async function loadScanStatus(retLatest = false) {
 
 async function clearTvSignals() { await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"clear_tv_signals" }) }); if (P) P.tv_signals=[]; renderActive(); }
 async function sendTg(tf) { const s=(tf==="Active"?getUnifiedActiveSignals():getMarketSwingSignals()).filter(x=>!isStealthHiddenRow(x)); const { j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"send_telegram", timeframe:`${curMarket} ${tf}`, signals:s }) }); toastMsg(j.ok?`Sent ${j.count}!`:j.error); }
-async function runSlPostMortem() { btnRunPm.disabled=true; btnRunPm.textContent="⏳ Analyzing..."; const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"ai_postmortem", market_scope:pmMarket.value, lookback_days:+pmDays.value, lang:pmLangRun.value }) }); btnRunPm.disabled=!aPmEn.checked; btnRunPm.textContent="🧠 Run SL Post-Mortem"; if (r.ok&&j.ok) renderSavedPostMortem(j); else toastMsg(j.error||"Failed"); }
+async function runSlPostMortem() { btnRunPm.disabled=true; btnRunPm.textContent="⏳ Analyzing..."; const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"ai_postmortem", market_scope:pmMarket.value, lookback_days:+pmDays.value, lang:"EN" }) }); btnRunPm.disabled=!aPmEn.checked; btnRunPm.textContent="🧠 Run SL Post-Mortem"; if (r.ok&&j.ok) renderSavedPostMortem(j); else toastMsg(j.error||"Failed"); }
 function renderSavedPostMortem(pm) { lastPmRaw=pm.report; pmOutWrap.style.display="block"; btnTgPm.style.display=btnCopyPm.style.display="inline-flex"; pmMeta.textContent=`Scope: ${pm.market_scope} • Engine: ${pm.engine} • ${pm.generated_at_ist}`; pmReportBox.innerHTML=renderMarkdownLite(lastPmRaw); }
 function copyPmReport() { navigator.clipboard?.writeText(lastPmRaw).then(()=>toastMsg("Copied!")); }
 async function sendPmTelegram() { await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"send_postmortem_telegram", report:lastPmRaw }) }); toastMsg("Sent to Private Admin TG!"); }
@@ -11547,7 +11964,22 @@ function renderJ() {
   if (donut) donut.destroy(); donut=new Chart(document.getElementById("donut"),{type:"doughnut",data:{labels:["TP","SL","Open"],datasets:[{data:[tp,sl,Math.max(0,rows.length-tp-sl)||((tp+sl===0)?1:0)],backgroundColor:["#00ff9d","#ff3864","#f59e0b"],borderWidth:0}]},options:{cutout:"65%",plugins:{legend:{display:false}}}});
 }
 async function clrJ() { if (!confirm("Clear entire trade journal?")) return; await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"clear_journal" }) }); J=[]; renderJ(); toastMsg("Journal cleared."); }
-function dlCsv(fn, rows) { if (!rows.length) return; const c=Object.keys(rows[0]), csv=[c.join(","),...rows.map(r=>c.map(k=>`"${String(r[k]??"").replace(/"/g,'""')}"`).join(","))].join("\n"), a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download=fn; a.click(); }
+function _csvSafeCell(v) {
+  let s = String(v ?? "");
+  if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d+(\.\d+)?$/.test(s.trim())) s = "'" + s;
+  return `"${s.replace(/"/g, '""')}"`;
+}
+function dlCsv(fn, rows) {
+  if (!rows || !rows.length) { toastMsg("No rows to export."); return; }
+  const c = Object.keys(rows[0]);
+  const csv = [c.join(","), ...rows.map(r => c.map(k => _csvSafeCell(r[k])).join(","))].join("\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = fn;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+}
 const expSigs = tf => {
   const isA = tf === "Active";
   const st = isA ? tabHistState.active : tabHistState.swing;
@@ -11589,22 +12021,62 @@ function swTab(n, btn, opts = {}) {
   if (n === "hist") { if (!fromRestore || P) loadSignalHistory(false); setTimeout(() => histRChart?.resize(), 80); }
   if (n === "sector" && curMarket === "NSE") setTimeout(() => { secChart?.resize(); mfTrendChart?.resize(); secRotChart?.resize(); }, 60);
   syncNavUrlHash(n, activeAdmPane);
+  if (!fromRestore) mfHaptic(8);
   bind3DTilt();
 }
 
 if ("serviceWorker" in navigator) {
-  let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r27",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  let swR = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (swR) return;
+    swR = true;
+    const ms = typeof getMarketOpenState === "function" ? getMarketOpenState() : { nseOpen: false, mcxOpen: false };
+    const inActiveSession = Boolean(sess?.token && window.appWrap && appWrap.style.display !== "none" && (ms.nseOpen || ms.mcxOpen));
+    if (inActiveSession) {
+      const bar = document.getElementById("updateBanner"), txt = document.getElementById("updBannerTxt");
+      if (txt) txt.innerHTML = "✨ <b>New update ready!</b> Auto-reload paused during market hours — tap Refresh Now when convenient.";
+      if (bar) bar.style.display = "flex";
+      toastMsg("✨ Portal update ready — tap Refresh Now whenever convenient.", 4500);
+    } else {
+      location.reload();
+    }
+  });
+  navigator.serviceWorker.register("/sw.js?v=24.19r28", { updateViaCache: "none" }).then(reg => reg.update().catch(() => {})).catch(() => {});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
 syncOnlineStatus();
 bind3DTilt();
+syncLoginRememberedUI();
 if (sess?.token) { afterLoginFlow(); } else {
   loadPublicPlans();
   const refParam = new URLSearchParams(location.search).get("ref");
   if (refParam) { setLoginMode("signup"); setSuType("NEW"); if (window.suRef) suRef.value = refParam.trim().toUpperCase(); }
 }
+// Instant refresh when returning to app / tab from background
+let lastVisRefreshMs = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !sess?.token || navigator.onLine === false) return;
+  const now = Date.now();
+  if (now - lastVisRefreshMs < 4000) return;
+  lastVisRefreshMs = now;
+  if (curMarket) {
+    pollQ();
+    if (isMarketOpenNow(curMarket)) pollLiveOi(false);
+    if (!lastAutoSyncMs || (now - lastAutoSyncMs) > 20000) loadData(false);
+  }
+});
+// Global error catcher (throttled English toast, ignores benign aborts/script noise)
+function _handleGlobalErr(rawMsg) {
+  const m = String(rawMsg || "").trim();
+  if (!m || /script error|aborted|abortError|resizeobserver/i.test(m)) return;
+  const now = Date.now();
+  if (now - lastErrToastTs < 8000) return;
+  lastErrToastTs = now;
+  if (typeof toastMsg === "function") toastMsg(`⚠️ App notice: ${m.slice(0, 90)}`, 3600);
+}
+window.addEventListener("error", e => { if (e?.message) _handleGlobalErr(e.message); });
+window.addEventListener("unhandledrejection", e => { const r = e?.reason; _handleGlobalErr(r?.message || r); });
 tickLiveIstClock();
 setInterval(tickLiveIstClock, 1000);
 setInterval(()=>{ if (sess?.token) { updBadges(); updateStaleBadge(); } }, 30000);
@@ -11741,7 +12213,8 @@ updateBackToTop();
         lastExitBackTs = 0;
         if (typeof swTab === "function") swTab("sector");
         armBackGuard();
-        if (typeof toastMsg === "function") toastMsg("⬅️ Dashboard-এ ফিরে আসা হলো", 1500);
+        mfHaptic(10);
+        if (typeof toastMsg === "function") toastMsg("⬅️ Returned to Dashboard", 1500);
         return;
       }
     }
@@ -11751,7 +12224,8 @@ updateBackToTop();
     if (!lastExitBackTs || (now - lastExitBackTs) > 2200) {
       lastExitBackTs = now;
       if (typeof toastMsg === "function") {
-        toastMsg("⬅️ অ্যাপ থেকে বেরোতে ২ সেকেন্ডের মধ্যে আবার Back চাপুন", 2100);
+        mfHaptic(14);
+        toastMsg("⬅️ Press Back again within 2 seconds to exit", 2100);
       }
       if (exitRearmTimer) clearTimeout(exitRearmTimer);
       exitRearmTimer = setTimeout(() => {
