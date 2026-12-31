@@ -79,6 +79,8 @@ MANAGERS_FILE          = "portal_managers.json"
 SENTIMENT_HISTORY_FILE = "sentiment_history.json"
 SECTOR_MAP_DYNAMIC_FILE = "sector_map_dynamic.json"
 SIGNALS_ARCHIVE_FILE    = "signals_archive_30d.json"
+META_MODEL_FILE         = "meta_model.json"
+WALK_FORWARD_FILE       = "walk_forward_last.json"
 
 JOURNAL_COLUMNS = [
     "Signal_ID","Date_IST","Candle_Time_IST","Logged_At_IST","Timeframe","Type","Sector","Symbol","Side",
@@ -510,21 +512,21 @@ DEFAULT_STRATEGIES = {
     "red_bar": {
         "enabled": True, "name": "Red Bar Strategy", "markets": "BOTH",
         "instruments": ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
-        "max_per_symbol": 1, "max_sl_per_symbol": 1, "use_filters": False,
+        "max_per_symbol": 1, "max_sl_per_symbol": 1, "use_filters": True,
         "show_name_to_users": True, "be_rr": 1.0, "ema10_exit_after_be": True,
         "cutoff_ist": "12:30", "retest_bars": 8
     },
     "early_bird": {
         "enabled": True, "name": "Early Bird Strategy", "markets": "BOTH",
         "instruments": ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
-        "max_per_symbol": 1, "max_sl_per_symbol": 1, "use_filters": False,
+        "max_per_symbol": 1, "max_sl_per_symbol": 1, "use_filters": True,
         "show_name_to_users": True, "be_rr": 1.0, "ema10_exit_after_be": True,
         "retest_bars": 8
     },
     "mid_day": {
-        "enabled": True, "name": "Mid-Day Strategy", "markets": "NSE",
-        "instruments": ["STOCK", "INDEX", "FUTURE", "OPTION"],
-        "max_per_symbol": 1, "max_sl_per_symbol": 1, "use_filters": False,
+        "enabled": True, "name": "Mid-Day Strategy", "markets": "BOTH",
+        "instruments": ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
+        "max_per_symbol": 1, "max_sl_per_symbol": 1, "use_filters": True,
         "show_name_to_users": True, "be_rr": 1.0, "ema10_exit_after_be": True,
         "ref_start": "12:45", "ref_end": "13:15", "retest_bars": 8
     }
@@ -685,15 +687,49 @@ def load_portal_config():
     if cfg["apex_min_candle_pct"] >= cfg["apex_max_candle_pct"]:
         cfg["apex_min_candle_pct"], cfg["apex_max_candle_pct"] = 0.15, 1.5
     try:
-        _def_rv = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
-        cfg["apex_min_rvol"] = max(0.0, min(10.0, _def_rv))
+        _def_rv_g = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+        _raw_ap_rv = cfg.get("apex_min_rvol")
+        cfg["apex_min_rvol"] = max(0.0, min(10.0, float(_raw_ap_rv) if _raw_ap_rv not in (None, "") else _def_rv_g))
     except Exception:
-        cfg["apex_min_rvol"] = 1.5
+        cfg["apex_min_rvol"] = 1.2
     try:
-        _def_adx = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
-        cfg["apex_min_adx"] = max(0.0, min(60.0, _def_adx))
+        _def_adx_g = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+        _raw_ap_adx = cfg.get("apex_min_adx")
+        cfg["apex_min_adx"] = max(0.0, min(60.0, float(_raw_ap_adx) if _raw_ap_adx not in (None, "") else _def_adx_g))
     except Exception:
         cfg["apex_min_adx"] = 20.0
+
+    # Institutional accuracy parameters (Phase 1, 2 & 3 — NSE + MCX)
+    cfg.setdefault("breakout_body_ratio_min", 0.55)
+    cfg.setdefault("retest_body_ratio_min", 0.35)
+    cfg.setdefault("require_adx_slope_di", True)
+    cfg.setdefault("apex_max_chase_mult", 1.0)
+    cfg.setdefault("active_max_chase_atr_mult", 1.5)
+    cfg.setdefault("pdh_pdl_min_r", 1.5)
+    cfg.setdefault("atr_retest_band_mult", 0.20)
+    cfg.setdefault("atr_retest_ema_mult", 0.15)
+    cfg.setdefault("max_per_sector_open", 2)
+    cfg.setdefault("oi_level_rejection_confirm", True)
+    cfg.setdefault("swing_require_nifty_regime", True)
+    cfg.setdefault("swing_require_weekly_ema20", True)
+    cfg.setdefault("swing_require_rs", True)
+    cfg.setdefault("swing_strict_eod", True)
+    cfg.setdefault("vix_regime_enabled", True)
+    cfg.setdefault("vix_block_nse_opt_buy_panic", True)
+    # Approximate round-trip slippage + brokerage + STT/CTT/taxes in bps (100 bps = 1%)
+    cfg.setdefault("cost_bps_nse_eq", 8.0)
+    cfg.setdefault("cost_bps_fut", 5.0)
+    cfg.setdefault("cost_bps_opt", 60.0)
+    cfg.setdefault("cost_bps_mcx", 6.0)
+    cfg.setdefault("cost_bps_swing", 25.0)
+    # AI Brain & Meta-Labeling (200+ closed trades -> Logistic / LightGBM)
+    cfg.setdefault("ai_min_bucket_samples", 25)
+    cfg.setdefault("ai_bayes_alpha", 15.0)
+    cfg.setdefault("meta_min_closed_trades", 200)
+    cfg.setdefault("meta_prob_threshold", 0.58)
+    # Walk-Forward Out-of-Sample Backtest settings
+    cfg.setdefault("wf_max_trades", 400)
+    cfg.setdefault("wf_is_ratio", 0.70)
     return cfg
 
 def load_upstox_token():
@@ -1380,17 +1416,285 @@ def calc_rsi(series, period=14):
     rs = up.ewm(alpha=1.0 / period, adjust=False).mean() / dn.ewm(alpha=1.0 / period, adjust=False).mean().replace(0, np.nan)
     return (100.0 - (100.0 / (1.0 + rs))).fillna(50.0)
 
-def calc_adx(df, period=14):
+def calc_adx_di(df, period=14):
+    """Returns (ADX, +DI, -DI) series using Wilder's smoothing."""
+    if df is None or df.empty:
+        empty = pd.Series(dtype=float)
+        return empty, empty, empty
     h, l = df["High"], df["Low"]
     up_move = h.diff()
     dn_move = -l.diff()
     pdm = np.where((up_move > dn_move) & (up_move > 0), up_move, 0.0)
     ndm = np.where((dn_move > up_move) & (dn_move > 0), dn_move, 0.0)
     atr = calc_atr(df, period).replace(0, np.nan)
-    pdi = 100.0 * pd.Series(pdm, index=df.index).ewm(alpha=1.0 / period, adjust=False).mean() / atr
-    ndi = 100.0 * pd.Series(ndm, index=df.index).ewm(alpha=1.0 / period, adjust=False).mean() / atr
+    pdi = (100.0 * pd.Series(pdm, index=df.index).ewm(alpha=1.0 / period, adjust=False).mean() / atr).fillna(0.0)
+    ndi = (100.0 * pd.Series(ndm, index=df.index).ewm(alpha=1.0 / period, adjust=False).mean() / atr).fillna(0.0)
     dx = (100.0 * (pdi - ndi).abs() / (pdi + ndi).replace(0, np.nan)).fillna(0.0)
-    return dx.ewm(alpha=1.0 / period, adjust=False).mean()
+    adx = dx.ewm(alpha=1.0 / period, adjust=False).mean().fillna(0.0)
+    return adx, pdi, ndi
+
+def calc_adx(df, period=14):
+    adx, _, _ = calc_adx_di(df, period=period)
+    return adx
+
+def calc_body_range_ratio(o, h, l, c):
+    rng = float(h) - float(l)
+    if rng <= 1e-9:
+        return 0.0
+    return max(0.0, min(1.0, abs(float(c) - float(o)) / rng))
+
+def check_adx_slope_di(adx_s, pdi_s, ndi_s, idx_pos, side, min_adx=20.0, require_slope_di=True):
+    """Validates ADX >= min_adx, rising ADX (ADX > ADX[t-2]), and directional DI alignment."""
+    if adx_s is None or len(adx_s) == 0 or idx_pos < 0 or idx_pos >= len(adx_s):
+        return False, 0.0, 0.0, 0.0
+    adx_v = float(adx_s.iloc[idx_pos]) if not pd.isna(adx_s.iloc[idx_pos]) else 0.0
+    pdi_v = float(pdi_s.iloc[idx_pos]) if (pdi_s is not None and idx_pos < len(pdi_s) and not pd.isna(pdi_s.iloc[idx_pos])) else 0.0
+    ndi_v = float(ndi_s.iloc[idx_pos]) if (ndi_s is not None and idx_pos < len(ndi_s) and not pd.isna(ndi_s.iloc[idx_pos])) else 0.0
+    adx_prev2 = float(adx_s.iloc[idx_pos - 2]) if (idx_pos >= 2 and not pd.isna(adx_s.iloc[idx_pos - 2])) else adx_v
+    adx_slope = round(adx_v - adx_prev2, 2)
+    is_buy = str(side).upper() == "BUY"
+    di_spread = round((pdi_v - ndi_v) if is_buy else (ndi_v - pdi_v), 2)
+    if float(min_adx or 0.0) > 0 and adx_v < float(min_adx):
+        return False, round(adx_v, 1), adx_slope, di_spread
+    if require_slope_di and idx_pos >= 2:
+        if adx_slope <= 0.0:
+            return False, round(adx_v, 1), adx_slope, di_spread
+        if di_spread <= 0.0:
+            return False, round(adx_v, 1), adx_slope, di_spread
+    return True, round(adx_v, 1), adx_slope, di_spread
+
+def get_prev_session_hl(df, session_date):
+    """Returns (PDH, PDL) from the immediately preceding completed trading session in df."""
+    if df is None or df.empty:
+        return None, None
+    try:
+        prev_df = df[df.index.date < session_date]
+        if prev_df.empty:
+            return None, None
+        prev_date = prev_df.index[-1].date()
+        last_sess = prev_df[prev_df.index.date == prev_date]
+        if last_sess.empty:
+            return None, None
+        pdh = float(last_sess["High"].max())
+        pdl = float(last_sess["Low"].min())
+        if pdh > 0 and pdl > 0 and pdh >= pdl:
+            return round(pdh, 2), round(pdl, 2)
+    except Exception:
+        pass
+    return None, None
+
+def check_pdh_pdl_headroom(side, entry_px, risk, pdh, pdl, min_r=1.5):
+    """
+    Requires at least min_r * risk room before overhead PDH (BUY) or underfoot PDL (SELL).
+    If price has already cleanly broken beyond PDH/PDL into clear air, passes with headroom_r=99.0.
+    """
+    ep = float(entry_px or 0.0)
+    rk = float(risk or 0.0)
+    req_r = float(min_r or 0.0)
+    if ep <= 0 or rk <= 0 or req_r <= 0:
+        return True, 99.0
+    if str(side).upper() == "BUY":
+        if pdh is not None and float(pdh) > ep:
+            room_r = (float(pdh) - ep) / rk
+            return (room_r >= req_r), round(room_r, 2)
+        return True, 99.0
+    else:
+        if pdl is not None and float(pdl) < ep:
+            room_r = (ep - float(pdl)) / rk
+            return (room_r >= req_r), round(room_r, 2)
+        return True, 99.0
+
+def get_corr_bucket(sig):
+    """Groups correlated instruments for correlation capping (works for NSE Sectors & MCX Commodity groups)."""
+    sym = str(sig.get("Symbol") or "").upper()
+    if _is_mcx_row(sig):
+        if "GOLD" in sym:
+            return "MCX:PreciousMetals"
+        if "CRUDE" in sym:
+            return "MCX:CrudeEnergy"
+        if "NATGAS" in sym or "NATURALGAS" in sym:
+            return "MCX:NatGas"
+        return "MCX:Commodity"
+    sec = str(sig.get("Sector") or "").strip()
+    if sec in ("Index", "Major Index", "Index Future"):
+        return f"IDX:{sym}"
+    return sec or STOCK_TO_SECTOR.get(sym, "Others")
+
+def apply_sector_correlation_cap(signals, max_per_bucket=2, locked_ids=None):
+    """
+    Limits open same-side signals per correlated sector / MCX commodity group.
+    Already-locked signals (in locked_ids) are ALWAYS preserved; only new entries beyond cap are skipped,
+    prioritizing highest (Setup_Score, R_Factor).
+    """
+    cap = int(max_per_bucket or 0)
+    if cap <= 0 or not signals:
+        return list(signals or []), 0
+    locked_ids = set(locked_ids or set())
+    locked_list = [s for s in signals if s.get("Signal_ID") in locked_ids]
+    fresh_list = [s for s in signals if s.get("Signal_ID") not in locked_ids]
+    counts = {}
+    for s in locked_list:
+        if str(s.get("Trade_Open") or "Yes").lower() != "no" and str(s.get("Entry_Status") or "").upper() != "EXPIRED":
+            k = (get_corr_bucket(s), str(s.get("Side") or "BUY").upper())
+            counts[k] = counts.get(k, 0) + 1
+    fresh_sorted = sorted(
+        fresh_list,
+        key=lambda x: (float(x.get("Setup_Score") or 0.0), float(x.get("R_Factor") or 0.0), int(x.get("Created_TS") or 0)),
+        reverse=True,
+    )
+    kept_fresh = []
+    dropped = 0
+    for s in fresh_sorted:
+        st_u = str(s.get("Entry_Status") or "").upper()
+        tr_open = str(s.get("Trade_Open") or "Yes").lower() != "no"
+        if not tr_open or st_u in ("SL HIT", "BE EXIT", "TSL EXIT", "EMA10 EXIT", "EOD CLOSED", "EXPIRED"):
+            kept_fresh.append(s)
+            continue
+        bkt = get_corr_bucket(s)
+        if bkt.startswith("IDX:"):
+            kept_fresh.append(s)
+            continue
+        k = (bkt, str(s.get("Side") or "BUY").upper())
+        if counts.get(k, 0) >= cap:
+            dropped += 1
+            continue
+        counts[k] = counts.get(k, 0) + 1
+        kept_fresh.append(s)
+    return locked_list + kept_fresh, dropped
+
+def calc_trade_cost_pts(entry_price, asset_type="STOCK", is_mcx=False, timeframe="5M", cfg=None):
+    """Estimates approximate round-trip brokerage + STT/CTT + taxes + slippage in price points."""
+    ep = float(entry_price or 0.0)
+    if ep <= 0:
+        return 0.0
+    c = cfg or {}
+    at = str(asset_type or "STOCK").upper()
+    tf = str(timeframe or "5M").upper()
+    if at == "OPTION":
+        bps = float(c.get("cost_bps_opt", 60.0) or 60.0)
+        return round(max(0.50, ep * (bps / 10000.0)), 2)
+    if tf == "1D" and (not is_mcx) and at == "STOCK":
+        bps = float(c.get("cost_bps_swing", 25.0) or 25.0)
+        return round(ep * (bps / 10000.0), 2)
+    if is_mcx or at == "COMMODITY":
+        bps = float(c.get("cost_bps_mcx", 6.0) or 6.0)
+        return round(ep * (bps / 10000.0), 2)
+    if at in ("FUTURE", "INDEX"):
+        bps = float(c.get("cost_bps_fut", 5.0) or 5.0)
+        return round(ep * (bps / 10000.0), 2)
+    bps = float(c.get("cost_bps_nse_eq", 8.0) or 8.0)
+    return round(ep * (bps / 10000.0), 2)
+
+def attach_cost_metrics(sig, cfg=None):
+    """Attaches Est_Cost_Pts and Net_PnL_Pts_After_Cost without altering EOD_PnL_Pts."""
+    if not isinstance(sig, dict):
+        return sig
+    ep = float(sig.get("Entry_Price_5EMA") or sig.get("Signal_Price") or sig.get("LTP") or 0.0)
+    is_mcx_f = _is_mcx_row(sig)
+    cost_pts = calc_trade_cost_pts(ep, sig.get("Type", "STOCK"), is_mcx_f, sig.get("Timeframe", "5M"), cfg)
+    sig["Est_Cost_Pts"] = cost_pts
+    raw_pnl = sig.get("EOD_PnL_Pts")
+    if raw_pnl not in ("", None):
+        try:
+            sig["Net_PnL_Pts_After_Cost"] = round(float(raw_pnl) - cost_pts, 2)
+        except Exception:
+            sig["Net_PnL_Pts_After_Cost"] = ""
+    else:
+        sig["Net_PnL_Pts_After_Cost"] = ""
+    return sig
+
+def classify_vix_regime(level, chg_pct=0.0, cfg=None, source="DEFAULT"):
+    """Classifies India VIX into actionable regime adjustments for NSE signals."""
+    lv = float(level or 15.0)
+    cp = float(chg_pct or 0.0)
+    c = cfg or {}
+    enabled = bool(c.get("vix_regime_enabled", True))
+    if not enabled:
+        return {
+            "enabled": False, "level": round(lv, 2), "chg_pct": round(cp, 2), "regime": "NORMAL",
+            "adx_add": 0.0, "rvol_add": 0.0, "chase_mult_scale": 1.0,
+            "block_nse_opt_buy": False, "source": source
+        }
+    if lv >= 24.0 or cp >= 12.0:
+        return {
+            "enabled": True, "level": round(lv, 2), "chg_pct": round(cp, 2), "regime": "HIGH_PANIC",
+            "adx_add": 5.0, "rvol_add": 0.5, "chase_mult_scale": 0.75,
+            "block_nse_opt_buy": bool(c.get("vix_block_nse_opt_buy_panic", True)), "source": source
+        }
+    if lv >= 18.0:
+        return {
+            "enabled": True, "level": round(lv, 2), "chg_pct": round(cp, 2), "regime": "ELEVATED",
+            "adx_add": 2.0, "rvol_add": 0.3, "chase_mult_scale": 0.85,
+            "block_nse_opt_buy": False, "source": source
+        }
+    if lv < 12.0:
+        return {
+            "enabled": True, "level": round(lv, 2), "chg_pct": round(cp, 2), "regime": "LOW",
+            "adx_add": 2.0, "rvol_add": 0.0, "chase_mult_scale": 1.0,
+            "block_nse_opt_buy": False, "source": source
+        }
+    return {
+        "enabled": True, "level": round(lv, 2), "chg_pct": round(cp, 2), "regime": "NORMAL",
+        "adx_add": 0.0, "rvol_add": 0.0, "chase_mult_scale": 1.0,
+        "block_nse_opt_buy": False, "source": source
+    }
+
+def fetch_india_vix_regime(token, cfg, prev_portal=None):
+    """Fetches live INDIA VIX quote via Upstox -> Yahoo fallback -> cached prev_portal."""
+    vix_ikey = MAJOR_INDICES.get("INDIA VIX", {}).get("ikey", "NSE_INDEX|India VIX")
+    if token:
+        try:
+            hdr = {"Accept": "application/json", "Authorization": f"Bearer {token}"}
+            qj, _ = http_get_json(
+                f"https://api.upstox.com/v2/market-quote/quotes?instrument_key={requests.utils.quote(vix_ikey, safe='')}",
+                headers=hdr, timeout=10, retries=2
+            )
+            if qj and isinstance(qj.get("data"), dict):
+                for it in qj["data"].values():
+                    if not isinstance(it, dict):
+                        continue
+                    lp = float(it.get("last_price") or 0.0)
+                    if lp > 0:
+                        nc = it.get("net_change")
+                        oc = float((it.get("ohlc") or {}).get("close") or 0.0)
+                        pc = (lp - float(nc)) if nc is not None else oc
+                        cp = ((lp - pc) / pc) * 100.0 if pc > 0 else 0.0
+                        return classify_vix_regime(lp, cp, cfg, source="UPSTOX")
+        except Exception:
+            pass
+    try:
+        j, _ = http_get_json("https://query1.finance.yahoo.com/v8/finance/chart/%5EINDIAVIX?range=2d&interval=5m", timeout=8, retries=1)
+        m = ((j or {}).get("chart") or {}).get("result", [{}])[0].get("meta", {})
+        lp = float(m.get("regularMarketPrice") or 0.0)
+        if lp > 0:
+            pc = float(m.get("chartPreviousClose") or m.get("previousClose") or lp)
+            cp = ((lp - pc) / pc) * 100.0 if pc > 0 else 0.0
+            return classify_vix_regime(lp, cp, cfg, source="YAHOO")
+    except Exception:
+        pass
+    prev_v = (prev_portal or {}).get("vix_regime")
+    if isinstance(prev_v, dict) and prev_v.get("level"):
+        return classify_vix_regime(prev_v.get("level"), prev_v.get("chg_pct", 0.0), cfg, source="CACHE")
+    return classify_vix_regime(15.0, 0.0, cfg, source="DEFAULT")
+
+def calc_mcx_vol_regime(df_5m, cfg=None):
+    """Independent MCX commodity volatility regime using ATR(14)/Close percentile (decoupled from India VIX)."""
+    if df_5m is None or df_5m.empty or len(df_5m) < 25:
+        return {"regime": "MCX_NORMAL", "pct_rank": 50.0, "adx_add": 0.0, "rvol_add": 0.0, "chase_mult_scale": 1.0}
+    try:
+        atr_pct = (calc_atr(df_5m, 14) / df_5m["Close"].replace(0, np.nan)).dropna() * 100.0
+        if len(atr_pct) < 15:
+            return {"regime": "MCX_NORMAL", "pct_rank": 50.0, "adx_add": 0.0, "rvol_add": 0.0, "chase_mult_scale": 1.0}
+        cur_v = float(atr_pct.iloc[-1])
+        hist = atr_pct.iloc[:-1]
+        pct_rank = float((hist <= cur_v).mean() * 100.0)
+        if pct_rank >= 80.0:
+            return {"regime": "MCX_HIGH", "pct_rank": round(pct_rank, 1), "adx_add": 3.0, "rvol_add": 0.3, "chase_mult_scale": 0.85}
+        if pct_rank <= 25.0:
+            return {"regime": "MCX_LOW", "pct_rank": round(pct_rank, 1), "adx_add": 2.0, "rvol_add": 0.0, "chase_mult_scale": 1.0}
+        return {"regime": "MCX_NORMAL", "pct_rank": round(pct_rank, 1), "adx_add": 0.0, "rvol_add": 0.0, "chase_mult_scale": 1.0}
+    except Exception:
+        return {"regime": "MCX_NORMAL", "pct_rank": 50.0, "adx_add": 0.0, "rvol_add": 0.0, "chase_mult_scale": 1.0}
 
 def calc_supertrend(df, period=10, mult=3.0):
     n = len(df)
@@ -1666,7 +1970,7 @@ def simulate_intraday_trade(df_after, side, entry_price, sl_price, tp1_rr, be_rr
     }
 
 # ==================== PURE 3-STRATEGY ENGINE (5-MINUTE) ====================
-def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid_lvl, strat_cfg, is_mcx, cfg, require_mid_hold=True):
+def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid_lvl, strat_cfg, is_mcx, cfg, require_mid_hold=True, pdh=None, pdl=None, chase_scale=1.0):
     results = []
     max_sigs = int(strat_cfg.get("max_per_symbol", 1))
     max_sl = int(strat_cfg.get("max_sl_per_symbol", 1))
@@ -1677,6 +1981,13 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
     no_entry_hhmm = norm_hhmm(cfg.get("mcx_no_new_entry" if is_mcx else "nse_no_new_entry"), "23:00" if is_mcx else "14:45")
     sq_off_hhmm = norm_hhmm(cfg.get("mcx_square_off" if is_mcx else "nse_square_off"), "23:25" if is_mcx else "15:15")
 
+    body_min = float(cfg.get("breakout_body_ratio_min", 0.55) or 0.55)
+    ret_body_min = float(cfg.get("retest_body_ratio_min", 0.35) or 0.35)
+    band_atr_m = float(cfg.get("atr_retest_band_mult", 0.20) or 0.20)
+    ema_atr_m = float(cfg.get("atr_retest_ema_mult", 0.15) or 0.15)
+    chase_atr_m = float(cfg.get("active_max_chase_atr_mult", 1.5) or 1.5) * float(chase_scale or 1.0)
+    pdh_min_r = float(cfg.get("pdh_pdl_min_r", 1.5) or 1.5)
+
     n = len(today_df)
     i = start_pos
     sl_count = 0
@@ -1684,29 +1995,48 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
         if max_sl > 0 and sl_count >= max_sl:
             break
         row = today_df.iloc[i]
-        o, c = float(row["Open"]), float(row["Close"])
+        o, h, l, c = float(row["Open"]), float(row["High"]), float(row["Low"]), float(row["Close"])
         side = "BUY" if (c > upper_lvl and c > o) else ("SELL" if (c < lower_lvl and c < o) else None)
         if not side:
             i += 1
             continue
+
+        # Phase 1: Clean Breakout Body/Range >= 0.55
+        bo_body_ratio = calc_body_range_ratio(o, h, l, c)
+        if body_min > 0 and bo_body_ratio < body_min:
+            i += 1
+            continue
+
+        # Phase 1: Anti-Chase extension cap (<= active_max_chase_atr_mult * ATR14 beyond band)
+        atr_i = float(row["ATR14"]) if ("ATR14" in row and not pd.isna(row["ATR14"])) else abs(upper_lvl - lower_lvl)
+        if atr_i > 0 and chase_atr_m > 0:
+            ext = (c - upper_lvl) if side == "BUY" else (lower_lvl - c)
+            if ext > chase_atr_m * atr_i:
+                i += 1
+                continue
 
         retest_idx = None
         for j in range(i + 1, min(n, i + 1 + retest_bars)):
             rj = today_df.iloc[j]
             jo, jl, jh, jc = float(rj["Open"]), float(rj["Low"]), float(rj["High"]), float(rj["Close"])
             je5, je10 = float(rj["EMA5"]), float(rj["EMA10"])
+            atr_j = float(rj["ATR14"]) if ("ATR14" in rj and not pd.isna(rj["ATR14"])) else (jc * 0.004)
+            # Phase 2: ATR-scaled retest tolerance (replaces fixed 0.15% / 0.10%)
+            band_tol = max(0.0, band_atr_m * atr_j)
+            ema_tol = max(0.0, ema_atr_m * atr_j)
+            ret_br = calc_body_range_ratio(jo, jh, jl, jc)
             if side == "BUY":
-                touched = (jl <= upper_lvl * 1.0015) or (jl <= je5 * 1.001) or (jl <= je10 * 1.001)
+                touched = (jl <= upper_lvl + band_tol) or (jl <= je5 + ema_tol) or (jl <= je10 + ema_tol)
                 valid_hold = (jc >= mid_lvl) if require_mid_hold else (jc >= lower_lvl)
-                if jc > jo and touched and valid_hold:
+                if jc > jo and touched and valid_hold and ret_br >= ret_body_min:
                     retest_idx = j
                     break
                 if jc < lower_lvl:
                     break
             else:
-                touched = (jh >= lower_lvl * 0.9985) or (jh >= je5 * 0.999) or (jh >= je10 * 0.999)
+                touched = (jh >= lower_lvl - band_tol) or (jh >= je5 - ema_tol) or (jh >= je10 - ema_tol)
                 valid_hold = (jc <= mid_lvl) if require_mid_hold else (jc <= upper_lvl)
-                if jc < jo and touched and valid_hold:
+                if jc < jo and touched and valid_hold and ret_br >= ret_body_min:
                     retest_idx = j
                     break
                 if jc > upper_lvl:
@@ -1721,6 +2051,12 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
         sl_lvl = float(r_bar["Low"]) if side == "BUY" else float(r_bar["High"])
         risk = abs(entry_lvl - sl_lvl)
         if risk <= 0 or (entry_lvl > 0 and risk / entry_lvl > 0.045):
+            i = retest_idx + 1
+            continue
+
+        # Phase 2: PDH / PDL Headroom >= 1.5R (works for NSE & MCX prior session H/L)
+        hr_ok, hr_r = check_pdh_pdl_headroom(side, entry_lvl, risk, pdh, pdl, min_r=pdh_min_r)
+        if not hr_ok:
             i = retest_idx + 1
             continue
 
@@ -1759,6 +2095,9 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
                     "Entry_Price_5EMA": round(entry_lvl, 2),
                     "Entry_Time_IST": fmt_candle_ist(trig_ts),
                     "ADX": round(float(today_df.iloc[trig_idx]["ADX"]), 1),
+                    "Body_Ratio": round(bo_body_ratio, 2),
+                    "PDH_PDL_R": hr_r,
+                    "_df_pos": trig_idx,
                     **sim
                 })
             i = trig_idx + 2
@@ -1798,6 +2137,9 @@ def _scan_breakout_retest_entries(today_df, start_pos, upper_lvl, lower_lvl, mid
                     "Hold_Duration": "",
                     "TP_Hits_Pts": "",
                     "ADX": round(float(r_bar["ADX"]), 1),
+                    "Body_Ratio": round(bo_body_ratio, 2),
+                    "PDH_PDL_R": hr_r,
+                    "_df_pos": retest_idx,
                 })
             i = retest_idx + 1
     return results
@@ -1871,7 +2213,7 @@ def compute_setup_score(adx_v, rvol_val, asset_type, sector, side, top_bull, top
     grade = "A+" if score >= 82 else ("A" if score >= 70 else ("B" if score >= 56 else "C"))
     return score, grade
 
-def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_val, cfg, top_bull, top_bear, bull_pct=50.0, now_dt=None, existing_today_map=None):
+def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_val, cfg, top_bull, top_bear, bull_pct=50.0, now_dt=None, existing_today_map=None, vix_regime=None, oc_bias=None):
     if df_5m.empty or len(df_5m) < 20:
         return []
 
@@ -1879,7 +2221,11 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
     df = df_5m.copy()
     df["EMA5"] = calc_ema(df["Close"], 5)
     df["EMA10"] = calc_ema(df["Close"], 10)
-    df["ADX"] = calc_adx(df, 14)
+    df["ATR14"] = calc_atr(df, 14)
+    adx_s, pdi_s, ndi_s = calc_adx_di(df, 14)
+    df["ADX"] = adx_s
+    df["PDI"] = pdi_s
+    df["NDI"] = ndi_s
 
     today_date = now_dt.date()
     today_df = df[df.index.date == today_date]
@@ -1889,6 +2235,9 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
     if today_df.empty:
         return []
 
+    session_d = today_df.index[0].date()
+    pdh, pdl = get_prev_session_hl(df, session_d)
+
     # Preserve live close price for display while running strategies ONLY on confirmed closed 5M candles
     ltp = round(float(today_df.iloc[-1]["Close"]), 2)
     if today_df.index[-1].date() == today_date:
@@ -1896,9 +2245,38 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
         today_df = today_df[today_df.index + timedelta(minutes=5) <= closed_cutoff]
     if len(today_df) < 4:
         return []
+
+    # Independent Volatility Regime Switch: NSE uses India VIX, MCX uses its own ATR(14)/Close percentile!
+    if is_mcx:
+        vol_reg = calc_mcx_vol_regime(df, cfg)
+        reg_tag = vol_reg["regime"]
+        adx_add = float(vol_reg["adx_add"])
+        rvol_add = float(vol_reg["rvol_add"])
+        chase_scale = float(vol_reg["chase_mult_scale"])
+        block_opt_buy = False
+    else:
+        vr = vix_regime if isinstance(vix_regime, dict) else classify_vix_regime(15.0, 0.0, cfg, source="DEFAULT")
+        reg_tag = f"VIX_{vr.get('regime', 'NORMAL')}"
+        adx_add = float(vr.get("adx_add", 0.0))
+        rvol_add = float(vr.get("rvol_add", 0.0))
+        chase_scale = float(vr.get("chase_mult_scale", 1.0))
+        block_opt_buy = bool(vr.get("block_nse_opt_buy", False))
+
     strats = cfg.get("strategies", DEFAULT_STRATEGIES)
     mkt_tag = "MCX" if is_mcx else "NSE"
     out_signals = []
+
+    def _lookup_mcx_oc_bias():
+        if not isinstance(oc_bias, dict):
+            return "NEUTRAL"
+        sym_u = str(symbol).upper()
+        for k, v in oc_bias.items():
+            if not isinstance(v, dict):
+                continue
+            root = str(k).upper().replace(" (MCX)", "").strip()
+            if root and sym_u.startswith(root):
+                return str(v.get("bias") or "NEUTRAL").upper()
+        return "NEUTRAL"
 
     def strat_allowed(scfg):
         if not scfg.get("enabled", True):
@@ -1913,11 +2291,19 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
         if not scfg.get("use_filters", False):
             return True
         smode = str(cfg.get("sentiment_mode", "ALL")).upper()
-        if smode == "AUTO" and not is_mcx:
-            if bull_pct >= 55.0 and side != "BUY":
-                return False
-            if bull_pct <= 45.0 and side != "SELL":
-                return False
+        if smode == "AUTO":
+            if is_mcx:
+                # Independent MCX Option-Chain bias check (never blocked by NSE bull_pct!)
+                mcx_b = _lookup_mcx_oc_bias()
+                if mcx_b == "BULLISH" and side != "BUY":
+                    return False
+                if mcx_b == "BEARISH" and side != "SELL":
+                    return False
+            else:
+                if bull_pct >= 55.0 and side != "BUY":
+                    return False
+                if bull_pct <= 45.0 and side != "SELL":
+                    return False
         elif smode == "BULLISH" and side != "BUY":
             return False
         elif smode == "BEARISH" and side != "SELL":
@@ -1929,16 +2315,26 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
                 return False
         return True
 
+    require_slope_di = bool(cfg.get("require_adx_slope_di", True))
+
     def emit(strat_key, scfg, hits, note_extra=""):
-        min_adx_req = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
-        min_rv_req  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+        base_adx = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+        base_rv  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+        min_adx_req = (base_adx + adx_add) if base_adx > 0 else 0.0
+        min_rv_req  = (base_rv + rvol_add) if base_rv > 0 else 0.0
         for h in hits:
             cts = h["Candle_TS"]
             sig_id = f"{strat_key.upper()}|{symbol}|{h['Side']}|{cts.strftime('%Y%m%d_%H%M')}"
             prev_rec = (existing_today_map or {}).get(sig_id)
-            adx_v = float(h.get("ADX", 0))
+            df_pos = int(h.get("_df_pos", max(0, len(today_df) - 1)))
+            adx_ok, adx_v, adx_slope, di_spread = check_adx_slope_di(
+                today_df["ADX"], today_df["PDI"], today_df["NDI"],
+                df_pos, h["Side"], min_adx=min_adx_req, require_slope_di=require_slope_di
+            )
             if prev_rec is None:
-                if min_adx_req > 0 and adx_v < min_adx_req:
+                if block_opt_buy and (not is_mcx) and asset_type.upper() == "OPTION" and h["Side"] == "BUY":
+                    continue
+                if not adx_ok:
                     continue
                 if min_rv_req > 0 and rvol_val is not None and rvol_val < min_rv_req:
                     continue
@@ -1954,7 +2350,7 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
             init_sl = float(h.get("Initial_SL") or h.get("SL") or ep)
             risk_pct = abs(ep - init_sl) / ep if ep > 0 else 0.0
             score, grade = compute_setup_score(adx_v, disp_rvol, asset_type, sector, h["Side"], top_bull, top_bear, h["Entry_Status"], risk_pct)
-            out_signals.append({
+            sig_obj = attach_cost_metrics({
                 "Signal_ID": sig_id,
                 "Strategy_Key": strat_key,
                 "Strategy": scfg.get("name", strat_key),
@@ -1997,8 +2393,14 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
                 "Candle_IST": fmt_candle_ist(cts),
                 "Timestamp_IST": fmt_ist_short(cts),
                 "Created_TS": int(cts.timestamp() * 1000),
+                "Body_Ratio": h.get("Body_Ratio", ""),
+                "ADX_Slope": adx_slope,
+                "DI_Spread": di_spread,
+                "PDH_PDL_R": h.get("PDH_PDL_R", ""),
+                "Vol_Regime": reg_tag,
                 "Alert_Note": f"{scfg.get('name')} {note_extra}".strip()
-            })
+            }, cfg)
+            out_signals.append(sig_obj)
 
     rb_cfg = strats.get("red_bar", DEFAULT_STRATEGIES["red_bar"])
     if strat_allowed(rb_cfg):
@@ -2010,7 +2412,7 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
             fib56, fib50, fib44 = red_blk["Low"] + 0.56 * rng, red_blk["Low"] + 0.50 * rng, red_blk["Low"] + 0.44 * rng
             after_pos = int(today_df.index.searchsorted(red_blk["end"]))
             if after_pos < len(today_df):
-                hits = _scan_breakout_retest_entries(today_df, after_pos, fib56, fib44, fib50, rb_cfg, is_mcx, cfg, require_mid_hold=True)
+                hits = _scan_breakout_retest_entries(today_df, after_pos, fib56, fib44, fib50, rb_cfg, is_mcx, cfg, require_mid_hold=True, pdh=pdh, pdl=pdl, chase_scale=chase_scale)
                 emit("red_bar", rb_cfg, hits, f"(30m Red {red_blk['start'].strftime('%H:%M')} Fib {fib44:.1f}/{fib56:.1f})")
 
     eb_cfg = strats.get("early_bird", DEFAULT_STRATEGIES["early_bird"])
@@ -2020,7 +2422,7 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
             eb_row = today_df.iloc[eb_idx]
             eb_hi, eb_lo = float(eb_row["High"]), float(eb_row["Low"])
             if eb_hi > eb_lo:
-                hits = _scan_breakout_retest_entries(today_df, eb_idx + 1, eb_hi, eb_lo, (eb_hi + eb_lo) / 2.0, eb_cfg, is_mcx, cfg, require_mid_hold=False)
+                hits = _scan_breakout_retest_entries(today_df, eb_idx + 1, eb_hi, eb_lo, (eb_hi + eb_lo) / 2.0, eb_cfg, is_mcx, cfg, require_mid_hold=False, pdh=pdh, pdl=pdl, chase_scale=chase_scale)
                 emit("early_bird", eb_cfg, hits, f"(5m Red {today_df.index[eb_idx].strftime('%H:%M')} {eb_lo:.1f}-{eb_hi:.1f})")
 
     md_cfg = strats.get("mid_day", DEFAULT_STRATEGIES["mid_day"])
@@ -2038,7 +2440,7 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
                 fib56, fib50, fib44 = m_lo + 0.56 * rng, m_lo + 0.50 * rng, m_lo + 0.44 * rng
                 after_pos = int(today_df.index.searchsorted(t1))
                 if after_pos < len(today_df):
-                    hits = _scan_breakout_retest_entries(today_df, after_pos, fib56, fib44, fib50, md_cfg, is_mcx, cfg, require_mid_hold=True)
+                    hits = _scan_breakout_retest_entries(today_df, after_pos, fib56, fib44, fib50, md_cfg, is_mcx, cfg, require_mid_hold=True, pdh=pdh, pdl=pdl, chase_scale=chase_scale)
                     emit("mid_day", md_cfg, hits, f"(Mid-Day {rs}-{re_str} Fib {fib44:.1f}/{fib56:.1f})")
 
     return out_signals
@@ -2292,7 +2694,7 @@ def calc_index_proxy_rvol(idx_name, extra_metrics=None, rvol_lookup=None):
     return None
 
 
-def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_flows, avg_vol_20d=None):
+def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_flows, avg_vol_20d=None, vix_regime=None):
     """
     Scans 22 Indices × Top 5 Heavyweights (de-duplicated unique stock list):
       - Skips 09:15-09:20 5M candle; finds first closed Red 5M candle (>= 09:20)
@@ -2308,8 +2710,17 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
     atr_m  = float(cfg.get("apex_atr_mult", 1.2) or 1.2)
     min_pc  = float(cfg.get("apex_min_candle_pct", 0.15) or 0.15)
     max_pc  = float(cfg.get("apex_max_candle_pct", 1.5) or 1.5)
-    min_rv  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
-    min_adx = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+    vr = vix_regime if isinstance(vix_regime, dict) else classify_vix_regime(15.0, 0.0, cfg, source="DEFAULT")
+    _raw_ap_rv = cfg.get("apex_min_rvol")
+    base_rv = float(_raw_ap_rv) if _raw_ap_rv not in (None, "") else float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+    _raw_ap_adx = cfg.get("apex_min_adx")
+    base_adx = float(_raw_ap_adx) if _raw_ap_adx not in (None, "") else float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+    min_rv  = (base_rv + float(vr.get("rvol_add", 0.0))) if base_rv > 0 else 0.0
+    min_adx = (base_adx + float(vr.get("adx_add", 0.0))) if base_adx > 0 else 0.0
+    body_min = float(cfg.get("breakout_body_ratio_min", 0.55) or 0.55)
+    chase_mult = float(cfg.get("apex_max_chase_mult", 1.0) or 1.0) * float(vr.get("chase_mult_scale", 1.0))
+    pdh_min_r = float(cfg.get("pdh_pdl_min_r", 1.5) or 1.5)
+    req_slope_di = bool(cfg.get("require_adx_slope_di", True))
 
     today_date = now_dt.date()
     today_disp = now_dt.strftime("%d-%b-%Y")
@@ -2425,7 +2836,7 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
                             sig.update(sim)
                 except Exception:
                     pass
-            out_sigs.append(_attach_pts_fields(sig))
+            out_sigs.append(attach_cost_metrics(_attach_pts_fields(sig), cfg))
             continue
 
         # ---- CASE B: FRESH SCAN FOR NEW BREAKOUT SIGNAL ----
@@ -2433,7 +2844,9 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
             continue
 
         atr5_all = calc_atr(df_c, period=5)
-        adx_all = calc_adx(df_c, period=14)
+        adx_all, pdi_all, ndi_all = calc_adx_di(df_c, period=14)
+        pdh_ap, pdl_ap = get_prev_session_hl(df_c, t_df.index[0].date())
+        _t_pos_offset = int(df_c.index.get_indexer([t_df.index[0]])[0]) if not t_df.empty else 0
         avg20 = float((avg_vol_20d or {}).get(sym) or 0.0)
         rvol_v = rvol_lookup.get(sym)
         if rvol_v is None and st_flow.get("RVOL") is not None:
@@ -2476,15 +2889,30 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
         ent_pos = None
         side = None
         ent_rvol = rvol_cur
+        ent_meta_feat = (0.6, 0.0, 0.0, 99.0)
         for j in range(ref_pos + 1, len(t_df)):
             j_ts = t_df.index[j]
             j_hh = j_ts.strftime("%H:%M")
             if j_hh > ap_cut:
                 break
             j_row = t_df.iloc[j]
-            j_cl = float(j_row["Close"])
+            j_op, j_hi, j_lo, j_cl = float(j_row["Open"]), float(j_row["High"]), float(j_row["Low"]), float(j_row["Close"])
             j_vol = float(j_row["Volume"] or 0.0)
             if j_cl <= ref_hi and j_cl >= ref_lo:
+                continue
+            cand_side = "BUY" if j_cl > ref_hi else "SELL"
+            if (cand_side == "BUY" and j_cl <= j_op) or (cand_side == "SELL" and j_cl >= j_op):
+                continue
+            j_br = calc_body_range_ratio(j_op, j_hi, j_lo, j_cl)
+            if body_min > 0 and j_br < body_min:
+                continue
+            ref_rng = max(0.01, ref_hi - ref_lo)
+            ext_pts = (j_cl - ref_hi) if cand_side == "BUY" else (ref_lo - j_cl)
+            if chase_mult > 0 and ext_pts > chase_mult * ref_rng:
+                continue
+            cand_sl = ref_lo if cand_side == "BUY" else ref_hi
+            hr_ok, hr_r = check_pdh_pdl_headroom(cand_side, j_cl, abs(j_cl - cand_sl), pdh_ap, pdl_ap, min_r=pdh_min_r)
+            if not hr_ok:
                 continue
 
             # Deterministic point-in-time RVOL at exact breakout candle j (matches backtest & prevents flickering!)
@@ -2502,14 +2930,17 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
                 rv_j = rvol_cur
             rv_j = round(max(0.05, min(25.0, rv_j)), 2)
 
-            adx_j = round(float(adx_all.get(j_ts, 0.0) or 0.0), 1)
+            abs_pos_j = max(0, _t_pos_offset + j)
+            adx_ok, adx_j, adx_slope_j, di_spread_j = check_adx_slope_di(
+                adx_all, pdi_all, ndi_all, abs_pos_j, cand_side, min_adx=min_adx, require_slope_di=req_slope_di
+            )
             vol_ok = (ref_vol <= 0 or j_vol > ref_vol) and (min_rv <= 0 or rv_j >= min_rv)
-            adx_ok = (min_adx <= 0 or adx_j >= min_adx)
             if not (vol_ok and adx_ok):
                 continue
             ent_pos = j
-            side = "BUY" if j_cl > ref_hi else "SELL"
+            side = cand_side
             ent_rvol = rv_j
+            ent_meta_feat = (j_br, adx_slope_j, di_spread_j, hr_r)
             break
 
         if ent_pos is None:
@@ -2548,7 +2979,7 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
         score = min(98, int(round(62 + min(18, ent_rvol * 5.0) + min(12, adx_val * 0.35) + (6 if idx_cnt >= 2 else 0))))
         grade = "A+" if score >= 82 else ("A" if score >= 70 else "B")
 
-        out_sigs.append(_attach_pts_fields({
+        out_sigs.append(attach_cost_metrics(_attach_pts_fields({
             "Signal_ID": sid,
             "Strategy_Key": "apex_pulse",
             "Strategy": "Apex Pulse (ATR5)",
@@ -2582,15 +3013,22 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
             "Setup_Grade": grade,
             "Index_Impacts": impact_list,
             "Index_Count": idx_cnt,
+            "Body_Ratio": round(ent_meta_feat[0], 2),
+            "ADX_Slope": ent_meta_feat[1],
+            "DI_Spread": ent_meta_feat[2],
+            "PDH_PDL_R": ent_meta_feat[3],
+            "Vol_Regime": f"VIX_{vr.get('regime', 'NORMAL')}",
             "Alert_Note": f"Apex Pulse • Red {ref_ts.strftime('%H:%M')} ({ref_lo:.1f}-{ref_hi:.1f}) • ATR5×{atr_m}",
             **sim
-        }))
+        }), cfg))
 
     # Carry forward any extra locked today signal even if outside universe
     for sym_k, ps in prev_ap_by_sym.items():
         if sym_k not in handled_syms:
             out_sigs.append(_attach_pts_fields(dict(ps)))
 
+    _locked_ap_ids = {ps.get("Signal_ID") for ps in prev_ap_by_sym.values() if ps.get("Signal_ID")}
+    out_sigs, _ap_corr_drop = apply_sector_correlation_cap(out_sigs, max_per_bucket=int(cfg.get("max_per_sector_open", 2) or 2), locked_ids=_locked_ap_ids)
     out_sigs.sort(key=lambda x: int(x.get("Created_TS") or 0), reverse=True)
     meta = {
         "indices_count": len(APEX_22_INDEX_TOP5),
@@ -2603,8 +3041,10 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
         "atr_mult": atr_m,
         "min_candle_pct": min_pc,
         "max_candle_pct": max_pc,
-        "min_rvol": min_rv,
-        "min_adx": min_adx
+        "min_rvol": round(min_rv, 2),
+        "min_adx": round(min_adx, 1),
+        "corr_capped": _ap_corr_drop,
+        "vix_regime": vr.get("regime", "NORMAL")
     }
     return out_sigs, meta
 
@@ -2625,8 +3065,14 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
     atr_m  = float(cfg.get("apex_atr_mult", 1.2) or 1.2)
     min_pc  = float(cfg.get("apex_min_candle_pct", 0.15) or 0.15)
     max_pc  = float(cfg.get("apex_max_candle_pct", 1.5) or 1.5)
-    min_rv  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
-    min_adx = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+    _raw_bt_rv = cfg.get("apex_min_rvol")
+    min_rv  = float(_raw_bt_rv) if _raw_bt_rv not in (None, "") else float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+    _raw_bt_adx = cfg.get("apex_min_adx")
+    min_adx = float(_raw_bt_adx) if _raw_bt_adx not in (None, "") else float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+    body_min = float(cfg.get("breakout_body_ratio_min", 0.55) or 0.55)
+    chase_mult = float(cfg.get("apex_max_chase_mult", 1.0) or 1.0)
+    pdh_min_r = float(cfg.get("pdh_pdl_min_r", 1.5) or 1.5)
+    req_slope_di = bool(cfg.get("require_adx_slope_di", True))
 
     results = []
     stats = {"fetched": 0, "has_day": 0, "red_found": 0, "range_ok": 0}
@@ -2644,7 +3090,9 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
         p_df = df_upto[df_upto.index.date < target_date_obj]
 
         atr5_all = calc_atr(df_upto, period=5)
-        adx_all = calc_adx(df_upto, period=14)
+        adx_all, pdi_all, ndi_all = calc_adx_di(df_upto, period=14)
+        pdh_bt, pdl_bt = get_prev_session_hl(df_upto, target_date_obj)
+        _bt_pos_off = int(df_upto.index.get_indexer([t_df.index[0]])[0]) if not t_df.empty else 0
         avg20 = float((avg_vol_20d or {}).get(sym) or 0.0)
 
         # Find first closed Red 5M candle >= 09:20 and <= ap_cut
@@ -2684,9 +3132,22 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
             if j_hh > ap_cut:
                 break
             j_row = t_df.iloc[j]
-            j_cl = float(j_row["Close"])
+            j_op, j_hi, j_lo, j_cl = float(j_row["Open"]), float(j_row["High"]), float(j_row["Low"]), float(j_row["Close"])
             j_vol = float(j_row["Volume"] or 0.0)
             if j_cl <= ref_hi and j_cl >= ref_lo:
+                continue
+            cand_side = "BUY" if j_cl > ref_hi else "SELL"
+            if (cand_side == "BUY" and j_cl <= j_op) or (cand_side == "SELL" and j_cl >= j_op):
+                continue
+            if body_min > 0 and calc_body_range_ratio(j_op, j_hi, j_lo, j_cl) < body_min:
+                continue
+            ref_rng = max(0.01, ref_hi - ref_lo)
+            ext_pts = (j_cl - ref_hi) if cand_side == "BUY" else (ref_lo - j_cl)
+            if chase_mult > 0 and ext_pts > chase_mult * ref_rng:
+                continue
+            cand_sl = ref_lo if cand_side == "BUY" else ref_hi
+            hr_ok, _hr_r = check_pdh_pdl_headroom(cand_side, j_cl, abs(j_cl - cand_sl), pdh_bt, pdl_bt, min_r=pdh_min_r)
+            if not hr_ok:
                 continue
 
             # Point-in-time RVOL at exact breakout candle j (zero look-ahead!)
@@ -2702,13 +3163,14 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
                 rv_j = (avg_now / avg_prev) if avg_prev > 0 else 1.0
             rv_j = round(max(0.05, min(25.0, rv_j)), 2)
 
-            adx_j = round(float(adx_all.get(j_ts, 0.0) or 0.0), 1)
+            adx_ok, adx_j, _slp, _dis = check_adx_slope_di(
+                adx_all, pdi_all, ndi_all, max(0, _bt_pos_off + j), cand_side, min_adx=min_adx, require_slope_di=req_slope_di
+            )
             vol_ok = (ref_vol <= 0 or j_vol > ref_vol) and (min_rv <= 0 or rv_j >= min_rv)
-            adx_ok = (min_adx <= 0 or adx_j >= min_adx)
             if not (vol_ok and adx_ok):
                 continue
             ent_pos = j
-            side = "BUY" if j_cl > ref_hi else "SELL"
+            side = cand_side
             ent_rvol = rv_j
             break
 
@@ -2730,7 +3192,9 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
             continue
 
         pnl_pts = float(sim.get("EOD_PnL_Pts") or 0.0)
-        r_mult = round(pnl_pts / risk_pts, 2) if risk_pts > 0 else 0.0
+        est_cost = calc_trade_cost_pts(entry_px, "STOCK", False, "5M", cfg)
+        net_pnl_pts = round(pnl_pts - est_cost, 2)
+        r_mult = round(net_pnl_pts / risk_pts, 2) if risk_pts > 0 else 0.0
         memberships = APEX_UNIQUE_MEMBERSHIPS.get(sym, [])
         idx_tags = "/".join(m["short"] for m in memberships[:4])
         results.append({
@@ -2759,6 +3223,8 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
             "Max_Move_Pts": sim.get("Max_Move_Pts", 0.0),
             "Peak_TP": sim.get("Peak_TP") or "—",
             "PnL_Pts": round(pnl_pts, 2),
+            "Est_Cost_Pts": est_cost,
+            "Net_PnL_Pts": net_pnl_pts,
             "R_Multiple": r_mult,
             "Status": sim.get("Entry_Status") or "",
             "Exit_Reason": sim.get("Exit_Reason") or "",
@@ -2841,8 +3307,8 @@ def run_apex_pulse_backtest_date(target_date_iso, token, cfg, prev_portal, send_
     atr_m  = cfg.get("apex_atr_mult", 1.2)
     min_pc  = cfg.get("apex_min_candle_pct", 0.15)
     max_pc  = cfg.get("apex_max_candle_pct", 1.5)
-    min_rv  = cfg.get("min_rvol", 1.5)
-    min_adx = cfg.get("min_adx", 20.0)
+    min_rv  = cfg.get("apex_min_rvol", cfg.get("min_rvol", 1.5))
+    min_adx = cfg.get("apex_min_adx", cfg.get("min_adx", 20.0))
 
     tot = len(results)
     wins = sum(1 for r in results if r["PnL_Pts"] > 0)
@@ -2852,7 +3318,9 @@ def run_apex_pulse_backtest_date(target_date_iso, token, cfg, prev_portal, send_
     wr = round((wins / decided) * 100.0, 1) if decided > 0 else 0.0
     gross_p = round(sum(r["PnL_Pts"] for r in results if r["PnL_Pts"] > 0), 2)
     gross_l = round(sum(abs(r["PnL_Pts"]) for r in results if r["PnL_Pts"] < 0), 2)
-    net_pts = round(sum(r["PnL_Pts"] for r in results), 2)
+    gross_net_pts = round(sum(r["PnL_Pts"] for r in results), 2)
+    tot_cost_pts = round(sum(float(r.get("Est_Cost_Pts") or 0) for r in results), 2)
+    net_pts = round(sum(float(r.get("Net_PnL_Pts", r["PnL_Pts"])) for r in results), 2)
     net_r = round(sum(r["R_Multiple"] for r in results), 2)
     tot_peak = round(sum(float(r["Max_Move_Pts"] or 0) for r in results), 2)
     tp1_plus = sum(1 for r in results if str(r["Peak_TP"]).startswith("TP"))
@@ -2867,7 +3335,8 @@ def run_apex_pulse_backtest_date(target_date_iso, token, cfg, prev_portal, send_
         f"• Profit: *{wins}* | Loss: *{losses}* | BE: *{bes}* | Win Rate: *{wr}%*\n"
         f"• Reached TP1 (1:2)+: *{tp1_plus}* | Total Peak Move: `+{tot_peak:.2f} pts`\n"
         f"• Gross Profit: `+{gross_p:.2f} pts` | Gross Loss: `-{gross_l:.2f} pts`\n"
-        f"• *Net P&L:* `{net_pts:+.2f} pts` (`{net_r:+.2f}R`)"
+        f"• *Gross P&L:* `{gross_net_pts:+.2f} pts` | Est. Cost/Slippage: `-{tot_cost_pts:.2f} pts`\n"
+        f"• *Net P&L (After Cost):* `{net_pts:+.2f} pts` (`{net_r:+.2f}R`)"
     )
 
     if st["has_day"] == 0:
@@ -2913,7 +3382,7 @@ def run_apex_pulse_backtest_date(target_date_iso, token, cfg, prev_portal, send_
     return results
 
 
-def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg, extra_metrics=None, rvol_lookup=None):
+def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg, extra_metrics=None, rvol_lookup=None, extra_dfs=None, vix_regime=None):
     """
     Generates & tracks live timestamped signals strictly for the 5 Major Indices
     (NIFTY 50, BANK NIFTY, FIN NIFTY, MIDCAP NIFTY, SENSEX) and their liquid CE/PE strikes
@@ -2930,6 +3399,11 @@ def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg, extra_met
     min_adx_req = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
     min_rv_req  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
     extra_metrics = extra_metrics or {}
+    extra_dfs = extra_dfs or {}
+    vr_oi = vix_regime if isinstance(vix_regime, dict) else classify_vix_regime(15.0, 0.0, cfg, source="DEFAULT")
+    block_opt_buy_oi = bool(vr_oi.get("block_nse_opt_buy", False))
+    req_lvl_conf = bool(cfg.get("oi_level_rejection_confirm", True))
+    body_min_oi = float(cfg.get("breakout_body_ratio_min", 0.55) or 0.55)
 
     # Preserve today's already-fired OI signals (timestamps permanently locked!)
     existing = {}
@@ -3059,13 +3533,33 @@ def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg, extra_met
         elif ce_chg > 0 and (pe_chg <= 0 or ce_chg >= pe_chg * 1.5) and pcr <= 0.85:
             triggers.append(("OI_WRITING", "OI Writing", "SELL", f"Heavy CE Writing • PCR {pcr:.2f}", 80, "A"))
 
-        # 3. Hitting Level (Resistance / Support / ATM Straddle edge)
-        if res_k > 0 and abs(spot - res_k) / spot <= 0.0018:
-            side_lv = "BUY" if pcr >= 1.0 else "SELL"
-            triggers.append(("HITTING_LEVEL", "Hitting Level", side_lv, f"Spot hitting Res {int(res_k)} • PCR {pcr:.2f}", 76, "A"))
-        elif sup_k > 0 and abs(spot - sup_k) / spot <= 0.0018:
-            side_lv = "SELL" if pcr < 1.0 else "BUY"
-            triggers.append(("HITTING_LEVEL", "Hitting Level", side_lv, f"Spot hitting Sup {int(sup_k)} • PCR {pcr:.2f}", 76, "A"))
+        # 3. Hitting Level — requires real closed 5M price rejection wick or breakout close confirmation!
+        if req_lvl_conf:
+            idx_df_5m = extra_dfs.get(disp)
+            if idx_df_5m is not None and not idx_df_5m.empty:
+                _dfc = idx_df_5m[idx_df_5m.index + timedelta(minutes=5) <= (now_dt + timedelta(seconds=2))] if (idx_df_5m.index[-1].date() == now_dt.date()) else idx_df_5m
+                if not _dfc.empty:
+                    _lb = _dfc.iloc[-1]
+                    _o, _h, _l, _c = float(_lb["Open"]), float(_lb["High"]), float(_lb["Low"]), float(_lb["Close"])
+                    _rng = max(1e-6, _h - _l)
+                    _br = calc_body_range_ratio(_o, _h, _l, _c)
+                    _up_wick = (_h - max(_o, _c)) / _rng
+                    _dn_wick = (min(_o, _c) - _l) / _rng
+                    if res_k > 0 and _h >= res_k * 0.9988 and _c < res_k and (_up_wick >= 0.35 or _c < _o) and pcr <= 1.05:
+                        triggers.append(("HITTING_LEVEL", "Hitting Level", "SELL", f"Res {int(res_k)} 5M Rejection (Wick {int(_up_wick*100)}%) • PCR {pcr:.2f}", 82, "A+"))
+                    elif res_k > 0 and _c > res_k and _c > _o and _br >= body_min_oi and pcr >= 1.05:
+                        triggers.append(("HITTING_LEVEL", "Hitting Level", "BUY", f"Res {int(res_k)} 5M Breakout Close • PCR {pcr:.2f}", 80, "A"))
+                    elif sup_k > 0 and _l <= sup_k * 1.0012 and _c > sup_k and (_dn_wick >= 0.35 or _c > _o) and pcr >= 0.95:
+                        triggers.append(("HITTING_LEVEL", "Hitting Level", "BUY", f"Sup {int(sup_k)} 5M Rejection (Wick {int(_dn_wick*100)}%) • PCR {pcr:.2f}", 82, "A+"))
+                    elif sup_k > 0 and _c < sup_k and _c < _o and _br >= body_min_oi and pcr <= 0.95:
+                        triggers.append(("HITTING_LEVEL", "Hitting Level", "SELL", f"Sup {int(sup_k)} 5M Breakdown Close • PCR {pcr:.2f}", 80, "A"))
+        else:
+            if res_k > 0 and abs(spot - res_k) / spot <= 0.0018:
+                side_lv = "BUY" if pcr >= 1.0 else "SELL"
+                triggers.append(("HITTING_LEVEL", "Hitting Level", side_lv, f"Spot hitting Res {int(res_k)} • PCR {pcr:.2f}", 76, "A"))
+            elif sup_k > 0 and abs(spot - sup_k) / spot <= 0.0018:
+                side_lv = "SELL" if pcr < 1.0 else "BUY"
+                triggers.append(("HITTING_LEVEL", "Hitting Level", side_lv, f"Spot hitting Sup {int(sup_k)} • PCR {pcr:.2f}", 76, "A"))
 
         ts_str = fmt_ist_short(now_dt)
         created_ms = int(now_dt.timestamp() * 1000)
@@ -3100,7 +3594,7 @@ def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg, extra_met
             # B) Option BUY Strike (Long Premium: CE for Bullish, PE for Bearish)
             buy_opt_side = "CE" if is_bull else "PE"
             buy_st, buy_ltp = (atm_ce_st, atm_ce_ltp) if buy_opt_side == "CE" else (atm_pe_st, atm_pe_ltp)
-            if buy_st and buy_ltp > 2.0:
+            if buy_st and buy_ltp > 2.0 and not block_opt_buy_oi:
                 b_sym = f"{base_lbl} {buy_st['strike']} {buy_opt_side}"
                 b_rk = round(max(buy_ltp * 0.15, 5.0), 2)
                 b_sl = round(max(0.5, buy_ltp - b_rk), 2)
@@ -3151,33 +3645,98 @@ def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg, extra_met
     return out_oi
 
 
-def evaluate_daily_moneyflow_pro(df_1d, min_adx=20.0, min_rvol=1.5, asset_type="STOCK"):
-    if df_1d.empty or len(df_1d) < 55:
+def evaluate_daily_moneyflow_pro(df_1d, min_adx=20.0, min_rvol=1.5, asset_type="STOCK", is_mcx=False, nifty_df_1d=None, nifty_regime="NEUTRAL", cfg=None, now_dt=None):
+    if df_1d is None or df_1d.empty or len(df_1d) < 55:
         return None
+    c_cfg = cfg or {}
+    now_ref = now_dt or now_ist()
     df = df_1d.copy()
+    if bool(c_cfg.get("swing_strict_eod", True)):
+        close_hh = "23:30" if is_mcx else "15:30"
+        if df.index[-1].date() == now_ref.date() and now_ref.strftime("%H:%M") < close_hh:
+            df = df.iloc[:-1]
+    if len(df) < 55:
+        return None
+
     df["EMA5"]  = calc_ema(df["Close"], 5)
     df["EMA10"] = calc_ema(df["Close"], 10)
     df["EMA20"] = calc_ema(df["Close"], 20)
     df["EMA50"] = calc_ema(df["Close"], 50)
     df["ATR"]   = calc_atr(df, 14)
-    df["ADX"]   = calc_adx(df, 14)
+    adx_s, pdi_s, ndi_s = calc_adx_di(df, 14)
+    df["ADX"]   = adx_s
+    df["PDI"]   = pdi_s
+    df["NDI"]   = ndi_s
     df["RSI"]   = calc_rsi(df["Close"], 14)
     df["ST"]    = calc_supertrend(df, 10, 3.0)
 
     cur, prev = df.iloc[-1], df.iloc[-2]
     adx_thresh = max(0.0, float(min_adx or 0.0))
-    adx_ok = (float(cur["ADX"]) >= adx_thresh) if adx_thresh > 0 else True
-    bull_now  = (cur["ST"] == 1) and (cur["Close"] > cur["EMA20"]) and (cur["EMA5"] > cur["EMA10"]) and adx_ok and (cur["RSI"] >= 52)
+    bull_now  = (cur["ST"] == 1) and (cur["Close"] > cur["EMA20"]) and (cur["Close"] > cur["EMA50"]) and (cur["EMA5"] > cur["EMA10"]) and (cur["RSI"] >= 52)
     bull_prev = (prev["ST"] == 1) and (prev["Close"] > prev["EMA20"]) and (prev["EMA5"] > prev["EMA10"])
-    bear_now  = (cur["ST"] == -1) and (cur["Close"] < cur["EMA20"]) and (cur["EMA5"] < cur["EMA10"]) and adx_ok and (cur["RSI"] <= 48)
+    bear_now  = (cur["ST"] == -1) and (cur["Close"] < cur["EMA20"]) and (cur["Close"] < cur["EMA50"]) and (cur["EMA5"] < cur["EMA10"]) and (cur["RSI"] <= 48)
     bear_prev = (prev["ST"] == -1) and (prev["Close"] < prev["EMA20"]) and (prev["EMA5"] < prev["EMA10"])
 
     side = "BUY" if (bull_now and not bull_prev) else ("SELL" if (bear_now and not bear_prev) else None)
     if not side:
         return None
 
+    adx_ok, adx_val, adx_slope, di_spread = check_adx_slope_di(
+        df["ADX"], df["PDI"], df["NDI"], len(df) - 1, side,
+        min_adx=adx_thresh, require_slope_di=bool(c_cfg.get("require_adx_slope_di", True))
+    )
+    if not adx_ok:
+        return None
+
+    weekly_ok = True
+    if bool(c_cfg.get("swing_require_weekly_ema20", True)):
+        try:
+            w_cl = df["Close"].resample("W-FRI").last().dropna()
+            if len(w_cl) >= 20:
+                w_ema20 = float(calc_ema(w_cl, 20).iloc[-1])
+                weekly_ok = (float(cur["Close"]) > w_ema20) if side == "BUY" else (float(cur["Close"]) < w_ema20)
+        except Exception:
+            weekly_ok = True
+    if not weekly_ok:
+        return None
+
+    rs_ok = True
+    rs_note = ""
+    if is_mcx:
+        if bool(c_cfg.get("swing_require_rs", True)) and len(df) >= 22:
+            c_20 = float(df["Close"].iloc[-21])
+            roc20 = ((float(cur["Close"]) - c_20) / c_20) * 100.0 if c_20 > 0 else 0.0
+            if (side == "BUY" and roc20 <= 0) or (side == "SELL" and roc20 >= 0):
+                rs_ok = False
+            rs_note = f"ROC20 {roc20:+.1f}%"
+    else:
+        if bool(c_cfg.get("swing_require_nifty_regime", True)):
+            if side == "BUY" and nifty_regime == "BEAR":
+                return None
+            if side == "SELL" and nifty_regime == "BULL":
+                return None
+        if bool(c_cfg.get("swing_require_rs", True)) and asset_type == "STOCK" and nifty_df_1d is not None and not nifty_df_1d.empty:
+            try:
+                s_ser = pd.Series(df["Close"].to_numpy(dtype=float), index=pd.Index([d.date() for d in df.index]))
+                n_ser = pd.Series(nifty_df_1d["Close"].to_numpy(dtype=float), index=pd.Index([d.date() for d in nifty_df_1d.index]))
+                s_ser = s_ser[~s_ser.index.duplicated(keep="last")]
+                n_ser = n_ser[~n_ser.index.duplicated(keep="last")]
+                aligned = pd.concat([s_ser.rename("s"), n_ser.rename("n")], axis=1).dropna()
+                if len(aligned) >= 22:
+                    rs_ratio = aligned["s"] / aligned["n"].replace(0, np.nan)
+                    rs_sma = rs_ratio.rolling(20).mean()
+                    r_now, r_avg = float(rs_ratio.iloc[-1]), float(rs_sma.iloc[-1])
+                    if not (np.isnan(r_now) or np.isnan(r_avg)):
+                        rs_ok = (r_now > r_avg) if side == "BUY" else (r_now < r_avg)
+                        rs_diff = ((r_now / r_avg) - 1.0) * 100.0 if r_avg > 0 else 0.0
+                        rs_note = f"RS {rs_diff:+.1f}%"
+            except Exception:
+                rs_ok = True
+    if not rs_ok:
+        return None
+
     rvol_1d = None
-    if asset_type == "STOCK":
+    if asset_type in ("STOCK", "COMMODITY"):
         prev20 = df["Volume"].iloc[-21:-1]
         avg20_v = float(prev20.mean()) if len(prev20) >= 5 else 0.0
         cur_v = float(cur["Volume"] or 0.0)
@@ -3200,20 +3759,25 @@ def evaluate_daily_moneyflow_pro(df_1d, min_adx=20.0, min_rvol=1.5, asset_type="
     if risk <= 0:
         return None
 
+    body_r = calc_body_range_ratio(cur["Open"], cur["High"], cur["Low"], cur["Close"])
     score = min(98, int(
-        60
-        + (14 if cur["ADX"] >= 28 else (8 if cur["ADX"] >= 20 else 2))
-        + (10 if (side == "BUY" and cur["Close"] > cur["EMA50"]) or (side == "SELL" and cur["Close"] < cur["EMA50"]) else 0)
-        + (8 if abs(cur["RSI"] - 50) >= 8 else 2)
+        64
+        + (12 if adx_val >= 28 else (7 if adx_val >= 20 else 2))
+        + 8
+        + (6 if abs(float(cur["RSI"]) - 50) >= 8 else 2)
+        + (4 if body_r >= 0.55 else 0)
+        + (4 if adx_slope > 2.0 else 0)
     ))
     c_dt = df.index[-1]
     return {
         "Side": side, "Signal_Price": round(sig_price, 2), "Entry_Price_5EMA": round(ema5, 2),
-        "SL": round(sl, 2), "Risk": risk, "ADX": round(float(cur["ADX"]), 1), "R_Factor": rvol_1d if rvol_1d is not None else "", "RSI": round(float(cur["RSI"]), 1),
+        "SL": round(sl, 2), "Risk": risk, "ADX": adx_val, "ADX_Slope": adx_slope, "DI_Spread": di_spread,
+        "Body_Ratio": round(body_r, 2), "RS_Note": rs_note, "Vol_Regime": ("MCX_SELF" if is_mcx else f"NIFTY_{nifty_regime}"),
+        "R_Factor": rvol_1d if rvol_1d is not None else "", "RSI": round(float(cur["RSI"]), 1),
         "Setup_Score": score, "Setup_Grade": "A+" if score >= 82 else ("A" if score >= 70 else "B"),
         "Candle_Date": c_dt.strftime("%Y-%m-%d"), "Date_IST": c_dt.strftime("%d-%b-%Y"),
-        "Candle_IST": c_dt.strftime("%d-%b 1D"), "Timestamp_IST": f"{c_dt.strftime('%d-%b')} • {now_ist().strftime('%I:%M %p')}",
-        "Signal_Time_IST": f"{c_dt.strftime('%d-%b')} • {now_ist().strftime('%I:%M %p')}",
+        "Candle_IST": c_dt.strftime("%d-%b 1D"), "Timestamp_IST": f"{c_dt.strftime('%d-%b')} • {now_ref.strftime('%I:%M %p')}",
+        "Signal_Time_IST": f"{c_dt.strftime('%d-%b')} • {now_ref.strftime('%I:%M %p')}",
         "Latest_Close": sig_price,
     }
 
@@ -3248,11 +3812,27 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
 
     min_adx_1d = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
     min_rv_1d  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+    now_sw = now_ist()
     if run_new_scan or not state:
+        nifty_df_1d, _ = get_candles("NIFTY 50", MAJOR_INDICES["NIFTY 50"]["ikey"], token, pref=pref, interval="1d", days_back=220)
+        nifty_regime = "NEUTRAL"
+        if nifty_df_1d is not None and len(nifty_df_1d) >= 55:
+            _nd = nifty_df_1d.copy()
+            if bool(cfg.get("swing_strict_eod", True)) and _nd.index[-1].date() == now_sw.date() and now_sw.strftime("%H:%M") < "15:30":
+                _nd = _nd.iloc[:-1]
+            if len(_nd) >= 52:
+                _e20 = float(calc_ema(_nd["Close"], 20).iloc[-1])
+                _e50 = float(calc_ema(_nd["Close"], 50).iloc[-1])
+                _cl = float(_nd["Close"].iloc[-1])
+                nifty_regime = "BULL" if (_cl > _e50 and _e20 >= _e50) else ("BEAR" if (_cl < _e50 and _e20 <= _e50) else "NEUTRAL")
+        print(f"[1D Swing] NIFTY Regime={nifty_regime} | WeeklyEMA20={cfg.get('swing_require_weekly_ema20', True)} | RS={cfg.get('swing_require_rs', True)} | StrictEOD={cfg.get('swing_strict_eod', True)}")
         def _worker(item):
             sym, ikey, atype, sec, is_mcx = item
-            df_1d, _ = get_candles(sym, ikey, token, pref=pref, interval="1d", days_back=180)
-            res = evaluate_daily_moneyflow_pro(df_1d, min_adx=min_adx_1d, min_rvol=min_rv_1d, asset_type=atype)
+            df_1d, _ = get_candles(sym, ikey, token, pref=pref, interval="1d", days_back=220)
+            res = evaluate_daily_moneyflow_pro(
+                df_1d, min_adx=min_adx_1d, min_rvol=min_rv_1d, asset_type=atype,
+                is_mcx=is_mcx, nifty_df_1d=nifty_df_1d, nifty_regime=nifty_regime, cfg=cfg, now_dt=now_sw
+            )
             return (sym, atype, sec, is_mcx, res) if res else None
 
         with ThreadPoolExecutor(max_workers=5) as ex:
@@ -3283,12 +3863,14 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                         "Max_Move_Pts": 0.0, "EOD_Max_Move_Pts": 0.0, "EOD_PnL_Pts": "", "Exit_Time_IST": "",
                         "Exit_Reason": "Waiting Entry", "Hold_Minutes": "", "Hold_Duration": "", "TP_Hits_Pts": "",
                         "Live_PnL_Pts": 0.0, "Live_PnL_Pct": 0.0,
-                        "ADX": res["ADX"], "R_Factor": res.get("R_Factor", ""), "Setup_Score": res["Setup_Score"], "Setup_Grade": res["Setup_Grade"],
+                        "ADX": res["ADX"], "ADX_Slope": res.get("ADX_Slope", 0.0), "DI_Spread": res.get("DI_Spread", 0.0),
+                        "Body_Ratio": res.get("Body_Ratio", ""), "Vol_Regime": res.get("Vol_Regime", ""),
+                        "R_Factor": res.get("R_Factor", ""), "Setup_Score": res["Setup_Score"], "Setup_Grade": res["Setup_Grade"],
                         "Candle_Date": res["Candle_Date"], "Date_IST": res["Date_IST"], "Days_Waiting": 0,
                         "Candle_IST": res["Candle_IST"], "Timestamp_IST": res["Timestamp_IST"],
                         "Signal_Time_IST": res.get("Signal_Time_IST", res["Timestamp_IST"]),
                         "Entry_Date": "", "Entry_5m_Locked": False,
-                        "Closed_Date": "", "Alert_Note": f"1D MoneyFlow Pro (RSI {res['RSI']})"
+                        "Closed_Date": "", "Alert_Note": f"1D MoneyFlow Pro (RSI {res['RSI']}{(' • ' + res['RS_Note']) if res.get('RS_Note') else ''} • W-EMA20)"
                     })
                     open_syms.add((sym, res["Side"]))
                     seen_ids.add(sig_id)
@@ -3498,7 +4080,9 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
                 except Exception:
                     pass
 
-    combined = refreshed + kept
+    combined = [attach_cost_metrics(x, cfg) for x in (refreshed + kept)]
+    _sw_locked = {x.get("Signal_ID") for x in state if x.get("Signal_ID")}
+    combined, _sw_drop = apply_sector_correlation_cap(combined, max_per_bucket=int(cfg.get("max_per_sector_open", 2) or 2), locked_ids=_sw_locked)
     combined.sort(key=lambda x: str(x.get("Candle_Date") or ""), reverse=True)
     combined = combined[:80]
     safe_save_json(SWING_STATE_FILE, combined)
@@ -4736,18 +5320,379 @@ def _time_bucket(ct_str):
         return "13:30-15:30"
     return "MCX Evening"
 
-def build_ai_brain_and_score_signals(journal_rows, signals_5m, signals_1h, cfg):
+def _gather_all_closed_trades(journal_rows, extra_rows=None):
+    """Collects deduplicated closed trades from trade_journal.csv + signals_archive_30d.json (Active 5M, Apex Pulse, OI, 1D Swing)."""
+    seen = set()
+    out = []
+    sources = [list(journal_rows or [])]
+    arch = safe_load_json(SIGNALS_ARCHIVE_FILE, {})
+    if isinstance(arch, dict) and isinstance(arch.get("days"), dict):
+        for _, d_obj in sorted(arch["days"].items()):
+            if not isinstance(d_obj, dict):
+                continue
+            for bucket in ("active_nse", "active_mcx", "apex_pulse", "swing_nse", "swing_mcx"):
+                if isinstance(d_obj.get(bucket), list):
+                    sources.append(d_obj[bucket])
+    if extra_rows:
+        sources.append(list(extra_rows))
+    for grp in sources:
+        for r in grp:
+            if not isinstance(r, dict):
+                continue
+            sid = str(r.get("Signal_ID") or "").strip()
+            if not sid:
+                sid = f"{r.get('Date_IST','')}|{r.get('Symbol','')}|{r.get('Side','')}|{r.get('Candle_Time_IST','')}"
+            if sid in seen:
+                continue
+            st = str(r.get("Entry_Status") or "").upper()
+            if not (st.startswith("TP ") or st in ("SL HIT", "BE EXIT", "TSL EXIT", "EMA10 EXIT", "EOD CLOSED")):
+                continue
+            seen.add(sid)
+            out.append(r)
+    return out
+
+def _trade_sort_ts(r):
+    dt = _parse_ist_dt_any(r.get("Entry_Time_IST") or r.get("Signal_Time_IST") or r.get("Candle_Time_IST") or r.get("Date_IST"))
+    return dt.timestamp() if dt is not None else 0.0
+
+def _trade_outcome_label(r, cfg=None):
+    """Returns (label_y, gross_r, net_r, gross_pnl_pts, net_pnl_pts, cost_pts) or None if unparseable."""
+    st = str(r.get("Entry_Status") or "").upper()
+    ep_raw = str(r.get("Entry_Price_5EMA") or r.get("Signal_Price") or r.get("LTP") or "").strip()
+    sl_raw = str(r.get("Initial_SL") or r.get("SL") or "").strip()
+    try:
+        ep = float(ep_raw) if ep_raw else 0.0
+    except Exception:
+        ep = 0.0
+    try:
+        sl0 = float(sl_raw) if sl_raw else 0.0
+    except Exception:
+        sl0 = 0.0
+    rk = abs(ep - sl0)
+    raw_pnl = r.get("EOD_PnL_Pts")
+    if raw_pnl in ("", None):
+        return None
+    try:
+        gross_pnl = float(raw_pnl)
+    except Exception:
+        return None
+    if math.isnan(gross_pnl):
+        return None
+    cost_pts = float(r.get("Est_Cost_Pts")) if r.get("Est_Cost_Pts") not in ("", None) else calc_trade_cost_pts(ep, r.get("Type", "STOCK"), _is_mcx_row(r), r.get("Timeframe", "5M"), cfg)
+    net_pnl = gross_pnl - cost_pts
+    gross_r = max(-5.0, min(15.0, gross_pnl / rk)) if rk > 0 else (1.0 if gross_pnl > 0 else (-1.0 if gross_pnl < 0 else 0.0))
+    net_r = max(-5.5, min(15.0, net_pnl / rk)) if rk > 0 else (1.0 if net_pnl > 0 else (-1.0 if net_pnl < 0 else 0.0))
+    is_win = 1 if (st.startswith("TP ") or st in ("TSL EXIT", "EMA10 EXIT") or net_pnl > 0) and st != "SL HIT" else 0
+    return is_win, round(gross_r, 3), round(net_r, 3), round(gross_pnl, 2), round(net_pnl, 2), round(cost_pts, 2)
+
+def extract_meta_features(r, vix_level=15.0, vix_chg=0.0):
+    """13-dim numeric feature vector for Logistic / LightGBM Meta-Labeling (works for NSE & MCX, legacy rows safe)."""
+    def _num(k, default):
+        v = r.get(k)
+        if v in ("", None):
+            return float(default)
+        try:
+            f = float(v)
+            return float(default) if (math.isnan(f) or math.isinf(f)) else f
+        except Exception:
+            return float(default)
+    ep = _num("Entry_Price_5EMA", _num("Signal_Price", 100.0))
+    sl0 = _num("Initial_SL", _num("SL", ep * 0.99))
+    risk_pct = (abs(ep - sl0) / ep * 100.0) if ep > 0 else 0.8
+    risk_pct = max(0.05, min(10.0, risk_pct))
+    adx = max(0.0, min(80.0, _num("ADX", 22.0)))
+    adx_slope = max(-20.0, min(20.0, _num("ADX_Slope", 0.0)))
+    rvol = max(0.1, min(15.0, _num("R_Factor", 1.5)))
+    body_r = max(0.0, min(1.0, _num("Body_Ratio", 0.55)))
+    pdh_r = max(0.0, min(5.0, _num("PDH_PDL_R", 3.0)))
+    ct_str = str(r.get("Candle_Time_IST") or r.get("Candle_IST") or r.get("Signal_Time_IST") or "")
+    m = re.search(r"(\d{1,2}):(\d{2})", ct_str)
+    mins = (int(m.group(1)) * 60 + int(m.group(2))) if m else 660
+    ang = 2.0 * math.pi * (mins / 1440.0)
+    is_mcx = 1.0 if _is_mcx_row(r) else 0.0
+    is_buy = 1.0 if str(r.get("Side") or "BUY").upper() == "BUY" else 0.0
+    sk = str(r.get("Strategy_Key") or r.get("Signal_ID") or "").upper()
+    is_apx_oi = 1.0 if ("APEX" in sk or "APX|" in sk or sk.startswith("OI|") or sk.startswith("OI_")) else 0.0
+    is_1d = 1.0 if str(r.get("Timeframe") or "5M").upper() == "1D" else 0.0
+    vl = max(8.0, min(60.0, float(vix_level or 15.0)))
+    return [adx, adx_slope, rvol, body_r, risk_pct, pdh_r, math.sin(ang), math.cos(ang), is_mcx, is_buy, is_apx_oi, is_1d, vl]
+
+META_FEATURE_NAMES = [
+    "adx", "adx_slope", "rvol", "body_ratio", "risk_pct", "pdh_pdl_r",
+    "time_sin", "time_cos", "is_mcx", "is_buy", "is_apex_or_oi", "is_1d", "vix_level"
+]
+
+def _sigmoid(z):
+    z = np.clip(z, -35.0, 35.0)
+    return 1.0 / (1.0 + np.exp(-z))
+
+def _roc_auc_score(y_true, y_prob):
+    """Exact rank-based ROC AUC in pure NumPy (zero sklearn dependency)."""
+    y = np.asarray(y_true, dtype=float)
+    p = np.asarray(y_prob, dtype=float)
+    pos = y == 1.0
+    neg = y == 0.0
+    n_pos, n_neg = int(pos.sum()), int(neg.sum())
+    if n_pos == 0 or n_neg == 0:
+        return 0.5
+    order = np.argsort(p)
+    ranks = np.empty_like(order, dtype=float)
+    ranks[order] = np.arange(1, len(p) + 1, dtype=float)
+    _, inv, counts = np.unique(p, return_inverse=True, return_counts=True)
+    if np.any(counts > 1):
+        rank_sums = np.bincount(inv, weights=ranks)
+        avg_ranks = rank_sums / counts
+        ranks = avg_ranks[inv]
+    auc = (ranks[pos].sum() - n_pos * (n_pos + 1) / 2.0) / float(n_pos * n_neg)
+    return round(float(max(0.0, min(1.0, auc))), 3)
+
+def _fit_logistic_l2(X_tr, y_tr, l2=2.0, lr=0.12, steps=600):
+    """Pure-NumPy L2-regularized Logistic Regression with z-score standardization."""
+    mean = X_tr.mean(axis=0)
+    std = X_tr.std(axis=0)
+    std = np.where(std < 1e-6, 1.0, std)
+    Xs = (X_tr - mean) / std
+    n, d = Xs.shape
+    w = np.zeros(d, dtype=float)
+    p0 = float(np.clip(y_tr.mean(), 0.05, 0.95))
+    b = float(math.log(p0 / (1.0 - p0)))
+    for _ in range(steps):
+        p = _sigmoid(Xs @ w + b)
+        err = p - y_tr
+        gw = (Xs.T @ err) / n + (l2 / n) * w
+        gb = float(err.mean())
+        w -= lr * gw
+        b -= lr * gb
+    return {"mean": mean, "std": std, "w": w, "b": b}
+
+def _predict_logistic(model, X):
+    Xs = (X - model["mean"]) / model["std"]
+    return _sigmoid(Xs @ model["w"] + model["b"])
+
+def train_and_eval_meta_labeler(closed_rows, cfg, vix_level=15.0):
+    """
+    Trains Meta-Labeler P(TP1 before SL) when closed_trades >= meta_min_closed_trades (default 200).
+    Uses chronological 70/30 train/OOS split (zero leakage).
+    Tries LightGBM first if installed; always falls back cleanly to pure-NumPy L2 Logistic Regression.
+    """
+    min_n = int(cfg.get("meta_min_closed_trades", 200) or 200)
+    thr = float(cfg.get("meta_prob_threshold", 0.58) or 0.58)
+    ordered = sorted(closed_rows, key=_trade_sort_ts)
+    Xs, ys, rs = [], [], []
+    for r in ordered:
+        lab = _trade_outcome_label(r, cfg)
+        if lab is None:
+            continue
+        ys.append(lab[0])
+        rs.append(lab[2])
+        Xs.append(extract_meta_features(r, vix_level=vix_level))
+    n_tot = len(ys)
+    if n_tot < min_n:
+        return {"active": False, "engine": "Bayesian Quant (Collecting)", "sample_count": n_tot, "required": min_n}, None
+    X_arr = np.asarray(Xs, dtype=float)
+    y_arr = np.asarray(ys, dtype=float)
+    r_arr = np.asarray(rs, dtype=float)
+    split = max(int(n_tot * 0.70), min(n_tot - 20, 140))
+    X_tr, y_tr = X_arr[:split], y_arr[:split]
+    X_te, y_te, r_te = X_arr[split:], y_arr[split:], r_arr[split:]
+    if len(np.unique(y_tr)) < 2 or len(np.unique(y_te)) < 2:
+        return {"active": False, "engine": "Bayesian Quant (Single Class)", "sample_count": n_tot, "required": min_n}, None
+
+    log_m = _fit_logistic_l2(X_tr, y_tr, l2=3.0)
+    log_p = _predict_logistic(log_m, X_te)
+    log_auc = _roc_auc_score(y_te, log_p)
+
+    best_name = "Logistic-L2 (NumPy)"
+    best_model = log_m
+    best_p = log_p
+    best_auc = log_auc
+    best_kind = "logistic"
+
+    try:
+        import lightgbm as lgb
+        lgb_clf = lgb.LGBMClassifier(
+            n_estimators=80, max_depth=3, learning_rate=0.05, min_child_samples=20,
+            subsample=0.8, colsample_bytree=0.8, reg_lambda=2.0, random_state=42, verbose=-1
+        )
+        lgb_clf.fit(X_tr, y_tr)
+        lgb_p = lgb_clf.predict_proba(X_te)[:, 1]
+        lgb_auc = _roc_auc_score(y_te, lgb_p)
+        if lgb_auc >= log_auc:
+            best_name = "LightGBM"
+            best_model = lgb_clf
+            best_p = lgb_p
+            best_auc = lgb_auc
+            best_kind = "lightgbm"
+    except Exception:
+        pass
+
+    oos_acc = round(float(((best_p >= 0.5).astype(float) == y_te).mean() * 100.0), 1)
+    oos_brier = round(float(np.mean((best_p - y_te) ** 2)), 4)
+    mask = best_p >= thr
+    oos_wr_all = round(float(y_te.mean() * 100.0), 1)
+    oos_wr_filt = round(float(y_te[mask].mean() * 100.0), 1) if mask.any() else None
+    oos_avg_r_filt = round(float(r_te[mask].mean()), 3) if mask.any() else None
+
+    meta_info = {
+        "active": True,
+        "engine": best_name,
+        "kind": best_kind,
+        "sample_count": n_tot,
+        "train_count": int(len(y_tr)),
+        "oos_count": int(len(y_te)),
+        "threshold": thr,
+        "oos_auc": best_auc,
+        "oos_acc_pct": oos_acc,
+        "oos_brier": oos_brier,
+        "oos_wr_baseline_pct": oos_wr_all,
+        "oos_wr_filtered_pct": oos_wr_filt,
+        "oos_filtered_trades": int(mask.sum()),
+        "oos_avg_net_r_filtered": oos_avg_r_filt,
+        "updated_at_ist": fmt_ist_short(),
+    }
+    if best_kind == "logistic":
+        meta_info["feature_weights"] = {META_FEATURE_NAMES[i]: round(float(best_model["w"][i]), 4) for i in range(len(META_FEATURE_NAMES))}
+        safe_save_json(META_MODEL_FILE, {
+            **meta_info,
+            "mean": [round(float(x), 6) for x in best_model["mean"].tolist()],
+            "std": [round(float(x), 6) for x in best_model["std"].tolist()],
+            "w": [round(float(x), 6) for x in best_model["w"].tolist()],
+            "b": round(float(best_model["b"]), 6),
+        })
+    else:
+        safe_save_json(META_MODEL_FILE, meta_info)
+    return meta_info, (best_kind, best_model)
+
+def _summarize_trade_metrics(items):
+    """Computes Gross & Net Win Rate, Profit Factor, Expectancy (R), Total R, Max Drawdown (R)."""
+    if not items:
+        return {"trades": 0, "wins": 0, "losses": 0, "wr_pct": 0.0, "gross_total_r": 0.0, "net_total_r": 0.0, "avg_net_r": 0.0, "gross_pf": 0.0, "net_pf": 0.0, "max_dd_r": 0.0}
+    wins = sum(1 for x in items if x["y"] == 1)
+    losses = len(items) - wins
+    gw_g = sum(x["gr"] for x in items if x["gr"] > 0)
+    gl_g = sum(abs(x["gr"]) for x in items if x["gr"] < 0)
+    gw_n = sum(x["nr"] for x in items if x["nr"] > 0)
+    gl_n = sum(abs(x["nr"]) for x in items if x["nr"] < 0)
+    eq, peak, max_dd = 0.0, 0.0, 0.0
+    for x in items:
+        eq += x["nr"]
+        if eq > peak:
+            peak = eq
+        dd = peak - eq
+        if dd > max_dd:
+            max_dd = dd
+    return {
+        "trades": len(items),
+        "wins": wins,
+        "losses": losses,
+        "wr_pct": round((wins / len(items)) * 100.0, 1),
+        "gross_total_r": round(sum(x["gr"] for x in items), 2),
+        "net_total_r": round(sum(x["nr"] for x in items), 2),
+        "avg_net_r": round(sum(x["nr"] for x in items) / len(items), 3),
+        "gross_pf": round(gw_g / gl_g, 2) if gl_g > 0 else (99.9 if gw_g > 0 else 0.0),
+        "net_pf": round(gw_n / gl_n, 2) if gl_n > 0 else (99.9 if gw_n > 0 else 0.0),
+        "max_dd_r": round(max_dd, 2),
+    }
+
+def run_walk_forward_backtest(journal_rows, cfg, max_trades=400, is_ratio=0.70, vix_level=15.0):
+    """
+    Chronological Walk-Forward Out-of-Sample Backtest (up to max_trades=400, with slippage + brokerage/STT/CTT).
+    Splits data into 70% In-Sample / 30% Out-of-Sample plus 3 rolling expanding folds.
+    Reports NSE, MCX, and Combined Net-of-Cost metrics.
+    """
+    all_closed = _gather_all_closed_trades(journal_rows)
+    all_closed.sort(key=_trade_sort_ts)
+    lim = max(10, int(max_trades or cfg.get("wf_max_trades", 400) or 400))
+    subset = all_closed[-lim:]
+    parsed = []
+    for r in subset:
+        lab = _trade_outcome_label(r, cfg)
+        if lab is None:
+            continue
+        parsed.append({
+            "row": r, "y": lab[0], "gr": lab[1], "nr": lab[2],
+            "gp": lab[3], "np": lab[4], "cost": lab[5],
+            "is_mcx": _is_mcx_row(r),
+            "feats": extract_meta_features(r, vix_level=vix_level),
+        })
+    n = len(parsed)
+    if n < 10:
+        return {"ok": False, "reason": f"Only {n} closed trades available (need >= 10).", "trades_found": n, "max_trades": lim}
+    ratio = max(0.5, min(0.85, float(is_ratio or 0.70)))
+    split = int(n * ratio)
+    is_set, oos_set = parsed[:split], parsed[split:]
+
+    fold_reports = []
+    if n >= 30:
+        step = max(1, (n - int(n * 0.40)) // 3)
+        for fi in range(3):
+            tr_end = int(n * 0.40) + fi * step
+            te_end = n if fi == 2 else min(n, tr_end + step)
+            tr_f, te_f = parsed[:tr_end], parsed[tr_end:te_end]
+            if len(tr_f) < 10 or not te_f:
+                continue
+            X_tr = np.asarray([x["feats"] for x in tr_f], dtype=float)
+            y_tr = np.asarray([x["y"] for x in tr_f], dtype=float)
+            X_te = np.asarray([x["feats"] for x in te_f], dtype=float)
+            if len(np.unique(y_tr)) >= 2:
+                mdl = _fit_logistic_l2(X_tr, y_tr, l2=3.0, steps=400)
+                probs = _predict_logistic(mdl, X_te)
+                thr = float(cfg.get("meta_prob_threshold", 0.58) or 0.58)
+                filt = [te_f[i] for i in range(len(te_f)) if probs[i] >= thr]
+            else:
+                filt = list(te_f)
+            fold_reports.append({
+                "fold": fi + 1,
+                "train_n": len(tr_f),
+                "oos_baseline": _summarize_trade_metrics(te_f),
+                "oos_filtered": _summarize_trade_metrics(filt),
+            })
+
+    report = {
+        "ok": True,
+        "generated_at_ist": fmt_ist_full(),
+        "max_trades_cap": lim,
+        "total_evaluated": n,
+        "is_ratio": ratio,
+        "in_sample": _summarize_trade_metrics(is_set),
+        "out_of_sample": _summarize_trade_metrics(oos_set),
+        "nse_all": _summarize_trade_metrics([x for x in parsed if not x["is_mcx"]]),
+        "mcx_all": _summarize_trade_metrics([x for x in parsed if x["is_mcx"]]),
+        "folds": fold_reports,
+        "total_est_cost_pts": round(sum(x["cost"] for x in parsed), 2),
+    }
+    safe_save_json(WALK_FORWARD_FILE, report)
+    return report
+
+def _time_bucket(ct_str):
+    m = re.search(r"(\d{1,2}):(\d{2})", str(ct_str or ""))
+    if not m:
+        return "Other"
+    hhmm = int(m.group(1)) * 60 + int(m.group(2))
+    if hhmm < 630:
+        return "09:15-10:30"
+    if hhmm < 720:
+        return "10:30-12:00"
+    if hhmm < 810:
+        return "12:00-13:30"
+    if hhmm <= 930:
+        return "13:30-15:30"
+    return "MCX Evening"
+
+def build_ai_brain_and_score_signals(journal_rows, signals_5m, signals_1h, cfg, apex_signals=None, oi_signals=None, vix_regime=None):
     enabled = bool(cfg.get("ai_ml_enabled", True))
     mode = str(cfg.get("ai_ml_mode", "SHADOW")).upper()
     min_prob = int(cfg.get("ai_min_win_prob", 55))
+    min_samples = max(5, int(cfg.get("ai_min_bucket_samples", 25) or 25))
+    bayes_alpha = max(1.0, float(cfg.get("ai_bayes_alpha", 15.0) or 15.0))
+    vix_lvl = float((vix_regime or {}).get("level") or 15.0)
 
+    all_closed = _gather_all_closed_trades(journal_rows)
     tp_hits, sl_hits, closed, near_miss_cnt = 0, 0, 0, 0
     sl_max_rs, sec_stats, time_stats = [], {}, {}
 
-    for r in journal_rows:
+    for r in all_closed:
         st = str(r.get("Entry_Status") or "").upper()
-        if not (st.startswith("TP ") or st in ("SL HIT", "BE EXIT", "TSL EXIT", "EMA10 EXIT", "EOD CLOSED")):
-            continue
         closed += 1
         is_win = st.startswith("TP ") or (st in ("EMA10 EXIT", "TSL EXIT"))
         is_loss = (st == "SL HIT")
@@ -4767,27 +5712,28 @@ def build_ai_brain_and_score_signals(journal_rows, signals_5m, signals_1h, cfg):
                         near_miss_cnt += 1
             except Exception:
                 pass
-
         if is_win or is_loss:
-            sec = r.get("Sector") or "Others"
+            sec = get_corr_bucket(r)
             sec_d = sec_stats.setdefault(sec, {"w": 0, "l": 0})
             sec_d["w" if is_win else "l"] += 1
-            tb = _time_bucket(r.get("Candle_Time_IST", ""))
+            tb = _time_bucket(r.get("Candle_Time_IST", "") or r.get("Signal_Time_IST", ""))
             tb_d = time_stats.setdefault(tb, {"w": 0, "l": 0})
             tb_d["w" if is_win else "l"] += 1
 
     decided = tp_hits + sl_hits
     overall_wr = round((tp_hits / decided) * 100.0, 1) if decided > 0 else 0.0
+    base_prior = (overall_wr / 100.0) if decided >= min_samples else 0.56
     near_miss_pct = round((near_miss_cnt / sl_hits) * 100.0, 1) if sl_hits > 0 else 0.0
     avg_max_r_sl = round(float(np.mean(sl_max_rs)), 2) if sl_max_rs else 0.0
-    suggested_tp1 = 1.5 if (sl_hits >= 3 and near_miss_pct >= 40.0) else 2.0
+    suggested_tp1 = 1.5 if (sl_hits >= 10 and near_miss_pct >= 40.0) else 2.0
 
     def _rank_buckets(stats):
         out = []
         for k, d in stats.items():
             tot = d["w"] + d["l"]
-            if tot >= 2:
-                out.append({"key": k, "wins": d["w"], "losses": d["l"], "win_rate": round((d["w"] / tot) * 100.0, 1), "count": tot})
+            if tot >= min_samples:
+                sm_wr = ((d["w"] + bayes_alpha * base_prior) / (tot + bayes_alpha)) * 100.0
+                out.append({"key": k, "wins": d["w"], "losses": d["l"], "win_rate": round(sm_wr, 1), "raw_wr": round((d["w"] / tot) * 100.0, 1), "count": tot})
         return out
 
     sec_ranked = _rank_buckets(sec_stats)
@@ -4796,11 +5742,15 @@ def build_ai_brain_and_score_signals(journal_rows, signals_5m, signals_1h, cfg):
     sl_prone_sectors = sorted([x for x in sec_ranked if x["win_rate"] <= 45.0], key=lambda x: (x["win_rate"], -x["count"]))[:4]
     sl_prone_times = sorted([x for x in time_ranked if x["win_rate"] <= 45.0], key=lambda x: (x["win_rate"], -x["count"]))[:3]
 
+    meta_info, trained_meta = train_and_eval_meta_labeler(all_closed, cfg, vix_level=vix_lvl)
+
     brain = {
         "enabled": enabled,
-        "engine": f"Local Quant Bayes v{VERSION}",
+        "engine": (f"Meta-Labeling {meta_info['engine']} v25.0" if meta_info.get("active") else f"Bayesian Quant v25.0 ({meta_info.get('sample_count', closed)}/{meta_info.get('required', 200)} ML)"),
         "mode": mode,
         "min_win_prob": min_prob,
+        "min_bucket_samples": min_samples,
+        "bayes_alpha": bayes_alpha,
         "total_closed": closed,
         "tp_hits": tp_hits,
         "sl_hits": sl_hits,
@@ -4812,34 +5762,50 @@ def build_ai_brain_and_score_signals(journal_rows, signals_5m, signals_1h, cfg):
         "top_win_sectors": top_win_sectors,
         "sl_prone_sectors": sl_prone_sectors,
         "sl_prone_times": sl_prone_times,
+        "meta_model": meta_info,
+        "vix_regime": (vix_regime or {}).get("regime", "NORMAL"),
         "updated_at_ist": fmt_ist_short(),
     }
 
     if enabled:
         sec_wr_map = {x["key"]: x["win_rate"] for x in sec_ranked}
         tb_wr_map = {x["key"]: x["win_rate"] for x in time_ranked}
-        base_prior = overall_wr if decided >= 10 else 56.0
-        for s in (signals_5m + signals_1h):
-            sc = float(s.get("Setup_Score") or 70.0)
-            prob = 48.0 + ((sc - 65.0) * 0.65)
+        prior_pct = base_prior * 100.0
+        all_live = list(signals_5m or []) + list(signals_1h or []) + list(apex_signals or []) + list(oi_signals or [])
+        for s in all_live:
+            if not isinstance(s, dict):
+                continue
             notes = []
-            swr = sec_wr_map.get(s.get("Sector", ""))
-            if swr is not None:
-                prob += (swr - base_prior) * 0.25
-                if swr <= 40.0:
-                    notes.append(f"SL-prone sector ({swr}%)")
-                elif swr >= 65.0:
-                    notes.append(f"Strong sector ({swr}%)")
-            twr = tb_wr_map.get(_time_bucket(s.get("Candle_IST", "")))
-            if twr is not None:
-                prob += (twr - base_prior) * 0.15
-                if twr <= 40.0:
-                    notes.append(f"Choppy window ({twr}%)")
-            rv = float(s.get("R_Factor") or 0) if s.get("R_Factor") not in (None, "") else 0.0
-            if rv >= 1.8:
-                prob += 4.5
-                notes.append(f"High RVOL {rv}x")
-            prob_i = int(round(max(18.0, min(95.0, prob))))
+            if trained_meta is not None:
+                kind, mdl = trained_meta
+                fv = np.asarray([extract_meta_features(s, vix_level=vix_lvl)], dtype=float)
+                p_ml = float(_predict_logistic(mdl, fv)[0]) if kind == "logistic" else float(mdl.predict_proba(fv)[0, 1])
+                prob_i = int(round(max(10.0, min(96.0, p_ml * 100.0))))
+                notes.append(f"ML({meta_info['engine'].split(' ')[0]})")
+            else:
+                sc = float(s.get("Setup_Score") or 70.0)
+                prob = 48.0 + ((sc - 65.0) * 0.65)
+                swr = sec_wr_map.get(get_corr_bucket(s))
+                if swr is not None:
+                    prob += (swr - prior_pct) * 0.25
+                    if swr <= 42.0:
+                        notes.append(f"SL-prone bucket ({swr}%)")
+                    elif swr >= 62.0:
+                        notes.append(f"Strong bucket ({swr}%)")
+                twr = tb_wr_map.get(_time_bucket(s.get("Candle_IST", "") or s.get("Signal_Time_IST", "")))
+                if twr is not None:
+                    prob += (twr - prior_pct) * 0.15
+                    if twr <= 42.0:
+                        notes.append(f"Choppy window ({twr}%)")
+                rv = float(s.get("R_Factor") or 0) if s.get("R_Factor") not in (None, "") else 0.0
+                if rv >= 1.8:
+                    prob += 4.5
+                    notes.append(f"High RVOL {rv}x")
+                br = s.get("Body_Ratio")
+                if br not in (None, "") and float(br) >= 0.65:
+                    prob += 2.5
+                    notes.append("Strong body")
+                prob_i = int(round(max(18.0, min(95.0, prob))))
             s["AI_Win_Prob"] = prob_i
             s["AI_Risk_Note"] = " • ".join(notes) if notes else "Balanced setup"
             s["AI_Stealth_Block"] = bool(mode == "STEALTH_FILTER" and prob_i < min_prob)
@@ -5151,7 +6117,7 @@ def maybe_run_admin_automation(cfg, tok_meta, token):
     if should_backup:
         buf = io.BytesIO()
         backed = []
-        backup_files = [USERS_FILE, MANAGERS_FILE, CONFIG_FILE, JOURNAL_FILE, SIGNUP_REQ_FILE, AUDIT_LOG_FILE, SUPPORT_FILE, EOD_STATE_FILE, SECTOR_MAP_DYNAMIC_FILE, SIGNALS_ARCHIVE_FILE]
+        backup_files = [USERS_FILE, MANAGERS_FILE, CONFIG_FILE, JOURNAL_FILE, SIGNUP_REQ_FILE, AUDIT_LOG_FILE, SUPPORT_FILE, EOD_STATE_FILE, SECTOR_MAP_DYNAMIC_FILE, SIGNALS_ARCHIVE_FILE, META_MODEL_FILE, WALK_FORWARD_FILE]
         with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             for bf in backup_files:
                 if os.path.exists(bf):
@@ -5177,10 +6143,13 @@ def main():
     parser.add_argument("--force", action="store_true", help="Run even outside NSE/MCX market hours")
     parser.add_argument("--backtest-date", default=os.getenv("BACKTEST_DATE", ""), help="Run Apex Pulse historical 5M backtest for YYYY-MM-DD and send Telegram report")
     parser.add_argument("--send-public", action="store_true", help="Also post backtest report to public Telegram channel")
+    parser.add_argument("--wf-limit", type=int, default=int(os.getenv("WF_LIMIT", "400")), help="Max closed trades for walk-forward backtest")
     args = parser.parse_args()
     raw_mode = str(args.mode or "scan_5m").strip().lower()
     bt_date = str(args.backtest_date or "").strip()
-    if raw_mode in ("apex_backtest", "backtest") or bt_date:
+    if raw_mode in ("walk_forward", "wf", "wf_backtest"):
+        args.mode = "walk_forward"
+    elif raw_mode in ("apex_backtest", "backtest") or bt_date:
         args.mode = "apex_backtest"
     elif raw_mode in ("scan_1h_nse", "1h_nse", "swing"):
         args.mode = "scan_1h_nse"
@@ -5195,6 +6164,27 @@ def main():
     prev_portal = safe_load_json(PORTAL_DATA_FILE, {})
     if not isinstance(prev_portal, dict):
         prev_portal = {}
+
+    if args.mode == "walk_forward":
+        vix_reg_wf = fetch_india_vix_regime(token, cfg, prev_portal)
+        wf = run_walk_forward_backtest(load_journal_rows(), cfg, max_trades=args.wf_limit, is_ratio=float(cfg.get("wf_is_ratio", 0.70)), vix_level=vix_reg_wf.get("level", 15.0))
+        if wf.get("ok"):
+            ins, oos = wf["in_sample"], wf["out_of_sample"]
+            nse_m, mcx_m = wf["nse_all"], wf["mcx_all"]
+            rep = (
+                f"📊 *Walk-Forward Backtest Report (Cost & Slippage Included)*\n"
+                f"Trades: `{wf['total_evaluated']}` (cap `{wf['max_trades_cap']}`) | Split: `70% IS / 30% OOS` | VIX: `{vix_reg_wf['level']} ({vix_reg_wf['regime']})`\n"
+                f"• *IS Net:* `{ins['net_total_r']:+.2f}R` | WR `{ins['wr_pct']}%` | PF `{ins['net_pf']}` | DD `{ins['max_dd_r']}R`\n"
+                f"• *OOS Net:* `{oos['net_total_r']:+.2f}R` | WR `{oos['wr_pct']}%` | PF `{oos['net_pf']}` | DD `{oos['max_dd_r']}R`\n"
+                f"• *NSE All:* `{nse_m['trades']}` tr | Net `{nse_m['net_total_r']:+.2f}R` | PF `{nse_m['net_pf']}`\n"
+                f"• *MCX All:* `{mcx_m['trades']}` tr | Net `{mcx_m['net_total_r']:+.2f}R` | PF `{mcx_m['net_pf']}`"
+            )
+            print(rep)
+            if ADMIN_TG_CHAT:
+                send_admin_telegram(rep)
+        else:
+            print(f"[WalkForward] {wf.get('reason')}")
+        return
 
     if args.mode == "apex_backtest":
         if not bt_date:
@@ -5228,7 +6218,10 @@ def main():
                 print(f"[MoneyFlow v{VERSION}] Skipped scan_1h_nse ({now_dt.strftime('%a %H:%M IST')} | Holiday={hol_info.get('name') or 'Weekend'}). Use --force or Special Trading Date to override.")
                 return
 
-    print(f"[MoneyFlow v{VERSION}] Mode={args.mode} | Source={pref} | Token={'ON' if token else 'OFF'} | NSE={nse_active} | MCX={mcx_active} | Force={args.force}")
+    vix_regime = fetch_india_vix_regime(token, cfg, prev_portal)
+    _s_cfg = cfg.get("strategies") or {}
+    _mcx_strats_on = [k for k, sc in _s_cfg.items() if sc.get("enabled") and str(sc.get("markets","BOTH")).upper() in ("BOTH","MCX") and "COMMODITY" in [str(x).upper() for x in (sc.get("instruments") or [])]]
+    print(f"[MoneyFlow v{VERSION}] Mode={args.mode} | NSE={nse_active} | MCX={mcx_active} | VIX={vix_regime['level']} ({vix_regime['regime']}) | MCX_Strats={_mcx_strats_on}")
     nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta, lot_sizes = load_upstox_instruments(token, health, force_refresh=args.force)
     if not lot_sizes:
         lot_sizes = dict(prev_portal.get("lot_sizes") or {})
@@ -5291,9 +6284,9 @@ def main():
         signals_1h = update_and_scan_daily_swing(swing_universe, token, cfg, run_new_scan=True)
         existing_j = load_journal_rows()
         signals_5m = prev_portal.get("signals_5m") or []
-        build_ai_brain_and_score_signals(existing_j, signals_5m, signals_1h, cfg)
+        build_ai_brain_and_score_signals(existing_j, signals_5m, signals_1h, cfg, vix_regime=vix_regime)
         journal_rows, tg_alerts = sync_trade_journal(existing_j, [], signals_1h, cfg)
-        ai_brain = build_ai_brain_and_score_signals(journal_rows, [], [], cfg)
+        ai_brain = build_ai_brain_and_score_signals(journal_rows, [], [], cfg, vix_regime=vix_regime)
         if tg_alerts:
             send_telegram_batches(tg_alerts, f"⚡ *MoneyFlow v{VERSION} Signal Update* (1D Swing)", default_url=f"{PORTAL_URL}/?tab=swing", default_btn_text="🚀 Open 1D Swing Signals")
         health["duration_sec"] = round(time.time() - t0, 1)
@@ -5304,7 +6297,7 @@ def main():
             "date_iso": now_dt.strftime("%Y-%m-%d"), "signals_1h": signals_1h,
             "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "lot_sizes": lot_sizes, "sector_index_map": sector_index_map, "holiday_info": hol_info,
             "mcx_ticker_symbols": [d for d, _ in MCX_TARGETS],
-            "ai_brain": ai_brain, "token_status": token_status, "health": health,
+            "vix_regime": vix_regime, "ai_brain": ai_brain, "token_status": token_status, "health": health,
         }
         safe_save_json(PORTAL_DATA_FILE, payload)
         print(f"[MoneyFlow v{VERSION}] 1D Swing done in {health['duration_sec']}s | Signals={len(signals_1h)} | OC={len(oc_bias)} (MCX={health['mcx_oc_count']})")
@@ -5389,9 +6382,9 @@ def main():
         nse_signals_5m = []
         for sym, df in eq_df_map.items():
             nse_signals_5m.extend(
-                run_three_strategies_on_df(df, sym, "STOCK", STOCK_TO_SECTOR.get(sym, "Others"), False, rvol_lookup.get(sym), cfg, top_bull, top_bear, bull_pct, now_dt=now_dt, existing_today_map=existing_today_map)
+                run_three_strategies_on_df(df, sym, "STOCK", STOCK_TO_SECTOR.get(sym, "Others"), False, rvol_lookup.get(sym), cfg, top_bull, top_bear, bull_pct, now_dt=now_dt, existing_today_map=existing_today_map, vix_regime=vix_regime, oc_bias=oc_bias)
             )
-        apex_pulse_signals, apex_pulse_meta = run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_flows, avg_vol_20d=avg_vol_20d)
+        apex_pulse_signals, apex_pulse_meta = run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_flows, avg_vol_20d=avg_vol_20d, vix_regime=vix_regime)
     else:
         sectors = prev_portal.get("sectors") or []
         stock_flows = prev_portal.get("stock_flows") or []
@@ -5432,6 +6425,7 @@ def main():
 
     extra_signals_5m = []
     extra_metrics = {}
+    extra_dfs = {}
     mcx_history = dict(prev_portal.get("mcx_history") or {}) if prev_portal.get("date_iso") == today_iso else {}
 
     def _run_extra(item):
@@ -5441,7 +6435,7 @@ def main():
             prior_bars_cache=prior_bars_cache, return_fast_flag=True
         )
         if df.empty:
-            return sym, None, [], None, src, fast_hit
+            return sym, None, None, [], None, src, fast_hit
         spark = None
         if atype == "COMMODITY":
             last_dt = df.index[-1].date()
@@ -5455,15 +6449,18 @@ def main():
         rv_now = calc_5m_rvol_for_df(df, now_dt=now_dt)
         if rv_now is None and atype == "INDEX":
             rv_now = calc_index_proxy_rvol(sym, None, rvol_lookup if run_nse_heavy else None)
-        sigs = run_three_strategies_on_df(df, sym, atype, sec, is_mcx, rv_now, cfg, top_bull, top_bear, bull_pct, now_dt=now_dt, existing_today_map=existing_today_map)
-        return sym, {"adx": adx_now, "rvol": rv_now}, sigs, spark, src, fast_hit
+        sigs = run_three_strategies_on_df(df, sym, atype, sec, is_mcx, rv_now, cfg, top_bull, top_bear, bull_pct, now_dt=now_dt, existing_today_map=existing_today_map, vix_regime=vix_regime, oc_bias=oc_bias)
+        idx_df_keep = df if atype == "INDEX" else None
+        return sym, {"adx": adx_now, "rvol": rv_now}, idx_df_keep, sigs, spark, src, fast_hit
 
     with ThreadPoolExecutor(max_workers=5) as ex:
         for fut in as_completed([ex.submit(_run_extra, it) for it in extra_5m_targets]):
             try:
-                sym_e, met_e, sigs, spark, src, fast_hit = fut.result()
+                sym_e, met_e, df_e, sigs, spark, src, fast_hit = fut.result()
                 if met_e is not None:
                     extra_metrics[sym_e] = met_e
+                if df_e is not None:
+                    extra_dfs[sym_e] = df_e
                 extra_signals_5m.extend(sigs)
                 if spark:
                     mcx_history[spark[0]] = spark[1]
@@ -5480,9 +6477,11 @@ def main():
         safe_save_json(HIST_5M_CACHE_FILE, {"date_ist": today_iso, "bars": prior_bars_cache}, compact=True)
         print(f"[Cache] Saved {HIST_5M_CACHE_FILE} for {today_iso} ({len(prior_bars_cache)} symbols)")
 
-    oi_signals = generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg, extra_metrics=extra_metrics, rvol_lookup=(rvol_lookup if run_nse_heavy else None)) if run_nse_heavy else (prev_portal.get("oi_signals") or [])
+    oi_signals = generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg, extra_metrics=extra_metrics, rvol_lookup=(rvol_lookup if run_nse_heavy else None), extra_dfs=extra_dfs, vix_regime=vix_regime) if run_nse_heavy else (prev_portal.get("oi_signals") or [])
     signals_5m = nse_signals_5m + extra_signals_5m
+    signals_5m, _act_corr_drop = apply_sector_correlation_cap(signals_5m, max_per_bucket=int(cfg.get("max_per_sector_open", 2) or 2), locked_ids=set(existing_today_map.keys()))
     signals_5m.sort(key=lambda x: int(x.get("Created_TS") or 0), reverse=True)
+    health["corr_capped_5m"] = _act_corr_drop
 
     signals_1h = update_and_scan_daily_swing(swing_universe, token, cfg, run_new_scan=False)
     _prev_sig_ts = {}
@@ -5498,9 +6497,9 @@ def main():
         if _lk:
             _s["First_Seen_IST"] = _lk
             _s["Timestamp_IST"] = _lk
-    build_ai_brain_and_score_signals(existing_j, signals_5m, signals_1h, cfg)
+    build_ai_brain_and_score_signals(existing_j, signals_5m, signals_1h, cfg, apex_signals=apex_pulse_signals, oi_signals=oi_signals, vix_regime=vix_regime)
     journal_rows, tg_alerts = sync_trade_journal(existing_j, signals_5m, signals_1h, cfg)
-    ai_brain = build_ai_brain_and_score_signals(journal_rows, [], [], cfg)
+    ai_brain = build_ai_brain_and_score_signals(journal_rows, [], [], cfg, vix_regime=vix_regime)
 
     if tg_alerts:
         send_telegram_batches(tg_alerts, f"⚡ *MoneyFlow v{VERSION} Signal Update*", default_url=f"{PORTAL_URL}/?tab=active", default_btn_text="🚀 Open Live 5M Signals")
@@ -5521,6 +6520,7 @@ def main():
         "apex_pulse_signals": apex_pulse_signals, "apex_pulse_meta": apex_pulse_meta, "oi_signals": oi_signals,
         "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "lot_sizes": lot_sizes, "sector_index_map": sector_index_map, "holiday_info": hol_info,
         "mcx_ticker_symbols": [d for d, _ in MCX_TARGETS], "mcx_history": mcx_history,
+        "vix_regime": vix_regime,
         "ai_brain": ai_brain,
         "gemini_connected": bool(os.getenv("GEMINI_API_KEY", "").strip() or prev_portal.get("gemini_connected")),
         "eod_summary_sent_date": nse_eod_dt, "mcx_eod_sent_date": mcx_eod_dt,
