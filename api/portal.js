@@ -175,7 +175,7 @@ const DEFAULT_CONFIG = {
   ai_ml_mode: "SHADOW",
   ai_min_win_prob: 55,
   ai_postmortem_enabled: true,
-  ai_postmortem_lang: "BN"
+  ai_postmortem_lang: "EN"
 };
 
 const SYM_ALIASES = {
@@ -240,6 +240,19 @@ const rateBucket     = new Map();
 const ghEtagCache    = new Map();
 let cachedPubStats   = { data: null, ts: 0 };
 let lastDowntimeTgMs = 0;
+const usedPkChallenges = new Map();
+
+// ==================== FETCH TIMEOUT (AbortController) ====================
+async function fetchWithTimeout(url, opts = {}, timeoutMs = 10000) {
+  if (typeof AbortController === "undefined") return fetch(url, opts);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, timeoutMs);
+  try {
+    return await fetch(url, { ...opts, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 // ==================== CORE UTILS & SECURITY ====================
 function safeJsonParse(txt, fallback) {
@@ -354,6 +367,229 @@ function verifyPhoneOtp(phone10, rawOtp) {
     if (safeEq(code, generatePhoneOtp(phone10, offset))) return true;
   }
   return false;
+}
+function generateResetOtp(phone10, windowOffset = 0) {
+  const bucket = Math.floor(Date.now() / 600000) + windowOffset;
+  const mac = crypto.createHmac("sha256", SESSION_SECRET).update(`mf_tg_reset_otp|${phone10}|${bucket}`).digest();
+  return String((mac.readUInt32BE(0) % 900000) + 100000);
+}
+function verifyResetOtp(phone10, rawOtp) {
+  const code = String(rawOtp || "").replace(/\D/g, "");
+  if (code.length !== 6 || phone10.length !== 10) return false;
+  for (const offset of [0, -1]) {
+    if (safeEq(code, generateResetOtp(phone10, offset))) return true;
+  }
+  return false;
+}
+
+// ==================== WEBAUTHN / PASSKEY ENGINE (PURE NODE CRYPTO, ZERO NPM) ====================
+function b64uToBuf(str) {
+  const s = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+  const pad = s + "=".repeat((4 - (s.length % 4)) % 4);
+  return Buffer.from(pad, "base64");
+}
+function resolveWebAuthnRp(req) {
+  const rawOrigin = String(req.headers.origin || "").trim();
+  const fwdHost = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+  const portalUrlHost = (() => { try { return new URL(PORTAL_URL).hostname.toLowerCase(); } catch (e) { return ""; } })();
+  const reqHostNoPort = fwdHost.split(":")[0].toLowerCase();
+  const isLocal = h => h === "localhost" || h === "127.0.0.1";
+  let origin = "", rpId = "";
+  if (rawOrigin) {
+    try {
+      const u = new URL(rawOrigin);
+      const oh = u.hostname.toLowerCase();
+      if (u.protocol !== "https:" && !(u.protocol === "http:" && isLocal(oh))) return null;
+      if (oh !== reqHostNoPort && oh !== portalUrlHost && !isLocal(oh)) return null;
+      origin = u.origin;
+      rpId = oh;
+    } catch (e) { return null; }
+  } else if (fwdHost) {
+    const proto = isLocal(reqHostNoPort) ? "http" : "https";
+    origin = `${proto}://${fwdHost}`;
+    rpId = reqHostNoPort;
+  } else {
+    return null;
+  }
+  return { origin, rpId };
+}
+function signWebAuthnChallenge(payload) {
+  const body = b64url(JSON.stringify({ ...payload, exp: Date.now() + 5 * 60000 }));
+  const sig = b64url(crypto.createHmac("sha256", SESSION_SECRET).update(`wa_ch|${body}`).digest());
+  return `${body}.${sig}`;
+}
+function verifyWebAuthnChallenge(tok, consume = true) {
+  try {
+    const [body, sig] = String(tok || "").split(".");
+    if (!body || !sig) return null;
+    const expected = b64url(crypto.createHmac("sha256", SESSION_SECRET).update(`wa_ch|${body}`).digest());
+    if (!safeEq(sig, expected)) return null;
+    const data = JSON.parse(b64uToBuf(body).toString("utf8"));
+    if (!data?.exp || Date.now() > data.exp || !data.ch) return null;
+    const now = Date.now();
+    if (usedPkChallenges.size > 400) {
+      for (const [k, exp] of usedPkChallenges) if (now > exp) usedPkChallenges.delete(k);
+    }
+    if (consume) {
+      if (usedPkChallenges.has(data.ch)) return null;
+      usedPkChallenges.set(data.ch, data.exp);
+    }
+    return data;
+  } catch (e) { return null; }
+}
+// Minimal RFC 8949 CBOR decoder for WebAuthn attestationObject & COSE public keys
+function cborDecodeAt(buf, startOffset = 0) {
+  let off = startOffset;
+  const need = n => { if (off + n > buf.length) throw new Error("CBOR truncated"); };
+  const readLen = ai => {
+    if (ai < 24) return ai;
+    if (ai === 24) { need(1); return buf[off++]; }
+    if (ai === 25) { need(2); const v = buf.readUInt16BE(off); off += 2; return v; }
+    if (ai === 26) { need(4); const v = buf.readUInt32BE(off); off += 4; return v; }
+    if (ai === 27) { need(8); const v = Number(buf.readBigUInt64BE(off)); off += 8; return v; }
+    throw new Error("Unsupported CBOR length");
+  };
+  const decode = (depth = 0) => {
+    if (depth > 8) throw new Error("CBOR depth exceeded");
+    need(1);
+    const b = buf[off++], mt = b >> 5, ai = b & 0x1f;
+    if (mt === 0) return readLen(ai);
+    if (mt === 1) return -1 - readLen(ai);
+    if (mt === 2) {
+      const len = readLen(ai); need(len);
+      const out = buf.subarray(off, off + len); off += len;
+      return Buffer.from(out);
+    }
+    if (mt === 3) {
+      const len = readLen(ai); need(len);
+      const out = buf.subarray(off, off + len).toString("utf8"); off += len;
+      return out;
+    }
+    if (mt === 4) {
+      const len = readLen(ai);
+      if (len > 200) throw new Error("CBOR array too large");
+      const arr = [];
+      for (let i = 0; i < len; i++) arr.push(decode(depth + 1));
+      return arr;
+    }
+    if (mt === 5) {
+      const len = readLen(ai);
+      if (len > 200) throw new Error("CBOR map too large");
+      const mp = new Map();
+      for (let i = 0; i < len; i++) {
+        const k = decode(depth + 1);
+        const v = decode(depth + 1);
+        mp.set(k, v);
+      }
+      return mp;
+    }
+    if (mt === 7) {
+      if (ai === 20) return false;
+      if (ai === 21) return true;
+      if (ai === 22) return null;
+      if (ai === 23) return undefined;
+      if (ai === 24) { need(1); return buf[off++]; }
+      throw new Error("Unsupported CBOR simple value");
+    }
+    throw new Error("Unsupported CBOR major type");
+  };
+  const value = decode(0);
+  return { value, endOffset: off };
+}
+function coseKeyToPem(coseMap) {
+  if (!(coseMap instanceof Map)) throw new Error("Invalid COSE key");
+  const kty = coseMap.get(1);
+  const alg = coseMap.get(3);
+  if (kty === 2 && alg === -7 && coseMap.get(-1) === 1) {
+    const x = coseMap.get(-2), y = coseMap.get(-3);
+    if (!Buffer.isBuffer(x) || !Buffer.isBuffer(y) || x.length !== 32 || y.length !== 32) {
+      throw new Error("Invalid EC P-256 coordinates");
+    }
+    const pubObj = crypto.createPublicKey({
+      key: { kty: "EC", crv: "P-256", x: b64url(x), y: b64url(y) },
+      format: "jwk"
+    });
+    return { pem: pubObj.export({ type: "spki", format: "pem" }), alg: -7 };
+  }
+  if (kty === 3 && alg === -257) {
+    const n = coseMap.get(-1), e = coseMap.get(-2);
+    if (!Buffer.isBuffer(n) || !Buffer.isBuffer(e) || n.length < 128) {
+      throw new Error("Invalid RSA key parameters");
+    }
+    const pubObj = crypto.createPublicKey({
+      key: { kty: "RSA", n: b64url(n), e: b64url(e) },
+      format: "jwk"
+    });
+    return { pem: pubObj.export({ type: "spki", format: "pem" }), alg: -257 };
+  }
+  throw new Error(`Unsupported passkey algorithm (kty=${kty}, alg=${alg})`);
+}
+function parseWebAuthnAuthData(buf, expectAttested = false) {
+  if (!Buffer.isBuffer(buf) || buf.length < 37) throw new Error("Invalid authenticatorData length");
+  const rpIdHash = buf.subarray(0, 32);
+  const flags = buf[32];
+  const signCount = buf.readUInt32BE(33);
+  const up = Boolean(flags & 0x01);
+  const uv = Boolean(flags & 0x04);
+  const at = Boolean(flags & 0x40);
+  if (!expectAttested) return { rpIdHash, flags, up, uv, at, signCount };
+  if (!at || buf.length < 55) throw new Error("Missing attested credential data");
+  const credIdLen = buf.readUInt16BE(53);
+  if (buf.length < 55 + credIdLen + 2) throw new Error("Truncated credential ID");
+  const credId = buf.subarray(55, 55 + credIdLen);
+  const coseDecoded = cborDecodeAt(buf, 55 + credIdLen);
+  return { rpIdHash, flags, up, uv, at, signCount, credId, coseKey: coseDecoded.value };
+}
+function verifyPasskeyRegistration({ attestationObjectB64, clientDataB64, rawIdB64, expectedChallenge, expectedOrigin, expectedRpId }) {
+  const clientDataBuf = b64uToBuf(clientDataB64);
+  const clientData = safeJsonParse(clientDataBuf.toString("utf8"), null);
+  if (!clientData || clientData.type !== "webauthn.create") throw new Error("Invalid registration type");
+  if (!safeEq(clientData.challenge, expectedChallenge)) throw new Error("Registration challenge mismatch");
+  if (clientData.origin !== expectedOrigin) throw new Error("Origin mismatch");
+  const attBuf = b64uToBuf(attestationObjectB64);
+  const attObj = cborDecodeAt(attBuf, 0).value;
+  if (!(attObj instanceof Map) || !Buffer.isBuffer(attObj.get("authData"))) throw new Error("Malformed attestation object");
+  const auth = parseWebAuthnAuthData(attObj.get("authData"), true);
+  const expectedRpHash = crypto.createHash("sha256").update(expectedRpId).digest();
+  if (!crypto.timingSafeEqual(auth.rpIdHash, expectedRpHash)) throw new Error("RP ID hash mismatch");
+  if (!auth.up || !auth.uv) throw new Error("Biometric verification required (UP/UV flag missing)");
+  const credIdB64 = b64url(auth.credId);
+  if (rawIdB64 && !safeEq(credIdB64, rawIdB64)) throw new Error("Credential ID mismatch");
+  const { pem, alg } = coseKeyToPem(auth.coseKey);
+  return { id: credIdB64, pem, alg, sign_count: auth.signCount || 0 };
+}
+function verifyPasskeyAssertion({ authenticatorDataB64, clientDataB64, signatureB64, expectedChallenge, expectedOrigin, expectedRpId, storedPem, storedCount }) {
+  const clientDataBuf = b64uToBuf(clientDataB64);
+  const clientData = safeJsonParse(clientDataBuf.toString("utf8"), null);
+  if (!clientData || clientData.type !== "webauthn.get") throw new Error("Invalid assertion type");
+  if (!safeEq(clientData.challenge, expectedChallenge)) throw new Error("Authentication challenge mismatch");
+  if (clientData.origin !== expectedOrigin) throw new Error("Origin mismatch");
+  const authDataBuf = b64uToBuf(authenticatorDataB64);
+  const auth = parseWebAuthnAuthData(authDataBuf, false);
+  const expectedRpHash = crypto.createHash("sha256").update(expectedRpId).digest();
+  if (!crypto.timingSafeEqual(auth.rpIdHash, expectedRpHash)) throw new Error("RP ID hash mismatch");
+  if (!auth.up || !auth.uv) throw new Error("Biometric verification required (UP/UV flag missing)");
+  const prevCnt = Number(storedCount || 0);
+  if ((prevCnt > 0 || auth.signCount > 0) && auth.signCount <= prevCnt) {
+    throw new Error("Possible cloned passkey detected (signCount rollback)");
+  }
+  const clientHash = crypto.createHash("sha256").update(clientDataBuf).digest();
+  const signedData = Buffer.concat([authDataBuf, clientHash]);
+  const sigBuf = b64uToBuf(signatureB64);
+  const pubKey = crypto.createPublicKey(storedPem);
+  const valid = crypto.verify("sha256", signedData, pubKey, sigBuf);
+  if (!valid) throw new Error("Invalid biometric signature");
+  return { ok: true, signCount: auth.signCount || 0 };
+}
+function safePasskeySummary(list) {
+  if (!Array.isArray(list)) return [];
+  return list.map(pk => ({
+    id: String(pk.id || ""),
+    name: String(pk.name || "Passkey Device"),
+    device: String(pk.device || "Mobile"),
+    created_at: String(pk.created_at || ""),
+    last_used_ist: String(pk.last_used_ist || "")
+  }));
 }
 
 // ==================== SANITIZERS & FILTERS ====================
@@ -732,7 +968,7 @@ async function ghGet(fn, skipEtag = false) {
     const cached = !skipEtag ? ghEtagCache.get(fn) : null;
     const extraHdr = { "Cache-Control": "no-cache" };
     if (cached?.etag) extraHdr["If-None-Match"] = cached.etag;
-    const r = await fetch(url, { headers: ghHdr(extraHdr) });
+    const r = await fetchWithTimeout(url, { headers: ghHdr(extraHdr) }, 9000);
     if (r.status === 304 && cached) {
       return { ok: true, status: 304, notFound: false, text: cached.text, sha: cached.sha, unchanged: true };
     }
@@ -747,7 +983,7 @@ async function ghGet(fn, skipEtag = false) {
     if (j.content) {
       text = Buffer.from(j.content, "base64").toString("utf8");
     } else if (Number(j.size || 0) > 0) {
-      const rawR = await fetch(url, { headers: ghHdr({ Accept: "application/vnd.github.raw", "Cache-Control": "no-cache" }) });
+      const rawR = await fetchWithTimeout(url, { headers: ghHdr({ Accept: "application/vnd.github.raw", "Cache-Control": "no-cache" }) }, 12000);
       if (rawR.ok) text = await rawR.text();
       else rawOk = false;
     }
@@ -771,7 +1007,7 @@ async function ghPut(fn, str, msg, sha = null) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     const body = { message: msg, content: Buffer.from(str, "utf8").toString("base64"), branch: DATA_BRANCH };
     if (fileSha) body.sha = fileSha;
-    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
+    const r = await fetchWithTimeout(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
       method: "PUT", headers: ghHdr({ "Content-Type": "application/json" }), body: JSON.stringify(body)
     });
     if (r.ok) { ghEtagCache.delete(fn); return { ok: true }; }
@@ -797,7 +1033,7 @@ async function ghMutateText(fn, mutatorFn, msg) {
     const nextText = typeof res === "string" ? res : String(res?.next ?? "");
     const body = { message: msg, content: Buffer.from(nextText, "utf8").toString("base64"), branch: DATA_BRANCH };
     if (got.sha) body.sha = got.sha;
-    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
+    const r = await fetchWithTimeout(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
       method: "PUT", headers: ghHdr({ "Content-Type": "application/json" }), body: JSON.stringify(body)
     });
     if (r.ok) { ghEtagCache.delete(fn); return { ok: true, text: nextText, meta: res }; }
@@ -818,7 +1054,7 @@ async function ghMutateJsonArray(fn, mutatorFn, msg) {
     const nextList = (res && Array.isArray(res.next)) ? res.next : list;
     const body = { message: msg, content: Buffer.from(JSON.stringify(nextList, null, 2), "utf8").toString("base64"), branch: DATA_BRANCH };
     if (got.sha) body.sha = got.sha;
-    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
+    const r = await fetchWithTimeout(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
       method: "PUT", headers: ghHdr({ "Content-Type": "application/json" }), body: JSON.stringify(body)
     });
     if (r.ok) { ghEtagCache.delete(fn); return { ok: true, data: nextList, meta: res }; }
@@ -839,7 +1075,7 @@ async function ghMutateJsonObject(fn, mutatorFn, msg) {
     const nextObj = (res && res.next && typeof res.next === "object") ? res.next : obj;
     const body = { message: msg, content: Buffer.from(JSON.stringify(nextObj, null, 2), "utf8").toString("base64"), branch: DATA_BRANCH };
     if (got.sha) body.sha = got.sha;
-    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
+    const r = await fetchWithTimeout(`https://api.github.com/repos/${GITHUB_REPO}/contents/${fn}`, {
       method: "PUT", headers: ghHdr({ "Content-Type": "application/json" }), body: JSON.stringify(body)
     });
     if (r.ok) { ghEtagCache.delete(fn); return { ok: true, data: nextObj, meta: res }; }
@@ -892,12 +1128,12 @@ function detectAssetType(rawSym, explicitType = "") {
 // ==================== TELEGRAM HELPERS (STRICT PRIVATE ADMIN ISOLATION) ====================
 async function sendTelegramMsg(chatId, text, extra = {}) {
   if (!TG_TOKEN || !chatId) return { ok: false, error: "Telegram credentials missing" };
-  let r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+  let r = await fetchWithTimeout(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ chat_id: chatId, text, parse_mode: "Markdown", ...extra })
   });
   if (r.status === 400 && !extra.reply_markup) {
-    r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+    r = await fetchWithTimeout(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, text, ...extra })
     });
@@ -932,7 +1168,7 @@ async function sendAdminDocument(contentStr, filename, caption = "") {
     fd.append("chat_id", ADMIN_TG_CHAT);
     if (caption) fd.append("caption", caption.slice(0, 900));
     fd.append("document", new Blob([contentStr], { type: "application/json" }), filename);
-    const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendDocument`, { method: "POST", body: fd });
+    const r = await fetchWithTimeout(`https://api.telegram.org/bot${TG_TOKEN}/sendDocument`, { method: "POST", body: fd }, 20000);
     return r.ok ? { ok: true } : { ok: false, error: `TG Doc HTTP ${r.status}` };
   } catch (e) { return { ok: false, error: e.message || "Backup send failed" }; }
 }
@@ -1368,7 +1604,7 @@ async function loadToken(fresh = false) {
 async function valUpstox(tok) {
   try {
     const d0 = istTodayIso(), d7 = new Date(Date.now() + 5.5 * 3600000 - 7 * 86400000).toISOString().slice(0, 10);
-    const r = await fetch(`https://api.upstox.com/v3/historical-candle/${encodeURIComponent("NSE_INDEX|Nifty 50")}/days/1/${d0}/${d7}`, {
+    const r = await fetchWithTimeout(`https://api.upstox.com/v3/historical-candle/${encodeURIComponent("NSE_INDEX|Nifty 50")}/days/1/${d0}/${d7}`, {
       headers: { Accept: "application/json", Authorization: `Bearer ${tok}` }
     });
     return (r.ok && (await r.json()).status === "success") ? { ok: true } : { ok: false, error: `HTTP ${r.status}` };
@@ -1378,7 +1614,7 @@ async function upQuotesFull(keys, tok) {
   const out = {}, uniq = [...new Set(keys.filter(Boolean))];
   for (let i = 0; i < uniq.length; i += 200) {
     try {
-      const r = await fetch(`https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(uniq.slice(i, i + 200).join(","))}`, {
+      const r = await fetchWithTimeout(`https://api.upstox.com/v2/market-quote/quotes?instrument_key=${encodeURIComponent(uniq.slice(i, i + 200).join(","))}`, {
         headers: { Accept: "application/json", Authorization: `Bearer ${tok}` }
       });
       if (r.ok) {
@@ -1557,7 +1793,7 @@ async function fetchUpstoxOptionChainFull(ukey, exp, tok, retries = 3) {
   const url = `https://api.upstox.com/v2/option/chain?instrument_key=${encodeURIComponent(ukey)}&expiry_date=${encodeURIComponent(exp)}`;
   for (let attempt = 0; attempt < retries; attempt++) {
     try {
-      const r = await fetch(url, { headers: { Accept: "application/json", Authorization: `Bearer ${tok}` } });
+      const r = await fetchWithTimeout(url, { headers: { Accept: "application/json", Authorization: `Bearer ${tok}` } }, 9000);
       if (r.ok) {
         const j = await r.json();
         return Array.isArray(j?.data) && j.data.length ? j.data : null;
@@ -1871,7 +2107,7 @@ async function yfQuotes(syms) {
   await Promise.all(valid.map(async s => {
     try {
       const al = resolveSymAlias(s);
-      const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(YF_MAP[al] || al + ".NS")}?range=2d&interval=5m`, { headers: { "User-Agent": "Mozilla/5.0" } });
+      const r = await fetchWithTimeout(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(YF_MAP[al] || al + ".NS")}?range=2d&interval=5m`, { headers: { "User-Agent": "Mozilla/5.0" } }, 7500);
       const m = r.ok && (await r.json())?.chart?.result?.[0]?.meta;
       if (m?.regularMarketPrice) { const ltp = +m.regularMarketPrice, pc = +(m.chartPreviousClose || m.previousClose || ltp); out[s] = { ltp: +ltp.toFixed(3), chg_pct: +(pc > 0 ? ((ltp - pc) / pc) * 100 : 0).toFixed(2) }; }
     } catch (e) {}
@@ -1906,26 +2142,24 @@ function summarizeJournalForPostMortem(allRows, lookbackDays = 7, marketScope = 
     recent_sl_samples: slRows.slice(0, 12).map(r => ({ date: r.Date_IST, time: r.Candle_Time_IST, sym: r.Symbol, sector: r.Sector, side: r.Side, adx: r.ADX, rvol: r.R_Factor, max_move: r.Max_Move_Pts }))
   };
 }
-function buildFallbackPostMortem(stats, lang) {
+function buildFallbackPostMortem(stats) {
   const mLbl = stats.market_scope === "NSE" ? "NSE Only" : (stats.market_scope === "MCX" ? "MCX Only" : "All Markets");
-  return lang === "EN"
-    ? `### SL Post-Mortem — ${mLbl} (${stats.lookback_days}d)\n- **Closed:** ${stats.closed_trades} | **TP:** ${stats.tp_hits} | **SL:** ${stats.sl_hits} | **WR:** ${stats.win_rate_pct}%\n- **Near-Miss SLs (>=0.75R):** ${stats.near_miss_sl_count} | **Avg Max R on SL:** ${stats.avg_max_r_on_sl}R`
-    : `### SL পোস্ট-মর্টেম — ${mLbl} (গত ${stats.lookback_days} দিন)\n- **ক্লোজড ট্রেড:** ${stats.closed_trades} | **TP:** ${stats.tp_hits} | **SL:** ${stats.sl_hits} | **Win Rate:** ${stats.win_rate_pct}%\n- **Near-Miss SL (>=0.75R):** ${stats.near_miss_sl_count} | **SL-এ Avg Max R:** ${stats.avg_max_r_on_sl}R`;
+  return `### SL Post-Mortem — ${mLbl} (${stats.lookback_days}d)\n- **Closed:** ${stats.closed_trades} | **TP:** ${stats.tp_hits} | **SL:** ${stats.sl_hits} | **WR:** ${stats.win_rate_pct}%\n- **Near-Miss SLs (>=0.75R):** ${stats.near_miss_sl_count} | **Avg Max R on SL:** ${stats.avg_max_r_on_sl}R`;
 }
 async function runGeminiPostMortem(stats, aiBrain, lang) {
-  if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Engine (Local)" };
+  if (!GEMINI_API_KEY) return { report: buildFallbackPostMortem(stats), engine: "Quantitative Engine (Local)" };
   const prompt = [
     `Institutional risk coach auditing MoneyFlow Pro v24.19 trade journal (${stats.market_scope}).`,
-    lang === "EN" ? "Write concisely in English (max 300 words)." : "Write clearly in Bengali (বাংলা, max 320 words), keeping SL/TP1/ADX/RVOL/BE in English.",
+    "Write concisely in clear English (max 300 words).",
     "Use 4 short markdown sections: ### 1. Top SL Causes, ### 2. Near-Miss & TP1 Audit, ### 3. Parameter Suggestions, ### 4. Next Session Rules.",
     JSON.stringify(stats), aiBrain ? JSON.stringify(aiBrain) : ""
   ].join("\n");
   for (const model of ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.0-flash"]) {
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      const r = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 2048 } })
-      });
+      }, 25000);
       if (r.ok) {
         const j = await r.json(), parts = j?.candidates?.[0]?.content?.parts || [];
         const txt = (parts.filter(p => !p.thought && typeof p.text === "string").length ? parts.filter(p => !p.thought && typeof p.text === "string") : parts).map(p => p.text || "").join("").trim();
@@ -1933,7 +2167,7 @@ async function runGeminiPostMortem(stats, aiBrain, lang) {
       }
     } catch (e) {}
   }
-  return { report: buildFallbackPostMortem(stats, lang), engine: "Quantitative Fallback" };
+  return { report: buildFallbackPostMortem(stats), engine: "Quantitative Fallback" };
 }
 function parseCsvLine(ln) {
   const a = []; let cur = "", q = false;
@@ -1983,6 +2217,10 @@ function tgHookToken() {
 // ==================== MAIN VERCEL SERVERLESS HANDLER ====================
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "geolocation=(self), publickey-credentials-get=(self), publickey-credentials-create=(self)");
   const ipHash = getClientIpHash(req);
 
   try {
@@ -2005,21 +2243,31 @@ module.exports = async (req, res) => {
 
         if (msg.contact) {
           if (!msg.contact.user_id || !msg.from?.id || String(msg.contact.user_id) !== String(msg.from.id)) {
-            await sendTelegramMsg(chatId, "❌ অন্য কারো কন্ট্যাক্ট ফরওয়ার্ড করা যাবে না। নিচের বাটনে ট্যাপ করে নিজের আসল নম্বর শেয়ার করুন।").catch(() => {});
+            await sendTelegramMsg(chatId, "❌ Forwarded contacts are not allowed. Tap the button below to share your own verified phone number.").catch(() => {});
             return res.status(200).json({ ok: true });
           }
           const ph10 = normPhone10(msg.contact.phone_number);
           if (ph10.length !== 10) {
-            await sendTelegramMsg(chatId, "❌ সঠিক ১০-ডিজিট ভারতীয় মোবাইল নম্বর পাওয়া যায়নি।").catch(() => {});
+            await sendTelegramMsg(chatId, "❌ Invalid phone number. Please share a valid 10-digit Indian mobile number.").catch(() => {});
             return res.status(200).json({ ok: true });
           }
-          const [{ data: users }, { data: reqs }] = await Promise.all([loadUsers(false), loadSignupRequests(false)]);
-          const used = users.some(u => normPhone10(u.phone) === ph10 || String(u.note || "").includes(ph10))
-            || reqs.some(r => r.req_type === "TRIAL" && r.status !== "REJECTED" && normPhone10(r.phone) === ph10);
-          if (used) {
+          const [{ data: users }, { data: mgrs }, { data: reqs }] = await Promise.all([loadUsers(false), loadManagers(false), loadSignupRequests(false)]);
+          const regAcct = users.find(u => normPhone10(u.phone) === ph10) || mgrs.find(m => normPhone10(m.phone) === ph10) || null;
+          if (regAcct) {
+            const rstOtp = generateResetOtp(ph10, 0);
             await sendTelegramMsg(
               chatId,
-              `⚠️ *${ph10}* নম্বরটি ইতিমধ্যেই রেজিস্টার্ড বা একবার ফ্রি ট্রায়াল ব্যবহার করেছে।\nনতুন প্ল্যান নিতে পোর্টালের *Sign Up / Renew* ট্যাব ব্যবহার করুন।`,
+              `🔐 *Password Reset OTP — MoneyFlow Pro*\n\n👤 Account: \`${escMd(regAcct.username)}\`\n📱 Verified Mobile: \`${ph10}\`\n🔑 *6-Digit Reset OTP:* \`${rstOtp}\`\n⏳ Valid for: 10 minutes\n\nReturn to the portal, open *Forgot Password*, and enter your username, mobile number, this OTP, and your new password.\n_(If you did not request this, ignore this message.)_`,
+              { reply_markup: { remove_keyboard: true } }
+            ).catch(() => {});
+            return res.status(200).json({ ok: true });
+          }
+          const trialUsed = users.some(u => String(u.note || "").includes(ph10))
+            || reqs.some(r => r.req_type === "TRIAL" && r.status !== "REJECTED" && normPhone10(r.phone) === ph10);
+          if (trialUsed) {
+            await sendTelegramMsg(
+              chatId,
+              `⚠️ *${ph10}* has already been used for a Free Trial.\nPlease open the *Sign Up / Renew* tab on the portal to choose a plan.`,
               { reply_markup: { remove_keyboard: true } }
             ).catch(() => {});
             return res.status(200).json({ ok: true });
@@ -2027,17 +2275,22 @@ module.exports = async (req, res) => {
           const otp = generatePhoneOtp(ph10, 0);
           await sendTelegramMsg(
             chatId,
-            `✅ *Verified Mobile:* \`${ph10}\`\n\n🔐 *আপনার ৬-ডিজিট OTP:* \`${otp}\`\n⏳ মেয়াদ: ১০ মিনিট\n\nএবার MoneyFlow Pro পোর্টালে ফিরে গিয়ে *${ph10}* নম্বর ও এই OTP বসিয়ে Free Trial অ্যাক্টিভ করুন।`,
+            `✅ *Verified Mobile:* \`${ph10}\`\n\n🔐 *Your 6-Digit Free Trial OTP:* \`${otp}\`\n⏳ Valid for: 10 minutes\n\nReturn to the MoneyFlow Pro portal and enter *${ph10}* with this OTP to activate your Free Trial.`,
             { reply_markup: { remove_keyboard: true } }
           ).catch(() => {});
           return res.status(200).json({ ok: true });
         }
 
         const txt = String(msg.text || "").trim();
-        if (txt.startsWith("/start") || txt.toLowerCase().includes("otp") || txt.toLowerCase().includes("verify")) {
+        const isResetReq = txt.toLowerCase().includes("reset") || txt.toLowerCase().includes("forgot");
+        if (txt.startsWith("/start") || txt.toLowerCase().includes("otp") || txt.toLowerCase().includes("verify") || isResetReq) {
+          const hdrTxt = isResetReq ? "MoneyFlow Pro — Password Reset OTP" : "MoneyFlow Pro — Phone Verification";
+          const descTxt = isResetReq
+            ? "Tap *Share My Verified Phone Number* below to receive your 6-digit *Password Reset OTP*."
+            : "Tap *Share My Verified Phone Number* below to receive your 6-digit OTP *(Free Trial for new users, Password Reset for registered accounts)*.";
           await sendTelegramMsg(
             chatId,
-            "👋 *MoneyFlow Pro — Free Trial Verification*\n\nআপনার ৬-ডিজিট ফ্রি OTP পেতে নিচের *📱 Share My Verified Phone Number* বাটনে ট্যাপ করুন।\n_(আপনার নম্বর কোনো চ্যানেলে শেয়ার হবে না, এটি শুধুমাত্র প্রাইভেট ভেরিফিকেশনের জন্য।)_",
+            `👋 *${hdrTxt}*\n\n${descTxt}\n_(Your number stays private and is never posted to any channel.)_`,
             {
               reply_markup: {
                 keyboard: [[{ text: "📱 Share My Verified Phone Number", request_contact: true }]],
@@ -2302,13 +2555,168 @@ module.exports = async (req, res) => {
       }
 
       // 4. PUBLIC LOGIN (RATE LIMITED + NO HARDCODED PIN)
-      if (b.action === "login") {
+      // 3B. PUBLIC FORGOT PASSWORD RESET (TELEGRAM VERIFIED PHONE OTP)
+      if (b.action === "forgot_password_reset") {
+        if (!checkRateLimit(ipHash, "forgot_pw", 5, 60000)) return res.status(429).json({ ok: false, error: "Too many reset attempts. Please wait 1 minute." });
+        if (!TG_BOT_USERNAME) return res.status(503).json({ ok: false, error: "Telegram OTP Bot is not configured by Admin yet." });
+        const uname = String(b.username || "").trim();
+        const ph10 = normPhone10(b.phone);
+        const otp = String(b.tg_otp || "").replace(/\D/g, "");
+        const newPw = String(b.new_password || "").trim();
+        const revokePk = b.revoke_passkeys !== false;
+        if (uname.length < 3 || ph10.length !== 10 || otp.length !== 6) {
+          return res.status(400).json({ ok: false, error: "Enter valid username, 10-digit registered mobile, and 6-digit Telegram OTP." });
+        }
+        if (newPw.length < 4) return res.status(400).json({ ok: false, error: "New password must be at least 4 characters." });
+        if (!verifyResetOtp(ph10, otp)) {
+          return res.status(400).json({ ok: false, error: "Invalid or expired Password Reset OTP. Request a fresh OTP from Telegram." });
+        }
+        const mgrListRes = await loadManagers(false);
+        const isMgrMatch = (mgrListRes.data || []).some(m => String(m.username).toLowerCase() === uname.toLowerCase() && normPhone10(m.phone) === ph10);
+        const targetFile = isMgrMatch ? MANAGERS_FILE : USERS_FILE;
+        const mut = await ghMutateJsonArray(targetFile, list => {
+          const acc = list.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+          if (!acc || normPhone10(acc.phone) !== ph10) {
+            return { abort: true, status: 400, error: "Username and registered mobile number do not match." };
+          }
+          acc.password_hash = hashPassword(newPw);
+          acc.active_sid = "";
+          if (revokePk) acc.passkeys = [];
+          return { next: list, username: acc.username };
+        }, `Forgot PW reset ${uname} [skip ci]`);
+        if (mut.abort) return res.status(mut.status || 400).json({ ok: false, error: mut.error });
+        if (!mut.ok) return res.status(500).json({ ok: false, error: mut.error });
+        if (isMgrMatch) cachedManagers = { data: mut.data, sha: null, ts: Date.now() };
+        else cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
+        const actUser = mut.meta.username || uname;
+        await recordUserActivity(actUser, "logout");
+        await appendAuditLog("FORGOT_PW_RESET", actUser, `TG OTP verified${revokePk ? " | Passkeys cleared" : ""}`, isMgrMatch ? `Manager: ${actUser}` : actUser);
+        await sendAdminTelegram(`🔑 *Password Reset via Telegram OTP*\n👤 Account: \`${escMd(actUser)}\`${isMgrMatch ? " (Manager)" : ""}\n📱 Mobile: \`${ph10}\`${revokePk ? "\n🔒 Saved Passkeys revoked" : ""}\n🕒 ${istNow().display}`).catch(() => {});
+        return res.status(200).json({ ok: true, message: `Password reset for ${actUser}! Please log in with your new password.` });
+      }
+
+      // 3C. PUBLIC PASSKEY / FINGERPRINT LOGIN (WEBAUTHN ASSERTION)
+      if (b.action === "passkey_auth_options") {
         if (!checkRateLimit(ipHash, "login", 15, 60000)) return res.status(429).json({ ok: false, error: "Too many login attempts. Please wait 1 minute." });
+        const rp = resolveWebAuthnRp(req);
+        if (!rp) return res.status(400).json({ ok: false, error: "Cannot verify domain for Passkey login." });
+        const uname = String(b.username || "").trim();
+        if (!uname) return res.status(400).json({ ok: false, error: "Enter your username first to use Fingerprint / Passkey." });
+        const [{ data: users }, { data: mgrs }] = await Promise.all([loadUsers(false), loadManagers(false)]);
+        const mAcc = mgrs.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+        const uAcc = mAcc || users.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+        const role = mAcc ? "manager" : "user";
+        if (!uAcc) return res.status(404).json({ ok: false, error: "Account not found. Log in with password first." });
+        if (uAcc.active === false) return res.status(403).json({ ok: false, error: "Your account is blocked. Please contact Admin." });
+        if (isUserExpired(uAcc)) return res.status(403).json({ ok: false, error: `Your account expired on ${uAcc.expiry}. Please renew.` });
+        const pks = Array.isArray(uAcc.passkeys) ? uAcc.passkeys.filter(pk => pk && pk.id && pk.pem) : [];
+        if (!pks.length) return res.status(400).json({ ok: false, error: "No Passkey enabled yet. Log in with password and enable Fingerprint in My Profile." });
+        const ch = b64url(crypto.randomBytes(32));
+        const challengeToken = signWebAuthnChallenge({ ch, type: "auth", un: uAcc.username, role, origin: rp.origin, rpId: rp.rpId });
+        return res.status(200).json({
+          ok: true,
+          challenge_token: challengeToken,
+          publicKey: {
+            challenge: ch,
+            rpId: rp.rpId,
+            timeout: 60000,
+            userVerification: "required",
+            allowCredentials: pks.map(pk => ({ type: "public-key", id: pk.id }))
+          }
+        });
+      }
+
+      if (b.action === "passkey_auth_verify") {
+        if (!checkRateLimit(ipHash, "login", 15, 60000)) return res.status(429).json({ ok: false, error: "Too many login attempts. Please wait 1 minute." });
+        const chData = verifyWebAuthnChallenge(b.challenge_token, true);
+        if (!chData || chData.type !== "auth") return res.status(400).json({ ok: false, error: "Passkey prompt expired or already used. Please tap again." });
+        const geo = extractGeoLocation(req, b);
+        const loginCfg = await loadConfig(false);
+        if (loginCfg.geo_mode === "GPS_REQUIRED" && geo.geo_src !== "GPS") {
+          return res.status(403).json({ ok: false, gps_required: true, error: "GPS Location permission is required to log in. Please allow Location access and try again." });
+        }
+        const cred = b.credential || {};
+        const credId = String(cred.id || cred.rawId || "").trim();
+        const resp = cred.response || {};
+        if (!credId || !resp.authenticatorData || !resp.clientDataJSON || !resp.signature) {
+          return res.status(400).json({ ok: false, error: "Incomplete Passkey response." });
+        }
+        const newSid = crypto.randomBytes(12).toString("hex");
+        const dev = detectDevice(req.headers["user-agent"]), loginIst = istNow().short;
+        const isMgr = chData.role === "manager";
+        const targetFile = isMgr ? MANAGERS_FILE : USERS_FILE;
+        const mut = await ghMutateJsonArray(targetFile, list => {
+          const u = list.find(x => String(x.username).toLowerCase() === String(chData.un).toLowerCase());
+          if (!u) return { abort: true, status: 404, error: "Account not found." };
+          if (u.active === false) return { abort: true, status: 403, error: "Your account is blocked." };
+          if (isUserExpired(u)) return { abort: true, status: 403, error: `Your account expired on ${u.expiry}. Please renew.` };
+          const pkRec = (Array.isArray(u.passkeys) ? u.passkeys : []).find(pk => pk && pk.id === credId);
+          if (!pkRec || !pkRec.pem) return { abort: true, status: 401, error: "This device Passkey is not registered or was revoked." };
+          let vRes;
+          try {
+            vRes = verifyPasskeyAssertion({
+              authenticatorDataB64: resp.authenticatorData,
+              clientDataB64: resp.clientDataJSON,
+              signatureB64: resp.signature,
+              expectedChallenge: chData.ch,
+              expectedOrigin: chData.origin,
+              expectedRpId: chData.rpId,
+              storedPem: pkRec.pem,
+              storedCount: pkRec.sign_count || 0
+            });
+          } catch (ve) {
+            return { abort: true, status: 401, error: ve.message || "Passkey verification failed." };
+          }
+          pkRec.sign_count = vRes.signCount;
+          pkRec.last_used_ist = loginIst;
+          u.active_sid = newSid; u.last_login_ist = loginIst; u.last_device = dev;
+          if (geo.loc_label) u.last_loc = geo.loc_label;
+          if (geo.lat != null && geo.lng != null) {
+            u.last_lat = geo.lat; u.last_lng = geo.lng; u.last_geo_src = geo.geo_src || "IP";
+            u.last_geo_acc = geo.geo_acc ?? null; u.last_maps_url = geo.maps_url;
+          }
+          return {
+            next: list,
+            info: isMgr
+              ? { username: u.username, expiry: u.expiry || "", market_access: "BOTH", permissions: sanitizeManagerPerms(u.permissions) }
+              : { username: u.username, expiry: u.expiry || "", market_access: normMarketAccess(u.market_access) }
+          };
+        }, `Passkey login ${chData.un} [skip ci]`);
+        if (mut.abort) return res.status(mut.status || 401).json({ ok: false, error: mut.error });
+        if (!mut.ok) return res.status(500).json({ ok: false, error: mut.error });
+        if (isMgr) cachedManagers = { data: mut.data, sha: null, ts: Date.now() };
+        else cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
+        const info = mut.meta.info;
+        await recordUserActivity(info.username, "login", dev, geo);
+        if (isMgr) {
+          await sendAdminTelegram(`👮 *Manager Logged In (Passkey):* \`${escMd(info.username)}\` (${escMd(dev)})${geo.loc_label ? ` • ${escMd(geo.loc_label)}` : ""}\n🕒 ${istNow().display}`).catch(() => {});
+        }
+        return res.status(200).json({
+          ok: true, role: chData.role, username: info.username, expiry: info.expiry,
+          market_access: info.market_access,
+          ...(isMgr ? { permissions: info.permissions } : {}),
+          session_token: signSession({ role: chData.role, username: info.username, sid: newSid })
+        });
+      }
+
+      if (b.action === "login") {
         if (b.login_type === "admin") {
+          if (!checkRateLimit(ipHash, "admin_login", 5, 60000)) {
+            await sendAdminTelegram(`🚨 *Admin Login Rate-Limited*\nIP Hash: \`${ipHash || "anon"}\`\n🕒 ${istNow().display}`).catch(() => {});
+            return res.status(429).json({ ok: false, error: "Too many Admin PIN attempts. Please wait 1 minute." });
+          }
           if (!ADMIN_PIN) return res.status(503).json({ ok: false, error: "ADMIN_PIN is not configured in Vercel Env." });
-          if (!b.pin || !safeEq(String(b.pin).trim(), ADMIN_PIN)) return res.status(401).json({ ok: false, error: "Invalid Admin PIN." });
+          if (!b.pin || !safeEq(String(b.pin).trim(), ADMIN_PIN)) {
+            await appendAuditLog("ADMIN_LOGIN_FAIL", "Admin", `Bad PIN | IP:${ipHash || "anon"}`, "Security");
+            return res.status(401).json({ ok: false, error: "Invalid Admin PIN." });
+          }
+          const devA = detectDevice(req.headers["user-agent"]);
+          const geoA = extractGeoLocation(req, b);
+          await appendAuditLog("ADMIN_LOGIN", "Admin", `${devA}${geoA.loc_label ? " | " + geoA.loc_label : ""}`, "Admin");
+          await sendAdminTelegram(`🔐 *Master Admin Logged In* (${escMd(devA)})${geoA.loc_label ? ` • ${escMd(geoA.loc_label)}` : ""}\n🕒 ${istNow().display}`).catch(() => {});
           return res.status(200).json({ ok: true, role: "admin", username: "Admin", market_access: "BOTH", session_token: signSession({ role: "admin", username: "Admin" }) });
         }
+        if (!checkRateLimit(ipHash, "login", 15, 60000)) return res.status(429).json({ ok: false, error: "Too many login attempts. Please wait 1 minute." });
         const uname = String(b.username || "").trim(), pw = String(b.password || "");
         if (!uname || !pw) return res.status(400).json({ ok: false, error: "Enter username and password." });
         const newSid = crypto.randomBytes(12).toString("hex");
@@ -2443,6 +2851,111 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true, ticket_id: ticket.id, message: `Ticket ${ticket.id} sent to Admin! We'll respond soon.` });
       }
 
+      // 5B. AUTHENTICATED USER / MANAGER PASSKEY MANAGEMENT (UP TO 3 DEVICES)
+      if (b.action === "list_my_passkeys") {
+        const authPk = await authenticateRequest(req, b);
+        if (!authPk.ok) return res.status(401).json({ ok: false, error: authPk.error });
+        if (authPk.role !== "user" && authPk.role !== "manager") return res.status(200).json({ ok: true, passkeys: [], supported: false });
+        const st = authPk.role === "manager" ? await loadManagers(true) : await loadUsers(true);
+        const acc = (st.data || []).find(x => String(x.username).toLowerCase() === String(authPk.username).toLowerCase());
+        return res.status(200).json({ ok: true, supported: true, max_count: 3, passkeys: safePasskeySummary(acc?.passkeys) });
+      }
+      if (b.action === "passkey_reg_options") {
+        const authPk = await authenticateRequest(req, b);
+        if (!authPk.ok) return res.status(401).json({ ok: false, error: authPk.error });
+        if (authPk.role !== "user" && authPk.role !== "manager") return res.status(400).json({ ok: false, error: "Passkeys are available for User and Manager accounts." });
+        const rp = resolveWebAuthnRp(req);
+        if (!rp) return res.status(400).json({ ok: false, error: "Cannot verify HTTPS domain for Passkey registration." });
+        const st = authPk.role === "manager" ? await loadManagers(true) : await loadUsers(true);
+        const acc = (st.data || []).find(x => String(x.username).toLowerCase() === String(authPk.username).toLowerCase());
+        if (!acc) return res.status(404).json({ ok: false, error: "Account not found." });
+        const existingPks = Array.isArray(acc.passkeys) ? acc.passkeys : [];
+        if (existingPks.length >= 3) return res.status(400).json({ ok: false, error: "Maximum 3 Passkey devices allowed. Remove an old device first." });
+        const ch = b64url(crypto.randomBytes(32));
+        const uid = b64url(crypto.createHash("sha256").update(`${authPk.role}:${acc.username}`).digest().subarray(0, 24));
+        const challengeToken = signWebAuthnChallenge({ ch, type: "reg", un: acc.username, role: authPk.role, origin: rp.origin, rpId: rp.rpId });
+        return res.status(200).json({
+          ok: true,
+          challenge_token: challengeToken,
+          publicKey: {
+            challenge: ch,
+            rp: { name: "MoneyFlow Pro", id: rp.rpId },
+            user: { id: uid, name: acc.username, displayName: acc.full_name || acc.username },
+            pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+            authenticatorSelection: { authenticatorAttachment: "platform", residentKey: "preferred", userVerification: "required" },
+            timeout: 60000,
+            attestation: "none",
+            excludeCredentials: existingPks.filter(pk => pk?.id).map(pk => ({ type: "public-key", id: pk.id }))
+          }
+        });
+      }
+      if (b.action === "passkey_reg_verify") {
+        const authPk = await authenticateRequest(req, b);
+        if (!authPk.ok) return res.status(401).json({ ok: false, error: authPk.error });
+        if (authPk.role !== "user" && authPk.role !== "manager") return res.status(400).json({ ok: false, error: "Passkeys are available for User and Manager accounts." });
+        const chData = verifyWebAuthnChallenge(b.challenge_token, true);
+        if (!chData || chData.type !== "reg" || chData.role !== authPk.role || String(chData.un).toLowerCase() !== String(authPk.username).toLowerCase()) {
+          return res.status(400).json({ ok: false, error: "Registration prompt expired or invalid. Please try again." });
+        }
+        const cred = b.credential || {}, resp = cred.response || {};
+        if (!resp.attestationObject || !resp.clientDataJSON) return res.status(400).json({ ok: false, error: "Incomplete Passkey registration data." });
+        let verified;
+        try {
+          verified = verifyPasskeyRegistration({
+            attestationObjectB64: resp.attestationObject,
+            clientDataB64: resp.clientDataJSON,
+            rawIdB64: String(cred.rawId || cred.id || "").trim(),
+            expectedChallenge: chData.ch,
+            expectedOrigin: chData.origin,
+            expectedRpId: chData.rpId
+          });
+        } catch (ve) {
+          return res.status(400).json({ ok: false, error: ve.message || "Could not verify Passkey." });
+        }
+        const devLabel = String(b.device_name || "").trim().slice(0, 32) || `${detectDevice(req.headers["user-agent"])} Fingerprint`;
+        const devType = detectDevice(req.headers["user-agent"]);
+        const isMgr = authPk.role === "manager";
+        const targetFile = isMgr ? MANAGERS_FILE : USERS_FILE;
+        const nowStr = istNow().short;
+        const mut = await ghMutateJsonArray(targetFile, list => {
+          const acc = list.find(x => String(x.username).toLowerCase() === String(authPk.username).toLowerCase());
+          if (!acc) return { abort: true, status: 404, error: "Account not found." };
+          const arr = Array.isArray(acc.passkeys) ? acc.passkeys : [];
+          if (arr.some(pk => pk.id === verified.id)) return { abort: true, status: 400, error: "This device is already registered." };
+          if (arr.length >= 3) return { abort: true, status: 400, error: "Maximum 3 Passkeys allowed. Remove an old device first." };
+          arr.push({ id: verified.id, name: devLabel, pem: verified.pem, alg: verified.alg, sign_count: verified.sign_count, device: devType, created_at: nowStr, last_used_ist: "" });
+          acc.passkeys = arr;
+          return { next: list, passkeys: safePasskeySummary(arr) };
+        }, `Add passkey ${authPk.username} [skip ci]`);
+        if (mut.abort) return res.status(mut.status || 400).json({ ok: false, error: mut.error });
+        if (!mut.ok) return res.status(500).json({ ok: false, error: mut.error });
+        if (isMgr) cachedManagers = { data: mut.data, sha: null, ts: Date.now() };
+        else cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
+        await appendAuditLog("ADD_PASSKEY", authPk.username, `Device: ${devLabel} (${devType})`, actorLabel(authPk));
+        return res.status(200).json({ ok: true, message: `Fingerprint / Passkey enabled for "${devLabel}"!`, passkeys: mut.meta.passkeys });
+      }
+      if (b.action === "delete_my_passkey") {
+        const authPk = await authenticateRequest(req, b);
+        if (!authPk.ok) return res.status(401).json({ ok: false, error: authPk.error });
+        if (authPk.role !== "user" && authPk.role !== "manager") return res.status(400).json({ ok: false, error: "Not applicable." });
+        const cid = String(b.credential_id || "").trim();
+        if (!cid) return res.status(400).json({ ok: false, error: "Credential ID required." });
+        const isMgr = authPk.role === "manager";
+        const targetFile = isMgr ? MANAGERS_FILE : USERS_FILE;
+        const mut = await ghMutateJsonArray(targetFile, list => {
+          const acc = list.find(x => String(x.username).toLowerCase() === String(authPk.username).toLowerCase());
+          if (!acc) return { abort: true, status: 404, error: "Account not found." };
+          acc.passkeys = (Array.isArray(acc.passkeys) ? acc.passkeys : []).filter(pk => pk.id !== cid);
+          return { next: list, passkeys: safePasskeySummary(acc.passkeys) };
+        }, `Remove passkey ${authPk.username} [skip ci]`);
+        if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
+        if (!mut.ok) return res.status(500).json({ ok: false, error: mut.error });
+        if (isMgr) cachedManagers = { data: mut.data, sha: null, ts: Date.now() };
+        else cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
+        await appendAuditLog("DEL_PASSKEY", authPk.username, "Removed device passkey", actorLabel(authPk));
+        return res.status(200).json({ ok: true, message: "Passkey removed.", passkeys: mut.meta.passkeys });
+      }
+
       // 6. ADMIN & PERMISSION-SCOPED MANAGER POST ACTIONS
       const auth = await authenticateRequest(req, b);
       if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
@@ -2466,6 +2979,7 @@ module.exports = async (req, res) => {
               active: m.active !== false, expiry: m.expiry || "", expired: isUserExpired(m),
               permissions: sanitizeManagerPerms(m.permissions),
               has_active_session: Boolean(m.active_sid), is_online: isOnline,
+              passkey_count: Array.isArray(m.passkeys) ? m.passkeys.length : 0,
               last_login_ist: m.last_login_ist || "", last_device: act?.device || m.last_device || "",
               last_seen_ist: act?.last_seen_ist || m.last_login_ist || "",
               last_loc: act?.last_loc || m.last_loc || "",
@@ -2585,7 +3099,7 @@ module.exports = async (req, res) => {
       if (b.action === "test_admin_tg") {
         if (!isMaster) return deny("Master Admin permission required.");
         if (!ADMIN_TG_CHAT) return res.status(400).json({ ok: false, error: "ADMIN_TELEGRAM_CHAT_ID missing in Vercel Env." });
-        const sent = await sendAdminTelegram(`✅ *MoneyFlow Pro v24.19 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nনতুন সাইন-আপ, ফ্রি ট্রায়াল, অ্যাপ্রুভাল ও SL Post-Mortem শুধু এই প্রাইভেট চ্যানেলেই আসবে।`);
+        const sent = await sendAdminTelegram(`✅ *MoneyFlow Pro v24.19 Private Admin Channel Connected!*\n🔒 Chat ID: \`${ADMIN_TG_CHAT}\`\n🕒 ${istNow().display}\n\nNew sign-ups, free trials, approvals, security alerts, and SL Post-Mortem reports will arrive strictly in this private channel.`);
         return res.status(sent.ok ? 200 : 500).json(sent.ok ? { ok: true, message: `Test sent to ${ADMIN_TG_CHAT}!` } : sent);
       }
 
@@ -2596,7 +3110,7 @@ module.exports = async (req, res) => {
         const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").replace(/\/$/, "");
         if (!host) return res.status(400).json({ ok: false, error: "Cannot determine deployment host." });
         const hookUrl = `https://${host}/api/portal?action=tg_bot_webhook`;
-        const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/setWebhook`, {
+        const r = await fetchWithTimeout(`https://api.telegram.org/bot${TG_TOKEN}/setWebhook`, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ url: hookUrl, secret_token: tgHookToken(), allowed_updates: ["message"] })
         });
@@ -2733,6 +3247,42 @@ module.exports = async (req, res) => {
         return res.status(mut.ok ? 200 : 500).json(mut);
       }
 
+      if (b.action === "reset_user_passkeys") {
+        if (!hasPerm(auth, "manage_users")) return deny("Manage Users permission required.");
+        const uname = String(b.username || "").trim();
+        const mut = await ghMutateJsonArray(USERS_FILE, list => {
+          const u = list.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+          if (!u) return { abort: true, status: 404, error: "User not found." };
+          const prevC = Array.isArray(u.passkeys) ? u.passkeys.length : 0;
+          u.passkeys = [];
+          return { next: list, cleared: prevC };
+        }, `Reset passkeys ${uname} [skip ci]`);
+        if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
+        if (mut.ok) {
+          cachedUsers = { data: mut.data, sha: null, ts: Date.now() };
+          await appendAuditLog("RESET_USER_PASSKEYS", uname, `Cleared ${mut.meta.cleared} passkey(s)`, actActor);
+          await notifyManagerAction(auth, "Cleared User Passkeys", uname, `${mut.meta.cleared} removed`);
+        }
+        return res.status(mut.ok ? 200 : 500).json(mut.ok ? { ok: true, cleared: mut.meta.cleared } : mut);
+      }
+      if (b.action === "reset_manager_passkeys") {
+        if (!isMaster) return deny("Master Admin permission required.");
+        const uname = String(b.username || "").trim();
+        const mut = await ghMutateJsonArray(MANAGERS_FILE, list => {
+          const m = list.find(x => String(x.username).toLowerCase() === uname.toLowerCase());
+          if (!m) return { abort: true, status: 404, error: "Manager not found." };
+          const prevC = Array.isArray(m.passkeys) ? m.passkeys.length : 0;
+          m.passkeys = [];
+          return { next: list, cleared: prevC };
+        }, `Reset manager passkeys ${uname} [skip ci]`);
+        if (mut.abort) return res.status(404).json({ ok: false, error: mut.error });
+        if (mut.ok) {
+          cachedManagers = { data: mut.data, sha: null, ts: Date.now() };
+          await appendAuditLog("RESET_MGR_PASSKEYS", uname, `Cleared ${mut.meta.cleared} passkey(s)`, "Admin");
+        }
+        return res.status(mut.ok ? 200 : 500).json(mut.ok ? { ok: true, cleared: mut.meta.cleared } : mut);
+      }
+
       if (b.action === "reset_user_session") {
         if (!hasPerm(auth, "manage_users")) return deny("Manage Users permission required.");
         const uname = String(b.username || "").trim();
@@ -2825,7 +3375,7 @@ module.exports = async (req, res) => {
           ai_ml_mode: ["SHADOW", "STEALTH_FILTER"].includes(String(inc.ai_ml_mode || "").toUpperCase()) ? String(inc.ai_ml_mode).toUpperCase() : (cur.ai_ml_mode || "SHADOW"),
           ai_min_win_prob: Math.min(90, Math.max(20, Math.round(Number(inc.ai_min_win_prob ?? cur.ai_min_win_prob ?? 55)))),
           ai_postmortem_enabled: inc.ai_postmortem_enabled !== undefined ? Boolean(inc.ai_postmortem_enabled) : Boolean(cur.ai_postmortem_enabled),
-          ai_postmortem_lang: ["BN", "EN"].includes(String(inc.ai_postmortem_lang || "").toUpperCase()) ? String(inc.ai_postmortem_lang).toUpperCase() : (cur.ai_postmortem_lang || "BN")
+          ai_postmortem_lang: "EN"
         };
         const pr = await ghPut(CONFIG_FILE, JSON.stringify(nextCfg, null, 2), "Admin global v24.0 config update [skip ci]");
         if (pr.ok) { cachedCfg = { data: nextCfg, ts: Date.now() }; cachedPubStats = { data: null, ts: 0 }; const { data: rNow } = await loadSignupRequests(false); await appendAuditLog("SAVE_CONFIG", "Global", `Mode=${nextCfg.sentiment_mode} ADX>=${nextCfg.min_adx} RVOL>=${nextCfg.min_rvol} Ref=${nextCfg.referral_enabled?"ON":"OFF"} Apex=${nextCfg.apex_cutoff_ist}-${nextCfg.apex_squareoff_ist} ATR5x${nextCfg.apex_atr_mult}`); return res.status(200).json({ ok: true, config: { ...nextCfg, coupons: enrichCouponsWithUsage(nextCfg.coupons, rNow) } }); }
@@ -2854,6 +3404,7 @@ module.exports = async (req, res) => {
               is_trial: Boolean(u.is_trial),
               referral_code: u.referral_code || makeRefCode(u.username), referral_count: Number(u.referral_count || 0),
               has_active_session: Boolean(u.active_sid), is_online: isOnline,
+              passkey_count: Array.isArray(u.passkeys) ? u.passkeys.length : 0,
               last_login_ist: u.last_login_ist || "", last_device: act?.device || u.last_device || "",
               last_seen_ist: act?.last_seen_ist || u.last_login_ist || "",
               last_session_min: Number(act?.last_session_min || 0),
@@ -2931,7 +3482,7 @@ module.exports = async (req, res) => {
         if (!cfg.ai_postmortem_enabled) return res.status(400).json({ ok: false, error: "SL Post-Mortem is OFF." });
         const days = Math.min(999, Math.max(1, Number(b.lookback_days || 7)));
         const scope = ["ALL","NSE","MCX"].includes(String(b.market_scope || "ALL").toUpperCase()) ? String(b.market_scope || "ALL").toUpperCase() : "ALL";
-        const lang = ["BN","EN"].includes(String(b.lang || cfg.ai_postmortem_lang || "BN").toUpperCase()) ? String(b.lang || cfg.ai_postmortem_lang || "BN").toUpperCase() : "BN";
+        const lang = "EN";
         const [rows, pBase] = await Promise.all([loadJournalCached(true), loadPortalBase(false)]);
         if (!rows.length) return res.status(200).json({ ok: true, report: "No trades in journal yet.", stats: null, market_scope: scope, engine: "None" });
         const stats = summarizeJournalForPostMortem(rows, days, scope);
@@ -2953,7 +3504,7 @@ module.exports = async (req, res) => {
       if (b.action === "get_scan_status") {
         if (!hasPerm(auth, "trigger_scan")) return deny("Trigger Scan permission required.");
         try {
-          const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/auto_scan.yml/runs?per_page=5&t=${Date.now()}`, { headers: ghHdr() });
+          const r = await fetchWithTimeout(`https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/auto_scan.yml/runs?per_page=5&t=${Date.now()}`, { headers: ghHdr() }, 9000);
           if (!r.ok) return res.status(200).json({ ok: false, runs: [] });
           const j = await r.json();
           return res.status(200).json({
@@ -3047,7 +3598,7 @@ module.exports = async (req, res) => {
         if (!hasPerm(auth, "trigger_scan")) return deny("Trigger Scan permission required.");
         const ev = b.event_type === "scan_1h_nse" ? "scan_1h_nse" : "scan_5m";
         const forceRun = Boolean(b.force);
-        const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/dispatches`, {
+        const r = await fetchWithTimeout(`https://api.github.com/repos/${GITHUB_REPO}/dispatches`, {
           method: "POST", headers: ghHdr({ "Content-Type": "application/json" }),
           body: JSON.stringify({ event_type: ev, client_payload: { force: forceRun } })
         });
@@ -3061,7 +3612,7 @@ module.exports = async (req, res) => {
           return res.status(400).json({ ok: false, error: "Invalid date format. Use YYYY-MM-DD (e.g. 2026-12-30)." });
         }
         const sendPub = Boolean(b.send_public);
-        const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/dispatches`, {
+        const r = await fetchWithTimeout(`https://api.github.com/repos/${GITHUB_REPO}/dispatches`, {
           method: "POST", headers: ghHdr({ "Content-Type": "application/json" }),
           body: JSON.stringify({ event_type: "apex_backtest", client_payload: { backtest_date: btDate, send_public: sendPub } })
         });
@@ -3189,9 +3740,10 @@ module.exports = async (req, res) => {
 
       if (b.action === "backup_now") {
         if (!isMaster) return deny("Master Admin permission required.");
-        const [uGot, mGot, cGot, jGot, rGot, aGot, sGot, dGot] = await Promise.all([
+        const [uGot, mGot, cGot, jGot, rGot, aGot, sGot, dGot, arGot, shGot] = await Promise.all([
           ghGet(USERS_FILE, true), ghGet(MANAGERS_FILE, true), ghGet(CONFIG_FILE, true), ghGet(JOURNAL_FILE, true),
-          ghGet(SIGNUP_REQ_FILE, true), ghGet(AUDIT_LOG_FILE, true), ghGet(SUPPORT_FILE, true), ghGet(SECTOR_MAP_DYNAMIC_FILE, true)
+          ghGet(SIGNUP_REQ_FILE, true), ghGet(AUDIT_LOG_FILE, true), ghGet(SUPPORT_FILE, true), ghGet(SECTOR_MAP_DYNAMIC_FILE, true),
+          ghGet(SIGNALS_ARCHIVE_FILE, true), ghGet(SENTIMENT_HIST_FILE, true)
         ]);
         const bundle = {
           exported_at_ist: istNow().display,
@@ -3203,6 +3755,8 @@ module.exports = async (req, res) => {
           audit_log: safeJsonParse(aGot.text, []),
           support_tickets: safeJsonParse(sGot.text, []),
           sector_map_dynamic: safeJsonParse(dGot.text, {}),
+          signals_archive_30d: safeJsonParse(arGot.text, {}),
+          sentiment_history: safeJsonParse(shGot.text, {}),
           trade_journal_csv: jGot.text || ""
         };
         const fname = `MoneyFlowPro_Backup_${istTodayIso()}.json`;
