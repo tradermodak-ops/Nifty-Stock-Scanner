@@ -684,9 +684,15 @@ def load_portal_config():
     if cfg["apex_min_candle_pct"] >= cfg["apex_max_candle_pct"]:
         cfg["apex_min_candle_pct"], cfg["apex_max_candle_pct"] = 0.15, 1.5
     try:
-        cfg["apex_min_rvol"] = max(0.0, min(5.0, float(cfg.get("apex_min_rvol", 1.2))))
+        _def_rv = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+        cfg["apex_min_rvol"] = max(0.0, min(10.0, _def_rv))
     except Exception:
-        cfg["apex_min_rvol"] = 1.2
+        cfg["apex_min_rvol"] = 1.5
+    try:
+        _def_adx = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+        cfg["apex_min_adx"] = max(0.0, min(60.0, _def_adx))
+    except Exception:
+        cfg["apex_min_adx"] = 20.0
     return cfg
 
 def load_upstox_token():
@@ -907,13 +913,18 @@ def _record_err(health, msg):
         errs.append(str(msg)[:160])
 
 # ==================== UPSTOX MASTER & CANDLE FETCHERS ====================
+MCX_UNIT_MULTIPLIERS = {
+    "GOLD": 100, "GOLDM": 10, "CRUDEOIL": 100, "CRUDEOILM": 10,
+    "NATURALGAS": 1250, "NATGASMINI": 250,
+}
+
 def load_upstox_instruments(token, health, force_refresh=False):
     nse_eq, nse_fut, mcx_fut, fno_symbols = {}, {}, {}, set()
-    oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta = {}, {}, {}, {}, {}
+    oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta, lot_sizes = {}, {}, {}, {}, {}, {}
     for _sec, _meta in SECTOR_INDEX_DEFAULTS.items():
         sec_idx_keys[_meta["sym"]] = _meta["ikey"]
     if not token:
-        return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta
+        return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta, lot_sizes
 
     today_dt = now_ist()
     today_iso = today_dt.strftime("%Y-%m-%d")
@@ -926,10 +937,12 @@ def load_upstox_instruments(token, health, force_refresh=False):
             and len(cached["nse_eq"]) >= 100
             and isinstance(cached.get("fno_symbols"), list)
             and isinstance(cached.get("mcx_fut"), dict)
+            and isinstance(cached.get("lot_sizes"), dict)
+            and len(cached.get("lot_sizes") or {}) >= 10
         ):
             if health is not None:
                 health["inst_cache_hit"] = True
-            print(f"[Cache] Loaded {INSTRUMENTS_CACHE_FILE} for {today_iso} ({len(cached['nse_eq'])} NSE F&O stocks)")
+            print(f"[Cache] Loaded {INSTRUMENTS_CACHE_FILE} for {today_iso} ({len(cached['nse_eq'])} NSE F&O stocks, {len(cached['lot_sizes'])} lot sizes)")
             return (
                 cached["nse_eq"],
                 cached.get("nse_fut") or {},
@@ -940,6 +953,7 @@ def load_upstox_instruments(token, health, force_refresh=False):
                 cached.get("mcx_opt_contracts") or {},
                 cached.get("sec_idx_keys") or sec_idx_keys,
                 cached.get("nse_eq_meta") or {},
+                cached.get("lot_sizes") or {},
             )
 
     if health is not None:
@@ -963,6 +977,7 @@ def load_upstox_instruments(token, health, force_refresh=False):
     mcx_list = fetch_gz_json("https://assets.upstox.com/market-quote/instruments/exchange/MCX.json.gz")
 
     eq_map, eq_meta_all, fut_candidates, raw_fno, idx_exp = {}, {}, {}, set(), {}
+    lot_candidates = {}  # usym -> list of (exp, lot_size)
 
     nse_index_rows = []
     for row in nse_list:
@@ -981,22 +996,34 @@ def load_upstox_instruments(token, health, force_refresh=False):
         elif seg == "NSE_FO" and itype == "FUT":
             usym = str(row.get("underlying_symbol", "")).upper().strip()
             exp = int(row.get("expiry") or 0)
+            lot = int(row.get("lot_size") or 0)
             if usym and exp >= today_ms:
                 if usym not in EXCLUDED_FNO_TOKENS:
                     raw_fno.add(usym)
                 fut_candidates.setdefault(usym, []).append((exp, ikey, tsym))
+                if lot > 0:
+                    lot_candidates.setdefault(usym, []).append((exp, lot))
         elif seg == "NSE_FO" and itype in ("CE", "PE"):
             usym = str(row.get("underlying_symbol", "")).upper().strip()
             exp = int(row.get("expiry") or 0)
+            lot = int(row.get("lot_size") or 0)
             if usym in ("NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY") and exp >= today_ms:
                 idx_exp.setdefault(usym, set()).add(exp)
+                if lot > 0:
+                    lot_candidates.setdefault(usym, []).append((exp, lot))
 
     for row in bse_list:
-        if row.get("segment") == "BSE_FO" and row.get("instrument_type") in ("CE", "PE"):
+        if row.get("segment") == "BSE_FO" and row.get("instrument_type") in ("CE", "PE", "FUT"):
             usym = str(row.get("underlying_symbol", "")).upper().strip()
             exp = int(row.get("expiry") or 0)
+            lot = int(row.get("lot_size") or 0)
             if usym == "SENSEX" and exp >= today_ms:
-                idx_exp.setdefault("SENSEX", set()).add(exp)
+                if row.get("instrument_type") in ("CE", "PE"):
+                    idx_exp.setdefault("SENSEX", set()).add(exp)
+                if lot > 0:
+                    lot_candidates.setdefault("SENSEX", []).append((exp, lot))
+            elif usym == "BANKEX" and exp >= today_ms and lot > 0:
+                lot_candidates.setdefault("BANKEX", []).append((exp, lot))
 
     for sym in raw_fno:
         if sym in eq_map:
@@ -1031,7 +1058,9 @@ def load_upstox_instruments(token, health, force_refresh=False):
         if usym not in target_roots or exp < today_ms:
             continue
         if itype == "FUT":
-            mcx_cands.setdefault(usym, []).append((exp, row.get("instrument_key", "")))
+            _mlot = int(row.get("lot_size") or 0)
+            _qmul = int(float(row.get("qty_multiplier") or 0) or 0)
+            mcx_cands.setdefault(usym, []).append((exp, row.get("instrument_key", ""), _mlot, _qmul))
         elif itype in ("CE", "PE"):
             uk = str(row.get("underlying_key") or "").strip()
             strike = float(row.get("strike_price") or 0.0)
@@ -1039,10 +1068,28 @@ def load_upstox_instruments(token, health, force_refresh=False):
             if strike > 0 and ikey:
                 mcx_opt_meta.setdefault(usym, []).append((exp, uk, strike, itype, ikey))
 
+    # Build canonical live server lot_sizes map (nearest expiry contract lot size from Upstox master)
+    for usym, lc_list in lot_candidates.items():
+        lc_sorted = sorted(lc_list, key=lambda x: x[0])
+        if lc_sorted and lc_sorted[0][1] > 0:
+            lot_sizes[usym] = int(lc_sorted[0][1])
+    for usym, disp in idx_name_map.items():
+        if usym in lot_sizes:
+            lot_sizes[disp] = lot_sizes[usym]
+    for usym, label in idx_fut_map.items():
+        if usym in lot_sizes:
+            lot_sizes[label] = lot_sizes[usym]
+
     for disp, root in MCX_TARGETS:
         cands = sorted(mcx_cands.get(root, []), key=lambda x: x[0])
         if cands:
             mcx_fut[disp] = cands[0][1]
+            _ml = int(cands[0][2] or 0)
+            _qm = int(cands[0][3] or 0)
+            # In Upstox MCX master, lot_size is often 1 (1 contract); use qty_multiplier or contract unit multiplier
+            eff_mcx_lot = _ml if _ml > 1 else (_qm if _qm > 1 else MCX_UNIT_MULTIPLIERS.get(root, 1))
+            lot_sizes[disp] = int(eff_mcx_lot)
+            lot_sizes[root] = int(eff_mcx_lot)
         opt_rows = sorted(mcx_opt_meta.get(root, []), key=lambda x: x[0])
         if opt_rows:
             near_exp = opt_rows[0][0]
@@ -1091,10 +1138,11 @@ def load_upstox_instruments(token, health, force_refresh=False):
             "mcx_opt_contracts": mcx_opt_contracts,
             "sec_idx_keys": sec_idx_keys,
             "nse_eq_meta": nse_eq_meta,
+            "lot_sizes": lot_sizes,
         }, compact=True)
-        print(f"[Cache] Saved {INSTRUMENTS_CACHE_FILE} for {today_iso} ({len(nse_eq)} NSE F&O stocks, {len(sec_idx_keys)} sector indices)")
+        print(f"[Cache] Saved {INSTRUMENTS_CACHE_FILE} for {today_iso} ({len(nse_eq)} NSE F&O stocks, {len(sec_idx_keys)} sector indices, {len(lot_sizes)} lot sizes)")
 
-    return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta
+    return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta, lot_sizes
 
 def _candles_to_df(candles):
     if not candles:
@@ -1891,7 +1939,7 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
             if prev_rec is None:
                 if min_adx_req > 0 and adx_v < min_adx_req:
                     continue
-                if min_rv_req > 0 and asset_type == "STOCK" and rvol_val is not None and rvol_val < min_rv_req:
+                if min_rv_req > 0 and rvol_val is not None and rvol_val < min_rv_req:
                     continue
                 if not passes_optional_filters(scfg, h["Side"]):
                     continue
@@ -2193,69 +2241,206 @@ def simulate_apex_pulse_trade(df_after, side, entry_price, init_sl, atr5_series,
     }
 
 
-def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_flows):
+def calc_5m_rvol_for_df(df, now_dt=None):
+    """Compute live intraday 5M RVOL for Futures, Options, and MCX Commodities that have real volume."""
+    if df is None or df.empty or "Volume" not in df.columns:
+        return None
+    now_dt = now_dt or now_ist()
+    today_d = now_dt.date()
+    t_df = df[df.index.date == (today_d if (df.index.date == today_d).any() else df.index[-1].date())]
+    if t_df.empty:
+        return None
+    tot_v = float(t_df["Volume"].sum() or 0.0)
+    if tot_v <= 0:
+        return None
+    p_df = df[df.index.date < t_df.index[0].date()]
+    cur_hhmm = t_df.index[-1].strftime("%H:%M")
+    if not p_df.empty:
+        p_slot = p_df[p_df.index.strftime("%H:%M") <= cur_hhmm]
+        avg_today = float(t_df["Volume"].mean() or 0.0)
+        avg_prev = float(p_slot["Volume"].mean() or 0.0) if not p_slot.empty else float(p_df["Volume"].mean() or 0.0)
+        if avg_prev > 0 and avg_today > 0:
+            return round(max(0.05, min(25.0, avg_today / avg_prev)), 2)
+    # Newly listed option contract without prior-day bars: compare recent 3-bar avg vs session avg
+    if len(t_df) >= 4:
+        base_v = float(t_df["Volume"].iloc[:-1].mean() or 0.0)
+        rec_v = float(t_df["Volume"].tail(3).mean() or 0.0)
+        if base_v > 0 and rec_v > 0:
+            return round(max(0.05, min(25.0, rec_v / base_v)), 2)
+    return 1.0
+
+
+def calc_index_proxy_rvol(idx_name, extra_metrics=None, rvol_lookup=None):
+    """Real RVOL proxy for Major Spot Indices (spot indices report 0 vol): Future RVOL -> Top-5 Constituent Weighted RVOL."""
+    fut_alias = {"NIFTY 50": "NIFTY FUT", "BANK NIFTY": "BANKNIFTY FUT", "FIN NIFTY": "FINNIFTY FUT"}
+    f_sym = fut_alias.get(idx_name)
+    if f_sym and isinstance(extra_metrics, dict):
+        f_rv = (extra_metrics.get(f_sym) or {}).get("rvol")
+        if f_rv is not None and float(f_rv) > 0:
+            return round(float(f_rv), 2)
+    top5 = APEX_22_INDEX_TOP5.get(idx_name) or []
+    if top5 and isinstance(rvol_lookup, dict):
+        num, den = 0.0, 0.0
+        for s, wt in top5:
+            rv = rvol_lookup.get(s)
+            if rv is not None and float(rv) > 0:
+                num += float(rv) * float(wt)
+                den += float(wt)
+        if den > 0:
+            return round(num / den, 2)
+    return None
+
+
+def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_flows, avg_vol_20d=None):
     """
     Scans 22 Indices × Top 5 Heavyweights (de-duplicated unique stock list):
       - Skips 09:15-09:20 5M candle; finds first closed Red 5M candle (>= 09:20)
       - Filters out too-small (< apex_min_candle_pct) or too-large (> apex_max_candle_pct) red candles
       - Breakout BUY (Close > Ref High) or SELL (Close < Ref Low) strictly up to apex_cutoff_ist (12:00)
-      - Volume confirmation: Breakout Volume > Ref Red Volume AND RVOL >= apex_min_rvol (1.2x)
-      - Max 1 signal per stock per day; 1:2 TP1; 1:1 BE + ATR(5) trailing SL; 15:15 Auto Square-Off
+      - Volume confirmation: Breakout Volume > Ref Red Volume AND point-in-time RVOL >= apex_min_rvol (1.2x)
+      - PERMANENT DAILY LOCK: Once a signal is generated today, it NEVER disappears on later scans
+        (even if RVOL later dips or a fetch fails). It stays locked all day and only exits on
+        SL Hit, ATR(5) TSL / Target Hit, BE Exit, or 15:15 Auto Square-Off.
     """
     ap_cut = norm_hhmm(cfg.get("apex_cutoff_ist"), "12:00")
     ap_sq  = norm_hhmm(cfg.get("apex_squareoff_ist"), "15:15")
     atr_m  = float(cfg.get("apex_atr_mult", 1.2) or 1.2)
-    min_pc = float(cfg.get("apex_min_candle_pct", 0.15) or 0.15)
-    max_pc = float(cfg.get("apex_max_candle_pct", 1.5) or 1.5)
-    min_rv = float(cfg.get("apex_min_rvol", 1.2) or 1.2)
+    min_pc  = float(cfg.get("apex_min_candle_pct", 0.15) or 0.15)
+    max_pc  = float(cfg.get("apex_max_candle_pct", 1.5) or 1.5)
+    min_rv  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+    min_adx = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
 
     today_date = now_dt.date()
     today_disp = now_dt.strftime("%d-%b-%Y")
-    prev_ap_map = {}
-    for ps in (prev_portal.get("apex_pulse_signals") or []):
-        if isinstance(ps, dict) and ps.get("Signal_ID") and str(ps.get("Date_IST") or "") == today_disp:
-            prev_ap_map[ps["Signal_ID"]] = ps
 
-    flow_map = {str(x.get("Symbol") or ""): x for x in (stock_flows or []) if isinstance(x, dict)}
+    # Determine active trading session date (handles market-closed / weekend fallback cleanly)
+    session_date = today_date
+    has_today_bars = any(
+        (df is not None and not df.empty and (df.index.date == today_date).any())
+        for df in (eq_df_map or {}).values()
+    )
+    if not has_today_bars:
+        latest_dates = [df.index[-1].date() for df in (eq_df_map or {}).values() if df is not None and not df.empty]
+        if latest_dates:
+            session_date = max(latest_dates)
+    session_disp = session_date.strftime("%d-%b-%Y")
+
+    # Index all already-locked signals for this trading session by Symbol (NEVER drop them!)
+    prev_ap_by_sym = {}
+    for ps in (prev_portal.get("apex_pulse_signals") or []):
+        if not isinstance(ps, dict) or not ps.get("Symbol"):
+            continue
+        p_date = str(ps.get("Date_IST") or "").strip()
+        if p_date in (today_disp, session_disp):
+            sym_k = str(ps["Symbol"]).strip().upper()
+            if sym_k not in prev_ap_by_sym:
+                prev_ap_by_sym[sym_k] = dict(ps)
+
+    flow_map = {str(x.get("Symbol") or "").upper(): x for x in (stock_flows or []) if isinstance(x, dict)}
     out_sigs = []
     watching = []
+    handled_syms = set()
+
+    def _build_impacts(sym_u, chg_v):
+        memberships = APEX_UNIQUE_MEMBERSHIPS.get(sym_u, [])
+        return [
+            {"idx": m["idx"], "short": m["short"], "wt": m["wt"], "imp": round((m["wt"] / 100.0) * chg_v, 3)}
+            for m in memberships
+        ], len(memberships)
+
+    def _attach_pts_fields(sig_obj):
+        ep_v = float(sig_obj.get("Entry_Price_5EMA") or sig_obj.get("Signal_Price") or 0.0)
+        sl0_v = float(sig_obj.get("Initial_SL") or sig_obj.get("SL") or 0.0)
+        t1_v = float(sig_obj.get("TP1") or 0.0)
+        t2_v = float(sig_obj.get("TP2") or 0.0)
+        t3_v = float(sig_obj.get("TP3") or 0.0)
+        sig_obj["SL_Pts"] = round(abs(ep_v - sl0_v), 2) if (ep_v > 0 and sl0_v > 0) else 0.0
+        sig_obj["TP1_Pts"] = round(abs(t1_v - ep_v), 2) if (ep_v > 0 and t1_v > 0) else 0.0
+        sig_obj["TP2_Pts"] = round(abs(t2_v - ep_v), 2) if (ep_v > 0 and t2_v > 0) else 0.0
+        sig_obj["TP3_Pts"] = round(abs(t3_v - ep_v), 2) if (ep_v > 0 and t3_v > 0) else 0.0
+        sig_obj["Display_Mode"] = "POINTS_ONLY"
+        return sig_obj
 
     for sym in APEX_UNIQUE_STOCKS:
-        df = eq_df_map.get(sym)
-        if df is None or df.empty or len(df) < 6:
-            continue
+        handled_syms.add(sym)
+        locked_prev = prev_ap_by_sym.get(sym)
+        st_flow = flow_map.get(sym, {})
+        chg_pct = float(st_flow.get("Chg_Pct") or (locked_prev.get("Chg_Pct") if locked_prev else 0.0) or 0.0)
+        impact_list, idx_cnt = _build_impacts(sym, chg_pct)
 
-        # Only confirmed closed 5M candles (drop currently forming bar if today)
-        df_c = df.copy()
-        if not df_c.empty:
+        df = eq_df_map.get(sym)
+        df_c = pd.DataFrame()
+        t_df = pd.DataFrame()
+        p_df = pd.DataFrame()
+        if df is not None and not df.empty and len(df) >= 2:
+            df_c = df.copy()
             last_ts = df_c.index[-1]
             if last_ts.date() == today_date:
                 cur_slot_min = (now_dt.minute // 5) * 5
                 cur_slot = now_dt.replace(minute=cur_slot_min, second=0, microsecond=0)
                 if last_ts >= cur_slot:
                     df_c = df_c.iloc[:-1]
-        if df_c.empty:
+            if not df_c.empty:
+                t_df = df_c[df_c.index.date == session_date]
+                if t_df.empty:
+                    latest_d = df_c.index[-1].date()
+                    t_df = df_c[df_c.index.date == latest_d]
+                if not t_df.empty:
+                    p_df = df_c[df_c.index.date < t_df.index[0].date()]
+
+        # ---- CASE A: ALREADY LOCKED SIGNAL TODAY -> NEVER DROP! ONLY UPDATE LIVE LIFECYCLE ----
+        if locked_prev is not None:
+            sig = dict(locked_prev)
+            live_ltp = round(float(t_df.iloc[-1]["Close"]), 2) if not t_df.empty else round(float(st_flow.get("LTP") or sig.get("LTP") or 0.0), 2)
+            if live_ltp > 0:
+                sig["LTP"] = live_ltp
+            sig["Chg_Pct"] = round(chg_pct, 2)
+            sig["Index_Impacts"] = impact_list
+            sig["Index_Count"] = idx_cnt
+
+            # Re-simulate strictly from locked entry timestamp forward while trade is open (or if closed status needs sync)
+            is_already_closed = str(sig.get("Trade_Open") or "Yes").lower() == "no"
+            if not is_already_closed and not t_df.empty:
+                try:
+                    ep_lk = float(sig.get("Entry_Price_5EMA") or sig.get("Signal_Price") or 0.0)
+                    sl0_lk = float(sig.get("Initial_SL") or sig.get("SL") or 0.0)
+                    side_lk = str(sig.get("Side") or "BUY").upper()
+                    cts_ms = int(sig.get("Created_TS") or 0)
+                    ent_ts_lk = datetime.fromtimestamp(cts_ms / 1000.0, IST) if cts_ms > 0 else None
+                    if ep_lk > 0 and sl0_lk > 0 and ent_ts_lk is not None:
+                        atr5_all = calc_atr(df_c, period=5)
+                        df_after = t_df[t_df.index > ent_ts_lk]
+                        sim = simulate_apex_pulse_trade(
+                            df_after, side_lk, ep_lk, sl0_lk,
+                            atr5_all, atr_mult=float(sig.get("ATR_Mult") or atr_m),
+                            square_off_hhmm=ap_sq, entry_ts=ent_ts_lk
+                        )
+                        if sim:
+                            # Never allow Max_Move_Pts to shrink on a locked signal
+                            prev_mv = float(sig.get("Max_Move_Pts") or 0.0)
+                            if prev_mv > float(sim.get("Max_Move_Pts") or 0.0):
+                                sim["Max_Move_Pts"] = round(prev_mv, 2)
+                                sim["EOD_Max_Move_Pts"] = round(prev_mv, 2)
+                            sig.update(sim)
+                except Exception:
+                    pass
+            out_sigs.append(_attach_pts_fields(sig))
             continue
 
-        t_df = df_c[df_c.index.date == today_date]
-        if t_df.empty:
-            # Market closed / weekend fallback: use latest trading session date in df_c
-            latest_d = df_c.index[-1].date()
-            t_df = df_c[df_c.index.date == latest_d]
-        if len(t_df) < 2:
+        # ---- CASE B: FRESH SCAN FOR NEW BREAKOUT SIGNAL ----
+        if df_c.empty or len(t_df) < 2:
             continue
 
         atr5_all = calc_atr(df_c, period=5)
         adx_all = calc_adx(df_c, period=14)
-        st_flow = flow_map.get(sym, {})
-        chg_pct = float(st_flow.get("Chg_Pct") or 0.0)
+        avg20 = float((avg_vol_20d or {}).get(sym) or 0.0)
         rvol_v = rvol_lookup.get(sym)
         if rvol_v is None and st_flow.get("RVOL") is not None:
             try:
                 rvol_v = float(st_flow["RVOL"])
             except Exception:
                 rvol_v = None
-        rvol_num = round(float(rvol_v), 2) if rvol_v is not None else 0.0
+        rvol_cur = round(float(rvol_v), 2) if rvol_v is not None else 0.0
 
         # Skip 09:15 bar; find first closed Red candle >= 09:20 and <= ap_cut
         ref_pos = None
@@ -2284,42 +2469,57 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
         if ref_rng_pct < min_pc or ref_rng_pct > max_pc:
             continue
 
-        memberships = APEX_UNIQUE_MEMBERSHIPS.get(sym, [])
-        impact_list = []
-        for m in memberships:
-            imp = round((m["wt"] / 100.0) * chg_pct, 3)
-            impact_list.append({"idx": m["idx"], "short": m["short"], "wt": m["wt"], "imp": imp})
         ltp_now = round(float(t_df.iloc[-1]["Close"]), 2)
 
-        # Scan subsequent closed bars strictly up to ap_cut (12:00) for first confirmed breakout + volume confirmation
+        # Scan subsequent closed bars strictly up to ap_cut (12:00) using deterministic point-in-time RVOL
         ent_pos = None
         side = None
+        ent_rvol = rvol_cur
         for j in range(ref_pos + 1, len(t_df)):
             j_ts = t_df.index[j]
-            if j_ts.strftime("%H:%M") > ap_cut:
+            j_hh = j_ts.strftime("%H:%M")
+            if j_hh > ap_cut:
                 break
             j_row = t_df.iloc[j]
             j_cl = float(j_row["Close"])
             j_vol = float(j_row["Volume"] or 0.0)
-            vol_ok = (ref_vol <= 0 or j_vol > ref_vol) and (min_rv <= 0 or rvol_num >= min_rv)
-            if not vol_ok:
+            if j_cl <= ref_hi and j_cl >= ref_lo:
                 continue
-            if j_cl > ref_hi:
-                ent_pos, side = j, "BUY"
-                break
-            if j_cl < ref_lo:
-                ent_pos, side = j, "SELL"
-                break
+
+            # Deterministic point-in-time RVOL at exact breakout candle j (matches backtest & prevents flickering!)
+            cum_v = float(t_df.iloc[:j + 1]["Volume"].sum())
+            mins_el = max(5, (j_ts.hour * 60 + j_ts.minute) - (9 * 60 + 15) + 5)
+            el_frac = max(0.05, min(1.0, mins_el / 375.0))
+            if avg20 > 0:
+                rv_j = cum_v / max(1.0, avg20 * el_frac)
+            elif not p_df.empty:
+                avg_now = float(t_df.iloc[:j + 1]["Volume"].mean())
+                p_slot = p_df[p_df.index.strftime("%H:%M") <= j_hh]
+                avg_prev = float(p_slot["Volume"].mean()) if not p_slot.empty else float(p_df["Volume"].mean())
+                rv_j = (avg_now / avg_prev) if avg_prev > 0 else rvol_cur
+            else:
+                rv_j = rvol_cur
+            rv_j = round(max(0.05, min(25.0, rv_j)), 2)
+
+            adx_j = round(float(adx_all.get(j_ts, 0.0) or 0.0), 1)
+            vol_ok = (ref_vol <= 0 or j_vol > ref_vol) and (min_rv <= 0 or rv_j >= min_rv)
+            adx_ok = (min_adx <= 0 or adx_j >= min_adx)
+            if not (vol_ok and adx_ok):
+                continue
+            ent_pos = j
+            side = "BUY" if j_cl > ref_hi else "SELL"
+            ent_rvol = rv_j
+            break
 
         if ent_pos is None:
-            # Record watching stock (before cutoff) so Apex Pulse can optionally show live watch candidates
             if now_dt.strftime("%H:%M") <= ap_cut:
                 watching.append({
                     "Symbol": sym,
                     "Sector": STOCK_TO_SECTOR.get(sym, "Others"),
                     "LTP": ltp_now,
                     "Chg_Pct": round(chg_pct, 2),
-                    "R_Factor": rvol_num,
+                    "R_Factor": rvol_cur,
+                    "ADX": round(float(adx_all.iloc[-1] or 0.0), 1) if not adx_all.empty else 0.0,
                     "Ref_Red_Time_IST": ref_ts.strftime("%H:%M"),
                     "Ref_Red_High": round(ref_hi, 2),
                     "Ref_Red_Low": round(ref_lo, 2),
@@ -2343,13 +2543,11 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
         atr5_entry = round(float(atr5_all.get(ent_ts, 0.0) or 0.0), 2)
         adx_val = round(float(adx_all.get(ent_ts, 20.0) or 20.0), 1)
         sid = f"APX|{ent_ts.strftime('%Y%m%d')}|{sym}|{side}"
-        prev_sig = prev_ap_map.get(sid, {})
-        sig_time_locked = prev_sig.get("First_Seen_IST") or prev_sig.get("Signal_Time_IST") or fmt_ist_short(ent_ts)
-        ent_time_locked = prev_sig.get("Entry_Time_IST") or fmt_ist_short(ent_ts)
-        score = min(98, int(round(62 + min(18, rvol_num * 5.0) + min(12, adx_val * 0.35) + (6 if len(memberships) >= 2 else 0))))
+        sig_time_locked = fmt_ist_short(ent_ts)
+        score = min(98, int(round(62 + min(18, ent_rvol * 5.0) + min(12, adx_val * 0.35) + (6 if idx_cnt >= 2 else 0))))
         grade = "A+" if score >= 82 else ("A" if score >= 70 else "B")
 
-        out_sigs.append({
+        out_sigs.append(_attach_pts_fields({
             "Signal_ID": sid,
             "Strategy_Key": "apex_pulse",
             "Strategy": "Apex Pulse (ATR5)",
@@ -2364,7 +2562,7 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
             "Chg_Pct": round(chg_pct, 2),
             "Signal_Price": entry_px,
             "Entry_Price_5EMA": entry_px,
-            "Entry_Time_IST": ent_time_locked,
+            "Entry_Time_IST": sig_time_locked,
             "First_Seen_IST": sig_time_locked,
             "Signal_Time_IST": sig_time_locked,
             "Timestamp_IST": sig_time_locked,
@@ -2377,15 +2575,20 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
             "Ref_Red_Range_Pct": ref_rng_pct,
             "ATR5": atr5_entry,
             "ATR_Mult": atr_m,
-            "R_Factor": rvol_num,
+            "R_Factor": ent_rvol,
             "ADX": adx_val,
             "Setup_Score": score,
             "Setup_Grade": grade,
             "Index_Impacts": impact_list,
-            "Index_Count": len(memberships),
+            "Index_Count": idx_cnt,
             "Alert_Note": f"Apex Pulse • Red {ref_ts.strftime('%H:%M')} ({ref_lo:.1f}-{ref_hi:.1f}) • ATR5×{atr_m}",
             **sim
-        })
+        }))
+
+    # Carry forward any extra locked today signal even if outside universe
+    for sym_k, ps in prev_ap_by_sym.items():
+        if sym_k not in handled_syms:
+            out_sigs.append(_attach_pts_fields(dict(ps)))
 
     out_sigs.sort(key=lambda x: int(x.get("Created_TS") or 0), reverse=True)
     meta = {
@@ -2399,7 +2602,8 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
         "atr_mult": atr_m,
         "min_candle_pct": min_pc,
         "max_candle_pct": max_pc,
-        "min_rvol": min_rv
+        "min_rvol": min_rv,
+        "min_adx": min_adx
     }
     return out_sigs, meta
 
@@ -2418,9 +2622,10 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
     ap_cut = norm_hhmm(cfg.get("apex_cutoff_ist"), "12:00")
     ap_sq  = norm_hhmm(cfg.get("apex_squareoff_ist"), "15:15")
     atr_m  = float(cfg.get("apex_atr_mult", 1.2) or 1.2)
-    min_pc = float(cfg.get("apex_min_candle_pct", 0.15) or 0.15)
-    max_pc = float(cfg.get("apex_max_candle_pct", 1.5) or 1.5)
-    min_rv = float(cfg.get("apex_min_rvol", 1.2) or 1.2)
+    min_pc  = float(cfg.get("apex_min_candle_pct", 0.15) or 0.15)
+    max_pc  = float(cfg.get("apex_max_candle_pct", 1.5) or 1.5)
+    min_rv  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+    min_adx = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
 
     results = []
     stats = {"fetched": 0, "has_day": 0, "red_found": 0, "range_ok": 0}
@@ -2496,8 +2701,10 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
                 rv_j = (avg_now / avg_prev) if avg_prev > 0 else 1.0
             rv_j = round(max(0.05, min(25.0, rv_j)), 2)
 
+            adx_j = round(float(adx_all.get(j_ts, 0.0) or 0.0), 1)
             vol_ok = (ref_vol <= 0 or j_vol > ref_vol) and (min_rv <= 0 or rv_j >= min_rv)
-            if not vol_ok:
+            adx_ok = (min_adx <= 0 or adx_j >= min_adx)
+            if not (vol_ok and adx_ok):
                 continue
             ent_pos = j
             side = "BUY" if j_cl > ref_hi else "SELL"
@@ -2631,9 +2838,10 @@ def run_apex_pulse_backtest_date(target_date_iso, token, cfg, prev_portal, send_
     ap_cut = cfg.get("apex_cutoff_ist", "12:00")
     ap_sq  = cfg.get("apex_squareoff_ist", "15:15")
     atr_m  = cfg.get("apex_atr_mult", 1.2)
-    min_pc = cfg.get("apex_min_candle_pct", 0.15)
-    max_pc = cfg.get("apex_max_candle_pct", 1.5)
-    min_rv = cfg.get("apex_min_rvol", 1.2)
+    min_pc  = cfg.get("apex_min_candle_pct", 0.15)
+    max_pc  = cfg.get("apex_max_candle_pct", 1.5)
+    min_rv  = cfg.get("min_rvol", 1.5)
+    min_adx = cfg.get("min_adx", 20.0)
 
     tot = len(results)
     wins = sum(1 for r in results if r["PnL_Pts"] > 0)
@@ -2651,7 +2859,7 @@ def run_apex_pulse_backtest_date(target_date_iso, token, cfg, prev_portal, send_
     header = (
         f"📊 *Apex Pulse — Real 5M Backtest Report*\n"
         f"📅 Date: `{date_lbl}` | Runtime: `{dur}s`\n"
-        f"⚙️ Rules: 22 Idx × Top 5 (`{len(APEX_UNIQUE_STOCKS)}` Unique) | Red `{min_pc}%–{max_pc}%` | RVOL `≥{min_rv}x` | Cut `{ap_cut}` | SqOff `{ap_sq}` | `ATR(5)×{atr_m}`\n"
+        f"⚙️ Rules: 22 Idx × Top 5 (`{len(APEX_UNIQUE_STOCKS)}` Unique) | Red `{min_pc}%–{max_pc}%` | ADX `≥{min_adx}` | RVOL `≥{min_rv}x` | Cut `{ap_cut}` | SqOff `{ap_sq}` | `ATR(5)×{atr_m}`\n"
         f"📡 Data: `{st['has_day']}/{len(APEX_UNIQUE_STOCKS)}` stocks loaded (`Upstox:{up_hits} Yahoo:{yf_hits}`)\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
         f"• Total Signals: *{tot}* (BUY: *{sum(1 for r in results if r['Side']=='BUY')}* | SELL: *{sum(1 for r in results if r['Side']=='SELL')}*)\n"
@@ -2704,7 +2912,7 @@ def run_apex_pulse_backtest_date(target_date_iso, token, cfg, prev_portal, send_
     return results
 
 
-def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg):
+def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg, extra_metrics=None, rvol_lookup=None):
     """
     Generates & tracks live timestamped signals strictly for the 5 Major Indices
     (NIFTY 50, BANK NIFTY, FIN NIFTY, MIDCAP NIFTY, SENSEX) and their liquid CE/PE strikes
@@ -2718,6 +2926,9 @@ def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg):
     sq_hhmm = norm_hhmm(cfg.get("nse_square_off"), "15:15")
     nse_cut = norm_hhmm(cfg.get("nse_no_new_entry"), "14:45")
     tp1_rr = float(cfg.get("nse_tp1_rr", 2.0) or 2.0)
+    min_adx_req = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+    min_rv_req  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+    extra_metrics = extra_metrics or {}
 
     # Preserve today's already-fired OI signals (timestamps permanently locked!)
     existing = {}
@@ -2783,6 +2994,15 @@ def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg):
                     s["Hold_Duration"] = _fmt_hold_dur(hm)
             return
         if now_hhmm <= nse_cut:
+            # Enforce default ADX >= 20 & RVOL >= 1.5 strictly on NEW OI signals (locked signals never drop!)
+            _adx_v = payload_sig.get("ADX")
+            _rv_v  = payload_sig.get("R_Factor")
+            if min_adx_req > 0 and _adx_v not in (None, ""):
+                if float(_adx_v) < min_adx_req:
+                    return
+            if min_rv_req > 0 and _rv_v not in (None, ""):
+                if float(_rv_v) < min_rv_req:
+                    return
             existing[sid] = payload_sig
 
     # First refresh live LTP on all previously emitted today's OI signals
@@ -2848,6 +3068,8 @@ def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg):
 
         ts_str = fmt_ist_short(now_dt)
         created_ms = int(now_dt.timestamp() * 1000)
+        idx_adx_v = (extra_metrics.get(disp) or {}).get("adx")
+        idx_rvol_v = calc_index_proxy_rvol(disp, extra_metrics, rvol_lookup)
 
         for trig_key, trig_lbl, bias_side, note_txt, sc_val, gr_val in triggers:
             is_bull = (bias_side == "BUY")
@@ -2869,7 +3091,7 @@ def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg):
                 "Peak_TP": "", "Breakeven_SL": "No", "TSL_Active": "No", "Trade_Open": "Yes",
                 "Max_Move_Pts": 0.0, "EOD_Max_Move_Pts": 0.0, "EOD_PnL_Pts": 0.0,
                 "Exit_Time_IST": "", "Exit_Reason": "Running Live", "Hold_Minutes": 0, "Hold_Duration": "0m",
-                "R_Factor": "", "ADX": "", "Setup_Score": sc_val, "Setup_Grade": gr_val,
+                "R_Factor": idx_rvol_v if idx_rvol_v is not None else "", "ADX": idx_adx_v if idx_adx_v is not None else "", "Setup_Score": sc_val, "Setup_Grade": gr_val,
                 "Date_IST": today_disp, "Candle_IST": fmt_candle_ist(now_dt), "Created_TS": created_ms,
                 "Alert_Note": note_txt
             }, spot)
@@ -2894,7 +3116,7 @@ def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg):
                     "Peak_TP": "", "Breakeven_SL": "No", "TSL_Active": "No", "Trade_Open": "Yes",
                     "Max_Move_Pts": 0.0, "EOD_Max_Move_Pts": 0.0, "EOD_PnL_Pts": 0.0,
                     "Exit_Time_IST": "", "Exit_Reason": "Running Live", "Hold_Minutes": 0, "Hold_Duration": "0m",
-                    "R_Factor": "", "ADX": "", "Setup_Score": sc_val, "Setup_Grade": gr_val,
+                    "R_Factor": ((extra_metrics.get(b_sym) or {}).get("rvol") if (extra_metrics.get(b_sym) or {}).get("rvol") is not None else (idx_rvol_v if idx_rvol_v is not None else "")), "ADX": ((extra_metrics.get(b_sym) or {}).get("adx") if (extra_metrics.get(b_sym) or {}).get("adx") is not None else (idx_adx_v if idx_adx_v is not None else "")), "Setup_Score": sc_val, "Setup_Grade": gr_val,
                     "Date_IST": today_disp, "Candle_IST": fmt_candle_ist(now_dt), "Created_TS": created_ms - 1,
                     "Alert_Note": f"Long Premium • {note_txt}"
                 }, buy_ltp)
@@ -2919,7 +3141,7 @@ def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg):
                     "Peak_TP": "", "Breakeven_SL": "No", "TSL_Active": "No", "Trade_Open": "Yes",
                     "Max_Move_Pts": 0.0, "EOD_Max_Move_Pts": 0.0, "EOD_PnL_Pts": 0.0,
                     "Exit_Time_IST": "", "Exit_Reason": "Running Live", "Hold_Minutes": 0, "Hold_Duration": "0m",
-                    "R_Factor": "", "ADX": "", "Setup_Score": sc_val, "Setup_Grade": gr_val,
+                    "R_Factor": ((extra_metrics.get(s_sym) or {}).get("rvol") if (extra_metrics.get(s_sym) or {}).get("rvol") is not None else (idx_rvol_v if idx_rvol_v is not None else "")), "ADX": ((extra_metrics.get(s_sym) or {}).get("adx") if (extra_metrics.get(s_sym) or {}).get("adx") is not None else (idx_adx_v if idx_adx_v is not None else "")), "Setup_Score": sc_val, "Setup_Grade": gr_val,
                     "Date_IST": today_disp, "Candle_IST": fmt_candle_ist(now_dt), "Created_TS": created_ms - 2,
                     "Alert_Note": f"Short / Hedge • {note_txt}"
                 }, sell_ltp)
@@ -4183,7 +4405,7 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
                     return
             except Exception:
                 pass
-        if _min_rv_tg > 0 and str(sig.get("Type") or "").upper() == "STOCK" and sig.get("R_Factor") not in (None, ""):
+        if _min_rv_tg > 0 and sig.get("R_Factor") not in (None, ""):
             try:
                 if float(sig["R_Factor"]) < _min_rv_tg:
                     return
@@ -4901,7 +5123,9 @@ def main():
                 return
 
     print(f"[MoneyFlow v{VERSION}] Mode={args.mode} | Source={pref} | Token={'ON' if token else 'OFF'} | NSE={nse_active} | MCX={mcx_active} | Force={args.force}")
-    nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta = load_upstox_instruments(token, health, force_refresh=args.force)
+    nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta, lot_sizes = load_upstox_instruments(token, health, force_refresh=args.force)
+    if not lot_sizes:
+        lot_sizes = dict(prev_portal.get("lot_sizes") or {})
     if not fno_symbols:
         fno_symbols = set(STOCK_TO_SECTOR.keys()) - EXCLUDED_FNO_TOKENS
     dyn_sector_info = load_and_sync_dynamic_sector_map(fno_symbols, nse_eq, nse_eq_meta, health=health)
@@ -4972,7 +5196,7 @@ def main():
             "version": VERSION, "ready": True, "updated_at_ist": fmt_ist_full(),
             "updated_ms": int(time.time() * 1000),
             "date_iso": now_dt.strftime("%Y-%m-%d"), "signals_1h": signals_1h,
-            "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "sector_index_map": sector_index_map, "holiday_info": hol_info,
+            "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "lot_sizes": lot_sizes, "sector_index_map": sector_index_map, "holiday_info": hol_info,
             "mcx_ticker_symbols": [d for d, _ in MCX_TARGETS],
             "ai_brain": ai_brain, "token_status": token_status, "health": health,
         }
@@ -5061,7 +5285,7 @@ def main():
             nse_signals_5m.extend(
                 run_three_strategies_on_df(df, sym, "STOCK", STOCK_TO_SECTOR.get(sym, "Others"), False, rvol_lookup.get(sym), cfg, top_bull, top_bear, bull_pct, now_dt=now_dt, existing_today_map=existing_today_map)
             )
-        apex_pulse_signals, apex_pulse_meta = run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_flows)
+        apex_pulse_signals, apex_pulse_meta = run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_flows, avg_vol_20d=avg_vol_20d)
     else:
         sectors = prev_portal.get("sectors") or []
         stock_flows = prev_portal.get("stock_flows") or []
@@ -5101,6 +5325,7 @@ def main():
             extra_5m_targets.append(it)
 
     extra_signals_5m = []
+    extra_metrics = {}
     mcx_history = dict(prev_portal.get("mcx_history") or {}) if prev_portal.get("date_iso") == today_iso else {}
 
     def _run_extra(item):
@@ -5110,7 +5335,7 @@ def main():
             prior_bars_cache=prior_bars_cache, return_fast_flag=True
         )
         if df.empty:
-            return [], None, src, fast_hit
+            return sym, None, [], None, src, fast_hit
         spark = None
         if atype == "COMMODITY":
             last_dt = df.index[-1].date()
@@ -5118,13 +5343,21 @@ def main():
             closes = [round(float(x), 2) for x in t_df["Close"].tail(24).tolist()]
             if closes:
                 spark = (sym, closes)
-        sigs = run_three_strategies_on_df(df, sym, atype, sec, is_mcx, None, cfg, top_bull, top_bear, bull_pct, now_dt=now_dt, existing_today_map=existing_today_map)
-        return sigs, spark, src, fast_hit
+        # Compute real 5M ADX(14) & RVOL for Futures/Options/MCX (and proxy RVOL for Spot Indices)
+        adx_ser = calc_adx(df, 14) if len(df) >= 15 else pd.Series(dtype=float)
+        adx_now = round(float(adx_ser.iloc[-1]), 1) if (not adx_ser.empty and not pd.isna(adx_ser.iloc[-1])) else None
+        rv_now = calc_5m_rvol_for_df(df, now_dt=now_dt)
+        if rv_now is None and atype == "INDEX":
+            rv_now = calc_index_proxy_rvol(sym, None, rvol_lookup if run_nse_heavy else None)
+        sigs = run_three_strategies_on_df(df, sym, atype, sec, is_mcx, rv_now, cfg, top_bull, top_bear, bull_pct, now_dt=now_dt, existing_today_map=existing_today_map)
+        return sym, {"adx": adx_now, "rvol": rv_now}, sigs, spark, src, fast_hit
 
     with ThreadPoolExecutor(max_workers=5) as ex:
         for fut in as_completed([ex.submit(_run_extra, it) for it in extra_5m_targets]):
             try:
-                sigs, spark, src, fast_hit = fut.result()
+                sym_e, met_e, sigs, spark, src, fast_hit = fut.result()
+                if met_e is not None:
+                    extra_metrics[sym_e] = met_e
                 extra_signals_5m.extend(sigs)
                 if spark:
                     mcx_history[spark[0]] = spark[1]
@@ -5141,7 +5374,7 @@ def main():
         safe_save_json(HIST_5M_CACHE_FILE, {"date_ist": today_iso, "bars": prior_bars_cache}, compact=True)
         print(f"[Cache] Saved {HIST_5M_CACHE_FILE} for {today_iso} ({len(prior_bars_cache)} symbols)")
 
-    oi_signals = generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg) if run_nse_heavy else (prev_portal.get("oi_signals") or [])
+    oi_signals = generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg, extra_metrics=extra_metrics, rvol_lookup=(rvol_lookup if run_nse_heavy else None)) if run_nse_heavy else (prev_portal.get("oi_signals") or [])
     signals_5m = nse_signals_5m + extra_signals_5m
     signals_5m.sort(key=lambda x: int(x.get("Created_TS") or 0), reverse=True)
 
@@ -5180,7 +5413,7 @@ def main():
         "rvol_first_seen": rvol_first_seen, "movers3x_first_seen": movers3x_first_seen,
         "unmapped_others": unmapped_others, "dynamic_sector_map": dyn_sector_info.get("symbols") or {}, "signals_5m": signals_5m, "signals_1h": signals_1h,
         "apex_pulse_signals": apex_pulse_signals, "apex_pulse_meta": apex_pulse_meta, "oi_signals": oi_signals,
-        "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "sector_index_map": sector_index_map, "holiday_info": hol_info,
+        "option_chain_bias": oc_bias, "instrument_keys": instrument_keys, "lot_sizes": lot_sizes, "sector_index_map": sector_index_map, "holiday_info": hol_info,
         "mcx_ticker_symbols": [d for d, _ in MCX_TARGETS], "mcx_history": mcx_history,
         "ai_brain": ai_brain,
         "gemini_connected": bool(os.getenv("GEMINI_API_KEY", "").strip() or prev_portal.get("gemini_connected")),
