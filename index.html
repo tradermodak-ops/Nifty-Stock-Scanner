@@ -2282,7 +2282,7 @@
     <div class="card">
       <div class="ct">
         <span id="ocCardTitle">📐 Option Chain</span>
-        <div class="row"><span id="ocLiveStatus" class="pill open">⚡ 15s Live OI Ready</span><button class="ib" onclick="pollLiveOi(true)">⚡ Sync 15s OI</button><select id="ocSymSel" class="ib" onchange="selectedOcSym=this.value;renderOcControls();if(isMarketOpenNow(curMarket))pollLiveOi(false)"></select></div>
+        <div class="row"><span id="ocLiveStatus" class="pill open">⚡ 15s Live OI Ready</span><button class="ib" onclick="pollLiveOi(true)">⚡ Sync 15s OI</button><select id="ocSymSel" class="ib" onchange="selectedOcSym=this.value;saveNavSubState(NAV_SS_KEYS.ocSym,this.value);renderOcControls();if(isMarketOpenNow(curMarket))pollLiveOi(false)"></select></div>
       </div>
       <div id="ocQuickPills" class="row" style="margin-bottom:10px"></div>
       <div id="ocTrapBanner" style="display:none;margin-bottom:11px"></div>
@@ -2844,6 +2844,88 @@
 </button>
 <script>
 const CLIENT_VERSION = "24.19";
+const NAV_VALID_TABS = new Set(["sector", "movers", "active", "apex", "swing", "oc", "hist", "admin"]);
+const NAV_VALID_ADM_PANES = new Set(["overview", "users", "managers", "notice", "strats", "trial", "plans", "global", "ai", "journal", "gov"]);
+const NAV_SS_KEYS = { tab: "mf_tab25", adm: "mf_adm_pane25", actSub: "mf_act_sub25", ocSym: "mf_oc_sym25" };
+
+function parseNavHash() {
+  try {
+    const raw = String(location.hash || "").replace(/^#/, "");
+    if (!raw) return { tab: "", adm: "" };
+    const hp = new URLSearchParams(raw);
+    const tab = (hp.get("tab") || "").trim().toLowerCase();
+    const adm = (hp.get("adm") || "").trim().toLowerCase();
+    return {
+      tab: NAV_VALID_TABS.has(tab) ? tab : "",
+      adm: NAV_VALID_ADM_PANES.has(adm) ? adm : ""
+    };
+  } catch (e) {
+    return { tab: "", adm: "" };
+  }
+}
+function syncNavUrlHash(tab, admPane = "") {
+  if (!window.history || !history.replaceState) return;
+  try {
+    const u = new URL(location.href);
+    const t = NAV_VALID_TABS.has(tab) ? tab : "sector";
+    let nextHash = "";
+    if (t && t !== "sector") {
+      const hp = new URLSearchParams();
+      hp.set("tab", t);
+      if (t === "admin") {
+        let ap = admPane;
+        if (!ap) { try { ap = sessionStorage.getItem(NAV_SS_KEYS.adm) || ""; } catch (e) {} }
+        if (NAV_VALID_ADM_PANES.has(ap)) hp.set("adm", ap);
+      }
+      nextHash = "#" + hp.toString();
+    }
+    if (u.hash === nextHash) return;
+    const prevSt = (history.state && typeof history.state === "object") ? { ...history.state } : { mfBase: 1 };
+    history.replaceState(prevSt, "", u.pathname + u.search + nextHash);
+  } catch (e) {}
+}
+function getSavedNavTab() {
+  let t = "";
+  const h = parseNavHash();
+  if (h.tab) t = h.tab;
+  if (!t) {
+    try {
+      const st = (sessionStorage.getItem(NAV_SS_KEYS.tab) || "").trim().toLowerCase();
+      if (NAV_VALID_TABS.has(st)) t = st;
+    } catch (e) {}
+  }
+  if (!t || !NAV_VALID_TABS.has(t)) return "sector";
+  if (t === "admin" && !canAccessAdminTab()) return "sector";
+  if (t === "apex" && curMarket === "MCX") return "sector";
+  return t;
+}
+function getSavedAdmPane() {
+  const h = parseNavHash();
+  if (h.adm) return h.adm;
+  try {
+    const st = (sessionStorage.getItem(NAV_SS_KEYS.adm) || "").trim().toLowerCase();
+    if (NAV_VALID_ADM_PANES.has(st)) return st;
+  } catch (e) {}
+  return "";
+}
+function saveNavSubState(key, val) {
+  try {
+    if (val) sessionStorage.setItem(key, String(val));
+    else sessionStorage.removeItem(key);
+  } catch (e) {}
+}
+function clearSavedNavState(clearHash = true) {
+  Object.values(NAV_SS_KEYS).forEach(k => { try { sessionStorage.removeItem(k); } catch (e) {} });
+  if (clearHash && window.history && history.replaceState) {
+    try {
+      const u = new URL(location.href);
+      if (u.hash) {
+        const prevSt = (history.state && typeof history.state === "object") ? { ...history.state } : { mfBase: 1 };
+        history.replaceState(prevSt, "", u.pathname + u.search);
+      }
+    } catch (e) {}
+  }
+}
 const MAJOR_HM_INDICES = ["NIFTY 50", "BANK NIFTY", "FIN NIFTY", "MIDCAP NIFTY", "SENSEX"];
 const MAJOR_EQ_INDICES = ["NIFTY 50", "BANK NIFTY", "FIN NIFTY", "MIDCAP NIFTY", "SENSEX"];
 let fastOiBusy = false;
@@ -2905,7 +2987,7 @@ function consumePendingDeepLink() {
   try {
     const cleanUrl = new URL(location.href);
     ["tab", "mkt", "sym"].forEach(k => cleanUrl.searchParams.delete(k));
-    history.replaceState(history.state || { mfBase: 1 }, "", cleanUrl.pathname + cleanUrl.search);
+    history.replaceState(history.state || { mfBase: 1 }, "", cleanUrl.pathname + cleanUrl.search + (cleanUrl.hash || ""));
   } catch (e) {}
 
   const validTabs = new Set(["sector", "movers", "active", "apex", "swing", "oc", "hist"]);
@@ -2970,7 +3052,7 @@ const SECTOR_CONSTITUENT_WEIGHTS = {
   "Consumer & Retail": [{sym:"TRENT",wt:27.0},{sym:"INDIGO",wt:20.0},{sym:"ETERNAL",wt:18.5},{sym:"DMART",wt:14.5},{sym:"SWIGGY",wt:11.0},{sym:"IRCTC",wt:9.0}]
 };
 const INDEX_CONSTITUENTS = {"NIFTY 50":[{"sym":"HDFCBANK","wt":11.7},{"sym":"ICICIBANK","wt":8.4},{"sym":"RELIANCE","wt":8.2},{"sym":"INFY","wt":5.6},{"sym":"BHARTIARTL","wt":4.3},{"sym":"LT","wt":4.0},{"sym":"ITC","wt":3.8},{"sym":"TCS","wt":3.5},{"sym":"AXISBANK","wt":3.0},{"sym":"KOTAKBANK","wt":2.8},{"sym":"SBIN","wt":2.8},{"sym":"M&M","wt":2.3},{"sym":"HINDUNILVR","wt":2.0},{"sym":"BAJFINANCE","wt":2.0},{"sym":"SUNPHARMA","wt":1.8},{"sym":"NTPC","wt":1.6},{"sym":"MARUTI","wt":1.5},{"sym":"HCLTECH","wt":1.5},{"sym":"ULTRACEMCO","wt":1.4},{"sym":"TITAN","wt":1.4},{"sym":"TATACONSUM","wt":0.7},{"sym":"POWERGRID","wt":1.3},{"sym":"TATASTEEL","wt":1.1},{"sym":"TRENT","wt":1.2},{"sym":"BAJAJFINSV","wt":1.0},{"sym":"BEL","wt":1.0},{"sym":"ETERNAL","wt":1.1},{"sym":"INDIGO","wt":1.0},{"sym":"JIOFIN","wt":0.9},{"sym":"ASIANPAINT","wt":1.0},{"sym":"ONGC","wt":1.0},{"sym":"TMPV","wt":1.1},{"sym":"ADANIPORTS","wt":0.9},{"sym":"GRASIM","wt":0.9},{"sym":"COALINDIA","wt":0.9},{"sym":"BAJAJ-AUTO","wt":0.9},{"sym":"TECHM","wt":0.8},{"sym":"JSWSTEEL","wt":0.8},{"sym":"NESTLEIND","wt":0.8},{"sym":"SBILIFE","wt":0.7},{"sym":"HDFCLIFE","wt":0.7},{"sym":"CIPLA","wt":0.8},{"sym":"DRREDDY","wt":0.7},{"sym":"EICHERMOT","wt":0.7},{"sym":"APOLLOHOSP","wt":0.7},{"sym":"SHRIRAMFIN","wt":0.8},{"sym":"HINDALCO","wt":0.9},{"sym":"ADANIENT","wt":0.7},{"sym":"BSE","wt":0.7},{"sym":"MAXHEALTH","wt":0.6}],"BANK NIFTY":[{"sym":"HDFCBANK","wt":20.0},{"sym":"ICICIBANK","wt":15.0},{"sym":"SBIN","wt":10.0},{"sym":"KOTAKBANK","wt":9.0},{"sym":"AXISBANK","wt":8.8},{"sym":"INDUSINDBK","wt":5.8},{"sym":"BANKBARODA","wt":4.8},{"sym":"FEDERALBNK","wt":4.4},{"sym":"PNB","wt":4.2},{"sym":"AUBANK","wt":4.0},{"sym":"CANBK","wt":3.8},{"sym":"IDFCFIRSTB","wt":3.8},{"sym":"UNIONBANK","wt":3.4},{"sym":"YESBANK","wt":3.0}],"FIN NIFTY":[{"sym":"HDFCBANK","wt":20.0},{"sym":"ICICIBANK","wt":16.0},{"sym":"KOTAKBANK","wt":8.5},{"sym":"AXISBANK","wt":8.0},{"sym":"SBIN","wt":7.0},{"sym":"BAJFINANCE","wt":7.0},{"sym":"BAJAJFINSV","wt":4.2},{"sym":"JIOFIN","wt":3.2},{"sym":"SHRIRAMFIN","wt":3.1},{"sym":"CHOLAFIN","wt":2.5},{"sym":"SBILIFE","wt":2.4},{"sym":"HDFCLIFE","wt":2.2},{"sym":"ICICIGI","wt":2.1},{"sym":"ICICILIFE","wt":1.8},{"sym":"PFC","wt":2.2},{"sym":"RECLTD","wt":2.0},{"sym":"MUTHOOTFIN","wt":2.0},{"sym":"SBICARD","wt":1.8},{"sym":"BSE","wt":2.0},{"sym":"HDFCAMC","wt":2.0}],"MIDCAP NIFTY":[{"sym":"PERSISTENT","wt":6.2},{"sym":"DIXON","wt":5.8},{"sym":"COFORGE","wt":5.2},{"sym":"FEDERALBNK","wt":5.0},{"sym":"AUROPHARMA","wt":4.6},{"sym":"LUPIN","wt":4.6},{"sym":"POLYCAB","wt":4.5},{"sym":"YESBANK","wt":4.2},{"sym":"IDFCFIRSTB","wt":4.2},{"sym":"AUBANK","wt":4.2},{"sym":"MPHASIS","wt":4.0},{"sym":"PIIND","wt":3.9},{"sym":"ASHOKLEY","wt":3.8},{"sym":"INDHOTEL","wt":3.8},{"sym":"CUMMINSIND","wt":3.7},{"sym":"BHEL","wt":3.7},{"sym":"HINDPETRO","wt":3.6},{"sym":"MARICO","wt":3.4},{"sym":"PRESTIGE","wt":3.3},{"sym":"PAGEIND","wt":3.2},{"sym":"COLPAL","wt":3.2},{"sym":"VOLTAS","wt":3.1},{"sym":"NMDC","wt":3.0},{"sym":"SAIL","wt":2.9},{"sym":"GODREJPROP","wt":2.9}],"SENSEX":[{"sym":"HDFCBANK","wt":14.5},{"sym":"ICICIBANK","wt":9.6},{"sym":"RELIANCE","wt":9.4},{"sym":"INFY","wt":6.6},{"sym":"BHARTIARTL","wt":5.0},{"sym":"LT","wt":4.6},{"sym":"ITC","wt":4.4},{"sym":"TCS","wt":4.1},{"sym":"AXISBANK","wt":3.6},{"sym":"KOTAKBANK","wt":3.3},{"sym":"SBIN","wt":3.3},{"sym":"M&M","wt":2.8},{"sym":"HINDUNILVR","wt":2.5},{"sym":"BAJFINANCE","wt":2.4},{"sym":"SUNPHARMA","wt":2.2},{"sym":"NTPC","wt":1.9},{"sym":"MARUTI","wt":1.8},{"sym":"HCLTECH","wt":1.7},{"sym":"ULTRACEMCO","wt":1.6},{"sym":"TITAN","wt":1.6},{"sym":"POWERGRID","wt":1.5},{"sym":"TATASTEEL","wt":1.3},{"sym":"BAJAJFINSV","wt":1.2},{"sym":"BEL","wt":1.2},{"sym":"ETERNAL","wt":1.4},{"sym":"INDIGO","wt":1.3},{"sym":"ASIANPAINT","wt":1.3},{"sym":"TECHM","wt":1.2},{"sym":"ADANIPORTS","wt":1.3},{"sym":"SHRIRAMFIN","wt":1.4}]};
-let J = [], H = [], barMode = (localStorage.getItem("mf_sec_sort241") || "pct") === "pct" ? "chg" : "flow", prevScanRunId = null, secChart = null, mfTrendChart = null, donut = null, histRChart = null, jRChart = null, curSecs = [], selectedOcSym = "", ocStrikeRange = Number(localStorage.getItem("mf_oc_rng243") ?? 0), ocShowGreeks = localStorage.getItem("mf_oc_grk243") === "1", ocCenteredSym = "", sideCloseTimer = null;
+let J = [], H = [], barMode = (localStorage.getItem("mf_sec_sort241") || "pct") === "pct" ? "chg" : "flow", prevScanRunId = null, secChart = null, mfTrendChart = null, donut = null, histRChart = null, jRChart = null, curSecs = [], selectedOcSym = (sessionStorage.getItem(NAV_SS_KEYS.ocSym) || ""), ocStrikeRange = Number(localStorage.getItem("mf_oc_rng243") ?? 0), ocShowGreeks = localStorage.getItem("mf_oc_grk243") === "1", ocCenteredSym = "", sideCloseTimer = null;
 let ocPicker = { on: true, side: "BOTH", minLtp: 40, maxLtp: 150, minDel: 0.35, maxDel: 0.65 };
 try { const _pk = JSON.parse(localStorage.getItem("mf_oc_pick247") || "null"); if (_pk && typeof _pk === "object") ocPicker = { ...ocPicker, ..._pk }; } catch (e) {}
 let movDir = "ALL", movMinRvol = 3, movAlignedOnly = true, movExtra = "", histChartMode = "cumR", jChartMode = "cumR", histTakenOnly = false;
@@ -3008,7 +3090,7 @@ const BROKERS = {
   groww:  { name: "Groww",        url: "https://groww.in/stocks",        hint: "Paste symbol in Groww search bar to place order" },
   fyers:  { name: "Fyers Web",    url: "https://trade.fyers.in/",        hint: "Paste symbol in Fyers Web search to trade on chart" }
 };
-let actTypeTab = "ALL", actChips = { topGrade:false, entered:false, last15:false, itmOtm:false, visOnly:false, aiPass:false, aiBlk:false };
+let actTypeTab = (sessionStorage.getItem(NAV_SS_KEYS.actSub) || "ALL"), actChips = { topGrade:false, entered:false, last15:false, itmOtm:false, visOnly:false, aiPass:false, aiBlk:false };
 let voiceEnabled = localStorage.getItem("mf_voice17") === "1";
 let notifEnabled = localStorage.getItem("mf_notif22") === "1";
 let ambientGlowEnabled = localStorage.getItem("mf_edge_glow24") !== "0";
@@ -8291,6 +8373,10 @@ function swAdm(pane, btn) {
   const target = document.getElementById("adm-" + pane);
   if (target) target.classList.add("on");
   targetBtn?.classList.add("on");
+  if (NAV_VALID_ADM_PANES.has(pane)) {
+    saveNavSubState(NAV_SS_KEYS.adm, pane);
+    if (document.getElementById("tab-admin")?.classList.contains("on")) syncNavUrlHash("admin", pane);
+  }
   if (pane === "overview") {
     refreshAdminDash();
     if (hasPerm("trigger_scan")) loadScanStatus(false);
@@ -8475,7 +8561,7 @@ async function doLogin() {
     const j = await r.json();
     if (r.ok && j.ok) {
       sess = { token:j.session_token, role:j.role, username:j.username, expiry:j.expiry||"", market_access:j.market_access||"BOTH", permissions:j.permissions||null };
-      curMarket=""; lastDataVer=""; admFormHydrated=false; sessionStorage.removeItem("mf_mkt20"); sessionStorage.setItem("mf_sess16", JSON.stringify(sess));
+      curMarket=""; actTypeTab="ALL"; selectedOcSym=""; lastDataVer=""; admFormHydrated=false; sessionStorage.removeItem("mf_mkt20"); clearSavedNavState(true); sessionStorage.setItem("mf_sess16", JSON.stringify(sess));
       lPass.value=""; lPin.value=""; loginErr.textContent=""; afterLoginFlow();
     } else { loginErr.style.color="var(--red)"; loginErr.textContent = j.error || "Login failed."; if (j.gps_required) { cachedClientGeo={data:null,ts:0}; updateLoginGpsBanner("err", j.error); } }
   } catch (e) { loginErr.textContent = "Network error."; }
@@ -8483,7 +8569,7 @@ async function doLogin() {
 async function logout(msg="", notify=true) {
   const pt=sess?.token, pr=sess?.role; sess=null; P=null; J=[]; H=[]; Q={}; C=null; prevScanRunId=null; curMarket=""; hydratedOnce=false; lastDataVer=""; lastAutoSyncMs=0; autoSyncing=false; admFormHydrated=false;
   clearInterval(scanPollTimer); scanPollTimer=null; stopReplayPlay(); replayState.active=false; replayState.frames=[]; closeIdxModal(); drillIndex=""; if (drillMode==="INDEX") drillMode="SECTOR";
-  sessionStorage.removeItem("mf_sess16"); sessionStorage.removeItem("mf_mkt20"); closeSideNav();
+  sessionStorage.removeItem("mf_sess16"); sessionStorage.removeItem("mf_mkt20"); actTypeTab="ALL"; selectedOcSym=""; clearSavedNavState(true); closeSideNav();
   sideHoverZone.style.display="none"; sideEdgeHint.style.display="none"; mobNav.style.display="none";
   document.getElementById("gpsLockOverlay")?.classList.remove("open");
   appWrap.style.display="none"; syncAmbientEdgeGlow(); marketHub.style.display="none"; loginScreen.style.display="flex"; updateLoginGpsBanner();
@@ -8511,6 +8597,7 @@ function afterLoginFlow() {
   openMarketHub(); loadData(false);
 }
 function openMarketHub() {
+  curMarket=""; sessionStorage.removeItem("mf_mkt20"); clearSavedNavState(true);
   closeSideNav(); appWrap.style.display="none"; syncAmbientEdgeGlow(); sideHoverZone.style.display="none"; sideEdgeHint.style.display="none"; mobNav.style.display="none";
   marketHub.style.display="flex"; const acc = getMarketAccess();
   hubWelcome.textContent=`Welcome, ${sess?.username||"Trader"} • Choose your dedicated market terminal`;
@@ -8522,13 +8609,13 @@ function openMarketHub() {
 }
 function selectMarket(m) {
   const acc = getMarketAccess(); if ((m==="NSE"&&acc==="MCX")||(m==="MCX"&&acc==="NSE")) { toastMsg(`No ${m} permission.`); return; }
-  stopReplayPlay(); replayState.active=false; closeIdxModal(); drillIndex=""; if (drillMode==="INDEX") drillMode="SECTOR"; curMarket=m; actTypeTab="ALL"; selectedOcSym=""; lastTkSig=""; sessionStorage.setItem("mf_mkt20",m); enterWorkspace(); swTab("sector");
+  stopReplayPlay(); replayState.active=false; closeIdxModal(); drillIndex=""; if (drillMode==="INDEX") drillMode="SECTOR"; curMarket=m; actTypeTab="ALL"; selectedOcSym=""; lastTkSig=""; clearSavedNavState(true); sessionStorage.setItem("mf_mkt20",m); enterWorkspace({ resetTab: true });
   H = []; if (window.cHist) cHist.textContent = "0"; if (window.wcHist) wcHist.textContent = "0"; if (window.mfSec) mfSec.innerHTML = '<option value="ALL">All Sectors</option>';
   if (P) { renderAll(); pollQ(); } else loadData(false);
   if (document.getElementById("tab-hist")?.classList.contains("on")) loadSignalHistory(false);
 }
-function openAdminFromHub() { if (!canAccessAdminTab()) return; if (!curMarket) curMarket="NSE"; enterWorkspace(); swTab("admin"); }
-function enterWorkspace() {
+function openAdminFromHub() { if (!canAccessAdminTab()) return; if (!curMarket) curMarket="NSE"; sessionStorage.setItem("mf_mkt20", curMarket); saveNavSubState(NAV_SS_KEYS.tab, "admin"); enterWorkspace({ targetTab: "admin" }); }
+function enterWorkspace(opts = {}) {
   marketHub.style.display="none"; appWrap.style.display="block"; sideHoverZone.style.display="block"; sideEdgeHint.style.display="flex"; mobNav.style.display="";
   updateVoiceBtn(); updateNotifBtn(); updateEdgeGlowBtn(); syncAmbientEdgeGlow(); tickLiveIstClock();
   const isAdmin = sess.role==="admin", canSw = getMarketAccess()==="BOTH";
@@ -8541,7 +8628,10 @@ function enterWorkspace() {
   mobOvIco.textContent=curMarket==="MCX"?"🛢️":"💰"; mobOvLbl.textContent=curMarket==="MCX"?"MCX":"Flow";
   nseOverview.style.display=curMarket==="NSE"?"block":"none"; mcxOverview.style.display=curMarket==="MCX"?"block":"none";
   statusStrip.style.display="none"; if (window.tokBadge) tokBadge.style.display=isAdmin?"inline-block":"none";
-  applyRoleUI(); updateTabDropdown("sector"); if (window.tickerSection) tickerSection.style.display = "block";
+  applyRoleUI();
+  const _restoreTab = opts.resetTab ? "sector" : (opts.targetTab || getSavedNavTab());
+  swTab(_restoreTab, null, { fromRestore: true });
+  if (window.tickerSection) tickerSection.style.display = "block";
   updBadges(); loadData(false);
 }
 
@@ -8913,6 +9003,21 @@ async function loadData(manual = false) {
       trackSignalNotifications(getUnifiedActiveSignals(), getOcMapForMarket());
       renderAll();
       if (pendingDeepLink) consumePendingDeepLink();
+      const _curPaneId = document.querySelector(".tp.on")?.id?.replace(/^tab-/, "") || "sector";
+      if (_curPaneId === "admin") {
+        if (!canAccessAdminTab()) swTab("sector");
+        else {
+          applyRoleUI();
+          const _ap = document.querySelector(".adm-pane.on")?.id?.replace(/^adm-/, "") || getSavedAdmPane() || getFirstAllowedAdmPane();
+          const _ab = document.querySelector(`.adm-tab[data-adm="${_ap}"]`);
+          if (!_ab || _ab.style.display === "none") swAdm(getFirstAllowedAdmPane());
+          else if (_ap === "journal") setTimeout(() => jRChart?.resize(), 80);
+        }
+      } else if (_curPaneId === "oc") {
+        setTimeout(() => { ocPcrChart?.resize(); scrollOcToSpot(false); }, 70);
+      } else if (_curPaneId === "hist") {
+        setTimeout(() => histRChart?.resize(), 80);
+      }
       await pollQ(); loadSignalHistory(manual);
       if (manual) { await pollLiveOi(true); toastMsg("Synced!"); }
     }
@@ -9719,7 +9824,7 @@ function matchesStrikePicker(ltp, delta, side) {
   }
   return true;
 }
-function openOcDetail(sym) { selectedOcSym = sym; swTab("oc"); renderOcControls(); }
+function openOcDetail(sym) { selectedOcSym = sym; saveNavSubState(NAV_SS_KEYS.ocSym, sym); swTab("oc"); renderOcControls(); }
 function getOcWritingSummary(o, sr) {
   const ceTot = Number(o?.ce_oi_chg_total ?? 0), peTot = Number(o?.pe_oi_chg_total ?? 0);
   const rChg = Number(sr?.intraResChg || 0), sChg = Number(sr?.intraSupChg || 0);
@@ -9821,7 +9926,7 @@ function renderOcControls() {
   }
   if (!selectedOcSym || !entries.some(e => e.key === selectedOcSym)) selectedOcSym = entries[0].key;
   ocSymSel.innerHTML = entries.map(e => `<option value="${escHtml(e.key)}" ${e.key === selectedOcSym ? "selected" : ""}>${escHtml(e.key)} (${e.bias})</option>`).join("");
-  ocQuickPills.innerHTML = entries.map(e => `<button class="tkf ${e.key === selectedOcSym ? "on" : ""}" onclick="selectedOcSym='${e.key.replace(/'/g, "\\'")}';ocCenteredSym='';renderOcControls()">${escHtml(e.key)} • ${e.bias}${(e.trap_alert === "CALL_UNWINDING" || e.trap_alert === "PUT_UNWINDING") ? " 🔥" : ((e.trap_alert === "CALL_SHIFT" || e.trap_alert === "PUT_SHIFT") ? " 🔁" : "")}</button>`).join("");
+  ocQuickPills.innerHTML = entries.map(e => `<button class="tkf ${e.key === selectedOcSym ? "on" : ""}" onclick="selectedOcSym='${e.key.replace(/'/g, "\\'")}';saveNavSubState(NAV_SS_KEYS.ocSym,selectedOcSym);ocCenteredSym='';renderOcControls()">${escHtml(e.key)} • ${e.bias}${(e.trap_alert === "CALL_UNWINDING" || e.trap_alert === "PUT_UNWINDING") ? " 🔥" : ((e.trap_alert === "CALL_SHIFT" || e.trap_alert === "PUT_SHIFT") ? " 🔁" : "")}</button>`).join("");
   renderOcTable();
 }
 function renderOcTable() {
@@ -10017,8 +10122,8 @@ function renderOcTable() {
 }
 
 // --- 5M ACTIVE & 1D SWING ---
-function setActType(k) { actTypeTab=k; renderActive(); }
-function toggleChip(k, btn) { actChips[k]=!actChips[k]; if (btn) btn.classList.toggle("on",actChips[k]); if (k==="visOnly" && actChips.visOnly) { actChips.aiBlk=false; document.getElementById("chipAiBlk")?.classList.remove("on"); } if (k==="aiBlk" && actChips.aiBlk) { actChips.visOnly=false; document.getElementById("chipVisOnly")?.classList.remove("on"); } if (k==="itmOtm" && actChips[k]) actTypeTab="OPTION"; clrChipsBtn.style.display=Object.values(actChips).some(Boolean)?"inline-flex":"none"; renderActive(); }
+function setActType(k) { actTypeTab=k; saveNavSubState(NAV_SS_KEYS.actSub, k); renderActive(); }
+function toggleChip(k, btn) { actChips[k]=!actChips[k]; if (btn) btn.classList.toggle("on",actChips[k]); if (k==="visOnly" && actChips.visOnly) { actChips.aiBlk=false; document.getElementById("chipAiBlk")?.classList.remove("on"); } if (k==="aiBlk" && actChips.aiBlk) { actChips.visOnly=false; document.getElementById("chipVisOnly")?.classList.remove("on"); } if (k==="itmOtm" && actChips[k]) { actTypeTab="OPTION"; saveNavSubState(NAV_SS_KEYS.actSub, "OPTION"); } clrChipsBtn.style.display=Object.values(actChips).some(Boolean)?"inline-flex":"none"; renderActive(); }
 function clearAllChips() { Object.keys(actChips).forEach(k=>actChips[k]=false); document.querySelectorAll("#actChips .chip[data-chip]").forEach(el=>el.classList.remove("on")); clrChipsBtn.style.display="none"; renderActive(); }
 function mvHtml(bp, lp, side) { if (lp==null||isNaN(lp)||!bp) return "—"; const d=side==="BUY"?(lp-bp):(bp-lp); return `<span class="${d>=0?"up":"dn"}"><b>${d>=0?"+":""}${d.toFixed(2)} (${(d/bp*100).toFixed(2)}%)</b></span>`; }
 
@@ -11133,34 +11238,43 @@ async function clrJ() { if (!confirm("Clear entire trade journal?")) return; awa
 function dlCsv(fn, rows) { if (!rows.length) return; const c=Object.keys(rows[0]), csv=[c.join(","),...rows.map(r=>c.map(k=>`"${String(r[k]??"").replace(/"/g,'""')}"`).join(","))].join("\n"), a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download=fn; a.click(); }
 const expSigs = tf => dlCsv(`mf_${curMarket}_${tf}.csv`, tf==="Active"?getUnifiedActiveSignals():getMarketSwingSignals()), expJ = () => dlCsv("mf_journal.csv", filtJ());
 
-function swTab(n, btn) {
-  if (n==="admin" && !canAccessAdminTab()) return;
+function swTab(n, btn, opts = {}) {
+  if (!NAV_VALID_TABS.has(n)) n = "sector";
+  if (n === "admin" && !canAccessAdminTab()) n = "sector";
+  if (n === "apex" && curMarket === "MCX") n = "sector";
+  const fromRestore = Boolean(opts && opts.fromRestore);
   document.querySelectorAll(".tp").forEach(x=>x.classList.remove("on"));
   document.querySelectorAll(".snav-btn,.mob-btn,.wtab").forEach(x=>x.classList.remove("on"));
-  document.getElementById("tab-"+n).classList.add("on");
+  const targetSec = document.getElementById("tab-" + n);
+  if (targetSec) targetSec.classList.add("on");
   (btn||document.querySelector(`.snav-btn[data-tab="${n}"]`))?.classList.add("on");
   document.querySelector(`.mob-btn[data-tab="${n}"]`)?.classList.add("on");
   document.querySelector(`.wtab[data-tab="${n}"]`)?.classList.add("on");
-  updateTabDropdown(n); closeSideNav();
+  saveNavSubState(NAV_SS_KEYS.tab, n);
+  updateTabDropdown(n); closeSideNav(); closeApexBreakdown();
   if (window.tickerSection) tickerSection.style.display = "block";
-  if (n === "apex") { renderApexPulse(); pollQ(); }
-  if (n==="admin" && canAccessAdminTab()) {
+  if (n === "apex") { renderApexPulse(); if (!fromRestore || P) pollQ(); }
+  let activeAdmPane = "";
+  if (n === "admin" && canAccessAdminTab()) {
     applyRoleUI();
     if (isMasterAdmin()) populateAdminConfigForm(false);
     initApexBtDateInput();
-    const curAdmPane = document.querySelector(".adm-pane.on")?.id?.replace("adm-", "") || getFirstAllowedAdmPane();
-    swAdm(curAdmPane);
+    const savedAdm = fromRestore ? getSavedAdmPane() : "";
+    activeAdmPane = savedAdm || document.querySelector(".adm-pane.on")?.id?.replace("adm-", "") || getSavedAdmPane() || getFirstAllowedAdmPane();
+    swAdm(activeAdmPane);
+    activeAdmPane = document.querySelector(".adm-pane.on")?.id?.replace("adm-", "") || activeAdmPane;
   }
-  if (n==="movers") { renderTopMovers(); pollQ(); }
-  if (n==="oc") { ocCenteredSym = ""; renderOcControls(); if (isMarketOpenNow(curMarket)) pollLiveOi(false); setTimeout(() => { ocPcrChart?.resize(); scrollOcToSpot(false); }, 70); }
-  if (n==="hist") { loadSignalHistory(false); setTimeout(() => histRChart?.resize(), 80); }
-  if (n==="sector" && curMarket==="NSE") setTimeout(() => { secChart?.resize(); mfTrendChart?.resize(); secRotChart?.resize(); }, 60);
+  if (n === "movers") { renderTopMovers(); if (!fromRestore || P) pollQ(); }
+  if (n === "oc") { ocCenteredSym = ""; renderOcControls(); if ((!fromRestore || P) && isMarketOpenNow(curMarket)) pollLiveOi(false); setTimeout(() => { ocPcrChart?.resize(); scrollOcToSpot(false); }, 70); }
+  if (n === "hist") { if (!fromRestore || P) loadSignalHistory(false); setTimeout(() => histRChart?.resize(), 80); }
+  if (n === "sector" && curMarket === "NSE") setTimeout(() => { secChart?.resize(); mfTrendChart?.resize(); secRotChart?.resize(); }, 60);
+  syncNavUrlHash(n, activeAdmPane);
   bind3DTilt();
 }
 
 if ("serviceWorker" in navigator) {
   let swR=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!swR){swR=true;location.reload();} });
-  navigator.serviceWorker.register("/sw.js?v=24.19r25",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.register("/sw.js?v=24.19r26",{ updateViaCache:"none" }).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
