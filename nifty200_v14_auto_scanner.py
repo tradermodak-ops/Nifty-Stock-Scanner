@@ -96,6 +96,32 @@ EXCLUDED_FNO_TOKENS = {
     "NIFTYFPI", "SENSEX", "BANKEX", "SENSEX50", "INDIAVIX"
 }
 
+# Dedicated emergency fallback universe (~212 genuine active NSE F&O stocks) if BOTH Upstox CDN & local cache fail.
+# Prevents non-F&O cash stocks in SECTOR_STOCKS (580+ sector lookup entries) from leaking into Advance/Decline & flows.
+FALLBACK_FNO_STOCKS = {
+    "360ONE","ABB","ABCAPITAL","ADANIENSOL","ADANIENT","ADANIGREEN","ADANIPORTS","ALKEM","AMBER","AMBUJACEM",
+    "ANGELONE","APLAPOLLO","APOLLOHOSP","ASHOKLEY","ASIANPAINT","ASTRAL","AUBANK","AUROPHARMA","AXISBANK","BAJAJ-AUTO",
+    "BAJAJFINSV","BAJFINANCE","BANDHANBNK","BANKBARODA","BANKINDIA","BDL","BEL","BHARATFORG","BHEL","BIOCON",
+    "BLUESTARCO","BOSCHLTD","BPCL","BRITANNIA","BSE","CAMS","CANBK","CDSL","CGPOWER","CHOLAFIN",
+    "CIPLA","COALINDIA","COFORGE","COLPAL","CONCOR","CROMPTON","CUMMINSIND","CYIENT","DABUR","DALBHARAT",
+    "DELHIVERY","DIVISLAB","DIXON","DLF","DMART","DRREDDY","EICHERMOT","ETERNAL","EXIDEIND","FEDERALBNK",
+    "FORTIS","GAIL","GLENMARK","GMRAIRPORT","GODREJCP","GODREJPROP","GRASIM","HAL","HAVELLS","HCLTECH",
+    "HDFCAMC","HDFCBANK","HDFCLIFE","HEROMOTOCO","HFCL","HINDALCO","HINDPETRO","HINDUNILVR","HINDZINC","HUDCO",
+    "ICICIBANK","ICICIGI","ICICILIFE","IDEA","IDFCFIRSTB","IEX","IGL","IIFL","INDHOTEL","INDIANB",
+    "INDIGO","INDUSINDBK","INDUSTOWER","INFY","INOXWIND","IOC","IRCTC","IREDA","IRFC","ITC",
+    "JINDALSTEL","JIOFIN","JSWENERGY","JSWSTEEL","JUBLFOOD","KALYANKJIL","KAYNES","KEI","KFINTECH","KOTAKBANK",
+    "KPITTECH","LAURUSLABS","LICHSGFIN","LICI","LODHA","LT","LTF","LTM","LUPIN","M&M",
+    "MANAPPURAM","MANKIND","MARICO","MARUTI","MAXHEALTH","MAZDOCK","MCX","MFSL","MGL","MOTHERSON",
+    "MPHASIS","MUTHOOTFIN","NATIONALUM","NAUKRI","NBCC","NCC","NESTLEIND","NHPC","NMDC","NTPC",
+    "NUVAMA","NYKAA","OBEROIRLTY","OFSS","OIL","ONGC","PAGEIND","PATANJALI","PAYTM","PERSISTENT",
+    "PETRONET","PFC","PGEL","PHOENIXLTD","PIDILITIND","PIIND","PNB","PNBHOUSING","POLICYBZR","POLYCAB",
+    "POWERGRID","PPLPHARMA","PRESTIGE","RBLBANK","RECLTD","RELIANCE","RVNL","SAIL","SAMMAANCAP","SBICARD",
+    "SBILIFE","SBIN","SHREECEM","SHRIRAMFIN","SIEMENS","SJVN","SOLARINDS","SONACOMS","SRF","SUNPHARMA",
+    "SUPREMEIND","SUZLON","SWIGGY","SYNGENE","TATACONSUM","TATAELXSI","TATAPOWER","TATASTEEL","TATATECH","TCS",
+    "TECHM","TIINDIA","TITAGARH","TITAN","TMPV","TORNTPHARM","TORNTPOWER","TRENT","TVSMOTOR","ULTRACEMCO",
+    "UNIONBANK","UNITDSPR","UNOMINDA","UPL","VBL","VEDL","VOLTAS","WIPRO","YESBANK","ZYDUSLIFE",
+}
+
 SECTOR_STOCKS = {
     "Private Bank": [
         "HDFCBANK","ICICIBANK","KOTAKBANK","AXISBANK","INDUSINDBK","AUBANK",
@@ -998,38 +1024,37 @@ def load_upstox_instruments(token, health, force_refresh=False):
     oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta, lot_sizes = {}, {}, {}, {}, {}, {}
     for _sec, _meta in SECTOR_INDEX_DEFAULTS.items():
         sec_idx_keys[_meta["sym"]] = _meta["ikey"]
-    if not token:
-        return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta, lot_sizes
 
     today_dt = now_ist()
     today_iso = today_dt.strftime("%Y-%m-%d")
-    if not force_refresh:
-        cached = safe_load_json(INSTRUMENTS_CACHE_FILE, {})
-        if (
-            isinstance(cached, dict)
-            and cached.get("date_ist") == today_iso
-            and isinstance(cached.get("nse_eq"), dict)
-            and len(cached["nse_eq"]) >= 100
-            and isinstance(cached.get("fno_symbols"), list)
-            and isinstance(cached.get("mcx_fut"), dict)
-            and isinstance(cached.get("lot_sizes"), dict)
-            and len(cached.get("lot_sizes") or {}) >= 10
-        ):
-            if health is not None:
-                health["inst_cache_hit"] = True
-            print(f"[Cache] Loaded {INSTRUMENTS_CACHE_FILE} for {today_iso} ({len(cached['nse_eq'])} NSE F&O stocks, {len(cached['lot_sizes'])} lot sizes)")
-            return (
-                cached["nse_eq"],
-                cached.get("nse_fut") or {},
-                cached["mcx_fut"],
-                set(cached["fno_symbols"]),
-                cached.get("oc_expiries") or {},
-                cached.get("mcx_opt_underlyings") or {},
-                cached.get("mcx_opt_contracts") or {},
-                cached.get("sec_idx_keys") or sec_idx_keys,
-                cached.get("nse_eq_meta") or {},
-                cached.get("lot_sizes") or {},
-            )
+    cached = safe_load_json(INSTRUMENTS_CACHE_FILE, {})
+    cache_valid_struct = (
+        isinstance(cached, dict)
+        and isinstance(cached.get("nse_eq"), dict)
+        and 100 <= len(cached["nse_eq"]) <= 300
+        and isinstance(cached.get("fno_symbols"), list)
+        and 100 <= len(cached["fno_symbols"]) <= 300
+        and isinstance(cached.get("mcx_fut"), dict)
+        and isinstance(cached.get("lot_sizes"), dict)
+        and len(cached.get("lot_sizes") or {}) >= 10
+    )
+    if (not force_refresh) and cache_valid_struct and cached.get("date_ist") == today_iso:
+        if health is not None:
+            health["inst_cache_hit"] = True
+            health["fno_universe_source"] = "CACHE_TODAY"
+        print(f"[Cache] Loaded {INSTRUMENTS_CACHE_FILE} for {today_iso} ({len(cached['nse_eq'])} NSE F&O stocks, {len(cached['lot_sizes'])} lot sizes)")
+        return (
+            cached["nse_eq"],
+            cached.get("nse_fut") or {},
+            cached["mcx_fut"],
+            set(cached["fno_symbols"]),
+            cached.get("oc_expiries") or {},
+            cached.get("mcx_opt_underlyings") or {},
+            cached.get("mcx_opt_contracts") or {},
+            cached.get("sec_idx_keys") or sec_idx_keys,
+            cached.get("nse_eq_meta") or {},
+            cached.get("lot_sizes") or {},
+        )
 
     if health is not None:
         health["inst_cache_hit"] = False
@@ -1201,7 +1226,9 @@ def load_upstox_instruments(token, health, force_refresh=False):
         if _matched_key:
             sec_idx_keys[_meta["sym"]] = _matched_key
 
-    if len(nse_eq) >= 100:
+    if 100 <= len(nse_eq) <= 300:
+        if health is not None:
+            health["fno_universe_source"] = "UPSTOX_MASTER"
         safe_save_json(INSTRUMENTS_CACHE_FILE, {
             "date_ist": today_iso,
             "nse_eq": nse_eq,
@@ -1216,6 +1243,24 @@ def load_upstox_instruments(token, health, force_refresh=False):
             "lot_sizes": lot_sizes,
         }, compact=True)
         print(f"[Cache] Saved {INSTRUMENTS_CACHE_FILE} for {today_iso} ({len(nse_eq)} NSE F&O stocks, {len(sec_idx_keys)} sector indices, {len(lot_sizes)} lot sizes)")
+    elif cache_valid_struct:
+        # CDN fetch failed or returned invalid count — safely fall back to last good F&O cache instead of 585 cash stocks!
+        if health is not None:
+            health["inst_cache_hit"] = True
+            health["fno_universe_source"] = "CACHE_STALE_FALLBACK"
+        print(f"[Cache] Upstox CDN returned {len(nse_eq)} stocks; falling back to saved {INSTRUMENTS_CACHE_FILE} ({len(cached['nse_eq'])} NSE F&O stocks)")
+        return (
+            cached["nse_eq"],
+            cached.get("nse_fut") or {},
+            cached["mcx_fut"],
+            set(cached["fno_symbols"]),
+            cached.get("oc_expiries") or {},
+            cached.get("mcx_opt_underlyings") or {},
+            cached.get("mcx_opt_contracts") or {},
+            cached.get("sec_idx_keys") or sec_idx_keys,
+            cached.get("nse_eq_meta") or {},
+            cached.get("lot_sizes") or {},
+        )
 
     return nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta, lot_sizes
 
@@ -4608,8 +4653,9 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
     ts_lbl = fmt_ist_short()
     mcx_opt_contracts = mcx_opt_contracts or {}
 
-    # Single batched quote call for all OC underlyings to capture exact Previous Day Close & % Change
+    # Single batched quote call for all OC underlyings to capture exact Previous Day Close, Net Points & % Change
     spot_pc_map = {}
+    spot_nc_map = {}
     uniq_ukeys = sorted({uk for _, uk, _, _ in oc_targets if uk})
     if uniq_ukeys:
         qj_u, _ = http_get_json(
@@ -4626,6 +4672,10 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
                 pc = (lp - float(nc)) if (nc is not None and lp > 0) else ohlc_c
                 if pc > 0:
                     spot_pc_map[it["instrument_token"]] = round(pc, 2)
+                if nc is not None:
+                    spot_nc_map[it["instrument_token"]] = round(float(nc), 2)
+                elif lp > 0 and pc > 0:
+                    spot_nc_map[it["instrument_token"]] = round(lp - pc, 2)
 
     for disp, ukey, exp, is_mcx in oc_targets:
         if not ukey or not exp:
@@ -4882,13 +4932,25 @@ def fetch_option_chain_data(oc_targets, token, prev_oc_bias=None, health=None, m
         if atm_row["pe_ikey"] and atm_row["pe_ltp"] > 0:
             opt_scan_targets.append((f"{base_lbl} {atm_row['strike']} PE{sfx}", atm_row["pe_ikey"], "OPTION", disp, is_mcx))
 
+        _eff_pc = spot_pc_map.get(ukey) or (prev_oc_bias or {}).get(disp, {}).get("prev_close")
+        _eff_nc = spot_nc_map.get(ukey)
+        if _eff_nc is None and spot > 0 and _eff_pc and float(_eff_pc) > 0:
+            _eff_nc = round(spot - float(_eff_pc), 2)
+        if _eff_nc is None:
+            _eff_nc = (prev_oc_bias or {}).get(disp, {}).get("net_change")
+        _eff_cp = (
+            round(((spot - float(_eff_pc)) / float(_eff_pc)) * 100.0, 2)
+            if (spot > 0 and _eff_pc and float(_eff_pc) > 0)
+            else (prev_oc_bias or {}).get(disp, {}).get("chg_pct")
+        )
         oc_out[disp] = {
             "category": "MCX" if is_mcx else "NSE",
             "spot_ikey": ukey,
             "expiry": exp,
             "spot": round(spot, 2),
-            "prev_close": spot_pc_map.get(ukey) or (prev_oc_bias or {}).get(disp, {}).get("prev_close"),
-            "chg_pct": round(((spot - float(spot_pc_map.get(ukey) or (prev_oc_bias or {}).get(disp, {}).get("prev_close"))) / float(spot_pc_map.get(ukey) or (prev_oc_bias or {}).get(disp, {}).get("prev_close"))) * 100.0, 2) if (spot > 0 and float(spot_pc_map.get(ukey) or (prev_oc_bias or {}).get(disp, {}).get("prev_close") or 0) > 0) else (prev_oc_bias or {}).get(disp, {}).get("chg_pct"),
+            "prev_close": round(float(_eff_pc), 2) if (_eff_pc and float(_eff_pc) > 0) else None,
+            "net_change": round(float(_eff_nc), 2) if _eff_nc is not None else None,
+            "chg_pct": _eff_cp,
             "atm_strike": atm_strike,
             "pcr": pcr,
             "total_pcr": pcr,
@@ -5031,6 +5093,8 @@ def compute_sector_and_stock_flows(eq_df_map, fno_symbols, avg_vol_20d, cfg, pre
             "Symbol": sym,
             "Sector": sec,
             "LTP": round(ltp, 2),
+            "Prev_Close": round(prev_close, 2),
+            "Net_Chg": round(ltp - prev_close, 2),
             "Chg_Pct": round(chg_pct, 2),
             "Gap_Pct": round(gap_pct, 2),
             "ORB_High": orb_hi,
@@ -6638,8 +6702,16 @@ def main():
     nse_eq, nse_fut, mcx_fut, fno_symbols, oc_expiries, mcx_opt_underlyings, mcx_opt_contracts, sec_idx_keys, nse_eq_meta, lot_sizes = load_upstox_instruments(token, health, force_refresh=args.force)
     if not lot_sizes:
         lot_sizes = dict(prev_portal.get("lot_sizes") or {})
-    if not fno_symbols:
-        fno_symbols = set(STOCK_TO_SECTOR.keys()) - EXCLUDED_FNO_TOKENS
+    if not fno_symbols or len(fno_symbols) > 300:
+        prev_sf = [str(x.get("Symbol") or "").upper() for x in (prev_portal.get("stock_flows") or []) if isinstance(x, dict) and x.get("Symbol")]
+        if 100 <= len(prev_sf) <= 280:
+            fno_symbols = set(prev_sf) - EXCLUDED_FNO_TOKENS
+            health["fno_universe_source"] = "PREV_PORTAL_FNO"
+        else:
+            fno_symbols = set(FALLBACK_FNO_STOCKS) - EXCLUDED_FNO_TOKENS
+            health["fno_universe_source"] = "FALLBACK_FNO_LIST"
+        print(f"[Universe] Using F&O fallback ({health['fno_universe_source']}): {len(fno_symbols)} NSE F&O stocks")
+    health["fno_universe_count"] = len(fno_symbols)
     dyn_sector_info = load_and_sync_dynamic_sector_map(fno_symbols, nse_eq, nse_eq_meta, health=health)
 
     oc_targets = []
@@ -6927,7 +6999,7 @@ def main():
         "date_iso": today_iso, "sectors": sectors,
         "top_bullish_sectors": top_bull, "top_bearish_sectors": top_bear,
         "moneyflow_history": mf_hist, "sector_flow_history": sec_flow_hist,
-        "stock_flows": stock_flows, "top_rvol_movers": top_rvol_movers,
+        "fno_count": len(fno_symbols), "stock_flows": stock_flows, "top_rvol_movers": top_rvol_movers,
         "rvol_first_seen": rvol_first_seen, "movers3x_first_seen": movers3x_first_seen,
         "unmapped_others": unmapped_others, "dynamic_sector_map": dyn_sector_info.get("symbols") or {}, "signals_5m": signals_5m, "signals_1h": signals_1h,
         "apex_pulse_signals": apex_pulse_signals, "apex_pulse_meta": apex_pulse_meta, "oi_signals": oi_signals,
