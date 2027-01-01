@@ -1,5 +1,5 @@
 {
-  "config_version": 1798810332658,
+  "config_version": 1798810935815,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_adx": 20,
@@ -63,7 +63,7 @@
   "downtime_alert_enabled": true,
   "special_trading_date": "",
   "special_trading_label": "",
-  "data_source_pref": "UPSTOX",
+  "data_source_pref": "AUTO",
   "geo_mode": "GPS_REQUIRED",
   "notice_enabled": false,
   "notice_text": "Indian & US Markets will remain closed on 25th December due to Christmas.",
