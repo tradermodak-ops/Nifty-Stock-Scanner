@@ -27,6 +27,18 @@
     "last_maps_url": "https://www.google.com/maps?q=22.730065,87.51572",
     "note": "",
     "created_at": "24-Dec-2026 07:12 PM IST",
-    "last_geo_acc": 32
+    "last_geo_acc": 32,
+    "passkeys": [
+      {
+        "id": "8A15i_nqhmoSjrSnUV3RLw",
+        "name": "Desktop Fingerprint",
+        "pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEp+MKopSi39k2yut79hY/aKAlAvjF\nIZniA0G33MhW3FAFyO/QpwvNfxxTROMWpL199xmn7+MRCrRmmHyt91ttfQ==\n-----END PUBLIC KEY-----\n",
+        "alg": -7,
+        "sign_count": 0,
+        "device": "Desktop",
+        "created_at": "01-Jan 08:30 AM IST",
+        "last_used_ist": ""
+      }
+    ]
   }
 ]
