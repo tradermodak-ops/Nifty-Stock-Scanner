@@ -101,7 +101,7 @@ const DEFAULT_STRATEGIES = {
     ref_start: "09:20", mcx_ref_start: "09:05",
     cutoff_ist: "12:00", mcx_cutoff_ist: "22:00",
     atr_mult: 1.2, min_candle_pct: 0.15, max_candle_pct: 1.5,
-    skip_first_bar: true, retest_bars: 8
+    skip_first_bar: true, retest_5ema_entry: true, retest_bars: 8
   },
   red_bar: {
     enabled: false, name: "Red Bar Strategy", markets: "BOTH",
@@ -138,7 +138,7 @@ const DEFAULT_CONFIG = {
   mcx_early_be_rr: 1.0,
   link_sectors: true,
   nse_open: "09:15",
-  nse_close: "15:30",
+  nse_close: "15:45",
   nse_no_new_entry: "14:45",
   nse_square_off: "15:15",
   apex_cutoff_ist: "12:00",
@@ -804,6 +804,7 @@ function sanitizeStrategies(inc) {
       out[key].cutoff_ist = normHHMM(src.cutoff_ist, def.cutoff_ist);
       out[key].mcx_cutoff_ist = normHHMM(src.mcx_cutoff_ist, def.mcx_cutoff_ist);
       out[key].skip_first_bar = src.skip_first_bar !== false;
+      out[key].retest_5ema_entry = src.retest_5ema_entry !== false;
       out[key].atr_mult = Math.min(4.0, Math.max(0.5, Number(src.atr_mult ?? def.atr_mult) || 1.2));
       let minPc = Math.min(1.0, Math.max(0.05, Number(src.min_candle_pct ?? def.min_candle_pct) || 0.15));
       let maxPc = Math.min(5.0, Math.max(0.5, Number(src.max_candle_pct ?? def.max_candle_pct) || 1.5));
@@ -1400,7 +1401,7 @@ async function loadConfig(fresh = false) {
   const _gmLoad = String(merged.geo_mode || "GPS_REQUIRED").toUpperCase();
   merged.geo_mode = ["GPS_REQUIRED", "GPS_IP", "IP_ONLY"].includes(_gmLoad) ? _gmLoad : "GPS_REQUIRED";
   merged.nse_open         = normHHMM(merged.nse_open, "09:15");
-  merged.nse_close        = normHHMM(merged.nse_close, "15:30");
+  merged.nse_close        = normHHMM(merged.nse_close, "15:45");
   merged.nse_no_new_entry = normHHMM(merged.nse_no_new_entry, "14:45");
   merged.nse_square_off   = normHHMM(merged.nse_square_off, "15:15");
   let apCut = normHHMM(merged.apex_cutoff_ist, "12:00");
@@ -3401,7 +3402,7 @@ module.exports = async (req, res) => {
         const cur = await loadConfig(true), inc = b.config || {};
         const clamp = (v, min, max, fb) => { const n = (v !== undefined && v !== null && v !== "") ? Number(v) : NaN; return isNaN(n) ? fb : +Math.min(max, Math.max(min, n)).toFixed(2); };
         const clampInt = (v, min, max, fb) => { const n = (v !== undefined && v !== null && v !== "") ? Number(v) : NaN; return isNaN(n) ? fb : Math.min(max, Math.max(min, Math.round(n))); };
-        const nseCloseSave = normHHMM(inc.nse_close, cur.nse_close);
+        const nseCloseSave = normHHMM(inc.nse_close, "15:45");
         const apCutSave = normHHMM(inc.apex_cutoff_ist, cur.apex_cutoff_ist || "12:00");
         const apSqSave  = normHHMM(inc.apex_squareoff_ist, cur.apex_squareoff_ist || "15:15");
         if (!(apCutSave < apSqSave && apSqSave <= nseCloseSave)) {
@@ -3427,7 +3428,7 @@ module.exports = async (req, res) => {
           mcx_early_be_rr: clamp(inc.mcx_early_be_rr ?? cur.mcx_early_be_rr, 0, 3, 1.0),
           link_sectors: inc.link_sectors !== undefined ? Boolean(inc.link_sectors) : Boolean(cur.link_sectors),
           nse_open: normHHMM(inc.nse_open, cur.nse_open),
-          nse_close: normHHMM(inc.nse_close, cur.nse_close),
+          nse_close: normHHMM(inc.nse_close, "15:45"),
           nse_no_new_entry: normHHMM(inc.nse_no_new_entry, cur.nse_no_new_entry || "14:45"),
           nse_square_off: normHHMM(inc.nse_square_off, cur.nse_square_off || "15:15"),
           apex_cutoff_ist: apCutSave,
@@ -3663,8 +3664,10 @@ module.exports = async (req, res) => {
           const safeRows = rows.filter(r => !String(r.Alert_Note || "").includes("[STEALTH_BLOCK]")).map(r => sanitizeJournalRowForUser(r, cfg.strategies));
           return res.status(200).json({ ok: true, rows: safeRows, read_only: true });
         }
-        const [rows, tok, cfg, lastPm] = await Promise.all([loadJournalCached(wantFresh), loadToken(false), loadConfig(false), loadLastPostMortem(false)]);
-        return res.status(200).json({ ok: true, rows, config: cfg, gemini_connected: Boolean(GEMINI_API_KEY), last_postmortem: lastPm || null, token_active: Boolean(tok.token), token_meta: { ...tok.meta, days_left: calcDaysLeft(tok.meta, tok.token) } });
+        const [rows, tok, cfg, lastPm, archGot] = await Promise.all([loadJournalCached(wantFresh), loadToken(false), loadConfig(false), loadLastPostMortem(false), ghGet("monthly_journals_archive.json", false).catch(() => ({ text: "" }))]);
+        const archObj = safeJsonParse(archGot?.text, { months: {} });
+        const monthsList = Object.keys(archObj?.months || {}).sort().reverse();
+        return res.status(200).json({ ok: true, rows, months_archive: monthsList, monthly_archive_data: archObj?.months || {}, config: cfg, gemini_connected: Boolean(GEMINI_API_KEY), last_postmortem: lastPm || null, token_active: Boolean(tok.token), token_meta: { ...tok.meta, days_left: calcDaysLeft(tok.meta, tok.token) } });
       }
 
       if (b.action === "toggle_trade_tag") {
