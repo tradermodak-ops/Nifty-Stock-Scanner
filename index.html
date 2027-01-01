@@ -9542,7 +9542,7 @@ function renderStratManager() {
   const keys = ["apex_pulse","red_bar"];
   stratManagerGrid.innerHTML = keys.map(k => {
     const defEna = k === "apex_pulse";
-    const s = adminStrats[k] || { enabled:defEna, name:k==="apex_pulse"?"Apex Pulse Strategy":k, markets:"BOTH", instruments:[...ALL_INSTS], max_per_symbol:1, max_sl_per_symbol:1, use_filters:true, show_name_to_users:true, be_rr:1, ema10_exit_after_be:true, ref_start:"09:20", mcx_ref_start:"09:05", cutoff_ist:"12:00", mcx_cutoff_ist:"22:00", atr_mult:1.2, min_candle_pct:0.15, max_candle_pct:1.5, skip_first_bar:true, retest_bars:8 };
+    const s = adminStrats[k] || { enabled:defEna, name:k==="apex_pulse"?"Apex Pulse Strategy":k, markets:"BOTH", instruments:[...ALL_INSTS], max_per_symbol:1, max_sl_per_symbol:1, use_filters:true, show_name_to_users:true, be_rr:1, ema10_exit_after_be:true, ref_start:"09:20", mcx_ref_start:"09:05", cutoff_ist:"12:00", mcx_cutoff_ist:"22:00", atr_mult:1.2, min_candle_pct:0.15, max_candle_pct:1.5, skip_first_bar:true, retest_5ema_entry:true, retest_bars:8 };
     const instHtml = ALL_INSTS.map(inst => `<label><input type="checkbox" ${(s.instruments||[]).includes(inst)?"checked":""} onchange="toggleStratInst('${k}','${inst}',this.checked)"/>${inst}</label>`).join("");
     const extraTime = k==="apex_pulse"
       ? `<div class="fld"><label>NSE Red Start</label><input class="ibx" value="${escHtml(s.ref_start||"09:20")}" onchange="adminStrats['${k}'].ref_start=this.value"/></div>`
@@ -9554,7 +9554,7 @@ function renderStratManager() {
         + `<div class="fld"><label>Red Max %</label><input type="number" step="0.1" min="0.5" max="5" class="ibx" value="${s.max_candle_pct??1.5}" onchange="adminStrats['${k}'].max_candle_pct=+this.value||1.5"/></div>`
       : (k==="red_bar" ? `<div class="fld"><label>Cutoff (IST)</label><input class="ibx" value="${escHtml(s.cutoff_ist||"12:30")}" onchange="adminStrats['${k}'].cutoff_ist=this.value"/></div>`
       : k==="mid_day" ? `<div class="fld"><label>Ref Start</label><input class="ibx" value="${escHtml(s.ref_start||"12:45")}" onchange="adminStrats['${k}'].ref_start=this.value"/></div><div class="fld"><label>Ref End</label><input class="ibx" value="${escHtml(s.ref_end||"13:15")}" onchange="adminStrats['${k}'].ref_end=this.value"/></div>` : "");
-    const apexExtraChk = k==="apex_pulse" ? `<label style="cursor:pointer"><input type="checkbox" ${s.skip_first_bar!==false?"checked":""} onchange="adminStrats['${k}'].skip_first_bar=this.checked"/> Skip 09:15 / 09:00</label>` : "";
+    const apexExtraChk = k==="apex_pulse" ? `<label style="cursor:pointer"><input type="checkbox" ${s.skip_first_bar!==false?"checked":""} onchange="adminStrats['${k}'].skip_first_bar=this.checked"/> Skip 09:15 / 09:00</label><label style="cursor:pointer"><input type="checkbox" ${s.retest_5ema_entry!==false?"checked":""} onchange="adminStrats['${k}'].retest_5ema_entry=this.checked"/> 5 EMA Retest Entry</label>` : "";
     return `<div class="strat-box ${s.enabled?"":"off"}" style="${k==="apex_pulse"?"border-color:rgba(0,255,157,.6)":""}">
       <div class="strat-hd"><b>${escHtml(s.name)} ${k==="apex_pulse"?'<span class="tag ga" style="font-size:.58rem">PRIMARY</span>':""}</b><label style="display:flex;align-items:center;gap:5px;font-size:.76rem;cursor:pointer"><input type="checkbox" ${s.enabled?"checked":""} onchange="adminStrats['${k}'].enabled=this.checked;renderStratManager()"/><b>${s.enabled?"ON":"OFF"}</b></label></div>
       <div class="cfg-grid" style="margin-bottom:6px;grid-template-columns:1fr 1fr">
@@ -12215,7 +12215,7 @@ if ("serviceWorker" in navigator) {
       location.reload();
     }
   });
-  navigator.serviceWorker.register("/sw.js?v=24.19r32", { updateViaCache: "none" }).then(reg => reg.update().catch(() => {})).catch(() => {});
+  navigator.serviceWorker.register("/sw.js?v=24.19r33", { updateViaCache: "none" }).then(reg => reg.update().catch(() => {})).catch(() => {});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
