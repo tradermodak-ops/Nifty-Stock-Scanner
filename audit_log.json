@@ -1,5 +1,14 @@
 [
   {
+    "id": "AUD-MYCTPIJ3",
+    "ts": 1798797702927,
+    "at_ist": "01-Jan 03:31 PM IST",
+    "actor": "Admin",
+    "action": "CLEAR_JOURNAL",
+    "target": "trade_journal.csv",
+    "detail": "Journal cleared"
+  },
+  {
     "id": "AUD-MYCTBF1T",
     "ts": 1798797045233,
     "at_ist": "01-Jan 03:20 PM IST",
