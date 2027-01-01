@@ -641,6 +641,11 @@ def load_portal_config():
             merged["cutoff_ist"] = norm_hhmm(merged.get("cutoff_ist"), d["cutoff_ist"])
             merged["mcx_cutoff_ist"] = norm_hhmm(merged.get("mcx_cutoff_ist"), d["mcx_cutoff_ist"])
             merged["skip_first_bar"] = bool(merged.get("skip_first_bar", True))
+            merged["retest_5ema_entry"] = bool(merged.get("retest_5ema_entry", True))
+            try:
+                merged["retest_bars"] = max(2, min(20, int(merged.get("retest_bars", d.get("retest_bars", 8)) or 8)))
+            except Exception:
+                merged["retest_bars"] = 8
             try:
                 merged["atr_mult"] = max(0.5, min(4.0, float(merged.get("atr_mult", d["atr_mult"]))))
             except Exception:
@@ -2246,6 +2251,57 @@ def compute_setup_score(adx_v, rvol_val, asset_type, sector, side, top_bull, top
     grade = "A+" if score >= 82 else ("A" if score >= 70 else ("B" if score >= 56 else "C"))
     return score, grade
 
+def _find_apex_5ema_retest(t_df, bo_idx, cand_side, ref_hi, ref_lo, ref_rng, ema5_all=None, atr14_all=None, ret_bars=8, ema_atr_m=0.15, sq_off_hh="15:15"):
+    """
+    Shared 5 EMA Retest Entry finder used identically across:
+      1) Active Signals (_scan_apex_breakout_entries)
+      2) Apex Pulse Tab (run_apex_pulse_scan)
+      3) Backtest -> TG (evaluate_apex_pulse_on_date)
+    After breakout candle bo_idx, waits up to ret_bars closed candles for price to touch 5 EMA within tolerance.
+    Invalidates if candle closes past opposite edge of Reference Red candle or reaches sq_off_hh.
+    Clamps fill price inside the retest candle's real [Low, High] and tightens SL bounded by Ref Red edge.
+    Returns (ent_idx, entry_px, init_sl) or None.
+    """
+    n_bars = len(t_df)
+    is_buy = (str(cand_side).upper() == "BUY")
+    max_wait = max(2, int(ret_bars or 8))
+    for r_i in range(bo_idx + 1, min(n_bars, bo_idx + 1 + max_wait)):
+        r_ts = t_df.index[r_i]
+        if sq_off_hh and r_ts.strftime("%H:%M") >= sq_off_hh:
+            break
+        rr = t_df.iloc[r_i]
+        r_hi, r_lo, r_cl = float(rr["High"]), float(rr["Low"]), float(rr["Close"])
+        e5_raw = ema5_all.get(r_ts, np.nan) if ema5_all is not None else (rr["EMA5"] if "EMA5" in rr else np.nan)
+        if pd.isna(e5_raw):
+            continue
+        r_e5 = float(e5_raw)
+        atr_raw = atr14_all.get(r_ts, np.nan) if atr14_all is not None else (rr["ATR14"] if "ATR14" in rr else np.nan)
+        r_atr = float(atr_raw) if (not pd.isna(atr_raw) and float(atr_raw) > 0) else max(0.05, ref_rng * 0.5)
+        tol = max(0.0, float(ema_atr_m or 0.15) * r_atr)
+
+        if (is_buy and r_cl < ref_lo) or ((not is_buy) and r_cl > ref_hi):
+            break
+
+        touched = (r_lo <= r_e5 + tol) if is_buy else (r_hi >= r_e5 - tol)
+        if not touched:
+            continue
+
+        entry_px = round(max(r_lo, min(r_hi, r_e5)), 2)
+        if is_buy:
+            init_sl = round(max(ref_lo, r_lo - 0.1 * r_atr), 2)
+            if init_sl >= entry_px:
+                init_sl = round(ref_lo, 2)
+            if init_sl >= entry_px:
+                continue
+        else:
+            init_sl = round(min(ref_hi, r_hi + 0.1 * r_atr), 2)
+            if init_sl <= entry_px:
+                init_sl = round(ref_hi, 2)
+            if init_sl <= entry_px:
+                continue
+        return r_i, entry_px, init_sl
+    return None
+
 def _scan_apex_breakout_entries(full_df, today_df, atr5_all, ap_cfg, is_mcx, cfg, pdh=None, pdl=None, chase_scale=1.0, rvol_val=None, asset_type="STOCK", avg20=0.0, p_df=None):
     """Universal Apex Pulse 5M First-Red-Candle Breakout engine for NSE & MCX."""
     results = []
@@ -2338,7 +2394,7 @@ def _scan_apex_breakout_entries(full_df, today_df, atr5_all, ap_cfg, is_mcx, cfg
         if chase_mult > 0 and ext_pts > chase_mult * ref_rng:
             j += 1
             continue
-        # Optional 5 EMA Retest Entry (tighter SL & fresh TP1/TP2/TP3/R calculation on retest fill!)
+        # Optional 5 EMA Retest Entry (shared logic: tighter SL & fresh TP1/TP2/TP3/R on retest fill!)
         use_ret5 = bool(ap_cfg.get("retest_5ema_entry", True))
         ret_bars = max(2, int(ap_cfg.get("retest_bars", 8) or 8))
         ema_atr_m = float(cfg.get("atr_retest_ema_mult", 0.15) or 0.15)
@@ -2346,33 +2402,15 @@ def _scan_apex_breakout_entries(full_df, today_df, atr5_all, ap_cfg, is_mcx, cfg
         entry_px = round(j_cl, 2)
         init_sl = round(ref_lo if cand_side == "BUY" else ref_hi, 2)
         if use_ret5 and "EMA5" in today_df.columns:
-            found_ret = False
-            for r_i in range(j + 1, min(len(today_df), j + 1 + ret_bars)):
-                rr_row = today_df.iloc[r_i]
-                r_hi, r_lo, r_cl = float(rr_row["High"]), float(rr_row["Low"]), float(rr_row["Close"])
-                r_e5 = float(rr_row["EMA5"])
-                r_atr = float(rr_row["ATR14"]) if ("ATR14" in rr_row and not pd.isna(rr_row["ATR14"])) else (ref_rng * 0.5)
-                tol = max(0.0, ema_atr_m * r_atr)
-                # Invalidate breakout if candle closes back past opposite edge of Ref Red candle
-                if (cand_side == "BUY" and r_cl < ref_lo) or (cand_side == "SELL" and r_cl > ref_hi):
-                    break
-                if (cand_side == "BUY" and r_lo <= r_e5 + tol) or (cand_side == "SELL" and r_hi >= r_e5 - tol):
-                    ent_idx = r_i
-                    entry_px = round(r_e5, 2)
-                    # Tight SL from retest candle wick (never wider than Ref Red edge)
-                    if cand_side == "BUY":
-                        init_sl = round(max(ref_lo, r_lo - 0.1 * r_atr), 2)
-                        if init_sl >= entry_px:
-                            init_sl = round(ref_lo, 2)
-                    else:
-                        init_sl = round(min(ref_hi, r_hi + 0.1 * r_atr), 2)
-                        if init_sl <= entry_px:
-                            init_sl = round(ref_hi, 2)
-                    found_ret = True
-                    break
-            if not found_ret:
+            ret_hit = _find_apex_5ema_retest(
+                today_df, j, cand_side, ref_hi, ref_lo, ref_rng,
+                ema5_all=None, atr14_all=None, ret_bars=ret_bars,
+                ema_atr_m=ema_atr_m, sq_off_hh=sq_off_hh
+            )
+            if ret_hit is None:
                 j += 1
                 continue
+            ent_idx, entry_px, init_sl = ret_hit
 
         ent_ts = today_df.index[ent_idx]
         risk = abs(entry_px - init_sl)
@@ -2957,6 +2995,9 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
     chase_mult = float(cfg.get("apex_max_chase_mult", 1.0) or 1.0) * float(vr.get("chase_mult_scale", 1.0))
     pdh_min_r = float(cfg.get("pdh_pdl_min_r", 1.5) or 1.5)
     req_slope_di = bool(cfg.get("require_adx_slope_di", True))
+    use_ret5 = bool(ap_scfg.get("retest_5ema_entry", True))
+    ret_bars = max(2, int(ap_scfg.get("retest_bars", 8) or 8))
+    ema_atr_m = float(cfg.get("atr_retest_ema_mult", 0.15) or 0.15)
 
     today_date = now_dt.date()
     today_disp = now_dt.strftime("%d-%b-%Y")
@@ -3081,6 +3122,8 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
             continue
 
         atr5_all = calc_atr(df_c, period=5)
+        atr14_all = calc_atr(df_c, period=14)
+        ema5_all = calc_ema(df_c["Close"], 5)
         adx_all, pdi_all, ndi_all = calc_adx_di(df_c, period=14)
         pdh_ap, pdl_ap = get_prev_session_hl(df_c, t_df.index[0].date())
         _t_pos_offset = int(df_c.index.get_indexer([t_df.index[0]])[0]) if not t_df.empty else 0
@@ -3122,10 +3165,14 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
 
         ltp_now = round(float(t_df.iloc[-1]["Close"]), 2)
 
-        # Scan subsequent closed bars strictly up to ap_cut (12:00) using deterministic point-in-time RVOL
+        # Scan subsequent closed bars strictly up to ap_cut (12:00) using deterministic point-in-time RVOL + 5 EMA Retest Entry
         ent_pos = None
+        bo_pos = None
         side = None
         ent_rvol = rvol_cur
+        entry_px_sel = None
+        init_sl_sel = None
+        used_retest_fill = False
         ent_meta_feat = (0.6, 0.0, 0.0, 99.0)
         for j in range(ref_pos + 1, len(t_df)):
             j_ts = t_df.index[j]
@@ -3146,10 +3193,6 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
             ref_rng = max(0.01, ref_hi - ref_lo)
             ext_pts = (j_cl - ref_hi) if cand_side == "BUY" else (ref_lo - j_cl)
             if chase_mult > 0 and ext_pts > chase_mult * ref_rng:
-                continue
-            cand_sl = ref_lo if cand_side == "BUY" else ref_hi
-            hr_ok, hr_r = check_pdh_pdl_headroom(cand_side, j_cl, abs(j_cl - cand_sl), pdh_ap, pdl_ap, min_r=pdh_min_r)
-            if not hr_ok:
                 continue
 
             # Deterministic point-in-time RVOL at exact breakout candle j (matches backtest & prevents flickering!)
@@ -3174,7 +3217,31 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
             vol_ok = (ref_vol <= 0 or j_vol > ref_vol) and (min_rv <= 0 or rv_j >= min_rv)
             if not (vol_ok and adx_ok):
                 continue
-            ent_pos = j
+
+            cand_ent_pos = j
+            cand_ep = round(j_cl, 2)
+            cand_sl = round(ref_lo if cand_side == "BUY" else ref_hi, 2)
+            cand_retested = False
+            if use_ret5:
+                ret_hit = _find_apex_5ema_retest(
+                    t_df, j, cand_side, ref_hi, ref_lo, ref_rng,
+                    ema5_all=ema5_all, atr14_all=atr14_all,
+                    ret_bars=ret_bars, ema_atr_m=ema_atr_m, sq_off_hh=ap_sq
+                )
+                if ret_hit is None:
+                    continue
+                cand_ent_pos, cand_ep, cand_sl = ret_hit
+                cand_retested = True
+
+            hr_ok, hr_r = check_pdh_pdl_headroom(cand_side, cand_ep, abs(cand_ep - cand_sl), pdh_ap, pdl_ap, min_r=pdh_min_r)
+            if not hr_ok:
+                continue
+
+            bo_pos = j
+            ent_pos = cand_ent_pos
+            entry_px_sel = cand_ep
+            init_sl_sel = cand_sl
+            used_retest_fill = cand_retested
             side = cand_side
             ent_rvol = rv_j
             ent_meta_feat = (j_br, adx_slope_j, di_spread_j, hr_r)
@@ -3197,10 +3264,11 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
                 })
             continue
 
+        bo_ts = t_df.index[bo_pos]
+        bo_cl = round(float(t_df.iloc[bo_pos]["Close"]), 2)
         ent_ts = t_df.index[ent_pos]
-        ent_row = t_df.iloc[ent_pos]
-        entry_px = round(float(ent_row["Close"]), 2)
-        init_sl = round(ref_lo if side == "BUY" else ref_hi, 2)
+        entry_px = entry_px_sel
+        init_sl = init_sl_sel
         if abs(entry_px - init_sl) <= 0:
             continue
 
@@ -3212,15 +3280,18 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
         atr5_entry = round(float(atr5_all.get(ent_ts, 0.0) or 0.0), 2)
         adx_val = round(float(adx_all.get(ent_ts, 20.0) or 20.0), 1)
         sid = f"APX|{ent_ts.strftime('%Y%m%d')}|{sym}|{side}"
-        sig_time_locked = fmt_ist_short(ent_ts)
+        sig_time_bo = fmt_ist_short(bo_ts)
+        ent_time_locked = fmt_ist_short(ent_ts)
         score = min(98, int(round(62 + min(18, ent_rvol * 5.0) + min(12, adx_val * 0.35) + (6 if idx_cnt >= 2 else 0))))
         grade = "A+" if score >= 82 else ("A" if score >= 70 else "B")
+        ret_note_tag = " • 5EMA Retest" if used_retest_fill else ""
 
         out_sigs.append(attach_cost_metrics(_attach_pts_fields({
             "Signal_ID": sid,
             "Strategy_Key": "apex_pulse",
-            "Strategy": "Apex Pulse (ATR5)",
+            "Strategy": "Apex Pulse (5EMA • ATR5)" if used_retest_fill else "Apex Pulse (ATR5)",
             "Source": "Apex Pulse",
+            "Entry_Mode": "5EMA_RETEST" if used_retest_fill else "BREAKOUT_CLOSE",
             "Symbol": sym,
             "Type": "STOCK",
             "Option_Category": "NSE",
@@ -3229,12 +3300,12 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
             "Timeframe": "5M",
             "LTP": ltp_now,
             "Chg_Pct": round(chg_pct, 2),
-            "Signal_Price": entry_px,
+            "Signal_Price": bo_cl,
             "Entry_Price_5EMA": entry_px,
-            "Entry_Time_IST": sig_time_locked,
-            "First_Seen_IST": sig_time_locked,
-            "Signal_Time_IST": sig_time_locked,
-            "Timestamp_IST": sig_time_locked,
+            "Entry_Time_IST": ent_time_locked,
+            "First_Seen_IST": ent_time_locked,
+            "Signal_Time_IST": sig_time_bo,
+            "Timestamp_IST": ent_time_locked,
             "Date_IST": ent_ts.strftime("%d-%b-%Y"),
             "Candle_IST": fmt_candle_ist(ent_ts),
             "Created_TS": int(ent_ts.timestamp() * 1000),
@@ -3255,7 +3326,7 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
             "DI_Spread": ent_meta_feat[2],
             "PDH_PDL_R": ent_meta_feat[3],
             "Vol_Regime": f"VIX_{vr.get('regime', 'NORMAL')}",
-            "Alert_Note": f"Apex Pulse • Red {ref_ts.strftime('%H:%M')} ({ref_lo:.1f}-{ref_hi:.1f}) • ATR5×{atr_m}",
+            "Alert_Note": f"Apex Pulse • Red {ref_ts.strftime('%H:%M')} ({ref_lo:.1f}-{ref_hi:.1f}){ret_note_tag} • ATR5×{atr_m}",
             **sim
         }), cfg))
 
@@ -3280,6 +3351,8 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
         "max_candle_pct": max_pc,
         "min_rvol": round(min_rv, 2),
         "min_adx": round(min_adx, 1),
+        "retest_5ema_entry": use_ret5,
+        "retest_bars": ret_bars,
         "corr_capped": _ap_corr_drop,
         "vix_regime": vr.get("regime", "NORMAL")
     }
@@ -3291,17 +3364,25 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
     """
     Zero-lookahead Apex Pulse historical evaluator for a single trading date (target_date_obj):
       - All 22 Indices × Top 5 Heavyweights (86 unique de-duplicated stocks)
-      - Skips 09:15-09:20 candle; finds first closed Red 5M candle >= 09:20 and <= apex_cutoff_ist
+      - Skips 09:15-09:20 candle; finds first closed Red 5M candle >= ref_start and <= apex_cutoff_ist
       - Filters ref red candle range % (apex_min_candle_pct .. apex_max_candle_pct)
       - Point-in-time RVOL at exact breakout candle (no EOD volume look-ahead!)
-      - Breakout volume > Ref Red volume AND RVOL >= apex_min_rvol
+      - Breakout volume > Ref Red volume AND RVOL >= apex_min_rvol AND ADX/DI check
+      - 5 EMA Retest Entry (when retest_5ema_entry=True): waits up to retest_bars for 5 EMA touch with tightened SL & fresh R:R
       - Simulates full session till apex_squareoff_ist (1:2 TP1, 1:1 BE + ATR(5) trailing SL)
     """
-    ap_cut = norm_hhmm(cfg.get("apex_cutoff_ist"), "12:00")
+    ap_scfg = (cfg.get("strategies") or {}).get("apex_pulse") or DEFAULT_STRATEGIES["apex_pulse"]
+    ap_ref_start = norm_hhmm(ap_scfg.get("ref_start"), "09:20" if ap_scfg.get("skip_first_bar", True) else "09:15")
+    if bool(ap_scfg.get("skip_first_bar", True)) and ap_ref_start < "09:20":
+        ap_ref_start = "09:20"
+    ap_cut = norm_hhmm(ap_scfg.get("cutoff_ist") or cfg.get("apex_cutoff_ist"), "12:00")
     ap_sq  = norm_hhmm(cfg.get("apex_squareoff_ist"), "15:15")
-    atr_m  = float(cfg.get("apex_atr_mult", 1.2) or 1.2)
-    min_pc  = float(cfg.get("apex_min_candle_pct", 0.15) or 0.15)
-    max_pc  = float(cfg.get("apex_max_candle_pct", 1.5) or 1.5)
+    atr_m  = float(ap_scfg.get("atr_mult", cfg.get("apex_atr_mult", 1.2)) or 1.2)
+    ap_be_rr = float(ap_scfg.get("be_rr", cfg.get("nse_early_be_rr", 1.0)) or 1.0)
+    ap_tp1_rr = float(cfg.get("nse_tp1_rr", 2.0) or 2.0)
+    ap_trail_on = bool(ap_scfg.get("ema10_exit_after_be", True))
+    min_pc  = float(ap_scfg.get("min_candle_pct", cfg.get("apex_min_candle_pct", 0.15)) or 0.15)
+    max_pc  = float(ap_scfg.get("max_candle_pct", cfg.get("apex_max_candle_pct", 1.5)) or 1.5)
     _raw_bt_rv = cfg.get("apex_min_rvol")
     min_rv  = float(_raw_bt_rv) if _raw_bt_rv not in (None, "") else float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
     _raw_bt_adx = cfg.get("apex_min_adx")
@@ -3310,9 +3391,12 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
     chase_mult = float(cfg.get("apex_max_chase_mult", 1.0) or 1.0)
     pdh_min_r = float(cfg.get("pdh_pdl_min_r", 1.5) or 1.5)
     req_slope_di = bool(cfg.get("require_adx_slope_di", True))
+    use_ret5 = bool(ap_scfg.get("retest_5ema_entry", True))
+    ret_bars = max(2, int(ap_scfg.get("retest_bars", 8) or 8))
+    ema_atr_m = float(cfg.get("atr_retest_ema_mult", 0.15) or 0.15)
 
     results = []
-    stats = {"fetched": 0, "has_day": 0, "red_found": 0, "range_ok": 0}
+    stats = {"fetched": 0, "has_day": 0, "red_found": 0, "range_ok": 0, "bo_found": 0, "retest_skipped": 0}
 
     for sym in APEX_UNIQUE_STOCKS:
         df = eq_df_map.get(sym)
@@ -3327,16 +3411,18 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
         p_df = df_upto[df_upto.index.date < target_date_obj]
 
         atr5_all = calc_atr(df_upto, period=5)
+        atr14_all = calc_atr(df_upto, period=14)
+        ema5_all = calc_ema(df_upto["Close"], 5)
         adx_all, pdi_all, ndi_all = calc_adx_di(df_upto, period=14)
         pdh_bt, pdl_bt = get_prev_session_hl(df_upto, target_date_obj)
         _bt_pos_off = int(df_upto.index.get_indexer([t_df.index[0]])[0]) if not t_df.empty else 0
         avg20 = float((avg_vol_20d or {}).get(sym) or 0.0)
 
-        # Find first closed Red 5M candle >= 09:20 and <= ap_cut
+        # Find first closed Red 5M candle >= ap_ref_start and <= ap_cut
         ref_pos = None
         for idx_p in range(len(t_df)):
             b_hh = t_df.index[idx_p].strftime("%H:%M")
-            if b_hh < "09:20":
+            if b_hh < ap_ref_start:
                 continue
             if b_hh > ap_cut:
                 break
@@ -3359,10 +3445,15 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
             continue
         stats["range_ok"] += 1
 
-        # Scan subsequent 5M candles <= ap_cut with point-in-time RVOL
+        # Scan subsequent 5M candles <= ap_cut with point-in-time RVOL + 5 EMA Retest Entry
+        bo_pos = None
         ent_pos = None
         side = None
         ent_rvol = 0.0
+        entry_px_sel = None
+        init_sl_sel = None
+        used_retest_fill = False
+        had_bo_skip = False
         for j in range(ref_pos + 1, len(t_df)):
             j_ts = t_df.index[j]
             j_hh = j_ts.strftime("%H:%M")
@@ -3381,10 +3472,6 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
             ref_rng = max(0.01, ref_hi - ref_lo)
             ext_pts = (j_cl - ref_hi) if cand_side == "BUY" else (ref_lo - j_cl)
             if chase_mult > 0 and ext_pts > chase_mult * ref_rng:
-                continue
-            cand_sl = ref_lo if cand_side == "BUY" else ref_hi
-            hr_ok, _hr_r = check_pdh_pdl_headroom(cand_side, j_cl, abs(j_cl - cand_sl), pdh_bt, pdl_bt, min_r=pdh_min_r)
-            if not hr_ok:
                 continue
 
             # Point-in-time RVOL at exact breakout candle j (zero look-ahead!)
@@ -3406,24 +3493,54 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
             vol_ok = (ref_vol <= 0 or j_vol > ref_vol) and (min_rv <= 0 or rv_j >= min_rv)
             if not (vol_ok and adx_ok):
                 continue
-            ent_pos = j
+
+            stats["bo_found"] += 1
+            cand_ent_pos = j
+            cand_ep = round(j_cl, 2)
+            cand_sl = round(ref_lo if cand_side == "BUY" else ref_hi, 2)
+            cand_retested = False
+            if use_ret5:
+                ret_hit = _find_apex_5ema_retest(
+                    t_df, j, cand_side, ref_hi, ref_lo, ref_rng,
+                    ema5_all=ema5_all, atr14_all=atr14_all,
+                    ret_bars=ret_bars, ema_atr_m=ema_atr_m, sq_off_hh=ap_sq
+                )
+                if ret_hit is None:
+                    had_bo_skip = True
+                    continue
+                cand_ent_pos, cand_ep, cand_sl = ret_hit
+                cand_retested = True
+
+            hr_ok, _hr_r = check_pdh_pdl_headroom(cand_side, cand_ep, abs(cand_ep - cand_sl), pdh_bt, pdl_bt, min_r=pdh_min_r)
+            if not hr_ok:
+                continue
+
+            bo_pos = j
+            ent_pos = cand_ent_pos
+            entry_px_sel = cand_ep
+            init_sl_sel = cand_sl
+            used_retest_fill = cand_retested
             side = cand_side
             ent_rvol = rv_j
             break
 
         if ent_pos is None:
+            if had_bo_skip:
+                stats["retest_skipped"] += 1
             continue
 
+        bo_ts = t_df.index[bo_pos]
         ent_ts = t_df.index[ent_pos]
-        entry_px = round(float(t_df.iloc[ent_pos]["Close"]), 2)
-        init_sl = round(ref_lo if side == "BUY" else ref_hi, 2)
+        entry_px = entry_px_sel
+        init_sl = init_sl_sel
         risk_pts = round(abs(entry_px - init_sl), 2)
         if risk_pts <= 0:
             continue
 
         sim = simulate_apex_pulse_trade(
             t_df.iloc[ent_pos + 1:], side, entry_px, init_sl,
-            atr5_all, atr_mult=atr_m, square_off_hhmm=ap_sq, entry_ts=ent_ts
+            atr5_all, atr_mult=atr_m, square_off_hhmm=ap_sq, entry_ts=ent_ts,
+            tp1_rr=ap_tp1_rr, be_rr=ap_be_rr, trail_atr=ap_trail_on
         )
         if not sim:
             continue
@@ -3440,10 +3557,12 @@ def evaluate_apex_pulse_on_date(eq_df_map, target_date_obj, avg_vol_20d, cfg):
             "Sector": STOCK_TO_SECTOR.get(sym, "Others"),
             "Indices": idx_tags,
             "Side": side,
+            "Entry_Mode": "5EMA_RETEST" if used_retest_fill else "BREAKOUT_CLOSE",
             "Ref_Red_Time": ref_ts.strftime("%H:%M"),
             "Ref_Red_High": round(ref_hi, 2),
             "Ref_Red_Low": round(ref_lo, 2),
             "Ref_Red_Pct": ref_rng_pct,
+            "Breakout_Time": bo_ts.strftime("%H:%M"),
             "Entry_Time": ent_ts.strftime("%H:%M"),
             "Exit_Time": _short_hhmm(sim.get("Exit_Time_IST") or "") or ap_sq,
             "Hold": sim.get("Hold_Duration") or "—",
@@ -3539,13 +3658,18 @@ def run_apex_pulse_backtest_date(target_date_iso, token, cfg, prev_portal, send_
     results, st = evaluate_apex_pulse_on_date(eq_df_map, tgt_date, avg_vol_20d, cfg)
     dur = round(time.time() - t0, 1)
 
-    ap_cut = cfg.get("apex_cutoff_ist", "12:00")
-    ap_sq  = cfg.get("apex_squareoff_ist", "15:15")
-    atr_m  = cfg.get("apex_atr_mult", 1.2)
-    min_pc  = cfg.get("apex_min_candle_pct", 0.15)
-    max_pc  = cfg.get("apex_max_candle_pct", 1.5)
+    ap_scfg = (cfg.get("strategies") or {}).get("apex_pulse") or DEFAULT_STRATEGIES["apex_pulse"]
+    ap_cut = norm_hhmm(ap_scfg.get("cutoff_ist") or cfg.get("apex_cutoff_ist"), "12:00")
+    ap_sq  = norm_hhmm(cfg.get("apex_squareoff_ist"), "15:15")
+    atr_m  = float(ap_scfg.get("atr_mult", cfg.get("apex_atr_mult", 1.2)) or 1.2)
+    min_pc  = float(ap_scfg.get("min_candle_pct", cfg.get("apex_min_candle_pct", 0.15)) or 0.15)
+    max_pc  = float(ap_scfg.get("max_candle_pct", cfg.get("apex_max_candle_pct", 1.5)) or 1.5)
     min_rv  = cfg.get("apex_min_rvol", cfg.get("min_rvol", 1.5))
     min_adx = cfg.get("apex_min_adx", cfg.get("min_adx", 20.0))
+    use_ret5_bt = bool(ap_scfg.get("retest_5ema_entry", True))
+    ret_bars_bt = max(2, int(ap_scfg.get("retest_bars", 8) or 8))
+    ent_mode_lbl = f"5 EMA Retest (≤{ret_bars_bt}b)" if use_ret5_bt else "Breakout Close"
+    ret_skip_part = f" | Retest Skipped: `{st.get('retest_skipped', 0)}`" if use_ret5_bt else ""
 
     tot = len(results)
     wins = sum(1 for r in results if r["PnL_Pts"] > 0)
@@ -3565,8 +3689,8 @@ def run_apex_pulse_backtest_date(target_date_iso, token, cfg, prev_portal, send_
     header = (
         f"📊 *Apex Pulse — Real 5M Backtest Report*\n"
         f"📅 Date: `{date_lbl}` | Runtime: `{dur}s`\n"
-        f"⚙️ Rules: 22 Idx × Top 5 (`{len(APEX_UNIQUE_STOCKS)}` Unique) | Red `{min_pc}%–{max_pc}%` | ADX `≥{min_adx}` | RVOL `≥{min_rv}x` | Cut `{ap_cut}` | SqOff `{ap_sq}` | `ATR(5)×{atr_m}`\n"
-        f"📡 Data: `{st['has_day']}/{len(APEX_UNIQUE_STOCKS)}` stocks loaded (`Upstox:{up_hits} Yahoo:{yf_hits}`)\n"
+        f"⚙️ Rules: 22 Idx × Top 5 (`{len(APEX_UNIQUE_STOCKS)}` Unique) | Entry: `{ent_mode_lbl}` | Red `{min_pc}%–{max_pc}%` | ADX `≥{min_adx}` | RVOL `≥{min_rv}x` | Cut `{ap_cut}` | SqOff `{ap_sq}` | `ATR(5)×{atr_m}`\n"
+        f"📡 Data: `{st['has_day']}/{len(APEX_UNIQUE_STOCKS)}` stocks (`Upstox:{up_hits} Yahoo:{yf_hits}`){ret_skip_part}\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
         f"• Total Signals: *{tot}* (BUY: *{sum(1 for r in results if r['Side']=='BUY')}* | SELL: *{sum(1 for r in results if r['Side']=='SELL')}*)\n"
         f"• Profit: *{wins}* | Loss: *{losses}* | BE: *{bes}* | Win Rate: *{wr}%*\n"
@@ -3586,9 +3710,11 @@ def run_apex_pulse_backtest_date(target_date_iso, token, cfg, prev_portal, send_
             emo = "🟢" if r["Side"] == "BUY" else "🔴"
             res_ico = "✅" if r["PnL_Pts"] > 0 else ("🛑" if r["PnL_Pts"] < 0 else "⚪")
             pk_tag = f" ({r['Peak_TP']})" if r["Peak_TP"] != "—" else ""
+            bo_tm = r.get("Breakout_Time") or r["Entry_Time"]
+            ent_pfx = "5EMA Ent" if r.get("Entry_Mode") == "5EMA_RETEST" else "Ent"
             lines.append(
                 f"{i}. {emo} *{esc_md(r['Symbol'])}* — *{r['Side']}* `[{esc_md(r['Indices'])}]`\n"
-                f"   Red `{r['Ref_Red_Time']}` (`{r['Ref_Red_Low']}-{r['Ref_Red_High']}`) | Ent `{r['Entry_Time']}` → Exit `{r['Exit_Time']}` (`{r['Hold']}`)\n"
+                f"   Red `{r['Ref_Red_Time']}` (`{r['Ref_Red_Low']}-{r['Ref_Red_High']}`) | BO `{bo_tm}` → {ent_pfx} `{r['Entry_Time']}` → Exit `{r['Exit_Time']}` (`{r['Hold']}`)\n"
                 f"   Entry: `{r['Entry_Price']}` | SL→TSL: `{r['Initial_SL']}→{r['Final_SL']}` | TP1: `{r['TP1_1to2']}` | RV: `{r['RVOL']}x`\n"
                 f"   Peak: `+{r['Max_Move_Pts']} pts`{pk_tag} | {res_ico} *{esc_md(r['Exit_Reason'])}:* `{r['PnL_Pts']:+.2f} pts` (`{r['R_Multiple']:+.2f}R`)"
             )
