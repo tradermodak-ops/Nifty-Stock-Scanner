@@ -2213,6 +2213,7 @@
             <option value="hitting_level">🎯 Hitting Level</option>
             <option value="red_bar">🟥 Red Bar Only</option>
             <option value="early_bird">🐦 Early Bird Only</option>
+            <option value="apex_pulse">🔥 Apex Pulse Only</option>
             <option value="mid_day">☀️ Mid-Day Only</option>
             <option value="tv">📡 Webhook Only</option>
           </select>
@@ -2515,6 +2516,7 @@
             <option value="ALL">All Strategies</option>
             <option value="RED BAR">🟥 Red Bar</option>
             <option value="EARLY BIRD">🐦 Early Bird</option>
+            <option value="APEX">🔥 Apex Pulse</option>
             <option value="MID-DAY">☀️ Mid-Day</option>
             <option value="1D">🚀 1D Swing</option>
           </select>
@@ -2654,7 +2656,7 @@
           <div id="scanHealthBox" class="scan-box" style="margin-top:8px;display:none"></div>
         </div>
         <div id="admJDonutCard" class="card" style="margin-bottom:0">
-          <div class="ct"><span>📊 Journal Analytics</span><div class="row"><button class="btn" onclick="loadJ()">🔄</button><button class="btn" onclick="swAdm('journal')">📓 Full Table</button><button id="btnJDonutCsv" class="btn" onclick="expJ()">📥 CSV</button><button id="btnJDonutClr" class="btn btn-r" onclick="clrJ()">🗑️</button></div></div>
+          <div class="ct"><span>📊 Journal Analytics</span><div class="row"><button class="btn" onclick="loadJ(true)">🔄</button><button class="btn" onclick="swAdm('journal')">📓 Full Table</button><button id="btnJDonutCsv" class="btn" onclick="expJ()">📥 CSV</button><button id="btnJDonutClr" class="btn btn-r" onclick="clrJ()">🗑️</button></div></div>
           <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
             <div style="width:112px;height:112px"><canvas id="donut"></canvas></div>
             <div style="flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:7px">
@@ -2734,7 +2736,7 @@
     <!-- ADMIN PANE 3: STRATEGY MANAGER -->
     <div id="adm-strats" class="adm-pane">
       <div class="card strat-card">
-        <div class="ct"><span>🎯 Strategy Manager — 5M Exclusive Strategies &amp; Quality Filters</span><button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Filters &amp; Strategies</button></div>
+        <div class="ct"><span>🎯 Strategy Manager — Apex Pulse Primary Engine &amp; Quality Filters</span><div class="row"><button class="ib" style="border-color:rgba(251,191,36,.6);color:#fde68a" onclick="disableOldThreeKeepApex()">🔥 Disable Old 3 (Apex Only)</button><button class="btn btn-g" onclick="saveGlobalConfig()">💾 Save Filters &amp; Strategies</button></div></div>
         <div class="cfg-grid" style="margin-bottom:12px;padding:10px 12px;background:rgba(2,6,23,.65);border:1px solid rgba(251,191,36,.38);border-radius:12px">
           <div class="fld"><label>📊 Min ADX (Active + Apex + 1D • 0 = OFF)</label><input id="sAdx" type="number" step="1" min="0" max="60" class="ibx" value="20" oninput="syncQualInputs('s')"/></div>
           <div class="fld"><label>🔥 Min RVOL (Active + Apex + 1D • 0 = OFF)</label><input id="sRvol" type="number" step="0.1" min="0" max="10" class="ibx" value="1.5" oninput="syncQualInputs('s')"/></div>
@@ -2922,7 +2924,7 @@
     <!-- ADMIN PANE 8: FULL TRADE JOURNAL & SECTOR PERFORMANCE -->
     <div id="adm-journal" class="adm-pane">
       <div class="card">
-        <div class="ct"><span>🏆 Sector-Wise Journal Performance</span><div class="row"><button class="btn" onclick="loadJ()">🔄 Refresh</button><button id="btnJExpCsv" class="btn" onclick="expJ()">📥 CSV</button></div></div>
+        <div class="ct"><span>🏆 Sector-Wise Journal Performance</span><div class="row"><button class="btn" onclick="loadJ(true)">🔄 Refresh</button><button id="btnJExpCsv" class="btn" onclick="expJ()">📥 CSV</button></div></div>
         <div class="tw"><table><thead><tr><th>Sector</th><th>Signals</th><th>Entered</th><th>TP Hit</th><th>SL Hit</th><th>Win %</th><th>Avg Max Move</th></tr></thead><tbody id="secPerfBody"></tbody></table></div>
       </div>
       <div class="card">
@@ -2973,6 +2975,7 @@
           </div>
           <div style="height:152px"><canvas id="jRChart"></canvas></div>
         </div>
+        <div id="jPagerBar" class="row" style="justify-content:space-between;margin-bottom:8px;font-size:.73rem"></div>
         <div class="tw"><table><thead><tr>
           <th onclick="setSort('j','Date_IST')">Date</th><th onclick="setSort('j','Candle_Time_IST')">Sig / Entry / Exit</th>
           <th onclick="setSort('j','Timeframe')">TF</th><th onclick="setSort('j','Trade_Tag')">Tag</th>
@@ -3283,7 +3286,7 @@ let hydratedOnce = false, lastPmRaw = "", scanPollTimer = null, scanPollLeft = 0
 const seenSigStatus = new Map(), newSigUntil = new Map(), seenTraps = new Map();
 let sorts = { rv:{k:"RVOL",d:-1}, dr:{k:"RVOL",d:-1}, mov:{k:"RVOL",d:-1}, act:{k:"Created_TS",d:-1}, swg:{k:"Candle_Date",d:-1}, j:{k:"Date_IST",d:-1} };
 
-const NSE_SUBTABS = [{ key:"ALL",label:"🌐 All Major 5" },{ key:"INDEX",label:"🏛️ Major Indices" },{ key:"OPTION",label:"📐 Options (CE/PE)" },{ key:"OI_UNWINDING",label:"🔥 OI Unwinding" },{ key:"OI_WRITING",label:"✍️ OI Writing" },{ key:"HITTING_LEVEL",label:"🎯 Hitting Level" }];
+const NSE_SUBTABS = [{ key:"ALL",label:"🌐 All" },{ key:"STOCK",label:"📈 Stocks" },{ key:"FUTURE",label:"📊 Futures" },{ key:"INDEX",label:"🏛️ Indices" },{ key:"OPTION",label:"📐 Options" },{ key:"OI_UNWINDING",label:"🔥 OI Unwinding" },{ key:"OI_WRITING",label:"✍️ OI Writing" },{ key:"HITTING_LEVEL",label:"🎯 Hitting Level" }];
 const MCX_SUBTABS = [{ key:"ALL",label:"🌐 All MCX" },{ key:"COMMODITY",label:"🛢️ Futures" },{ key:"OPTION",label:"📐 Options" }];
 const ALLOWED_MCX = new Set(["GOLD (MCX)","GOLDM (MCX)","CRUDEOIL (MCX)","CRUDEOILM (MCX)","NATURALGAS (MCX)","NATGASMINI (MCX)"]);
 const ALL_INSTS = ["STOCK","INDEX","FUTURE","OPTION","COMMODITY"];
@@ -9241,7 +9244,7 @@ function passesQualityFilter(s) {
   }
   return true;
 }
-function getUnifiedActiveSignals() { const a = getAllUnifiedSignalsRaw().filter(passesQualityFilter); return curMarket==="MCX" ? a.filter(isMcxItem) : a.filter(isMajor5IndexOrOption); }
+function getUnifiedActiveSignals() { const a = getAllUnifiedSignalsRaw().filter(passesQualityFilter); return curMarket==="MCX" ? a.filter(isMcxItem) : a.filter(s => isMajor5IndexOrOption(s) || String(s.Strategy_Key||"").toLowerCase()==="apex_pulse" || String(s.Signal_ID||"").toUpperCase().startsWith("APX|")); }
 function getMarketSwingSignals() { const a = (P?.signals_1h||[]).filter(passesQualityFilter); return curMarket==="MCX" ? a.filter(isMcxItem) : a.filter(x => !isMcxItem(x)); }
 function getOcMapForMarket() { const ob=P?.option_chain_bias||{}, out={}; for (const [k,v] of Object.entries(ob)) { if (!v) continue; const m=isMcxOc(k,v); if ((curMarket==="MCX"&&m&&ALLOWED_MCX.has(k))||(curMarket==="NSE"&&!m)) out[k]=v; } return out; }
 function getOcEntries() { return Object.entries(getOcMapForMarket()).map(([k,v]) => ({ key:k, ...v })); }
@@ -9503,15 +9506,37 @@ function populateAdminConfigForm(force = false) {
   if (window.aWfIsRatio) aWfIsRatio.value=C.wf_is_ratio??0.70;
   syncAiControlPreview(); renderTgAdminStatus(); renderUnmappedAlert(); renderAiBrainPanel();
 }
+function disableOldThreeKeepApex() {
+  ["red_bar", "early_bird", "mid_day"].forEach(k => {
+    if (!adminStrats[k]) adminStrats[k] = { enabled: false, name: k, markets: "BOTH", instruments: [...ALL_INSTS], max_per_symbol: 1, max_sl_per_symbol: 1, use_filters: true, show_name_to_users: true, be_rr: 1, ema10_exit_after_be: true, retest_bars: 8 };
+    adminStrats[k].enabled = false;
+  });
+  if (!adminStrats.apex_pulse) {
+    adminStrats.apex_pulse = { enabled: true, name: "Apex Pulse Strategy", markets: "BOTH", instruments: [...ALL_INSTS], max_per_symbol: 1, max_sl_per_symbol: 1, use_filters: true, show_name_to_users: true, be_rr: 1, ema10_exit_after_be: true, ref_start: "09:20", mcx_ref_start: "09:05", cutoff_ist: "12:00", mcx_cutoff_ist: "22:00", atr_mult: 1.2, min_candle_pct: 0.15, max_candle_pct: 1.5, skip_first_bar: true, retest_bars: 8 };
+  }
+  adminStrats.apex_pulse.enabled = true;
+  renderStratManager();
+  toastMsg("🔥 Apex Pulse ON • Red Bar, Early Bird & Mid-Day OFF (click Save to sync)");
+}
 function renderStratManager() {
-  const keys = ["red_bar","early_bird","mid_day"];
+  const keys = ["apex_pulse","red_bar","early_bird","mid_day"];
   stratManagerGrid.innerHTML = keys.map(k => {
-    const s = adminStrats[k] || { enabled:true, name:k, markets:"BOTH", instruments:[...ALL_INSTS], max_per_symbol:1, max_sl_per_symbol:1, use_filters:true, show_name_to_users:true, be_rr:1, ema10_exit_after_be:true, retest_bars:8 };
+    const defEna = k === "apex_pulse";
+    const s = adminStrats[k] || { enabled:defEna, name:k==="apex_pulse"?"Apex Pulse Strategy":k, markets:"BOTH", instruments:[...ALL_INSTS], max_per_symbol:1, max_sl_per_symbol:1, use_filters:true, show_name_to_users:true, be_rr:1, ema10_exit_after_be:true, ref_start:"09:20", mcx_ref_start:"09:05", cutoff_ist:"12:00", mcx_cutoff_ist:"22:00", atr_mult:1.2, min_candle_pct:0.15, max_candle_pct:1.5, skip_first_bar:true, retest_bars:8 };
     const instHtml = ALL_INSTS.map(inst => `<label><input type="checkbox" ${(s.instruments||[]).includes(inst)?"checked":""} onchange="toggleStratInst('${k}','${inst}',this.checked)"/>${inst}</label>`).join("");
-    const extraTime = k==="red_bar" ? `<div class="fld"><label>Cutoff (IST)</label><input class="ibx" value="${escHtml(s.cutoff_ist||"12:30")}" onchange="adminStrats['${k}'].cutoff_ist=this.value"/></div>`
-      : k==="mid_day" ? `<div class="fld"><label>Ref Start</label><input class="ibx" value="${escHtml(s.ref_start||"12:45")}" onchange="adminStrats['${k}'].ref_start=this.value"/></div><div class="fld"><label>Ref End</label><input class="ibx" value="${escHtml(s.ref_end||"13:15")}" onchange="adminStrats['${k}'].ref_end=this.value"/></div>` : "";
-    return `<div class="strat-box ${s.enabled?"":"off"}">
-      <div class="strat-hd"><b>${escHtml(s.name)}</b><label style="display:flex;align-items:center;gap:5px;font-size:.76rem;cursor:pointer"><input type="checkbox" ${s.enabled?"checked":""} onchange="adminStrats['${k}'].enabled=this.checked;renderStratManager()"/><b>${s.enabled?"ON":"OFF"}</b></label></div>
+    const extraTime = k==="apex_pulse"
+      ? `<div class="fld"><label>NSE Red Start</label><input class="ibx" value="${escHtml(s.ref_start||"09:20")}" onchange="adminStrats['${k}'].ref_start=this.value"/></div>`
+        + `<div class="fld"><label>NSE Cutoff</label><input class="ibx" value="${escHtml(s.cutoff_ist||"12:00")}" onchange="adminStrats['${k}'].cutoff_ist=this.value"/></div>`
+        + `<div class="fld"><label>MCX Red Start</label><input class="ibx" value="${escHtml(s.mcx_ref_start||"09:05")}" onchange="adminStrats['${k}'].mcx_ref_start=this.value"/></div>`
+        + `<div class="fld"><label>MCX Cutoff</label><input class="ibx" value="${escHtml(s.mcx_cutoff_ist||"22:00")}" onchange="adminStrats['${k}'].mcx_cutoff_ist=this.value"/></div>`
+        + `<div class="fld"><label>ATR(5) Mult</label><input type="number" step="0.1" min="0.5" max="4" class="ibx" value="${s.atr_mult??1.2}" onchange="adminStrats['${k}'].atr_mult=+this.value||1.2"/></div>`
+        + `<div class="fld"><label>Red Min %</label><input type="number" step="0.05" min="0.05" max="1" class="ibx" value="${s.min_candle_pct??0.15}" onchange="adminStrats['${k}'].min_candle_pct=+this.value||0.15"/></div>`
+        + `<div class="fld"><label>Red Max %</label><input type="number" step="0.1" min="0.5" max="5" class="ibx" value="${s.max_candle_pct??1.5}" onchange="adminStrats['${k}'].max_candle_pct=+this.value||1.5"/></div>`
+      : (k==="red_bar" ? `<div class="fld"><label>Cutoff (IST)</label><input class="ibx" value="${escHtml(s.cutoff_ist||"12:30")}" onchange="adminStrats['${k}'].cutoff_ist=this.value"/></div>`
+      : k==="mid_day" ? `<div class="fld"><label>Ref Start</label><input class="ibx" value="${escHtml(s.ref_start||"12:45")}" onchange="adminStrats['${k}'].ref_start=this.value"/></div><div class="fld"><label>Ref End</label><input class="ibx" value="${escHtml(s.ref_end||"13:15")}" onchange="adminStrats['${k}'].ref_end=this.value"/></div>` : "");
+    const apexExtraChk = k==="apex_pulse" ? `<label style="cursor:pointer"><input type="checkbox" ${s.skip_first_bar!==false?"checked":""} onchange="adminStrats['${k}'].skip_first_bar=this.checked"/> Skip 09:15 / 09:00</label>` : "";
+    return `<div class="strat-box ${s.enabled?"":"off"}" style="${k==="apex_pulse"?"border-color:rgba(0,255,157,.6)":""}">
+      <div class="strat-hd"><b>${escHtml(s.name)} ${k==="apex_pulse"?'<span class="tag ga" style="font-size:.58rem">PRIMARY</span>':""}</b><label style="display:flex;align-items:center;gap:5px;font-size:.76rem;cursor:pointer"><input type="checkbox" ${s.enabled?"checked":""} onchange="adminStrats['${k}'].enabled=this.checked;renderStratManager()"/><b>${s.enabled?"ON":"OFF"}</b></label></div>
       <div class="cfg-grid" style="margin-bottom:6px;grid-template-columns:1fr 1fr">
         <div class="fld"><label>Market</label><select class="ibx" onchange="adminStrats['${k}'].markets=this.value"><option value="BOTH" ${s.markets==="BOTH"?"selected":""}>Both</option><option value="NSE" ${s.markets==="NSE"?"selected":""}>NSE</option><option value="MCX" ${s.markets==="MCX"?"selected":""}>MCX</option></select></div>
         <div class="fld"><label>Max / Sym / Day</label><input type="number" min="1" max="10" class="ibx" value="${s.max_per_symbol||1}" onchange="adminStrats['${k}'].max_per_symbol=+this.value||1"/></div>
@@ -9525,7 +9550,8 @@ function renderStratManager() {
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:.72rem">
         <label style="cursor:pointer"><input type="checkbox" ${s.use_filters?"checked":""} onchange="adminStrats['${k}'].use_filters=this.checked"/> Sector/RVOL Filter</label>
         <label style="cursor:pointer"><input type="checkbox" ${s.show_name_to_users?"checked":""} onchange="adminStrats['${k}'].show_name_to_users=this.checked"/> Show Name</label>
-        <label style="cursor:pointer"><input type="checkbox" ${s.ema10_exit_after_be?"checked":""} onchange="adminStrats['${k}'].ema10_exit_after_be=this.checked"/> 10EMA Trail after TP1</label>
+        <label style="cursor:pointer"><input type="checkbox" ${s.ema10_exit_after_be?"checked":""} onchange="adminStrats['${k}'].ema10_exit_after_be=this.checked"/> ${k==="apex_pulse"?"ATR(5) Trail after BE":"10EMA Trail after TP1"}</label>
+        ${apexExtraChk}
       </div>
     </div>`;
   }).join("");
@@ -9711,7 +9737,7 @@ async function pollQ() {
       if (document.getElementById("tab-movers")?.classList.contains("on")) renderTopMovers();
       renderMarketPulse(); checkPriceAlerts(); if (watchModal.classList.contains("open")) renderWatchModal(); if (searchModal.classList.contains("open")) renderQuickSearch(); if (document.getElementById("idxConstModal")?.classList.contains("open")) renderIdxModal();
       renderActive(); renderApexPulse(); renderSwing();
-      if (hasPerm("view_journal") && document.getElementById("adm-journal")?.classList.contains("on")) renderJ();
+      if (hasPerm("view_journal") && document.getElementById("adm-journal")?.classList.contains("on") && (Date.now() - lastJournalPollRenderMs) > 30000) { lastJournalPollRenderMs = Date.now(); renderJ(); }
     }
   } catch (e) {}
 }
@@ -10739,6 +10765,7 @@ function matchesStrategyScope(x, scope) {
   const sk = String(x.Strategy_Key || "").toLowerCase(), sn = String(x.Strategy || x.Source || "").toLowerCase();
   if (scope === "red_bar") return sk === "red_bar" || sn.includes("red bar");
   if (scope === "early_bird") return sk === "early_bird" || sn.includes("early bird");
+  if (scope === "apex_pulse") return sk === "apex_pulse" || sn.includes("apex") || String(x.Signal_ID || "").toUpperCase().startsWith("APX|");
   if (scope === "mid_day") return sk === "mid_day" || sn.includes("mid-day") || sn.includes("mid day");
   if (scope === "oi_unwinding") return String(x.OI_Trigger || "").toUpperCase() === "OI_UNWINDING";
   if (scope === "oi_writing") return String(x.OI_Trigger || "").toUpperCase() === "OI_WRITING";
@@ -11890,9 +11917,13 @@ function renderSavedPostMortem(pm) { lastPmRaw=pm.report; pmOutWrap.style.displa
 function copyPmReport() { navigator.clipboard?.writeText(lastPmRaw).then(()=>toastMsg("Copied!")); }
 async function sendPmTelegram() { await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"send_postmortem_telegram", report:lastPmRaw }) }); toastMsg("Sent to Private Admin TG!"); }
 
-async function loadJ() {
-  const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"get_journal" }) });
-  if (!r.ok||!j.ok) return; J=j.rows||[];
+let jPageSize = 50, jPageIdx = 0, lastJournalPollRenderMs = 0;
+function setJPageSize(n) { jPageSize = Number(n) || 50; jPageIdx = 0; renderJ(); }
+function goJPage(p) { jPageIdx = Math.max(0, Number(p) || 0); renderJ(); }
+async function loadJ(force = false) {
+  if (window.jb && !J.length) jb.innerHTML = `<tr><td colspan="23" style="text-align:center;padding:16px;color:var(--cyan)">⏳ Loading Trade Journal...</td></tr>`;
+  const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"get_journal", force: Boolean(force) }) });
+  if (!r.ok||!j.ok) { if (window.jb) jb.innerHTML = `<tr><td colspan="23" style="text-align:center;padding:16px;color:var(--red)">⚠️ ${escHtml(j?.error || "Journal load failed")} — <button class="ib" onclick="loadJ(true)">Retry</button></td></tr>`; return; } J=j.rows||[]; jPageIdx = 0;
   if (isMasterAdmin() && window.tokInfo && j.token_active !== undefined) tokInfo.innerHTML = j.token_active ? `<span class="up">Upstox Active</span> • ${j.token_meta?.updated_at_ist||""} (${j.token_meta?.days_left??"?"}d left)` : `<span class="dn">Yahoo Fallback</span>`;
   jfDate.innerHTML=`<option value="ALL">All Dates</option>`+[...new Set(J.map(x=>x.Date_IST).filter(Boolean))].sort((a,b)=>(parseDateIstMs(b)||0)-(parseDateIstMs(a)||0)).map(d=>`<option>${d}</option>`).join("");
   jfSec.innerHTML=`<option value="ALL">All Sectors</option>`+[...new Set(J.map(x=>x.Sector).filter(Boolean))].sort().map(s=>`<option>${s}</option>`).join("");
@@ -11963,7 +11994,17 @@ function renderJ() {
   let tp = 0, sl = 0, ent = 0, rrSum = 0, rrN = 0;
   const sp = {};
   sigShareBuckets.j = rows;
-  jb.innerHTML = rows.map((r, shKeyJ) => {
+  const totalJ = rows.length;
+  const effPageSz = jPageSize >= 99999 ? Math.max(1, totalJ) : Math.max(10, jPageSize);
+  const totalPagesJ = Math.max(1, Math.ceil(totalJ / effPageSz));
+  if (jPageIdx >= totalPagesJ) jPageIdx = totalPagesJ - 1;
+  const jStart = jPageIdx * effPageSz;
+  const pageRowsJ = rows.slice(jStart, jStart + effPageSz);
+  const pagerEl = document.getElementById("jPagerBar");
+  if (pagerEl) {
+    pagerEl.innerHTML = `<span>Showing <b>${totalJ ? jStart + 1 : 0}–${Math.min(totalJ, jStart + pageRowsJ.length)}</b> of <b>${totalJ}</b> rows</span><div class="row" style="gap:5px"><button class="ib" style="padding:3px 8px" ${jPageIdx<=0?"disabled":""} onclick="goJPage(${jPageIdx-1})">◀ Prev</button><span style="font-weight:700;color:var(--cyan)">Page ${jPageIdx+1}/${totalPagesJ}</span><button class="ib" style="padding:3px 8px" ${jPageIdx>=totalPagesJ-1?"disabled":""} onclick="goJPage(${jPageIdx+1})">Next ▶</button><select class="srch" style="width:auto;padding:3px 7px" onchange="setJPageSize(this.value)"><option value="50" ${jPageSize===50?"selected":""}>50/page</option><option value="100" ${jPageSize===100?"selected":""}>100/page</option><option value="250" ${jPageSize===250?"selected":""}>250/page</option><option value="99999" ${jPageSize>=99999?"selected":""}>All</option></select></div>`;
+  }
+  jb.innerHTML = pageRowsJ.map((r, shKeyJ) => {
     const st = String(r.Entry_Status || ""), tg = r.Trade_Tag || "Paper", sid = String(r.Signal_ID || "").replace(/'/g, "\\'");
     const visCol = isMaster ? `<td>${journalVisBadge(r)}</td>` : "";
     const isHidRow = isMaster && r._visKey === "HIDDEN";
@@ -12131,7 +12172,7 @@ if ("serviceWorker" in navigator) {
       location.reload();
     }
   });
-  navigator.serviceWorker.register("/sw.js?v=24.19r29", { updateViaCache: "none" }).then(reg => reg.update().catch(() => {})).catch(() => {});
+  navigator.serviceWorker.register("/sw.js?v=24.19r30", { updateViaCache: "none" }).then(reg => reg.update().catch(() => {})).catch(() => {});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
