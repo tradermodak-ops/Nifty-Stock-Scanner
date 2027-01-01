@@ -1714,6 +1714,7 @@ async function upQuotesFull(keys, tok) {
           const pc = it.net_change != null ? ltp - Number(it.net_change) : Number((it.ohlc || {}).close || (it.ohlc || {}).open || ltp);
           out[it.instrument_token] = {
             ltp: +ltp.toFixed(3),
+            prev_close: pc > 0 ? +pc.toFixed(2) : null,
             net_change: it.net_change != null ? +Number(it.net_change).toFixed(2) : (pc > 0 && ltp > 0 ? +(ltp - pc).toFixed(2) : null),
             chg_pct: +(pc > 0 && ltp > 0 ? ((ltp - pc) / pc) * 100 : 0).toFixed(2),
             vol: Number(it.volume || 0), oi: Number(it.oi || 0),
@@ -2086,7 +2087,7 @@ async function fetchLiveOptionChains1m(tok, force = false, prioritySym = "", fas
     });
 
     updated[sym] = {
-      ...oc, spot: +spot.toFixed(2), prev_close: oc.prev_close ?? null, chg_pct: (spot > 0 && Number(oc.prev_close || 0) > 0) ? +(((spot - Number(oc.prev_close)) / Number(oc.prev_close)) * 100).toFixed(2) : (oc.chg_pct ?? null), atm_strike: atmStrike,
+      ...oc, spot: +spot.toFixed(2), prev_close: oc.prev_close ?? null, net_change: (spot > 0 && Number(oc.prev_close || 0) > 0) ? +(spot - Number(oc.prev_close)).toFixed(2) : (oc.net_change ?? null), chg_pct: (spot > 0 && Number(oc.prev_close || 0) > 0) ? +(((spot - Number(oc.prev_close)) / Number(oc.prev_close)) * 100).toFixed(2) : (oc.chg_pct ?? null), atm_strike: atmStrike,
       pcr: totalPcr, total_pcr: totalPcr, atm_pcr: atmPcr, open_pcr: +openPcr.toFixed(2), pcr_chg: pcrChg, pcr_history: mergePcrHist(sym, oc.pcr_history, spot, totalPcr), total_strikes: parsed.length,
       max_pain: maxPain, open_max_pain: openMp, max_pain_shift: Number.isInteger(mpShift) ? mpShift : +mpShift.toFixed(2),
       atm_iv: atmIv, open_atm_iv: openIv, atm_iv_chg_pct: atmIvChgPct, iv_alert: ivAlert,
@@ -2198,7 +2199,7 @@ async function yfQuotes(syms) {
       const al = resolveSymAlias(s);
       const r = await fetchWithTimeout(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(YF_MAP[al] || al + ".NS")}?range=2d&interval=5m`, { headers: { "User-Agent": "Mozilla/5.0" } }, 7500);
       const m = r.ok && (await r.json())?.chart?.result?.[0]?.meta;
-      if (m?.regularMarketPrice) { const ltp = +m.regularMarketPrice, pc = +(m.chartPreviousClose || m.previousClose || ltp); out[s] = { ltp: +ltp.toFixed(3), chg_pct: +(pc > 0 ? ((ltp - pc) / pc) * 100 : 0).toFixed(2) }; }
+      if (m?.regularMarketPrice) { const ltp = +m.regularMarketPrice, pc = +(m.chartPreviousClose || m.previousClose || ltp); out[s] = { ltp: +ltp.toFixed(3), prev_close: pc > 0 ? +pc.toFixed(2) : null, net_change: pc > 0 ? +(ltp - pc).toFixed(2) : 0, chg_pct: +(pc > 0 ? ((ltp - pc) / pc) * 100 : 0).toFixed(2) }; }
     } catch (e) {}
   }));
   return out;
@@ -4251,7 +4252,7 @@ module.exports = async (req, res) => {
         if (cfg.data_source_pref !== "YAHOO" && tokState.token) {
           const uq = await upQuotesFull(pairs.filter(x => x.key).map(x => x.key), tokState.token);
           if (Object.keys(uq).length) src = "Upstox API V3";
-          for (const p of pairs) if (p.key && uq[p.key]) q[p.sym] = { ltp: uq[p.key].ltp, chg_pct: uq[p.key].chg_pct, vol: uq[p.key].vol };
+          for (const p of pairs) if (p.key && uq[p.key]) q[p.sym] = { ltp: uq[p.key].ltp, prev_close: uq[p.key].prev_close ?? null, net_change: uq[p.key].net_change ?? null, chg_pct: uq[p.key].chg_pct, vol: uq[p.key].vol };
         }
         const miss = pairs.filter(x => !q[x.sym]).map(x => x.sym);
         if (miss.length && cfg.data_source_pref !== "UPSTOX") Object.assign(q, await yfQuotes(miss));
