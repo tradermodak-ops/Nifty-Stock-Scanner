@@ -1,5 +1,5 @@
 {
-  "config_version": 1798775840831,
+  "config_version": 1798777268590,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_adx": 20,
@@ -69,6 +69,33 @@
   "notice_text": "Indian & US Markets will remain closed on 25th December due to Christmas.",
   "notice_type": "ALERT",
   "strategies": {
+    "apex_pulse": {
+      "enabled": true,
+      "name": "Apex Pulse Strategy",
+      "markets": "BOTH",
+      "instruments": [
+        "STOCK",
+        "INDEX",
+        "FUTURE",
+        "OPTION",
+        "COMMODITY"
+      ],
+      "max_per_symbol": 1,
+      "max_sl_per_symbol": 1,
+      "use_filters": true,
+      "show_name_to_users": true,
+      "be_rr": 1,
+      "ema10_exit_after_be": true,
+      "ref_start": "09:20",
+      "mcx_ref_start": "09:05",
+      "cutoff_ist": "12:00",
+      "mcx_cutoff_ist": "22:00",
+      "atr_mult": 1.2,
+      "min_candle_pct": 0.15,
+      "max_candle_pct": 1.5,
+      "skip_first_bar": true,
+      "retest_bars": 8
+    },
     "red_bar": {
       "enabled": false,
       "name": "Red Bar Strategy",
