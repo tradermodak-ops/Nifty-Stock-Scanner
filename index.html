@@ -2941,6 +2941,7 @@
         <div class="row" style="margin-bottom:10px">
           <input id="qJ" class="srch" placeholder="Search symbol..." oninput="renderJ()"/>
           <select id="jfMkt" class="ib" onchange="renderJ()"><option value="ALL">All Markets</option><option value="NSE">🇮🇳 NSE Only</option><option value="MCX">🛢️ MCX Only</option></select>
+          <select id="jfMonth" class="ib" onchange="renderJ()"><option value="ALL">All Months</option></select>
           <select id="jfDate" class="ib" onchange="renderJ()"><option value="ALL">All Dates</option></select>
           <select id="jfType" class="ib" onchange="renderJ()">
             <option value="ALL">All Types</option><option value="STOCK">📈 Stock</option><option value="INDEX">🏛️ Index</option><option value="OPTION">📐 Option</option><option value="FUTURE">📊 Future</option><option value="COMMODITY">🛢️ Commodity</option>
@@ -2957,6 +2958,7 @@
           <div class="kpi"><div class="kl"><span>💵 Estimated ₹ P&amp;L</span><span>SIM</span></div><div id="jEstRs" class="kv">₹0</div><div id="jRsSub" class="ks" style="color:var(--muted)">At ₹1,000 / 1R risk</div></div>
           <div class="kpi"><div class="kl"><span>🏆 Filtered Win Rate</span><span>%</span></div><div id="jFiltWr" class="kv up">0%</div><div id="jFiltSub" class="ks">0 trades • 0W / 0L</div></div>
         </div>
+        <div id="jMonthSummary" class="health-grid" style="margin-bottom:10px"></div>
         <div id="jTypeBreakdown" class="health-grid" style="margin-bottom:10px"></div>
         <div id="jTimeMatrix" class="time-mat"></div>
         <div class="rcurve-box">
@@ -5892,13 +5894,22 @@ function fmtPcrArrow(o) {
 
 function getLiveIndexChg(sym) {
   const q = Q[sym], oc = P?.option_chain_bias?.[sym];
+  const prevClose = Number(oc?.prev_close || 0);
   if (q && q.chg_pct != null && !isNaN(Number(q.chg_pct))) {
-    return { chg: Number(q.chg_pct), ltp: Number(q.ltp || oc?.spot || 0), live: true };
+    const ltp = Number(q.ltp || oc?.spot || 0);
+    const chg = Number(q.chg_pct);
+    const pts = (q.net_change != null && !isNaN(Number(q.net_change)))
+      ? Number(q.net_change)
+      : (prevClose > 0 && ltp > 0 ? +(ltp - prevClose).toFixed(2) : (ltp > 0 ? +(ltp * chg / (100 + chg || 100)).toFixed(2) : 0));
+    return { chg, pts, ltp, live: true };
   }
   if (oc && oc.chg_pct != null && !isNaN(Number(oc.chg_pct))) {
-    return { chg: Number(oc.chg_pct), ltp: Number(oc.spot || 0), live: false };
+    const ltp = Number(oc.spot || 0);
+    const chg = Number(oc.chg_pct);
+    const pts = prevClose > 0 && ltp > 0 ? +(ltp - prevClose).toFixed(2) : 0;
+    return { chg, pts, ltp, live: false };
   }
-  return { chg: 0, ltp: Number(oc?.spot || 0), live: false };
+  return { chg: 0, pts: 0, ltp: Number(oc?.spot || 0), live: false };
 }
 
 function getOcPrevPcrInfo(o) {
@@ -5941,7 +5952,9 @@ function renderMajorIdxHeatmap() {
     const bg = isPosVisual
       ? (ltHm ? `linear-gradient(145deg,rgba(5,150,105,${a.toFixed(2)}),rgba(6,95,70,.95))` : `linear-gradient(145deg,rgba(16,185,129,${a.toFixed(2)}),rgba(6,78,59,.9))`)
       : (ltHm ? `linear-gradient(145deg,rgba(225,29,72,${a.toFixed(2)}),rgba(136,19,55,.95))` : `linear-gradient(145deg,rgba(244,63,94,${a.toFixed(2)}),rgba(136,19,55,.9))`);
-    const chgStr = `${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%`;
+    const ptsVal = Number(info.pts || 0);
+    const ptsStr = info.ltp > 0 ? ` (${ptsVal >= 0 ? "+" : ""}${ptsVal.toFixed(2)} pts)` : "";
+    const chgStr = `${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%${ptsStr}`;
     const fastTag = `<span class="idx-tile-fast" title="Auto-updates OI every 15s">⚡15s</span>`;
 
     const o = P?.option_chain_bias?.[sym];
@@ -8136,13 +8149,24 @@ function updateEdgeGlowBtn() {
   if (val) val.textContent = ambientGlowEnabled ? "ON" : "OFF";
   if (btn) btn.classList.toggle("von", ambientGlowEnabled);
 }
+function computeMajor5GlowMood() {
+  if (!P || curMarket !== "NSE") return lastAmbientMood || "NEUTRAL";
+  const vals = MAJOR_HM_INDICES.map(s => Number(getLiveIndexChg(s).chg || 0));
+  const posCnt = vals.filter(v => v > 0).length;
+  const negCnt = vals.filter(v => v < 0).length;
+  const avgPct = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
+  if (posCnt >= 3 || (posCnt === negCnt && avgPct > 0.02)) return "BULLISH";
+  if (negCnt >= 3 || (posCnt === negCnt && avgPct < -0.02)) return "BEARISH";
+  return "NEUTRAL";
+}
 function syncAmbientEdgeGlow() {
   const el = document.getElementById("ambientEdgeGlow");
   if (!el) return;
   const inWorkspace = Boolean(sess?.token && curMarket && window.appWrap && appWrap.style.display !== "none");
   el.classList.remove("bull", "bear", "neut", "active");
   if (!ambientGlowEnabled || !inWorkspace) return;
-  const moodCls = lastAmbientMood === "BULLISH" ? "bull" : (lastAmbientMood === "BEARISH" ? "bear" : "neut");
+  const mood = curMarket === "NSE" ? computeMajor5GlowMood() : lastAmbientMood;
+  const moodCls = mood === "BULLISH" ? "bull" : (mood === "BEARISH" ? "bear" : "neut");
   el.classList.add(moodCls, "active");
 }
 function setAmbientEdgeMood(mood) {
@@ -9468,7 +9492,7 @@ function populateAdminConfigForm(force = false) {
   gNotEn.checked=Boolean(C.notice_enabled); gNotType.value=C.notice_type||"INFO"; gNotTxt.value=C.notice_text||"";
   gNseTp1.value=C.nse_tp1_rr??2.0; gNseBe.value=C.nse_early_be_rr??1.0; gMcxTp1.value=C.mcx_tp1_rr??1.5; gMcxBe.value=C.mcx_early_be_rr??1.0;
   gSent.value=C.sentiment_mode||"ALL"; gTopN.value=String(C.top_sectors||5); if (window.gAdx) gAdx.value=C.min_adx??20; if (window.sAdx) sAdx.value=C.min_adx??20; gRvol.value=C.min_rvol??1.5; if (window.sRvol) sRvol.value=C.min_rvol??1.5; gDataSrc.value=C.data_source_pref||"AUTO"; if (window.gGeoMode) gGeoMode.value=C.geo_mode||"GPS_REQUIRED"; if (window.gRiskRs) gRiskRs.value=C.risk_per_trade??1000; if (window.jRiskSim && !jRiskSim.dataset.edited) jRiskSim.value=C.risk_per_trade??1000;
-  gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:30"; if (window.gNseCutoff) gNseCutoff.value=C.nse_no_new_entry||"14:45"; if (window.gNseSqOff) gNseSqOff.value=C.nse_square_off||"15:15"; if (window.gApexCutoff) gApexCutoff.value=C.apex_cutoff_ist||"12:00"; if (window.gApexSqOff) gApexSqOff.value=C.apex_squareoff_ist||"15:15"; if (window.gApexAtrMult) gApexAtrMult.value=C.apex_atr_mult??1.2; if (window.gApexMinPct) gApexMinPct.value=C.apex_min_candle_pct??0.15; if (window.gApexMaxPct) gApexMaxPct.value=C.apex_max_candle_pct??1.5; if (window.gApexMinRvol) gApexMinRvol.value=C.apex_min_rvol??C.min_rvol??1.2; if (window.gApexMinAdx) gApexMinAdx.value=C.apex_min_adx??C.min_adx??20; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; if (window.gMcxCutoff) gMcxCutoff.value=C.mcx_no_new_entry||"23:00"; if (window.gMcxSqOff) gMcxSqOff.value=C.mcx_square_off||"23:25"; gTvLay.value=C.tv_layout||"";
+  gNseO.value=C.nse_open||"09:15"; gNseC.value=C.nse_close||"15:45"; if (window.gNseCutoff) gNseCutoff.value=C.nse_no_new_entry||"14:45"; if (window.gNseSqOff) gNseSqOff.value=C.nse_square_off||"15:15"; if (window.gApexCutoff) gApexCutoff.value=C.apex_cutoff_ist||"12:00"; if (window.gApexSqOff) gApexSqOff.value=C.apex_squareoff_ist||"15:15"; if (window.gApexAtrMult) gApexAtrMult.value=C.apex_atr_mult??1.2; if (window.gApexMinPct) gApexMinPct.value=C.apex_min_candle_pct??0.15; if (window.gApexMaxPct) gApexMaxPct.value=C.apex_max_candle_pct??1.5; if (window.gApexMinRvol) gApexMinRvol.value=C.apex_min_rvol??C.min_rvol??1.2; if (window.gApexMinAdx) gApexMinAdx.value=C.apex_min_adx??C.min_adx??20; gMcxO.value=C.mcx_open||"09:00"; gMcxC.value=C.mcx_close||"23:55"; if (window.gMcxCutoff) gMcxCutoff.value=C.mcx_no_new_entry||"23:00"; if (window.gMcxSqOff) gMcxSqOff.value=C.mcx_square_off||"23:25"; gTvLay.value=C.tv_layout||"";
   gLinkSec.checked=Boolean(C.link_sectors); gLive5s.checked=Boolean(C.live_5s_default); gAudio.checked=Boolean(C.default_audio_alert); gHeadsUp.checked=Boolean(C.send_headsup_alerts); gStAlert.checked=Boolean(C.send_status_alerts); gEodSum.checked=Boolean(C.send_eod_summary); if (window.gShowUserPnl) gShowUserPnl.checked=C.show_user_pnl!==false; if (window.gShowLoginStats) gShowLoginStats.checked=C.show_login_stats!==false; if (window.gRefEn) gRefEn.checked=C.referral_enabled!==false; if (window.gDowntimeEn) gDowntimeEn.checked=C.downtime_alert_enabled!==false; if (window.gRefDays) gRefDays.value=C.referral_bonus_days??5; if (window.gPatExp) gPatExp.value=C.pat_expiry_date||""; if (window.gEventTxt) gEventTxt.value=C.event_alert_text||""; if (window.gSpecialDt) gSpecialDt.value=C.special_trading_date||""; if (window.gSpecialLbl) gSpecialLbl.value=C.special_trading_label||"";
   gSignupEn.checked=C.signup_enabled!==false; gUpiId.value=C.upi_id||""; gUpiName.value=C.upi_payee_name||"MoneyFlow Analytics"; gSupCon.value=C.support_contact||"";
   gTrialEn.checked=C.trial_enabled!==false; gTrialOtp.checked=C.trial_require_tg_otp!==false;
@@ -11603,7 +11627,7 @@ async function testAdminTg() {
 async function saveGlobalConfig() {
   const _apCut = (window.gApexCutoff?.value || "12:00").trim();
   const _apSq  = (window.gApexSqOff?.value || "15:15").trim();
-  const _nseCl = (gNseC?.value || "15:30").trim();
+  const _nseCl = (gNseC?.value || "15:45").trim();
   const _apMinP = Number(window.gApexMinPct?.value ?? 0.15);
   const _apMaxP = Number(window.gApexMaxPct?.value ?? 1.5);
   if (!/^\d{2}:\d{2}$/.test(_apCut) || !/^\d{2}:\d{2}$/.test(_apSq) || !(_apCut < _apSq && _apSq <= _nseCl)) {
@@ -11925,6 +11949,14 @@ async function loadJ(force = false) {
   const { r, j } = await apiFetch("/api/portal",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"get_journal", force: Boolean(force) }) });
   if (!r.ok||!j.ok) { if (window.jb) jb.innerHTML = `<tr><td colspan="23" style="text-align:center;padding:16px;color:var(--red)">⚠️ ${escHtml(j?.error || "Journal load failed")} — <button class="ib" onclick="loadJ(true)">Retry</button></td></tr>`; return; } J=j.rows||[]; jPageIdx = 0;
   if (isMasterAdmin() && window.tokInfo && j.token_active !== undefined) tokInfo.innerHTML = j.token_active ? `<span class="up">Upstox Active</span> • ${j.token_meta?.updated_at_ist||""} (${j.token_meta?.days_left??"?"}d left)` : `<span class="dn">Yahoo Fallback</span>`;
+  const toYm = dStr => { const ms = parseDateIstMs(dStr); if (isNaN(ms)) return ""; const d = new Date(ms); return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,"0")}`; };
+  const curYm = (() => { const d = new Date(Date.now() + 5.5*3600000); return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,"0")}`; })();
+  const allYms = [...new Set(J.map(x=>toYm(x.Date_IST)).filter(Boolean))].sort().reverse();
+  if (window.jfMonth) {
+    jfMonth.innerHTML = `<option value="ALL">All Months</option>` + allYms.map(ym => `<option value="${ym}" ${ym===curYm?"selected":""}>${ym}</option>`).join("");
+    if (!allYms.includes(curYm) && allYms.length) jfMonth.value = allYms[0];
+    else if (!allYms.length) jfMonth.value = "ALL";
+  }
   jfDate.innerHTML=`<option value="ALL">All Dates</option>`+[...new Set(J.map(x=>x.Date_IST).filter(Boolean))].sort((a,b)=>(parseDateIstMs(b)||0)-(parseDateIstMs(a)||0)).map(d=>`<option>${d}</option>`).join("");
   jfSec.innerHTML=`<option value="ALL">All Sectors</option>`+[...new Set(J.map(x=>x.Sector).filter(Boolean))].sort().map(s=>`<option>${s}</option>`).join("");
   renderJ();
@@ -11974,6 +12006,7 @@ function filtJ(ignoreType = false) {
   return J.filter(r =>
     (mk === "ALL" || (mk === "MCX" ? isMcxItem(r) : !isMcxItem(r))) &&
     (!q || String(r.Symbol).toUpperCase().includes(q)) &&
+    (!window.jfMonth || jfMonth.value === "ALL" || (() => { const ms = parseDateIstMs(r.Date_IST); if (isNaN(ms)) return false; const d = new Date(ms); return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,"0")}` === jfMonth.value; })()) &&
     (jfDate.value === "ALL" || r.Date_IST === jfDate.value) &&
     (ignoreType || ft === "ALL" || String(r.Type || "STOCK").toUpperCase() === ft) &&
     (jfTf.value === "ALL" || r.Timeframe === jfTf.value) &&
@@ -12067,6 +12100,19 @@ function renderJ() {
   if (window.jFiltWr) jFiltWr.textContent = wrStr;
   if (window.jFiltSub) jFiltSub.textContent = `${rows.length} sigs • ${tp}W / ${sl}L`;
 
+  const jMonEl = document.getElementById("jMonthSummary");
+  if (jMonEl) {
+    const toYm2 = dStr => { const ms = parseDateIstMs(dStr); if (isNaN(ms)) return ""; const d = new Date(ms); return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,"0")}`; };
+    const mMap = {};
+    J.forEach(r => { const ym = toYm2(r.Date_IST) || "Unknown"; const o = mMap[ym] || (mMap[ym] = { tot:0, tp:0, sl:0, pnl:0 }); o.tot++; const st = String(r.Entry_Status||"").toUpperCase(); if (isWinStatus(st)) o.tp++; else if (st==="SL HIT") o.sl++; const pv = Number(r.EOD_PnL_Pts); if (!isNaN(pv)) o.pnl += pv; });
+    const yms = Object.keys(mMap).sort().reverse().slice(0, 3);
+    const selYm = window.jfMonth?.value || "ALL";
+    jMonEl.innerHTML = yms.map(ym => {
+      const o = mMap[ym], dec = o.tp + o.sl, wr = dec ? (o.tp/dec*100).toFixed(1)+"%" : "—";
+      const isS = selYm === ym;
+      return `<div class="health-box" style="cursor:pointer;border-color:${isS?"#00ff9d":"rgba(0,240,255,.22)"}" onclick="if(window.jfMonth){jfMonth.value='${ym}';renderJ();}"><div><b>📅 ${ym}</b> <span style="font-size:.66rem;color:var(--muted)">(${o.tot} sigs)</span></div><div style="font-size:.76rem;margin-top:3px">Win: <b class="up">${wr}</b> • P&L: <b class="${o.pnl>=0?"up":"dn"}">${o.pnl>=0?"+":""}${o.pnl.toFixed(1)} pts</b></div></div>`;
+    }).join("");
+  }
   const jTypeEl = document.getElementById("jTypeBreakdown");
   if (jTypeEl) {
     const fType = window.jfType?.value || "ALL";
@@ -12172,7 +12218,7 @@ if ("serviceWorker" in navigator) {
       location.reload();
     }
   });
-  navigator.serviceWorker.register("/sw.js?v=24.19r30", { updateViaCache: "none" }).then(reg => reg.update().catch(() => {})).catch(() => {});
+  navigator.serviceWorker.register("/sw.js?v=24.19r31", { updateViaCache: "none" }).then(reg => reg.update().catch(() => {})).catch(() => {});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
