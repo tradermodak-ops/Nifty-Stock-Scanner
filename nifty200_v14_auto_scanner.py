@@ -520,34 +520,19 @@ DEFAULT_STRATEGIES = {
         "skip_first_bar": True, "retest_5ema_entry": True, "retest_bars": 8
     },
     "red_bar": {
-        "enabled": False, "name": "Red Bar Strategy", "markets": "BOTH",
+        "enabled": True, "name": "Red Bar Strategy", "markets": "BOTH",
         "instruments": ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
         "max_per_symbol": 1, "max_sl_per_symbol": 1, "use_filters": True,
         "show_name_to_users": True, "be_rr": 1.0, "ema10_exit_after_be": True,
         "cutoff_ist": "12:30", "retest_bars": 8
-    },
-    "early_bird": {
-        "enabled": False, "name": "Early Bird Strategy", "markets": "BOTH",
-        "instruments": ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
-        "max_per_symbol": 1, "max_sl_per_symbol": 1, "use_filters": True,
-        "show_name_to_users": True, "be_rr": 1.0, "ema10_exit_after_be": True,
-        "retest_bars": 8
-    },
-    "mid_day": {
-        "enabled": False, "name": "Mid-Day Strategy", "markets": "BOTH",
-        "instruments": ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
-        "max_per_symbol": 1, "max_sl_per_symbol": 1, "use_filters": True,
-        "show_name_to_users": True, "be_rr": 1.0, "ema10_exit_after_be": True,
-        "ref_start": "12:45", "ref_end": "13:15", "retest_bars": 8
     }
 }
 
 STRAT_PREFIX_MAP = {
     "APEX_PULSE": "Apex Pulse Strategy",
     "APX": "Apex Pulse Strategy",
+    "APX_OI": "Apex Pulse Strategy",
     "RED_BAR": "Red Bar Strategy",
-    "EARLY_BIRD": "Early Bird Strategy",
-    "MID_DAY": "Mid-Day Strategy",
     "SWING1D": "MoneyFlow Pro 1D",
 }
 
@@ -2682,33 +2667,7 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
                 hits = _scan_breakout_retest_entries(today_df, after_pos, fib56, fib44, fib50, rb_cfg, is_mcx, cfg, require_mid_hold=True, pdh=pdh, pdl=pdl, chase_scale=chase_scale)
                 emit("red_bar", rb_cfg, hits, f"(30m Red {red_blk['start'].strftime('%H:%M')} Fib {fib44:.1f}/{fib56:.1f})")
 
-    eb_cfg = strats.get("early_bird", DEFAULT_STRATEGIES["early_bird"])
-    if strat_allowed(eb_cfg) and len(today_df) >= 5:
-        eb_idx = next((idx for idx in range(1, min(len(today_df) - 2, 24)) if float(today_df.iloc[idx]["Close"]) < float(today_df.iloc[idx]["Open"])), None)
-        if eb_idx is not None:
-            eb_row = today_df.iloc[eb_idx]
-            eb_hi, eb_lo = float(eb_row["High"]), float(eb_row["Low"])
-            if eb_hi > eb_lo:
-                hits = _scan_breakout_retest_entries(today_df, eb_idx + 1, eb_hi, eb_lo, (eb_hi + eb_lo) / 2.0, eb_cfg, is_mcx, cfg, require_mid_hold=False, pdh=pdh, pdl=pdl, chase_scale=chase_scale)
-                emit("early_bird", eb_cfg, hits, f"(5m Red {today_df.index[eb_idx].strftime('%H:%M')} {eb_lo:.1f}-{eb_hi:.1f})")
-
-    md_cfg = strats.get("mid_day", DEFAULT_STRATEGIES["mid_day"])
-    if strat_allowed(md_cfg):
-        rs, re_str = norm_hhmm(md_cfg.get("ref_start"), "12:45"), norm_hhmm(md_cfg.get("ref_end"), "13:15")
-        sh, sm = map(int, rs.split(":"))
-        eh, em = map(int, re_str.split(":"))
-        t0 = today_df.index[0].replace(hour=sh, minute=sm, second=0, microsecond=0)
-        t1 = today_df.index[0].replace(hour=eh, minute=em, second=0, microsecond=0)
-        mid_sub = today_df[(today_df.index >= t0) & (today_df.index < t1)]
-        if len(mid_sub) >= 4 and today_df.index[-1] >= t1:
-            m_hi, m_lo = float(mid_sub["High"].max()), float(mid_sub["Low"].min())
-            if m_hi > m_lo:
-                rng = m_hi - m_lo
-                fib56, fib50, fib44 = m_lo + 0.56 * rng, m_lo + 0.50 * rng, m_lo + 0.44 * rng
-                after_pos = int(today_df.index.searchsorted(t1))
-                if after_pos < len(today_df):
-                    hits = _scan_breakout_retest_entries(today_df, after_pos, fib56, fib44, fib50, md_cfg, is_mcx, cfg, require_mid_hold=True, pdh=pdh, pdl=pdl, chase_scale=chase_scale)
-                    emit("mid_day", md_cfg, hits, f"(Mid-Day {rs}-{re_str} Fib {fib44:.1f}/{fib56:.1f})")
+    # Early Bird & Mid-Day removed: only Apex Pulse & Red Bar remain active.
 
     return out_signals
 
@@ -6826,7 +6785,7 @@ def main():
             _s["First_Seen_IST"] = _lk
             _s["Timestamp_IST"] = _lk
     build_ai_brain_and_score_signals(existing_j, signals_5m, signals_1h, cfg, apex_signals=apex_pulse_signals, oi_signals=oi_signals, vix_regime=vix_regime)
-    journal_rows, tg_alerts = sync_trade_journal(existing_j, signals_5m, signals_1h, cfg, apex_signals=apex_pulse_signals)
+    journal_rows, tg_alerts = sync_trade_journal(existing_j, signals_5m, signals_1h, cfg, apex_signals=(list(apex_pulse_signals or []) + list(oi_signals or [])))
     ai_brain = build_ai_brain_and_score_signals(journal_rows, [], [], cfg, vix_regime=vix_regime)
 
     if tg_alerts:
