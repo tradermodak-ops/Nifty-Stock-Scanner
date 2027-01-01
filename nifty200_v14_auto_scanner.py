@@ -1095,10 +1095,11 @@ def load_upstox_instruments(token, health, force_refresh=False):
             }
         elif seg == "NSE_FO" and itype == "FUT":
             usym = str(row.get("underlying_symbol", "")).upper().strip()
+            utype = str(row.get("underlying_type", "")).upper().strip()
             exp = int(row.get("expiry") or 0)
             lot = int(row.get("lot_size") or 0)
             if usym and exp >= today_ms:
-                if usym not in EXCLUDED_FNO_TOKENS:
+                if usym not in EXCLUDED_FNO_TOKENS and utype in ("", "EQUITY", "EQ"):
                     raw_fno.add(usym)
                 fut_candidates.setdefault(usym, []).append((exp, ikey, tsym))
                 if lot > 0:
@@ -5200,6 +5201,69 @@ def compute_sector_and_stock_flows(eq_df_map, fno_symbols, avg_vol_20d, cfg, pre
 
     return sectors, stock_flows, top_rvol_movers, top_bull, top_bear, bull_pct, unmapped_others, rvol_lookup, mf_hist, sec_flow_hist, rvol_first_seen, movers3x_first_seen
 
+def prune_stock_flows_to_fno(prev_stock_flows, fno_symbols, cfg, prev_portal):
+    """Instantly purges any stale non-F&O cash stocks from prev_portal during off-NSE/MCX-evening runs."""
+    fno_set = {str(s).upper() for s in (fno_symbols or set()) if s}
+    if not fno_set or not prev_stock_flows:
+        return None
+    kept = [x for x in prev_stock_flows if isinstance(x, dict) and str(x.get("Symbol") or "").upper() in fno_set]
+    if len(kept) == len(prev_stock_flows):
+        return None
+    if len(kept) < 80:
+        return None
+
+    kept.sort(key=lambda x: float(x.get("Turnover_Cr") or 0.0), reverse=True)
+    top_rvol_movers = sorted(kept, key=lambda x: float(x.get("RVOL") or 0.0), reverse=True)[:10]
+    unmapped_others = sorted([s for s in fno_set if s not in STOCK_TO_SECTOR])
+
+    sec_buckets = {}
+    for st in kept:
+        sec_buckets.setdefault(st.get("Sector") or STOCK_TO_SECTOR.get(str(st.get("Symbol") or "").upper(), "Others"), []).append(st)
+
+    sectors, inflow, outflow = [], 0.0, 0.0
+    for sec, items in sec_buckets.items():
+        if sec == "Others" and len(items) < 2:
+            continue
+        cnt = len(items)
+        net_cr = round(sum(float(x.get("Net_Flow_Cr") or 0.0) for x in items), 2)
+        to_cr = round(sum(float(x.get("Turnover_Cr") or 0.0) for x in items), 2)
+        avg_chg = round(float(np.mean([float(x.get("Chg_Pct") or 0.0) for x in items])), 2)
+        avg_rv = round(float(np.mean([float(x.get("RVOL") or 0.0) for x in items])), 2)
+        adv_n = sum(1 for x in items if float(x.get("Chg_Pct") or 0.0) > 0)
+        dec_n = sum(1 for x in items if float(x.get("Chg_Pct") or 0.0) < 0)
+        if net_cr >= 0:
+            ldr_item = max(items, key=lambda x: float(x.get("Chg_Pct") or 0.0))
+            ldr_bias = "LEADER"
+            inflow += net_cr
+        else:
+            ldr_item = min(items, key=lambda x: float(x.get("Chg_Pct") or 0.0))
+            ldr_bias = "DRAG"
+            outflow += abs(net_cr)
+        sectors.append({
+            "Sector": sec,
+            "Net_Money_Flow_Cr": net_cr,
+            "Turnover_Cr": to_cr,
+            "Avg_Flow_Per_Stock_Cr": round(net_cr / max(1, cnt), 2),
+            "Avg_Chg_Pct": avg_chg,
+            "Avg_RVOL": avg_rv,
+            "Stock_Count": cnt,
+            "Adv": adv_n,
+            "Dec": dec_n,
+            "Top_Leader": ldr_item.get("Symbol", ""),
+            "Top_Leader_Bias": ldr_bias,
+            "Top_Leader_Chg": ldr_item.get("Chg_Pct", 0.0),
+            "Fresh_15m_Cr": None,
+        })
+
+    sectors.sort(key=lambda x: x["Net_Money_Flow_Cr"], reverse=True)
+    top_n = int(cfg.get("top_sectors", 5))
+    top_bull = [s["Sector"] for s in sectors if s["Net_Money_Flow_Cr"] > 0][:top_n]
+    top_bear = [s["Sector"] for s in sorted(sectors, key=lambda x: x["Net_Money_Flow_Cr"]) if s["Net_Money_Flow_Cr"] < 0][:top_n]
+    tot = inflow + outflow
+    bull_pct = round((inflow / tot) * 100.0, 1) if tot > 0 else 50.0
+    print(f"[Universe] Pruned stale stock_flows from {len(prev_stock_flows)} -> {len(kept)} genuine NSE F&O stocks (inflow={inflow:.1f}, outflow={outflow:.1f}, bull={bull_pct}%)")
+    return sectors, kept, top_rvol_movers, top_bull, top_bear, bull_pct, unmapped_others
+
 def fetch_index_chg_map(token, sec_idx_keys, oc_bias):
     """Single batched Upstox quote call for 5 Major Equity Indices + 14 Official NSE Sectoral Indices (% Chg vs Prev Close)."""
     chg_map = {}
@@ -6882,6 +6946,12 @@ def main():
         rvol_first_seen = prev_portal.get("rvol_first_seen") or {}
         movers3x_first_seen = prev_portal.get("movers3x_first_seen") or {}
         bull_pct = float(mf_hist[-1]["bull_pct"]) if mf_hist else 50.0
+        pruned = prune_stock_flows_to_fno(stock_flows, fno_symbols, cfg, prev_portal)
+        if pruned is not None:
+            sectors, stock_flows, top_rvol_movers, top_bull, top_bear, bull_pct, unmapped_others = pruned
+            if mf_hist and isinstance(mf_hist[-1], dict):
+                mf_hist = list(mf_hist)
+                mf_hist[-1] = {**mf_hist[-1], "bull_pct": bull_pct}
         prev_s5 = prev_portal.get("signals_5m") or []
         nse_signals_5m = [s for s in prev_s5 if str(s.get("Option_Category") or "").upper() != "MCX" and "(MCX)" not in str(s.get("Symbol") or "").upper()]
         apex_pulse_signals = prev_portal.get("apex_pulse_signals") or []
