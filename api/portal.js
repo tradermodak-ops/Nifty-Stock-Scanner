@@ -104,22 +104,10 @@ const DEFAULT_STRATEGIES = {
     skip_first_bar: true, retest_5ema_entry: true, retest_bars: 8
   },
   red_bar: {
-    enabled: false, name: "Red Bar Strategy", markets: "BOTH",
+    enabled: true, name: "Red Bar Strategy", markets: "BOTH",
     instruments: ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
     max_per_symbol: 1, max_sl_per_symbol: 1, use_filters: true, show_name_to_users: true,
     be_rr: 1.0, ema10_exit_after_be: true, cutoff_ist: "12:30", retest_bars: 8
-  },
-  early_bird: {
-    enabled: false, name: "Early Bird Strategy", markets: "BOTH",
-    instruments: ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
-    max_per_symbol: 1, max_sl_per_symbol: 1, use_filters: true, show_name_to_users: true,
-    be_rr: 1.0, ema10_exit_after_be: true, retest_bars: 8
-  },
-  mid_day: {
-    enabled: false, name: "Mid-Day Strategy", markets: "BOTH",
-    instruments: ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
-    max_per_symbol: 1, max_sl_per_symbol: 1, use_filters: true, show_name_to_users: true,
-    be_rr: 1.0, ema10_exit_after_be: true, ref_start: "12:45", ref_end: "13:15", retest_bars: 8
   }
 };
 
@@ -773,7 +761,7 @@ function evaluateCoupon(cfg, rawCode, basePrice, opts = {}) {
 function sanitizeStrategies(inc) {
   const validInst = new Set(["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"]);
   const out = {};
-  for (const key of ["apex_pulse", "red_bar", "early_bird", "mid_day"]) {
+  for (const key of ["apex_pulse", "red_bar"]) {
     const def = DEFAULT_STRATEGIES[key];
     const src = (inc && typeof inc[key] === "object") ? inc[key] : {};
     const insts = Array.isArray(src.instruments)
@@ -3680,6 +3668,50 @@ module.exports = async (req, res) => {
         }, `Tag ${b.signal_id} [skip ci]`);
         if (mut.ok) cachedJournal = { rows: null, ts: 0 };
         return res.status(mut.ok ? 200 : 500).json(mut.ok ? { ok: true } : mut);
+      }
+
+      if (b.action === "clear_today_user_signals") {
+        if (!isMaster) return deny("Only Master Admin can clear today's user-visible signals.");
+        const todayIso = istTodayIso();
+        const mos = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        const dObj = new Date(Date.now() + 5.5 * 3600000);
+        const todayDisp = `${String(dObj.getUTCDate()).padStart(2, "0")}-${mos[dObj.getUTCMonth()]}-${dObj.getUTCFullYear()}`;
+        let clearedJournal = 0;
+
+        // 1. Clear today's live signals from portal_data.json
+        const pMut = await ghMutateJsonObject(PORTAL_DATA_FILE, pObj => {
+          if (!pObj || typeof pObj !== "object") return { abort: true };
+          pObj.signals_5m = (Array.isArray(pObj.signals_5m) ? pObj.signals_5m : []).filter(s => String(s?.Date_IST || "") !== todayDisp);
+          pObj.oi_signals = (Array.isArray(pObj.oi_signals) ? pObj.oi_signals : []).filter(s => String(s?.Date_IST || "") !== todayDisp);
+          pObj.apex_pulse_signals = (Array.isArray(pObj.apex_pulse_signals) ? pObj.apex_pulse_signals : []).filter(s => String(s?.Date_IST || "") !== todayDisp);
+          return { next: pObj };
+        }, `Clear today live signals (${todayIso}) [skip ci]`).catch(() => ({ ok: false }));
+        if (pMut?.ok) cachedPortalBase = { data: pMut.data, ts: Date.now() };
+
+        // 2. Remove today's block from signals_archive_30d.json
+        await ghMutateJsonObject(SIGNALS_ARCHIVE_FILE, aObj => {
+          if (aObj && aObj.days && typeof aObj.days === "object") {
+            delete aObj.days[todayIso];
+          }
+          return { next: aObj };
+        }, `Clear today archive (${todayIso}) [skip ci]`).catch(() => {});
+        cachedSigArch = { data: null, ts: 0 };
+
+        // 3. Remove SENT: flag from today's rows in trade_journal.csv so users never see today's signals (Admin keeps history intact!)
+        const jMut = await ghMutateText(JOURNAL_FILE, txt => {
+          const rows = txt ? parseCsv(txt) : [];
+          for (const r of rows) {
+            if (String(r.Date_IST || "").trim() === todayDisp && String(r.Telegram_Sent || "").trim().toUpperCase().startsWith("SENT:")) {
+              r.Telegram_Sent = "CLEARED_BY_ADMIN";
+              clearedJournal++;
+            }
+          }
+          return { next: toCsv(rows) };
+        }, `Hide today user signals (${todayIso}) [skip ci]`).catch(() => ({ ok: false }));
+        if (jMut?.ok) cachedJournal = { rows: null, ts: 0 };
+
+        await appendAuditLog("CLEAR_TODAY_USER_SIGS", todayDisp, `Cleared live & hid ${clearedJournal} journal row(s) from users`, actActor);
+        return res.status(200).json({ ok: true, date_disp: todayDisp, cleared_journal: clearedJournal, message: `Today's (${todayDisp}) user-visible signals cleared! Past days remain untouched.` });
       }
 
       if (b.action === "clear_journal") {
