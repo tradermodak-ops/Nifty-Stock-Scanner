@@ -1051,6 +1051,7 @@
 
     /* ==================== v24.19 INDEX & SECTOR DONUT CHART (WEIGHT + IMPACT) ==================== */
     .donut-layout{display:grid;grid-template-columns:minmax(275px,350px) 1fr;gap:14px;align-items:start}
+    .donut-layout.no-donut{grid-template-columns:1fr}
     .donut-panel{background:rgba(2,6,23,.82);border:1px solid rgba(0,240,255,.26);border-radius:14px;padding:12px;display:grid;gap:8px}
     .donut-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
     .donut-canvas-wrap{position:relative;height:230px;width:100%}
@@ -2085,7 +2086,7 @@
           <button class="chip" data-ifilt="RVOL" onclick="setIdxFilter('RVOL')">🔥 RVOL 2x+</button>
           <button class="chip" data-ifilt="WT" onclick="setIdxFilter('WT')">⚖️ Heavyweight</button>
         </div>
-        <div id="drillSplitWrap" class="donut-layout">
+        <div id="drillSplitWrap" class="donut-layout no-donut">
           <div id="drillDonutPanel" class="donut-panel" style="display:none">
             <div class="donut-hd">
               <span style="font-size:.76rem;font-weight:800;color:var(--cyan)">🍩 Weight &amp; Impact</span>
@@ -10290,6 +10291,7 @@ function renderDrill() {
   const ftBox = document.getElementById("drillIdxFoot");
   const isIdx = drillMode === "INDEX" && Boolean(drillIndex);
   const dPanel = document.getElementById("drillDonutPanel");
+  const splitWrap = document.getElementById("drillSplitWrap");
   if (tbl) tbl.classList.toggle("drill-idx-mode", isIdx);
   if (brBox) brBox.style.display = isIdx ? "grid" : "none";
   if (chBox) chBox.style.display = isIdx ? "flex" : "none";
@@ -10332,6 +10334,7 @@ function renderDrill() {
     }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px">No constituent stocks match filter.</td></tr>`;
     syncDonutModeButtons();
     if (dPanel) dPanel.style.display = "grid";
+    if (splitWrap) splitWrap.classList.remove("no-donut");
     renderDonutIntoCanvas("drillDonutChart", "drill", "drillDrivers", d);
     return;
   }
@@ -10339,9 +10342,11 @@ function renderDrill() {
     const sd = getEntityConstituentsData(drillSec, true);
     syncDonutModeButtons();
     if (dPanel) dPanel.style.display = "grid";
+    if (splitWrap) splitWrap.classList.remove("no-donut");
     renderDonutIntoCanvas("drillDonutChart", "drill", "drillDrivers", sd);
-  } else if (dPanel) {
-    dPanel.style.display = "none";
+  } else {
+    if (dPanel) dPanel.style.display = "none";
+    if (splitWrap) splitWrap.classList.add("no-donut");
   }
 
   const list=(drillMode==="ADV"?stks.filter(x=>+x.Chg_Pct>0):drillMode==="DEC"?stks.filter(x=>+x.Chg_Pct<0):stks.filter(x=>x.Sector===drillSec)).filter(x=>!q||String(x.Symbol).includes(q)).map(attachLivePrice);
@@ -12215,7 +12220,7 @@ if ("serviceWorker" in navigator) {
       location.reload();
     }
   });
-  navigator.serviceWorker.register("/sw.js?v=24.19r33", { updateViaCache: "none" }).then(reg => reg.update().catch(() => {})).catch(() => {});
+  navigator.serviceWorker.register("/sw.js?v=24.19r34", { updateViaCache: "none" }).then(reg => reg.update().catch(() => {})).catch(() => {});
 }
 applyTheme(curThemePref, false);
 updateWatchBadge();
