@@ -93,20 +93,30 @@ const DEFAULT_COUPONS = [
 ];
 
 const DEFAULT_STRATEGIES = {
+  apex_pulse: {
+    enabled: true, name: "Apex Pulse Strategy", markets: "BOTH",
+    instruments: ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
+    max_per_symbol: 1, max_sl_per_symbol: 1, use_filters: true, show_name_to_users: true,
+    be_rr: 1.0, ema10_exit_after_be: true,
+    ref_start: "09:20", mcx_ref_start: "09:05",
+    cutoff_ist: "12:00", mcx_cutoff_ist: "22:00",
+    atr_mult: 1.2, min_candle_pct: 0.15, max_candle_pct: 1.5,
+    skip_first_bar: true, retest_bars: 8
+  },
   red_bar: {
-    enabled: true, name: "Red Bar Strategy", markets: "BOTH",
+    enabled: false, name: "Red Bar Strategy", markets: "BOTH",
     instruments: ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
     max_per_symbol: 1, max_sl_per_symbol: 1, use_filters: true, show_name_to_users: true,
     be_rr: 1.0, ema10_exit_after_be: true, cutoff_ist: "12:30", retest_bars: 8
   },
   early_bird: {
-    enabled: true, name: "Early Bird Strategy", markets: "BOTH",
+    enabled: false, name: "Early Bird Strategy", markets: "BOTH",
     instruments: ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
     max_per_symbol: 1, max_sl_per_symbol: 1, use_filters: true, show_name_to_users: true,
     be_rr: 1.0, ema10_exit_after_be: true, retest_bars: 8
   },
   mid_day: {
-    enabled: true, name: "Mid-Day Strategy", markets: "BOTH",
+    enabled: false, name: "Mid-Day Strategy", markets: "BOTH",
     instruments: ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
     max_per_symbol: 1, max_sl_per_symbol: 1, use_filters: true, show_name_to_users: true,
     be_rr: 1.0, ema10_exit_after_be: true, ref_start: "12:45", ref_end: "13:15", retest_bars: 8
@@ -271,6 +281,14 @@ const ghEtagCache    = new Map();
 let cachedPubStats   = { data: null, ts: 0 };
 let lastDowntimeTgMs = 0;
 const usedPkChallenges = new Map();
+const inflightMap = new Map();
+let cachedQuotesResp = { key: "", data: null, ts: 0 };
+function coalesceInflight(key, fn) {
+  if (inflightMap.has(key)) return inflightMap.get(key);
+  const p = Promise.resolve().then(fn).finally(() => inflightMap.delete(key));
+  inflightMap.set(key, p);
+  return p;
+}
 
 // ==================== FETCH TIMEOUT (AbortController) ====================
 async function fetchWithTimeout(url, opts = {}, timeoutMs = 10000) {
@@ -755,7 +773,7 @@ function evaluateCoupon(cfg, rawCode, basePrice, opts = {}) {
 function sanitizeStrategies(inc) {
   const validInst = new Set(["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"]);
   const out = {};
-  for (const key of ["red_bar", "early_bird", "mid_day"]) {
+  for (const key of ["apex_pulse", "red_bar", "early_bird", "mid_day"]) {
     const def = DEFAULT_STRATEGIES[key];
     const src = (inc && typeof inc[key] === "object") ? inc[key] : {};
     const insts = Array.isArray(src.instruments)
@@ -779,6 +797,19 @@ function sanitizeStrategies(inc) {
     if (key === "mid_day") {
       out[key].ref_start = normHHMM(src.ref_start, def.ref_start);
       out[key].ref_end   = normHHMM(src.ref_end, def.ref_end);
+    }
+    if (key === "apex_pulse") {
+      out[key].ref_start = normHHMM(src.ref_start, def.ref_start);
+      out[key].mcx_ref_start = normHHMM(src.mcx_ref_start, def.mcx_ref_start);
+      out[key].cutoff_ist = normHHMM(src.cutoff_ist, def.cutoff_ist);
+      out[key].mcx_cutoff_ist = normHHMM(src.mcx_cutoff_ist, def.mcx_cutoff_ist);
+      out[key].skip_first_bar = src.skip_first_bar !== false;
+      out[key].atr_mult = Math.min(4.0, Math.max(0.5, Number(src.atr_mult ?? def.atr_mult) || 1.2));
+      let minPc = Math.min(1.0, Math.max(0.05, Number(src.min_candle_pct ?? def.min_candle_pct) || 0.15));
+      let maxPc = Math.min(5.0, Math.max(0.5, Number(src.max_candle_pct ?? def.max_candle_pct) || 1.5));
+      if (minPc >= maxPc) { minPc = 0.15; maxPc = 1.5; }
+      out[key].min_candle_pct = +minPc.toFixed(2);
+      out[key].max_candle_pct = +maxPc.toFixed(2);
     }
   }
   return out;
@@ -3626,12 +3657,13 @@ module.exports = async (req, res) => {
 
       if (b.action === "get_journal") {
         if (!hasPerm(auth, "view_journal")) return deny("View Trade Journal permission required.");
+        const wantFresh = Boolean(b.force);
         if (!isMaster) {
-          const [rows, cfg] = await Promise.all([loadJournalCached(true), loadConfig(false)]);
+          const [rows, cfg] = await Promise.all([loadJournalCached(wantFresh), loadConfig(false)]);
           const safeRows = rows.filter(r => !String(r.Alert_Note || "").includes("[STEALTH_BLOCK]")).map(r => sanitizeJournalRowForUser(r, cfg.strategies));
           return res.status(200).json({ ok: true, rows: safeRows, read_only: true });
         }
-        const [rows, tok, cfg, lastPm] = await Promise.all([loadJournalCached(true), loadToken(true), loadConfig(true), loadLastPostMortem(false)]);
+        const [rows, tok, cfg, lastPm] = await Promise.all([loadJournalCached(wantFresh), loadToken(false), loadConfig(false), loadLastPostMortem(false)]);
         return res.status(200).json({ ok: true, rows, config: cfg, gemini_connected: Boolean(GEMINI_API_KEY), last_postmortem: lastPm || null, token_active: Boolean(tok.token), token_meta: { ...tok.meta, days_left: calcDaysLeft(tok.meta, tok.token) } });
       }
 
@@ -3991,7 +4023,7 @@ module.exports = async (req, res) => {
           if (reqMkt === "MCX" && !isMcx) return false;
           if (reqTf !== "ALL" && String(r.Timeframe || "").toUpperCase() !== reqTf) return false;
           if (stealthOn && String(r.Alert_Note || "").includes("[STEALTH_BLOCK]")) return false;
-          if (!String(r.Telegram_Sent || "").trim().toUpperCase().startsWith("SENT:")) return false;
+          if (!isAdmin && !String(r.Telegram_Sent || "").trim().toUpperCase().startsWith("SENT:")) return false;
           if (days < 999) {
             const ms = parseDispDateMs(r.Date_IST);
             if (ms != null && ms < cutoff) return false;
@@ -4162,8 +4194,17 @@ module.exports = async (req, res) => {
       }
 
       if (act === "quotes") {
-        const pairs = (req.query.map || "").split(",").filter(Boolean).map(p => { const [sym, key = ""] = p.split("::"); return { sym, key }; });
+        const rawMap = String(req.query.map || "");
+        const pairs = rawMap.split(",").filter(Boolean).map(p => { const [sym, key = ""] = p.split("::"); return { sym, key }; });
         const [cfg, tokState, tv, pBase] = await Promise.all([loadConfig(false), loadToken(), loadTvSignals(false), loadPortalBase(false).catch(() => null)]);
+        const qKey = `${cfg.data_source_pref || "AUTO"}|${rawMap}`;
+        if (cachedQuotesResp.key === qKey && cachedQuotesResp.data && (Date.now() - cachedQuotesResp.ts) < 4000) {
+          return res.status(200).json({
+            ...cachedQuotesResp.data,
+            config_version: cfg.config_version || 1, tv_ver: tv.ver || 0,
+            data_ver: getPortalDataVer(pBase), portal_version: PORTAL_VERSION
+          });
+        }
         const ikMap = pBase?.instrument_keys || {};
         for (const p of pairs) {
           if (!p.key) {
@@ -4179,8 +4220,10 @@ module.exports = async (req, res) => {
         }
         const miss = pairs.filter(x => !q[x.sym]).map(x => x.sym);
         if (miss.length && cfg.data_source_pref !== "UPSTOX") Object.assign(q, await yfQuotes(miss));
+        const qPay = { quotes: q, source: src, tick_ist: istNow().display };
+        cachedQuotesResp = { key: qKey, data: qPay, ts: Date.now() };
         return res.status(200).json({
-          quotes: q, source: src, tick_ist: istNow().display,
+          ...qPay,
           config_version: cfg.config_version || 1, tv_ver: tv.ver || 0,
           data_ver: getPortalDataVer(pBase), portal_version: PORTAL_VERSION
         });
