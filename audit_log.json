@@ -1,5 +1,14 @@
 [
   {
+    "id": "AUD-MYCU4LXP",
+    "ts": 1798798407181,
+    "at_ist": "01-Jan 03:43 PM IST",
+    "actor": "Admin",
+    "action": "CLEAR_TODAY_USER_SIGS",
+    "target": "01-Jan-2027",
+    "detail": "Cleared live & hid 0 journal row(s) from users"
+  },
+  {
     "id": "AUD-MYCU4IS2",
     "ts": 1798798403090,
     "at_ist": "01-Jan 03:43 PM IST",
