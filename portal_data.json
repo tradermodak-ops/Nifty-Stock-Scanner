@@ -1,8 +1,8 @@
 {
   "version": "24.19",
   "ready": true,
-  "updated_at_ist": "01-Jan-2027 06:36 PM IST",
-  "updated_ms": 1798808786768,
+  "updated_at_ist": "01-Jan-2027 06:41 PM IST",
+  "updated_ms": 1798809085854,
   "date_iso": "2027-01-01",
   "sectors": [
     {
@@ -43987,7 +43987,7 @@
       "required": 200
     },
     "vix_regime": "NORMAL",
-    "updated_at_ist": "01-Jan 06:36 PM IST"
+    "updated_at_ist": "01-Jan 06:41 PM IST"
   },
   "gemini_connected": false,
   "eod_summary_sent_date": "2027-01-01",
@@ -44016,10 +44016,10 @@
     "inst_cache_hit": false,
     "hist_cache_hit": true,
     "intraday_only_hits": 0,
-    "closed_candle_cutoff": "18:30 IST",
+    "closed_candle_cutoff": "18:35 IST",
     "errors_sample": [],
     "skipped_off_hours": false,
-    "duration_sec": 0.4,
+    "duration_sec": 0.3,
     "corr_capped_5m": 0,
     "archive_days": 1
   }
