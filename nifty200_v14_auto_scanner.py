@@ -517,7 +517,7 @@ DEFAULT_STRATEGIES = {
         "ref_start": "09:20", "mcx_ref_start": "09:05",
         "cutoff_ist": "12:00", "mcx_cutoff_ist": "22:00",
         "atr_mult": 1.2, "min_candle_pct": 0.15, "max_candle_pct": 1.5,
-        "skip_first_bar": True, "retest_bars": 8
+        "skip_first_bar": True, "retest_5ema_entry": True, "retest_bars": 8
     },
     "red_bar": {
         "enabled": False, "name": "Red Bar Strategy", "markets": "BOTH",
@@ -677,7 +677,7 @@ def load_portal_config():
     cfg.setdefault("min_adx", 20.0)
     cfg.setdefault("min_rvol", 1.5)
     cfg["nse_open"] = norm_hhmm(cfg.get("nse_open"), "09:15")
-    cfg["nse_close"] = norm_hhmm(cfg.get("nse_close"), "15:30")
+    cfg["nse_close"] = norm_hhmm(cfg.get("nse_close"), "15:45")
     cfg["nse_no_new_entry"] = norm_hhmm(cfg.get("nse_no_new_entry"), "14:45")
     cfg["nse_square_off"] = norm_hhmm(cfg.get("nse_square_off"), "15:15")
     cfg["mcx_open"] = norm_hhmm(cfg.get("mcx_open"), "09:00")
@@ -973,7 +973,7 @@ def check_market_windows(now_dt, cfg):
     hol = get_holiday_info(now_dt, cfg)
     hhmm = now_dt.strftime("%H:%M")
     nse_o = cfg.get("nse_open", "09:15")
-    nse_c = max(cfg.get("nse_close", "15:30"), "16:45")
+    nse_c = max(cfg.get("nse_close", "15:45"), "16:45")
     mcx_o = cfg.get("mcx_open", "09:00")
     mcx_c = max(cfg.get("mcx_close", "23:55"), "23:59")
     if hol.get("special_override"):
@@ -2353,8 +2353,43 @@ def _scan_apex_breakout_entries(full_df, today_df, atr5_all, ap_cfg, is_mcx, cfg
         if chase_mult > 0 and ext_pts > chase_mult * ref_rng:
             j += 1
             continue
-        init_sl = round(ref_lo if cand_side == "BUY" else ref_hi, 2)
+        # Optional 5 EMA Retest Entry (tighter SL & fresh TP1/TP2/TP3/R calculation on retest fill!)
+        use_ret5 = bool(ap_cfg.get("retest_5ema_entry", True))
+        ret_bars = max(2, int(ap_cfg.get("retest_bars", 8) or 8))
+        ema_atr_m = float(cfg.get("atr_retest_ema_mult", 0.15) or 0.15)
+        ent_idx = j
         entry_px = round(j_cl, 2)
+        init_sl = round(ref_lo if cand_side == "BUY" else ref_hi, 2)
+        if use_ret5 and "EMA5" in today_df.columns:
+            found_ret = False
+            for r_i in range(j + 1, min(len(today_df), j + 1 + ret_bars)):
+                rr_row = today_df.iloc[r_i]
+                r_hi, r_lo, r_cl = float(rr_row["High"]), float(rr_row["Low"]), float(rr_row["Close"])
+                r_e5 = float(rr_row["EMA5"])
+                r_atr = float(rr_row["ATR14"]) if ("ATR14" in rr_row and not pd.isna(rr_row["ATR14"])) else (ref_rng * 0.5)
+                tol = max(0.0, ema_atr_m * r_atr)
+                # Invalidate breakout if candle closes back past opposite edge of Ref Red candle
+                if (cand_side == "BUY" and r_cl < ref_lo) or (cand_side == "SELL" and r_cl > ref_hi):
+                    break
+                if (cand_side == "BUY" and r_lo <= r_e5 + tol) or (cand_side == "SELL" and r_hi >= r_e5 - tol):
+                    ent_idx = r_i
+                    entry_px = round(r_e5, 2)
+                    # Tight SL from retest candle wick (never wider than Ref Red edge)
+                    if cand_side == "BUY":
+                        init_sl = round(max(ref_lo, r_lo - 0.1 * r_atr), 2)
+                        if init_sl >= entry_px:
+                            init_sl = round(ref_lo, 2)
+                    else:
+                        init_sl = round(min(ref_hi, r_hi + 0.1 * r_atr), 2)
+                        if init_sl <= entry_px:
+                            init_sl = round(ref_hi, 2)
+                    found_ret = True
+                    break
+            if not found_ret:
+                j += 1
+                continue
+
+        ent_ts = today_df.index[ent_idx]
         risk = abs(entry_px - init_sl)
         if risk <= 0:
             j += 1
@@ -2388,23 +2423,24 @@ def _scan_apex_breakout_entries(full_df, today_df, atr5_all, ap_cfg, is_mcx, cfg
             continue
 
         sim = simulate_apex_pulse_trade(
-            today_df.iloc[j + 1:], cand_side, entry_px, init_sl,
+            today_df.iloc[ent_idx + 1:], cand_side, entry_px, init_sl,
             atr5_all if trail_on else None,
             atr_mult=(atr_m if trail_on else 0.0),
-            square_off_hhmm=sq_off_hh, entry_ts=j_ts,
+            square_off_hhmm=sq_off_hh, entry_ts=ent_ts,
             tp1_rr=tp1_rr, be_rr=be_rr, trail_atr=trail_on
         )
         if sim:
             if sim.get("Entry_Status") == "SL HIT":
                 sl_count += 1
+            ret_tag = " • 5EMA Retest" if (use_ret5 and ent_idx != j) else ""
             results.append({
                 "Side": cand_side,
-                "Candle_TS": j_ts,
-                "Signal_Time_IST": fmt_candle_ist(ref_ts),
-                "Signal_Price": round(float(ref_row["Close"]), 2),
+                "Candle_TS": ent_ts,
+                "Signal_Time_IST": fmt_candle_ist(j_ts),
+                "Signal_Price": round(j_cl, 2),
                 "Entry_Price_5EMA": entry_px,
-                "Entry_Time_IST": fmt_candle_ist(j_ts),
-                "ADX": round(float(today_df.iloc[j]["ADX"]), 1),
+                "Entry_Time_IST": fmt_candle_ist(ent_ts),
+                "ADX": round(float(today_df.iloc[ent_idx]["ADX"]), 1),
                 "Body_Ratio": round(j_br, 2),
                 "PDH_PDL_R": hr_r,
                 "Ref_Red_Time_IST": ref_ts.strftime("%H:%M"),
@@ -2413,11 +2449,11 @@ def _scan_apex_breakout_entries(full_df, today_df, atr5_all, ap_cfg, is_mcx, cfg
                 "Ref_Red_Range_Pct": ref_rng_pct,
                 "ATR_Mult": atr_m,
                 "_rv_override": rv_j,
-                "_df_pos": j,
-                "_note_extra": f"(Red {ref_ts.strftime('%H:%M')} {ref_lo:.1f}-{ref_hi:.1f} • ATR5×{atr_m})",
+                "_df_pos": ent_idx,
+                "_note_extra": f"(Red {ref_ts.strftime('%H:%M')} {ref_lo:.1f}-{ref_hi:.1f}{ret_tag} • ATR5×{atr_m})",
                 **sim
             })
-        j += 2
+        j = ent_idx + 2
     return results
 
 def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_val, cfg, top_bull, top_bear, bull_pct=50.0, now_dt=None, existing_today_map=None, vix_regime=None, oc_bias=None, avg_vol_20d_val=0.0):
@@ -3833,55 +3869,55 @@ def generate_major_index_oi_signals(oc_bias, now_dt, prev_portal, cfg, extra_met
                 "Alert_Note": note_txt
             }, spot)
 
-            # B) Option BUY Strike (Long Premium: CE for Bullish, PE for Bearish)
-            buy_opt_side = "CE" if is_bull else "PE"
-            buy_st, buy_ltp = (atm_ce_st, atm_ce_ltp) if buy_opt_side == "CE" else (atm_pe_st, atm_pe_ltp)
-            if buy_st and buy_ltp > 2.0 and not block_opt_buy_oi:
-                b_sym = f"{base_lbl} {buy_st['strike']} {buy_opt_side}"
-                b_rk = round(max(buy_ltp * 0.15, 5.0), 2)
-                b_sl = round(max(0.5, buy_ltp - b_rk), 2)
-                sid_ob = f"OI|{now_dt.strftime('%Y%m%d')}|{b_sym}|{trig_key}|BUY"
-                _register_or_update(sid_ob, {
-                    "Signal_ID": sid_ob, "Strategy_Key": f"oi_{trig_key.lower()}", "Strategy": f"{trig_lbl} (Long)", "Source": trig_lbl,
-                    "OI_Trigger": trig_key, "Symbol": b_sym, "Underlying": disp, "Strike": buy_st["strike"], "Option_Side": buy_opt_side,
-                    "Expiry": exp, "Type": "OPTION", "Option_Category": "NSE", "Sector": disp, "Side": "BUY",
-                    "Option_Leg_Type": "Long Premium", "Timeframe": "5M", "LTP": buy_ltp,
-                    "Signal_Price": buy_ltp, "Entry_Price_5EMA": buy_ltp,
-                    "Entry_Time_IST": ts_str, "First_Seen_IST": ts_str, "Signal_Time_IST": ts_str, "Timestamp_IST": ts_str,
-                    "Entry_Status": "ENTERED", "SL": b_sl, "Initial_SL": b_sl,
-                    "TP1": round(buy_ltp + tp1_rr * b_rk, 2), "TP2": round(buy_ltp + (tp1_rr + 1.0) * b_rk, 2), "TP3": round(buy_ltp + (tp1_rr + 2.0) * b_rk, 2),
-                    "Peak_TP": "", "Breakeven_SL": "No", "TSL_Active": "No", "Trade_Open": "Yes",
-                    "Max_Move_Pts": 0.0, "EOD_Max_Move_Pts": 0.0, "EOD_PnL_Pts": 0.0,
-                    "Exit_Time_IST": "", "Exit_Reason": "Running Live", "Hold_Minutes": 0, "Hold_Duration": "0m",
-                    "R_Factor": ((extra_metrics.get(b_sym) or {}).get("rvol") if (extra_metrics.get(b_sym) or {}).get("rvol") is not None else (idx_rvol_v if idx_rvol_v is not None else "")), "ADX": ((extra_metrics.get(b_sym) or {}).get("adx") if (extra_metrics.get(b_sym) or {}).get("adx") is not None else (idx_adx_v if idx_adx_v is not None else "")), "Setup_Score": sc_val, "Setup_Grade": gr_val,
-                    "Date_IST": today_disp, "Candle_IST": fmt_candle_ist(now_dt), "Created_TS": created_ms - 1,
-                    "Alert_Note": f"Long Premium • {note_txt}"
-                }, buy_ltp)
+            # B & C) Options ONLY for NIFTY 50, BANK NIFTY, SENSEX (FIN NIFTY & MIDCAP NIFTY = Index BUY/SELL only)
+            if disp in APEX_OPT_INDICES:
+                buy_opt_side = "CE" if is_bull else "PE"
+                buy_st, buy_ltp = (atm_ce_st, atm_ce_ltp) if buy_opt_side == "CE" else (atm_pe_st, atm_pe_ltp)
+                if buy_st and buy_ltp > 2.0 and not block_opt_buy_oi:
+                    b_sym = f"{base_lbl} {buy_st['strike']} {buy_opt_side}"
+                    b_rk = round(max(buy_ltp * 0.15, 5.0), 2)
+                    b_sl = round(max(0.5, buy_ltp - b_rk), 2)
+                    sid_ob = f"APX_OI|{now_dt.strftime('%Y%m%d')}|{b_sym}|{trig_key}|BUY"
+                    _register_or_update(sid_ob, {
+                        "Signal_ID": sid_ob, "Strategy_Key": "apex_pulse", "Strategy": "Apex Pulse (Call BUY)" if is_bull else "Apex Pulse (Put BUY)", "Source": "Apex Pulse",
+                        "OI_Trigger": trig_key, "Symbol": b_sym, "Underlying": disp, "Strike": buy_st["strike"], "Option_Side": buy_opt_side,
+                        "Expiry": exp, "Type": "OPTION", "Option_Category": "NSE", "Sector": disp, "Side": "BUY",
+                        "Option_Leg_Type": "Long Premium", "Timeframe": "5M", "LTP": buy_ltp,
+                        "Signal_Price": buy_ltp, "Entry_Price_5EMA": buy_ltp,
+                        "Entry_Time_IST": ts_str, "First_Seen_IST": ts_str, "Signal_Time_IST": ts_str, "Timestamp_IST": ts_str,
+                        "Entry_Status": "ENTERED", "SL": b_sl, "Initial_SL": b_sl,
+                        "TP1": round(buy_ltp + tp1_rr * b_rk, 2), "TP2": round(buy_ltp + (tp1_rr + 1.0) * b_rk, 2), "TP3": round(buy_ltp + (tp1_rr + 2.0) * b_rk, 2),
+                        "Peak_TP": "", "Breakeven_SL": "No", "TSL_Active": "No", "Trade_Open": "Yes",
+                        "Max_Move_Pts": 0.0, "EOD_Max_Move_Pts": 0.0, "EOD_PnL_Pts": 0.0,
+                        "Exit_Time_IST": "", "Exit_Reason": "Running Live", "Hold_Minutes": 0, "Hold_Duration": "0m",
+                        "R_Factor": ((extra_metrics.get(b_sym) or {}).get("rvol") if (extra_metrics.get(b_sym) or {}).get("rvol") is not None else (idx_rvol_v if idx_rvol_v is not None else "")), "ADX": ((extra_metrics.get(b_sym) or {}).get("adx") if (extra_metrics.get(b_sym) or {}).get("adx") is not None else (idx_adx_v if idx_adx_v is not None else "")), "Setup_Score": sc_val, "Setup_Grade": gr_val,
+                        "Date_IST": today_disp, "Candle_IST": fmt_candle_ist(now_dt), "Created_TS": created_ms - 1,
+                        "Alert_Note": f"Apex Pulse • {'Call BUY' if is_bull else 'Put BUY'} • {note_txt}"
+                    }, buy_ltp)
 
-            # C) Option SELL Strike (Short / Hedge: PE for Bullish, CE for Bearish)
-            sell_opt_side = "PE" if is_bull else "CE"
-            sell_st, sell_ltp = (atm_pe_st, atm_pe_ltp) if sell_opt_side == "PE" else (atm_ce_st, atm_ce_ltp)
-            if sell_st and sell_ltp > 2.0:
-                s_sym = f"{base_lbl} {sell_st['strike']} {sell_opt_side}"
-                s_rk = round(max(sell_ltp * 0.18, 6.0), 2)
-                s_sl = round(sell_ltp + s_rk, 2)
-                sid_os = f"OI|{now_dt.strftime('%Y%m%d')}|{s_sym}|{trig_key}|SELL"
-                _register_or_update(sid_os, {
-                    "Signal_ID": sid_os, "Strategy_Key": f"oi_{trig_key.lower()}", "Strategy": f"{trig_lbl} (Short)", "Source": trig_lbl,
-                    "OI_Trigger": trig_key, "Symbol": s_sym, "Underlying": disp, "Strike": sell_st["strike"], "Option_Side": sell_opt_side,
-                    "Expiry": exp, "Type": "OPTION", "Option_Category": "NSE", "Sector": disp, "Side": "SELL",
-                    "Option_Leg_Type": "Short / Hedge", "Timeframe": "5M", "LTP": sell_ltp,
-                    "Signal_Price": sell_ltp, "Entry_Price_5EMA": sell_ltp,
-                    "Entry_Time_IST": ts_str, "First_Seen_IST": ts_str, "Signal_Time_IST": ts_str, "Timestamp_IST": ts_str,
-                    "Entry_Status": "ENTERED", "SL": s_sl, "Initial_SL": s_sl,
-                    "TP1": round(max(0.5, sell_ltp - tp1_rr * s_rk), 2), "TP2": round(max(0.5, sell_ltp - (tp1_rr + 1.0) * s_rk), 2), "TP3": round(max(0.5, sell_ltp - (tp1_rr + 2.0) * s_rk), 2),
-                    "Peak_TP": "", "Breakeven_SL": "No", "TSL_Active": "No", "Trade_Open": "Yes",
-                    "Max_Move_Pts": 0.0, "EOD_Max_Move_Pts": 0.0, "EOD_PnL_Pts": 0.0,
-                    "Exit_Time_IST": "", "Exit_Reason": "Running Live", "Hold_Minutes": 0, "Hold_Duration": "0m",
-                    "R_Factor": ((extra_metrics.get(s_sym) or {}).get("rvol") if (extra_metrics.get(s_sym) or {}).get("rvol") is not None else (idx_rvol_v if idx_rvol_v is not None else "")), "ADX": ((extra_metrics.get(s_sym) or {}).get("adx") if (extra_metrics.get(s_sym) or {}).get("adx") is not None else (idx_adx_v if idx_adx_v is not None else "")), "Setup_Score": sc_val, "Setup_Grade": gr_val,
-                    "Date_IST": today_disp, "Candle_IST": fmt_candle_ist(now_dt), "Created_TS": created_ms - 2,
-                    "Alert_Note": f"Short / Hedge • {note_txt}"
-                }, sell_ltp)
+                sell_opt_side = "PE" if is_bull else "CE"
+                sell_st, sell_ltp = (atm_pe_st, atm_pe_ltp) if sell_opt_side == "PE" else (atm_ce_st, atm_ce_ltp)
+                if sell_st and sell_ltp > 2.0:
+                    s_sym = f"{base_lbl} {sell_st['strike']} {sell_opt_side}"
+                    s_rk = round(max(sell_ltp * 0.18, 6.0), 2)
+                    s_sl = round(sell_ltp + s_rk, 2)
+                    sid_os = f"APX_OI|{now_dt.strftime('%Y%m%d')}|{s_sym}|{trig_key}|SELL"
+                    _register_or_update(sid_os, {
+                        "Signal_ID": sid_os, "Strategy_Key": "apex_pulse", "Strategy": "Apex Pulse (Put SELL)" if is_bull else "Apex Pulse (Call SELL)", "Source": "Apex Pulse",
+                        "OI_Trigger": trig_key, "Symbol": s_sym, "Underlying": disp, "Strike": sell_st["strike"], "Option_Side": sell_opt_side,
+                        "Expiry": exp, "Type": "OPTION", "Option_Category": "NSE", "Sector": disp, "Side": "SELL",
+                        "Option_Leg_Type": "Short / Hedge", "Timeframe": "5M", "LTP": sell_ltp,
+                        "Signal_Price": sell_ltp, "Entry_Price_5EMA": sell_ltp,
+                        "Entry_Time_IST": ts_str, "First_Seen_IST": ts_str, "Signal_Time_IST": ts_str, "Timestamp_IST": ts_str,
+                        "Entry_Status": "ENTERED", "SL": s_sl, "Initial_SL": s_sl,
+                        "TP1": round(max(0.5, sell_ltp - tp1_rr * s_rk), 2), "TP2": round(max(0.5, sell_ltp - (tp1_rr + 1.0) * s_rk), 2), "TP3": round(max(0.5, sell_ltp - (tp1_rr + 2.0) * s_rk), 2),
+                        "Peak_TP": "", "Breakeven_SL": "No", "TSL_Active": "No", "Trade_Open": "Yes",
+                        "Max_Move_Pts": 0.0, "EOD_Max_Move_Pts": 0.0, "EOD_PnL_Pts": 0.0,
+                        "Exit_Time_IST": "", "Exit_Reason": "Running Live", "Hold_Minutes": 0, "Hold_Duration": "0m",
+                        "R_Factor": ((extra_metrics.get(s_sym) or {}).get("rvol") if (extra_metrics.get(s_sym) or {}).get("rvol") is not None else (idx_rvol_v if idx_rvol_v is not None else "")), "ADX": ((extra_metrics.get(s_sym) or {}).get("adx") if (extra_metrics.get(s_sym) or {}).get("adx") is not None else (idx_adx_v if idx_adx_v is not None else "")), "Setup_Score": sc_val, "Setup_Grade": gr_val,
+                        "Date_IST": today_disp, "Candle_IST": fmt_candle_ist(now_dt), "Created_TS": created_ms - 2,
+                        "Alert_Note": f"Apex Pulse • {'Put SELL' if is_bull else 'Call SELL'} • {note_txt}"
+                    }, sell_ltp)
 
     out_oi = sorted(existing.values(), key=lambda x: int(x.get("Created_TS") or 0), reverse=True)
     return out_oi
@@ -3894,7 +3930,7 @@ def evaluate_daily_moneyflow_pro(df_1d, min_adx=20.0, min_rvol=1.5, asset_type="
     now_ref = now_dt or now_ist()
     df = df_1d.copy()
     if bool(c_cfg.get("swing_strict_eod", True)):
-        close_hh = "23:30" if is_mcx else "15:30"
+        close_hh = "23:30" if is_mcx else "15:45"
         if df.index[-1].date() == now_ref.date() and now_ref.strftime("%H:%M") < close_hh:
             df = df.iloc[:-1]
     if len(df) < 55:
@@ -4060,7 +4096,7 @@ def update_and_scan_daily_swing(universe, token, cfg, run_new_scan=False):
         nifty_regime = "NEUTRAL"
         if nifty_df_1d is not None and len(nifty_df_1d) >= 55:
             _nd = nifty_df_1d.copy()
-            if bool(cfg.get("swing_strict_eod", True)) and _nd.index[-1].date() == now_sw.date() and now_sw.strftime("%H:%M") < "15:30":
+            if bool(cfg.get("swing_strict_eod", True)) and _nd.index[-1].date() == now_sw.date() and now_sw.strftime("%H:%M") < "15:45":
                 _nd = _nd.iloc[:-1]
             if len(_nd) >= 52:
                 _e20 = float(calc_ema(_nd["Close"], 20).iloc[-1])
@@ -4998,7 +5034,7 @@ def compute_sector_and_stock_flows(eq_df_map, fno_symbols, avg_vol_20d, cfg, pre
     hol_mf = get_holiday_info(now_mf, cfg)
     cur_hhmm = now_mf.strftime("%H:%M")
     nse_o_mf = norm_hhmm(cfg.get("nse_open"), "09:15")
-    nse_c_mf = norm_hhmm(cfg.get("nse_close"), "15:30")
+    nse_c_mf = norm_hhmm(cfg.get("nse_close"), "15:45")
     max_hhmm_mf = max(nse_c_mf, "20:30") if hol_mf.get("special_override") else nse_c_mf
     raw_mf_hist = list(prev_portal.get("moneyflow_history") or []) if prev_date == today_iso else []
     # Strip any legacy post-close spikes beyond NSE closing time
@@ -5066,7 +5102,7 @@ def update_sentiment_history(now_dt, cfg, hol_info, sectors, idx_chg_map, max_da
     today_iso = now_dt.strftime("%Y-%m-%d")
     hhmm = now_dt.strftime("%H:%M")
     nse_o = norm_hhmm(cfg.get("nse_open"), "09:15")
-    nse_c = norm_hhmm(cfg.get("nse_close"), "15:30")
+    nse_c = norm_hhmm(cfg.get("nse_close"), "15:45")
     is_special = bool(hol_info.get("special_override"))
     is_trading_day = is_special or (now_dt.weekday() < 5 and not hol_info.get("is_holiday"))
 
@@ -5294,6 +5330,34 @@ def load_journal_rows():
         print(f"[Journal] Read error: {e}")
         return []
 
+APEX_OPT_INDICES = {"NIFTY 50", "BANK NIFTY", "SENSEX"}
+
+def archive_monthly_journal_snapshot(rows, now_dt=None):
+    """Archives journal rows by YYYY-MM into monthly_journals_archive.json."""
+    if not rows:
+        return
+    dt = now_dt or now_ist()
+    arch_file = "monthly_journals_archive.json"
+    arch = safe_load_json(arch_file, {"months": {}})
+    if not isinstance(arch, dict):
+        arch = {"months": {}}
+    months = arch.setdefault("months", {})
+    by_ym = {}
+    for r in rows:
+        d_str = str(r.get("Date_IST") or "").strip()
+        ym = dt.strftime("%Y-%m")
+        for fmt in ("%d-%b-%Y", "%Y-%m-%d"):
+            try:
+                ym = datetime.strptime(d_str, fmt).strftime("%Y-%m")
+                break
+            except Exception:
+                pass
+        by_ym.setdefault(ym, []).append(r)
+    for ym, m_rows in by_ym.items():
+        months[ym] = {"month": ym, "count": len(m_rows), "updated_at_ist": fmt_ist_full(dt), "rows": m_rows[:1200]}
+    arch["updated_at_ist"] = fmt_ist_full(dt)
+    safe_save_json(arch_file, arch, compact=True)
+
 def save_journal_rows(rows):
     tmp = f"{JOURNAL_FILE}.tmp"
     try:
@@ -5304,6 +5368,7 @@ def save_journal_rows(rows):
                 clean = {col: ("" if r.get(col) is None else r.get(col)) for col in JOURNAL_COLUMNS}
                 w.writerow(clean)
         os.replace(tmp, JOURNAL_FILE)
+        archive_monthly_journal_snapshot(rows)
     except Exception as e:
         print(f"[Journal] Write error: {e}")
 
