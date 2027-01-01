@@ -266,7 +266,7 @@
         "ce_open_oi": 174.0,
         "ce_peak_oi": 174.0,
         "pe_open_oi": 5855.0,
-        "pe_peak_oi": 6260.0
+        "pe_peak_oi": 6280.0
       },
       "115500": {
         "ce_open_oi": 0.0,
@@ -278,7 +278,7 @@
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 327.0,
-        "pe_peak_oi": 336.0
+        "pe_peak_oi": 337.0
       },
       "116500": {
         "ce_open_oi": 0.0,
@@ -290,7 +290,7 @@
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 281.0,
-        "pe_peak_oi": 285.0
+        "pe_peak_oi": 287.0
       },
       "117500": {
         "ce_open_oi": 8.0,
@@ -332,7 +332,7 @@
         "ce_open_oi": 38.0,
         "ce_peak_oi": 38.0,
         "pe_open_oi": 90.0,
-        "pe_peak_oi": 90.0
+        "pe_peak_oi": 91.0
       },
       "121000": {
         "ce_open_oi": 183.0,
@@ -378,9 +378,9 @@
       },
       "124500": {
         "ce_open_oi": 477.0,
-        "ce_peak_oi": 502.0,
+        "ce_peak_oi": 503.0,
         "pe_open_oi": 279.0,
-        "pe_peak_oi": 325.0
+        "pe_peak_oi": 386.0
       },
       "125000": {
         "ce_open_oi": 4245.0,
@@ -396,9 +396,9 @@
       },
       "126000": {
         "ce_open_oi": 860.0,
-        "ce_peak_oi": 874.0,
+        "ce_peak_oi": 877.0,
         "pe_open_oi": 325.0,
-        "pe_peak_oi": 332.0
+        "pe_peak_oi": 333.0
       },
       "126500": {
         "ce_open_oi": 152.0,
@@ -432,7 +432,7 @@
       },
       "129000": {
         "ce_open_oi": 429.0,
-        "ce_peak_oi": 457.0,
+        "ce_peak_oi": 458.0,
         "pe_open_oi": 117.0,
         "pe_peak_oi": 120.0
       },
@@ -501,6 +501,12 @@
         "ce_peak_oi": 0.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
+      },
+      "114000": {
+        "ce_open_oi": 0.0,
+        "ce_peak_oi": 0.0,
+        "pe_open_oi": 80.0,
+        "pe_peak_oi": 80.0
       }
     },
     "CRUDEOIL (MCX)": {
@@ -520,13 +526,13 @@
         "ce_open_oi": 13.0,
         "ce_peak_oi": 13.0,
         "pe_open_oi": 284.0,
-        "pe_peak_oi": 286.0
+        "pe_peak_oi": 288.0
       },
       "6800": {
         "ce_open_oi": 152.0,
         "ce_peak_oi": 152.0,
         "pe_open_oi": 1724.0,
-        "pe_peak_oi": 1751.0
+        "pe_peak_oi": 1761.0
       },
       "6850": {
         "ce_open_oi": 0.0,
@@ -538,13 +544,13 @@
         "ce_open_oi": 58.0,
         "ce_peak_oi": 58.0,
         "pe_open_oi": 1295.0,
-        "pe_peak_oi": 1432.0
+        "pe_peak_oi": 1710.0
       },
       "6950": {
         "ce_open_oi": 15.0,
         "ce_peak_oi": 15.0,
         "pe_open_oi": 563.0,
-        "pe_peak_oi": 563.0
+        "pe_peak_oi": 565.0
       },
       "7000": {
         "ce_open_oi": 820.0,
@@ -562,7 +568,7 @@
         "ce_open_oi": 627.0,
         "ce_peak_oi": 631.0,
         "pe_open_oi": 2269.0,
-        "pe_peak_oi": 2287.0
+        "pe_peak_oi": 2366.0
       },
       "7150": {
         "ce_open_oi": 75.0,
@@ -574,13 +580,13 @@
         "ce_open_oi": 601.0,
         "ce_peak_oi": 610.0,
         "pe_open_oi": 3195.0,
-        "pe_peak_oi": 3204.0
+        "pe_peak_oi": 3206.0
       },
       "7250": {
         "ce_open_oi": 126.0,
         "ce_peak_oi": 126.0,
         "pe_open_oi": 718.0,
-        "pe_peak_oi": 718.0
+        "pe_peak_oi": 719.0
       },
       "7300": {
         "ce_open_oi": 1079.0,
@@ -616,7 +622,7 @@
         "ce_open_oi": 859.0,
         "ce_peak_oi": 859.0,
         "pe_open_oi": 1592.0,
-        "pe_peak_oi": 1675.0
+        "pe_peak_oi": 1695.0
       },
       "7600": {
         "ce_open_oi": 4340.0,
@@ -626,31 +632,31 @@
       },
       "7650": {
         "ce_open_oi": 945.0,
-        "ce_peak_oi": 1287.0,
+        "ce_peak_oi": 1288.0,
         "pe_open_oi": 385.0,
-        "pe_peak_oi": 499.0
+        "pe_peak_oi": 531.0
       },
       "7700": {
         "ce_open_oi": 3489.0,
-        "ce_peak_oi": 3553.0,
+        "ce_peak_oi": 3592.0,
         "pe_open_oi": 1252.0,
-        "pe_peak_oi": 1452.0
+        "pe_peak_oi": 1460.0
       },
       "7750": {
         "ce_open_oi": 471.0,
-        "ce_peak_oi": 544.0,
+        "ce_peak_oi": 564.0,
         "pe_open_oi": 57.0,
-        "pe_peak_oi": 82.0
+        "pe_peak_oi": 83.0
       },
       "7800": {
         "ce_open_oi": 1506.0,
-        "ce_peak_oi": 1656.0,
+        "ce_peak_oi": 1661.0,
         "pe_open_oi": 285.0,
-        "pe_peak_oi": 348.0
+        "pe_peak_oi": 361.0
       },
       "7850": {
         "ce_open_oi": 559.0,
-        "ce_peak_oi": 595.0,
+        "ce_peak_oi": 602.0,
         "pe_open_oi": 62.0,
         "pe_peak_oi": 89.0
       },
@@ -682,7 +688,7 @@
         "ce_open_oi": 2684.0,
         "ce_peak_oi": 2777.0,
         "pe_open_oi": 123.0,
-        "pe_peak_oi": 128.0
+        "pe_peak_oi": 129.0
       },
       "8150": {
         "ce_open_oi": 306.0,
@@ -698,19 +704,19 @@
       },
       "8250": {
         "ce_open_oi": 280.0,
-        "ce_peak_oi": 280.0,
+        "ce_peak_oi": 284.0,
         "pe_open_oi": 1.0,
         "pe_peak_oi": 1.0
       },
       "8300": {
         "ce_open_oi": 910.0,
-        "ce_peak_oi": 972.0,
+        "ce_peak_oi": 974.0,
         "pe_open_oi": 146.0,
         "pe_peak_oi": 146.0
       },
       "8350": {
         "ce_open_oi": 201.0,
-        "ce_peak_oi": 203.0,
+        "ce_peak_oi": 206.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -728,13 +734,13 @@
       },
       "8500": {
         "ce_open_oi": 3267.0,
-        "ce_peak_oi": 3347.0,
+        "ce_peak_oi": 3402.0,
         "pe_open_oi": 83.0,
         "pe_peak_oi": 83.0
       },
       "8550": {
         "ce_open_oi": 116.0,
-        "ce_peak_oi": 134.0,
+        "ce_peak_oi": 135.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -834,7 +840,7 @@
         "ce_open_oi": 869.0,
         "ce_peak_oi": 869.0,
         "pe_open_oi": 4293.0,
-        "pe_peak_oi": 4322.0
+        "pe_peak_oi": 4348.0
       },
       "7300": {
         "ce_open_oi": 2104.0,
@@ -894,7 +900,7 @@
         "ce_open_oi": 2138.0,
         "ce_peak_oi": 2517.0,
         "pe_open_oi": 506.0,
-        "pe_peak_oi": 530.0
+        "pe_peak_oi": 546.0
       },
       "7800": {
         "ce_open_oi": 3602.0,
@@ -906,7 +912,7 @@
         "ce_open_oi": 2079.0,
         "ce_peak_oi": 2079.0,
         "pe_open_oi": 321.0,
-        "pe_peak_oi": 321.0
+        "pe_peak_oi": 340.0
       },
       "7900": {
         "ce_open_oi": 3029.0,
@@ -918,7 +924,7 @@
         "ce_open_oi": 1297.0,
         "ce_peak_oi": 1297.0,
         "pe_open_oi": 303.0,
-        "pe_peak_oi": 303.0
+        "pe_peak_oi": 306.0
       },
       "8000": {
         "ce_open_oi": 7795.0,
@@ -970,7 +976,7 @@
       },
       "8400": {
         "ce_open_oi": 1702.0,
-        "ce_peak_oi": 1861.0,
+        "ce_peak_oi": 1873.0,
         "pe_open_oi": 1.0,
         "pe_peak_oi": 1.0
       },
@@ -982,7 +988,7 @@
       },
       "8500": {
         "ce_open_oi": 5094.0,
-        "ce_peak_oi": 5365.0,
+        "ce_peak_oi": 5562.0,
         "pe_open_oi": 41.0,
         "pe_peak_oi": 41.0
       },
@@ -1000,7 +1006,7 @@
       },
       "8650": {
         "ce_open_oi": 904.0,
-        "ce_peak_oi": 904.0,
+        "ce_peak_oi": 1020.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -1076,7 +1082,7 @@
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 3387.0,
-        "pe_peak_oi": 3406.0
+        "pe_peak_oi": 3407.0
       },
       "205": {
         "ce_open_oi": 0.0,
@@ -1112,7 +1118,7 @@
         "ce_open_oi": 248.0,
         "ce_peak_oi": 268.0,
         "pe_open_oi": 4175.0,
-        "pe_peak_oi": 4207.0
+        "pe_peak_oi": 4210.0
       },
       "235": {
         "ce_open_oi": 283.0,
@@ -1130,11 +1136,11 @@
         "ce_open_oi": 917.0,
         "ce_peak_oi": 917.0,
         "pe_open_oi": 1041.0,
-        "pe_peak_oi": 1061.0
+        "pe_peak_oi": 1074.0
       },
       "250": {
         "ce_open_oi": 6008.0,
-        "ce_peak_oi": 6025.0,
+        "ce_peak_oi": 6026.0,
         "pe_open_oi": 13754.0,
         "pe_peak_oi": 13782.0
       },
@@ -1142,7 +1148,7 @@
         "ce_open_oi": 3144.0,
         "ce_peak_oi": 3154.0,
         "pe_open_oi": 2803.0,
-        "pe_peak_oi": 2815.0
+        "pe_peak_oi": 2826.0
       },
       "260": {
         "ce_open_oi": 11774.0,
@@ -1158,9 +1164,9 @@
       },
       "270": {
         "ce_open_oi": 9844.0,
-        "ce_peak_oi": 9885.0,
+        "ce_peak_oi": 9912.0,
         "pe_open_oi": 8478.0,
-        "pe_peak_oi": 8531.0
+        "pe_peak_oi": 8559.0
       },
       "275": {
         "ce_open_oi": 3030.0,
@@ -1182,7 +1188,7 @@
       },
       "290": {
         "ce_open_oi": 5300.0,
-        "ce_peak_oi": 5310.0,
+        "ce_peak_oi": 5313.0,
         "pe_open_oi": 4721.0,
         "pe_peak_oi": 4721.0
       },
@@ -1212,13 +1218,13 @@
       },
       "315": {
         "ce_open_oi": 1175.0,
-        "ce_peak_oi": 1184.0,
+        "ce_peak_oi": 1186.0,
         "pe_open_oi": 74.0,
         "pe_peak_oi": 74.0
       },
       "320": {
         "ce_open_oi": 5725.0,
-        "ce_peak_oi": 5744.0,
+        "ce_peak_oi": 5746.0,
         "pe_open_oi": 374.0,
         "pe_peak_oi": 374.0
       },
@@ -1330,31 +1336,31 @@
         "ce_open_oi": 1.0,
         "ce_peak_oi": 1.0,
         "pe_open_oi": 3537.0,
-        "pe_peak_oi": 3662.0
+        "pe_peak_oi": 3948.0
       },
       "205": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 280.0,
-        "pe_peak_oi": 280.0
+        "pe_peak_oi": 281.0
       },
       "210": {
         "ce_open_oi": 1.0,
         "ce_peak_oi": 1.0,
         "pe_open_oi": 5015.0,
-        "pe_peak_oi": 5064.0
+        "pe_peak_oi": 5067.0
       },
       "215": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 2581.0,
-        "pe_peak_oi": 2581.0
+        "pe_peak_oi": 2586.0
       },
       "220": {
         "ce_open_oi": 1.0,
         "ce_peak_oi": 1.0,
         "pe_open_oi": 5542.0,
-        "pe_peak_oi": 5637.0
+        "pe_peak_oi": 5639.0
       },
       "225": {
         "ce_open_oi": 0.0,
@@ -1376,9 +1382,9 @@
       },
       "240": {
         "ce_open_oi": 1236.0,
-        "ce_peak_oi": 1255.0,
+        "ce_peak_oi": 1257.0,
         "pe_open_oi": 5155.0,
-        "pe_peak_oi": 5176.0
+        "pe_peak_oi": 5180.0
       },
       "245": {
         "ce_open_oi": 1088.0,
@@ -1388,7 +1394,7 @@
       },
       "250": {
         "ce_open_oi": 5001.0,
-        "ce_peak_oi": 5090.0,
+        "ce_peak_oi": 5095.0,
         "pe_open_oi": 7720.0,
         "pe_peak_oi": 7765.0
       },
@@ -1418,7 +1424,7 @@
       },
       "275": {
         "ce_open_oi": 4304.0,
-        "ce_peak_oi": 4331.0,
+        "ce_peak_oi": 4334.0,
         "pe_open_oi": 1514.0,
         "pe_peak_oi": 1514.0
       },
@@ -1430,7 +1436,7 @@
       },
       "285": {
         "ce_open_oi": 1956.0,
-        "ce_peak_oi": 1956.0,
+        "ce_peak_oi": 1957.0,
         "pe_open_oi": 781.0,
         "pe_peak_oi": 781.0
       },
@@ -1454,7 +1460,7 @@
       },
       "305": {
         "ce_open_oi": 1037.0,
-        "ce_peak_oi": 1043.0,
+        "ce_peak_oi": 1045.0,
         "pe_open_oi": 238.0,
         "pe_peak_oi": 238.0
       },
@@ -1472,13 +1478,13 @@
       },
       "320": {
         "ce_open_oi": 4001.0,
-        "ce_peak_oi": 4001.0,
+        "ce_peak_oi": 4002.0,
         "pe_open_oi": 306.0,
         "pe_peak_oi": 306.0
       },
       "325": {
         "ce_open_oi": 1417.0,
-        "ce_peak_oi": 1437.0,
+        "ce_peak_oi": 1439.0,
         "pe_open_oi": 120.0,
         "pe_peak_oi": 120.0
       },
@@ -1496,7 +1502,7 @@
       },
       "340": {
         "ce_open_oi": 3171.0,
-        "ce_peak_oi": 3177.0,
+        "ce_peak_oi": 3185.0,
         "pe_open_oi": 118.0,
         "pe_peak_oi": 118.0
       },
@@ -1508,7 +1514,7 @@
       },
       "350": {
         "ce_open_oi": 17038.0,
-        "ce_peak_oi": 17074.0,
+        "ce_peak_oi": 17145.0,
         "pe_open_oi": 400.0,
         "pe_peak_oi": 400.0
       },
@@ -1524,7 +1530,7 @@
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 687050.0,
-        "pe_peak_oi": 728585.0
+        "pe_peak_oi": 762450.0
       },
       "23400": {
         "ce_open_oi": 0.0,
@@ -1554,7 +1560,7 @@
         "ce_open_oi": 7995.0,
         "ce_peak_oi": 7995.0,
         "pe_open_oi": 1979315.0,
-        "pe_peak_oi": 2008305.0
+        "pe_peak_oi": 2041260.0
       },
       "23650": {
         "ce_open_oi": 845.0,
@@ -1566,25 +1572,25 @@
         "ce_open_oi": 17810.0,
         "ce_peak_oi": 17810.0,
         "pe_open_oi": 1466920.0,
-        "pe_peak_oi": 1523860.0
+        "pe_peak_oi": 1558960.0
       },
       "23750": {
         "ce_open_oi": 2990.0,
         "ce_peak_oi": 2990.0,
         "pe_open_oi": 423995.0,
-        "pe_peak_oi": 443430.0
+        "pe_peak_oi": 477165.0
       },
       "23800": {
         "ce_open_oi": 20280.0,
         "ce_peak_oi": 20280.0,
         "pe_open_oi": 2578290.0,
-        "pe_peak_oi": 2654275.0
+        "pe_peak_oi": 2873000.0
       },
       "23850": {
         "ce_open_oi": 325.0,
         "ce_peak_oi": 325.0,
         "pe_open_oi": 431795.0,
-        "pe_peak_oi": 431795.0
+        "pe_peak_oi": 445770.0
       },
       "23900": {
         "ce_open_oi": 5785.0,
@@ -1602,31 +1608,31 @@
         "ce_open_oi": 67860.0,
         "ce_peak_oi": 67860.0,
         "pe_open_oi": 10698090.0,
-        "pe_peak_oi": 10698090.0
+        "pe_peak_oi": 10886135.0
       },
       "24050": {
         "ce_open_oi": 910.0,
         "ce_peak_oi": 910.0,
         "pe_open_oi": 491400.0,
-        "pe_peak_oi": 507780.0
+        "pe_peak_oi": 516685.0
       },
       "24100": {
         "ce_open_oi": 14365.0,
         "ce_peak_oi": 14365.0,
         "pe_open_oi": 2574845.0,
-        "pe_peak_oi": 2635230.0
+        "pe_peak_oi": 2646280.0
       },
       "24150": {
         "ce_open_oi": 1040.0,
         "ce_peak_oi": 1040.0,
         "pe_open_oi": 873665.0,
-        "pe_peak_oi": 898235.0
+        "pe_peak_oi": 908115.0
       },
       "24200": {
         "ce_open_oi": 6890.0,
         "ce_peak_oi": 6890.0,
         "pe_open_oi": 3803865.0,
-        "pe_peak_oi": 3824730.0
+        "pe_peak_oi": 3843775.0
       },
       "24250": {
         "ce_open_oi": 715.0,
@@ -1638,19 +1644,19 @@
         "ce_open_oi": 10725.0,
         "ce_peak_oi": 10855.0,
         "pe_open_oi": 3631875.0,
-        "pe_peak_oi": 3957590.0
+        "pe_peak_oi": 3992040.0
       },
       "24350": {
         "ce_open_oi": 6370.0,
         "ce_peak_oi": 6370.0,
         "pe_open_oi": 1067300.0,
-        "pe_peak_oi": 1067300.0
+        "pe_peak_oi": 1219335.0
       },
       "24400": {
         "ce_open_oi": 15665.0,
-        "ce_peak_oi": 15665.0,
+        "ce_peak_oi": 17095.0,
         "pe_open_oi": 3918265.0,
-        "pe_peak_oi": 3971370.0
+        "pe_peak_oi": 4150445.0
       },
       "24450": {
         "ce_open_oi": 3835.0,
@@ -1662,161 +1668,161 @@
         "ce_open_oi": 217165.0,
         "ce_peak_oi": 217165.0,
         "pe_open_oi": 7194850.0,
-        "pe_peak_oi": 7388680.0
+        "pe_peak_oi": 7697885.0
       },
       "24550": {
         "ce_open_oi": 32305.0,
         "ce_peak_oi": 32305.0,
         "pe_open_oi": 1871220.0,
-        "pe_peak_oi": 1983995.0
+        "pe_peak_oi": 2041195.0
       },
       "24600": {
         "ce_open_oi": 67080.0,
-        "ce_peak_oi": 67080.0,
+        "ce_peak_oi": 67860.0,
         "pe_open_oi": 5408650.0,
-        "pe_peak_oi": 5565625.0
+        "pe_peak_oi": 5709340.0
       },
       "24650": {
         "ce_open_oi": 25220.0,
-        "ce_peak_oi": 25220.0,
+        "ce_peak_oi": 25285.0,
         "pe_open_oi": 2459080.0,
-        "pe_peak_oi": 2576665.0
+        "pe_peak_oi": 2891525.0
       },
       "24700": {
         "ce_open_oi": 137930.0,
-        "ce_peak_oi": 137930.0,
+        "ce_peak_oi": 142285.0,
         "pe_open_oi": 5889325.0,
-        "pe_peak_oi": 5889325.0
+        "pe_peak_oi": 6063590.0
       },
       "24750": {
         "ce_open_oi": 73515.0,
-        "ce_peak_oi": 74100.0,
+        "ce_peak_oi": 75075.0,
         "pe_open_oi": 2301780.0,
-        "pe_peak_oi": 2301780.0
+        "pe_peak_oi": 2465255.0
       },
       "24800": {
         "ce_open_oi": 346905.0,
         "ce_peak_oi": 346905.0,
         "pe_open_oi": 5359965.0,
-        "pe_peak_oi": 5545280.0
+        "pe_peak_oi": 5930275.0
       },
       "24850": {
         "ce_open_oi": 102440.0,
-        "ce_peak_oi": 105755.0,
+        "ce_peak_oi": 112125.0,
         "pe_open_oi": 2747615.0,
-        "pe_peak_oi": 2904395.0
+        "pe_peak_oi": 3470675.0
       },
       "24900": {
         "ce_open_oi": 277420.0,
-        "ce_peak_oi": 285220.0,
+        "ce_peak_oi": 302250.0,
         "pe_open_oi": 4534205.0,
-        "pe_peak_oi": 5004935.0
+        "pe_peak_oi": 5529680.0
       },
       "24950": {
         "ce_open_oi": 179855.0,
-        "ce_peak_oi": 181025.0,
+        "ce_peak_oi": 187850.0,
         "pe_open_oi": 2261350.0,
-        "pe_peak_oi": 2261350.0
+        "pe_peak_oi": 2810145.0
       },
       "25000": {
         "ce_open_oi": 1955265.0,
-        "ce_peak_oi": 1995500.0,
+        "ce_peak_oi": 2111655.0,
         "pe_open_oi": 8223605.0,
-        "pe_peak_oi": 8426600.0
+        "pe_peak_oi": 10841740.0
       },
       "25050": {
         "ce_open_oi": 562315.0,
-        "ce_peak_oi": 584025.0,
+        "ce_peak_oi": 618800.0,
         "pe_open_oi": 3594825.0,
-        "pe_peak_oi": 3939130.0
+        "pe_peak_oi": 4754425.0
       },
       "25100": {
         "ce_open_oi": 2722135.0,
-        "ce_peak_oi": 3013790.0,
+        "ce_peak_oi": 3487770.0,
         "pe_open_oi": 6914310.0,
-        "pe_peak_oi": 7754955.0
+        "pe_peak_oi": 9375990.0
       },
       "25150": {
         "ce_open_oi": 1447095.0,
-        "ce_peak_oi": 2192970.0,
+        "ce_peak_oi": 3144505.0,
         "pe_open_oi": 3770065.0,
-        "pe_peak_oi": 4658680.0
+        "pe_peak_oi": 6609915.0
       },
       "25200": {
         "ce_open_oi": 6281600.0,
-        "ce_peak_oi": 7513935.0,
+        "ce_peak_oi": 10162230.0,
         "pe_open_oi": 7109700.0,
-        "pe_peak_oi": 7836010.0
+        "pe_peak_oi": 11648650.0
       },
       "25250": {
         "ce_open_oi": 3675685.0,
-        "ce_peak_oi": 4185220.0,
+        "ce_peak_oi": 5897515.0,
         "pe_open_oi": 2686450.0,
-        "pe_peak_oi": 2827370.0
+        "pe_peak_oi": 3650270.0
       },
       "25300": {
         "ce_open_oi": 6459050.0,
-        "ce_peak_oi": 7196280.0,
+        "ce_peak_oi": 8592675.0,
         "pe_open_oi": 3909555.0,
-        "pe_peak_oi": 3909555.0
+        "pe_peak_oi": 4430075.0
       },
       "25350": {
         "ce_open_oi": 3276715.0,
-        "ce_peak_oi": 3843905.0,
+        "ce_peak_oi": 4677465.0,
         "pe_open_oi": 1163760.0,
-        "pe_peak_oi": 1163760.0
+        "pe_peak_oi": 1167985.0
       },
       "25400": {
         "ce_open_oi": 6929845.0,
-        "ce_peak_oi": 7180355.0,
+        "ce_peak_oi": 8133840.0,
         "pe_open_oi": 3037840.0,
-        "pe_peak_oi": 3037840.0
+        "pe_peak_oi": 3168295.0
       },
       "25450": {
         "ce_open_oi": 4422340.0,
-        "ce_peak_oi": 4782830.0,
+        "ce_peak_oi": 5155865.0,
         "pe_open_oi": 731250.0,
         "pe_peak_oi": 731250.0
       },
       "25500": {
         "ce_open_oi": 12072645.0,
-        "ce_peak_oi": 13031720.0,
+        "ce_peak_oi": 13974870.0,
         "pe_open_oi": 2803970.0,
-        "pe_peak_oi": 2803970.0
+        "pe_peak_oi": 2840890.0
       },
       "25550": {
         "ce_open_oi": 2770300.0,
-        "ce_peak_oi": 3173755.0,
+        "ce_peak_oi": 3685695.0,
         "pe_open_oi": 342095.0,
         "pe_peak_oi": 342095.0
       },
       "25600": {
         "ce_open_oi": 9622860.0,
-        "ce_peak_oi": 9622860.0,
+        "ce_peak_oi": 9698715.0,
         "pe_open_oi": 938470.0,
-        "pe_peak_oi": 938470.0
+        "pe_peak_oi": 939640.0
       },
       "25650": {
         "ce_open_oi": 3225820.0,
-        "ce_peak_oi": 3274635.0,
+        "ce_peak_oi": 3416205.0,
         "pe_open_oi": 117260.0,
-        "pe_peak_oi": 117260.0
+        "pe_peak_oi": 118885.0
       },
       "25700": {
         "ce_open_oi": 7768930.0,
-        "ce_peak_oi": 7825155.0,
+        "ce_peak_oi": 8194810.0,
         "pe_open_oi": 415220.0,
         "pe_peak_oi": 415415.0
       },
       "25750": {
         "ce_open_oi": 3630185.0,
-        "ce_peak_oi": 3801655.0,
+        "ce_peak_oi": 3850795.0,
         "pe_open_oi": 92495.0,
-        "pe_peak_oi": 92495.0
+        "pe_peak_oi": 93275.0
       },
       "25800": {
         "ce_open_oi": 7789730.0,
-        "ce_peak_oi": 7940205.0,
+        "ce_peak_oi": 8207940.0,
         "pe_open_oi": 755950.0,
         "pe_peak_oi": 755950.0
       },
@@ -1828,25 +1834,25 @@
       },
       "25900": {
         "ce_open_oi": 5589675.0,
-        "ce_peak_oi": 5770570.0,
+        "ce_peak_oi": 6348875.0,
         "pe_open_oi": 148330.0,
-        "pe_peak_oi": 148330.0
+        "pe_peak_oi": 156845.0
       },
       "25950": {
         "ce_open_oi": 1983020.0,
-        "ce_peak_oi": 2010125.0,
+        "ce_peak_oi": 2104505.0,
         "pe_open_oi": 18200.0,
         "pe_peak_oi": 18200.0
       },
       "26000": {
         "ce_open_oi": 11096995.0,
-        "ce_peak_oi": 11264825.0,
+        "ce_peak_oi": 11356410.0,
         "pe_open_oi": 682370.0,
-        "pe_peak_oi": 688545.0
+        "pe_peak_oi": 696085.0
       },
       "26050": {
         "ce_open_oi": 2306980.0,
-        "ce_peak_oi": 2323490.0,
+        "ce_peak_oi": 2327520.0,
         "pe_open_oi": 10205.0,
         "pe_peak_oi": 10205.0
       },
@@ -1854,7 +1860,7 @@
         "ce_open_oi": 5326620.0,
         "ce_peak_oi": 5341505.0,
         "pe_open_oi": 149695.0,
-        "pe_peak_oi": 149695.0
+        "pe_peak_oi": 149760.0
       },
       "26150": {
         "ce_open_oi": 1152320.0,
@@ -1870,7 +1876,7 @@
       },
       "26250": {
         "ce_open_oi": 1630720.0,
-        "ce_peak_oi": 1632280.0,
+        "ce_peak_oi": 1639950.0,
         "pe_open_oi": 10400.0,
         "pe_peak_oi": 10400.0
       },
@@ -1882,7 +1888,7 @@
       },
       "26350": {
         "ce_open_oi": 658450.0,
-        "ce_peak_oi": 658450.0,
+        "ce_peak_oi": 672555.0,
         "pe_open_oi": 6760.0,
         "pe_peak_oi": 6825.0
       },
@@ -1900,31 +1906,31 @@
       },
       "26500": {
         "ce_open_oi": 14104935.0,
-        "ce_peak_oi": 14185535.0,
+        "ce_peak_oi": 14319175.0,
         "pe_open_oi": 353015.0,
         "pe_peak_oi": 353015.0
       },
       "26550": {
         "ce_open_oi": 718770.0,
-        "ce_peak_oi": 750165.0,
+        "ce_peak_oi": 771290.0,
         "pe_open_oi": 195.0,
         "pe_peak_oi": 195.0
       },
       "26600": {
         "ce_open_oi": 3050385.0,
-        "ce_peak_oi": 3051360.0,
+        "ce_peak_oi": 3071120.0,
         "pe_open_oi": 16380.0,
         "pe_peak_oi": 16380.0
       },
       "26650": {
         "ce_open_oi": 520650.0,
-        "ce_peak_oi": 522470.0,
+        "ce_peak_oi": 525005.0,
         "pe_open_oi": 260.0,
         "pe_peak_oi": 260.0
       },
       "26700": {
         "ce_open_oi": 2719210.0,
-        "ce_peak_oi": 2746900.0,
+        "ce_peak_oi": 2769520.0,
         "pe_open_oi": 3965.0,
         "pe_peak_oi": 4030.0
       },
@@ -1942,31 +1948,31 @@
       },
       "26850": {
         "ce_open_oi": 173875.0,
-        "ce_peak_oi": 173875.0,
+        "ce_peak_oi": 176865.0,
         "pe_open_oi": 780.0,
         "pe_peak_oi": 975.0
       },
       "26900": {
         "ce_open_oi": 2345915.0,
-        "ce_peak_oi": 2345915.0,
+        "ce_peak_oi": 2349165.0,
         "pe_open_oi": 520.0,
         "pe_peak_oi": 520.0
       },
       "26950": {
         "ce_open_oi": 80990.0,
-        "ce_peak_oi": 81640.0,
+        "ce_peak_oi": 82550.0,
         "pe_open_oi": 65.0,
         "pe_peak_oi": 130.0
       },
       "27000": {
         "ce_open_oi": 6308965.0,
-        "ce_peak_oi": 6309225.0,
+        "ce_peak_oi": 6365320.0,
         "pe_open_oi": 166790.0,
         "pe_peak_oi": 166920.0
       },
       "27050": {
         "ce_open_oi": 75790.0,
-        "ce_peak_oi": 75790.0,
+        "ce_peak_oi": 85540.0,
         "pe_open_oi": 65.0,
         "pe_peak_oi": 130.0
       },
@@ -1978,19 +1984,19 @@
       },
       "27150": {
         "ce_open_oi": 45565.0,
-        "ce_peak_oi": 45565.0,
+        "ce_peak_oi": 60255.0,
         "pe_open_oi": 65.0,
         "pe_peak_oi": 65.0
       },
       "27200": {
         "ce_open_oi": 3031795.0,
-        "ce_peak_oi": 3031795.0,
+        "ce_peak_oi": 3038620.0,
         "pe_open_oi": 130.0,
         "pe_peak_oi": 130.0
       },
       "27250": {
         "ce_open_oi": 29835.0,
-        "ce_peak_oi": 29835.0,
+        "ce_peak_oi": 69615.0,
         "pe_open_oi": 65.0,
         "pe_peak_oi": 65.0
       },
@@ -2002,19 +2008,19 @@
       },
       "27350": {
         "ce_open_oi": 41535.0,
-        "ce_peak_oi": 41535.0,
+        "ce_peak_oi": 61945.0,
         "pe_open_oi": 65.0,
         "pe_peak_oi": 65.0
       },
       "27400": {
         "ce_open_oi": 653640.0,
-        "ce_peak_oi": 653640.0,
+        "ce_peak_oi": 657995.0,
         "pe_open_oi": 65.0,
         "pe_peak_oi": 65.0
       },
       "27450": {
         "ce_open_oi": 23855.0,
-        "ce_peak_oi": 23855.0,
+        "ce_peak_oi": 24440.0,
         "pe_open_oi": 65.0,
         "pe_peak_oi": 65.0
       },
@@ -2032,13 +2038,13 @@
       },
       "27600": {
         "ce_open_oi": 270660.0,
-        "ce_peak_oi": 283010.0,
+        "ce_peak_oi": 299390.0,
         "pe_open_oi": 65.0,
         "pe_peak_oi": 65.0
       },
       "27650": {
         "ce_open_oi": 81640.0,
-        "ce_peak_oi": 81640.0,
+        "ce_peak_oi": 83395.0,
         "pe_open_oi": 65.0,
         "pe_peak_oi": 65.0
       },
@@ -2054,7 +2060,7 @@
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 6000.0,
-        "pe_peak_oi": 6000.0
+        "pe_peak_oi": 6180.0
       },
       "47000": {
         "ce_open_oi": 30.0,
@@ -2324,7 +2330,7 @@
         "ce_open_oi": 40020.0,
         "ce_peak_oi": 40020.0,
         "pe_open_oi": 57210.0,
-        "pe_peak_oi": 57210.0
+        "pe_peak_oi": 57450.0
       },
       "53100": {
         "ce_open_oi": 150.0,
@@ -2444,7 +2450,7 @@
         "ce_open_oi": 161940.0,
         "ce_peak_oi": 161940.0,
         "pe_open_oi": 270990.0,
-        "pe_peak_oi": 270990.0
+        "pe_peak_oi": 271620.0
       },
       "55100": {
         "ce_open_oi": 30.0,
@@ -2480,7 +2486,7 @@
         "ce_open_oi": 30.0,
         "ce_peak_oi": 30.0,
         "pe_open_oi": 1560.0,
-        "pe_peak_oi": 1560.0
+        "pe_peak_oi": 1590.0
       },
       "55700": {
         "ce_open_oi": 30.0,
@@ -2504,7 +2510,7 @@
         "ce_open_oi": 60180.0,
         "ce_peak_oi": 60180.0,
         "pe_open_oi": 194400.0,
-        "pe_peak_oi": 195630.0
+        "pe_peak_oi": 197340.0
       },
       "56100": {
         "ce_open_oi": 60.0,
@@ -2534,7 +2540,7 @@
         "ce_open_oi": 9690.0,
         "ce_peak_oi": 10290.0,
         "pe_open_oi": 42540.0,
-        "pe_peak_oi": 42540.0
+        "pe_peak_oi": 42570.0
       },
       "56600": {
         "ce_open_oi": 30.0,
@@ -2630,7 +2636,7 @@
         "ce_open_oi": 30.0,
         "ce_peak_oi": 60.0,
         "pe_open_oi": 6390.0,
-        "pe_peak_oi": 6390.0
+        "pe_peak_oi": 6420.0
       },
       "58200": {
         "ce_open_oi": 30.0,
@@ -2654,7 +2660,7 @@
         "ce_open_oi": 13650.0,
         "ce_peak_oi": 13650.0,
         "pe_open_oi": 164970.0,
-        "pe_peak_oi": 165540.0
+        "pe_peak_oi": 166740.0
       },
       "58600": {
         "ce_open_oi": 30.0,
@@ -2666,7 +2672,7 @@
         "ce_open_oi": 30.0,
         "ce_peak_oi": 30.0,
         "pe_open_oi": 4590.0,
-        "pe_peak_oi": 4620.0
+        "pe_peak_oi": 5370.0
       },
       "58800": {
         "ce_open_oi": 240.0,
@@ -2678,7 +2684,7 @@
         "ce_open_oi": 60.0,
         "ce_peak_oi": 60.0,
         "pe_open_oi": 7320.0,
-        "pe_peak_oi": 7320.0
+        "pe_peak_oi": 7380.0
       },
       "59000": {
         "ce_open_oi": 40620.0,
@@ -2696,13 +2702,13 @@
         "ce_open_oi": 180.0,
         "ce_peak_oi": 180.0,
         "pe_open_oi": 19650.0,
-        "pe_peak_oi": 19650.0
+        "pe_peak_oi": 20400.0
       },
       "59300": {
         "ce_open_oi": 30.0,
         "ce_peak_oi": 30.0,
         "pe_open_oi": 11700.0,
-        "pe_peak_oi": 11700.0
+        "pe_peak_oi": 12750.0
       },
       "59400": {
         "ce_open_oi": 60.0,
@@ -2726,19 +2732,19 @@
         "ce_open_oi": 120.0,
         "ce_peak_oi": 150.0,
         "pe_open_oi": 7110.0,
-        "pe_peak_oi": 7320.0
+        "pe_peak_oi": 7950.0
       },
       "59800": {
         "ce_open_oi": 90.0,
         "ce_peak_oi": 90.0,
         "pe_open_oi": 16470.0,
-        "pe_peak_oi": 16470.0
+        "pe_peak_oi": 17580.0
       },
       "59900": {
         "ce_open_oi": 150.0,
         "ce_peak_oi": 180.0,
         "pe_open_oi": 8400.0,
-        "pe_peak_oi": 8400.0
+        "pe_peak_oi": 8610.0
       },
       "60000": {
         "ce_open_oi": 104580.0,
@@ -2762,7 +2768,7 @@
         "ce_open_oi": 30.0,
         "ce_peak_oi": 60.0,
         "pe_open_oi": 22470.0,
-        "pe_peak_oi": 22470.0
+        "pe_peak_oi": 22530.0
       },
       "60400": {
         "ce_open_oi": 60.0,
@@ -2774,13 +2780,13 @@
         "ce_open_oi": 6630.0,
         "ce_peak_oi": 6630.0,
         "pe_open_oi": 128670.0,
-        "pe_peak_oi": 129840.0
+        "pe_peak_oi": 131280.0
       },
       "60600": {
         "ce_open_oi": 30.0,
         "ce_peak_oi": 30.0,
         "pe_open_oi": 12900.0,
-        "pe_peak_oi": 13050.0
+        "pe_peak_oi": 14280.0
       },
       "60700": {
         "ce_open_oi": 120.0,
@@ -2810,11 +2816,11 @@
         "ce_open_oi": 270.0,
         "ce_peak_oi": 270.0,
         "pe_open_oi": 10470.0,
-        "pe_peak_oi": 11370.0
+        "pe_peak_oi": 13230.0
       },
       "61200": {
         "ce_open_oi": 450.0,
-        "ce_peak_oi": 450.0,
+        "ce_peak_oi": 480.0,
         "pe_open_oi": 17910.0,
         "pe_peak_oi": 17970.0
       },
@@ -2832,7 +2838,7 @@
       },
       "61500": {
         "ce_open_oi": 14550.0,
-        "ce_peak_oi": 14550.0,
+        "ce_peak_oi": 14790.0,
         "pe_open_oi": 208860.0,
         "pe_peak_oi": 208860.0
       },
@@ -2840,7 +2846,7 @@
         "ce_open_oi": 1800.0,
         "ce_peak_oi": 1830.0,
         "pe_open_oi": 21480.0,
-        "pe_peak_oi": 21480.0
+        "pe_peak_oi": 22230.0
       },
       "61700": {
         "ce_open_oi": 810.0,
@@ -2852,23 +2858,23 @@
         "ce_open_oi": 4890.0,
         "ce_peak_oi": 4890.0,
         "pe_open_oi": 28530.0,
-        "pe_peak_oi": 29490.0
+        "pe_peak_oi": 42870.0
       },
       "61900": {
         "ce_open_oi": 1530.0,
-        "ce_peak_oi": 1530.0,
+        "ce_peak_oi": 1560.0,
         "pe_open_oi": 20280.0,
-        "pe_peak_oi": 20280.0
+        "pe_peak_oi": 21120.0
       },
       "62000": {
         "ce_open_oi": 174120.0,
-        "ce_peak_oi": 174960.0,
+        "ce_peak_oi": 175050.0,
         "pe_open_oi": 462780.0,
         "pe_peak_oi": 462780.0
       },
       "62100": {
         "ce_open_oi": 11730.0,
-        "ce_peak_oi": 11730.0,
+        "ce_peak_oi": 12030.0,
         "pe_open_oi": 26640.0,
         "pe_peak_oi": 28980.0
       },
@@ -2880,13 +2886,13 @@
       },
       "62300": {
         "ce_open_oi": 15840.0,
-        "ce_peak_oi": 15840.0,
+        "ce_peak_oi": 16350.0,
         "pe_open_oi": 47490.0,
-        "pe_peak_oi": 47670.0
+        "pe_peak_oi": 51630.0
       },
       "62400": {
         "ce_open_oi": 24240.0,
-        "ce_peak_oi": 25260.0,
+        "ce_peak_oi": 28770.0,
         "pe_open_oi": 71520.0,
         "pe_peak_oi": 71520.0
       },
@@ -2894,35 +2900,35 @@
         "ce_open_oi": 235950.0,
         "ce_peak_oi": 239370.0,
         "pe_open_oi": 264840.0,
-        "pe_peak_oi": 268890.0
+        "pe_peak_oi": 278460.0
       },
       "62600": {
         "ce_open_oi": 37590.0,
-        "ce_peak_oi": 40620.0,
+        "ce_peak_oi": 53160.0,
         "pe_open_oi": 57690.0,
-        "pe_peak_oi": 59310.0
+        "pe_peak_oi": 73860.0
       },
       "62700": {
         "ce_open_oi": 42570.0,
-        "ce_peak_oi": 42750.0,
+        "ce_peak_oi": 48480.0,
         "pe_open_oi": 61410.0,
-        "pe_peak_oi": 62550.0
+        "pe_peak_oi": 62880.0
       },
       "62800": {
         "ce_open_oi": 88260.0,
-        "ce_peak_oi": 90000.0,
+        "ce_peak_oi": 93180.0,
         "pe_open_oi": 67170.0,
-        "pe_peak_oi": 67590.0
+        "pe_peak_oi": 69120.0
       },
       "62900": {
         "ce_open_oi": 59160.0,
-        "ce_peak_oi": 61290.0,
+        "ce_peak_oi": 70410.0,
         "pe_open_oi": 58410.0,
-        "pe_peak_oi": 62550.0
+        "pe_peak_oi": 65550.0
       },
       "63000": {
         "ce_open_oi": 825180.0,
-        "ce_peak_oi": 830250.0,
+        "ce_peak_oi": 836430.0,
         "pe_open_oi": 768720.0,
         "pe_peak_oi": 768720.0
       },
@@ -2934,39 +2940,39 @@
       },
       "63200": {
         "ce_open_oi": 104970.0,
-        "ce_peak_oi": 105570.0,
+        "ce_peak_oi": 106410.0,
         "pe_open_oi": 61860.0,
         "pe_peak_oi": 63330.0
       },
       "63300": {
         "ce_open_oi": 114870.0,
-        "ce_peak_oi": 115710.0,
+        "ce_peak_oi": 117270.0,
         "pe_open_oi": 81810.0,
         "pe_peak_oi": 81810.0
       },
       "63400": {
         "ce_open_oi": 67800.0,
-        "ce_peak_oi": 68280.0,
+        "ce_peak_oi": 68670.0,
         "pe_open_oi": 33330.0,
-        "pe_peak_oi": 33330.0
+        "pe_peak_oi": 34260.0
       },
       "63500": {
         "ce_open_oi": 544590.0,
-        "ce_peak_oi": 545460.0,
+        "ce_peak_oi": 548370.0,
         "pe_open_oi": 424440.0,
-        "pe_peak_oi": 424500.0
+        "pe_peak_oi": 425610.0
       },
       "63600": {
         "ce_open_oi": 69840.0,
-        "ce_peak_oi": 70170.0,
+        "ce_peak_oi": 71130.0,
         "pe_open_oi": 33930.0,
         "pe_peak_oi": 33930.0
       },
       "63700": {
         "ce_open_oi": 57210.0,
-        "ce_peak_oi": 57210.0,
+        "ce_peak_oi": 63090.0,
         "pe_open_oi": 32370.0,
-        "pe_peak_oi": 32370.0
+        "pe_peak_oi": 32400.0
       },
       "63800": {
         "ce_open_oi": 72120.0,
@@ -2976,15 +2982,15 @@
       },
       "63900": {
         "ce_open_oi": 43800.0,
-        "ce_peak_oi": 43860.0,
+        "ce_peak_oi": 44190.0,
         "pe_open_oi": 25620.0,
         "pe_peak_oi": 25620.0
       },
       "64000": {
         "ce_open_oi": 688620.0,
-        "ce_peak_oi": 690480.0,
+        "ce_peak_oi": 693390.0,
         "pe_open_oi": 296520.0,
-        "pe_peak_oi": 296520.0
+        "pe_peak_oi": 296970.0
       },
       "64100": {
         "ce_open_oi": 36450.0,
@@ -3020,31 +3026,31 @@
         "ce_open_oi": 33600.0,
         "ce_peak_oi": 33780.0,
         "pe_open_oi": 6240.0,
-        "pe_peak_oi": 6240.0
+        "pe_peak_oi": 6270.0
       },
       "64700": {
         "ce_open_oi": 26340.0,
-        "ce_peak_oi": 26340.0,
+        "ce_peak_oi": 26730.0,
         "pe_open_oi": 5250.0,
         "pe_peak_oi": 5250.0
       },
       "64800": {
         "ce_open_oi": 43800.0,
-        "ce_peak_oi": 44400.0,
+        "ce_peak_oi": 45720.0,
         "pe_open_oi": 5460.0,
-        "pe_peak_oi": 5490.0
+        "pe_peak_oi": 5670.0
       },
       "64900": {
         "ce_open_oi": 30540.0,
-        "ce_peak_oi": 30540.0,
+        "ce_peak_oi": 31920.0,
         "pe_open_oi": 6630.0,
-        "pe_peak_oi": 6630.0
+        "pe_peak_oi": 6810.0
       },
       "65000": {
         "ce_open_oi": 1591290.0,
-        "ce_peak_oi": 1591290.0,
+        "ce_peak_oi": 1597290.0,
         "pe_open_oi": 744030.0,
-        "pe_peak_oi": 744570.0
+        "pe_peak_oi": 745950.0
       },
       "65100": {
         "ce_open_oi": 34620.0,
@@ -3072,7 +3078,7 @@
       },
       "65500": {
         "ce_open_oi": 220290.0,
-        "ce_peak_oi": 221730.0,
+        "ce_peak_oi": 222210.0,
         "pe_open_oi": 18540.0,
         "pe_peak_oi": 18540.0
       },
@@ -3090,7 +3096,7 @@
       },
       "65800": {
         "ce_open_oi": 26460.0,
-        "ce_peak_oi": 26460.0,
+        "ce_peak_oi": 26850.0,
         "pe_open_oi": 960.0,
         "pe_peak_oi": 990.0
       },
@@ -3114,13 +3120,13 @@
       },
       "66200": {
         "ce_open_oi": 23100.0,
-        "ce_peak_oi": 23280.0,
+        "ce_peak_oi": 24780.0,
         "pe_open_oi": 1020.0,
         "pe_peak_oi": 1020.0
       },
       "66300": {
         "ce_open_oi": 24780.0,
-        "ce_peak_oi": 24780.0,
+        "ce_peak_oi": 24810.0,
         "pe_open_oi": 990.0,
         "pe_peak_oi": 1020.0
       },
@@ -3132,19 +3138,19 @@
       },
       "66500": {
         "ce_open_oi": 216090.0,
-        "ce_peak_oi": 216090.0,
+        "ce_peak_oi": 229380.0,
         "pe_open_oi": 3630.0,
         "pe_peak_oi": 3660.0
       },
       "66600": {
         "ce_open_oi": 27000.0,
-        "ce_peak_oi": 27000.0,
+        "ce_peak_oi": 29460.0,
         "pe_open_oi": 570.0,
         "pe_peak_oi": 600.0
       },
       "66700": {
         "ce_open_oi": 23040.0,
-        "ce_peak_oi": 23040.0,
+        "ce_peak_oi": 23100.0,
         "pe_open_oi": 270.0,
         "pe_peak_oi": 270.0
       },
@@ -3162,7 +3168,7 @@
       },
       "67000": {
         "ce_open_oi": 426210.0,
-        "ce_peak_oi": 426210.0,
+        "ce_peak_oi": 428460.0,
         "pe_open_oi": 70590.0,
         "pe_peak_oi": 70590.0
       },
@@ -3186,7 +3192,7 @@
       },
       "67400": {
         "ce_open_oi": 6990.0,
-        "ce_peak_oi": 6990.0,
+        "ce_peak_oi": 7230.0,
         "pe_open_oi": 30.0,
         "pe_peak_oi": 30.0
       },
@@ -3222,7 +3228,7 @@
       },
       "68000": {
         "ce_open_oi": 368460.0,
-        "ce_peak_oi": 369600.0,
+        "ce_peak_oi": 373500.0,
         "pe_open_oi": 54720.0,
         "pe_peak_oi": 54720.0
       },
@@ -3234,7 +3240,7 @@
       },
       "68200": {
         "ce_open_oi": 3690.0,
-        "ce_peak_oi": 3690.0,
+        "ce_peak_oi": 3870.0,
         "pe_open_oi": 30.0,
         "pe_peak_oi": 30.0
       },
@@ -3282,7 +3288,7 @@
       },
       "69000": {
         "ce_open_oi": 180450.0,
-        "ce_peak_oi": 180450.0,
+        "ce_peak_oi": 181680.0,
         "pe_open_oi": 4410.0,
         "pe_peak_oi": 4410.0
       },
@@ -3324,7 +3330,7 @@
       },
       "69700": {
         "ce_open_oi": 960.0,
-        "ce_peak_oi": 960.0,
+        "ce_peak_oi": 990.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -3342,7 +3348,7 @@
       },
       "70000": {
         "ce_open_oi": 594570.0,
-        "ce_peak_oi": 596670.0,
+        "ce_peak_oi": 597870.0,
         "pe_open_oi": 159660.0,
         "pe_peak_oi": 159660.0
       },
@@ -3396,7 +3402,7 @@
       },
       "72500": {
         "ce_open_oi": 66900.0,
-        "ce_peak_oi": 66900.0,
+        "ce_peak_oi": 67020.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       }
@@ -3741,8 +3747,8 @@
       "27150": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
-        "pe_open_oi": 0.0,
-        "pe_peak_oi": 0.0
+        "pe_open_oi": 420.0,
+        "pe_peak_oi": 420.0
       },
       "27200": {
         "ce_open_oi": 420.0,
@@ -3859,10 +3865,10 @@
         "pe_peak_oi": 1440.0
       },
       "28150": {
-        "ce_open_oi": 0.0,
-        "ce_peak_oi": 0.0,
+        "ce_open_oi": 660.0,
+        "ce_peak_oi": 660.0,
         "pe_open_oi": 540.0,
-        "pe_peak_oi": 600.0
+        "pe_peak_oi": 900.0
       },
       "28200": {
         "ce_open_oi": 1620.0,
@@ -3902,7 +3908,7 @@
       },
       "28500": {
         "ce_open_oi": 25620.0,
-        "ce_peak_oi": 26580.0,
+        "ce_peak_oi": 27180.0,
         "pe_open_oi": 14280.0,
         "pe_peak_oi": 14340.0
       },
@@ -4464,7 +4470,7 @@
         "ce_open_oi": 12840.0,
         "ce_peak_oi": 12840.0,
         "pe_open_oi": 353880.0,
-        "pe_peak_oi": 357720.0
+        "pe_peak_oi": 358920.0
       },
       "13025": {
         "ce_open_oi": 0.0,
@@ -4512,7 +4518,7 @@
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 20880.0,
-        "pe_peak_oi": 21600.0
+        "pe_peak_oi": 22440.0
       },
       "13225": {
         "ce_open_oi": 0.0,
@@ -4560,7 +4566,7 @@
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 12960.0,
-        "pe_peak_oi": 12960.0
+        "pe_peak_oi": 13080.0
       },
       "13425": {
         "ce_open_oi": 0.0,
@@ -4584,7 +4590,7 @@
         "ce_open_oi": 27120.0,
         "ce_peak_oi": 27120.0,
         "pe_open_oi": 470160.0,
-        "pe_peak_oi": 470160.0
+        "pe_peak_oi": 470520.0
       },
       "13525": {
         "ce_open_oi": 0.0,
@@ -4608,13 +4614,13 @@
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 26160.0,
-        "pe_peak_oi": 26160.0
+        "pe_peak_oi": 26520.0
       },
       "13625": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 2040.0,
-        "pe_peak_oi": 2040.0
+        "pe_peak_oi": 2160.0
       },
       "13650": {
         "ce_open_oi": 0.0,
@@ -4632,13 +4638,13 @@
         "ce_open_oi": 5520.0,
         "ce_peak_oi": 5520.0,
         "pe_open_oi": 45720.0,
-        "pe_peak_oi": 46080.0
+        "pe_peak_oi": 47040.0
       },
       "13725": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 2760.0,
-        "pe_peak_oi": 2760.0
+        "pe_peak_oi": 3480.0
       },
       "13750": {
         "ce_open_oi": 240.0,
@@ -4654,25 +4660,25 @@
       },
       "13800": {
         "ce_open_oi": 3600.0,
-        "ce_peak_oi": 3720.0,
+        "ce_peak_oi": 3840.0,
         "pe_open_oi": 133680.0,
-        "pe_peak_oi": 134400.0
+        "pe_peak_oi": 138360.0
       },
       "13825": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 2760.0,
-        "pe_peak_oi": 3120.0
+        "pe_peak_oi": 3360.0
       },
       "13850": {
         "ce_open_oi": 720.0,
-        "ce_peak_oi": 720.0,
+        "ce_peak_oi": 960.0,
         "pe_open_oi": 4320.0,
         "pe_peak_oi": 4320.0
       },
       "13875": {
         "ce_open_oi": 240.0,
-        "ce_peak_oi": 240.0,
+        "ce_peak_oi": 480.0,
         "pe_open_oi": 2880.0,
         "pe_peak_oi": 2880.0
       },
@@ -4680,17 +4686,17 @@
         "ce_open_oi": 6360.0,
         "ce_peak_oi": 6360.0,
         "pe_open_oi": 47640.0,
-        "pe_peak_oi": 49080.0
+        "pe_peak_oi": 51360.0
       },
       "13925": {
         "ce_open_oi": 1560.0,
-        "ce_peak_oi": 1560.0,
+        "ce_peak_oi": 1920.0,
         "pe_open_oi": 3000.0,
-        "pe_peak_oi": 3000.0
+        "pe_peak_oi": 3360.0
       },
       "13950": {
         "ce_open_oi": 960.0,
-        "ce_peak_oi": 960.0,
+        "ce_peak_oi": 1080.0,
         "pe_open_oi": 9480.0,
         "pe_peak_oi": 9480.0
       },
@@ -4698,13 +4704,13 @@
         "ce_open_oi": 1680.0,
         "ce_peak_oi": 1920.0,
         "pe_open_oi": 2040.0,
-        "pe_peak_oi": 2040.0
+        "pe_peak_oi": 2520.0
       },
       "14000": {
         "ce_open_oi": 188760.0,
-        "ce_peak_oi": 189600.0,
+        "ce_peak_oi": 192720.0,
         "pe_open_oi": 271800.0,
-        "pe_peak_oi": 271800.0
+        "pe_peak_oi": 279000.0
       },
       "14025": {
         "ce_open_oi": 4440.0,
@@ -4716,7 +4722,7 @@
         "ce_open_oi": 10560.0,
         "ce_peak_oi": 10800.0,
         "pe_open_oi": 18480.0,
-        "pe_peak_oi": 18480.0
+        "pe_peak_oi": 18600.0
       },
       "14075": {
         "ce_open_oi": 9480.0,
@@ -4732,9 +4738,9 @@
       },
       "14125": {
         "ce_open_oi": 12120.0,
-        "ce_peak_oi": 12240.0,
+        "ce_peak_oi": 12840.0,
         "pe_open_oi": 14760.0,
-        "pe_peak_oi": 14760.0
+        "pe_peak_oi": 14880.0
       },
       "14150": {
         "ce_open_oi": 31800.0,
@@ -4752,7 +4758,7 @@
         "ce_open_oi": 326400.0,
         "ce_peak_oi": 326400.0,
         "pe_open_oi": 254160.0,
-        "pe_peak_oi": 254160.0
+        "pe_peak_oi": 254760.0
       },
       "14225": {
         "ce_open_oi": 19800.0,
@@ -4762,7 +4768,7 @@
       },
       "14250": {
         "ce_open_oi": 29160.0,
-        "ce_peak_oi": 29520.0,
+        "ce_peak_oi": 30960.0,
         "pe_open_oi": 21120.0,
         "pe_peak_oi": 21120.0
       },
@@ -4774,7 +4780,7 @@
       },
       "14300": {
         "ce_open_oi": 176160.0,
-        "ce_peak_oi": 176160.0,
+        "ce_peak_oi": 176760.0,
         "pe_open_oi": 128640.0,
         "pe_peak_oi": 128640.0
       },
@@ -4788,19 +4794,19 @@
         "ce_open_oi": 7680.0,
         "ce_peak_oi": 7680.0,
         "pe_open_oi": 1920.0,
-        "pe_peak_oi": 1920.0
+        "pe_peak_oi": 2160.0
       },
       "14375": {
         "ce_open_oi": 3120.0,
         "ce_peak_oi": 3120.0,
         "pe_open_oi": 1440.0,
-        "pe_peak_oi": 1560.0
+        "pe_peak_oi": 1800.0
       },
       "14400": {
         "ce_open_oi": 90120.0,
         "ce_peak_oi": 91320.0,
         "pe_open_oi": 24120.0,
-        "pe_peak_oi": 24240.0
+        "pe_peak_oi": 24480.0
       },
       "14425": {
         "ce_open_oi": 2760.0,
@@ -4812,17 +4818,17 @@
         "ce_open_oi": 6600.0,
         "ce_peak_oi": 6600.0,
         "pe_open_oi": 1920.0,
-        "pe_peak_oi": 1920.0
+        "pe_peak_oi": 2040.0
       },
       "14475": {
         "ce_open_oi": 2160.0,
         "ce_peak_oi": 2160.0,
         "pe_open_oi": 1560.0,
-        "pe_peak_oi": 1560.0
+        "pe_peak_oi": 1680.0
       },
       "14500": {
         "ce_open_oi": 291960.0,
-        "ce_peak_oi": 294720.0,
+        "ce_peak_oi": 300360.0,
         "pe_open_oi": 202560.0,
         "pe_peak_oi": 202560.0
       },
@@ -4846,9 +4852,9 @@
       },
       "14600": {
         "ce_open_oi": 78960.0,
-        "ce_peak_oi": 84240.0,
+        "ce_peak_oi": 89040.0,
         "pe_open_oi": 3240.0,
-        "pe_peak_oi": 5760.0
+        "pe_peak_oi": 9840.0
       },
       "14625": {
         "ce_open_oi": 3600.0,
@@ -4942,7 +4948,7 @@
       },
       "15000": {
         "ce_open_oi": 303000.0,
-        "ce_peak_oi": 303000.0,
+        "ce_peak_oi": 304080.0,
         "pe_open_oi": 29520.0,
         "pe_peak_oi": 29520.0
       },
@@ -5228,13 +5234,13 @@
         "ce_open_oi": 950.0,
         "ce_peak_oi": 950.0,
         "pe_open_oi": 70975.0,
-        "pe_peak_oi": 74375.0
+        "pe_peak_oi": 76750.0
       },
       "75600": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 2725.0,
-        "pe_peak_oi": 2725.0
+        "pe_peak_oi": 3350.0
       },
       "75700": {
         "ce_open_oi": 0.0,
@@ -5288,7 +5294,7 @@
         "ce_open_oi": 1075.0,
         "ce_peak_oi": 1075.0,
         "pe_open_oi": 34775.0,
-        "pe_peak_oi": 49625.0
+        "pe_peak_oi": 50350.0
       },
       "76600": {
         "ce_open_oi": 0.0,
@@ -5330,7 +5336,7 @@
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 250.0,
-        "pe_peak_oi": 4300.0
+        "pe_peak_oi": 4975.0
       },
       "77300": {
         "ce_open_oi": 0.0,
@@ -5348,13 +5354,13 @@
         "ce_open_oi": 100.0,
         "ce_peak_oi": 100.0,
         "pe_open_oi": 60575.0,
-        "pe_peak_oi": 60575.0
+        "pe_peak_oi": 63200.0
       },
       "77600": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 1250.0,
-        "pe_peak_oi": 1250.0
+        "pe_peak_oi": 2250.0
       },
       "77700": {
         "ce_open_oi": 0.0,
@@ -5384,425 +5390,425 @@
         "ce_open_oi": 100.0,
         "ce_peak_oi": 100.0,
         "pe_open_oi": 1750.0,
-        "pe_peak_oi": 1750.0
+        "pe_peak_oi": 2200.0
       },
       "78200": {
         "ce_open_oi": 275.0,
         "ce_peak_oi": 275.0,
         "pe_open_oi": 5650.0,
-        "pe_peak_oi": 8600.0
+        "pe_peak_oi": 13075.0
       },
       "78300": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 225.0,
-        "pe_peak_oi": 225.0
+        "pe_peak_oi": 1375.0
       },
       "78400": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 7550.0,
-        "pe_peak_oi": 8325.0
+        "pe_peak_oi": 9100.0
       },
       "78500": {
         "ce_open_oi": 50.0,
         "ce_peak_oi": 50.0,
         "pe_open_oi": 131500.0,
-        "pe_peak_oi": 140100.0
+        "pe_peak_oi": 147250.0
       },
       "78600": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 6825.0,
-        "pe_peak_oi": 11450.0
+        "pe_peak_oi": 15575.0
       },
       "78700": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 3250.0,
-        "pe_peak_oi": 15850.0
+        "pe_peak_oi": 17925.0
       },
       "78800": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 13700.0,
-        "pe_peak_oi": 20300.0
+        "pe_peak_oi": 22475.0
       },
       "78900": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 11025.0,
-        "pe_peak_oi": 13100.0
+        "pe_peak_oi": 14175.0
       },
       "79000": {
         "ce_open_oi": 950.0,
         "ce_peak_oi": 950.0,
         "pe_open_oi": 228625.0,
-        "pe_peak_oi": 244475.0
+        "pe_peak_oi": 265100.0
       },
       "79100": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 6150.0,
-        "pe_peak_oi": 10200.0
+        "pe_peak_oi": 13000.0
       },
       "79200": {
         "ce_open_oi": 200.0,
         "ce_peak_oi": 200.0,
         "pe_open_oi": 8600.0,
-        "pe_peak_oi": 12775.0
+        "pe_peak_oi": 18775.0
       },
       "79300": {
         "ce_open_oi": 100.0,
         "ce_peak_oi": 100.0,
         "pe_open_oi": 6700.0,
-        "pe_peak_oi": 11425.0
+        "pe_peak_oi": 16750.0
       },
       "79400": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 13675.0,
-        "pe_peak_oi": 19225.0
+        "pe_peak_oi": 23600.0
       },
       "79500": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 115950.0,
-        "pe_peak_oi": 135900.0
+        "pe_peak_oi": 161400.0
       },
       "79600": {
         "ce_open_oi": 100.0,
         "ce_peak_oi": 100.0,
         "pe_open_oi": 18975.0,
-        "pe_peak_oi": 22850.0
+        "pe_peak_oi": 38150.0
       },
       "79700": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 11475.0,
-        "pe_peak_oi": 18500.0
+        "pe_peak_oi": 34600.0
       },
       "79800": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 46050.0,
-        "pe_peak_oi": 76700.0
+        "pe_peak_oi": 97600.0
       },
       "79900": {
         "ce_open_oi": 100.0,
         "ce_peak_oi": 100.0,
         "pe_open_oi": 15100.0,
-        "pe_peak_oi": 18375.0
+        "pe_peak_oi": 24775.0
       },
       "80000": {
         "ce_open_oi": 14150.0,
-        "ce_peak_oi": 14150.0,
+        "ce_peak_oi": 14250.0,
         "pe_open_oi": 291175.0,
-        "pe_peak_oi": 298525.0
+        "pe_peak_oi": 348250.0
       },
       "80100": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 19175.0,
-        "pe_peak_oi": 21400.0
+        "pe_peak_oi": 29275.0
       },
       "80200": {
         "ce_open_oi": 200.0,
         "ce_peak_oi": 200.0,
         "pe_open_oi": 50575.0,
-        "pe_peak_oi": 65675.0
+        "pe_peak_oi": 80700.0
       },
       "80300": {
         "ce_open_oi": 100.0,
         "ce_peak_oi": 100.0,
         "pe_open_oi": 46850.0,
-        "pe_peak_oi": 52575.0
+        "pe_peak_oi": 56600.0
       },
       "80400": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 37650.0,
-        "pe_peak_oi": 40275.0
+        "pe_peak_oi": 55050.0
       },
       "80500": {
         "ce_open_oi": 4650.0,
         "ce_peak_oi": 4650.0,
         "pe_open_oi": 238550.0,
-        "pe_peak_oi": 250950.0
+        "pe_peak_oi": 268850.0
       },
       "80600": {
         "ce_open_oi": 0.0,
         "ce_peak_oi": 0.0,
         "pe_open_oi": 33775.0,
-        "pe_peak_oi": 40075.0
+        "pe_peak_oi": 47775.0
       },
       "80700": {
         "ce_open_oi": 925.0,
         "ce_peak_oi": 925.0,
         "pe_open_oi": 23625.0,
-        "pe_peak_oi": 28050.0
+        "pe_peak_oi": 39225.0
       },
       "80800": {
         "ce_open_oi": 2200.0,
         "ce_peak_oi": 2200.0,
         "pe_open_oi": 29000.0,
-        "pe_peak_oi": 35900.0
+        "pe_peak_oi": 47900.0
       },
       "80900": {
         "ce_open_oi": 3550.0,
-        "ce_peak_oi": 3575.0,
+        "ce_peak_oi": 3750.0,
         "pe_open_oi": 19525.0,
-        "pe_peak_oi": 29550.0
+        "pe_peak_oi": 46825.0
       },
       "81000": {
         "ce_open_oi": 19075.0,
-        "ce_peak_oi": 21075.0,
+        "ce_peak_oi": 21375.0,
         "pe_open_oi": 177150.0,
-        "pe_peak_oi": 210650.0
+        "pe_peak_oi": 248550.0
       },
       "81100": {
         "ce_open_oi": 1700.0,
-        "ce_peak_oi": 1900.0,
+        "ce_peak_oi": 5125.0,
         "pe_open_oi": 31375.0,
-        "pe_peak_oi": 42600.0
+        "pe_peak_oi": 54925.0
       },
       "81200": {
         "ce_open_oi": 3925.0,
-        "ce_peak_oi": 4350.0,
+        "ce_peak_oi": 7225.0,
         "pe_open_oi": 31350.0,
-        "pe_peak_oi": 48975.0
+        "pe_peak_oi": 66075.0
       },
       "81300": {
         "ce_open_oi": 4450.0,
-        "ce_peak_oi": 5175.0,
+        "ce_peak_oi": 5200.0,
         "pe_open_oi": 29625.0,
-        "pe_peak_oi": 43400.0
+        "pe_peak_oi": 68400.0
       },
       "81400": {
         "ce_open_oi": 10350.0,
-        "ce_peak_oi": 12075.0,
+        "ce_peak_oi": 13025.0,
         "pe_open_oi": 51000.0,
-        "pe_peak_oi": 61850.0
+        "pe_peak_oi": 74450.0
       },
       "81500": {
         "ce_open_oi": 60025.0,
-        "ce_peak_oi": 66025.0,
+        "ce_peak_oi": 67225.0,
         "pe_open_oi": 207525.0,
-        "pe_peak_oi": 236525.0
+        "pe_peak_oi": 271175.0
       },
       "81600": {
         "ce_open_oi": 28975.0,
-        "ce_peak_oi": 31025.0,
+        "ce_peak_oi": 31450.0,
         "pe_open_oi": 60325.0,
-        "pe_peak_oi": 78325.0
+        "pe_peak_oi": 101225.0
       },
       "81700": {
         "ce_open_oi": 49850.0,
-        "ce_peak_oi": 56325.0,
+        "ce_peak_oi": 60950.0,
         "pe_open_oi": 122075.0,
-        "pe_peak_oi": 135575.0
+        "pe_peak_oi": 147475.0
       },
       "81800": {
         "ce_open_oi": 48750.0,
-        "ce_peak_oi": 76100.0,
+        "ce_peak_oi": 81425.0,
         "pe_open_oi": 86825.0,
-        "pe_peak_oi": 121750.0
+        "pe_peak_oi": 187225.0
       },
       "81900": {
         "ce_open_oi": 59725.0,
-        "ce_peak_oi": 104475.0,
+        "ce_peak_oi": 136750.0,
         "pe_open_oi": 62925.0,
-        "pe_peak_oi": 123225.0
+        "pe_peak_oi": 189125.0
       },
       "82000": {
         "ce_open_oi": 268050.0,
-        "ce_peak_oi": 338050.0,
+        "ce_peak_oi": 410325.0,
         "pe_open_oi": 341775.0,
-        "pe_peak_oi": 413850.0
+        "pe_peak_oi": 492250.0
       },
       "82100": {
         "ce_open_oi": 83400.0,
-        "ce_peak_oi": 105775.0,
+        "ce_peak_oi": 137800.0,
         "pe_open_oi": 78625.0,
-        "pe_peak_oi": 103950.0
+        "pe_peak_oi": 119925.0
       },
       "82200": {
         "ce_open_oi": 120750.0,
-        "ce_peak_oi": 134175.0,
+        "ce_peak_oi": 158950.0,
         "pe_open_oi": 80825.0,
-        "pe_peak_oi": 86225.0
+        "pe_peak_oi": 94725.0
       },
       "82300": {
         "ce_open_oi": 55550.0,
-        "ce_peak_oi": 66300.0,
+        "ce_peak_oi": 81625.0,
         "pe_open_oi": 59825.0,
-        "pe_peak_oi": 60000.0
+        "pe_peak_oi": 68025.0
       },
       "82400": {
         "ce_open_oi": 45600.0,
-        "ce_peak_oi": 59375.0,
+        "ce_peak_oi": 74725.0,
         "pe_open_oi": 27950.0,
-        "pe_peak_oi": 32625.0
+        "pe_peak_oi": 32675.0
       },
       "82500": {
         "ce_open_oi": 203500.0,
-        "ce_peak_oi": 216475.0,
+        "ce_peak_oi": 252250.0,
         "pe_open_oi": 118375.0,
-        "pe_peak_oi": 120900.0
+        "pe_peak_oi": 121075.0
       },
       "82600": {
         "ce_open_oi": 37475.0,
-        "ce_peak_oi": 43275.0,
+        "ce_peak_oi": 60925.0,
         "pe_open_oi": 21275.0,
-        "pe_peak_oi": 21475.0
+        "pe_peak_oi": 22500.0
       },
       "82700": {
         "ce_open_oi": 69150.0,
-        "ce_peak_oi": 69150.0,
+        "ce_peak_oi": 81325.0,
         "pe_open_oi": 14750.0,
-        "pe_peak_oi": 15525.0
+        "pe_peak_oi": 16575.0
       },
       "82800": {
         "ce_open_oi": 50750.0,
-        "ce_peak_oi": 61725.0,
+        "ce_peak_oi": 66275.0,
         "pe_open_oi": 23300.0,
-        "pe_peak_oi": 23550.0
+        "pe_peak_oi": 23950.0
       },
       "82900": {
         "ce_open_oi": 36200.0,
-        "ce_peak_oi": 47925.0,
+        "ce_peak_oi": 55600.0,
         "pe_open_oi": 9700.0,
-        "pe_peak_oi": 10050.0
+        "pe_peak_oi": 10100.0
       },
       "83000": {
         "ce_open_oi": 249600.0,
-        "ce_peak_oi": 268875.0,
+        "ce_peak_oi": 308700.0,
         "pe_open_oi": 105875.0,
-        "pe_peak_oi": 106150.0
+        "pe_peak_oi": 107875.0
       },
       "83100": {
         "ce_open_oi": 20550.0,
-        "ce_peak_oi": 28450.0,
+        "ce_peak_oi": 37750.0,
         "pe_open_oi": 5250.0,
         "pe_peak_oi": 5250.0
       },
       "83200": {
         "ce_open_oi": 70600.0,
-        "ce_peak_oi": 72700.0,
+        "ce_peak_oi": 83200.0,
         "pe_open_oi": 5350.0,
         "pe_peak_oi": 5350.0
       },
       "83300": {
         "ce_open_oi": 29775.0,
-        "ce_peak_oi": 32700.0,
+        "ce_peak_oi": 39100.0,
         "pe_open_oi": 3850.0,
         "pe_peak_oi": 3850.0
       },
       "83400": {
         "ce_open_oi": 23175.0,
-        "ce_peak_oi": 29625.0,
+        "ce_peak_oi": 43750.0,
         "pe_open_oi": 2325.0,
         "pe_peak_oi": 2325.0
       },
       "83500": {
         "ce_open_oi": 192500.0,
-        "ce_peak_oi": 198375.0,
+        "ce_peak_oi": 219175.0,
         "pe_open_oi": 13325.0,
         "pe_peak_oi": 13375.0
       },
       "83600": {
         "ce_open_oi": 28575.0,
-        "ce_peak_oi": 33875.0,
+        "ce_peak_oi": 49600.0,
         "pe_open_oi": 1600.0,
         "pe_peak_oi": 1600.0
       },
       "83700": {
         "ce_open_oi": 42825.0,
-        "ce_peak_oi": 50075.0,
+        "ce_peak_oi": 61200.0,
         "pe_open_oi": 5450.0,
         "pe_peak_oi": 5450.0
       },
       "83800": {
         "ce_open_oi": 42100.0,
-        "ce_peak_oi": 51525.0,
+        "ce_peak_oi": 65450.0,
         "pe_open_oi": 1925.0,
         "pe_peak_oi": 1925.0
       },
       "83900": {
         "ce_open_oi": 39250.0,
-        "ce_peak_oi": 49125.0,
+        "ce_peak_oi": 60600.0,
         "pe_open_oi": 1100.0,
         "pe_peak_oi": 1100.0
       },
       "84000": {
         "ce_open_oi": 240625.0,
-        "ce_peak_oi": 274525.0,
+        "ce_peak_oi": 294450.0,
         "pe_open_oi": 28475.0,
-        "pe_peak_oi": 28475.0
+        "pe_peak_oi": 28575.0
       },
       "84100": {
         "ce_open_oi": 53425.0,
-        "ce_peak_oi": 61825.0,
+        "ce_peak_oi": 75400.0,
         "pe_open_oi": 1575.0,
         "pe_peak_oi": 1575.0
       },
       "84200": {
         "ce_open_oi": 43700.0,
-        "ce_peak_oi": 55800.0,
+        "ce_peak_oi": 80675.0,
         "pe_open_oi": 3450.0,
         "pe_peak_oi": 3450.0
       },
       "84300": {
         "ce_open_oi": 90025.0,
-        "ce_peak_oi": 98200.0,
+        "ce_peak_oi": 104200.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
       "84400": {
         "ce_open_oi": 35250.0,
-        "ce_peak_oi": 45950.0,
+        "ce_peak_oi": 50250.0,
         "pe_open_oi": 825.0,
         "pe_peak_oi": 825.0
       },
       "84500": {
         "ce_open_oi": 197775.0,
-        "ce_peak_oi": 226025.0,
+        "ce_peak_oi": 243775.0,
         "pe_open_oi": 17300.0,
         "pe_peak_oi": 17300.0
       },
       "84600": {
         "ce_open_oi": 21125.0,
-        "ce_peak_oi": 35600.0,
+        "ce_peak_oi": 45425.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
       "84700": {
         "ce_open_oi": 20325.0,
-        "ce_peak_oi": 28850.0,
+        "ce_peak_oi": 33300.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
       "84800": {
         "ce_open_oi": 61050.0,
-        "ce_peak_oi": 61100.0,
+        "ce_peak_oi": 61625.0,
         "pe_open_oi": 650.0,
         "pe_peak_oi": 650.0
       },
       "84900": {
         "ce_open_oi": 27675.0,
-        "ce_peak_oi": 28775.0,
+        "ce_peak_oi": 29550.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
       "85000": {
         "ce_open_oi": 312500.0,
-        "ce_peak_oi": 327375.0,
+        "ce_peak_oi": 364400.0,
         "pe_open_oi": 9350.0,
         "pe_peak_oi": 9350.0
       },
       "85100": {
         "ce_open_oi": 10225.0,
-        "ce_peak_oi": 13625.0,
+        "ce_peak_oi": 16525.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -5820,25 +5826,25 @@
       },
       "85400": {
         "ce_open_oi": 6200.0,
-        "ce_peak_oi": 10600.0,
+        "ce_peak_oi": 11250.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
       "85500": {
         "ce_open_oi": 71750.0,
-        "ce_peak_oi": 94550.0,
+        "ce_peak_oi": 96275.0,
         "pe_open_oi": 125.0,
         "pe_peak_oi": 125.0
       },
       "85600": {
         "ce_open_oi": 14375.0,
-        "ce_peak_oi": 17500.0,
+        "ce_peak_oi": 18425.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
       "85700": {
         "ce_open_oi": 2625.0,
-        "ce_peak_oi": 3250.0,
+        "ce_peak_oi": 4175.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -5850,25 +5856,25 @@
       },
       "85900": {
         "ce_open_oi": 8350.0,
-        "ce_peak_oi": 8500.0,
+        "ce_peak_oi": 8950.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
       "86000": {
         "ce_open_oi": 182975.0,
-        "ce_peak_oi": 187850.0,
+        "ce_peak_oi": 205850.0,
         "pe_open_oi": 3275.0,
-        "pe_peak_oi": 3275.0
+        "pe_peak_oi": 3975.0
       },
       "86100": {
         "ce_open_oi": 1925.0,
-        "ce_peak_oi": 2950.0,
+        "ce_peak_oi": 3225.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
       "86200": {
         "ce_open_oi": 525.0,
-        "ce_peak_oi": 525.0,
+        "ce_peak_oi": 900.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -5880,7 +5886,7 @@
       },
       "86400": {
         "ce_open_oi": 25.0,
-        "ce_peak_oi": 25.0,
+        "ce_peak_oi": 100.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -5898,7 +5904,7 @@
       },
       "86700": {
         "ce_open_oi": 50.0,
-        "ce_peak_oi": 50.0,
+        "ce_peak_oi": 750.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -5910,7 +5916,7 @@
       },
       "86900": {
         "ce_open_oi": 1050.0,
-        "ce_peak_oi": 1050.0,
+        "ce_peak_oi": 1600.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -5922,13 +5928,13 @@
       },
       "87100": {
         "ce_open_oi": 25.0,
-        "ce_peak_oi": 1525.0,
+        "ce_peak_oi": 1875.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
       "87200": {
         "ce_open_oi": 300.0,
-        "ce_peak_oi": 800.0,
+        "ce_peak_oi": 1800.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -5946,7 +5952,7 @@
       },
       "87500": {
         "ce_open_oi": 24400.0,
-        "ce_peak_oi": 38775.0,
+        "ce_peak_oi": 40150.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -5976,7 +5982,7 @@
       },
       "88000": {
         "ce_open_oi": 55300.0,
-        "ce_peak_oi": 75900.0,
+        "ce_peak_oi": 79400.0,
         "pe_open_oi": 13300.0,
         "pe_peak_oi": 13300.0
       },
@@ -6006,7 +6012,7 @@
       },
       "88500": {
         "ce_open_oi": 8050.0,
-        "ce_peak_oi": 16025.0,
+        "ce_peak_oi": 17275.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -6024,7 +6030,7 @@
       },
       "88800": {
         "ce_open_oi": 75.0,
-        "ce_peak_oi": 75.0,
+        "ce_peak_oi": 125.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -6036,7 +6042,7 @@
       },
       "89000": {
         "ce_open_oi": 15050.0,
-        "ce_peak_oi": 15050.0,
+        "ce_peak_oi": 15800.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -6096,7 +6102,7 @@
       },
       "90000": {
         "ce_open_oi": 98550.0,
-        "ce_peak_oi": 98550.0,
+        "ce_peak_oi": 101600.0,
         "pe_open_oi": 0.0,
         "pe_peak_oi": 0.0
       },
@@ -6253,6 +6259,11 @@
         "time": "09:16",
         "spot": 124276.0,
         "pcr": 1.44
+      },
+      {
+        "time": "09:21",
+        "spot": 124217.0,
+        "pcr": 1.43
       }
     ],
     "GOLDM (MCX)": [
@@ -6270,6 +6281,11 @@
         "time": "09:16",
         "spot": 124269.0,
         "pcr": 1.16
+      },
+      {
+        "time": "09:21",
+        "spot": 124240.0,
+        "pcr": 1.17
       }
     ],
     "CRUDEOIL (MCX)": [
@@ -6287,6 +6303,11 @@
         "time": "09:16",
         "spot": 7612.0,
         "pcr": 1.22
+      },
+      {
+        "time": "09:21",
+        "spot": 7643.0,
+        "pcr": 1.21
       }
     ],
     "CRUDEOILM (MCX)": [
@@ -6304,6 +6325,11 @@
         "time": "09:16",
         "spot": 7609.0,
         "pcr": 1.45
+      },
+      {
+        "time": "09:21",
+        "spot": 7644.0,
+        "pcr": 1.39
       }
     ],
     "NATURALGAS (MCX)": [
@@ -6321,6 +6347,11 @@
         "time": "09:16",
         "spot": 252.9,
         "pcr": 0.93
+      },
+      {
+        "time": "09:21",
+        "spot": 253.0,
+        "pcr": 0.94
       }
     ],
     "NATGASMINI (MCX)": [
@@ -6338,6 +6369,11 @@
         "time": "09:16",
         "spot": 252.9,
         "pcr": 0.96
+      },
+      {
+        "time": "09:21",
+        "spot": 252.9,
+        "pcr": 0.96
       }
     ],
     "NIFTY 50": [
@@ -6345,6 +6381,11 @@
         "time": "09:16",
         "spot": 25206.65,
         "pcr": 0.76
+      },
+      {
+        "time": "09:21",
+        "spot": 25195.8,
+        "pcr": 0.8
       }
     ],
     "BANK NIFTY": [
@@ -6352,6 +6393,11 @@
         "time": "09:16",
         "spot": 62589.15,
         "pcr": 0.88
+      },
+      {
+        "time": "09:21",
+        "spot": 62619.2,
+        "pcr": 0.89
       }
     ],
     "FIN NIFTY": [
@@ -6359,6 +6405,11 @@
         "time": "09:16",
         "spot": 28054.65,
         "pcr": 0.84
+      },
+      {
+        "time": "09:21",
+        "spot": 28064.4,
+        "pcr": 0.82
       }
     ],
     "MIDCAP NIFTY": [
@@ -6366,6 +6417,11 @@
         "time": "09:16",
         "spot": 14131.95,
         "pcr": 0.96
+      },
+      {
+        "time": "09:21",
+        "spot": 14131.75,
+        "pcr": 0.97
       }
     ],
     "SENSEX": [
@@ -6373,6 +6429,11 @@
         "time": "09:16",
         "spot": 81953.98,
         "pcr": 1.03
+      },
+      {
+        "time": "09:21",
+        "spot": 81951.44,
+        "pcr": 1.05
       }
     ]
   }
