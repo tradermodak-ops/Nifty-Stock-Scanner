@@ -509,22 +509,32 @@ MCX_TARGETS = [
 ]
 
 DEFAULT_STRATEGIES = {
+    "apex_pulse": {
+        "enabled": True, "name": "Apex Pulse Strategy", "markets": "BOTH",
+        "instruments": ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
+        "max_per_symbol": 1, "max_sl_per_symbol": 1, "use_filters": True,
+        "show_name_to_users": True, "be_rr": 1.0, "ema10_exit_after_be": True,
+        "ref_start": "09:20", "mcx_ref_start": "09:05",
+        "cutoff_ist": "12:00", "mcx_cutoff_ist": "22:00",
+        "atr_mult": 1.2, "min_candle_pct": 0.15, "max_candle_pct": 1.5,
+        "skip_first_bar": True, "retest_bars": 8
+    },
     "red_bar": {
-        "enabled": True, "name": "Red Bar Strategy", "markets": "BOTH",
+        "enabled": False, "name": "Red Bar Strategy", "markets": "BOTH",
         "instruments": ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
         "max_per_symbol": 1, "max_sl_per_symbol": 1, "use_filters": True,
         "show_name_to_users": True, "be_rr": 1.0, "ema10_exit_after_be": True,
         "cutoff_ist": "12:30", "retest_bars": 8
     },
     "early_bird": {
-        "enabled": True, "name": "Early Bird Strategy", "markets": "BOTH",
+        "enabled": False, "name": "Early Bird Strategy", "markets": "BOTH",
         "instruments": ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
         "max_per_symbol": 1, "max_sl_per_symbol": 1, "use_filters": True,
         "show_name_to_users": True, "be_rr": 1.0, "ema10_exit_after_be": True,
         "retest_bars": 8
     },
     "mid_day": {
-        "enabled": True, "name": "Mid-Day Strategy", "markets": "BOTH",
+        "enabled": False, "name": "Mid-Day Strategy", "markets": "BOTH",
         "instruments": ["STOCK", "INDEX", "FUTURE", "OPTION", "COMMODITY"],
         "max_per_symbol": 1, "max_sl_per_symbol": 1, "use_filters": True,
         "show_name_to_users": True, "be_rr": 1.0, "ema10_exit_after_be": True,
@@ -533,6 +543,8 @@ DEFAULT_STRATEGIES = {
 }
 
 STRAT_PREFIX_MAP = {
+    "APEX_PULSE": "Apex Pulse Strategy",
+    "APX": "Apex Pulse Strategy",
     "RED_BAR": "Red Bar Strategy",
     "EARLY_BIRD": "Early Bird Strategy",
     "MID_DAY": "Mid-Day Strategy",
@@ -638,6 +650,26 @@ def load_portal_config():
         if k == "mid_day":
             merged["ref_start"] = norm_hhmm(merged.get("ref_start"), d["ref_start"])
             merged["ref_end"] = norm_hhmm(merged.get("ref_end"), d["ref_end"])
+        if k == "apex_pulse":
+            merged["ref_start"] = norm_hhmm(merged.get("ref_start"), d["ref_start"])
+            merged["mcx_ref_start"] = norm_hhmm(merged.get("mcx_ref_start"), d["mcx_ref_start"])
+            merged["cutoff_ist"] = norm_hhmm(merged.get("cutoff_ist"), d["cutoff_ist"])
+            merged["mcx_cutoff_ist"] = norm_hhmm(merged.get("mcx_cutoff_ist"), d["mcx_cutoff_ist"])
+            merged["skip_first_bar"] = bool(merged.get("skip_first_bar", True))
+            try:
+                merged["atr_mult"] = max(0.5, min(4.0, float(merged.get("atr_mult", d["atr_mult"]))))
+            except Exception:
+                merged["atr_mult"] = 1.2
+            try:
+                merged["min_candle_pct"] = max(0.05, min(1.0, float(merged.get("min_candle_pct", d["min_candle_pct"]))))
+            except Exception:
+                merged["min_candle_pct"] = 0.15
+            try:
+                merged["max_candle_pct"] = max(0.5, min(5.0, float(merged.get("max_candle_pct", d["max_candle_pct"]))))
+            except Exception:
+                merged["max_candle_pct"] = 1.5
+            if merged["min_candle_pct"] >= merged["max_candle_pct"]:
+                merged["min_candle_pct"], merged["max_candle_pct"] = 0.15, 1.5
         strats[k] = merged
     cfg["strategies"] = strats
     cfg.setdefault("sentiment_mode", "ALL")
@@ -686,6 +718,22 @@ def load_portal_config():
         cfg["apex_max_candle_pct"] = 1.5
     if cfg["apex_min_candle_pct"] >= cfg["apex_max_candle_pct"]:
         cfg["apex_min_candle_pct"], cfg["apex_max_candle_pct"] = 0.15, 1.5
+    _ap_raw_s = raw_s.get("apex_pulse") if isinstance(raw_s.get("apex_pulse"), dict) else {}
+    _ap_s = strats["apex_pulse"]
+    if "cutoff_ist" in _ap_raw_s and _ap_s["cutoff_ist"] < cfg["apex_squareoff_ist"] <= nse_cl:
+        cfg["apex_cutoff_ist"] = _ap_s["cutoff_ist"]
+    else:
+        _ap_s["cutoff_ist"] = cfg["apex_cutoff_ist"]
+    if "atr_mult" in _ap_raw_s:
+        cfg["apex_atr_mult"] = _ap_s["atr_mult"]
+    else:
+        _ap_s["atr_mult"] = cfg["apex_atr_mult"]
+    if "min_candle_pct" in _ap_raw_s and "max_candle_pct" in _ap_raw_s and _ap_s["min_candle_pct"] < _ap_s["max_candle_pct"]:
+        cfg["apex_min_candle_pct"] = _ap_s["min_candle_pct"]
+        cfg["apex_max_candle_pct"] = _ap_s["max_candle_pct"]
+    else:
+        _ap_s["min_candle_pct"] = cfg["apex_min_candle_pct"]
+        _ap_s["max_candle_pct"] = cfg["apex_max_candle_pct"]
     try:
         _def_rv_g = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
         _raw_ap_rv = cfg.get("apex_min_rvol")
@@ -2213,7 +2261,166 @@ def compute_setup_score(adx_v, rvol_val, asset_type, sector, side, top_bull, top
     grade = "A+" if score >= 82 else ("A" if score >= 70 else ("B" if score >= 56 else "C"))
     return score, grade
 
-def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_val, cfg, top_bull, top_bear, bull_pct=50.0, now_dt=None, existing_today_map=None, vix_regime=None, oc_bias=None):
+def _scan_apex_breakout_entries(full_df, today_df, atr5_all, ap_cfg, is_mcx, cfg, pdh=None, pdl=None, chase_scale=1.0, rvol_val=None, asset_type="STOCK", avg20=0.0, p_df=None):
+    """Universal Apex Pulse 5M First-Red-Candle Breakout engine for NSE & MCX."""
+    results = []
+    if today_df is None or today_df.empty or len(today_df) < 2:
+        return results
+
+    at_u = str(asset_type or "STOCK").upper()
+    skip_first = bool(ap_cfg.get("skip_first_bar", True))
+    default_start = ("09:05" if skip_first else "09:00") if is_mcx else ("09:20" if skip_first else "09:15")
+    ref_start = norm_hhmm(ap_cfg.get("mcx_ref_start" if is_mcx else "ref_start"), default_start)
+    if skip_first:
+        min_floor = "09:05" if is_mcx else "09:20"
+        if ref_start < min_floor:
+            ref_start = min_floor
+    cutoff_hh = norm_hhmm(ap_cfg.get("mcx_cutoff_ist" if is_mcx else "cutoff_ist"), "22:00" if is_mcx else norm_hhmm(cfg.get("apex_cutoff_ist"), "12:00"))
+    sq_off_hh = norm_hhmm(cfg.get("mcx_square_off" if is_mcx else "apex_squareoff_ist"), "23:25" if is_mcx else norm_hhmm(cfg.get("nse_square_off"), "15:15"))
+    atr_m = float(ap_cfg.get("atr_mult", cfg.get("apex_atr_mult", 1.2)) or 1.2)
+    trail_on = bool(ap_cfg.get("ema10_exit_after_be", True))
+    be_rr = float(ap_cfg.get("be_rr", cfg.get("mcx_early_be_rr" if is_mcx else "nse_early_be_rr", 1.0)) or 1.0)
+    tp1_rr = float(cfg.get("mcx_tp1_rr" if is_mcx else "nse_tp1_rr", 1.5 if is_mcx else 2.0) or 2.0)
+    max_sigs = max(1, int(ap_cfg.get("max_per_symbol", 1) or 1))
+    max_sl = int(ap_cfg.get("max_sl_per_symbol", 1) if ap_cfg.get("max_sl_per_symbol") is not None else 1)
+
+    base_min_pc = float(ap_cfg.get("min_candle_pct", cfg.get("apex_min_candle_pct", 0.15)) or 0.15)
+    base_max_pc = float(ap_cfg.get("max_candle_pct", cfg.get("apex_max_candle_pct", 1.5)) or 1.5)
+    if at_u == "OPTION":
+        min_pc, max_pc = max(0.4, base_min_pc), max(30.0, base_max_pc * 12.0)
+    elif at_u == "INDEX":
+        min_pc, max_pc = min(base_min_pc, 0.06), max(base_max_pc, 1.5)
+    elif is_mcx and at_u == "COMMODITY":
+        min_pc, max_pc = min(base_min_pc, 0.08), max(base_max_pc, 2.0)
+    else:
+        min_pc, max_pc = base_min_pc, base_max_pc
+
+    body_min = float(cfg.get("breakout_body_ratio_min", 0.55) or 0.55)
+    chase_mult = float(cfg.get("apex_max_chase_mult", 1.0) or 1.0) * float(chase_scale or 1.0)
+    pdh_min_r = float(cfg.get("pdh_pdl_min_r", 1.5) or 1.5)
+    _raw_ap_rv = cfg.get("apex_min_rvol")
+    base_rv = float(_raw_ap_rv) if _raw_ap_rv not in (None, "") else float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+
+    ref_pos = None
+    for idx_p in range(len(today_df)):
+        b_hh = today_df.index[idx_p].strftime("%H:%M")
+        if b_hh < ref_start:
+            continue
+        if b_hh > cutoff_hh:
+            break
+        if float(today_df.iloc[idx_p]["Close"]) < float(today_df.iloc[idx_p]["Open"]):
+            ref_pos = idx_p
+            break
+    if ref_pos is None:
+        return results
+
+    ref_ts = today_df.index[ref_pos]
+    ref_row = today_df.iloc[ref_pos]
+    ref_hi = float(ref_row["High"])
+    ref_lo = float(ref_row["Low"])
+    ref_vol = float(ref_row["Volume"] or 0.0)
+    if ref_hi <= ref_lo or ref_lo <= 0:
+        return results
+    ref_rng = ref_hi - ref_lo
+    ref_rng_pct = round((ref_rng / ref_lo) * 100.0, 2)
+    if ref_rng_pct < min_pc or ref_rng_pct > max_pc:
+        return results
+
+    sl_count = 0
+    j = ref_pos + 1
+    while j < len(today_df) and len(results) < max_sigs:
+        if max_sl > 0 and sl_count >= max_sl:
+            break
+        j_ts = today_df.index[j]
+        j_hh = j_ts.strftime("%H:%M")
+        if j_hh > cutoff_hh:
+            break
+        j_row = today_df.iloc[j]
+        j_op, j_hi, j_lo, j_cl = float(j_row["Open"]), float(j_row["High"]), float(j_row["Low"]), float(j_row["Close"])
+        j_vol = float(j_row["Volume"] or 0.0)
+        if j_cl <= ref_hi and j_cl >= ref_lo:
+            j += 1
+            continue
+        cand_side = "BUY" if j_cl > ref_hi else "SELL"
+        if (cand_side == "BUY" and j_cl <= j_op) or (cand_side == "SELL" and j_cl >= j_op):
+            j += 1
+            continue
+        j_br = calc_body_range_ratio(j_op, j_hi, j_lo, j_cl)
+        if body_min > 0 and j_br < body_min:
+            j += 1
+            continue
+        ext_pts = (j_cl - ref_hi) if cand_side == "BUY" else (ref_lo - j_cl)
+        if chase_mult > 0 and ext_pts > chase_mult * ref_rng:
+            j += 1
+            continue
+        init_sl = round(ref_lo if cand_side == "BUY" else ref_hi, 2)
+        entry_px = round(j_cl, 2)
+        risk = abs(entry_px - init_sl)
+        if risk <= 0:
+            j += 1
+            continue
+        hr_ok, hr_r = check_pdh_pdl_headroom(cand_side, entry_px, risk, pdh, pdl, min_r=pdh_min_r)
+        if not hr_ok:
+            j += 1
+            continue
+
+        rv_j = rvol_val
+        if j_vol > 0:
+            if avg20 and float(avg20) > 0:
+                cum_v = float(today_df.iloc[:j + 1]["Volume"].sum())
+                open_min = (9 * 60) if is_mcx else (9 * 60 + 15)
+                sess_len = 895.0 if is_mcx else 375.0
+                mins_el = max(5, (j_ts.hour * 60 + j_ts.minute) - open_min + 5)
+                el_frac = max(0.05, min(1.0, mins_el / sess_len))
+                rv_j = round(max(0.05, min(25.0, cum_v / max(1.0, float(avg20) * el_frac))), 2)
+            elif p_df is not None and not p_df.empty:
+                avg_now = float(today_df.iloc[:j + 1]["Volume"].mean() or 0.0)
+                p_slot = p_df[p_df.index.strftime("%H:%M") <= j_hh]
+                avg_prev = float(p_slot["Volume"].mean()) if not p_slot.empty else float(p_df["Volume"].mean() or 0.0)
+                if avg_prev > 0 and avg_now > 0:
+                    rv_j = round(max(0.05, min(25.0, avg_now / avg_prev)), 2)
+
+        vol_ok = (ref_vol <= 0 or j_vol <= 0 or j_vol > ref_vol)
+        if base_rv > 0 and rv_j is not None and float(rv_j) < base_rv:
+            vol_ok = False
+        if not vol_ok:
+            j += 1
+            continue
+
+        sim = simulate_apex_pulse_trade(
+            today_df.iloc[j + 1:], cand_side, entry_px, init_sl,
+            atr5_all if trail_on else None,
+            atr_mult=(atr_m if trail_on else 0.0),
+            square_off_hhmm=sq_off_hh, entry_ts=j_ts,
+            tp1_rr=tp1_rr, be_rr=be_rr, trail_atr=trail_on
+        )
+        if sim:
+            if sim.get("Entry_Status") == "SL HIT":
+                sl_count += 1
+            results.append({
+                "Side": cand_side,
+                "Candle_TS": j_ts,
+                "Signal_Time_IST": fmt_candle_ist(ref_ts),
+                "Signal_Price": round(float(ref_row["Close"]), 2),
+                "Entry_Price_5EMA": entry_px,
+                "Entry_Time_IST": fmt_candle_ist(j_ts),
+                "ADX": round(float(today_df.iloc[j]["ADX"]), 1),
+                "Body_Ratio": round(j_br, 2),
+                "PDH_PDL_R": hr_r,
+                "Ref_Red_Time_IST": ref_ts.strftime("%H:%M"),
+                "Ref_Red_High": round(ref_hi, 2),
+                "Ref_Red_Low": round(ref_lo, 2),
+                "Ref_Red_Range_Pct": ref_rng_pct,
+                "ATR_Mult": atr_m,
+                "_rv_override": rv_j,
+                "_df_pos": j,
+                "_note_extra": f"(Red {ref_ts.strftime('%H:%M')} {ref_lo:.1f}-{ref_hi:.1f} • ATR5×{atr_m})",
+                **sim
+            })
+        j += 2
+    return results
+
+def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_val, cfg, top_bull, top_bear, bull_pct=50.0, now_dt=None, existing_today_map=None, vix_regime=None, oc_bias=None, avg_vol_20d_val=0.0):
     if df_5m.empty or len(df_5m) < 20:
         return []
 
@@ -2318,8 +2525,14 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
     require_slope_di = bool(cfg.get("require_adx_slope_di", True))
 
     def emit(strat_key, scfg, hits, note_extra=""):
-        base_adx = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
-        base_rv  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+        if strat_key == "apex_pulse":
+            _ra = cfg.get("apex_min_adx")
+            _rr = cfg.get("apex_min_rvol")
+            base_adx = float(_ra) if _ra not in (None, "") else float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+            base_rv  = float(_rr) if _rr not in (None, "") else float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+        else:
+            base_adx = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+            base_rv  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
         min_adx_req = (base_adx + adx_add) if base_adx > 0 else 0.0
         min_rv_req  = (base_rv + rvol_add) if base_rv > 0 else 0.0
         for h in hits:
@@ -2327,6 +2540,7 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
             sig_id = f"{strat_key.upper()}|{symbol}|{h['Side']}|{cts.strftime('%Y%m%d_%H%M')}"
             prev_rec = (existing_today_map or {}).get(sig_id)
             df_pos = int(h.get("_df_pos", max(0, len(today_df) - 1)))
+            eff_rv = h.get("_rv_override") if h.get("_rv_override") is not None else rvol_val
             adx_ok, adx_v, adx_slope, di_spread = check_adx_slope_di(
                 today_df["ADX"], today_df["PDI"], today_df["NDI"],
                 df_pos, h["Side"], min_adx=min_adx_req, require_slope_di=require_slope_di
@@ -2336,11 +2550,11 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
                     continue
                 if not adx_ok:
                     continue
-                if min_rv_req > 0 and rvol_val is not None and rvol_val < min_rv_req:
+                if min_rv_req > 0 and eff_rv is not None and float(eff_rv) < min_rv_req:
                     continue
                 if not passes_optional_filters(scfg, h["Side"]):
                     continue
-            disp_rvol = rvol_val
+            disp_rvol = eff_rv
             if prev_rec and prev_rec.get("R_Factor") not in (None, ""):
                 try:
                     disp_rvol = float(prev_rec["R_Factor"])
@@ -2398,9 +2612,26 @@ def run_three_strategies_on_df(df_5m, symbol, asset_type, sector, is_mcx, rvol_v
                 "DI_Spread": di_spread,
                 "PDH_PDL_R": h.get("PDH_PDL_R", ""),
                 "Vol_Regime": reg_tag,
-                "Alert_Note": f"{scfg.get('name')} {note_extra}".strip()
+                "Ref_Red_Time_IST": h.get("Ref_Red_Time_IST", ""),
+                "Ref_Red_High": h.get("Ref_Red_High", ""),
+                "Ref_Red_Low": h.get("Ref_Red_Low", ""),
+                "Ref_Red_Range_Pct": h.get("Ref_Red_Range_Pct", ""),
+                "ATR_Mult": h.get("ATR_Mult", ""),
+                "Alert_Note": f"{scfg.get('name')} {h.get('_note_extra') or note_extra}".strip()
             }, cfg)
             out_signals.append(sig_obj)
+
+    ap_cfg = strats.get("apex_pulse", DEFAULT_STRATEGIES["apex_pulse"])
+    if strat_allowed(ap_cfg):
+        atr5_all = calc_atr(df, period=5)
+        p_df_ap = df[df.index.date < session_d]
+        hits_ap = _scan_apex_breakout_entries(
+            df, today_df, atr5_all, ap_cfg, is_mcx, cfg,
+            pdh=pdh, pdl=pdl, chase_scale=chase_scale,
+            rvol_val=rvol_val, asset_type=asset_type,
+            avg20=float(avg_vol_20d_val or 0.0), p_df=p_df_ap
+        )
+        emit("apex_pulse", ap_cfg, hits_ap)
 
     rb_cfg = strats.get("red_bar", DEFAULT_STRATEGIES["red_bar"])
     if strat_allowed(rb_cfg):
@@ -2496,7 +2727,7 @@ for _idx_name, _top5_list in APEX_22_INDEX_TOP5.items():
 APEX_UNIQUE_STOCKS = sorted(APEX_UNIQUE_MEMBERSHIPS.keys())
 
 
-def simulate_apex_pulse_trade(df_after, side, entry_price, init_sl, atr5_series, atr_mult=1.2, square_off_hhmm="15:15", entry_ts=None):
+def simulate_apex_pulse_trade(df_after, side, entry_price, init_sl, atr5_series, atr_mult=1.2, square_off_hhmm="15:15", entry_ts=None, tp1_rr=2.0, be_rr=1.0, trail_atr=True):
     """
     Apex Pulse trade simulator on confirmed closed 5M OHLC bars:
       - Initial SL = Reference Red Candle Low (BUY) / High (SELL)
@@ -2511,10 +2742,12 @@ def simulate_apex_pulse_trade(df_after, side, entry_price, init_sl, atr5_series,
     if risk <= 0:
         return None
 
-    tp1 = round(ep + 2.0 * risk, 2) if is_buy else round(ep - 2.0 * risk, 2)
-    tp2 = round(ep + 3.0 * risk, 2) if is_buy else round(ep - 3.0 * risk, 2)
-    tp3 = round(ep + 4.0 * risk, 2) if is_buy else round(ep - 4.0 * risk, 2)
-    one_r = ep + risk if is_buy else ep - risk
+    _tp1_rr = max(1.0, float(tp1_rr or 2.0))
+    _be_rr = max(0.0, float(be_rr if be_rr is not None else 1.0))
+    tp1 = round(ep + _tp1_rr * risk, 2) if is_buy else round(ep - _tp1_rr * risk, 2)
+    tp2 = round(ep + (_tp1_rr + 1.0) * risk, 2) if is_buy else round(ep - (_tp1_rr + 1.0) * risk, 2)
+    tp3 = round(ep + (_tp1_rr + 2.0) * risk, 2) if is_buy else round(ep - (_tp1_rr + 2.0) * risk, 2)
+    one_r = (ep + _be_rr * risk) if is_buy else (ep - _be_rr * risk)
 
     cur_sl = sl0
     be_active = False
@@ -2534,7 +2767,7 @@ def simulate_apex_pulse_trade(df_after, side, entry_price, init_sl, atr5_series,
             highest_tp = k
         lbl = f"TP{k}"
         if lbl not in tp_hits:
-            pts_k = round((1.0 + k) * risk, 2)
+            pts_k = round((_tp1_rr + (k - 1)) * risk, 2)
             tp_hits[lbl] = f"{lbl}:+{pts_k:.1f}@{ts_v.strftime('%H:%M')}"
 
     for ts_i, row in df_after.iterrows():
@@ -2573,18 +2806,18 @@ def simulate_apex_pulse_trade(df_after, side, entry_price, init_sl, atr5_series,
         fav = max(0.0, (hi - ep) if is_buy else (ep - lo))
         if fav > max_move:
             max_move = fav
-        if max_move + 1e-6 >= 2.0 * risk:
-            k_hit = int(math.floor((max_move - 2.0 * risk + 1e-6) / risk)) + 1
+        if max_move + 1e-6 >= _tp1_rr * risk:
+            k_hit = int(math.floor((max_move - _tp1_rr * risk + 1e-6) / risk)) + 1
             for k in range(1, min(k_hit, 8) + 1):
                 _rec_tp(k, ts_i)
             status = f"TP {highest_tp}"
 
-        # 3. 1:1 Breakeven + ATR(5) One-Way Trailing SL
-        if not be_active:
+        # 3. BE Trigger + ATR(5) One-Way Trailing SL (respects trail_atr)
+        if not be_active and _be_rr > 0:
             if (is_buy and hi >= one_r) or ((not is_buy) and lo <= one_r):
                 be_active = True
                 cur_sl = ep
-        if be_active:
+        if be_active and trail_atr and atr_mult > 0:
             if is_buy:
                 cand_sl = round(max(cur_sl, ep, cl - atr5_v * atr_mult), 2)
                 if cand_sl > cur_sl:
@@ -2619,7 +2852,7 @@ def simulate_apex_pulse_trade(df_after, side, entry_price, init_sl, atr5_series,
     if (not trade_open) and tsl_active and (not eod_sqoff):
         exit_reason = "ATR(5) TSL Profit" if pnl_pts > 0 else "ATR(5) TSL Exit"
 
-    dist_tp1 = round(max(0.0, (2.0 * risk) - max_move), 2)
+    dist_tp1 = round(max(0.0, (_tp1_rr * risk) - max_move), 2)
     return {
         "Entry_Status": status,
         "SL": round(cur_sl, 2),
@@ -2705,11 +2938,19 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
         (even if RVOL later dips or a fetch fails). It stays locked all day and only exits on
         SL Hit, ATR(5) TSL / Target Hit, BE Exit, or 15:15 Auto Square-Off.
     """
-    ap_cut = norm_hhmm(cfg.get("apex_cutoff_ist"), "12:00")
+    ap_scfg = (cfg.get("strategies") or {}).get("apex_pulse") or DEFAULT_STRATEGIES["apex_pulse"]
+    ap_enabled = bool(ap_scfg.get("enabled", True)) and str(ap_scfg.get("markets", "BOTH")).upper() in ("BOTH", "NSE") and ("STOCK" in [str(x).upper() for x in (ap_scfg.get("instruments") or ["STOCK"])])
+    ap_cut = norm_hhmm(ap_scfg.get("cutoff_ist") or cfg.get("apex_cutoff_ist"), "12:00")
     ap_sq  = norm_hhmm(cfg.get("apex_squareoff_ist"), "15:15")
-    atr_m  = float(cfg.get("apex_atr_mult", 1.2) or 1.2)
-    min_pc  = float(cfg.get("apex_min_candle_pct", 0.15) or 0.15)
-    max_pc  = float(cfg.get("apex_max_candle_pct", 1.5) or 1.5)
+    atr_m  = float(ap_scfg.get("atr_mult", cfg.get("apex_atr_mult", 1.2)) or 1.2)
+    ap_be_rr = float(ap_scfg.get("be_rr", cfg.get("nse_early_be_rr", 1.0)) or 1.0)
+    ap_tp1_rr = float(cfg.get("nse_tp1_rr", 2.0) or 2.0)
+    ap_trail_on = bool(ap_scfg.get("ema10_exit_after_be", True))
+    ap_ref_start = norm_hhmm(ap_scfg.get("ref_start"), "09:20" if ap_scfg.get("skip_first_bar", True) else "09:15")
+    if bool(ap_scfg.get("skip_first_bar", True)) and ap_ref_start < "09:20":
+        ap_ref_start = "09:20"
+    min_pc  = float(ap_scfg.get("min_candle_pct", cfg.get("apex_min_candle_pct", 0.15)) or 0.15)
+    max_pc  = float(ap_scfg.get("max_candle_pct", cfg.get("apex_max_candle_pct", 1.5)) or 1.5)
     vr = vix_regime if isinstance(vix_regime, dict) else classify_vix_regime(15.0, 0.0, cfg, source="DEFAULT")
     _raw_ap_rv = cfg.get("apex_min_rvol")
     base_rv = float(_raw_ap_rv) if _raw_ap_rv not in (None, "") else float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
@@ -2825,7 +3066,8 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
                         sim = simulate_apex_pulse_trade(
                             df_after, side_lk, ep_lk, sl0_lk,
                             atr5_all, atr_mult=float(sig.get("ATR_Mult") or atr_m),
-                            square_off_hhmm=ap_sq, entry_ts=ent_ts_lk
+                            square_off_hhmm=ap_sq, entry_ts=ent_ts_lk,
+                            tp1_rr=ap_tp1_rr, be_rr=ap_be_rr, trail_atr=ap_trail_on
                         )
                         if sim:
                             # Never allow Max_Move_Pts to shrink on a locked signal
@@ -2840,7 +3082,7 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
             continue
 
         # ---- CASE B: FRESH SCAN FOR NEW BREAKOUT SIGNAL ----
-        if df_c.empty or len(t_df) < 2:
+        if (not ap_enabled) or df_c.empty or len(t_df) < 2:
             continue
 
         atr5_all = calc_atr(df_c, period=5)
@@ -2856,12 +3098,12 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
                 rvol_v = None
         rvol_cur = round(float(rvol_v), 2) if rvol_v is not None else 0.0
 
-        # Skip 09:15 bar; find first closed Red candle >= 09:20 and <= ap_cut
+        # Skip 09:15 bar; find first closed Red candle >= ap_ref_start and <= ap_cut
         ref_pos = None
         for idx_p in range(len(t_df)):
             b_ts = t_df.index[idx_p]
             b_hh = b_ts.strftime("%H:%M")
-            if b_hh < "09:20":
+            if b_hh < ap_ref_start:
                 continue
             if b_hh > ap_cut:
                 break
@@ -2968,7 +3210,7 @@ def run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_
             continue
 
         df_after = t_df.iloc[ent_pos + 1:]
-        sim = simulate_apex_pulse_trade(df_after, side, entry_px, init_sl, atr5_all, atr_mult=atr_m, square_off_hhmm=ap_sq, entry_ts=ent_ts)
+        sim = simulate_apex_pulse_trade(df_after, side, entry_px, init_sl, atr5_all, atr_mult=atr_m, square_off_hhmm=ap_sq, entry_ts=ent_ts, tp1_rr=ap_tp1_rr, be_rr=ap_be_rr, trail_atr=ap_trail_on)
         if not sim:
             continue
 
@@ -5001,6 +5243,8 @@ def _infer_strategy_name(row):
         return "Red Bar Strategy"
     if "Early Bird" in note:
         return "Early Bird Strategy"
+    if "Apex" in note or sid.upper().startswith(("APX|", "APEX_PULSE|")):
+        return "Apex Pulse Strategy"
     if "Mid-Day" in note or "Mid Day" in note:
         return "Mid-Day Strategy"
     return "MoneyFlow Pro 1D" if str(row.get("Timeframe") or "").upper() == "1D" else "Active Signal"
@@ -5063,7 +5307,7 @@ def save_journal_rows(rows):
     except Exception as e:
         print(f"[Journal] Write error: {e}")
 
-def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
+def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg, apex_signals=None):
     by_id, by_sig_tuple = {}, {}
     for r in existing_rows:
         sid = r.get("Signal_ID")
@@ -5087,8 +5331,16 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
         # Strictly send ONLY signals visible to portal users (Stealth AI + ADX/RVOL quality guard)
         if ai_on and stealth_mode and sig.get("AI_Stealth_Block") is True:
             return
-        _min_adx_tg = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
-        _min_rv_tg  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+        _sk_tg = str(sig.get("Strategy_Key") or "").lower()
+        _is_apx_tg = (_sk_tg == "apex_pulse") or str(sig.get("Signal_ID") or "").upper().startswith(("APX|", "APEX_PULSE|"))
+        if _is_apx_tg:
+            _ra_tg = cfg.get("apex_min_adx")
+            _rr_tg = cfg.get("apex_min_rvol")
+            _min_adx_tg = float(_ra_tg) if _ra_tg not in (None, "") else float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+            _min_rv_tg  = float(_rr_tg) if _rr_tg not in (None, "") else float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
+        else:
+            _min_adx_tg = float(cfg.get("min_adx", 20.0) if cfg.get("min_adx") is not None else 20.0)
+            _min_rv_tg  = float(cfg.get("min_rvol", 1.5) if cfg.get("min_rvol") is not None else 1.5)
         if _min_adx_tg > 0 and sig.get("ADX") not in (None, ""):
             try:
                 if float(sig["ADX"]) < _min_adx_tg:
@@ -5126,7 +5378,7 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
         sym_raw = str(sig.get("Symbol") or "")
         tf_raw = str(sig.get("Timeframe") or "5M").upper()
         is_mcx_sig = _is_mcx_row(sig)
-        tab_slug = "swing" if tf_raw == "1D" else "active"
+        tab_slug = "swing" if tf_raw == "1D" else ("apex" if str(sig.get("Signal_ID") or "").upper().startswith("APX|") else "active")
         mkt_slug = "MCX" if is_mcx_sig else "NSE"
         deep_url = f"{PORTAL_URL}/?tab={tab_slug}&mkt={mkt_slug}&sym={quote(sym_raw)}"
 
@@ -5221,8 +5473,13 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
         tok_add = "SENT:TSL_CLOSED" if is_tsl_close_alert else f"SENT:{st}"
         row["Telegram_Sent"] = f"{prev_sent};{tok_add}" if prev_sent else tok_add
 
-    combined = list(signals_5m) + list(signals_1h)
-    combined.sort(key=lambda s: int(s.get("Created_TS") or 0), reverse=True)
+    apx_seen_day_sym = set()
+    for _jr0 in existing_rows:
+        _sid0 = str(_jr0.get("Signal_ID") or "").upper()
+        if _sid0.startswith(("APX|", "APEX_PULSE|")):
+            apx_seen_day_sym.add((_jr0.get("Date_IST", ""), str(_jr0.get("Symbol", "")).upper(), str(_jr0.get("Side", "")).upper(), str(_jr0.get("Timeframe", "5M")).upper()))
+    combined = list(signals_5m) + list(apex_signals or []) + list(signals_1h)
+    combined.sort(key=lambda s: (0 if str(s.get("Signal_ID") or "").upper().startswith("APEX_PULSE|") else 1, -int(s.get("Created_TS") or 0)))
 
     for s in combined:
         sid = s.get("Signal_ID")
@@ -5230,6 +5487,12 @@ def sync_trade_journal(existing_rows, signals_5m, signals_1h, cfg):
             continue
         real_date = s.get("Date_IST") or fallback_date_ist
         tup = (real_date, s.get("Candle_IST", ""), s.get("Timeframe", "5M"), s.get("Symbol", ""), s.get("Side", ""))
+        apx_key = (real_date, str(s.get("Symbol", "")).upper(), str(s.get("Side", "")).upper(), str(s.get("Timeframe", "5M")).upper())
+        sid_u = str(sid).upper()
+        if sid_u.startswith("APX|") and apx_key in apx_seen_day_sym and sid not in by_id:
+            continue
+        if sid_u.startswith(("APX|", "APEX_PULSE|")):
+            apx_seen_day_sym.add(apx_key)
         note_str = str(s.get("Alert_Note") or "")
         if ai_on and stealth_mode and s.get("AI_Stealth_Block") is True and "[STEALTH_BLOCK]" not in note_str:
             note_str = f"{note_str} [STEALTH_BLOCK]".strip()
@@ -6382,7 +6645,7 @@ def main():
         nse_signals_5m = []
         for sym, df in eq_df_map.items():
             nse_signals_5m.extend(
-                run_three_strategies_on_df(df, sym, "STOCK", STOCK_TO_SECTOR.get(sym, "Others"), False, rvol_lookup.get(sym), cfg, top_bull, top_bear, bull_pct, now_dt=now_dt, existing_today_map=existing_today_map, vix_regime=vix_regime, oc_bias=oc_bias)
+                run_three_strategies_on_df(df, sym, "STOCK", STOCK_TO_SECTOR.get(sym, "Others"), False, rvol_lookup.get(sym), cfg, top_bull, top_bear, bull_pct, now_dt=now_dt, existing_today_map=existing_today_map, vix_regime=vix_regime, oc_bias=oc_bias, avg_vol_20d_val=avg_vol_20d.get(sym, 0.0))
             )
         apex_pulse_signals, apex_pulse_meta = run_apex_pulse_scan(eq_df_map, rvol_lookup, cfg, now_dt, prev_portal, stock_flows, avg_vol_20d=avg_vol_20d, vix_regime=vix_regime)
     else:
@@ -6498,7 +6761,7 @@ def main():
             _s["First_Seen_IST"] = _lk
             _s["Timestamp_IST"] = _lk
     build_ai_brain_and_score_signals(existing_j, signals_5m, signals_1h, cfg, apex_signals=apex_pulse_signals, oi_signals=oi_signals, vix_regime=vix_regime)
-    journal_rows, tg_alerts = sync_trade_journal(existing_j, signals_5m, signals_1h, cfg)
+    journal_rows, tg_alerts = sync_trade_journal(existing_j, signals_5m, signals_1h, cfg, apex_signals=apex_pulse_signals)
     ai_brain = build_ai_brain_and_score_signals(journal_rows, [], [], cfg, vix_regime=vix_regime)
 
     if tg_alerts:
