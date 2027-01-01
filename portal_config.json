@@ -1,5 +1,5 @@
 {
-  "config_version": 1798777316697,
+  "config_version": 1798797043849,
   "sentiment_mode": "AUTO",
   "top_sectors": 3,
   "min_adx": 20,
@@ -94,7 +94,8 @@
       "min_candle_pct": 0.15,
       "max_candle_pct": 0.5,
       "skip_first_bar": true,
-      "retest_bars": 8
+      "retest_5ema_entry": true,
+      "retest_bars": 5
     },
     "red_bar": {
       "enabled": false,
